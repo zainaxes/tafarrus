@@ -193,10 +193,13 @@ export class HalalPackSyncService {
     url: string,
     headers: Record<string, string> = {}
   ): Promise<Response> {
-    const fn = this.fetchImpl ?? globalThis.fetch;
-    if (typeof fn !== 'function') {
+    const rawFn = this.fetchImpl ?? globalThis.fetch;
+    if (typeof rawFn !== 'function') {
       throw new Error('Fetch API is unavailable in this runtime.');
     }
+    const fn: typeof fetch = this.fetchImpl
+      ? this.fetchImpl
+      : (input, init) => globalThis.fetch(input, init);
 
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer =

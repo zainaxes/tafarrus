@@ -298,7 +298,7 @@ function buildSecurityHeaders(allowFrameEmbed = false) {
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https://media.taffarus.com https://lawaihmedia.zainaxes.com https:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://media.taffarus.com https://lawaihmedia.zainaxes.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://media.taffarus.com https://lawaihmedia.zainaxes.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
     "worker-src 'self' blob:",
     "frame-src 'self' https://challenges.cloudflare.com",
     allowFrameEmbed ? 'frame-ancestors *' : "frame-ancestors 'self'",

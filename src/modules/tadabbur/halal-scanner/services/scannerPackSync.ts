@@ -62,10 +62,13 @@ export async function syncScannerPackFromR2(params: {
     return { updated: false, reason: 'offline' };
   }
 
-  const fetchImpl = params.fetchImpl ?? globalThis.fetch;
-  if (typeof fetchImpl !== 'function') {
+  const rawFetch = params.fetchImpl ?? globalThis.fetch;
+  if (typeof rawFetch !== 'function') {
     return { updated: false, reason: 'no_fetch' };
   }
+  const fetchImpl: typeof fetch = params.fetchImpl
+    ? params.fetchImpl
+    : (input, init) => globalThis.fetch(input, init);
 
   const storage = params.storage ?? createDefaultScannerStorage();
 

@@ -2,8 +2,9 @@
  * Taffarus Tadabbur — Manual Barcode & Local-Product Ingredients Paste / OCR Modal
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Camera, FileText, Hash, X } from 'lucide-react';
+import { decodeBarcodeFromImageFile } from '../../camera/useBarcodeScanner';
 import type { ScannerLang } from '../../types/scanner.types';
 
 export interface ManualEntryModalProps {
@@ -46,7 +47,22 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
   const [brand, setBrand] = useState('');
   const [productName, setProductName] = useState('');
   const [ingredientsText, setIngredientsText] = useState('');
+  const [usedOcr, setUsedOcr] = useState(false);
+  const [barcodePhotoScanning, setBarcodePhotoScanning] = useState(false);
+  const [barcodePhotoError, setBarcodePhotoError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const barcodeFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTab(initialTab);
+      setBarcode(initialBarcode);
+      setBarcodePhotoError(null);
+      if (initialTab === 'barcode') {
+        setUsedOcr(false);
+      }
+    }
+  }, [isOpen, initialTab, initialBarcode]);
 
   if (!isOpen) return null;
 
@@ -58,8 +74,32 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
     const text = await onRunOcrFile(file);
     if (text) {
       setIngredientsText(text);
+      setUsedOcr(true);
     }
     e.target.value = '';
+  };
+
+  const handleBarcodePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBarcodePhotoScanning(true);
+    setBarcodePhotoError(null);
+    try {
+      const detected = await decodeBarcodeFromImageFile(file);
+      if (detected) {
+        setBarcode(detected);
+        onSubmitBarcode(detected);
+      } else {
+        setBarcodePhotoError(
+          isUrdu
+            ? 'تصویر میں واضح بارکوڈ نہیں ملا — براہ کرم نمبر دستی درج کریں۔'
+            : 'No readable barcode found in photo — try clearer lighting or enter the digits manually.'
+        );
+      }
+    } finally {
+      setBarcodePhotoScanning(false);
+    }
   };
 
   return (
@@ -118,6 +158,35 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
               onSubmitBarcode(clean);
             }}
           >
+            <div className="hs-ocr-bar">
+              <input
+                ref={barcodeFileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hs-sr-only"
+                onChange={(e) => void handleBarcodePhotoChange(e)}
+              />
+              <button
+                type="button"
+                className="hs-btn-outline hs-tap-target"
+                disabled={barcodePhotoScanning}
+                onClick={() => barcodeFileInputRef.current?.click()}
+              >
+                <Camera size={16} aria-hidden="true" />
+                <span>
+                  {barcodePhotoScanning
+                    ? isUrdu
+                      ? 'بارکوڈ پڑھا جا رہا ہے…'
+                      : 'Reading barcode photo…'
+                    : isUrdu
+                      ? 'بارکوڈ کی تصویر سے اسکین کریں'
+                      : 'Scan Barcode from Photo'}
+                </span>
+              </button>
+              {barcodePhotoError && <p className="hs-error-text">{barcodePhotoError}</p>}
+            </div>
+
             <label className="hs-field-label" htmlFor="hs-barcode-input">
               {isUrdu ? 'EAN-13 / UPC بارکوڈ درج کریں' : 'Enter EAN-13 / UPC Barcode'}
             </label>
@@ -151,7 +220,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
                 brand: brand.trim() || undefined,
                 productName: productName.trim() || undefined,
                 ingredientsText: ingredientsText.trim(),
-                source: 'manual_entry',
+                source: usedOcr ? 'ocr_label' : 'manual_entry',
               });
             }}
           >

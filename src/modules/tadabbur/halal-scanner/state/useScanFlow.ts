@@ -68,12 +68,21 @@ export async function resolveBarcodeScan({
       boycott,
       scannedAtIso: nowIso,
     };
-    await storage.saveScanHistory(evaluation);
+    try {
+      await storage.saveScanHistory(evaluation);
+    } catch {
+      // Non-fatal in restricted storage environments
+    }
     return { kind: 'RESULT', evaluation, fromHistoryCache: false };
   }
 
   // Check offline 50-item history cache first
-  const cached = await storage.findHistoryByBarcode(cleanBarcode);
+  let cached: DualScanEvaluation | null = null;
+  try {
+    cached = await storage.findHistoryByBarcode(cleanBarcode);
+  } catch {
+    cached = null;
+  }
   if (cached) {
     return { kind: 'RESULT', evaluation: cached, fromHistoryCache: true };
   }
@@ -111,7 +120,11 @@ export async function resolveBarcodeScan({
       boycott,
       scannedAtIso: nowIso,
     };
-    await storage.saveScanHistory(evaluation);
+    try {
+      await storage.saveScanHistory(evaluation);
+    } catch {
+      // Non-fatal in restricted storage environments
+    }
     return { kind: 'RESULT', evaluation, fromHistoryCache: false };
   }
 
@@ -163,7 +176,11 @@ export async function resolveManualOrOcrEvaluation(params: {
     scannedAtIso: new Date().toISOString(),
   };
 
-  await params.storage.saveScanHistory(evaluation);
+  try {
+    await params.storage.saveScanHistory(evaluation);
+  } catch {
+    // Non-fatal in restricted storage environments
+  }
   return evaluation;
 }
 
@@ -201,20 +218,28 @@ export function useScanFlow(options: UseScanFlowOptions = {}) {
   const handleBarcodeScanned = useCallback(
     async (barcode: string) => {
       setFlowState('LOOKING_UP');
-      const outcome = await resolveBarcodeScan({
-        barcode,
-        pack,
-        storage,
-        offOptions: options.offOptions,
-      });
+      try {
+        const outcome = await resolveBarcodeScan({
+          barcode,
+          pack,
+          storage,
+          offOptions: options.offOptions,
+        });
 
-      if (outcome.kind === 'RESULT') {
-        setActiveResult(outcome.evaluation);
-        setFlowState('RESULT_READY');
-        await refreshHistory();
-      } else {
-        setFallbackBarcode(outcome.barcode);
-        setFallbackMessage(outcome.message);
+        if (outcome.kind === 'RESULT') {
+          setActiveResult(outcome.evaluation);
+          setFlowState('RESULT_READY');
+          await refreshHistory();
+        } else {
+          setFallbackBarcode(outcome.barcode);
+          setFallbackMessage(outcome.message);
+          setFlowState('NOT_FOUND_FALLBACK');
+        }
+      } catch {
+        setFallbackBarcode(barcode.replace(/[\s-]+/g, '').trim());
+        setFallbackMessage(
+          'Could not look up barcode right now — scan the ingredients label or paste below.'
+        );
         setFlowState('NOT_FOUND_FALLBACK');
       }
     },

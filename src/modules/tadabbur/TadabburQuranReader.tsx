@@ -6,6 +6,7 @@ import {
   enrichRealSurah,
   getAyahAudioUrl,
   getCachedAyahTimingTrack,
+  getEveryAyahFallbackUrl,
   getResolvedLanguages,
   getResolvedReciters,
   loadAyahWordTimings,
@@ -1102,7 +1103,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
       }
 
       const track = trackByAyahKey.get(seg.ayahKey);
-      const fallbackUrl = getAyahAudioUrl(reciterId, seg.surah, seg.ayah);
+      const fallbackUrl = getEveryAyahFallbackUrl(reciterId, seg.surah, seg.ayah);
       const primaryUrl = track?.audio_url || fallbackUrl;
       const windows = timingMap.get(seg.ayahKey) || [];
 

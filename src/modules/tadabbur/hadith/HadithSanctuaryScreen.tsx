@@ -372,7 +372,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
             </div>
             {search.editionsLoaded && search.activeLang !== 'ar' && (
               <span style={{ fontSize: 11.5, color: textMuted }}>
-                {search.availableEditions.length > 0
+                {(search.availableEditions?.length ?? 0) > 0
                   ? `${search.availableEditions.length} verified ${search.activeLang.toUpperCase()} editions live`
                   : `${VERIFIED_TRANSLATION_PENDING_NOTE} for ${search.activeLang.toUpperCase()}`}
               </span>
@@ -1018,7 +1018,10 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                           >
                             {(() => {
                               const packSlug = toPackBookSlug(book.slug);
-                              const matchingEdition = search.availableEditions.find(
+                              const editions = Array.isArray(search.availableEditions)
+                                ? search.availableEditions
+                                : [];
+                              const matchingEdition = editions.find(
                                 (ed) => ed.book_slug === packSlug
                               );
                               const countToDisplay =

@@ -158,10 +158,12 @@ export function subscribeHadithLang(listener: (lang: HadithI18nLang) => void): (
 
 const packMemoryCache = new Map<string, Map<string, HadithPackItem>>();
 
+const defaultFetch: typeof fetch = (input, init) => globalThis.fetch(input, init);
+
 export async function fetchHadithEditions(
   lang?: HadithI18nLang,
   signal?: AbortSignal,
-  fetchImpl: typeof fetch = globalThis.fetch
+  fetchImpl: typeof fetch = defaultFetch
 ): Promise<{ ok: boolean; editions: HadithI18nEdition[] }> {
   const qs = lang ? `?lang=${encodeURIComponent(lang)}` : '';
   const resp = await fetchImpl(`/api/tadabbur/hadith/editions${qs}`, {
@@ -185,7 +187,7 @@ export async function fetchCanonicalHadithTranslation(
   hadithNumber: string,
   lang: HadithI18nLang,
   signal?: AbortSignal,
-  fetchImpl: typeof fetch = globalThis.fetch
+  fetchImpl: typeof fetch = defaultFetch
 ): Promise<CanonicalTranslationRecord | null> {
   const canonicalId = buildCanonicalPackId(bookSlug, hadithNumber);
   const resp = await fetchImpl(
@@ -211,7 +213,7 @@ export async function fetchHadithPackByNumber(
   lang: HadithI18nLang,
   bookSlug: string,
   signal?: AbortSignal,
-  fetchImpl: typeof fetch = globalThis.fetch
+  fetchImpl: typeof fetch = defaultFetch
 ): Promise<Map<string, HadithPackItem> | null> {
   const packBook = toPackBookSlug(bookSlug);
   const cacheKey = `${lang}:${packBook}`;

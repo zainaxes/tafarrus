@@ -420,13 +420,18 @@ export function parseQuranComSegments(rawSegments: unknown): ReciterWordSegment[
   return Array.from(byPos.values()).sort((a, b) => a.word_position - b.word_position);
 }
 
+export function normalizeQuranAudioUrl(rawUrl: string | undefined): string | null {
+  if (!rawUrl || !rawUrl.trim()) return null;
+  const trimmed = rawUrl.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('//')) return `https:${trimmed}`;
+  return `https://verses.quran.com/${trimmed.replace(/^\/+/, '')}`;
+}
+
 function resolveTimingAudioUrl(rawUrl: string | undefined, reciterId: string, surah: number, ayah: number): string {
-  if (rawUrl && rawUrl.trim()) {
-    const trimmed = rawUrl.trim();
-    if (/^https?:\/\//i.test(trimmed)) return trimmed;
-    return `https://verses.quran.com/${trimmed.replace(/^\/+/, '')}`;
-  }
-  return getAyahAudioUrl(reciterId, surah, ayah);
+  const normalized = normalizeQuranAudioUrl(rawUrl);
+  if (normalized) return normalized;
+  return getEveryAyahFallbackUrl(reciterId, surah, ayah);
 }
 
 export function getCachedAyahTimingTrack(
@@ -590,6 +595,17 @@ export async function loadSurahWordTimings(
   return map;
 }
 
+export function getEveryAyahFallbackUrl(
+  reciterId: string,
+  surah: number,
+  ayah: number,
+  packBaseUrl?: string
+): string {
+  const reciters = getResolvedReciters();
+  const reciter = reciters.find((r) => r.id === reciterId) || reciters[0];
+  return resolveReciterAudioUrl(reciter, surah, ayah, packBaseUrl ?? activePackBaseUrl);
+}
+
 export function getAyahAudioUrl(
   reciterId: string,
   surah: number,
@@ -598,9 +614,7 @@ export function getAyahAudioUrl(
 ): string {
   const cached = getCachedAyahTimingTrack(reciterId, `${surah}:${ayah}`);
   if (cached?.audio_url) return cached.audio_url;
-  const reciters = getResolvedReciters();
-  const reciter = reciters.find((r) => r.id === reciterId) || reciters[0];
-  return resolveReciterAudioUrl(reciter, surah, ayah, packBaseUrl ?? activePackBaseUrl);
+  return getEveryAyahFallbackUrl(reciterId, surah, ayah, packBaseUrl);
 }
 
 async function fetchJsonSafe<T>(url: string): Promise<T> {
@@ -1007,7 +1021,7 @@ export async function enrichRealSurah(
         meaning_en: String(w.translation?.text || '').trim() || undefined,
         meaning_ur: String(wUr[idx]?.translation?.text || '').trim() || undefined,
         transliteration: String(w.transliteration?.text || '').trim() || undefined,
-        audio_url: w.audio_url ? `https://verses.quran.com/${w.audio_url}` : undefined,
+        audio_url: normalizeQuranAudioUrl(w.audio_url) ?? undefined,
       }));
       indopakByAyah[key] = wEn
         .map((w: any) => String(w.text_indopak || w.text_uthmani || w.text || '').trim())

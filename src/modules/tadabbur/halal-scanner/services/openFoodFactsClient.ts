@@ -35,14 +35,17 @@ export async function lookupBarcodeOpenFoodFacts(
     };
   }
 
-  const fetchImpl = options.fetchImpl ?? globalThis.fetch;
-  if (typeof fetchImpl !== 'function') {
+  const rawFetch = options.fetchImpl ?? globalThis.fetch;
+  if (typeof rawFetch !== 'function') {
     return {
       status: 'OFFLINE_OR_ERROR',
       barcode,
       message: 'Network fetch unavailable.',
     };
   }
+  const fetchImpl: typeof fetch = options.fetchImpl
+    ? options.fetchImpl
+    : (input, init) => globalThis.fetch(input, init);
 
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timeoutId =

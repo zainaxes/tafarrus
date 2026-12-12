@@ -70,21 +70,44 @@ export function resolveSmartBufferStage(elapsedMs: number): SmartBufferSnapshot 
   };
 }
 
+const DEFAULT_TIMERS: {
+  setTimeout: typeof setTimeout;
+  clearTimeout: typeof clearTimeout;
+} = {
+  setTimeout: ((fn: (...args: any[]) => void, ms?: number, ...args: any[]) =>
+    globalThis.setTimeout(fn, ms, ...args)) as typeof setTimeout,
+  clearTimeout: ((id?: ReturnType<typeof setTimeout>) =>
+    globalThis.clearTimeout(id)) as typeof clearTimeout,
+};
+
 export function createSmartBufferController(
   onChange: (snapshot: SmartBufferSnapshot) => void,
   timers: {
     setTimeout: typeof setTimeout;
     clearTimeout: typeof clearTimeout;
-  } = { setTimeout, clearTimeout }
+  } = DEFAULT_TIMERS
 ) {
   let pendingTimers: Array<ReturnType<typeof setTimeout>> = [];
   let fadeTimer: ReturnType<typeof setTimeout> | null = null;
   let active = false;
   let current: SmartBufferSnapshot = resolveSmartBufferStage(0);
 
+  const schedule = (fn: () => void, ms: number): ReturnType<typeof setTimeout> =>
+    timers.setTimeout === globalThis.setTimeout
+      ? globalThis.setTimeout(fn, ms)
+      : timers.setTimeout(fn, ms);
+
+  const cancel = (id: ReturnType<typeof setTimeout>): void => {
+    if (timers.clearTimeout === globalThis.clearTimeout) {
+      globalThis.clearTimeout(id);
+    } else {
+      timers.clearTimeout(id);
+    }
+  };
+
   const clearStageTimers = () => {
     for (const id of pendingTimers) {
-      timers.clearTimeout(id);
+      cancel(id);
     }
     pendingTimers = [];
   };
@@ -92,7 +115,7 @@ export function createSmartBufferController(
   const clearAllTimers = () => {
     clearStageTimers();
     if (fadeTimer !== null) {
-      timers.clearTimeout(fadeTimer);
+      cancel(fadeTimer);
       fadeTimer = null;
     }
   };
@@ -110,14 +133,14 @@ export function createSmartBufferController(
       emit(resolveSmartBufferStage(0));
 
       for (const stage of SMART_BUFFER_STAGES) {
-        const id = timers.setTimeout(() => {
+        const id = schedule(() => {
           if (!active) return;
           emit(resolveSmartBufferStage(stage.afterMs));
         }, stage.afterMs);
         pendingTimers.push(id);
       }
 
-      const recoveryId = timers.setTimeout(() => {
+      const recoveryId = schedule(() => {
         if (!active) return;
         emit(resolveSmartBufferStage(SMART_BUFFER_RECOVERY_MS));
       }, SMART_BUFFER_RECOVERY_MS);
@@ -129,14 +152,14 @@ export function createSmartBufferController(
       active = false;
       if (!current.visible) {
         if (fadeTimer !== null) {
-          timers.clearTimeout(fadeTimer);
+          cancel(fadeTimer);
           fadeTimer = null;
         }
         return;
       }
       emit({ ...current, fadingOut: true });
-      if (fadeTimer !== null) timers.clearTimeout(fadeTimer);
-      fadeTimer = timers.setTimeout(() => {
+      if (fadeTimer !== null) cancel(fadeTimer);
+      fadeTimer = schedule(() => {
         fadeTimer = null;
         emit(resolveSmartBufferStage(0));
       }, SMART_BUFFER_DISMISS_FADE_MS);

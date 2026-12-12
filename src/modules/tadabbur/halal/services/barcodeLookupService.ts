@@ -188,8 +188,8 @@ export class BarcodeLookupService {
     }
 
     // 2. Online OpenFoodFacts v2 lookup
-    const fn = this.fetchImpl ?? globalThis.fetch;
-    if (typeof fn !== 'function') {
+    const rawFn = this.fetchImpl ?? globalThis.fetch;
+    if (typeof rawFn !== 'function') {
       return {
         status: 'offline_cache_miss',
         barcode,
@@ -197,6 +197,9 @@ export class BarcodeLookupService {
         errorMessage: 'Offline — barcode not in local cache and network fetch is unavailable.',
       };
     }
+    const fn: typeof fetch = this.fetchImpl
+      ? this.fetchImpl
+      : (input, init) => globalThis.fetch(input, init);
 
     const fields =
       'product_name,product_name_en,brands,ingredients_text,ingredients_text_en,additives_tags,labels_tags,labels,image_front_small_url';

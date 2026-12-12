@@ -487,9 +487,21 @@ export class ScopedWordAudioPlayer {
         });
     };
 
+    let usedFallbackUrl = false;
     audio.onended = finishOnce;
     audio.onerror = () => {
       if (myRunId !== this.runId || completed) return;
+      if (
+        !usedFallbackUrl &&
+        params.fallbackAudioUrl &&
+        params.fallbackAudioUrl !== audio.src
+      ) {
+        usedFallbackUrl = true;
+        audio.src = params.fallbackAudioUrl;
+        audio.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+        audio.load();
+        return;
+      }
       params.onError?.(new Error('Fallback HTMLAudio playback error'));
       finishOnce();
     };

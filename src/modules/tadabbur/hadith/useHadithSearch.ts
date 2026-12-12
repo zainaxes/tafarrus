@@ -9,6 +9,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildFallbackHadithMeta, searchFallbackHadith } from './hadithFallbackCatalog';
+import {
+  fetchHadithEditions,
+  readPersistedHadithLang,
+  subscribeHadithLang,
+  writePersistedHadithLang,
+  type HadithI18nEdition,
+  type HadithI18nLang,
+} from './hadithI18nService';
 import type {
   HadithBook,
   HadithEntry,
@@ -111,6 +119,13 @@ export interface UseHadithSearchResult {
   clearFilter: () => void;
   clearAll: () => void;
   loadMore: () => void;
+  activeLang: HadithI18nLang;
+  setActiveLang: (lang: HadithI18nLang) => void;
+  availableEditions: HadithI18nEdition[];
+  editionsLoaded: boolean;
+  usingFallback: boolean;
+  degradedReason: string | null;
+  retry: () => void;
 }
 
 export function useHadithSearch(): UseHadithSearchResult {
@@ -139,8 +154,32 @@ export function useHadithSearch(): UseHadithSearchResult {
   const [hasMore, setHasMore] = useState<boolean>(false);
   const [offset, setOffset] = useState<number>(0);
 
+  const [activeLang, setActiveLangState] = useState<HadithI18nLang>(() => readPersistedHadithLang());
+  const [availableEditions, setAvailableEditions] = useState<HadithI18nEdition[]>([]);
+  const [editionsLoaded, setEditionsLoaded] = useState<boolean>(false);
+  const [usingFallback, setUsingFallback] = useState<boolean>(false);
+  const [degradedReason, setDegradedReason] = useState<string | null>(null);
+  const [retryTick, setRetryTick] = useState<number>(0);
+
   const abortRef = useRef<AbortController | null>(null);
   const debounceTimerRef = useRef<number | null>(null);
+
+  const setActiveLang = useCallback((lang: HadithI18nLang) => {
+    setActiveLangState(lang);
+    writePersistedHadithLang(lang);
+  }, []);
+
+  useEffect(() => {
+    return subscribeHadithLang((nextLang) => {
+      setActiveLangState(nextLang);
+    });
+  }, []);
+
+  const retry = useCallback(() => {
+    setUsingFallback(false);
+    setDegradedReason(null);
+    setRetryTick((prev) => prev + 1);
+  }, []);
 
   // 1. Load /api/tadabbur/hadith/meta (3 portions + 6 Sihah Sitta books)
   useEffect(() => {
@@ -168,9 +207,15 @@ export function useHadithSearch(): UseHadithSearchResult {
           if (Array.isArray(data.featured_foundations) && data.featured_foundations.length > 0) {
             setFeaturedFoundations(data.featured_foundations);
           }
+          setUsingFallback(false);
+          setDegradedReason(null);
         }
       } catch {
         // Offline or local Expo dev preview without Wrangler -> verified fallback catalog stays active
+        if (!controller.signal.aborted) {
+          setUsingFallback(true);
+          setDegradedReason('Offline preview catalog active — live Hadith server unavailable.');
+        }
       } finally {
         if (!controller.signal.aborted) {
           setMetaLoading(false);
@@ -179,7 +224,28 @@ export function useHadithSearch(): UseHadithSearchResult {
     })();
 
     return () => controller.abort();
-  }, []);
+  }, [retryTick]);
+
+  // 1b. Load verified multilingual editions for the active Hadith language
+  useEffect(() => {
+    const controller = new AbortController();
+    setEditionsLoaded(false);
+    (async () => {
+      try {
+        const data = await fetchHadithEditions(activeLang, controller.signal);
+        if (!controller.signal.aborted) {
+          setAvailableEditions(Array.isArray(data.editions) ? data.editions : []);
+          setEditionsLoaded(true);
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setAvailableEditions([]);
+          setEditionsLoaded(false);
+        }
+      }
+    })();
+    return () => controller.abort();
+  }, [activeLang, retryTick]);
 
   // 2. Debounce query updates (300ms)
   useEffect(() => {
@@ -288,7 +354,7 @@ export function useHadithSearch(): UseHadithSearchResult {
     return () => {
       abortRef.current?.abort();
     };
-  }, [runSearch]);
+  }, [runSearch, retryTick]);
 
   const submitQueryNow = useCallback(
     (overrideQuery?: string) => {
@@ -390,5 +456,12 @@ export function useHadithSearch(): UseHadithSearchResult {
     clearFilter,
     clearAll,
     loadMore,
+    activeLang,
+    setActiveLang,
+    availableEditions,
+    editionsLoaded,
+    usingFallback,
+    degradedReason,
+    retry,
   };
 }
