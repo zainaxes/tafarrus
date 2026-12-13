@@ -16,6 +16,7 @@ import {
   loadTadabburPackManifest,
   loadWbwMeaningsForLanguage,
   mergeWbwLanguageIntoPack,
+  applyCachedWbwToPack,
   type SurahMeta,
 } from './realCorpusService';
 import type {
@@ -585,7 +586,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 });
                 finalPack = mergeWbwLanguageIntoPack(enriched, activeWbwLang, langMap);
               }
-              if (active) setPack(finalPack);
+              if (active) setPack(applyCachedWbwToPack(finalPack));
             })
             .catch(() => {})
             .finally(() => {
@@ -1821,16 +1822,12 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
 
       setEnrichingSurah(true);
       try {
-        let workingPack = targetPack;
-        if (!workingPack.ayahs[0]?.words[0]?.meaning_en) {
-          workingPack = await enrichRealSurah(workingPack.surah, reciterId, packBaseUrl);
-        }
         const [primaryWbw, secondaryWbw] = await Promise.all([
           !hasPrimaryWbw
             ? loadWbwMeaningsForLanguage({
-                surah: workingPack.surah,
+                surah: targetPack.surah,
                 lang,
-                pack: workingPack,
+                pack: targetPack,
                 ayahTranslationsByNum: primaryR2MapRef.current,
                 targetAyahNums,
                 reciterId,
@@ -1838,22 +1835,25 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             : Promise.resolve({}),
           compLang && !hasSecondaryWbw
             ? loadWbwMeaningsForLanguage({
-                surah: workingPack.surah,
+                surah: targetPack.surah,
                 lang: compLang,
-                pack: workingPack,
+                pack: targetPack,
                 ayahTranslationsByNum: secondaryR2Map,
                 targetAyahNums,
                 reciterId,
               })
             : Promise.resolve({}),
         ]);
-        if (Object.keys(primaryWbw).length > 0) {
-          workingPack = mergeWbwLanguageIntoPack(workingPack, lang, primaryWbw);
-        }
-        if (compLang && Object.keys(secondaryWbw).length > 0) {
-          workingPack = mergeWbwLanguageIntoPack(workingPack, compLang, secondaryWbw);
-        }
-        setPack(workingPack);
+        setPack((prev) => {
+          let next = prev || targetPack;
+          if (Object.keys(primaryWbw).length > 0) {
+            next = mergeWbwLanguageIntoPack(next, lang, primaryWbw);
+          }
+          if (compLang && Object.keys(secondaryWbw).length > 0) {
+            next = mergeWbwLanguageIntoPack(next, compLang, secondaryWbw);
+          }
+          return next;
+        });
       } catch {
         // fail gracefully without cross-language leakage
       } finally {
