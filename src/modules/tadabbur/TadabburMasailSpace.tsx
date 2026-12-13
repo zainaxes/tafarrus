@@ -9,6 +9,7 @@ import {
   searchMasailEntries,
   type VerifiedMasalaItem,
 } from './verifiedSunniCorpus';
+import { MASAIL_URDU_FONT } from './masail/masailScriptUtils';
 
 export interface TadabburMasailSpaceProps {
   theme: TadabburColorScheme;
@@ -16,7 +17,7 @@ export interface TadabburMasailSpaceProps {
 }
 
 const TOPICS = ['All', 'Taharah', 'Salah', 'Sawm', 'Zakat', 'Muamalat'] as const;
-const URDU_FONT = "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif";
+const URDU_FONT = MASAIL_URDU_FONT;
 const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
 
 export const TadabburMasailSpace: React.FC<TadabburMasailSpaceProps> = ({
@@ -198,12 +199,17 @@ export const TadabburMasailSpace: React.FC<TadabburMasailSpaceProps> = ({
 
                 <h3
                   dir={lang === 'ur' ? 'rtl' : 'ltr'}
+                  lang={lang === 'ur' ? 'ur' : 'en'}
                   style={{
                     margin: 0,
                     fontFamily: lang === 'ur' ? URDU_FONT : SANS_FONT,
-                    fontSize: lang === 'ur' ? 21 : 17,
-                    fontWeight: 600,
-                    lineHeight: lang === 'ur' ? 2.2 : 1.45,
+                    fontSize: lang === 'ur' ? 20 : 17,
+                    fontWeight: lang === 'ur' ? 400 : 600,
+                    letterSpacing: lang === 'ur' ? 0 : undefined,
+                    wordSpacing: lang === 'ur' ? '0.06em' : undefined,
+                    fontFeatureSettings: lang === 'ur' ? '"kern" 1, "liga" 1, "calt" 1' : undefined,
+                    lineHeight: lang === 'ur' ? 2.45 : 1.45,
+                    paddingBlock: lang === 'ur' ? 4 : 0,
                     color: palette.text,
                     textAlign: lang === 'ur' ? 'right' : 'left',
                   }}
@@ -213,11 +219,17 @@ export const TadabburMasailSpace: React.FC<TadabburMasailSpaceProps> = ({
 
                 <p
                   dir={lang === 'ur' ? 'rtl' : 'ltr'}
+                  lang={lang === 'ur' ? 'ur' : 'en'}
                   style={{
                     margin: 0,
                     fontFamily: lang === 'ur' ? URDU_FONT : SANS_FONT,
-                    fontSize: lang === 'ur' ? 19 : 14.5,
-                    lineHeight: lang === 'ur' ? 2.4 : 1.78,
+                    fontSize: lang === 'ur' ? 18 : 14.5,
+                    fontWeight: 400,
+                    letterSpacing: lang === 'ur' ? 0 : undefined,
+                    wordSpacing: lang === 'ur' ? '0.06em' : undefined,
+                    fontFeatureSettings: lang === 'ur' ? '"kern" 1, "liga" 1, "calt" 1' : undefined,
+                    lineHeight: lang === 'ur' ? 2.5 : 1.78,
+                    paddingBlock: lang === 'ur' ? 4 : 0,
                     color: palette.textSecondary,
                     textAlign: lang === 'ur' ? 'right' : 'left',
                   }}

@@ -1,4 +1,9 @@
 import { detectHadithCitation, sanitizeEntryId } from './searchUtils';
+import {
+  cleanMasailDisplayText,
+  scoreMasailTextCorruption,
+} from '../../modules/tadabbur/masail/masailScriptUtils';
+import { FALLBACK_MASAIL_ENTRIES } from '../../modules/tadabbur/masail/masailFallbackCatalog';
 import type {
   HadithEditionDto,
   HadithEntryDto,
@@ -6,6 +11,36 @@ import type {
   MasailEntryDto,
   R2BucketLike,
 } from './types';
+
+function sanitizeMasailEntryDto(item: MasailEntryDto): MasailEntryDto {
+  const isUr = item.language === 'ur';
+  return {
+    ...item,
+    title_en: cleanMasailDisplayText(item.title_en, 'en'),
+    title_ur: item.title_ur ? cleanMasailDisplayText(item.title_ur, 'ur') : item.title_ur,
+    short_answer_en: cleanMasailDisplayText(item.short_answer_en, 'en'),
+    short_answer_ur: item.short_answer_ur
+      ? cleanMasailDisplayText(item.short_answer_ur, 'ur')
+      : item.short_answer_ur,
+    verbatim_text: cleanMasailDisplayText(item.verbatim_text, isUr ? 'ur' : 'en'),
+    conditions: Array.isArray(item.conditions)
+      ? item.conditions.map((c) => (typeof c === 'string' ? cleanMasailDisplayText(c) : c))
+      : [],
+  };
+}
+
+function getCuratedFallbackDtos(): MasailEntryDto[] {
+  return FALLBACK_MASAIL_ENTRIES.map((e) => ({
+    ...e,
+    book_title_en: e.book_title_en ?? null,
+    book_title_ur: e.book_title_ur ?? null,
+    book_author_en: e.book_author_en ?? null,
+    book_author_ur: e.book_author_ur ?? null,
+    book_priority: e.book_priority ?? 1,
+    conditions: [...(e.conditions || [])],
+    pdf_ref: { ...(e.pdf_ref || {}) } as Record<string, unknown>,
+  }));
+}
 
 export const READER_TO_PACK_BOOK: Record<string, string> = {
   'sahih-bukhari': 'bukhari',
@@ -725,20 +760,21 @@ export async function searchR2MasailEntries(
   };
 
   const ocrCorruptionPenalty = (item: MasailEntryDto): number => {
-    const ur = `${item.title_ur || ''} ${item.short_answer_ur || ''}`;
-    // Corrupted Urdu OCR commonly injects mismatched ASCII brackets/pipes/tildes into Nastaliq lines.
-    if (/[\[\]{}|~^\\]/.test(ur)) return 120;
-    return 0;
+    return scoreMasailTextCorruption(item);
   };
 
   const landingQualityRank = (item: MasailEntryDto): number => {
-    let rank = ocrCorruptionPenalty(item) > 0 ? -100 : 0;
+    const corr = ocrCorruptionPenalty(item);
+    let rank = corr > 0 ? -corr : 10;
     const enAns = item.short_answer_en || '';
     if (enAns && !enAns.includes('(see Urdu verbatim book text)')) rank += 25;
+    if (item.short_answer_ur && item.title_ur && corr === 0) rank += 30;
     if (item.language === 'en') rank += 15;
     if (item.is_essential) rank += 5;
     return rank;
   };
+
+  const curatedPool = getCuratedFallbackDtos().filter(matchesFilter);
 
   if (!query) {
     if (categorySlug) {
@@ -748,17 +784,31 @@ export async function searchR2MasailEntries(
           `tadabbur/masail/cat/${categorySlug}.json`,
           true
         )) ?? [];
-      return catItems
-        .filter(matchesFilter)
+      const seen = new Set<string>();
+      const merged: MasailEntryDto[] = [];
+      for (const item of [...curatedPool, ...catItems]) {
+        if (!item || !item.id || seen.has(item.id) || !matchesFilter(item)) continue;
+        seen.add(item.id);
+        if (ocrCorruptionPenalty(item) < 300) merged.push(item);
+      }
+      return merged
         .sort((a, b) => landingQualityRank(b) - landingQualityRank(a))
-        .slice(offset, offset + limit);
+        .slice(offset, offset + limit)
+        .map(sanitizeMasailEntryDto);
     }
     const essential =
       (await readR2Json<MasailEntryDto[]>(bucket, 'tadabbur/masail/essential.json', true)) ?? [];
-    return essential
-      .filter(matchesFilter)
+    const seen = new Set<string>();
+    const merged: MasailEntryDto[] = [];
+    for (const item of [...curatedPool, ...essential]) {
+      if (!item || !item.id || seen.has(item.id) || !matchesFilter(item)) continue;
+      seen.add(item.id);
+      if (ocrCorruptionPenalty(item) < 300) merged.push(item);
+    }
+    return merged
       .sort((a, b) => landingQualityRank(b) - landingQualityRank(a))
-      .slice(offset, offset + limit);
+      .slice(offset, offset + limit)
+      .map(sanitizeMasailEntryDto);
   }
 
   const phrase = query.toLowerCase();
@@ -788,6 +838,12 @@ export async function searchR2MasailEntries(
     }
     const batches = await Promise.all(reads);
     const seen = new Set<string>();
+    for (const cItem of curatedPool) {
+      if (!seen.has(cItem.id)) {
+        seen.add(cItem.id);
+        pool.push(cItem);
+      }
+    }
     for (const arr of batches) {
       if (!Array.isArray(arr)) continue;
       for (const item of arr) {
@@ -802,6 +858,8 @@ export async function searchR2MasailEntries(
   const scored: Array<{ entry: MasailEntryDto; score: number }> = [];
   for (const item of pool) {
     if (!matchesFilter(item)) continue;
+    const corruption = ocrCorruptionPenalty(item);
+    if (corruption >= 300) continue;
     const blob = [
       item.title_en,
       item.title_ur,
@@ -819,7 +877,10 @@ export async function searchR2MasailEntries(
         item.short_answer_en && !item.short_answer_en.includes('(see Urdu verbatim book text)')
           ? 8
           : 0;
-      const cleanScore = s + (item.is_essential ? 5 : 0) + enBoost - ocrCorruptionPenalty(item);
+      const cleanUrBoost =
+        item.title_ur && item.short_answer_ur && corruption === 0 ? 12 : 0;
+      const cleanScore =
+        s + (item.is_essential ? 5 : 0) + enBoost + cleanUrBoost - corruption;
       scored.push({ entry: item, score: cleanScore });
     }
   }
@@ -829,5 +890,5 @@ export async function searchR2MasailEntries(
     return (a.entry.book_priority ?? 100) - (b.entry.book_priority ?? 100);
   });
 
-  return scored.slice(offset, offset + limit).map((s) => s.entry);
+  return scored.slice(offset, offset + limit).map((s) => sanitizeMasailEntryDto(s.entry));
 }

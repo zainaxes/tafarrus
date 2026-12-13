@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { TadabburColorScheme } from '../tadabburState';
 import type { MasailCategory } from './types';
+import { MASAIL_URDU_FONT } from './masailScriptUtils';
 
 export interface MasailFilterDrawerProps {
   open: boolean;
@@ -13,7 +14,7 @@ export interface MasailFilterDrawerProps {
   onClose: () => void;
 }
 
-const URDU_FONT = "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Amiri', serif";
+const URDU_FONT = MASAIL_URDU_FONT;
 
 export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
   open,
@@ -395,11 +396,17 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                         </div>
                         <div
                           dir="rtl"
+                          lang="ur"
                           style={{
-                            fontSize: 12.5,
+                            fontSize: 15,
                             color: textSecondary,
                             fontFamily: URDU_FONT,
-                            lineHeight: 1.5,
+                            fontWeight: 400,
+                            letterSpacing: 0,
+                            wordSpacing: '0.06em',
+                            fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
+                            lineHeight: 2.25,
+                            paddingBlock: 2,
                             marginTop: 2,
                             unicodeBidi: 'isolate',
                           }}

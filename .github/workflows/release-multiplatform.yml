@@ -15,7 +15,7 @@ on:
 
 concurrency:
   group: release-multiplatform
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' && github.event_name == 'push' }}
 
 permissions:
   contents: write
@@ -137,18 +137,32 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: 'gradle'
 
       - name: Sync app version metadata
         run: node scripts/sync-release-version.js "${{ needs.prepare.outputs.version }}"
 
       - name: Install dependencies & build web dist
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.EXPO_PUBLIC_TURNSTILE_SITE_KEY }}
+          EXPO_PUBLIC_SITE_ORIGIN: https://taffarus.com
+          EXPO_PUBLIC_MEDIA_ORIGIN: https://taffarusmain.taffarus.com
+          EXPO_PUBLIC_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_R2_PUBLIC_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_QURAN_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
         run: |
-          npm install --legacy-peer-deps
+          bun install --frozen-lockfile
           npm run build
           npx cap sync android
 
@@ -156,6 +170,7 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing ANDROID_KEYSTORE_BASE64 secret"; exit 1; }
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/taffarus-release.jks
           chmod 600 /tmp/taffarus-release.jks
           keytool -list -v -keystore /tmp/taffarus-release.jks \
@@ -173,11 +188,17 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDirectRelease bundlePlaystoreRelease --no-daemon
-          APK_PATH=$(find app/build/outputs/apk/direct -name "*.apk" | head -n 1)
+          ./gradlew assembleDirectRelease bundlePlaystoreRelease --no-daemon --stacktrace
+          APK_PATH=$(find app/build/outputs/apk/direct -name "*.apk" ! -name "*-unsigned.apk" | head -n 1)
           AAB_PATH=$(find app/build/outputs/bundle -name "*.aab" | head -n 1)
-          test -n "$APK_PATH" && cp "$APK_PATH" ../Taffarus-Android.apk
-          test -n "$AAB_PATH" && cp "$AAB_PATH" ../Taffarus-PlayStore.aab
+          test -s "$APK_PATH" || { echo "Missing signed direct APK output"; exit 1; }
+          test -s "$AAB_PATH" || { echo "Missing signed Play Store AAB output"; exit 1; }
+          cp "$APK_PATH" ../Taffarus-Android.apk
+          cp "$AAB_PATH" ../Taffarus-PlayStore.aab
+          APKSIGNER=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name "apksigner" 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs ../Taffarus-Android.apk
+          fi
 
       - name: Cleanup keystore
         if: always()
@@ -187,6 +208,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: taffarus-android
+          if-no-files-found: error
           path: |
             Taffarus-Android.apk
             Taffarus-PlayStore.aab
@@ -215,6 +237,9 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Setup Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -229,8 +254,8 @@ jobs:
       - name: Sync Tauri & app version to release tag
         run: node scripts/sync-release-version.js "${{ needs.prepare.outputs.version }}"
 
-      - name: Install npm dependencies
-        run: npm install --legacy-peer-deps
+      - name: Install dependencies (frozen bun.lock)
+        run: bun install --frozen-lockfile
 
       - name: Build Tauri App & Updater Bundles
         uses: tauri-apps/tauri-action@v0
@@ -238,6 +263,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.EXPO_PUBLIC_TURNSTILE_SITE_KEY }}
+          EXPO_PUBLIC_SITE_ORIGIN: https://taffarus.com
+          EXPO_PUBLIC_MEDIA_ORIGIN: https://taffarusmain.taffarus.com
+          EXPO_PUBLIC_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_R2_PUBLIC_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_QURAN_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
         with:
           tauriScript: npx tauri
           tagName: ${{ needs.prepare.outputs.tag }}

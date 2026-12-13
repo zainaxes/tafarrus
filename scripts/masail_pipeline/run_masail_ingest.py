@@ -84,7 +84,12 @@ BBOX_TITLE_RE = re.compile(r"bbox\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)")
 X_WCONF_RE = re.compile(r"x_wconf\s+(\d+)")
 
 URDU_CHAR_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]")
-URDU_CORRUPT_RE = re.compile(r"[\uFFFD□■▪◊]|(?:[^\s\u0600-\u06FF\w.,:;()\[\]؟،۔\-/'\"!?]{3,})")
+URDU_CORRUPT_RE = re.compile(
+    r"[\uFFFD□■▪◊~^|\\]|[\u0600-\u06FF]\d|\d[\u0600-\u06FF]|(?:[^\s\u0600-\u06FF\w.,:;()\[\]؟،۔\-/'\"!?]{3,})"
+)
+COLOPHON_NOISE_RE = re.compile(
+    r"(?:ٹون\s*[:\s]*0\d|فون\s*[:\s]*0\d|مکتبۃ\s*المدین|مکخبہ\s*المد|مجلس\s*المدین|مدنی\s*انعامات|اسلائی\s*بہنو)"
+)
 
 ROMAN_URDU_SYNONYMS: Dict[str, List[str]] = {
     "wudu": ["wuzu", "wazu", "وضو"],
@@ -538,6 +543,9 @@ def score_urdu_ocr_quality(text: str, hocr_wconf: Optional[float]) -> Tuple[floa
     if not is_urdu:
         conf = hocr_wconf if hocr_wconf is not None else 0.92
         return round(conf, 3), conf >= 0.70
+
+    if COLOPHON_NOISE_RE.search(text):
+        return 0.2, False
 
     # Strict Urdu OCR quality gate
     corruption_ratio = corrupt_hits / max(1, len(text.split()))

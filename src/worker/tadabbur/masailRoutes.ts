@@ -1,4 +1,5 @@
 import { readValidatedJsonObject, tadabburError, tadabburJson } from './cors';
+import { cleanMasailDisplayText } from '../../modules/tadabbur/masail/masailScriptUtils';
 import {
   loadR2MasailEntryById,
   loadR2MasailManifest,
@@ -58,6 +59,8 @@ interface MasailEntryDbRow {
 }
 
 function hydrateMasailEntry(row: MasailEntryDbRow): MasailEntryDto {
+  const isUr = row.language === 'ur';
+  const rawConditions = safeJsonParse<unknown[]>(row.conditions_json, []);
   return {
     id: row.id,
     book_slug: row.book_slug,
@@ -69,13 +72,15 @@ function hydrateMasailEntry(row: MasailEntryDbRow): MasailEntryDto {
     language: row.language,
     category_slug: row.category_slug,
     subcategory_slug: row.subcategory_slug,
-    title_en: row.title_en,
-    title_ur: row.title_ur ?? null,
+    title_en: cleanMasailDisplayText(row.title_en, 'en'),
+    title_ur: row.title_ur ? cleanMasailDisplayText(row.title_ur, 'ur') : null,
     ruling_tag: row.ruling_tag ?? null,
-    short_answer_en: row.short_answer_en,
-    short_answer_ur: row.short_answer_ur ?? null,
-    verbatim_text: row.verbatim_text,
-    conditions: safeJsonParse<unknown[]>(row.conditions_json, []),
+    short_answer_en: cleanMasailDisplayText(row.short_answer_en, 'en'),
+    short_answer_ur: row.short_answer_ur ? cleanMasailDisplayText(row.short_answer_ur, 'ur') : null,
+    verbatim_text: cleanMasailDisplayText(row.verbatim_text, isUr ? 'ur' : 'en'),
+    conditions: Array.isArray(rawConditions)
+      ? rawConditions.map((c) => (typeof c === 'string' ? cleanMasailDisplayText(c) : c))
+      : [],
     user_questions_text: row.user_questions_text || '',
     is_essential: Boolean(row.is_essential),
     pdf_ref: safeJsonParse<Record<string, unknown>>(row.pdf_ref_json, {}),

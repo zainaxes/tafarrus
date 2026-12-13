@@ -137,6 +137,30 @@ function applyHtmlSecurityHeaders(response, allowFrameEmbed = false) {
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB cap
 const MAX_REDIRECTS = 5;
+const MEDIA_REDIRECT_CACHE_TTL_MS = 10 * 60 * 1000;
+const resolvedMediaRedirectCache = new Map();
+
+function getCachedMediaRedirect(sourceKey) {
+  const entry = resolvedMediaRedirectCache.get(sourceKey);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    resolvedMediaRedirectCache.delete(sourceKey);
+    return null;
+  }
+  return entry.target;
+}
+
+function setCachedMediaRedirect(sourceKey, targetUrl) {
+  if (!targetUrl || sourceKey === targetUrl.toString()) return;
+  if (resolvedMediaRedirectCache.size >= 200) {
+    const firstKey = resolvedMediaRedirectCache.keys().next().value;
+    if (firstKey) resolvedMediaRedirectCache.delete(firstKey);
+  }
+  resolvedMediaRedirectCache.set(sourceKey, {
+    target: targetUrl,
+    expiresAt: Date.now() + MEDIA_REDIRECT_CACHE_TTL_MS,
+  });
+}
 
 const ALLOWED_IMAGE_HOST_SUFFIXES = [
   'archive.org',
@@ -331,9 +355,13 @@ async function fetchWithSafeRedirects(
   allowlist,
   fetchInit = {},
   timeoutMs = 8000,
-  maxRetries = 1
+  maxRetries = 1,
+  extraOptions = {}
 ) {
   let lastResult = { errorStatus: 502, errorMessage: 'Upstream fetch failed' };
+  const cfOpts = extraOptions.disableCfCache
+    ? { cacheTtl: 0, cacheEverything: false }
+    : undefined;
 
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
     let currentUrl = initialUrl;
@@ -346,6 +374,7 @@ async function fetchWithSafeRedirects(
       try {
         upstream = await fetch(currentUrl.toString(), {
           ...fetchInit,
+          ...(cfOpts ? { cf: cfOpts } : {}),
           redirect: 'manual',
           signal: controller.signal,
         });
@@ -571,26 +600,53 @@ async function handleMediaProxy(request, envOrOptions = {}, maybeOptions = {}) {
   const upstreamHeaders = {
     'User-Agent': 'TaffarusAudioStream/1.0 (+https://taffarus.com)',
   };
+  let requestedRange = null;
   if (isLiveRadio) {
     upstreamHeaders['Icy-MetaData'] = '0';
     upstreamHeaders.Accept = 'audio/mpeg, audio/aac, audio/*;q=0.9, */*;q=0.5';
   } else {
     const rangeHeader = request.headers.get('range');
     if (rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader.trim())) {
-      upstreamHeaders.Range = rangeHeader.trim();
+      requestedRange = rangeHeader.trim();
+      upstreamHeaders.Range = requestedRange;
     }
   }
 
-  const { upstream, errorStatus, errorMessage } = await fetchWithSafeRedirects(
-    initialUrl,
+  const sourceKey = initialUrl.toString();
+  const cachedTarget = !isLiveRadio ? getCachedMediaRedirect(sourceKey) : null;
+  const targetUrl = cachedTarget || initialUrl;
+
+  let { upstream, finalUrl, errorStatus, errorMessage } = await fetchWithSafeRedirects(
+    targetUrl,
     ALLOWED_MEDIA_HOST_SUFFIXES,
     {
       method: request.method,
       headers: upstreamHeaders,
     },
-    8000,
-    1
+    15000,
+    1,
+    { disableCfCache: !isLiveRadio }
   );
+
+  // If a cached Archive.org / CDN mirror node expired or rejected the request, retry from the origin URL once.
+  if (cachedTarget && (errorStatus || !upstream || (!upstream.ok && upstream.status !== 206))) {
+    resolvedMediaRedirectCache.delete(sourceKey);
+    const retryRes = await fetchWithSafeRedirects(
+      initialUrl,
+      ALLOWED_MEDIA_HOST_SUFFIXES,
+      {
+        method: request.method,
+        headers: upstreamHeaders,
+      },
+      15000,
+      1,
+      { disableCfCache: !isLiveRadio }
+    );
+    upstream = retryRes.upstream;
+    finalUrl = retryRes.finalUrl;
+    errorStatus = retryRes.errorStatus;
+    errorMessage = retryRes.errorMessage;
+  }
 
   if (errorStatus) return jsonResponse({ error: errorMessage }, errorStatus, 0);
   if (!upstream || (!upstream.ok && upstream.status !== 206)) {
@@ -599,6 +655,9 @@ async function handleMediaProxy(request, envOrOptions = {}, maybeOptions = {}) {
       upstream && upstream.status === 404 ? 404 : 502,
       0
     );
+  }
+  if (!isLiveRadio && finalUrl) {
+    setCachedMediaRedirect(sourceKey, finalUrl);
   }
 
   const rawCt = (upstream.headers.get('content-type') || '').toLowerCase();
@@ -647,12 +706,198 @@ async function handleMediaProxy(request, envOrOptions = {}, maybeOptions = {}) {
           .slice(0, 120) || 'taffarus-audio.mp3';
       respHeaders.set('Content-Disposition', `attachment; filename="${safeFile}"`);
     }
+
+    // Safety net: if an upstream ignores Range: bytes=0-N (<= 4 MB) and returns 200 for a huge file,
+    // slice the bounded prefix so PDF.js header probes never trigger a 500 MB hang.
+    const upstreamLen = Number(upstream.headers.get('content-length') || 0);
+    if (
+      request.method === 'GET' &&
+      upstream.status === 200 &&
+      requestedRange &&
+      upstreamLen > 8 * 1024 * 1024 &&
+      upstream.body
+    ) {
+      const rm = requestedRange.match(/^bytes=(\d+)-(\d+)$/i);
+      if (rm) {
+        const rStart = Number.parseInt(rm[1], 10);
+        const rEnd = Math.min(upstreamLen - 1, Number.parseInt(rm[2], 10));
+        const sliceLen = rEnd - rStart + 1;
+        if (rStart === 0 && sliceLen > 0 && sliceLen <= 4 * 1024 * 1024) {
+          const reader = upstream.body.getReader();
+          let remaining = sliceLen;
+          const slicedStream = new ReadableStream({
+            async pull(controller) {
+              if (remaining <= 0) {
+                try {
+                  await reader.cancel();
+                } catch {}
+                controller.close();
+                return;
+              }
+              const { value, done } = await reader.read();
+              if (done || !value) {
+                controller.close();
+                return;
+              }
+              if (value.byteLength >= remaining) {
+                controller.enqueue(value.subarray(0, remaining));
+                remaining = 0;
+                try {
+                  await reader.cancel();
+                } catch {}
+                controller.close();
+              } else {
+                controller.enqueue(value);
+                remaining -= value.byteLength;
+              }
+            },
+            cancel() {
+              try {
+                return reader.cancel();
+              } catch {
+                return Promise.resolve();
+              }
+            },
+          });
+          respHeaders.set('Content-Range', `bytes 0-${rEnd}/${upstreamLen}`);
+          respHeaders.set('Content-Length', String(sliceLen));
+          return new Response(slicedStream, { status: 206, headers: respHeaders });
+        }
+      }
+    }
   }
 
   return new Response(request.method === 'HEAD' ? null : upstream.body, {
     status: upstream.status,
     headers: respHeaders,
   });
+}
+
+async function handleArchiveBookMetadata(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return jsonResponse({ error: 'Method not allowed' }, 405, 0);
+  }
+  const reqUrl = new URL(request.url);
+  const parsed = parseAllowlistedUrl(reqUrl.searchParams.get('url'), ['archive.org']);
+  if (!parsed) {
+    return jsonResponse({ error: 'Invalid or non-archive.org URL' }, 400, 0);
+  }
+
+  const m = parsed.pathname.match(/^\/download\/([^/]+)\/(.+)$/i);
+  if (!m) {
+    return jsonResponse({ error: 'Not an archive.org download path' }, 400, 0);
+  }
+  const identifier = decodeURIComponent(m[1]).replace(/[^a-zA-Z0-9._-]/g, '');
+  const rawFilename = decodeURIComponent(m[2]).split('/').pop() || '';
+  const stem = rawFilename.replace(/\.pdf$/i, '');
+  if (!identifier || !stem) {
+    return jsonResponse({ error: 'Missing archive identifier or filename' }, 400, 0);
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  let meta;
+  try {
+    const resp = await fetch(`https://archive.org/metadata/${encodeURIComponent(identifier)}`, {
+      headers: { 'User-Agent': 'TaffarusBookReader/1.0 (+https://taffarus.com)' },
+      signal: controller.signal,
+    });
+    if (!resp.ok) {
+      return jsonResponse({ error: `Archive metadata returned HTTP ${resp.status}` }, 502, 0);
+    }
+    meta = await resp.json();
+  } catch {
+    return jsonResponse({ error: 'Archive metadata lookup timed out' }, 504, 0);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const files = Array.isArray(meta?.files) ? meta.files : [];
+  const server = String(meta?.d1 || meta?.d2 || meta?.server || '').trim();
+  const dir = String(meta?.dir || '').trim();
+  const stemLower = stem.toLowerCase();
+
+  // Check if a lighter exact-stem PDF derivative (e.g. text/compressed PDF under 140 MB) exists
+  const origFile = files.find((f) => String(f?.name || '').toLowerCase() === rawFilename.toLowerCase());
+  const origBytes = Number(origFile?.size || 0);
+  const smallerCandidate = files.find((f) => {
+    const fn = String(f?.name || '');
+    const fnLower = fn.toLowerCase();
+    const sz = Number(f?.size || 0);
+    return (
+      fnLower === `${stemLower}.pdf` &&
+      fn !== rawFilename &&
+      sz > 64 * 1024 &&
+      sz <= 140 * 1024 * 1024 &&
+      (!origBytes || sz < origBytes * 0.75)
+    );
+  });
+
+  // Check if Archive.org BookReader JP2 page images exist for instant page-by-page viewing
+  const jp2Name = `${stem}_jp2.zip`;
+  const jp2File =
+    files.find((f) => String(f?.name || '').toLowerCase() === jp2Name.toLowerCase()) ||
+    files.find((f) => String(f?.name || '').toLowerCase().endsWith('_jp2.zip'));
+  let pageCount = Number(jp2File?.filecount || meta?.metadata?.imagecount || 0) || 0;
+
+  let scandataPages = 0;
+  const scandataFile =
+    files.find((f) => String(f?.name || '').toLowerCase() === `${stemLower}_scandata.xml`) ||
+    files.find((f) => String(f?.name || '').toLowerCase().endsWith('_scandata.xml'));
+  if (!pageCount && scandataFile && server && dir) {
+    try {
+      const scCtrl = new AbortController();
+      const scTimer = setTimeout(() => scCtrl.abort(), 5000);
+      const scUrl = `https://${server}${dir}/${encodeURIComponent(String(scandataFile.name))}`;
+      const scResp = await fetch(scUrl, {
+        headers: { Range: 'bytes=-4096', 'User-Agent': 'TaffarusBookReader/1.0 (+https://taffarus.com)' },
+        signal: scCtrl.signal,
+      });
+      clearTimeout(scTimer);
+      if (scResp.ok || scResp.status === 206) {
+        const tailXml = await scResp.text();
+        const leafMatches = [...tailXml.matchAll(/<page\s+leafNum="(\d+)"/gi)];
+        if (leafMatches.length > 0) {
+          scandataPages = Number.parseInt(leafMatches[leafMatches.length - 1][1], 10) || 0;
+        }
+        if (!scandataPages) {
+          const lc = tailXml.match(/<leafCount>(\d+)<\/leafCount>/i);
+          if (lc) scandataPages = Number.parseInt(lc[1], 10) || 0;
+        }
+      }
+    } catch {
+      // Optional scandata count
+    }
+  }
+
+  const resolvedPages = pageCount || scandataPages || 0;
+  const jp2ZipName = jp2File ? String(jp2File.name) : '';
+  const jp2Stem = jp2ZipName.replace(/_jp2\.zip$/i, '');
+  const canBookReader = Boolean(server && dir && jp2ZipName && jp2Stem);
+
+  return jsonResponse(
+    {
+      ok: true,
+      identifier,
+      originalBytes: origBytes || null,
+      smallerPdfUrl: smallerCandidate
+        ? `https://archive.org/download/${encodeURIComponent(identifier)}/${encodeURIComponent(String(smallerCandidate.name))}`
+        : null,
+      smallerPdfBytes: smallerCandidate ? Number(smallerCandidate.size || 0) : null,
+      bookReader: canBookReader
+        ? {
+            server,
+            dir,
+            identifier,
+            zipPath: `${dir}/${jp2ZipName}`,
+            filePrefix: `${jp2Stem}_jp2/${jp2Stem}_`,
+            pageCount: resolvedPages,
+          }
+        : null,
+    },
+    200,
+    3600
+  );
 }
 
 // ============================================================================
@@ -2607,6 +2852,10 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
     if (pathname === '/api/media') {
       return handleMediaProxy(request, env);
+    }
+
+    if (pathname === '/api/archive-book') {
+      return handleArchiveBookMetadata(request);
     }
 
     if (pathname === '/api/radio-proxy') {

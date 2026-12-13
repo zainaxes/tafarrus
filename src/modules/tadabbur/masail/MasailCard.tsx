@@ -7,6 +7,13 @@ import {
   type MasailEntry,
   type RulingBadgeTone,
 } from './types';
+import {
+  cleanMasailDisplayText,
+  detectMasailScript,
+  MASAIL_ARABIC_FONT,
+  MASAIL_URDU_FONT,
+  splitMasailScriptSegments,
+} from './masailScriptUtils';
 
 export interface MasailCardProps {
   entry: MasailEntry;
@@ -18,7 +25,59 @@ export interface MasailCardProps {
   onOpenPdfViewer: (entry: MasailEntry) => void;
 }
 
-const URDU_FONT = "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Amiri', serif";
+const URDU_STYLE_BASE: React.CSSProperties = {
+  fontFamily: MASAIL_URDU_FONT,
+  fontWeight: 400,
+  letterSpacing: 0,
+  wordSpacing: '0.06em',
+  fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
+  paddingBlock: 4,
+  overflow: 'visible',
+};
+
+const ARABIC_STYLE_BASE: React.CSSProperties = {
+  fontFamily: MASAIL_ARABIC_FONT,
+  fontWeight: 400,
+  letterSpacing: 0,
+  fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
+  paddingBlock: 2,
+  overflow: 'visible',
+};
+
+function renderScriptAwareText(
+  text: string,
+  preferredRtlScript: 'urdu' | 'arabic' = 'urdu'
+): React.ReactNode {
+  const segments = splitMasailScriptSegments(text, preferredRtlScript);
+  if (segments.length <= 1 && (!segments[0] || segments[0].script === 'latin')) {
+    return text;
+  }
+  return segments.map((seg, i) => {
+    if (seg.script === 'latin') {
+      return <React.Fragment key={i}>{seg.text}</React.Fragment>;
+    }
+    const isArabic = seg.script === 'arabic';
+    return (
+      <span
+        key={i}
+        dir="rtl"
+        lang={isArabic ? 'ar' : 'ur'}
+        style={{
+          fontFamily: isArabic ? MASAIL_ARABIC_FONT : MASAIL_URDU_FONT,
+          fontWeight: 400,
+          letterSpacing: 0,
+          wordSpacing: isArabic ? undefined : '0.06em',
+          fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
+          fontSize: isArabic ? '1.12em' : '1.18em',
+          lineHeight: isArabic ? 2.1 : 2.35,
+          unicodeBidi: 'isolate',
+        }}
+      >
+        {seg.text}
+      </span>
+    );
+  });
+}
 
 function getToneStyles(tone: RulingBadgeTone, isLight: boolean) {
   if (tone === 'rose') {
@@ -67,12 +126,23 @@ export const MasailCard: React.FC<MasailCardProps> = ({
   const toneStyle = getToneStyles(tone, isLight);
   const rulingLabel = formatRulingLabel(entry.ruling_tag);
   const citationLabel = formatMasailCitationLabel(entry);
+  const titleEn = cleanMasailDisplayText(entry.title_en, 'en');
+  const titleUr = cleanMasailDisplayText(entry.title_ur, 'ur');
+  const shortAnswerEn = cleanMasailDisplayText(entry.short_answer_en, 'en');
+  const shortAnswerUr = cleanMasailDisplayText(entry.short_answer_ur, 'ur');
+  const verbatimText = cleanMasailDisplayText(
+    entry.verbatim_text,
+    entry.language === 'ur' ? 'ur' : 'en'
+  );
+  const verbatimScript = detectMasailScript(verbatimText);
   const conditions = Array.isArray(entry.conditions)
-    ? entry.conditions.filter((c) => typeof c === 'string' && c.trim().length > 0)
+    ? entry.conditions
+        .filter((c) => typeof c === 'string' && c.trim().length > 0)
+        .map((c) => cleanMasailDisplayText(c))
     : [];
 
   const handleCopyCitation = async () => {
-    const textToCopy = `${entry.title_en}\n${entry.short_answer_en}\nSource: ${citationLabel}`;
+    const textToCopy = `${titleEn}\n${shortAnswerEn}\nSource: ${citationLabel}`;
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(textToCopy);
@@ -193,59 +263,73 @@ export const MasailCard: React.FC<MasailCardProps> = ({
       {/* Body: Title + Direct Short Answer */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <h3
+          dir="auto"
           style={{
             margin: 0,
             fontSize: 16.5,
             fontWeight: 600,
             color: textPrimary,
-            lineHeight: 1.4,
+            lineHeight: 1.5,
             letterSpacing: '-0.01em',
           }}
         >
-          {entry.title_en}
+          {renderScriptAwareText(titleEn, 'arabic')}
         </h3>
 
-        {entry.title_ur && (
-          <div
-            dir="rtl"
-            style={{
-              fontSize: 14.5,
-              color: textSecondary,
-              fontFamily: URDU_FONT,
-              lineHeight: 1.7,
-              unicodeBidi: 'isolate',
-            }}
-          >
-            {entry.title_ur}
-          </div>
-        )}
+        {titleUr && (() => {
+          const isArabicOnly = detectMasailScript(titleUr) === 'arabic';
+          return (
+            <div
+              dir="rtl"
+              lang={isArabicOnly ? 'ar' : 'ur'}
+              style={{
+                ...(isArabicOnly ? ARABIC_STYLE_BASE : URDU_STYLE_BASE),
+                fontSize: isArabicOnly ? 18 : 17.5,
+                color: textPrimary,
+                lineHeight: isArabicOnly ? 2.15 : 2.4,
+                textAlign: 'right',
+                unicodeBidi: 'isolate',
+              }}
+            >
+              {renderScriptAwareText(titleUr, isArabicOnly ? 'arabic' : 'urdu')}
+            </div>
+          );
+        })()}
 
-        <p
-          style={{
-            margin: '4px 0 0',
-            fontSize: 14.5,
-            color: textSecondary,
-            lineHeight: 1.65,
-          }}
-        >
-          {entry.short_answer_en}
-        </p>
-
-        {entry.short_answer_ur && (
+        {shortAnswerEn && (
           <p
-            dir="rtl"
+            dir="auto"
             style={{
               margin: '4px 0 0',
               fontSize: 14.5,
               color: textSecondary,
-              fontFamily: URDU_FONT,
-              lineHeight: 1.85,
-              unicodeBidi: 'isolate',
+              lineHeight: 1.7,
             }}
           >
-            {entry.short_answer_ur}
+            {renderScriptAwareText(shortAnswerEn, 'arabic')}
           </p>
         )}
+
+        {shortAnswerUr && (() => {
+          const isArabicOnly = detectMasailScript(shortAnswerUr) === 'arabic';
+          return (
+            <p
+              dir="rtl"
+              lang={isArabicOnly ? 'ar' : 'ur'}
+              style={{
+                ...(isArabicOnly ? ARABIC_STYLE_BASE : URDU_STYLE_BASE),
+                margin: '4px 0 0',
+                fontSize: isArabicOnly ? 17.5 : 17,
+                color: textSecondary,
+                lineHeight: isArabicOnly ? 2.2 : 2.45,
+                textAlign: 'right',
+                unicodeBidi: 'isolate',
+              }}
+            >
+              {renderScriptAwareText(shortAnswerUr, isArabicOnly ? 'arabic' : 'urdu')}
+            </p>
+          );
+        })()}
       </div>
 
       {/* Always-visible Conditions & Exceptions Callout */}
@@ -285,8 +369,8 @@ export const MasailCard: React.FC<MasailCardProps> = ({
             }}
           >
             {conditions.map((cond, idx) => (
-              <li key={idx} dir="auto" style={{ unicodeBidi: 'isolate' }}>
-                {cond}
+              <li key={idx} dir="auto" style={{ unicodeBidi: 'isolate', lineHeight: 1.8 }}>
+                {renderScriptAwareText(cond, 'arabic')}
               </li>
             ))}
           </ul>
@@ -322,22 +406,38 @@ export const MasailCard: React.FC<MasailCardProps> = ({
         {showVerbatim && (
           <blockquote
             data-testid={`masail-verbatim-body-${entry.id}`}
-            dir={entry.language === 'ur' ? 'rtl' : 'auto'}
+            dir={verbatimScript !== 'latin' || entry.language === 'ur' ? 'rtl' : 'auto'}
+            lang={verbatimScript === 'arabic' ? 'ar' : entry.language === 'ur' || verbatimScript === 'urdu' ? 'ur' : 'en'}
             style={{
+              ...(verbatimScript === 'arabic'
+                ? ARABIC_STYLE_BASE
+                : verbatimScript === 'urdu' || entry.language === 'ur'
+                  ? URDU_STYLE_BASE
+                  : {}),
               margin: '8px 0 0',
-              padding: '12px 14px',
+              padding: '14px 16px',
               borderRadius: 9,
               backgroundColor: subtleBg,
               border: `1px solid ${border}`,
               color: textPrimary,
-              fontSize: entry.language === 'ur' ? 15 : 13.8,
-              fontFamily: entry.language === 'ur' ? URDU_FONT : 'inherit',
-              lineHeight: entry.language === 'ur' ? 1.95 : 1.65,
+              fontSize:
+                verbatimScript === 'arabic'
+                  ? 18
+                  : verbatimScript === 'urdu' || entry.language === 'ur'
+                    ? 17.5
+                    : 14,
+              lineHeight:
+                verbatimScript === 'arabic'
+                  ? 2.2
+                  : verbatimScript === 'urdu' || entry.language === 'ur'
+                    ? 2.48
+                    : 1.7,
+              textAlign: verbatimScript !== 'latin' || entry.language === 'ur' ? 'right' : 'left',
               whiteSpace: 'pre-wrap',
               unicodeBidi: 'isolate',
             }}
           >
-            {entry.verbatim_text}
+            {renderScriptAwareText(verbatimText, verbatimScript === 'arabic' ? 'arabic' : 'urdu')}
           </blockquote>
         )}
       </div>

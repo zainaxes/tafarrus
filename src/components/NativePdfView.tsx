@@ -83,6 +83,22 @@ function applyCanvasReadingTheme(
   }
 }
 
+interface ArchiveBookReaderMeta {
+  server: string;
+  dir: string;
+  identifier: string;
+  zipPath: string;
+  filePrefix: string;
+  pageCount: number;
+}
+
+function buildArchiveBookReaderPageUrl(meta: ArchiveBookReaderMeta, oneBasedPage: number): string {
+  const leafIndex = Math.max(0, oneBasedPage - 1);
+  const padded = String(leafIndex).padStart(4, '0');
+  const raw = `https://${meta.server}/BookReader/BookReaderImages.php?zip=${encodeURIComponent(meta.zipPath)}&file=${encodeURIComponent(`${meta.filePrefix}${padded}.jp2`)}&id=${encodeURIComponent(meta.identifier)}&scale=2&rotate=0`;
+  return `/api/img?url=${encodeURIComponent(raw)}`;
+}
+
 export const NativePdfView: React.FC<NativePdfViewProps> = ({
   uri,
   page,
@@ -94,11 +110,15 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
 }) => {
   const isBlobOrLocal = uri.startsWith('blob:') || uri.startsWith('/');
   const isExternalHttp = uri.startsWith('http://') || uri.startsWith('https://');
+  const isArchiveOrgDownload =
+    isExternalHttp && /^https?:\/\/(?:[^/]+\.)?archive\.org\/download\//i.test(uri);
   const proxiedPdfUrl = isExternalHttp
     ? `/api/media?url=${encodeURIComponent(uri)}`
     : uri;
 
   const [pdfDoc, setPdfDoc] = useState<any>(null);
+  const [archiveReader, setArchiveReader] = useState<ArchiveBookReaderMeta | null>(null);
+  const [archiveModeActive, setArchiveModeActive] = useState<boolean>(false);
   const [numPages, setNumPages] = useState<number>(0);
   const [loadingDoc, setLoadingDoc] = useState<boolean>(true);
   const [loadingStatus, setLoadingStatus] = useState<string>('Opening book via PDF.js reader...');
@@ -123,13 +143,14 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
   const secondaryCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const renderTaskRef = useRef<any>(null);
   const renderTask2Ref = useRef<any>(null);
+  const archivePrefetchRef = useRef<Promise<ArchiveBookReaderMeta | null> | null>(null);
 
   useEffect(() => {
     setRtlOrder(isRtlText(title));
   }, [title]);
 
-  // 1. Load PDF document via PDF.js byte-range streaming (HTTP 206) with 12s stall watchdog
-  //    and automatic fallback to full-stream fetch via /api/media?url=...
+  // 1. Load PDF document via PDF.js byte-range streaming (HTTP 206) with activity-aware stall watchdog,
+  //    Archive.org BookReader fallback for ultra-large (>120 MB) volumes, and safe direct-stream fallback <=120 MB.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     let cancelled = false;
@@ -142,6 +163,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
     setShowSlowFallbackBar(false);
     setLoadError(null);
     setPdfDoc(null);
+    setArchiveReader(null);
+    setArchiveModeActive(false);
     setNumPages(0);
     setOutline([]);
     setSearchResults([]);
@@ -150,6 +173,31 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
     const slowHintTimer = setTimeout(() => {
       if (!cancelled) setShowSlowFallbackBar(true);
     }, 5500);
+
+    // Pre-resolve Archive.org BookReader page-image manifest in parallel so ultra-large volumes (>120 MB)
+    // can seamlessly switch to instant per-page image streaming without waiting on giant XRef trees.
+    const metaPromise: Promise<ArchiveBookReaderMeta | null> = isArchiveOrgDownload
+      ? fetch(`/api/archive-book?url=${encodeURIComponent(uri)}`, { credentials: 'omit' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            const br = data?.bookReader;
+            if (br && br.server && br.dir && br.zipPath && br.filePrefix) {
+              const meta: ArchiveBookReaderMeta = {
+                server: String(br.server),
+                dir: String(br.dir),
+                identifier: String(br.identifier),
+                zipPath: String(br.zipPath),
+                filePrefix: String(br.filePrefix),
+                pageCount: Math.max(0, Number(br.pageCount || 0)),
+              };
+              if (!cancelled) setArchiveReader(meta);
+              return meta;
+            }
+            return null;
+          })
+          .catch(() => null)
+      : Promise.resolve(null);
+    archivePrefetchRef.current = metaPromise;
 
     const loadWithTimeout = <T,>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> =>
       new Promise<T>((resolve, reject) => {
@@ -166,6 +214,75 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
         );
       });
 
+    const loadWithActivityWatchdog = <T,>(
+      task: any,
+      inactivityMs: number,
+      maxTotalMs: number,
+      label: string
+    ): Promise<T> =>
+      new Promise<T>((resolve, reject) => {
+        let settled = false;
+        let idleTimer: ReturnType<typeof setTimeout> | null = null;
+        const finishErr = (err: Error) => {
+          if (settled) return;
+          settled = true;
+          if (idleTimer) clearTimeout(idleTimer);
+          clearTimeout(hardTimer);
+          reject(err);
+        };
+        const resetIdle = () => {
+          if (settled) return;
+          if (idleTimer) clearTimeout(idleTimer);
+          idleTimer = setTimeout(() => finishErr(new Error(label)), inactivityMs);
+        };
+        const hardTimer = setTimeout(
+          () => finishErr(new Error('PDF byte-range stream exceeded max wait budget')),
+          maxTotalMs
+        );
+        resetIdle();
+
+        task.onProgress = (progress: { loaded?: number; total?: number }) => {
+          if (cancelled || settled) return;
+          resetIdle();
+          const loadedBytes = Number(progress?.loaded || 0);
+          if (loadedBytes > 0) {
+            const mb = (loadedBytes / (1024 * 1024)).toFixed(1);
+            const totalMb =
+              progress?.total && progress.total > 0
+                ? ` / ${Math.round(progress.total / (1024 * 1024))} MB`
+                : '';
+            setLoadingStatus(`Streaming PDF via byte-range (${mb} MB${totalMb})...`);
+          }
+        };
+
+        Promise.resolve(task.promise).then(
+          (val) => {
+            if (settled) return;
+            settled = true;
+            if (idleTimer) clearTimeout(idleTimer);
+            clearTimeout(hardTimer);
+            resolve(val as T);
+          },
+          (err) => {
+            finishErr(err instanceof Error ? err : new Error(String(err || label)));
+          }
+        );
+      });
+
+    const activateArchivePageMode = (meta: ArchiveBookReaderMeta): boolean => {
+      if (cancelled) return false;
+      const estimatedPages = meta.pageCount > 0 ? meta.pageCount : 120;
+      setArchiveReader(meta);
+      setArchiveModeActive(true);
+      setScannedBookDetected(true);
+      setNumPages(estimatedPages);
+      onLoadComplete(estimatedPages);
+      setLoadingDoc(false);
+      setShowSlowFallbackBar(false);
+      setLoadError(null);
+      return true;
+    };
+
     (async () => {
       try {
         const pdfjsLib: any = await import('pdfjs-dist');
@@ -173,7 +290,9 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdfjs/6.5.438/pdf.worker.min.mjs';
         }
 
-        // Attempt 1: HTTP 206 byte-range streaming (256 KB chunks, 45s budget for slow Archive.org mirrors)
+        // Attempt 1: HTTP 206 byte-range streaming (1 MB chunks for external HTTP mirrors -> 4x fewer Archive.org hops)
+        let autoSwitchedToArchive = false;
+        let autoSwitchTimer: ReturnType<typeof setTimeout> | null = null;
         try {
           const rangeTask = pdfjsLib.getDocument({
             url: proxiedPdfUrl,
@@ -183,27 +302,54 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             disableAutoFetch: true,
             disableStream: false,
             disableRange: false,
-            rangeChunkSize: 262144,
+            rangeChunkSize: isExternalHttp ? 1048576 : 262144,
             withCredentials: false,
           });
           activeTask = rangeTask;
-          loadedDoc = await loadWithTimeout(
-            rangeTask.promise,
-            45000,
-            'PDF byte-range stream stalled (>45s)'
+
+          // For Archive.org volumes where non-linearized XRef scanning takes >18s, auto-switch
+          // cleanly to instant page-image rendering once metadata is ready rather than blocking the user.
+          if (isArchiveOrgDownload) {
+            autoSwitchTimer = setTimeout(async () => {
+              if (cancelled || loadedDoc) return;
+              const meta = await metaPromise;
+              if (meta && !cancelled && !loadedDoc) {
+                autoSwitchedToArchive = true;
+                try {
+                  rangeTask?.destroy?.();
+                } catch {}
+                activateArchivePageMode(meta);
+              }
+            }, 18000);
+          }
+
+          loadedDoc = await loadWithActivityWatchdog(
+            rangeTask,
+            35000,
+            180000,
+            'PDF byte-range stream stalled (>35s)'
           );
+          if (autoSwitchTimer) clearTimeout(autoSwitchTimer);
         } catch (rangeErr) {
-          if (cancelled) return;
+          if (autoSwitchTimer) clearTimeout(autoSwitchTimer);
+          if (cancelled || autoSwitchedToArchive) return;
           try {
             activeTask?.destroy?.();
           } catch {
             // ignore cleanup
           }
-          // Attempt 2: Automatic fallback to direct full-stream fetch via /api/media?url=...
+
+          // Check if an ultra-large Archive.org book can open instantaneously via BookReader page images
+          const meta = await metaPromise;
+          if (meta && !cancelled && activateArchivePageMode(meta)) {
+            return;
+          }
+
+          // Attempt 2: Automatic fallback to direct full-stream fetch via /api/media?url=... (guarded at <=120 MB)
           setLoadingStatus('Byte-range stream stalled — switching to direct full-stream PDF...');
           setShowSlowFallbackBar(true);
 
-          const fetchTimer = setTimeout(() => abortCtrl.abort(), 28000);
+          const fetchTimer = setTimeout(() => abortCtrl.abort(), 35000);
           let pdfBytes: Uint8Array;
           try {
             const resp = await fetch(proxiedPdfUrl, {
@@ -217,7 +363,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             if (contentLength > 120 * 1024 * 1024) {
               abortCtrl.abort();
               throw new Error(
-                `This volume (${Math.round(contentLength / (1024 * 1024))} MB) is too large for in-browser full buffering. Use "Open Original PDF" or "Download PDF".`
+                `This volume (${Math.round(contentLength / (1024 * 1024))} MB) is too large for in-browser full buffering. Use "Open Direct PDF" or "Download".`
               );
             }
             const buf = await resp.arrayBuffer();
@@ -243,7 +389,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           );
         }
 
-        if (cancelled) {
+        if (cancelled || autoSwitchedToArchive) {
           loadedDoc?.destroy?.();
           return;
         }
@@ -366,8 +512,62 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
     [fitMode, zoom, theme]
   );
 
+  const renderArchivePageToCanvas = useCallback(
+    async (
+      meta: ArchiveBookReaderMeta,
+      pageNum: number,
+      canvas: HTMLCanvasElement | null,
+      isSpread: boolean
+    ) => {
+      if (!meta || !canvas || pageNum < 1) return;
+      const imgUrl = buildArchiveBookReaderPageUrl(meta, pageNum);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Page image timed out')), 20000);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          reject(new Error('Could not load archive page image'));
+        };
+        img.src = imgUrl;
+      });
+
+      const stageWidth = Math.max(300, (stageRef.current?.clientWidth || 820) - (isSpread ? 48 : 32));
+      const stageHeight = Math.max(420, (stageRef.current?.clientHeight || 720) - 32);
+      const targetW = isSpread ? Math.floor((stageWidth - 16) / 2) : Math.min(stageWidth, 880);
+      const natW = Math.max(1, img.naturalWidth || 800);
+      const natH = Math.max(1, img.naturalHeight || 1100);
+      const fitScale =
+        fitMode === 'page'
+          ? Math.min(targetW / natW, stageHeight / natH)
+          : targetW / natW;
+      const cssScale = Math.max(0.45, fitScale * zoom);
+      const cssW = Math.floor(natW * cssScale);
+      const cssH = Math.floor(natH * cssScale);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.max(1, Math.floor(cssW * dpr));
+      canvas.height = Math.max(1, Math.floor(cssH * dpr));
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      applyCanvasReadingTheme(ctx, canvas.width, canvas.height, theme);
+    },
+    [fitMode, zoom, theme]
+  );
+
   useEffect(() => {
-    if (Platform.OS !== 'web' || !pdfDoc || numPages <= 0) return;
+    if (Platform.OS !== 'web' || numPages <= 0) return;
+    if (!pdfDoc && !(archiveModeActive && archiveReader)) return;
     let cancelled = false;
     const clampedPage = Math.max(1, Math.min(numPages, page));
     const showSpread = spreadMode === 'spread' && clampedPage + 1 <= numPages;
@@ -375,15 +575,22 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
     setRenderingPage(true);
     (async () => {
       try {
-        await renderPageToCanvas(pdfDoc, clampedPage, primaryCanvasRef.current, renderTaskRef, showSpread);
-        if (showSpread && secondaryCanvasRef.current) {
-          await renderPageToCanvas(
-            pdfDoc,
-            clampedPage + 1,
-            secondaryCanvasRef.current,
-            renderTask2Ref,
-            true
-          );
+        if (pdfDoc) {
+          await renderPageToCanvas(pdfDoc, clampedPage, primaryCanvasRef.current, renderTaskRef, showSpread);
+          if (showSpread && secondaryCanvasRef.current) {
+            await renderPageToCanvas(
+              pdfDoc,
+              clampedPage + 1,
+              secondaryCanvasRef.current,
+              renderTask2Ref,
+              true
+            );
+          }
+        } else if (archiveModeActive && archiveReader) {
+          await renderArchivePageToCanvas(archiveReader, clampedPage, primaryCanvasRef.current, showSpread);
+          if (showSpread && secondaryCanvasRef.current) {
+            await renderArchivePageToCanvas(archiveReader, clampedPage + 1, secondaryCanvasRef.current, true);
+          }
         }
       } catch (e: any) {
         if (e?.name !== 'RenderingCancelledException') {
@@ -397,7 +604,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [pdfDoc, numPages, page, spreadMode, renderPageToCanvas]);
+  }, [pdfDoc, archiveModeActive, archiveReader, numPages, page, spreadMode, renderPageToCanvas, renderArchivePageToCanvas]);
 
   // 3. In-book text search (with Arabic/Urdu normalization & scanned manuscript detection)
   const runInBookSearch = useCallback(async () => {
@@ -628,7 +835,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           {!isBlobOrLocal ? (
             <a
               href={proxiedPdfUrl}
-              download={`${title.replace(/[^a-z0-9-_ ]/gi, '').trim() || 'lawaih-book'}.pdf`}
+              download={`${title.replace(/[^a-z0-9-_ ]/gi, '').trim() || 'taffarus-book'}.pdf`}
               style={{
                 color: ENCORE.accentGreen,
                 fontSize: 12,
@@ -926,6 +1133,34 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   >
                     Retry
                   </button>
+                  {archiveReader ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const estimatedPages = archiveReader.pageCount > 0 ? archiveReader.pageCount : 120;
+                        setArchiveModeActive(true);
+                        setScannedBookDetected(true);
+                        setNumPages(estimatedPages);
+                        onLoadComplete(estimatedPages);
+                        setLoadingDoc(false);
+                        setShowSlowFallbackBar(false);
+                        setLoadError(null);
+                      }}
+                      style={{
+                        height: 34,
+                        padding: '0 16px',
+                        borderRadius: 9999,
+                        border: `1px solid ${ENCORE.accentGreen}`,
+                        backgroundColor: 'transparent',
+                        color: ENCORE.accentGreen,
+                        fontSize: 12.5,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Fast Page Mode
+                    </button>
+                  ) : null}
                   <a
                     href={proxiedPdfUrl}
                     target="_blank"
@@ -1008,7 +1243,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 </a>
                 <a
                   href={proxiedPdfUrl}
-                  download={`${title.replace(/[^a-z0-9-_ ]/gi, '').trim() || 'lawaih-book'}.pdf`}
+                  download={`${title.replace(/[^a-z0-9-_ ]/gi, '').trim() || 'taffarus-book'}.pdf`}
                   style={{
                     height: 36,
                     padding: '0 14px',

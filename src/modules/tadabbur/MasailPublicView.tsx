@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { TADABBUR_THEMES, READER_LAYOUT } from './theme';
 import type { TadabburThemeMode } from './types';
 import type { MasailDraftRecord } from './MasailWorkbench';
+import { MASAIL_URDU_FONT } from './masail/masailScriptUtils';
 
 export interface MasailPublicViewProps {
   record: MasailDraftRecord | null;
@@ -91,7 +92,18 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
 
       <View style={{ backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.border, borderRadius: 8, padding: 16, gap: 10 }}>
         <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Reviewed Legal Conclusion</Text>
-        <Text style={{ color: palette.text, fontSize: 16, lineHeight: 26 }}>{answerText}</Text>
+        <Text
+          style={{
+            color: palette.text,
+            fontSize: locale === 'ur' ? 18 : 16,
+            lineHeight: locale === 'ur' ? 40 : 26,
+            textAlign: locale === 'ur' ? 'right' : 'left',
+            writingDirection: locale === 'ur' ? 'rtl' : 'ltr',
+            fontFamily: Platform.OS === 'web' && locale === 'ur' ? MASAIL_URDU_FONT : undefined,
+          }}
+        >
+          {answerText}
+        </Text>
 
         <View style={{ borderTopWidth: 1, borderTopColor: palette.border, paddingTop: 10, gap: 4 }}>
           <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>Conditions & Exceptions (Attached)</Text>

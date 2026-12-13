@@ -31,6 +31,12 @@ import {
   resolveSafeR2PdfUrl,
   type NormalizedBBox,
 } from './types';
+import {
+  cleanMasailDisplayText,
+  detectMasailScript,
+  MASAIL_ARABIC_FONT,
+  MASAIL_URDU_FONT,
+} from './masailScriptUtils';
 
 export interface MasailPdfDeepViewerProps {
   theme: TadabburColorScheme;
@@ -744,22 +750,33 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                       lineHeight: 1.4,
                     }}
                   >
-                    {cachedMasla.title_en}
+                    {cleanMasailDisplayText(cachedMasla.title_en, 'en')}
                   </h2>
-                  {cachedMasla.title_ur && (
-                    <div
-                      dir="rtl"
-                      lang="ur"
-                      style={{
-                        fontSize: 17,
-                        lineHeight: 1.9,
-                        color: textSecondary,
-                        unicodeBidi: 'isolate',
-                      }}
-                    >
-                      {cachedMasla.title_ur}
-                    </div>
-                  )}
+                  {cachedMasla.title_ur && (() => {
+                    const cleanUrTitle = cleanMasailDisplayText(cachedMasla.title_ur, 'ur');
+                    const isAr = detectMasailScript(cleanUrTitle) === 'arabic';
+                    return (
+                      <div
+                        dir="rtl"
+                        lang={isAr ? 'ar' : 'ur'}
+                        style={{
+                          fontFamily: isAr ? MASAIL_ARABIC_FONT : MASAIL_URDU_FONT,
+                          fontWeight: 400,
+                          letterSpacing: 0,
+                          wordSpacing: isAr ? undefined : '0.06em',
+                          fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
+                          fontSize: isAr ? 18 : 17.5,
+                          lineHeight: isAr ? 2.15 : 2.4,
+                          paddingBlock: 4,
+                          color: textSecondary,
+                          textAlign: 'right',
+                          unicodeBidi: 'isolate',
+                        }}
+                      >
+                        {cleanUrTitle}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {cachedMasla.short_answer_en && (
@@ -771,28 +788,45 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                       color: textPrimary,
                     }}
                   >
-                    {cachedMasla.short_answer_en}
+                    {cleanMasailDisplayText(cachedMasla.short_answer_en, 'en')}
                   </p>
                 )}
 
-                <div
-                  dir={cachedMasla.language === 'ur' ? 'rtl' : 'ltr'}
-                  lang={cachedMasla.language}
-                  data-testid="masail-pdf-fallback-verbatim"
-                  style={{
-                    padding: '14px 16px',
-                    borderRadius: 10,
-                    backgroundColor: isLight ? 'rgba(17,18,18,0.03)' : 'rgba(255,255,255,0.03)',
-                    border: `1px solid ${border}`,
-                    fontSize: cachedMasla.language === 'ur' ? 16 : 13.5,
-                    lineHeight: cachedMasla.language === 'ur' ? 2.0 : 1.75,
-                    color: textSecondary,
-                    whiteSpace: 'pre-wrap',
-                    unicodeBidi: 'isolate',
-                  }}
-                >
-                  {cachedMasla.verbatim_text}
-                </div>
+                {(() => {
+                  const cleanVerbatim = cleanMasailDisplayText(
+                    cachedMasla.verbatim_text,
+                    cachedMasla.language === 'ur' ? 'ur' : 'en'
+                  );
+                  const verbatimScript = detectMasailScript(cleanVerbatim);
+                  const isUr = verbatimScript === 'urdu' || cachedMasla.language === 'ur';
+                  const isAr = verbatimScript === 'arabic';
+                  return (
+                    <div
+                      dir={isAr || isUr ? 'rtl' : 'ltr'}
+                      lang={isAr ? 'ar' : isUr ? 'ur' : 'en'}
+                      data-testid="masail-pdf-fallback-verbatim"
+                      style={{
+                        padding: '14px 16px',
+                        borderRadius: 10,
+                        backgroundColor: isLight ? 'rgba(17,18,18,0.03)' : 'rgba(255,255,255,0.03)',
+                        border: `1px solid ${border}`,
+                        fontFamily: isAr ? MASAIL_ARABIC_FONT : isUr ? MASAIL_URDU_FONT : 'inherit',
+                        fontWeight: 400,
+                        letterSpacing: 0,
+                        wordSpacing: isUr && !isAr ? '0.06em' : undefined,
+                        fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
+                        fontSize: isAr ? 18 : isUr ? 17.5 : 13.5,
+                        lineHeight: isAr ? 2.2 : isUr ? 2.45 : 1.75,
+                        textAlign: isAr || isUr ? 'right' : 'left',
+                        color: textSecondary,
+                        whiteSpace: 'pre-wrap',
+                        unicodeBidi: 'isolate',
+                      }}
+                    >
+                      {cleanVerbatim}
+                    </div>
+                  );
+                })()}
 
                 <div style={{ fontSize: 12.5, color: textMuted }}>
                   Source: {cachedMasla.citationLabel} ({pageIndicator})
