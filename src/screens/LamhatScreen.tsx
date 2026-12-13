@@ -48,7 +48,7 @@ interface VirtualLamhatSlide extends RecommendedFeedItem {
 }
 
 const LOOP_FADE_MS = 300;
-const SAVED_CLIPS_STORAGE_KEY = 'tafarrus_saved_virtual_clips_v1';
+const SAVED_CLIPS_STORAGE_KEY = 'taffarus_saved_virtual_clips_v1';
 
 function readSavedClipIds(): Set<string> {
   if (typeof localStorage === 'undefined') return new Set();
@@ -684,8 +684,8 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
               backgroundColor: '#0D1111',
             }}
           >
-            <div className="tafarrus-buffer-overlay" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span className="tafarrus-buffer-dot" />
+            <div className="taffarus-buffer-overlay" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="taffarus-buffer-dot" />
               <span style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.78)', letterSpacing: '0.01em' }}>
                 Finding the full clip for you...
               </span>
@@ -824,7 +824,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
               {isCurrent && bufferState.visible && bufferState.message ? (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className={`tafarrus-buffer-overlay${bufferState.fadingOut ? ' fading-out' : ''}`}
+                  className={`taffarus-buffer-overlay${bufferState.fadingOut ? ' fading-out' : ''}`}
                   style={{
                     position: 'absolute',
                     inset: 0,
@@ -838,7 +838,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span className="tafarrus-buffer-dot" />
+                    <span className="taffarus-buffer-dot" />
                     <span
                       style={{
                         fontSize: 13.5,

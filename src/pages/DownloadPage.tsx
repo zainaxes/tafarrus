@@ -80,16 +80,16 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
 
   const androidUrl =
     manifest?.android?.apk_url ||
-    'https://github.com/zainaxes/lawaih/releases/latest/download/Lawaih-Android.apk';
+    'https://github.com/zainaxes/tafarrus/releases/latest/download/Taffarus-Android.apk';
   const windowsUrl =
     manifest?.platforms?.['windows-x86_64']?.url ||
-    'https://github.com/zainaxes/lawaih/releases/latest';
+    'https://github.com/zainaxes/tafarrus/releases/latest';
   const macUrl =
     manifest?.platforms?.['darwin-universal']?.url ||
-    'https://github.com/zainaxes/lawaih/releases/latest';
+    'https://github.com/zainaxes/tafarrus/releases/latest';
   const linuxUrl =
     manifest?.platforms?.['linux-x86_64']?.url ||
-    'https://github.com/zainaxes/lawaih/releases/latest';
+    'https://github.com/zainaxes/tafarrus/releases/latest';
 
   const platformCards = [
     {

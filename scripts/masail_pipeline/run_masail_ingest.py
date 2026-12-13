@@ -1143,7 +1143,7 @@ def run_pipeline(args: argparse.Namespace) -> int:
 
     if any_ingested and not args.dry_run:
         admin_token = os.environ.get("TADABBUR_ADMIN_TOKEN", "").strip()
-        api_base = os.environ.get("TADABBUR_API_BASE_URL", "https://lawaih.zainaxes.com").strip()
+        api_base = os.environ.get("TADABBUR_API_BASE_URL", "https://taffarus.com").strip()
         if admin_token:
             bump = trigger_corpus_bump(api_base, admin_token)
             print(f"\n[Cache] Corpus version bumped cleanly: {bump}")
@@ -1154,7 +1154,7 @@ def run_pipeline(args: argparse.Namespace) -> int:
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="Lawaih Tadabbur Phase 4 R2-to-D1/Vectorize Masail Ingestion Pipeline")
+    p = argparse.ArgumentParser(description="Taffarus Tadabbur Phase 4 R2-to-D1/Vectorize Masail Ingestion Pipeline")
     p.add_argument("--book", required=True, help="Target book slug from r2_books_manifest.json or 'all'")
     p.add_argument("--dry-run", action="store_true", help="Parse and checkpoint locally without writing to D1/Vectorize")
     p.add_argument("--skip-embed", action="store_true", help="Upsert D1 rows without calling Workers AI / Vectorize")

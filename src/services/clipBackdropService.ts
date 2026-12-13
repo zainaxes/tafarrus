@@ -56,7 +56,7 @@ export const BACKDROP_SCENE_OPTIONS: ReadonlyArray<{
 ];
 
 export const CLIPS_BG_MANIFEST_PRIMARY =
-  'https://lawaihmedia.zainaxes.com/clips-bg/manifest.json';
+  'https://taffarusmain.taffarus.com/clips-bg/manifest.json';
 export const CLIPS_BG_MANIFEST_FALLBACK = '/r2/clips-bg/manifest.json';
 
 const FALLBACK_POSTER_MANIFEST: BackdropManifest = {

@@ -65,7 +65,7 @@ interface NamesCoreManifestPayload {
 }
 
 export const DEFAULT_NAMES_R2_PUBLIC_BASE_URL =
-  'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev';
+  'https://tadabburstorage.taffarus.com';
 export const NAMES_CORE_PACK_R2_KEY = 'names/names_core_v1.json.gz';
 export const NAMES_CORE_MANIFEST_R2_KEY = 'names/names_core_manifest.json';
 

@@ -106,7 +106,7 @@ export const DEFAULT_MASAIL_DISCLAIMER =
   'Grounded in verified Hanafi texts. Consult a qualified Sunni Mufti for complex personal rulings.';
 
 export const DEFAULT_R2_PUBLIC_BASE_URL =
-  'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev';
+  'https://tadabburstorage.taffarus.com';
 
 /**
  * Parses and strictly clamps a normalized [0..1] bounding box from either a

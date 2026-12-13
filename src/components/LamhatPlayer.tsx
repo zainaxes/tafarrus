@@ -127,6 +127,8 @@ function resolveClipStreamUrl(clip: LamhatClip, attempt = 0): string {
     try {
       const host = new URL(directCandidate).hostname.toLowerCase();
       if (
+        host === 'taffarusmain.taffarus.com' ||
+        host === 'cdn.taffarus.com' ||
         host === 'lawaihmedia.zainaxes.com' ||
         host.endsWith('.r2.dev') ||
         host.endsWith('quranicaudio.com')
@@ -1135,7 +1137,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
           {isActive && bufferState.visible && bufferState.message ? (
             <div
               onClick={(e) => e.stopPropagation()}
-              className={`tafarrus-buffer-overlay${bufferState.fadingOut ? ' fading-out' : ''}`}
+              className={`taffarus-buffer-overlay${bufferState.fadingOut ? ' fading-out' : ''}`}
               style={{
                 position: 'absolute',
                 inset: 0,
@@ -1150,7 +1152,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span className="tafarrus-buffer-dot" />
+                <span className="taffarus-buffer-dot" />
                 <span
                   style={{
                     fontSize: 13.5,
@@ -1860,7 +1862,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   const [savedClipIds, setSavedClipIds] = useState<Set<string>>(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return new Set();
     try {
-      const raw = window.localStorage.getItem('tafarrus_saved_virtual_clips_v1');
+      const raw = window.localStorage.getItem('taffarus_saved_virtual_clips_v1');
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
     } catch {
@@ -1919,7 +1921,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         try {
           if (Platform.OS === 'web' && typeof window !== 'undefined') {
             window.localStorage.setItem(
-              'tafarrus_saved_virtual_clips_v1',
+              'taffarus_saved_virtual_clips_v1',
               JSON.stringify(Array.from(next).slice(-400))
             );
           }

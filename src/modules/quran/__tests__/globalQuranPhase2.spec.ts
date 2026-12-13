@@ -164,12 +164,12 @@ function buildFixtureManifest(): GlobalQuranManifest {
 
 test('Gate 1: Strict R2-only URL builder rejects all third-party Quran CDNs and path injection', () => {
   const valid = buildStrictR2Url(
-    'https://ltadabbur-storage.lawaih.zainaxes.com',
+    'https://tadabburstorage.taffarus.com',
     'quran/translations/tr.yazir/18.json.gz'
   );
   assert.equal(
     valid,
-    'https://ltadabbur-storage.lawaih.zainaxes.com/quran/translations/tr.yazir/18.json.gz'
+    'https://tadabburstorage.taffarus.com/quran/translations/tr.yazir/18.json.gz'
   );
 
   for (const forbiddenBase of [
@@ -183,7 +183,7 @@ test('Gate 1: Strict R2-only URL builder rejects all third-party Quran CDNs and 
   }
 
   assert.throws(() =>
-    buildStrictR2Url('https://ltadabbur-storage.lawaih.zainaxes.com', '../secret.json')
+    buildStrictR2Url('https://tadabburstorage.taffarus.com', '../secret.json')
   );
 });
 
@@ -269,7 +269,7 @@ test('Gate 3: Runtime Integrity Guard rejects all 30 BANNED_EDITION_PATTERNS, pr
   };
 
   const loader = createGlobalQuranLoader({
-    r2BaseUrl: 'https://ltadabbur-storage.lawaih.zainaxes.com',
+    r2BaseUrl: 'https://tadabburstorage.taffarus.com',
     storage: createMemoryQuranStorageAdapter(),
     fetchImpl: (async () =>
       new Response(JSON.stringify(manifestWithSwahiliAndBanned), { status: 200 })) as typeof fetch,
@@ -304,7 +304,7 @@ test('Gate 4: Offline Airplane-Mode pack download, atomic resume, and instant Su
     }
     fetchedUrls.push(url);
     assert.ok(
-      url.startsWith('https://ltadabbur-storage.lawaih.zainaxes.com/quran/'),
+      url.startsWith('https://tadabburstorage.taffarus.com/quran/'),
       `Unexpected non-R2 request: ${url}`
     );
 
@@ -332,7 +332,7 @@ test('Gate 4: Offline Airplane-Mode pack download, atomic resume, and instant Su
   }) as typeof fetch;
 
   const loader = createGlobalQuranLoader({
-    r2BaseUrl: 'https://ltadabbur-storage.lawaih.zainaxes.com',
+    r2BaseUrl: 'https://tadabburstorage.taffarus.com',
     storage,
     fetchImpl: mockFetch,
     scheduleIdle: () => {},
@@ -352,7 +352,7 @@ test('Gate 4: Offline Airplane-Mode pack download, atomic resume, and instant Su
 
   offline = true;
   const offlineLoader = createGlobalQuranLoader({
-    r2BaseUrl: 'https://ltadabbur-storage.lawaih.zainaxes.com',
+    r2BaseUrl: 'https://tadabburstorage.taffarus.com',
     storage,
     fetchImpl: mockFetch,
     scheduleIdle: () => {},
@@ -389,7 +389,7 @@ test('Gate 5: Sparse Asbab al-Nuzul and Honest Tafseer Fallback language coverag
   let asbabNetworkCalls = 0;
 
   const loader = createGlobalQuranLoader({
-    r2BaseUrl: 'https://ltadabbur-storage.lawaih.zainaxes.com',
+    r2BaseUrl: 'https://tadabburstorage.taffarus.com',
     storage,
     scheduleIdle: () => {},
     fetchImpl: (async (input: RequestInfo | URL) => {

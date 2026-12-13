@@ -54,6 +54,15 @@ jobs:
           CF_PAGES_COMMIT_SHA: ${{ github.sha }}
           GITHUB_SHA: ${{ github.sha }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.EXPO_PUBLIC_TURNSTILE_SITE_KEY }}
+          EXPO_PUBLIC_SITE_ORIGIN: https://taffarus.com
+          EXPO_PUBLIC_MEDIA_ORIGIN: https://taffarusmain.taffarus.com
+          EXPO_PUBLIC_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_R2_PUBLIC_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_QURAN_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
         run: npm run build
 
       - name: Verify Cloudflare credentials

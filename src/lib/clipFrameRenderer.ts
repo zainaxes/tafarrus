@@ -15,7 +15,12 @@ export function toSameOriginOrCorsUrl(rawUrl?: string | null): string {
   }
   try {
     const u = new URL(rawUrl);
-    if (u.hostname.toLowerCase() === 'media.taffarus.com' || u.hostname.toLowerCase() === 'lawaihmedia.zainaxes.com') {
+    if (
+      u.hostname.toLowerCase() === 'taffarusmain.taffarus.com' ||
+      u.hostname.toLowerCase() === 'cdn.taffarus.com' ||
+      u.hostname.toLowerCase() === 'media.taffarus.com' ||
+      u.hostname.toLowerCase() === 'lawaihmedia.zainaxes.com'
+    ) {
       return rawUrl;
     }
   } catch {
@@ -34,7 +39,12 @@ export function toImageCorsUrl(rawUrl?: string | null): string {
   }
   try {
     const u = new URL(rawUrl);
-    if (u.hostname.toLowerCase() === 'media.taffarus.com' || u.hostname.toLowerCase() === 'lawaihmedia.zainaxes.com') {
+    if (
+      u.hostname.toLowerCase() === 'taffarusmain.taffarus.com' ||
+      u.hostname.toLowerCase() === 'cdn.taffarus.com' ||
+      u.hostname.toLowerCase() === 'media.taffarus.com' ||
+      u.hostname.toLowerCase() === 'lawaihmedia.zainaxes.com'
+    ) {
       return rawUrl;
     }
   } catch {

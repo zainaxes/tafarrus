@@ -21,7 +21,7 @@ export const R2_QURAN_PUBLIC_BASE_URL =
   runtimeEnv?.EXPO_PUBLIC_TADABBUR_R2_BASE_URL ||
   runtimeEnv?.VITE_TADABBUR_R2_BASE_URL ||
   runtimeEnv?.TADABBUR_R2_BASE_URL ||
-  'https://ltadabbur-storage.lawaih.zainaxes.com';
+  'https://tadabburstorage.taffarus.com';
 
 export interface ScriptTypographyToken {
   readonly lang: GlobalQuranLanguageCode;

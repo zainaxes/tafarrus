@@ -23,7 +23,7 @@ import type {
 export const MASAIL_DISCLAIMER =
   'Grounded in verified Hanafi texts. Consult a qualified Sunni Mufti for complex personal rulings.';
 
-const DEFAULT_R2_PUBLIC_BASE = 'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev';
+const DEFAULT_R2_PUBLIC_BASE = 'https://tadabburstorage.taffarus.com';
 
 interface MasailEntryDbRow {
   id: string;

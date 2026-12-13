@@ -156,15 +156,15 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/lawaih-release.jks
-          chmod 600 /tmp/lawaih-release.jks
-          keytool -list -v -keystore /tmp/lawaih-release.jks \
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/taffarus-release.jks
+          chmod 600 /tmp/taffarus-release.jks
+          keytool -list -v -keystore /tmp/taffarus-release.jks \
             -storepass "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
             -alias "${{ secrets.ANDROID_KEY_ALIAS }}" | grep "SHA256:"
 
       - name: Build Signed Direct APK & Play Store AAB
         env:
-          ANDROID_KEYSTORE_PATH: /tmp/lawaih-release.jks
+          ANDROID_KEYSTORE_PATH: /tmp/taffarus-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -176,20 +176,20 @@ jobs:
           ./gradlew assembleDirectRelease bundlePlaystoreRelease --no-daemon
           APK_PATH=$(find app/build/outputs/apk/direct -name "*.apk" | head -n 1)
           AAB_PATH=$(find app/build/outputs/bundle -name "*.aab" | head -n 1)
-          test -n "$APK_PATH" && cp "$APK_PATH" ../Lawaih-Android.apk
-          test -n "$AAB_PATH" && cp "$AAB_PATH" ../Lawaih-PlayStore.aab
+          test -n "$APK_PATH" && cp "$APK_PATH" ../Taffarus-Android.apk
+          test -n "$AAB_PATH" && cp "$AAB_PATH" ../Taffarus-PlayStore.aab
 
       - name: Cleanup keystore
         if: always()
-        run: rm -f /tmp/lawaih-release.jks
+        run: rm -f /tmp/taffarus-release.jks
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: lawaih-android
+          name: taffarus-android
           path: |
-            Lawaih-Android.apk
-            Lawaih-PlayStore.aab
+            Taffarus-Android.apk
+            Taffarus-PlayStore.aab
 
   desktop-matrix:
     name: Desktop (${{ matrix.platform }})

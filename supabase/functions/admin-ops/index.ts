@@ -6,8 +6,10 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { randomBytes, scryptSync } from 'node:crypto';
 
 const ALLOWED_ORIGINS = new Set([
-  'https://creator.lawaih.zainaxes.com', 'https://creators.lawaih.zainaxes.com',
-  'https://lawaih.zainaxes.com',
+  'https://taffarus.com',
+  'https://www.taffarus.com',
+  'https://creator.taffarus.com',
+  'https://creators.taffarus.com',
   'http://localhost:3000',
   'http://localhost:8081',
 ]);
@@ -17,7 +19,7 @@ function buildCorsHeaders(req: Request): Record<string, string> {
   const allowOrigin =
     ALLOWED_ORIGINS.has(origin) || /^https:\/\/[a-z0-9-]+\.run\.app$/i.test(origin)
       ? origin
-      : 'https://lawaih.zainaxes.com';
+      : 'https://taffarus.com';
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
@@ -182,7 +184,7 @@ Deno.serve(async (req: Request) => {
       const effectiveEmail =
         contactEmailRaw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmailRaw)
           ? contactEmailRaw
-          : `official-${username}-${randomBytes(3).toString('hex')}@internal.lawaih.zainaxes.com`;
+          : `official-${username}-${randomBytes(3).toString('hex')}@internal.taffarus.com`;
 
       const { data: existingEmailProfile } = await adminClient
         .from('creator_profiles')

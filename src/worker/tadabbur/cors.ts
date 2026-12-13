@@ -1,12 +1,14 @@
 import type { TadabburWorkerEnv } from './types';
 
 const DEFAULT_ALLOWED_ORIGINS = [
+  'https://taffarus.com',
+  'https://www.taffarus.com',
+  'https://creator.taffarus.com',
+  'https://creators.taffarus.com',
+  'https://taffarus.info-zainaxes.workers.dev',
   'https://tafarrus.com',
   'https://www.tafarrus.com',
   'https://creator.tafarrus.com',
-  'https://taffarus.com',
-  'https://creator.taffarus.com',
-  'https://lawaih.help-zyd.workers.dev',
   'http://localhost:3000',
   'http://localhost:8081',
   'capacitor://localhost',

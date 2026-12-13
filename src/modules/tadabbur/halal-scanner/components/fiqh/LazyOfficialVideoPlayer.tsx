@@ -13,7 +13,7 @@ import { Play, WifiOff, X } from 'lucide-react';
 import type { ScannerLang } from '../../types/scanner.types';
 
 export const DEFAULT_SCANNER_R2_BASE_URL =
-  'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev';
+  'https://tadabburstorage.taffarus.com';
 
 const SAFE_R2_MEDIA_KEY_RE = /^videos\/[a-z0-9/_-]+\.(?:mp4|webm|jpg|jpeg|webp|png)$/i;
 

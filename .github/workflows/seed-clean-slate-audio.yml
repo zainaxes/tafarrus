@@ -30,7 +30,7 @@ on:
           - '9'
 
 concurrency:
-  group: lawaih-clean-slate-seed
+  group: taffarus-clean-slate-seed
   cancel-in-progress: false
 
 jobs:
@@ -75,7 +75,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lawaih-seeding-audit-logs
+          name: taffarus-seeding-audit-logs
           path: |
             backups/dead_audio_urls.json
             backups/needs_manual_review.json

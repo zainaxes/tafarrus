@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       sync_names_47k:
-        description: "Sync all 47,805 Verified Muslim Baby Names -> R2 (tadabbur-storage) + D1 (lawaih-tadabbur-db)"
+        description: "Sync all 47,805 Verified Muslim Baby Names -> R2 (tadabbur-storage) + D1 (taffarus-tadabbur-db)"
         type: boolean
         default: true
       sync_hadith_30:
@@ -92,10 +92,10 @@ jobs:
           wrangler r2 object put "$R2_BUCKET/names/names_core_manifest.json" \
             --file="dist/names/names_core_manifest.json" --content-type="application/json" --cache-control="public, max-age=300" --remote
 
-          wrangler d1 execute lawaih-tadabbur-db --remote --file="migrations/tadabbur_names_v1.sql"
+          wrangler d1 execute taffarus-tadabbur-db --remote --file="migrations/tadabbur_names_v1.sql"
           for f in dist/names/d1_seed_*.sql; do
             echo "Seeding $f..."
-            wrangler d1 execute lawaih-tadabbur-db --remote --file="$f"
+            wrangler d1 execute taffarus-tadabbur-db --remote --file="$f"
           done
 
       - name: 2. Build, Double-Check (2/2) & Sync 30 Verified Hadith Books -> R2 + D1
@@ -107,7 +107,7 @@ jobs:
           python3 scripts/hadith/phase5_malay_jakim_pipeline.py --self-test
 
           if [ "${{ inputs.sync_hadith_d1 }}" = "true" ]; then
-            wrangler d1 execute lawaih-tadabbur-db --remote --file="migrations/d1_hadith_i18n_migration.sql"
+            wrangler d1 execute taffarus-tadabbur-db --remote --file="migrations/d1_hadith_i18n_migration.sql"
           fi
           python3 scripts/hadith/hadith_gatekeeper.py --test-denylist --work-dir ./r2_build --bucket "$R2_BUCKET" --upload-r2
           python3 scripts/hadith/phase2_turkish_pipeline.py --wave 2b --work-dir ./r2_build --bucket "$R2_BUCKET" --upload-r2

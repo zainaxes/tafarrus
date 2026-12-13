@@ -74,7 +74,7 @@ export async function dispatchAutoModeration(env, trackId) {
   const token = String(env?.GITHUB_DISPATCH_TOKEN || '').trim();
   if (!token || !trackId) return { dispatched: false, reason: 'missing_token' };
 
-  const repo = String(env?.GITHUB_REPO || 'zainaxes/lawaih').trim();
+  const repo = String(env?.GITHUB_REPO || 'zainaxes/tafarrus').trim();
   const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
     method: 'POST',
     headers: {

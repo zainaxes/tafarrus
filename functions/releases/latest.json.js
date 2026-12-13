@@ -10,7 +10,7 @@
 
 import { getDomainConfig } from '../../shared/domains.js';
 
-const GITHUB_LATEST_API = 'https://api.github.com/repos/zainaxes/lawaih/releases/latest';
+const GITHUB_LATEST_API = 'https://api.github.com/repos/zainaxes/tafarrus/releases/latest';
 
 const CORS_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -144,7 +144,7 @@ async function buildLiveGithubManifest(env) {
       version_name: version,
       apk_url:
         androidApk?.browser_download_url ||
-        `https://github.com/zainaxes/lawaih/releases/download/${tag}/Lawaih-Android.apk`,
+        `https://github.com/zainaxes/tafarrus/releases/download/${tag}/Taffarus-Android.apk`,
     },
     ios: {
       version,
@@ -218,7 +218,7 @@ export async function onRequest(context) {
     JSON.stringify({
       version: '1.0.32',
       notes: 'Taffarus multi-platform release',
-      android: { version_code: 10032, apk_url: 'https://github.com/zainaxes/lawaih/releases/latest/download/Lawaih-Android.apk' },
+      android: { version_code: 10032, apk_url: 'https://github.com/zainaxes/tafarrus/releases/latest/download/Taffarus-Android.apk' },
       platforms: {},
     }),
     {

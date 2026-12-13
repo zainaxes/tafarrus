@@ -30,7 +30,7 @@ export type VideoEngineState =
 export type VideoLanguageSelection = 'ur' | 'en';
 
 export const DEFAULT_R2_PUBLIC_BASE_URL =
-  'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev';
+  'https://tadabburstorage.taffarus.com';
 
 export const CLIP_END_EPSILON_SEC = 0.04;
 export const FULL_PLAYBACK_POLL_MS = 250;

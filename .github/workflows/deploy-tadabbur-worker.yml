@@ -8,7 +8,7 @@ on:
         type: boolean
         default: true
       run_d1_migrations:
-        description: "Apply D1 SQL migrations to lawaih-tadabbur-db"
+        description: "Apply D1 SQL migrations to taffarus-tadabbur-db"
         type: boolean
         default: true
       deploy_worker:
@@ -29,7 +29,7 @@ on:
 env:
   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-  D1_DB_NAME: ${{ vars.CLOUDFLARE_D1_DATABASE_NAME || 'lawaih-tadabbur-db' }}
+  D1_DB_NAME: ${{ vars.CLOUDFLARE_D1_DATABASE_NAME || 'taffarus-tadabbur-db' }}
   WORKER_DIR: "."
 
 jobs:
@@ -88,6 +88,17 @@ jobs:
       - name: Deploy Cloudflare Worker
         if: github.event_name == 'push' || inputs.deploy_worker == true
         working-directory: ${{ env.WORKER_DIR }}
+        env:
+          CF_PAGES: "1"
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.EXPO_PUBLIC_TURNSTILE_SITE_KEY }}
+          EXPO_PUBLIC_SITE_ORIGIN: https://taffarus.com
+          EXPO_PUBLIC_MEDIA_ORIGIN: https://taffarusmain.taffarus.com
+          EXPO_PUBLIC_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_R2_PUBLIC_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_QURAN_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
         run: |
           bun install --frozen-lockfile
           npm run build

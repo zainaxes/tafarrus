@@ -614,7 +614,7 @@ export async function handleIdentifyAudioApi(
     try {
       return new URL(request.url).origin;
     } catch {
-      return 'https://tafarrus.com';
+      return 'https://taffarus.com';
     }
   })();
 

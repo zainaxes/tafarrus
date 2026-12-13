@@ -1,10 +1,10 @@
-export declare const CANONICAL_HOST: 'tafarrus.com';
-export declare const TYPO_REDIRECT_HOSTS: readonly ['taffarus.com', 'www.taffarus.com'];
+export declare const CANONICAL_HOST: 'taffarus.com';
+export declare const TYPO_REDIRECT_HOSTS: readonly ['tafarrus.com', 'www.tafarrus.com'];
 
-export declare const DEFAULT_SITE_ORIGIN: 'https://tafarrus.com';
-export declare const DEFAULT_CREATOR_ORIGIN: 'https://creator.tafarrus.com';
-export declare const DEFAULT_MEDIA_ORIGIN: 'https://media.tafarrus.com';
-export declare const DEFAULT_STORAGE_ORIGIN: 'https://storage.tafarrus.com';
+export declare const DEFAULT_SITE_ORIGIN: 'https://taffarus.com';
+export declare const DEFAULT_CREATOR_ORIGIN: 'https://creator.taffarus.com';
+export declare const DEFAULT_MEDIA_ORIGIN: 'https://taffarusmain.taffarus.com';
+export declare const DEFAULT_STORAGE_ORIGIN: 'https://tadabburstorage.taffarus.com';
 export declare const DEFAULT_ASSETS_ORIGIN: string;
 export declare const DEFAULT_WORKER_ORIGIN: string;
 

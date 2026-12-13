@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const BASE_URL = 'https://lawaihmedia.zainaxes.com/clips-bg';
+const BASE_URL = 'https://taffarusmain.taffarus.com/clips-bg';
 const TARGET_PER_SCENE = Number(process.env.CLIPS_PER_SCENE || 2);
 const PIXABAY_API_KEY = (process.env.PIXABAY_API_KEY || '').trim();
 
@@ -347,7 +347,7 @@ async function main() {
   }
 
   // Preserve any existing scene items if a remote API returned 0 candidates for a scene
-  const existing = await fetchJson('https://lawaihmedia.zainaxes.com/clips-bg/manifest.json');
+  const existing = await fetchJson('https://taffarusmain.taffarus.com/clips-bg/manifest.json');
   if (existing) {
     for (const scene of Object.keys(SCENE_QUERIES)) {
       if (manifest[scene].length === 0 && Array.isArray(existing[scene]) && existing[scene].length > 0) {

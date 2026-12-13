@@ -4,7 +4,7 @@ import { ENCORE } from '../constants/encoreTheme';
 
 const DEFAULT_SITE_KEY =
   (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_TURNSTILE_SITE_KEY) ||
-  '0x4AAAAAAGiWC8y5AJX7PMpx';
+  '0x4AAAAAAGtK2-Mv1luQmc6-';
 
 interface TurnstileWidgetProps {
   action: 'contact' | 'report';

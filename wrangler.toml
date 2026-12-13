@@ -1,4 +1,4 @@
-name = "lawaih"
+name = "taffarus"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
@@ -18,8 +18,8 @@ bucket_name = "tadabbur-storage"
 
 [[d1_databases]]
 binding = "TADABBUR_DB"
-database_name = "lawaih-tadabbur-db"
-database_id = "b52360a4-69c0-46ec-9d91-483a31d3f7d6"
+database_name = "taffarus-tadabbur-db"
+database_id = "eb93ae9e-8b51-46a1-95c1-e36eaafcad68"
 migrations_dir = "migrations"
 
 [[kv_namespaces]]
@@ -39,13 +39,14 @@ binding = "AI"
 
 [vars]
 # NOTE: Do NOT hardcode `account_id` in wrangler.toml — supply `CLOUDFLARE_ACCOUNT_ID` via env/CI.
-# Cutover checklist: update `database_id`, `SEARCH_KV.id`, `R2_PUBLIC_BASE_URL`, `MEDIA_ORIGIN`,
-# and `WORKER_ORIGIN` after running `scripts/cf-new-account-bootstrap.sh`.
-SITE_ORIGIN = "https://tafarrus.com"
-CREATOR_ORIGIN = "https://creator.tafarrus.com"
-ENABLE_TYPO_DOMAIN_REDIRECT = "0"
-TADABBUR_ALLOWED_ORIGINS = "https://tafarrus.com,https://www.tafarrus.com,https://creator.tafarrus.com,https://taffarus.com,https://www.taffarus.com,https://creator.taffarus.com,https://lawaih.help-zyd.workers.dev,http://localhost:3000,http://localhost:8081,capacitor://localhost,ionic://localhost,tauri://localhost"
-R2_PUBLIC_BASE_URL = "https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev"
+SITE_ORIGIN = "https://taffarus.com"
+CREATOR_ORIGIN = "https://creator.taffarus.com"
+MEDIA_ORIGIN = "https://taffarusmain.taffarus.com"
+ASSETS_ORIGIN = "https://cdn.taffarus.com"
+WORKER_ORIGIN = "https://taffarus.info-zainaxes.workers.dev"
+ENABLE_TYPO_DOMAIN_REDIRECT = "1"
+TADABBUR_ALLOWED_ORIGINS = "https://taffarus.com,https://www.taffarus.com,https://creator.taffarus.com,https://creators.taffarus.com,https://taffarusmain.taffarus.com,https://tadabburstorage.taffarus.com,https://cdn.taffarus.com,https://taffarus.info-zainaxes.workers.dev,http://localhost:3000,http://localhost:8081,capacitor://localhost,ionic://localhost,tauri://localhost"
+R2_PUBLIC_BASE_URL = "https://tadabburstorage.taffarus.com"
 
 [[durable_objects.bindings]]
 name = "HALQAH_ROOMS"

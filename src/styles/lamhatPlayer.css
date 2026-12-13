@@ -82,7 +82,7 @@
   text-shadow: 0 0 18px rgba(52, 136, 136, 0.85), 0 2px 14px rgba(0, 0, 0, 0.88);
 }
 
-@keyframes tafarrusBufferDotPulse {
+@keyframes taffarusBufferDotPulse {
   0%,
   100% {
     opacity: 0.35;
@@ -94,7 +94,7 @@
   }
 }
 
-@keyframes tafarrusBufferFadeIn {
+@keyframes taffarusBufferFadeIn {
   from {
     opacity: 0;
     transform: translate3d(0, 4px, 0);
@@ -105,24 +105,24 @@
   }
 }
 
-.tafarrus-buffer-overlay {
+.taffarus-buffer-overlay {
   opacity: 1;
   transition: opacity 150ms ease;
-  animation: tafarrusBufferFadeIn 180ms ease-out both;
+  animation: taffarusBufferFadeIn 180ms ease-out both;
 }
 
-.tafarrus-buffer-overlay.fading-out {
+.taffarus-buffer-overlay.fading-out {
   opacity: 0;
 }
 
-.tafarrus-buffer-dot {
+.taffarus-buffer-dot {
   width: 7px;
   height: 7px;
   border-radius: 9999px;
   background-color: #348888;
   box-shadow: 0 0 10px rgba(52, 136, 136, 0.75);
   flex-shrink: 0;
-  animation: tafarrusBufferDotPulse 1.6s ease-in-out infinite;
+  animation: taffarusBufferDotPulse 1.6s ease-in-out infinite;
 }
 
 .lawaih-clip-scrubber-track {
@@ -176,8 +176,8 @@
   .lawaih-clip-line-enter,
   .lawaih-waveform-bar,
   .lawaih-clip-tap-pulse,
-  .tafarrus-buffer-overlay,
-  .tafarrus-buffer-dot {
+  .taffarus-buffer-overlay,
+  .taffarus-buffer-dot {
     animation: none;
   }
 }

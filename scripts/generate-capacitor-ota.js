@@ -85,7 +85,7 @@ function main() {
   const manifest = {
     version,
     minNativeVersion: '1.0.0',
-    url: `https://lawaih.zainaxes.com/ota/bundles/${zipFileName}`,
+    url: `https://taffarus.com/ota/bundles/${zipFileName}`,
     sha256,
     builtAt: new Date().toISOString(),
   };

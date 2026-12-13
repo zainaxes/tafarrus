@@ -1,41 +1,47 @@
 /**
- * Centralized domain, CDN, and edge-origin configuration for Tafarrus.
+ * Centralized domain, CDN, and edge-origin configuration for Taffarus.
  *
  * All Cloudflare Worker routes, Pages Functions, CORS allowlists, and Turnstile
  * hostname checks read from this single module so migrating to a brand-new
- * Cloudflare account or switching domains (`tafarrus.com`, `creator.tafarrus.com`,
- * `media.tafarrus.com`) requires zero scattered code edits — only env vars.
+ * Cloudflare account or switching domains (`taffarus.com`, `creator.taffarus.com`,
+ * `taffarusmain.taffarus.com`, `tadabburstorage.taffarus.com`, `cdn.taffarus.com`)
+ * requires zero scattered code edits — only env vars.
  *
  * Typo-catcher support:
- *   `taffarus.com` and `www.taffarus.com` remain allowlisted for transition CORS
- *   and can be 301-redirected to `https://tafarrus.com` either at Cloudflare Bulk
+ *   `tafarrus.com` and `www.tafarrus.com` remain allowlisted for transition CORS
+ *   and can be 301-redirected to `https://taffarus.com` either at Cloudflare Bulk
  *   Redirects (recommended) or via `buildTypoRedirectResponse()` when
  *   `ENABLE_TYPO_DOMAIN_REDIRECT=1`.
  */
 
-export const CANONICAL_HOST = 'tafarrus.com';
-export const TYPO_REDIRECT_HOSTS = Object.freeze(['taffarus.com', 'www.taffarus.com']);
+export const CANONICAL_HOST = 'taffarus.com';
+export const TYPO_REDIRECT_HOSTS = Object.freeze(['tafarrus.com', 'www.tafarrus.com']);
 
-export const DEFAULT_SITE_ORIGIN = 'https://tafarrus.com';
-export const DEFAULT_CREATOR_ORIGIN = 'https://creator.tafarrus.com';
-export const DEFAULT_MEDIA_ORIGIN = 'https://media.tafarrus.com';
-export const DEFAULT_STORAGE_ORIGIN = 'https://storage.tafarrus.com';
-export const DEFAULT_ASSETS_ORIGIN = 'https://lawaihassets.zainaxes.com';
-export const DEFAULT_WORKER_ORIGIN = 'https://lawaih.help-zyd.workers.dev';
+export const DEFAULT_SITE_ORIGIN = 'https://taffarus.com';
+export const DEFAULT_CREATOR_ORIGIN = 'https://creator.taffarus.com';
+export const DEFAULT_MEDIA_ORIGIN = 'https://taffarusmain.taffarus.com';
+export const DEFAULT_STORAGE_ORIGIN = 'https://tadabburstorage.taffarus.com';
+export const DEFAULT_ASSETS_ORIGIN = 'https://cdn.taffarus.com';
+export const DEFAULT_WORKER_ORIGIN = 'https://taffarus.info-zainaxes.workers.dev';
 
 export const STATIC_ALLOWED_ORIGINS = Object.freeze([
   // Canonical new-account domains
+  'https://taffarus.com',
+  'https://www.taffarus.com',
+  'https://creator.taffarus.com',
+  'https://creators.taffarus.com',
+  'https://taffarusmain.taffarus.com',
+  'https://tadabburstorage.taffarus.com',
+  'https://cdn.taffarus.com',
+  'https://media.taffarus.com',
+  'https://storage.taffarus.com',
+  'https://taffarus.info-zainaxes.workers.dev',
+  // Legacy / typo-catcher domains kept during cutover window
   'https://tafarrus.com',
   'https://www.tafarrus.com',
   'https://creator.tafarrus.com',
   'https://creators.tafarrus.com',
   'https://media.tafarrus.com',
-  // Legacy / typo-catcher domains kept during cutover window
-  'https://taffarus.com',
-  'https://www.taffarus.com',
-  'https://creator.taffarus.com',
-  'https://creators.taffarus.com',
-  'https://lawaih.help-zyd.workers.dev',
   // Native & local development origins
   'https://localhost',
   'http://localhost',
@@ -50,14 +56,14 @@ export const STATIC_ALLOWED_ORIGINS = Object.freeze([
 ]);
 
 export const STATIC_TURNSTILE_HOSTS = Object.freeze([
-  'tafarrus.com',
-  'www.tafarrus.com',
-  'creator.tafarrus.com',
   'taffarus.com',
   'www.taffarus.com',
   'creator.taffarus.com',
-  'tafarrus.pages.dev',
-  'lawaih.pages.dev',
+  'creators.taffarus.com',
+  'taffarus.pages.dev',
+  'tafarrus.com',
+  'www.tafarrus.com',
+  'creator.tafarrus.com',
   'localhost',
   '127.0.0.1',
 ]);
@@ -169,11 +175,11 @@ export function isAllowedDomainOrigin(origin, env = {}) {
     }
     if (parsed.protocol === 'https:') {
       if (
-        host === 'tafarrus.com' ||
-        host.endsWith('.tafarrus.com') ||
         host === 'taffarus.com' ||
         host.endsWith('.taffarus.com') ||
-        host.endsWith('.zainaxes.com') ||
+        host === 'tafarrus.com' ||
+        host.endsWith('.tafarrus.com') ||
+        host.endsWith('.workers.dev') ||
         host.endsWith('.pages.dev') ||
         host.endsWith('.run.app')
       ) {
@@ -196,16 +202,16 @@ export function isAllowedTurnstileHost(hostname, env = {}) {
   const { turnstileHosts } = getDomainConfig(env);
   if (turnstileHosts.has(host)) return true;
   return (
-    host.endsWith('.tafarrus.com') ||
     host.endsWith('.taffarus.com') ||
-    host.endsWith('.tafarrus.pages.dev') ||
-    host.endsWith('.lawaih.pages.dev')
+    host.endsWith('.tafarrus.com') ||
+    host.endsWith('.taffarus.pages.dev') ||
+    host.endsWith('.tafarrus.pages.dev')
   );
 }
 
 /**
  * Optional edge typo-catcher: returns a 301 Permanent Redirect from
- * `taffarus.com` / `www.taffarus.com` -> `https://tafarrus.com<path><search>`
+ * `tafarrus.com` / `www.tafarrus.com` -> `https://taffarus.com<path><search>`
  * when `env.ENABLE_TYPO_DOMAIN_REDIRECT === '1'`.
  *
  * Returns `null` when disabled or when the request host is not a typo domain.
@@ -228,7 +234,7 @@ export function buildTypoRedirectResponse(request, env = {}) {
       headers: {
         Location: target,
         'Cache-Control': 'public, max-age=86400',
-        'X-Tafarrus-Redirect': 'typo-domain-301',
+        'X-Taffarus-Redirect': 'typo-domain-301',
       },
     });
   } catch {

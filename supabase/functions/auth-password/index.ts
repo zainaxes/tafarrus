@@ -11,8 +11,10 @@ import { Buffer } from 'node:buffer';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const ALLOWED_ORIGINS = new Set([
-  'https://creator.lawaih.zainaxes.com', 'https://creators.lawaih.zainaxes.com',
-  'https://lawaih.zainaxes.com',
+  'https://taffarus.com',
+  'https://www.taffarus.com',
+  'https://creator.taffarus.com',
+  'https://creators.taffarus.com',
   'http://localhost:3000',
   'http://localhost:8081',
 ]);
@@ -37,7 +39,7 @@ function buildCorsHeaders(req: Request): Record<string, string> {
   const allowOrigin =
     ALLOWED_ORIGINS.has(origin) || /^https:\/\/[a-z0-9-]+\.run\.app$/i.test(origin)
       ? origin
-      : 'https://creator.lawaih.zainaxes.com';
+      : 'https://creator.taffarus.com';
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -442,7 +444,7 @@ Deno.serve(async (req: Request) => {
         });
 
         await anonClient.auth.resetPasswordForEmail(email, {
-          redirectTo: `https://creator.lawaih.zainaxes.com/reset-password?token=${rawToken}`,
+          redirectTo: `https://creator.taffarus.com/reset-password?token=${rawToken}`,
         }).catch(() => {});
       }
 

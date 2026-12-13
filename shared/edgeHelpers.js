@@ -283,7 +283,13 @@ export function escapeXml(str) {
 export function absolutizeCover(rawCover, origin = CANONICAL_ORIGIN) {
   const c = String(rawCover || '').trim();
   if (!c || c.includes('/api/art/')) return `${origin}/logo-mark.png`;
-  if (c.startsWith(`${origin}/`) || c.startsWith('https://lawaihmedia.zainaxes.com/')) return c;
+  if (
+    c.startsWith(`${origin}/`) ||
+    c.startsWith('https://taffarusmain.taffarus.com/') ||
+    c.startsWith('https://cdn.taffarus.com/') ||
+    c.startsWith('https://tadabburstorage.taffarus.com/')
+  )
+    return c;
   if (/^https?:\/\//i.test(c)) {
     return `${origin}/api/img?url=${encodeURIComponent(c)}`;
   }
@@ -535,8 +541,8 @@ export const HTML_SECURITY_HEADERS = {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' https: data: blob:",
-    "media-src 'self' https://media.tafarrus.com https://media.taffarus.com https://lawaihmedia.zainaxes.com https: data: blob:",
-    "connect-src 'self' https://*.supabase.co https://media.tafarrus.com https://media.taffarus.com https://lawaihmedia.zainaxes.com https://storage.tafarrus.com https://fonts.googleapis.com https://fonts.gstatic.com https://api.alquran.cloud https://api.quran.com https://cdn.islamic.network https://challenges.cloudflare.com https://lrclib.net https://archive.org https://*.archive.org https://huggingface.co https://*.hf.co",
+    "media-src 'self' https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://storage.taffarus.com https: data: blob:",
+    "connect-src 'self' https://*.supabase.co https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://storage.taffarus.com https://fonts.googleapis.com https://fonts.gstatic.com https://api.alquran.cloud https://api.quran.com https://cdn.islamic.network https://challenges.cloudflare.com https://lrclib.net https://archive.org https://*.archive.org https://huggingface.co https://*.hf.co",
     "worker-src 'self' blob:",
     "frame-src https://challenges.cloudflare.com",
     "frame-ancestors 'none'",
@@ -553,14 +559,14 @@ export const API_CORS_HEADERS = {
 };
 
 const ALLOWED_TURNSTILE_HOSTS = new Set([
-  'tafarrus.com',
-  'www.tafarrus.com',
-  'creator.tafarrus.com',
   'taffarus.com',
   'www.taffarus.com',
   'creator.taffarus.com',
-  'tafarrus.pages.dev',
-  'lawaih.pages.dev',
+  'creators.taffarus.com',
+  'taffarus.pages.dev',
+  'tafarrus.com',
+  'www.tafarrus.com',
+  'creator.tafarrus.com',
   'localhost',
   '127.0.0.1',
 ]);
@@ -597,10 +603,9 @@ export async function verifyTurnstileToken({ token, ip, secret, expectedAction }
   if (
     host &&
     !ALLOWED_TURNSTILE_HOSTS.has(host) &&
-    !host.endsWith('.tafarrus.com') &&
     !host.endsWith('.taffarus.com') &&
-    !host.endsWith('.tafarrus.pages.dev') &&
-    !host.endsWith('.lawaih.pages.dev')
+    !host.endsWith('.tafarrus.com') &&
+    !host.endsWith('.taffarus.pages.dev')
   ) {
     return { ok: false, error: 'Verification hostname mismatch.' };
   }

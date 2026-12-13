@@ -14,15 +14,15 @@ export const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const ALLOWED_AUTH_ORIGINS = new Set([
-  'https://tafarrus.com',
-  'https://www.tafarrus.com',
-  'https://creator.tafarrus.com',
-  'https://creators.tafarrus.com',
   'https://taffarus.com',
   'https://www.taffarus.com',
   'https://creator.taffarus.com',
   'https://creators.taffarus.com',
-  'https://lawaih.help-zyd.workers.dev',
+  'https://taffarus.info-zainaxes.workers.dev',
+  'https://tafarrus.com',
+  'https://www.tafarrus.com',
+  'https://creator.tafarrus.com',
+  'https://creators.tafarrus.com',
   'http://localhost',
   'https://localhost',
   'http://localhost:3000',
@@ -35,13 +35,13 @@ const ALLOWED_AUTH_ORIGINS = new Set([
 
 export function resolveAuthCorsOrigin(request) {
   const origin = request?.headers?.get?.('Origin') || '';
-  if (!origin) return 'https://tafarrus.com';
+  if (!origin) return 'https://taffarus.com';
   if (ALLOWED_AUTH_ORIGINS.has(origin)) return origin;
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/i.test(origin)) return origin;
-  if (/^https:\/\/[a-z0-9-]+\.(tafarrus|taffarus)\.com$/i.test(origin)) return origin;
-  if (/^https:\/\/[a-z0-9-]+\.(tafarrus|lawaih)(-creators)?\.pages\.dev$/i.test(origin)) return origin;
+  if (/^https:\/\/[a-z0-9-]+\.(taffarus|tafarrus)\.com$/i.test(origin)) return origin;
+  if (/^https:\/\/[a-z0-9-]+\.taffarus(-creators)?\.pages\.dev$/i.test(origin)) return origin;
   if (/^https:\/\/ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9.-]+\.run\.app$/i.test(origin)) return origin;
-  return 'https://tafarrus.com';
+  return 'https://taffarus.com';
 }
 
 export function buildAuthHeaders(request, extra = {}) {

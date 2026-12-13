@@ -34,7 +34,7 @@ import type {
 import { getSurahNameMetadata } from '../data/surahNamesTable';
 
 export const DEFAULT_R2_PUBLIC_BASE_URL =
-  'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev';
+  'https://tadabburstorage.taffarus.com';
 
 export const DEFAULT_QARI_SLUG = 'al-husary-murattal';
 

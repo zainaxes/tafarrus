@@ -194,8 +194,8 @@ describe('Pass 2 — 4-Pillar Recovery Verification Suite', () => {
     const storage = createIndexedDbNamesStorage();
     const service = new NamesHybridService({
       storage,
-      apiBaseUrl: 'https://api.tafarrus.test',
-      r2BaseUrl: 'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev',
+      apiBaseUrl: 'https://api.taffarus.test',
+      r2BaseUrl: 'https://tadabburstorage.taffarus.com',
       fetchImpl: mockFetch,
       isOnline: () => true,
     });
@@ -208,7 +208,7 @@ describe('Pass 2 — 4-Pillar Recovery Verification Suite', () => {
     assert.ok(
       fetchedUrls.some(
         (u) =>
-          u === `https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev/${NAMES_CORE_PACK_R2_KEY}`
+          u === `https://tadabburstorage.taffarus.com/${NAMES_CORE_PACK_R2_KEY}`
       )
     );
 
@@ -224,7 +224,7 @@ describe('Pass 2 — 4-Pillar Recovery Verification Suite', () => {
     assert.ok(!DEFAULT_R2_PUBLIC_BASE_URL.includes(LEGACY_HOST_CHECK));
     assert.equal(
       DEFAULT_R2_PUBLIC_BASE_URL,
-      'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev'
+      'https://tadabburstorage.taffarus.com'
     );
 
     const bundledDataset: BundledKanzulImanDataset = {
@@ -296,7 +296,7 @@ describe('Pass 2 — 4-Pillar Recovery Verification Suite', () => {
   });
 
   it('5. Masail resolveSafeR2PdfUrl matches sync_masail_to_r2.py (vol_XX.pdf) and all 4 pillars render degraded banners', () => {
-    const base = 'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev';
+    const base = 'https://tadabburstorage.taffarus.com';
     assert.equal(
       resolveSafeR2PdfUrl('bahar-e-shariat-en-v1', undefined, base),
       `${base}/tadabbur/books/bahar-e-shariat-en/vol_01.pdf`

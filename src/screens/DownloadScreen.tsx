@@ -123,7 +123,7 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
 
   useEffect(() => {
     let active = true;
-    fetch('https://api.github.com/repos/zainaxes/lawaih/releases/latest')
+    fetch('https://api.github.com/repos/zainaxes/tafarrus/releases/latest')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (active && data) setRelease(data);
@@ -143,7 +143,7 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
 
   const assets = release?.assets || [];
   const releasesFallbackUrl =
-    release?.html_url || 'https://github.com/zainaxes/lawaih/releases/latest';
+    release?.html_url || 'https://github.com/zainaxes/tafarrus/releases/latest';
 
   const findAsset = (re?: RegExp) => (re ? assets.find((a) => re.test(a.name)) : undefined);
   const heroCard = PLATFORMS.find((p) => p.key === detectedKey) || PLATFORMS[0];

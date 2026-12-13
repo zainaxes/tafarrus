@@ -5,15 +5,18 @@
  */
 
 const EXACT_ALLOWED_ORIGINS = new Set([
-  'https://tafarrus.com',
-  'https://www.tafarrus.com',
-  'https://creator.tafarrus.com',
-  'https://creators.tafarrus.com',
   'https://taffarus.com',
   'https://www.taffarus.com',
   'https://creator.taffarus.com',
   'https://creators.taffarus.com',
-  'https://lawaih.help-zyd.workers.dev',
+  'https://taffarusmain.taffarus.com',
+  'https://tadabburstorage.taffarus.com',
+  'https://cdn.taffarus.com',
+  'https://taffarus.info-zainaxes.workers.dev',
+  'https://tafarrus.com',
+  'https://www.tafarrus.com',
+  'https://creator.tafarrus.com',
+  'https://creators.tafarrus.com',
   'capacitor://localhost',
   'ionic://localhost',
   'tauri://localhost',
@@ -57,8 +60,8 @@ export function isAllowedOrigin(origin) {
   if (!s) return false;
   if (EXACT_ALLOWED_ORIGINS.has(s)) return true;
   if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/i.test(s)) return true;
-  if (/^https:\/\/[a-z0-9-]+\.(tafarrus|taffarus)\.com$/i.test(s)) return true;
-  if (/^https:\/\/[a-z0-9-]+\.(tafarrus|lawaih)(-creators)?\.pages\.dev$/i.test(s)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.(taffarus|tafarrus)\.com$/i.test(s)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.taffarus(-creators)?\.pages\.dev$/i.test(s)) return true;
   if (/^https:\/\/ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9.-]+\.run\.app$/i.test(s)) return true;
   return false;
 }

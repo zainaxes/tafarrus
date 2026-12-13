@@ -32,7 +32,7 @@ on:
         default: true
         type: boolean
       sync_d1:
-        description: "Run Phase 5 sync_r2_to_d1_vectorize.ts into D1 (lawaih-tadabbur-db)"
+        description: "Run Phase 5 sync_r2_to_d1_vectorize.ts into D1 (taffarus-tadabbur-db)"
         required: false
         default: true
         type: boolean
@@ -92,13 +92,13 @@ jobs:
           python3 scripts/hadith/phase5_malay_jakim_pipeline.py --self-test
           npx --yes tsx scripts/hadith-gatekeeper.ts --test-denylist
 
-      - name: Apply D1 i18n Hadith Migration (lawaih-tadabbur-db)
+      - name: Apply D1 i18n Hadith Migration (taffarus-tadabbur-db)
         if: inputs.sync_d1 == true || inputs.mode == 'phase0_and_1_core_24' || inputs.mode == 'phase0_1_and_2b_full_sync' || inputs.mode == 'phase5_sync_r2_to_d1_vectorize'
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing CLOUDFLARE_API_TOKEN secret"; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing CLOUDFLARE_ACCOUNT_ID secret"; exit 1; }
           wrangler whoami
-          wrangler d1 execute lawaih-tadabbur-db --remote --file=migrations/d1_hadith_i18n_migration.sql
+          wrangler d1 execute taffarus-tadabbur-db --remote --file=migrations/d1_hadith_i18n_migration.sql
 
       - name: Phase 0 + 1 — Build, Double-Check (2/2) & Promote 24 Core Verified Packs
         if: inputs.mode == 'phase0_and_1_core_24' || inputs.mode == 'phase0_1_and_2b_full_sync'
