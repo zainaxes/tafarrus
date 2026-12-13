@@ -1,4 +1,4 @@
-package com.zainaxes.lawaih;
+package com.zainaxes.tafarrus;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;

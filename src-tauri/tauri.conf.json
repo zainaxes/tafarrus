@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Taffarus",
   "version": "1.0.32",
-  "identifier": "com.zainaxes.lawaih",
+  "identifier": "com.zainaxes.tafarrus",
   "build": {
     "beforeDevCommand": "npx expo start --web --port 8081",
     "devUrl": "http://localhost:8081",

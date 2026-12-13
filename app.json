@@ -31,7 +31,7 @@
       "**/*"
     ],
     "android": {
-      "package": "com.zainaxes.lawaih",
+      "package": "com.zainaxes.tafarrus",
       "versionCode": 10032,
       "adaptiveIcon": {
         "foregroundImage": "src/assets/adaptive-icon.png",
@@ -44,7 +44,7 @@
       ]
     },
     "ios": {
-      "bundleIdentifier": "com.zainaxes.lawaih",
+      "bundleIdentifier": "com.zainaxes.tafarrus",
       "supportsTablet": true
     },
     "web": {

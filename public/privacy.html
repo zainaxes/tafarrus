@@ -1,271 +1,527 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Privacy Policy — Taffarus</title>
-  <meta name="description" content="Privacy Policy for Taffarus (taffarus.com), operated by ZainAxes (Zain Ul Abidin). Learn how Google Sign-In, library sync, offline storage, and data deletion are handled." />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://taffarus.com/privacy" />
-  <link rel="icon" type="image/png" href="/pwa-512x512.png" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Privacy Policy — Taffarus" />
-  <meta property="og:description" content="Privacy Policy and Google API Services User Data Policy compliance for Taffarus (https://taffarus.com)." />
-  <meta property="og:url" content="https://taffarus.com/privacy" />
-  <meta property="og:image" content="https://taffarus.com/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="theme-color" content="#162424" />
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b0e13;
-      --surface: #121720;
-      --surface-soft: #18202c;
-      --text: #f5f7fa;
-      --muted: #b0b8c5;
-      --gold: #e0b458;
-      --accent: #22c55e;
-      --border: rgba(255, 255, 255, 0.08);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
-      line-height: 1.65;
-    }
-    header {
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 14, 19, 0.96);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    .nav {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 18px;
-      letter-spacing: -0.02em;
-    }
-    .brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      display: block;
-    }
-    .links {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 14px;
-    }
-    .links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .links a.active, .links a:hover {
-      color: var(--text);
-    }
-    main {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 36px 20px 72px;
-    }
-    .badge {
-      display: inline-block;
-      color: var(--gold);
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 8px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 34px;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-    }
-    .meta {
-      color: var(--muted);
-      font-size: 13.5px;
-      margin-bottom: 24px;
-    }
-    .lead {
-      font-size: 16px;
-      color: #e4e8ef;
-      background: var(--surface);
-      padding: 18px 20px;
-      border-radius: 10px;
-      margin: 0 0 28px;
-    }
-    section {
-      padding: 22px 0;
-      border-top: 1px solid var(--border);
-    }
-    h2 {
-      margin: 0 0 10px;
-      font-size: 19px;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-    p, li {
-      color: var(--muted);
-      font-size: 15px;
-    }
-    p { margin: 0 0 10px; }
-    ul { margin: 8px 0 10px; padding-left: 20px; }
-    li { margin-bottom: 8px; }
-    strong { color: var(--text); }
-    code {
-      background: var(--surface-soft);
-      color: #e8eef7;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 13.5px;
-    }
-    a { color: var(--gold); }
-    .callout {
-      background: var(--surface);
-      border-left: 3px solid var(--gold);
-      padding: 14px 18px;
-      border-radius: 6px;
-      color: #e4e8ef;
-      margin: 12px 0;
-    }
-    footer {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 24px 20px 48px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 13.5px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <nav class="nav" aria-label="Taffarus Legal Navigation">
-      <a class="brand" href="https://taffarus.com/">
-        <img src="/pwa-512x512.png" alt="Taffarus" width="36" height="36" />
-        <span>Taffarus</span>
-      </a>
-      <div class="links">
-        <a href="https://taffarus.com/">Home</a>
-        <a href="https://taffarus.com/privacy" class="active">Privacy Policy</a>
-        <a href="https://taffarus.com/terms">Terms of Service</a>
-        <a href="mailto:contact@zainaxes.com">Contact</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — Tafarrus (taffarus.com)</title>
+    <meta
+      name="description"
+      content="Privacy Policy for Tafarrus (taffarus.com), maintained by Zain Ul Abidin (ZainAxes). Learn what data is processed, how Google Sign-In and third-party infrastructure are used, and your deletion rights."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0F1112" />
+    <link rel="canonical" href="https://taffarus.com/privacy" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <meta property="og:title" content="Privacy Policy — Tafarrus (taffarus.com)" />
+    <meta
+      property="og:description"
+      content="Tafarrus is a non-profit, non-commercial Islamic educational platform. Protecting user privacy is a core principle of the project."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://taffarus.com/privacy" />
+    <meta property="og:image" content="https://taffarus.com/og-image.png" />
+    <style>
+      :root {
+        --bg-void: #0f1112;
+        --bg-canvas: #141416;
+        --bg-surface: #1c1d20;
+        --bg-editorial: #162424;
+        --bg-elevated: #1f3333;
+        --accent-primary: #348888;
+        --accent-primary-hover: #6fb3b3;
+        --accent-warm: #c8a97e;
+        --text-heading: #f4f4f5;
+        --text-primary: #e5e5e7;
+        --text-secondary: #b3baba;
+        --text-subdued: #8e9696;
+        --border-subtle: rgba(229, 229, 231, 0.09);
+        --border-teal: rgba(52, 136, 136, 0.34);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        color-scheme: dark;
+        background-color: var(--bg-void);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(1000px 420px at 50% -80px, rgba(52, 136, 136, 0.16), transparent 70%),
+          var(--bg-void);
+        color: var(--text-primary);
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.72;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--accent-primary-hover);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      header.topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        background: rgba(15, 17, 18, 0.88);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .topbar-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-heading);
+        font-weight: 700;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+      }
+
+      .brand:hover {
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--bg-editorial), var(--accent-primary));
+        border: 1px solid var(--border-teal);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-heading);
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      nav.legal-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      nav.legal-nav a {
+        padding: 6px 13px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-canvas);
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+
+      nav.legal-nav a:hover {
+        color: var(--text-heading);
+        border-color: var(--border-teal);
+        text-decoration: none;
+      }
+
+      nav.legal-nav a.active {
+        background: var(--accent-primary);
+        color: var(--text-heading);
+        border-color: var(--accent-primary);
+      }
+
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 36px 20px 64px;
+      }
+
+      .hero-card {
+        background: linear-gradient(180deg, rgba(22, 36, 36, 0.72) 0%, var(--bg-canvas) 100%);
+        border: 1px solid var(--border-teal);
+        border-radius: 18px;
+        padding: 28px 26px;
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-warm);
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: clamp(26px, 4vw, 36px);
+        line-height: 1.2;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--text-heading);
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+        margin: 16px 0 18px;
+        padding: 14px 16px;
+        background: rgba(15, 17, 18, 0.55);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        font-size: 13.5px;
+      }
+
+      .meta-label {
+        display: block;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-subdued);
+        margin-bottom: 2px;
+      }
+
+      .meta-value {
+        color: var(--text-heading);
+        font-weight: 600;
+      }
+
+      .lead {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 16px;
+      }
+
+      section.policy-section {
+        background: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 22px 24px;
+        margin-bottom: 16px;
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: 19px;
+        line-height: 1.35;
+        font-weight: 700;
+        color: var(--accent-primary-hover);
+      }
+
+      p {
+        margin: 0 0 12px;
+      }
+
+      p:last-child {
+        margin-bottom: 0;
+      }
+
+      ul {
+        margin: 8px 0 4px;
+        padding-left: 20px;
+      }
+
+      li {
+        margin: 8px 0;
+        color: var(--text-primary);
+      }
+
+      strong {
+        color: var(--text-heading);
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 12px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        background: var(--bg-surface);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 480px;
+        font-size: 14.5px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--bg-editorial);
+        color: var(--text-heading);
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .callout {
+        margin-top: 12px;
+        padding: 14px 16px;
+        border-left: 3px solid var(--accent-warm);
+        background: rgba(200, 169, 126, 0.08);
+        border-radius: 0 10px 10px 0;
+        color: var(--text-primary);
+        font-size: 14.5px;
+      }
+
+      footer {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--text-subdued);
+        font-size: 13.5px;
+      }
+
+      @media (max-width: 600px) {
+        main {
+          padding: 22px 14px 48px;
+        }
+        .hero-card,
+        section.policy-section {
+          padding: 18px 16px;
+        }
+        body {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="https://taffarus.com/">
+          <span class="brand-mark" aria-hidden="true">T</span>
+          <span>Tafarrus</span>
+        </a>
+        <nav class="legal-nav" aria-label="Legal Navigation">
+          <a href="https://taffarus.com/">Home</a>
+          <a class="active" href="https://taffarus.com/privacy">Privacy Policy</a>
+          <a href="https://taffarus.com/terms">Terms of Use</a>
+          <a href="https://taffarus.com/dmca">DMCA</a>
+          <a href="https://taffarus.com/contact">Contact</a>
+        </nav>
       </div>
-    </nav>
-  </header>
+    </header>
 
-  <main>
-    <div class="badge">Taffarus Legal &amp; Data Protection</div>
-    <h1>Privacy Policy</h1>
-    <div class="meta">Effective &amp; Last Updated: <strong>December 6, 2026</strong></div>
-
-    <p class="lead">
-      <strong>Taffarus</strong> (<a href="https://taffarus.com">https://taffarus.com</a> and the Taffarus mobile application) is operated by <strong>ZainAxes (Zain Ul Abidin)</strong>. We are committed to protecting your privacy while providing free, ad-free Ahl-us-Sunnah wal-Jama'ah Quran recitations, Islamic lectures, Naats, and classical Sunni books.
-    </p>
-
-    <section id="operator">
-      <h2>1. App &amp; Operator Identity</h2>
-      <p>
-        <strong>Application Name:</strong> Taffarus (<a href="https://taffarus.com">https://taffarus.com</a>)<br />
-        <strong>Operator:</strong> ZainAxes (Zain Ul Abidin)<br />
-        <strong>Privacy &amp; Support Email:</strong> <a href="mailto:contact@zainaxes.com">contact@zainaxes.com</a><br />
-        <strong>Copyright &amp; Content Reports:</strong> <a href="mailto:report@zainaxes.com">report@zainaxes.com</a>
-      </p>
-    </section>
-
-    <section id="data-collected">
-      <h2>2. Information We Collect</h2>
-      <ul>
-        <li>
-          <strong>Google Sign-In &amp; Account Authentication:</strong> When you optionally sign in with Google, we receive your <strong>name</strong>, <strong>email address</strong>, and <strong>profile picture</strong>. This information is used solely to authenticate your Taffarus account and sync your personal library across your devices.
-        </li>
-        <li>
-          <strong>App Activity &amp; Library Sync:</strong> When you use Taffarus with an account, we store your <strong>saved tracks</strong>, <strong>custom playlists</strong>, <strong>followed scholars</strong>, <strong>playback resume position</strong> (exact millisecond and Surah/Ayah bookmark), preferences, and — for verified scholars/creators — <strong>creator-uploaded audio and metadata</strong>.
-        </li>
-        <li>
-          <strong>Local &amp; Offline Device Storage:</strong> To enable fast offline playback and word-by-word synced Mushaf/transcripts without repeated network usage, Taffarus stores cached media and transcripts locally on your device using browser IndexedDB (including <code>blob_&lt;trackId&gt;</code> audio caches and <code>lawaih_lyrics_cache_v3</code> synced text caches) as well as local app storage on mobile.
-        </li>
-        <li>
-          <strong>Optional Location for Salah &amp; Qibla:</strong> If you open the Salah Times &amp; Qibla tool and grant permission, device coordinates are used solely to calculate prayer schedules and Qibla bearing.
-        </li>
-      </ul>
-    </section>
-
-    <section id="data-use-processors">
-      <h2>3. How Data Is Used &amp; Third-Party Processors</h2>
-      <p>
-        We use your data strictly to authenticate your session, sync your saved tracks/playlists/playback progress, personalize your Islamic audio recommendations, deliver fast audio streaming, and process creator uploads or support requests.
-      </p>
-      <p>Taffarus relies on the following trusted infrastructure processors:</p>
-      <ul>
-        <li><strong>Supabase</strong> — User authentication (including Google Sign-In) and row-level-secured PostgreSQL database storage for accounts, libraries, playlists, and playback state.</li>
-        <li><strong>Cloudflare</strong> — Edge content delivery, Cloudflare Workers API routing, and Cloudflare R2 hot-tier audio/metadata caching.</li>
-        <li><strong>Internet Archive</strong> — Public hosting and preservation of open-access Islamic audio recordings and classical PDF books.</li>
-      </ul>
-      <p>
-        <strong>Zero Ads &amp; No Data Selling:</strong> Taffarus <strong>does not sell user data</strong> to any third party and <strong>does not use Google user data for advertising</strong>, ad targeting, or data brokerage.
-      </p>
-    </section>
-
-    <section id="google-limited-use">
-      <h2>4. Google API Services User Data Policy (Limited Use)</h2>
-      <div class="callout">
-        Taffarus's use and transfer to any other app of information received from Google APIs will adhere to the
-        <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
-        including the <strong>Limited Use</strong> requirements.
+    <main>
+      <div class="hero-card">
+        <div class="eyebrow">Tafarrus Legal &amp; Compliance</div>
+        <h1>Privacy Policy — Tafarrus</h1>
+        <div class="meta-grid">
+          <div>
+            <span class="meta-label">Effective / Last Updated</span>
+            <span class="meta-value">December 11, 2026</span>
+          </div>
+          <div>
+            <span class="meta-label">Platform</span>
+            <span class="meta-value">Tafarrus (taffarus.com)</span>
+          </div>
+          <div>
+            <span class="meta-label">Maintained By</span>
+            <span class="meta-value">Zain Ul Abidin (ZainAxes) — Layyah, Pakistan</span>
+          </div>
+        </div>
+        <p class="lead">
+          Tafarrus is a non-profit, non-commercial Islamic educational platform. Protecting user
+          privacy is a core principle of the project. This Privacy Policy explains what data is
+          processed, how third-party infrastructure supports the platform, and what choices you
+          have.
+        </p>
       </div>
-      <p>
-        Google user data (name, email address, and profile image obtained during Google Sign-In) is never sold, never used to serve advertisements, never transferred to third-party data brokers, and never used to train generalized AI models.
-      </p>
-    </section>
 
-    <section id="retention-deletion">
-      <h2>5. Data Retention &amp; Account Deletion</h2>
-      <p>
-        We retain your account profile and library sync records only for as long as your Taffarus account remains active. Local offline files stored in IndexedDB can be cleared anytime from your browser or device settings.
-      </p>
-      <p>
-        <strong>Immediate Self-Service &amp; Email Deletion:</strong> You can permanently delete your Taffarus account and all associated personal data (profile, saved tracks, followed scholars, playlists, playback history, and authentication record) at any time via <strong>Account Settings &rarr; Delete Account</strong> inside the app, or by emailing <a href="mailto:contact@zainaxes.com">contact@zainaxes.com</a> from your registered email address. Email deletion requests are verified and permanently fulfilled within <strong>7 days</strong>.
-      </p>
-    </section>
+      <section class="policy-section">
+        <h2>1. Zero Commercial Use or Data Selling</h2>
+        <p>
+          Tafarrus never sells, rents, or trades your personal data to advertisers, data brokers, or
+          marketers. Information is used exclusively to operate the platform, keep features working
+          reliably, and maintain community safety.
+        </p>
+      </section>
 
-    <section id="security-contact">
-      <h2>6. Security &amp; Contact</h2>
-      <p>
-        All communication with Taffarus is encrypted via HTTPS/TLS, and user library records are protected by strict per-user Row-Level Security (RLS) policies. If you have questions about this Privacy Policy or wish to exercise your privacy rights, contact ZainAxes at <a href="mailto:contact@zainaxes.com">contact@zainaxes.com</a>.
-      </p>
-    </section>
-  </main>
+      <section class="policy-section">
+        <h2>2. Information We Process</h2>
+        <ul>
+          <li>
+            <strong>Guest (Non-Account) Usage:</strong> You can browse and use core features without
+            creating an account. Preferences, bookmarks, and local settings remain stored on your
+            own device.
+          </li>
+          <li>
+            <strong>Account Data:</strong> If you choose to create an account, we store your account
+            credentials and synced platform data (such as saved items, history, and preferences)
+            using Supabase.
+          </li>
+          <li>
+            <strong>Technical and Security Logs:</strong> Standard technical metadata (such as IP
+            address, browser/device type, request timestamps, and error logs) is processed strictly
+            for security, DDoS protection, abuse prevention, and platform stability.
+          </li>
+          <li>
+            <strong>Creator Uploads:</strong> Content submitted by creators is processed through
+            automated screening checks before publication to enforce platform safety standards.
+          </li>
+        </ul>
+      </section>
 
-  <footer>
-    <span>&copy; 2026 Taffarus · Operated by ZainAxes (Zain Ul Abidin)</span>
-    <span><a href="https://taffarus.com/privacy">Privacy Policy</a> · <a href="https://taffarus.com/terms">Terms of Service</a></span>
-  </footer>
-</body>
+      <section class="policy-section">
+        <h2>3. Voice Search and Camera (Barcode Scanner) Permissions</h2>
+        <ul>
+          <li>
+            <strong>Voice Search:</strong> When you use voice search, audio input is transmitted
+            solely for speech-to-text transcription and is not stored or retained afterward.
+          </li>
+          <li>
+            <strong>Camera and Barcode Scanning:</strong> Camera access is used exclusively to scan
+            product barcodes locally on your device to run product lookups (such as via Open Food
+            Facts). Tafarrus does not record, upload, or store camera images or video feeds.
+          </li>
+        </ul>
+      </section>
+
+      <section class="policy-section">
+        <h2>4. Google Sign-In &amp; Google API Services User Data Policy</h2>
+        <p>
+          If you choose to sign in using Google OAuth, Tafarrus requests only minimal basic identity
+          scopes (<code>openid</code>, <code>email</code>, and <code>profile</code> — your Google
+          email address, display name, and avatar URL) solely to authenticate your account, manage
+          your session via Supabase Auth, and sync your bookmarks or creator uploads across devices.
+        </p>
+        <div class="callout">
+          <strong>Google API Services Limited Use Disclosure:</strong> Tafarrus&rsquo;s use and
+          transfer to any other app of information received from Google APIs strictly adhere to the
+          <a
+            href="https://developers.google.com/terms/api-services-user-data-policy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google API Services User Data Policy
+          </a>
+          , including the Limited Use requirements. Google user data is never sold or used for
+          targeted advertising, profiling, or unrelated third-party AI training.
+        </div>
+      </section>
+
+      <section class="policy-section">
+        <h2>5. Third-Party Infrastructure and Services</h2>
+        <p>
+          To operate reliably as a non-profit project, Tafarrus relies on the following third-party
+          providers, each governed by its own privacy policy:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cloudflare</strong></td>
+                <td>Content delivery (CDN), DNS, security, and network protection</td>
+              </tr>
+              <tr>
+                <td><strong>Supabase</strong></td>
+                <td>User authentication, database hosting, and account data syncing</td>
+              </tr>
+              <tr>
+                <td><strong>Internet Archive</strong></td>
+                <td>Hosting and retrieval of archived educational media and texts</td>
+              </tr>
+              <tr>
+                <td><strong>Groq</strong></td>
+                <td>AI processing and voice search transcription</td>
+              </tr>
+              <tr>
+                <td><strong>Open Food Facts</strong></td>
+                <td>Product database lookups for barcode scanning</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="policy-section">
+        <h2>6. Legal Compliance and Platform Safety</h2>
+        <p>
+          While Tafarrus minimizes data collection, stored account details or technical logs may be
+          accessed, preserved, or disclosed to security agencies or government authorities when
+          required by applicable law, valid legal process, or when necessary to protect the safety
+          of users and the platform.
+        </p>
+      </section>
+
+      <section class="policy-section">
+        <h2>7. Data Retention and Account Deletion</h2>
+        <p>
+          Account data is kept only while your account remains active. You may request full account
+          removal and deletion of your associated data at any time by emailing
+          <a href="mailto:contact@taffarus.com">contact@taffarus.com</a>. Requests are processed
+          within a reasonable timeframe unless retention is legally required.
+        </p>
+      </section>
+
+      <section class="policy-section">
+        <h2>8. Policy Updates and Contact</h2>
+        <p>
+          This Privacy Policy may be updated as Tafarrus adds or refines features. Continued use of
+          the platform indicates acceptance of the revised policy. For privacy questions or deletion
+          requests, contact Zain Ul Abidin (ZainAxes) at
+          <a href="mailto:contact@taffarus.com">contact@taffarus.com</a>.
+        </p>
+      </section>
+
+      <footer>
+        <span>Tafarrus (taffarus.com) — Zain Ul Abidin (ZainAxes), Layyah, Pakistan</span>
+        <span>
+          <a href="https://taffarus.com/terms">Terms of Use</a> ·
+          <a href="mailto:contact@taffarus.com">contact@taffarus.com</a>
+        </span>
+      </footer>
+    </main>
+  </body>
 </html>

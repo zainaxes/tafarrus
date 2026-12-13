@@ -794,7 +794,7 @@ async function handleSitemaps(pathname, env, hostname = '') {
       '',
       '## Overview',
       `- Website: ${SITE_ORIGIN}`,
-      '- Package ID: com.zainaxes.lawaih',
+      '- Package ID: com.zainaxes.tafarrus',
       '- Access: 100% free forever, zero ads, minimal aggregate analytics, offline-capable PWA & Android app.',
       '- Doctrinal Scope: Strictly mainstream Sunni (Ahl-us-Sunnah wal-Jama\'ah — Hanafi, Maliki, Shafi\'i, Hanbali, Ash\'ari, Maturidi, classical Tasawwuf). Vocals-only Naats & Nasheeds without instruments.',
       '',
@@ -1946,6 +1946,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     if (!hostname.startsWith('creator.') && !hostname.startsWith('creators.')) {
       const normMainPath = pathname.replace(/\/+$/, '') || '/';
       const mainRedirects = {
+        '/privacy.html': '/privacy',
+        '/terms.html': '/terms',
         '/privacy-policy': '/privacy',
         '/terms-and-conditions': '/terms',
         '/copyright': '/dmca',
@@ -1963,8 +1965,27 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         }
       }
       if ((request.method === 'GET' || request.method === 'HEAD') && (normMainPath === '/privacy' || normMainPath === '/terms')) {
-        const staticAssetPath = normMainPath === '/privacy' ? '/privacy.html' : '/terms.html';
-        const legalRes = await env.ASSETS.fetch(new Request(new URL(staticAssetPath, url.origin).toString(), request));
+        const assetMethod = request.method === 'HEAD' ? 'GET' : request.method;
+        const assetReqHeaders = new Headers(request.headers);
+        assetReqHeaders.delete('if-none-match');
+        assetReqHeaders.delete('if-modified-since');
+        let legalRes = await env.ASSETS.fetch(
+          new Request(new URL(normMainPath, url.origin).toString(), {
+            method: assetMethod,
+            headers: assetReqHeaders,
+          })
+        );
+        if (legalRes.status >= 300 && legalRes.status < 400) {
+          const loc = legalRes.headers.get('location');
+          if (loc) {
+            legalRes = await env.ASSETS.fetch(
+              new Request(new URL(loc, url.origin).toString(), {
+                method: assetMethod,
+                headers: assetReqHeaders,
+              })
+            );
+          }
+        }
         if (legalRes.ok) {
           const headers = new Headers(legalRes.headers);
           Object.entries(SECURITY_HEADERS).forEach(([k, v]) => headers.set(k, v));
@@ -2499,7 +2520,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
     if (pathname === '/api/check-update') {
       const versionMeta = await readR2Json(env, 'version.json', {
-        id: 'com.zainaxes.lawaih',
+        id: 'com.zainaxes.tafarrus',
         latestVersionCode: 1,
         latestVersionName: '1.0.0',
         updateAvailable: false,

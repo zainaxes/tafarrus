@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
 export const REPORT_EMAIL = 'report@zainaxes.com';
-export const CONTACT_EMAIL = 'contact@zainaxes.com';
+export const CONTACT_EMAIL = 'contact@taffarus.com';
 
 const FORMSUBMIT_AJAX_BASE = 'https://formsubmit.co/ajax';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

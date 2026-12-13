@@ -84,7 +84,7 @@ export async function onRequestGet(context) {
   }
 
   const body = JSON.stringify({
-    id: 'com.zainaxes.lawaih',
+    id: 'com.zainaxes.tafarrus',
     latestVersionCode,
     latestVersionName,
     latestOtaVersion,

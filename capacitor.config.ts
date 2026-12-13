@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.zainaxes.lawaih',
+  appId: 'com.zainaxes.tafarrus',
   appName: 'Taffarus',
   webDir: 'dist',
   backgroundColor: '#121212',

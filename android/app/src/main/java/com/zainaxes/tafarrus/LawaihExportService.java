@@ -1,4 +1,4 @@
-package com.zainaxes.lawaih;
+package com.zainaxes.tafarrus;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -12,10 +12,10 @@ import androidx.core.app.NotificationCompat;
 public class LawaihExportService extends Service {
     public static final String CHANNEL_ID = "lawaih_export_channel";
     public static final int NOTIFICATION_ID = 1002;
-    public static final String ACTION_START = "com.zainaxes.lawaih.EXPORT_START";
-    public static final String ACTION_PROGRESS = "com.zainaxes.lawaih.EXPORT_PROGRESS";
-    public static final String ACTION_DONE = "com.zainaxes.lawaih.EXPORT_DONE";
-    public static final String ACTION_STOP = "com.zainaxes.lawaih.EXPORT_STOP";
+    public static final String ACTION_START = "com.zainaxes.tafarrus.EXPORT_START";
+    public static final String ACTION_PROGRESS = "com.zainaxes.tafarrus.EXPORT_PROGRESS";
+    public static final String ACTION_DONE = "com.zainaxes.tafarrus.EXPORT_DONE";
+    public static final String ACTION_STOP = "com.zainaxes.tafarrus.EXPORT_STOP";
 
     @Override
     public void onCreate() {

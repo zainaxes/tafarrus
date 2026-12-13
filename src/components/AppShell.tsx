@@ -370,7 +370,7 @@ export const AppShell: React.FC = () => {
       }
       try {
         const parsed = new URL(trimmed);
-        if (parsed.protocol === 'com.zainaxes.lawaih:') return null;
+        if (parsed.protocol === 'com.zainaxes.tafarrus:' || parsed.protocol === 'com.zainaxes.lawaih:') return null;
         if (parsed.protocol === 'taffarus:' || parsed.protocol === 'lawaih:') {
           const hostPart = parsed.hostname ? `/${parsed.hostname}` : '';
           const pathPart = parsed.pathname && parsed.pathname !== '/' ? parsed.pathname : '';

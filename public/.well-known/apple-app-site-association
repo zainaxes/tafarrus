@@ -3,7 +3,7 @@
     "details": [
       {
         "appIDs": [
-          "REPLACE_WITH_APPLE_TEAM_ID.com.zainaxes.lawaih"
+          "REPLACE_WITH_APPLE_TEAM_ID.com.zainaxes.tafarrus"
         ],
         "components": [
           { "/": "/track/*", "comment": "Deep link directly into track player" },
@@ -24,7 +24,7 @@
   },
   "webcredentials": {
     "apps": [
-      "REPLACE_WITH_APPLE_TEAM_ID.com.zainaxes.lawaih"
+      "REPLACE_WITH_APPLE_TEAM_ID.com.zainaxes.tafarrus"
     ]
   }
 }

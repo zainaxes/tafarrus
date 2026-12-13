@@ -586,7 +586,7 @@ config.server = {
       }
       if (req.url && (req.url === '/api/check-update' || req.url.startsWith('/api/check-update?'))) {
         sendJson(res, 200, {
-          id: 'com.zainaxes.lawaih',
+          id: 'com.zainaxes.tafarrus',
           latestVersionCode: 1,
           latestVersionName: '1.0.0',
           updateAvailable: false,

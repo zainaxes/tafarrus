@@ -1,4 +1,4 @@
-package com.zainaxes.lawaih;
+package com.zainaxes.tafarrus;
 
 import android.Manifest;
 import android.app.Activity;
@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
-    public static final String ACTION_VOICE_SEARCH = "com.zainaxes.lawaih.ACTION_VOICE_SEARCH";
+    public static final String ACTION_VOICE_SEARCH = "com.zainaxes.tafarrus.ACTION_VOICE_SEARCH";
 
     private PermissionRequest pendingWebAudioRequest;
     private ActivityResultLauncher<String> micPermissionLauncher;

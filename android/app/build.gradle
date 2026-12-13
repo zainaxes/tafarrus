@@ -7,7 +7,7 @@ def envKeyPass = System.getenv("ANDROID_KEY_PASSWORD") ?: envKeystorePass
 def hasReleaseKeystore = envKeystorePath?.trim() && file(envKeystorePath).exists() && envKeystorePass?.trim()
 
 android {
-    namespace = "com.zainaxes.lawaih"
+    namespace = "com.zainaxes.tafarrus"
     compileSdk = rootProject.ext.compileSdkVersion
 
     buildFeatures {
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.zainaxes.lawaih"
+        applicationId "com.zainaxes.tafarrus"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode ((System.getenv("ANDROID_VERSION_CODE") ?: "10032").toInteger())

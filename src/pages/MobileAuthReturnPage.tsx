@@ -3,8 +3,8 @@ import { LAWAIH_TOKENS } from '../theme/tokens';
 
 export const MobileAuthReturnPage: React.FC = () => {
   const deepLinkUrl = useMemo(() => {
-    if (typeof window === 'undefined') return 'com.zainaxes.lawaih://auth/callback';
-    return `com.zainaxes.lawaih://auth/callback${window.location.search || ''}${window.location.hash || ''}`;
+    if (typeof window === 'undefined') return 'com.zainaxes.tafarrus://auth/callback';
+    return `com.zainaxes.tafarrus://auth/callback${window.location.search || ''}${window.location.hash || ''}`;
   }, []);
 
   useEffect(() => {

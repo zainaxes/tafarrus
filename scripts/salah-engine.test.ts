@@ -356,15 +356,15 @@ test('Prayer progress helper returns valid countdown and 0..1 ratio', () => {
 test('Native Android LawaihSilentPlugin, BroadcastReceiver, MainActivity & Manifest audit', () => {
   const root = process.cwd();
   const pluginSrc = fs.readFileSync(
-    path.join(root, 'android/app/src/main/java/com/zainaxes/lawaih/LawaihSilentPlugin.java'),
+    path.join(root, 'android/app/src/main/java/com/zainaxes/tafarrus/LawaihSilentPlugin.java'),
     'utf8'
   );
   const receiverSrc = fs.readFileSync(
-    path.join(root, 'android/app/src/main/java/com/zainaxes/lawaih/LawaihSilentReceiver.java'),
+    path.join(root, 'android/app/src/main/java/com/zainaxes/tafarrus/LawaihSilentReceiver.java'),
     'utf8'
   );
   const mainActSrc = fs.readFileSync(
-    path.join(root, 'android/app/src/main/java/com/zainaxes/lawaih/MainActivity.java'),
+    path.join(root, 'android/app/src/main/java/com/zainaxes/tafarrus/MainActivity.java'),
     'utf8'
   );
   const manifestSrc = fs.readFileSync(

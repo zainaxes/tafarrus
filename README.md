@@ -26,7 +26,7 @@ All targets share a single TypeScript / React UI bundle built into `dist/`:
 | Target | Runtime / Wrapper | Key Capabilities |
 | :--- | :--- | :--- |
 | **Web / PWA** | Cloudflare Pages + Edge Workers | Edge SEO middleware, range-proxied media streaming, service worker cache |
-| **Android** (`com.zainaxes.lawaih`) | Capacitor 8 | Background audio service, lock-screen media controls, offline filesystem storage, system Chrome Custom Tabs OAuth, self-hosted OTA updates |
+| **Android** (`com.zainaxes.tafarrus`) | Capacitor 8 | Background audio service, lock-screen media controls, offline filesystem storage, system Chrome Custom Tabs OAuth, self-hosted OTA updates |
 | **iOS & iPadOS** | Capacitor 8 + `AVAudioSession` | Background `audio` mode, Lock Screen / Control Center / CarPlay metadata, Stage Manager & Split View adaptive layouts, `ASWebAuthenticationSession` OAuth |
 | **Windows / macOS / Linux** | Tauri v2 (Rust) | System Tray background playback, Windows SMTC / macOS Now Playing / Linux MPRIS D-Bus controls (`souvlaki`), deep linking (`lawaih://`), native offline filesystem storage, signed auto-updater |
 

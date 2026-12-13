@@ -16,8 +16,8 @@
 | Cloudflare Pages Functions | `functions/_middleware.js`, `functions/api/*`, `functions/releases/latest.json.js` | No separate `worker/` directory in this checkout; edge routes live under `functions/`. |
 | Supabase migrations | `supabase/migrations/20261209_lawaih_12_fixes.sql` | Additive PostgreSQL migrations targeting `public.*` with RLS. |
 | Offline storage | `src/services/idbStore.ts`, `src/services/offlineStorage.ts`, `src/services/localUserData.ts` | IndexedDB on web; native FS/Capacitor shims on Android. |
-| Android shell | `android/` (`com.zainaxes.lawaih`, Capacitor 8 + `@capgo/capacitor-updater` + `@capgo/capacitor-media-session`) | Not React Native native shell; Capacitor wraps web `dist/`. |
-| Tauri desktop shell | `src-tauri/` (Tauri v2, `com.zainaxes.lawaih`, `tauri-plugin-updater`, `tauri-plugin-fs`, `souvlaki`) | Targets Windows, macOS universal, Linux AppImage/deb/rpm. |
+| Android shell | `android/` (`com.zainaxes.tafarrus`, Capacitor 8 + `@capgo/capacitor-updater` + `@capgo/capacitor-media-session`) | Not React Native native shell; Capacitor wraps web `dist/`. |
+| Tauri desktop shell | `src-tauri/` (Tauri v2, `com.zainaxes.tafarrus`, `tauri-plugin-updater`, `tauri-plugin-fs`, `souvlaki`) | Targets Windows, macOS universal, Linux AppImage/deb/rpm. |
 | CI / Release | `.github/workflows/release-multiplatform.yml`, `sync_catalog.yml`, `seo-audit.yml` | No local `psql`, `wrangler`, or physical Android/macOS/Windows runners inside this Linux sandbox. |
 | Groq inventory | `scripts/lyricsEngine.js` (`groq.com/openai/v1/audio/transcriptions` Whisper), `src/services/lyricsService.ts` | Zero references to retired `llama-3.1-8b-instant` or `llama-3.3-70b-versatile` found in `src/`, `functions/`, or `scripts/`. Guide operates closed-book without any LLM dependency. |
 

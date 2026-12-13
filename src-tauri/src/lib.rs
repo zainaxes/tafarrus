@@ -103,7 +103,7 @@ fn setup_media_controls(app: &AppHandle) -> Option<MediaControls> {
     let hwnd = None;
 
     let config = PlatformConfig {
-        dbus_name: "com.zainaxes.lawaih",
+        dbus_name: "com.zainaxes.tafarrus",
         display_name: "Taffarus",
         hwnd,
     };

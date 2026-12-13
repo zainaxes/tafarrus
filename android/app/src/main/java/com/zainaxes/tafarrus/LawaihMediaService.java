@@ -1,4 +1,4 @@
-package com.zainaxes.lawaih;
+package com.zainaxes.tafarrus;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -20,10 +20,10 @@ public class LawaihMediaService extends Service {
     public static final String CHANNEL_ID = "lawaih_media_channel";
     public static final int NOTIFICATION_ID = 1001;
 
-    public static final String ACTION_UPDATE = "com.zainaxes.lawaih.MEDIA_UPDATE";
-    public static final String ACTION_PLAY_PAUSE = "com.zainaxes.lawaih.MEDIA_PLAY_PAUSE";
-    public static final String ACTION_NEXT = "com.zainaxes.lawaih.MEDIA_NEXT";
-    public static final String ACTION_PREV = "com.zainaxes.lawaih.MEDIA_PREV";
+    public static final String ACTION_UPDATE = "com.zainaxes.tafarrus.MEDIA_UPDATE";
+    public static final String ACTION_PLAY_PAUSE = "com.zainaxes.tafarrus.MEDIA_PLAY_PAUSE";
+    public static final String ACTION_NEXT = "com.zainaxes.tafarrus.MEDIA_NEXT";
+    public static final String ACTION_PREV = "com.zainaxes.tafarrus.MEDIA_PREV";
 
     private MediaSessionCompat mediaSession;
 
@@ -93,7 +93,7 @@ public class LawaihMediaService extends Service {
 
     private void dispatchMediaCommand(String cmd) {
         LawaihNativePlugins.LawaihMediaBridgePlugin.dispatchNativeMediaCommand(cmd);
-        Intent b = new Intent("com.zainaxes.lawaih.JS_MEDIA_CMD");
+        Intent b = new Intent("com.zainaxes.tafarrus.JS_MEDIA_CMD");
         b.setPackage(getPackageName());
         b.putExtra("command", cmd);
         sendBroadcast(b);

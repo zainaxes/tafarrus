@@ -1,4 +1,4 @@
-package com.zainaxes.lawaih;
+package com.zainaxes.tafarrus;
 
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -21,9 +21,9 @@ import androidx.core.app.NotificationCompat;
  * - BOOT_COMPLETED / TIMEZONE_CHANGED / TIME_SET: re-schedules all future windows & reminders from SharedPreferences
  */
 public class LawaihSilentReceiver extends BroadcastReceiver {
-    public static final String ACTION_SILENT_START = "com.zainaxes.lawaih.ACTION_SILENT_START";
-    public static final String ACTION_SILENT_END = "com.zainaxes.lawaih.ACTION_SILENT_END";
-    public static final String ACTION_PRAYER_REMINDER = "com.zainaxes.lawaih.ACTION_PRAYER_REMINDER";
+    public static final String ACTION_SILENT_START = "com.zainaxes.tafarrus.ACTION_SILENT_START";
+    public static final String ACTION_SILENT_END = "com.zainaxes.tafarrus.ACTION_SILENT_END";
+    public static final String ACTION_PRAYER_REMINDER = "com.zainaxes.tafarrus.ACTION_PRAYER_REMINDER";
 
     public static final String PREFS_NAME = "lawaih_salah_silent_prefs";
     public static final String KEY_SAVED_FILTER = "saved_interruption_filter";

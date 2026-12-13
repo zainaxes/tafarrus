@@ -39,7 +39,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:scheme="com.zainaxes.lawaih"
+                    android:scheme="com.zainaxes.tafarrus"
                     android:host="auth"
                     android:pathPrefix="/callback" />
             </intent-filter>
@@ -87,9 +87,9 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="com.zainaxes.lawaih.ACTION_SILENT_START" />
-                <action android:name="com.zainaxes.lawaih.ACTION_SILENT_END" />
-                <action android:name="com.zainaxes.lawaih.ACTION_PRAYER_REMINDER" />
+                <action android:name="com.zainaxes.tafarrus.ACTION_SILENT_START" />
+                <action android:name="com.zainaxes.tafarrus.ACTION_SILENT_END" />
+                <action android:name="com.zainaxes.tafarrus.ACTION_PRAYER_REMINDER" />
             </intent-filter>
         </receiver>
 

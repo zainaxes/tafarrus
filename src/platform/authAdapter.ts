@@ -6,7 +6,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { isCapacitorNative, isTauriDesktop } from './detect';
 
-export const MOBILE_OAUTH_REDIRECT = 'com.zainaxes.lawaih://auth/callback';
+export const MOBILE_OAUTH_REDIRECT = 'com.zainaxes.tafarrus://auth/callback';
 export const DESKTOP_OAUTH_REDIRECT = 'taffarus://auth/callback';
 
 export interface OAuthUiCallbacks {
@@ -18,7 +18,7 @@ async function handleAuthCallbackUrl(supabase: SupabaseClient, rawUrl: string): 
   try {
     const parsed = new URL(
       rawUrl
-        .replace(/^com\.zainaxes\.lawaih:\/\//, 'https://app/')
+        .replace(/^com\.zainaxes\.(?:tafarrus|lawaih):\/\//, 'https://app/')
         .replace(/^(?:taffarus|lawaih):\/\//, 'https://app/')
     );
     const code = parsed.searchParams.get('code');

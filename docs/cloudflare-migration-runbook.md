@@ -198,7 +198,7 @@ Vectorize indexes cannot be exported directly across accounts. After GitHub secr
 
 | External Service | Exact Update Required at Cutover |
 |---|---|
-| **Supabase Auth** (`nnfziizfwyicqfddckyk`) | Dashboard → Auth → URL Configuration: set Site URL to `https://tafarrus.com`; add Redirect URLs `https://tafarrus.com/**`, `https://creator.tafarrus.com/**`, `https://taffarus.com/**`, `com.zainaxes.lawaih://auth/callback`, `tafarrus://**`, `taffarus://**`. |
+| **Supabase Auth** (`nnfziizfwyicqfddckyk`) | Dashboard → Auth → URL Configuration: set Site URL to `https://taffarus.com`; add Redirect URLs `https://taffarus.com/**`, `https://creator.taffarus.com/**`, `com.zainaxes.tafarrus://auth/callback`, `tafarrus://**`, `taffarus://**`. |
 | **Google Cloud OAuth** | Keep Supabase callback `https://nnfziizfwyicqfddckyk.supabase.co/auth/v1/callback`; add `https://tafarrus.com` & `https://creator.tafarrus.com` to Authorized JavaScript Origins and update OAuth consent screen homepage/privacy/terms links. |
 | **Stripe / Billing Webhook** | Update webhook destination URL to `https://tafarrus.com/api/v1/billing/webhook`; verify `BILLING_WEBHOOK_SECRET` & `STRIPE_SECRET_KEY` match new Worker secrets. |
 | **Telegram Admin Webhook** *(if used)* | Call Telegram `setWebhook` with `url=https://tafarrus.com/api/webhooks/telegram` and `secret_token=<TELEGRAM_WEBHOOK_SECRET>`. |

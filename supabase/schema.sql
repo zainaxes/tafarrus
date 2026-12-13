@@ -630,9 +630,9 @@ WHERE b.is_quarantined = false
 GRANT SELECT ON public.authors, public.books, public.public_verified_tracks, public.public_verified_reciters, public.public_verified_books, public.public_verified_authors TO anon, authenticated;
 GRANT ALL ON public.authors, public.books TO service_role;
 
--- Update store URL to com.zainaxes.lawaih
+-- Update store URL to com.zainaxes.tafarrus
 UPDATE public.remote_app_config
-SET store_update_url = 'https://store.zainaxes.com/api/check-update?id=com.zainaxes.lawaih&platform=android',
+SET store_update_url = 'https://taffarus.com/api/check-update?id=com.zainaxes.tafarrus&platform=android',
     updated_at = now()
 WHERE id = 'default';
 
