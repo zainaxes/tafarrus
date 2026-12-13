@@ -1,5 +1,8 @@
 import { readValidatedJsonObject, tadabburError, tadabburJson } from './cors';
-import { cleanMasailDisplayText } from '../../modules/tadabbur/masail/masailScriptUtils';
+import {
+  cleanMasailDisplayText,
+  scoreMasailTextCorruption,
+} from '../../modules/tadabbur/masail/masailScriptUtils';
 import {
   loadR2MasailEntryById,
   loadR2MasailManifest,
@@ -320,7 +323,9 @@ export async function handleMasailSearch(
       .bind(...params)
       .all<MasailEntryDbRow>();
 
-    let results = (rowsRes.results || []).map(hydrateMasailEntry);
+    let results = (rowsRes.results || [])
+      .map(hydrateMasailEntry)
+      .filter((item) => scoreMasailTextCorruption(item) < 220);
     if (results.length === 0 && env.BOOKS_R2) {
       results = await searchR2MasailEntries(env.BOOKS_R2, {
         query: '',
@@ -342,6 +347,7 @@ export async function handleMasailSearch(
 
   // 2. Non-Empty Query: KV Cache Lookup
   const normalizedRequest = {
+    v: 2,
     query: query.toLowerCase(),
     category_slug: categorySlug ?? null,
     subcategory_slug: subcategorySlug ?? null,
@@ -480,8 +486,13 @@ export async function handleMasailSearch(
 
     const hydrated = (hydratedRes.results || []).map(hydrateMasailEntry);
 
-    // Sort by RRF score DESC, using masail_books.book_priority ASC as tie-breaker
+    // Sort by RRF score DESC, deprioritizing OCR-corrupted entries, using book_priority ASC as tie-breaker
     hydrated.sort((a, b) => {
+      const corrA = scoreMasailTextCorruption(a);
+      const corrB = scoreMasailTextCorruption(b);
+      if (Math.abs(corrA - corrB) >= 120) {
+        return corrA - corrB;
+      }
       const scoreA = rrfScoreMap.get(a.id) ?? 0;
       const scoreB = rrfScoreMap.get(b.id) ?? 0;
       if (Math.abs(scoreB - scoreA) > 1e-9) {
@@ -493,7 +504,8 @@ export async function handleMasailSearch(
       return a.id.localeCompare(b.id);
     });
 
-    results = hydrated.slice(offset, offset + limit);
+    const cleanHydrated = hydrated.filter((item) => scoreMasailTextCorruption(item) < 220);
+    results = (cleanHydrated.length > 0 ? cleanHydrated : hydrated).slice(offset, offset + limit);
   }
 
   let usedR2Fallback = false;

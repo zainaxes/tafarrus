@@ -254,7 +254,12 @@ jobs:
       - name: Sync Tauri & app version to release tag
         run: node scripts/sync-release-version.js "${{ needs.prepare.outputs.version }}"
 
+      - name: Install dependencies (Windows uses npm shims for npx tauri)
+        if: matrix.platform == 'windows-latest'
+        run: npm install --legacy-peer-deps
+
       - name: Install dependencies (frozen bun.lock)
+        if: matrix.platform != 'windows-latest'
         run: bun install --frozen-lockfile
 
       - name: Build Tauri App & Updater Bundles

@@ -316,7 +316,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               if (meta && !cancelled && !loadedDoc) {
                 autoSwitchedToArchive = true;
                 try {
-                  rangeTask?.destroy?.();
+                  Promise.resolve(rangeTask?.promise).catch(() => {});
+                  Promise.resolve(rangeTask?.destroy?.()).catch(() => {});
                 } catch {}
                 activateArchivePageMode(meta);
               }
@@ -456,8 +457,9 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
         abortCtrl.abort();
         renderTaskRef.current?.cancel?.();
         renderTask2Ref.current?.cancel?.();
-        activeTask?.destroy?.();
-        loadedDoc?.destroy?.();
+        Promise.resolve(activeTask?.promise).catch(() => {});
+        Promise.resolve(activeTask?.destroy?.()).catch(() => {});
+        Promise.resolve(loadedDoc?.destroy?.()).catch(() => {});
       } catch {
         // Ignore cleanup errors
       }

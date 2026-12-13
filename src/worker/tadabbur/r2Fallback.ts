@@ -789,7 +789,7 @@ export async function searchR2MasailEntries(
       for (const item of [...curatedPool, ...catItems]) {
         if (!item || !item.id || seen.has(item.id) || !matchesFilter(item)) continue;
         seen.add(item.id);
-        if (ocrCorruptionPenalty(item) < 300) merged.push(item);
+        if (ocrCorruptionPenalty(item) < 220) merged.push(item);
       }
       return merged
         .sort((a, b) => landingQualityRank(b) - landingQualityRank(a))
@@ -803,7 +803,7 @@ export async function searchR2MasailEntries(
     for (const item of [...curatedPool, ...essential]) {
       if (!item || !item.id || seen.has(item.id) || !matchesFilter(item)) continue;
       seen.add(item.id);
-      if (ocrCorruptionPenalty(item) < 300) merged.push(item);
+      if (ocrCorruptionPenalty(item) < 220) merged.push(item);
     }
     return merged
       .sort((a, b) => landingQualityRank(b) - landingQualityRank(a))
@@ -859,7 +859,7 @@ export async function searchR2MasailEntries(
   for (const item of pool) {
     if (!matchesFilter(item)) continue;
     const corruption = ocrCorruptionPenalty(item);
-    if (corruption >= 300) continue;
+    if (corruption >= 220) continue;
     const blob = [
       item.title_en,
       item.title_ur,

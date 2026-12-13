@@ -104,6 +104,14 @@ export function cleanMasailDisplayText(input: string | null | undefined, scriptH
   return s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+const VALID_SHORT_URDU_WORDS = new Set([
+  'کا', 'کی', 'کے', 'کو', 'نے', 'سے', 'پر', 'میں', 'ہے', 'ہیں', 'ہو', 'تو', 'جو', 'یا', 'نہ',
+  'یہ', 'وہ', 'اس', 'ان', 'اب', 'تک', 'بھی', 'جب', 'اگر', 'پھر', 'کر', 'گے', 'گا', 'گی', 'ہوں',
+  'دی', 'لی', 'دو', 'لو', 'جا', 'آ', 'اے', 'و', 'فی', 'من', 'عن', 'علی', 'الی', 'لا', 'ما',
+  'ہی', 'بے', 'بی', 'جی', 'ص', 'ج', 'ط', 'ق', 'نمبر', 'جلد', 'صفحہ', 'رب', 'حق', 'دل', 'دم',
+  'سر', 'کم', 'ہم', 'تم', 'ہر', 'سب', 'دن', 'شب', 'مل', 'بن', 'رک', 'تھا', 'تھی', 'تھے',
+]);
+
 /**
  * Heuristic detector for frontmatter/ads/colophons or heavily corrupted Urdu OCR pages.
  * Positive integer = penalty to apply during R2/search ranking (0 = clean).
@@ -122,18 +130,21 @@ export function scoreMasailTextCorruption(entry: {
   }`;
   const enCombined = `${entry.title_en || ''} ${entry.short_answer_en || ''}`;
 
-  // Reject publisher colophons, ads, telephone numbers, and print-run notices
+  // Reject publisher colophons, ads, book prefaces, biographies, and typesetting notices
   if (
-    /ٹون[:\s]*0\d|فون[:\s]*0\d|مکتبۃ\s*المدین|مکخبہ\s*المد|مجلس\s*المدین|مدنی\s*انعامات|اسلائی\s*بہنو|شہزادہ\s*مارکیٹ|بالمقابل/i.test(
+    /ٹون[:\s]*0\d|فون[:\s]*0\d|مکتبۃ\s*المدین|مکخبہ\s*المد|مجلس\s*المدین|مدنی\s*انعامات|اسلائی\s*بہنو|شہزادہ\s*مارکیٹ|بالمقابل|کمپوزنگ|کپوزنک|شریعتحصہ|بارش\s*رلیعت|اسسلائی|اوڈدتعالی|اشققال|ٹیٹے|ٹیٹھ|ضرورکیٰ|بککھاجا|پھام\s*الم|متتددذ|کقابتت/i.test(
       urCombined
     )
   ) {
     penalty += 500;
   }
 
-  // Heavy penalty for unbalanced OCR junk punctuation or Latin/digit collisions inside Urdu words
-  if (/[\[\]{}|~^\\]/.test(urCombined)) {
-    penalty += 160;
+  // Heavy penalty for unbalanced OCR junk punctuation, stray markup angles, or Latin/digit collisions
+  if (/[\[\]{}|~^\\<>]/.test(urCombined)) {
+    penalty += 240;
+  }
+  if (/^\s*[)0-9\]]+\s*[)0-9\]]/.test(entry.title_ur || '') || /؛\s*؛/.test(urCombined)) {
+    penalty += 240;
   }
   const digitWordCollisions = urCombined.match(/[\u0600-\u06FF]\d|\d[\u0600-\u06FF]/g);
   if (digitWordCollisions && digitWordCollisions.length >= 1) {
@@ -142,6 +153,19 @@ export function scoreMasailTextCorruption(entry: {
   const isolatedDotRuns = urCombined.match(/\.{4,}/g);
   if (isolatedDotRuns) {
     penalty += 140;
+  }
+
+  // Shattered Nastaliq OCR produces many 1-2 letter nonsense fragments ("یس رو ان ں کا بر ے فر کل پا نی ار")
+  const urTokens = urCombined.split(/\s+/).filter((t) => /[\u0600-\u06FF]/.test(t));
+  let brokenShortTokens = 0;
+  for (const tok of urTokens) {
+    const cleanTok = tok.replace(/[^\u0600-\u06FF]/g, '');
+    if (cleanTok.length >= 1 && cleanTok.length <= 2 && !VALID_SHORT_URDU_WORDS.has(cleanTok)) {
+      brokenShortTokens += 1;
+    }
+  }
+  if (brokenShortTokens >= 4) {
+    penalty += 220 + brokenShortTokens * 25;
   }
 
   // English fragment / broken sentence starts (e.g. "(to pass wet hands...", "regarding the said issue.")
