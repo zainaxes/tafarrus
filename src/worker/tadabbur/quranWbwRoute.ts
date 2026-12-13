@@ -9,7 +9,7 @@ interface WbwRequestWord {
 }
 
 const WBW_CACHE_TTL_SECONDS = 60 * 60 * 24 * 30;
-const WBW_CACHE_PREFIX = 'quran_wbw_v2';
+const WBW_CACHE_PREFIX = 'quran_wbw_v3';
 
 function extractJsonObject(raw: unknown): Record<string, unknown> | null {
   if (!raw) return null;
@@ -67,17 +67,76 @@ async function callGroqJson(
   }
 }
 
+const NON_LATIN_TARGET_RE: Partial<Record<GlobalQuranLanguageCode, RegExp>> = {
+  ar: /[\u0600-\u06FF]/,
+  ur: /[\u0600-\u06FF]/,
+  dv: /[\u0780-\u07BF]/,
+  ru: /[\u0400-\u04FF]/,
+  uz: /[\u0400-\u04FF]/,
+  tt: /[\u0400-\u04FF]/,
+};
+
+const ENGLISH_ECHO_PHRASE_RE =
+  /^(?:in\s+(?:the\s+)?name|of\s+allah|the\s+most|most\s+gracious|most\s+merciful|all\s+praises?|lord\s+of|the\s+universe|the\s+book|that|this|these|those|there\s+is\s+no|no\s+doubt|in\s+it|a\s+guidance|for\s+the\s+god[- ]?conscious)$/i;
+
+function normalizeEnglishTokens(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[()[\]{}"'.,;:!?]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isBadTargetGloss(
+  val: string,
+  word: WbwRequestWord,
+  targetLang: GlobalQuranLanguageCode
+): boolean {
+  const trimmed = val.trim();
+  if (!trimmed || trimmed.length > 140) return true;
+  if (targetLang === 'en') return false;
+
+  const expectedScriptRe = NON_LATIN_TARGET_RE[targetLang];
+  if (expectedScriptRe && !expectedScriptRe.test(trimmed)) {
+    return true;
+  }
+
+  // For Latin-script target languages (ms, tr, id, bs, sq, sw), guard against echoing English glosses
+  if (!expectedScriptRe) {
+    const cleanVal = normalizeEnglishTokens(trimmed);
+    const cleanEn = normalizeEnglishTokens(word.glossEn || '');
+    if (cleanEn && cleanVal === cleanEn && cleanVal.length >= 2) {
+      return true;
+    }
+    if (ENGLISH_ECHO_PHRASE_RE.test(cleanVal)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function collectValidatedBatch(
   parsed: Record<string, unknown> | null,
-  batch: WbwRequestWord[]
+  batch: WbwRequestWord[],
+  targetLang: GlobalQuranLanguageCode
 ): Record<string, string> {
   if (!parsed) return {};
   const result: Record<string, string> = {};
+  let validCount = 0;
+  let rejectedEchoes = 0;
   for (const w of batch) {
-    const val = parsed[String(w.position)];
-    if (typeof val === 'string' && val.trim().length > 0 && val.trim().length <= 140) {
-      result[String(w.position)] = val.trim();
+    const raw = parsed[String(w.position)];
+    if (typeof raw !== 'string' || !raw.trim()) continue;
+    if (isBadTargetGloss(raw, w, targetLang)) {
+      rejectedEchoes += 1;
+      continue;
     }
+    validCount += 1;
+    result[String(w.position)] = raw.trim();
+  }
+  // If more entries looked like English echoes than valid translations, reject whole batch so fallback runs
+  if (rejectedEchoes > 0 && validCount <= rejectedEchoes) {
+    return {};
   }
   return result;
 }
@@ -95,26 +154,26 @@ async function runBatchWbwTranslation(
   }
 ): Promise<Record<string, string>> {
   const wordLines = args.batch
-    .map((w) =>
-      JSON.stringify({
-        pos: w.position,
-        ar: w.arabic,
-        ...(w.glossEn ? { en: w.glossEn } : {}),
-      })
+    .map(
+      (w) =>
+        `pos=${w.position} | ar="${w.arabic}"${
+          w.glossEn ? ` | meaning_to_translate="${w.glossEn}"` : ''
+        }`
     )
     .join('\n');
 
   const isArabicMode = args.targetLang === 'ar';
   const systemPrompt = isArabicMode
     ? 'You provide concise Classical Arabic lexical word meanings (معاني المفردات القرآنية) for individual Quranic words. Output ONLY a JSON object mapping each integer word position string (e.g. "1") to a brief 1-5 word Arabic explanation.'
-    : `You provide accurate, scholarly Quran word-by-word translations strictly in ${args.langName} (${args.nativeName}, code "${args.targetLang}"). Translate EACH word token directly from its Arabic form and English gloss ("en") into ${args.langName}; use the Ayah translation only for style/terminology context (never shift or substitute words if Ayah numbering omits Bismillah). NEVER output English unless "${args.targetLang}" is "en". Output ONLY a JSON object mapping each integer word position string (e.g. "1") to its concise 1-5 word ${args.langName} gloss.`;
+    : `You are a professional Quranic translator producing word-by-word glosses strictly in ${args.langName} (${args.nativeName}, BCP-47 "${args.targetLang}"). Translate EACH word's meaning into ${args.langName} (${args.nativeName}) matching the terminology of the reference ${args.langName} Ayah translation (never shift words if Ayah numbering omits Bismillah). CRITICAL: Do NOT leave words in English unless target language is "en". Output ONLY a JSON object mapping each position string (e.g. "1") to its concise 1-5 word ${args.langName} translation.`;
 
   const userPrompt = [
+    `Target Language: ${args.langName} (${args.nativeName}, code=${args.targetLang})`,
     `Surah ${args.surah}, Ayah ${args.ayah}`,
     args.ayahTranslation ? `Reference ${args.langName} Ayah translation: ${args.ayahTranslation}` : '',
-    'Words JSON lines:',
+    'Translate each word position below into ' + args.langName + ':',
     wordLines,
-    'Return ONLY JSON like {"1":"...","2":"..."} with no markdown or extra commentary.',
+    'Return ONLY a JSON object mapping every "pos" key to its ' + args.langName + ' word meaning.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -129,7 +188,7 @@ async function runBatchWbwTranslation(
   if (groqKey) {
     for (const model of ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']) {
       const parsed = await callGroqJson(groqKey, model, messages);
-      const collected = collectValidatedBatch(parsed, args.batch);
+      const collected = collectValidatedBatch(parsed, args.batch, args.targetLang);
       if (Object.keys(collected).length > 0) return collected;
     }
   }
@@ -154,7 +213,7 @@ async function runBatchWbwTranslation(
           ? out
           : out?.response ?? out?.result?.response ?? out?.choices?.[0]?.message?.content ?? null;
       const parsed = extractJsonObject(rawCandidate);
-      const collected = collectValidatedBatch(parsed, args.batch);
+      const collected = collectValidatedBatch(parsed, args.batch, args.targetLang);
       if (Object.keys(collected).length > 0) return collected;
     } catch {
       // try fallback model
