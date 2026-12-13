@@ -109,8 +109,10 @@ export async function handleQuranWbwTranslate(
   env: TadabburWorkerEnv
 ): Promise<Response> {
   const bodyResult = await readValidatedJsonObject(request);
-  if (bodyResult instanceof Response) return bodyResult;
-  const body = bodyResult as Record<string, unknown>;
+  if (!bodyResult.ok) {
+    return tadabburError(request, env, bodyResult.status, bodyResult.code, bodyResult.message);
+  }
+  const body = bodyResult.data;
 
   const surah = Number(body.surah);
   const ayah = Number(body.ayah);
