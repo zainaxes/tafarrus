@@ -11,8 +11,12 @@ interface WbwRequestWord {
 const WBW_CACHE_TTL_SECONDS = 60 * 60 * 24 * 30;
 const WBW_CACHE_PREFIX = 'quran_wbw_v1';
 
-function extractJsonObject(raw: string): Record<string, unknown> | null {
+function extractJsonObject(raw: unknown): Record<string, unknown> | null {
   if (!raw) return null;
+  if (typeof raw === 'object' && !Array.isArray(raw)) {
+    return raw as Record<string, unknown>;
+  }
+  if (typeof raw !== 'string') return null;
   const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidate = fenced ? fenced[1] : raw;
   const first = candidate.indexOf('{');
@@ -28,6 +32,56 @@ function extractJsonObject(raw: string): Record<string, unknown> | null {
   }
 }
 
+async function callGroqJson(
+  apiKey: string,
+  model: string,
+  messages: Array<{ role: string; content: string }>
+): Promise<Record<string, unknown> | null> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: 0.1,
+        max_tokens: 1500,
+        response_format: { type: 'json_object' },
+      }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: unknown } }>;
+    };
+    return extractJsonObject(data?.choices?.[0]?.message?.content);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function collectValidatedBatch(
+  parsed: Record<string, unknown> | null,
+  batch: WbwRequestWord[]
+): Record<string, string> {
+  if (!parsed) return {};
+  const result: Record<string, string> = {};
+  for (const w of batch) {
+    const val = parsed[String(w.position)];
+    if (typeof val === 'string' && val.trim().length > 0 && val.trim().length <= 140) {
+      result[String(w.position)] = val.trim();
+    }
+  }
+  return result;
+}
+
 async function runBatchWbwTranslation(
   env: TadabburWorkerEnv,
   args: {
@@ -40,8 +94,6 @@ async function runBatchWbwTranslation(
     batch: WbwRequestWord[];
   }
 ): Promise<Record<string, string>> {
-  if (!env.AI || typeof env.AI.run !== 'function') return {};
-
   const wordLines = args.batch
     .map((w) =>
       JSON.stringify({
@@ -67,30 +119,43 @@ async function runBatchWbwTranslation(
     .filter(Boolean)
     .join('\n');
 
+  const messages = [
+    { role: 'system', content: systemPrompt },
+    { role: 'user', content: userPrompt },
+  ];
+
+  // 1. Prefer Groq JSON mode when GROQ_API_KEY is present for strong 13-language lexical accuracy
+  const groqKey = String(env.GROQ_API_KEY || '').trim();
+  if (groqKey) {
+    for (const model of ['llama-3.1-8b-instant', 'llama-3.3-70b-versatile']) {
+      const parsed = await callGroqJson(groqKey, model, messages);
+      const collected = collectValidatedBatch(parsed, args.batch);
+      if (Object.keys(collected).length > 0) return collected;
+    }
+  }
+
+  // 2. Fallback to Cloudflare Workers AI (handles both string and pre-parsed object response)
+  if (!env.AI || typeof env.AI.run !== 'function') return {};
   for (const model of ['@cf/meta/llama-3.1-8b-instruct-fast', '@cf/meta/llama-3.1-8b-instruct']) {
     try {
       const out = (await env.AI.run(model, {
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
+        messages,
         temperature: 0.1,
         max_tokens: 1500,
-      })) as { response?: string; choices?: Array<{ message?: { content?: string } }> } | string;
-      const text =
+      })) as
+        | {
+            response?: unknown;
+            result?: { response?: unknown };
+            choices?: Array<{ message?: { content?: unknown } }>;
+          }
+        | string;
+      const rawCandidate =
         typeof out === 'string'
           ? out
-          : out?.response || out?.choices?.[0]?.message?.content || '';
-      const parsed = extractJsonObject(text);
-      if (!parsed) continue;
-      const result: Record<string, string> = {};
-      for (const w of args.batch) {
-        const val = parsed[String(w.position)];
-        if (typeof val === 'string' && val.trim().length > 0 && val.trim().length <= 140) {
-          result[String(w.position)] = val.trim();
-        }
-      }
-      if (Object.keys(result).length > 0) return result;
+          : out?.response ?? out?.result?.response ?? out?.choices?.[0]?.message?.content ?? null;
+      const parsed = extractJsonObject(rawCandidate);
+      const collected = collectValidatedBatch(parsed, args.batch);
+      if (Object.keys(collected).length > 0) return collected;
     } catch {
       // try fallback model
     }

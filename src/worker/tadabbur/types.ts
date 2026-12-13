@@ -86,6 +86,7 @@ export interface TadabburWorkerEnv {
   SEARCH_KV?: KVNamespaceLike;
   BOOKS_R2?: R2BucketLike;
   AI?: WorkersAiLike;
+  GROQ_API_KEY?: string;
   TADABBUR_ALLOWED_ORIGINS?: string;
   R2_PUBLIC_BASE_URL?: string;
   TADABBUR_ADMIN_TOKEN?: string;
