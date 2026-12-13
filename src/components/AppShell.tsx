@@ -35,15 +35,29 @@ import { AppFooter } from './AppFooter';
 import { RightNowPlayingPanel } from './encore/RightNowPlayingPanel';
 import { EncorePlayerBar } from './encore/EncorePlayerBar';
 import { ContextMenuModal } from './encore/ContextMenuModal';
-import { LyricsView } from './encore/LyricsView';
-
-import { QualityPickerSheet } from './QualityPickerSheet';
-import { ReportModal } from './ReportModal';
-import { SaveToPlaylistModal } from './SaveToPlaylistModal';
-import { SettingsModal } from './SettingsModal';
-import { SyncedMushafSheet } from './SyncedMushafSheet';
-import { OnboardingFlow } from './onboarding/OnboardingFlow';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+
+const LyricsView = lazyWithRetry(() =>
+  import('./encore/LyricsView').then((m) => ({ default: m.LyricsView }))
+);
+const QualityPickerSheet = lazyWithRetry(() =>
+  import('./QualityPickerSheet').then((m) => ({ default: m.QualityPickerSheet }))
+);
+const ReportModal = lazyWithRetry(() =>
+  import('./ReportModal').then((m) => ({ default: m.ReportModal }))
+);
+const SaveToPlaylistModal = lazyWithRetry(() =>
+  import('./SaveToPlaylistModal').then((m) => ({ default: m.SaveToPlaylistModal }))
+);
+const SettingsModal = lazyWithRetry(() =>
+  import('./SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const SyncedMushafSheet = lazyWithRetry(() =>
+  import('./SyncedMushafSheet').then((m) => ({ default: m.SyncedMushafSheet }))
+);
+const OnboardingFlow = lazyWithRetry(() =>
+  import('./onboarding/OnboardingFlow').then((m) => ({ default: m.OnboardingFlow }))
+);
 const LamhatPlayer = lazyWithRetry(() =>
   import('./LamhatPlayer').then((m) => ({ default: m.LamhatPlayer }))
 );
@@ -59,15 +73,21 @@ const RecapStories = lazyWithRetry(() =>
 const CreatorStudio = lazyWithRetry(() =>
   import('./CreatorStudio').then((m) => ({ default: m.CreatorStudio }))
 );
-import { LawaihPlusModal } from './LawaihPlusModal';
+const LawaihPlusModal = lazyWithRetry(() =>
+  import('./LawaihPlusModal').then((m) => ({ default: m.LawaihPlusModal }))
+);
 const MigrationImporter = lazyWithRetry(() =>
   import('./MigrationImporter').then((m) => ({ default: m.MigrationImporter }))
 );
 const AdminMLOpsDashboard = lazyWithRetry(() =>
   import('./AdminMLOpsDashboard').then((m) => ({ default: m.AdminMLOpsDashboard }))
 );
-import { DevicePickerPopover } from './DevicePickerPopover';
-import { DriveModeOverlay } from './DriveModeOverlay';
+const DevicePickerPopover = lazyWithRetry(() =>
+  import('./DevicePickerPopover').then((m) => ({ default: m.DevicePickerPopover }))
+);
+const DriveModeOverlay = lazyWithRetry(() =>
+  import('./DriveModeOverlay').then((m) => ({ default: m.DriveModeOverlay }))
+);
 import { connectService } from '../services/connectService';
 import { mediaSessionController } from '../services/mediaSessionController';
 import { mediaEngine } from '../services/mediaEngine';
@@ -78,41 +98,84 @@ import { getApiOrigin } from '../platform/detect';
 import { recommendationSdk } from '../services/recommendationSdk';
 
 import { HomeScreen } from '../screens/HomeScreen';
-import { ExploreScreen } from '../screens/ExploreScreen';
-import { ReleaseScreen } from '../screens/ReleaseScreen';
-import { CategoryScreen } from '../screens/CategoryScreen';
-import { SearchScreen } from '../screens/SearchScreen';
+const ExploreScreen = lazyWithRetry(() =>
+  import('../screens/ExploreScreen').then((m) => ({ default: m.ExploreScreen }))
+);
+const ReleaseScreen = lazyWithRetry(() =>
+  import('../screens/ReleaseScreen').then((m) => ({ default: m.ReleaseScreen }))
+);
+const CategoryScreen = lazyWithRetry(() =>
+  import('../screens/CategoryScreen').then((m) => ({ default: m.CategoryScreen }))
+);
+const SearchScreen = lazyWithRetry(() =>
+  import('../screens/SearchScreen').then((m) => ({ default: m.SearchScreen }))
+);
 const BooksScreen = lazyWithRetry(() =>
   import('../screens/BooksScreen').then((m) => ({ default: m.BooksScreen }))
 );
 const BookReaderScreen = lazyWithRetry(() =>
   import('../screens/BookReaderScreen').then((m) => ({ default: m.BookReaderScreen }))
 );
-import { LibraryScreen } from '../screens/LibraryScreen';
-import { ReciterScreen } from '../screens/ReciterScreen';
-import { ScholarsScreen } from '../screens/ScholarsScreen';
-import { CollectionScreen } from '../screens/CollectionScreen';
-import { NowPlayingModal } from '../screens/NowPlayingModal';
-import { SalahScreen } from '../screens/companion/SalahScreen';
-import { TasbihScreen } from '../screens/companion/TasbihScreen';
-import { HijriScreen } from '../screens/companion/HijriScreen';
-import { LegalPageScreen } from '../screens/LegalPageScreen';
-import { AboutPage } from '../pages/AboutPage';
-import { DownloadPage } from '../pages/DownloadPage';
-import { EmbedTrackPage } from '../pages/EmbedTrackPage';
-import { UserCollectionScreen } from '../screens/UserCollectionScreen';
+const LibraryScreen = lazyWithRetry(() =>
+  import('../screens/LibraryScreen').then((m) => ({ default: m.LibraryScreen }))
+);
+const ReciterScreen = lazyWithRetry(() =>
+  import('../screens/ReciterScreen').then((m) => ({ default: m.ReciterScreen }))
+);
+const ScholarsScreen = lazyWithRetry(() =>
+  import('../screens/ScholarsScreen').then((m) => ({ default: m.ScholarsScreen }))
+);
+const CollectionScreen = lazyWithRetry(() =>
+  import('../screens/CollectionScreen').then((m) => ({ default: m.CollectionScreen }))
+);
+const NowPlayingModal = lazyWithRetry(() =>
+  import('../screens/NowPlayingModal').then((m) => ({ default: m.NowPlayingModal }))
+);
+const SalahScreen = lazyWithRetry(() =>
+  import('../screens/companion/SalahScreen').then((m) => ({ default: m.SalahScreen }))
+);
+const TasbihScreen = lazyWithRetry(() =>
+  import('../screens/companion/TasbihScreen').then((m) => ({ default: m.TasbihScreen }))
+);
+const HijriScreen = lazyWithRetry(() =>
+  import('../screens/companion/HijriScreen').then((m) => ({ default: m.HijriScreen }))
+);
+const LegalPageScreen = lazyWithRetry(() =>
+  import('../screens/LegalPageScreen').then((m) => ({ default: m.LegalPageScreen }))
+);
+const AboutPage = lazyWithRetry(() =>
+  import('../pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const DownloadPage = lazyWithRetry(() =>
+  import('../pages/DownloadPage').then((m) => ({ default: m.DownloadPage }))
+);
+const EmbedTrackPage = lazyWithRetry(() =>
+  import('../pages/EmbedTrackPage').then((m) => ({ default: m.EmbedTrackPage }))
+);
+const UserCollectionScreen = lazyWithRetry(() =>
+  import('../screens/UserCollectionScreen').then((m) => ({ default: m.UserCollectionScreen }))
+);
 const ProfilePage = lazyWithRetry(() =>
   import('../pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
 );
 const UploadPage = lazyWithRetry(() =>
   import('../pages/UploadPage').then((m) => ({ default: m.UploadPage }))
 );
-import { MobileAuthReturnPage } from '../pages/MobileAuthReturnPage';
-import { CoursesComingSoonPage } from '../pages/CoursesComingSoonPage';
-import { CreatorGuidelinesScreen } from '../screens/CreatorGuidelinesScreen';
-import { UserProfileScreen } from '../screens/UserProfileScreen';
-import { NotFoundScreen } from '../screens/NotFoundScreen';
-import { DownloadScreen } from '../screens/DownloadScreen';
+const MobileAuthReturnPage = lazyWithRetry(() =>
+  import('../pages/MobileAuthReturnPage').then((m) => ({ default: m.MobileAuthReturnPage }))
+);
+const CoursesComingSoonPage = lazyWithRetry(() =>
+  import('../pages/CoursesComingSoonPage').then((m) => ({ default: m.CoursesComingSoonPage }))
+);
+const CreatorGuidelinesScreen = lazyWithRetry(() =>
+  import('../screens/CreatorGuidelinesScreen').then((m) => ({ default: m.CreatorGuidelinesScreen }))
+);
+const UserProfileScreen = lazyWithRetry(() =>
+  import('../screens/UserProfileScreen').then((m) => ({ default: m.UserProfileScreen }))
+);
+const NotFoundScreen = lazyWithRetry(() =>
+  import('../screens/NotFoundScreen').then((m) => ({ default: m.NotFoundScreen }))
+);
 const CreatorPortalApp = lazyWithRetry(() =>
   import('../screens/creators/CreatorPortalApp').then((m) => ({ default: m.CreatorPortalApp }))
 );
@@ -1482,11 +1545,23 @@ export const AppShell: React.FC = () => {
     }
 
     if (router.route.name === 'embed_track') {
-      return <EmbedTrackPage trackId={router.route.id} />;
+      return (
+        <React.Suspense
+          fallback={<div style={{ minHeight: '100dvh', backgroundColor: ENCORE.bgBlack }} />}
+        >
+          <EmbedTrackPage trackId={router.route.id} />
+        </React.Suspense>
+      );
     }
 
     if (router.route.name === 'mobile_auth_return') {
-      return <MobileAuthReturnPage />;
+      return (
+        <React.Suspense
+          fallback={<div style={{ minHeight: '100dvh', backgroundColor: ENCORE.bgBlack }} />}
+        >
+          <MobileAuthReturnPage />
+        </React.Suspense>
+      );
     }
 
     if (router.route.name === 'creators') {
@@ -1839,7 +1914,11 @@ export const AppShell: React.FC = () => {
             }}
           >
             {isDesktop && lyricsOpen && playback.currentTrack ? (
-              <LyricsView onClose={() => setLyricsOpen(false)} />
+              <React.Suspense
+                fallback={<div style={{ minHeight: '60vh', backgroundColor: ENCORE.bgBase }} />}
+              >
+                <LyricsView onClose={() => setLyricsOpen(false)} />
+              </React.Suspense>
             ) : (
               <>
                 <React.Suspense
@@ -2242,18 +2321,22 @@ export const AppShell: React.FC = () => {
                   <Ionicons name="close" size={20} color={ENCORE.textPrimary} />
                 </button>
               </div>
-              <SyncedMushafSheet
-                track={playback.currentTrack}
-                positionMillis={playback.positionMillis}
-                durationMillis={playback.durationMillis}
-                onSeekTo={seekTo}
-                onShareAyah={(quote) => {
-                  if (navigator.clipboard) {
-                    navigator.clipboard.writeText(quote).catch(() => {});
-                    showToast('Ayah copied to clipboard');
-                  }
-                }}
-              />
+              <React.Suspense fallback={null}>
+                <SyncedMushafSheet
+                  track={playback.currentTrack}
+                  positionMillis={playback.positionMillis}
+                  durationMillis={playback.durationMillis}
+                  onSeekTo={seekTo}
+                  onShareAyah={(quote) => {
+                    if (navigator.clipboard) {
+                      navigator.clipboard.writeText(quote).catch((err) => {
+                        console.warn('[AppShell] Clipboard copy failed:', err);
+                      });
+                      showToast('Ayah copied to clipboard');
+                    }
+                  }}
+                />
+              </React.Suspense>
             </div>
           </div>
         ) : null}
@@ -2269,30 +2352,34 @@ export const AppShell: React.FC = () => {
           onOpenCarMode={() => setDriveModeOpen(true)}
           onOpenConnect={() => setConnectOpen((v) => !v)}
         />
-        <SaveToPlaylistModal />
-        <QualityPickerSheet />
-        <ReportModal />
-        <SettingsModal
-          onNavigate={router.navigate}
-          onAfterClose={() => {
-            if (router.route.name === 'settings') {
-              if (router.canGoBack) router.goBack();
-              else router.replace('/');
-            }
-          }}
-        />
-        <NowPlayingModal
-          visible={fullPlayerVisible}
-          onClose={() => setFullPlayerVisible(false)}
-          onNavigate={router.navigate}
-        />
-        {onboardingOpen &&
-        !shouldSuppressAutoOnboarding(
-          router.route.name,
-          typeof navigator !== 'undefined' ? navigator.userAgent : ''
-        ) ? (
-          <OnboardingFlow onNavigate={router.navigate} />
-        ) : null}
+        <React.Suspense fallback={null}>
+          <SaveToPlaylistModal />
+          <QualityPickerSheet />
+          <ReportModal />
+          <SettingsModal
+            onNavigate={router.navigate}
+            onAfterClose={() => {
+              if (router.route.name === 'settings') {
+                if (router.canGoBack) router.goBack();
+                else router.replace('/');
+              }
+            }}
+          />
+          {fullPlayerVisible ? (
+            <NowPlayingModal
+              visible={fullPlayerVisible}
+              onClose={() => setFullPlayerVisible(false)}
+              onNavigate={router.navigate}
+            />
+          ) : null}
+          {onboardingOpen &&
+          !shouldSuppressAutoOnboarding(
+            router.route.name,
+            typeof navigator !== 'undefined' ? navigator.userAgent : ''
+          ) ? (
+            <OnboardingFlow onNavigate={router.navigate} />
+          ) : null}
+        </React.Suspense>
         {router.route.name === 'lamhat' ? (
           <React.Suspense
             fallback={
@@ -2332,21 +2419,29 @@ export const AppShell: React.FC = () => {
         ) : null}
 
         {/* Phase 4: Taffarus Connect Device Picker & Car / Drive Mode */}
-        <DevicePickerPopover
-          open={connectOpen}
-          onClose={() => setConnectOpen(false)}
-          onOpenDriveMode={() => setDriveModeOpen(true)}
-          onShowToast={showToast}
-        />
-        <DriveModeOverlay
-          visible={driveModeOpen}
-          onClose={() => setDriveModeOpen(false)}
-        />
-        <LawaihPlusModal
-          visible={plusModalOpen}
-          onClose={() => setPlusModalOpen(false)}
-          onShowToast={showToast}
-        />
+        <React.Suspense fallback={null}>
+          {connectOpen ? (
+            <DevicePickerPopover
+              open={connectOpen}
+              onClose={() => setConnectOpen(false)}
+              onOpenDriveMode={() => setDriveModeOpen(true)}
+              onShowToast={showToast}
+            />
+          ) : null}
+          {driveModeOpen ? (
+            <DriveModeOverlay
+              visible={driveModeOpen}
+              onClose={() => setDriveModeOpen(false)}
+            />
+          ) : null}
+          {plusModalOpen ? (
+            <LawaihPlusModal
+              visible={plusModalOpen}
+              onClose={() => setPlusModalOpen(false)}
+              onShowToast={showToast}
+            />
+          ) : null}
+        </React.Suspense>
         {router.route.name === 'import' ? (
           <React.Suspense fallback={null}>
             <MigrationImporter
@@ -2664,20 +2759,22 @@ export const AppShell: React.FC = () => {
                 </button>
               </div>
               <div style={{ flex: 1, overflowY: 'auto' }}>
-                {companionTab === 'salah' ? (
-                  <SalahScreen />
-                ) : companionTab === 'tasbih' ? (
-                  <TasbihScreen onBack={() => setCompanionDrawerOpen(false)} />
-                ) : (
-                  <HijriScreen
-                    onBack={() => setCompanionDrawerOpen(false)}
-                    onNavigate={(p) => {
-                      setCompanionDrawerOpen(false);
-                      router.navigate(p);
-                    }}
-                    onOpenMenu={handleOpenMenu}
-                  />
-                )}
+                <React.Suspense fallback={null}>
+                  {companionTab === 'salah' ? (
+                    <SalahScreen />
+                  ) : companionTab === 'tasbih' ? (
+                    <TasbihScreen onBack={() => setCompanionDrawerOpen(false)} />
+                  ) : (
+                    <HijriScreen
+                      onBack={() => setCompanionDrawerOpen(false)}
+                      onNavigate={(p) => {
+                        setCompanionDrawerOpen(false);
+                        router.navigate(p);
+                      }}
+                      onOpenMenu={handleOpenMenu}
+                    />
+                  )}
+                </React.Suspense>
               </div>
             </div>
           </div>
@@ -2881,15 +2978,19 @@ export const AppShell: React.FC = () => {
         onClose={() => setContextMenu(null)}
         onNavigate={router.navigate}
       />
-      <QualityPickerSheet />
-      <ReportModal />
-      <SettingsModal onNavigate={router.navigate} />
-      <NowPlayingModal
-        visible={fullPlayerVisible}
-        onClose={() => setFullPlayerVisible(false)}
-        onNavigate={router.navigate}
-      />
-      {onboardingOpen ? <OnboardingFlow onNavigate={router.navigate} /> : null}
+      <React.Suspense fallback={null}>
+        <QualityPickerSheet />
+        <ReportModal />
+        <SettingsModal onNavigate={router.navigate} />
+        {fullPlayerVisible ? (
+          <NowPlayingModal
+            visible={fullPlayerVisible}
+            onClose={() => setFullPlayerVisible(false)}
+            onNavigate={router.navigate}
+          />
+        ) : null}
+        {onboardingOpen ? <OnboardingFlow onNavigate={router.navigate} /> : null}
+      </React.Suspense>
     </SafeAreaView>
   );
 };

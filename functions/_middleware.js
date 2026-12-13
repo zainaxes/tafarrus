@@ -310,13 +310,30 @@ function buildSecurityHeaders(allowFrameEmbed = false) {
     'Content-Security-Policy': csp,
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(self)',
+    'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(self)',
     'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
   };
   if (!allowFrameEmbed) {
     headers['X-Frame-Options'] = 'SAMEORIGIN';
   }
   return headers;
+}
+
+function applyGlobalSecurityHeaders(response, allowFrameEmbed = false) {
+  if (!response) return response;
+  const headers = new Headers(response.headers);
+  const sec = buildSecurityHeaders(allowFrameEmbed);
+  for (const [key, value] of Object.entries(sec)) {
+    headers.set(key, value);
+  }
+  if (allowFrameEmbed) {
+    headers.delete('x-frame-options');
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 function isKnownMainPath(normPath) {
@@ -999,31 +1016,86 @@ const VALID_MARKETING_PAGES = new Set([
 ]);
 
 export async function onRequest(context) {
+  const url = new URL(context.request.url);
+  const hostname = url.hostname.toLowerCase();
+  const isCreatorSub = hostname === 'creator.taffarus.com' || hostname === 'creators.taffarus.com' || hostname.startsWith('creator.');
+  const normPath = url.pathname.replace(/\/+$/, '') || '/';
+  const isEmbedRoute = !isCreatorSub && normPath.startsWith('/embed/');
+  const response = await handleRequest(context);
+  return applyGlobalSecurityHeaders(response, isEmbedRoute);
+}
+
+async function handleRequest(context) {
   const { request, next, env } = context;
   const url = new URL(request.url);
   const hostname = url.hostname.toLowerCase();
-  const isCreatorHost = hostname === 'creator.taffarus.com';
+  const isCreatorHost = hostname === 'creator.taffarus.com' || hostname.startsWith('creator.');
 
   // 0. Redirect legacy creators.taffarus.com -> creator.taffarus.com
   if (hostname === 'creators.taffarus.com') {
     return Response.redirect(`https://creator.taffarus.com${url.pathname}${url.search}`, 301);
   }
 
-  // 0b. Marketing site helper endpoints
+  // 0a. Canonical redirect for /index.html -> / on both main and creator hosts
+  if (url.pathname === '/index.html') {
+    return Response.redirect(`${url.origin}/${url.search}`, 301);
+  }
+
+  // 0a2. Block public access to internal scratch exports
+  if (url.pathname === '/assets/aistudio' || url.pathname.startsWith('/assets/aistudio/')) {
+    return new Response('Not Found', {
+      status: 404,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    });
+  }
+
+  // 0b. Isolate Creator Studio PWA manifest & Service Worker from the listener app
+  if (isCreatorHost && (request.method === 'GET' || request.method === 'HEAD')) {
+    if (url.pathname === '/manifest.json') {
+      const manifestUrl = new URL('/creator-manifest.json', url.origin);
+      const res = await env.ASSETS.fetch(new Request(manifestUrl.toString(), request));
+      const headers = new Headers(res.headers);
+      headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
+      headers.set('Cache-Control', 'public, max-age=300');
+      headers.set('Vary', 'Host');
+      return new Response(request.method === 'HEAD' ? null : res.body, {
+        status: res.ok ? 200 : res.status,
+        headers,
+      });
+    }
+    if (url.pathname === '/sw.js') {
+      const swUrl = new URL('/creator-sw.js', url.origin);
+      const res = await env.ASSETS.fetch(new Request(swUrl.toString(), request));
+      const headers = new Headers(res.headers);
+      headers.set('Content-Type', 'application/javascript; charset=utf-8');
+      headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      headers.set('Vary', 'Host');
+      return new Response(request.method === 'HEAD' ? null : res.body, {
+        status: res.ok ? 200 : res.status,
+        headers,
+      });
+    }
+  }
+
+  // 0c. Marketing site helper endpoints
   if (url.pathname === '/api/cookie-consent') {
     return new Response(JSON.stringify({ success: true }), {
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
     });
   }
   if (url.pathname === '/api/noop') {
     return new Response(JSON.stringify({ ok: true }), {
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
     });
   }
 
   const normPath = url.pathname.replace(/\/+$/, '') || '/';
 
-  // 0c. Serve static marketing wp-content & wp-includes assets directly via Cloudflare Pages CDN
+  // 0d. Serve static marketing wp-content & wp-includes assets directly via Cloudflare Pages CDN
   if (
     url.pathname.startsWith('/wp-content/') ||
     url.pathname.startsWith('/wp-includes/') ||
@@ -1195,6 +1267,18 @@ export async function onRequest(context) {
     const assetRes = await next();
     const assetCt = (assetRes.headers.get('content-type') || '').toLowerCase();
     if (assetRes.status === 404 || assetCt.includes('text/html')) {
+      const wantsJson = /\.(json|webmanifest)$/i.test(normPath);
+      if (wantsJson) {
+        return new Response(JSON.stringify({ ok: false, error: 'Not found' }), {
+          status: 404,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Robots-Tag': 'noindex, follow',
+            'X-Content-Type-Options': 'nosniff',
+          },
+        });
+      }
       return new Response('Not Found', {
         status: 404,
         headers: {

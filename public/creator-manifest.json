@@ -1,0 +1,87 @@
+{
+  "id": "/dashboard",
+  "name": "Taffarus Creator Studio",
+  "short_name": "Creator Hub",
+  "description": "Publish and manage verified Ahl-us-Sunnah Quran recitations, Bayans, Naats, and Islamic Books on Taffarus.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F1112",
+  "theme_color": "#162424",
+  "categories": ["productivity", "utilities", "education"],
+  "shortcuts": [
+    {
+      "name": "Creator Dashboard",
+      "short_name": "Dashboard",
+      "description": "View channel analytics, moderation status, and publishing overview",
+      "url": "/dashboard",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Upload Content",
+      "short_name": "Upload",
+      "description": "Upload Quran Tilawat, Bayan, Naat, Nasheed, or Islamic PDF books",
+      "url": "/upload",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Manage Library",
+      "short_name": "Content",
+      "description": "Review and manage your published releases and audio tracks",
+      "url": "/content",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Channel Profile",
+      "short_name": "Profile",
+      "description": "Update scholar bio, verification details, and channel settings",
+      "url": "/profile",
+      "icons": [
+        {
+          "src": "/pwa-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -64,7 +64,9 @@ export function reportPlayEvent(payload: {
     headers: { 'Content-Type': 'application/json' },
     body,
     keepalive: true,
-  }).catch(() => {});
+  }).catch((err) => {
+    console.warn('[analytics] Play beacon fallback failed:', err);
+  });
 }
 
 export interface CreatorInsightsData {

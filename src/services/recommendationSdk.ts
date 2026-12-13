@@ -112,7 +112,9 @@ class RecommendationSdk {
     let stored = await AsyncStorage.getItem(DEVICE_ID_KEY).catch(() => null);
     if (!stored) {
       stored = generateUuid();
-      await AsyncStorage.setItem(DEVICE_ID_KEY, stored).catch(() => {});
+      await AsyncStorage.setItem(DEVICE_ID_KEY, stored).catch((err) => {
+        console.warn('[recommendationSdk] Failed to persist device ID:', err);
+      });
     }
     this.deviceActorId = `device:${stored}`;
     return this.deviceActorId;
@@ -200,7 +202,9 @@ class RecommendationSdk {
       headers: { 'Content-Type': 'application/json' },
       body,
       keepalive: true,
-    }).catch(() => {});
+    }).catch((err) => {
+      console.warn('[recommendationSdk] Telemetry batch flush failed:', err);
+    });
   }
 }
 
@@ -268,7 +272,9 @@ export async function logSmartSearch(
       clicked_track_id: clickedTrackId || null,
     }),
     keepalive: true,
-  }).catch(() => {});
+  }).catch((err) => {
+    console.warn('[recommendationSdk] Smart search log failed:', err);
+  });
 }
 
 const FALLBACK_TRENDING_SEARCHES = [

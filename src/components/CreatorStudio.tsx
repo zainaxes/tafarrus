@@ -68,7 +68,9 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
       .then(({ data }) => {
         setCreatorAccessToken(data.session?.access_token || null);
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.warn('[CreatorStudio] Failed to restore creator session:', err);
+      });
   }, []);
 
   useEffect(() => {

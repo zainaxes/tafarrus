@@ -25,7 +25,9 @@ export default function App() {
 
   React.useEffect(() => {
     if (!isLoading) {
-      SplashScreen.hideAsync().catch(() => {});
+      SplashScreen.hideAsync().catch((err) => {
+        console.warn('[App] SplashScreen.hideAsync warning:', err);
+      });
     }
   }, [isLoading]);
 

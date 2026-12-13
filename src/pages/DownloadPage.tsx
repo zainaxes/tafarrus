@@ -11,13 +11,22 @@ interface DownloadPageProps {
 
 interface ReleaseManifest {
   version?: string;
-  android?: { apk_url?: string; version_code?: number };
+  android?: { apk_url?: string; version_code?: number; version_name?: string };
   platforms?: {
-    'windows-x86_64'?: { url?: string };
-    'darwin-universal'?: { url?: string };
-    'linux-x86_64'?: { url?: string; deb_url?: string };
+    'windows-x86_64'?: { url?: string; installer_url?: string };
+    'darwin-universal'?: { url?: string; installer_url?: string };
+    'linux-x86_64'?: { url?: string; installer_url?: string; deb_url?: string };
   };
 }
+
+const VERIFIED_ANDROID_FALLBACK_APK =
+  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.67/Lawaih-Android.apk';
+const VERIFIED_WINDOWS_FALLBACK =
+  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_x64-setup.exe';
+const VERIFIED_MACOS_FALLBACK =
+  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_universal.dmg';
+const VERIFIED_LINUX_FALLBACK =
+  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_amd64.AppImage';
 
 type DetectedOS = 'android' | 'windows' | 'macos' | 'linux' | 'ios' | 'other';
 
@@ -43,12 +52,21 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    fetch('https://taffarus.com/releases/latest.json')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data) setManifest(data);
+    let active = true;
+    fetch('/releases/latest.json', { headers: { Accept: 'application/json' } })
+      .then((r) => {
+        const ct = (r.headers.get('content-type') || '').toLowerCase();
+        return r.ok && ct.includes('json') ? r.json() : null;
       })
-      .catch(() => {});
+      .then((data) => {
+        if (active && data) setManifest(data);
+      })
+      .catch((err) => {
+        console.warn('[DownloadPage] Failed to load /releases/latest.json:', err);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleInstallClick = async () => {
@@ -78,18 +96,19 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
     );
   }
 
-  const androidUrl =
-    manifest?.android?.apk_url ||
-    'https://github.com/zainaxes/tafarrus/releases/latest/download/Taffarus-Android.apk';
+  const androidUrl = manifest?.android?.apk_url || VERIFIED_ANDROID_FALLBACK_APK;
   const windowsUrl =
+    manifest?.platforms?.['windows-x86_64']?.installer_url ||
     manifest?.platforms?.['windows-x86_64']?.url ||
-    'https://github.com/zainaxes/tafarrus/releases/latest';
+    VERIFIED_WINDOWS_FALLBACK;
   const macUrl =
+    manifest?.platforms?.['darwin-universal']?.installer_url ||
     manifest?.platforms?.['darwin-universal']?.url ||
-    'https://github.com/zainaxes/tafarrus/releases/latest';
+    VERIFIED_MACOS_FALLBACK;
   const linuxUrl =
+    manifest?.platforms?.['linux-x86_64']?.installer_url ||
     manifest?.platforms?.['linux-x86_64']?.url ||
-    'https://github.com/zainaxes/tafarrus/releases/latest';
+    VERIFIED_LINUX_FALLBACK;
 
   const platformCards = [
     {

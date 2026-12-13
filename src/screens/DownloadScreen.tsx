@@ -123,12 +123,38 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
 
   useEffect(() => {
     let active = true;
-    fetch('https://api.github.com/repos/zainaxes/tafarrus/releases/latest')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (active && data) setRelease(data);
+    fetch('/releases/latest.json', { headers: { Accept: 'application/json' } })
+      .then((r) => {
+        const ct = (r.headers.get('content-type') || '').toLowerCase();
+        return r.ok && ct.includes('json') ? r.json() : null;
       })
-      .catch(() => {})
+      .then((manifest) => {
+        if (!active || !manifest) return;
+        const syntheticAssets: ReleaseAsset[] = [];
+        const addUrl = (url?: string) => {
+          if (!url || typeof url !== 'string') return;
+          const name = url.split('/').pop() || '';
+          if (name) syntheticAssets.push({ name, browser_download_url: url, size: 0 });
+        };
+        addUrl(manifest?.android?.apk_url);
+        addUrl(manifest?.android?.aab_url);
+        addUrl(manifest?.ios?.ipa_url);
+        addUrl(manifest?.platforms?.['windows-x86_64']?.installer_url || manifest?.platforms?.['windows-x86_64']?.url);
+        addUrl(manifest?.platforms?.['windows-x86_64']?.msi_url);
+        addUrl(manifest?.platforms?.['darwin-universal']?.installer_url || manifest?.platforms?.['darwin-universal']?.url);
+        addUrl(manifest?.platforms?.['linux-x86_64']?.installer_url || manifest?.platforms?.['linux-x86_64']?.url);
+        addUrl(manifest?.platforms?.['linux-x86_64']?.deb_url);
+        const ver = String(manifest?.version || '1.0.72').replace(/^v/i, '');
+        setRelease({
+          tag_name: `v${ver}`,
+          html_url: `https://github.com/zainaxes/tafarrus/releases/tag/v${ver}`,
+          published_at: manifest?.pub_date,
+          assets: syntheticAssets,
+        });
+      })
+      .catch((err) => {
+        console.warn('[DownloadScreen] Failed to load /releases/latest.json:', err);
+      })
       .finally(() => {
         if (active) setLoading(false);
       });

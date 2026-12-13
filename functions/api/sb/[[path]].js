@@ -1,4 +1,14 @@
+import { handleCorsPreflight, withCors } from '../../_cors.js';
+
 const SUPABASE_ORIGIN = 'https://nnfziizfwyicqfddckyk.supabase.co';
+
+const ALLOWED_SUPABASE_PREFIXES = [
+  'auth/v1/',
+  'rest/v1/',
+  'storage/v1/',
+  'functions/v1/',
+  'realtime/v1/',
+];
 
 const HOP_BY_HOP_REQUEST_HEADERS = new Set([
   'host',
@@ -33,6 +43,22 @@ const HOP_BY_HOP_RESPONSE_HEADERS = new Set([
   'upgrade',
 ]);
 
+function validateSupabasePath(rawPath) {
+  const normalized = String(rawPath || '').replace(/^\/+/, '');
+  if (
+    !normalized ||
+    normalized.includes('..') ||
+    normalized.includes('\\') ||
+    normalized.includes('\0') ||
+    normalized.startsWith('http://') ||
+    normalized.startsWith('https://')
+  ) {
+    return null;
+  }
+  const allowed = ALLOWED_SUPABASE_PREFIXES.some((prefix) => normalized.startsWith(prefix));
+  return allowed ? normalized : null;
+}
+
 /**
  * Same-origin reverse proxy to Supabase for web clients whose local ISP or
  * DNS resolver drops direct TLS connections to *.supabase.co.
@@ -41,27 +67,32 @@ export async function onRequest(context) {
   const { request, params } = context;
 
   if (request.method === 'OPTIONS') {
-    return new Response(null, {
-      status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers':
-          request.headers.get('Access-Control-Request-Headers') ||
-          'authorization, x-client-info, apikey, content-type, accept-profile, content-profile, prefer, x-upsert, range',
-        'Access-Control-Max-Age': '86400',
-      },
-    });
+    return handleCorsPreflight(request);
   }
 
   const incomingUrl = new URL(request.url);
-  const pathSegments = Array.isArray(params?.path)
+  const rawSegments = Array.isArray(params?.path)
     ? params.path.join('/')
     : typeof params?.path === 'string'
       ? params.path
       : incomingUrl.pathname.replace(/^\/api\/sb\/?/, '');
 
-  const upstreamUrl = new URL(`${SUPABASE_ORIGIN}/${pathSegments}`);
+  const safePath = validateSupabasePath(rawSegments);
+  if (!safePath) {
+    return withCors(
+      request,
+      new Response(JSON.stringify({ ok: false, error: 'Invalid upstream API path' }), {
+        status: 400,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      })
+    );
+  }
+
+  const upstreamUrl = new URL(`${SUPABASE_ORIGIN}/${safePath}`);
   upstreamUrl.search = incomingUrl.search;
 
   const upstreamHeaders = new Headers();
@@ -87,10 +118,14 @@ export async function onRequest(context) {
     }
   }
   responseHeaders.set('Cache-Control', 'no-store');
+  responseHeaders.set('X-Content-Type-Options', 'nosniff');
 
-  return new Response(upstreamResponse.body, {
-    status: upstreamResponse.status,
-    statusText: upstreamResponse.statusText,
-    headers: responseHeaders,
-  });
+  return withCors(
+    request,
+    new Response(upstreamResponse.body, {
+      status: upstreamResponse.status,
+      statusText: upstreamResponse.statusText,
+      headers: responseHeaders,
+    })
+  );
 }

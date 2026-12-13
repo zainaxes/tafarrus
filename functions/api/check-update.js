@@ -34,8 +34,11 @@ async function fetchOriginJson(reqUrl, env, path) {
       res = await fetch(target, { headers: { Accept: 'application/json' } });
     }
     if (!res || !res.ok) return null;
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!ct.includes('json')) return null;
     return await res.json();
-  } catch {
+  } catch (err) {
+    console.warn('[api/check-update] origin manifest fetch failed:', path, err?.message || err);
     return null;
   }
 }
@@ -52,8 +55,8 @@ export async function onRequestGet(context) {
     fetchOriginJson(reqUrl, env, '/releases/latest.json'),
   ]);
 
-  const latestVersionName = String(releaseManifest?.version || '1.0.32').replace(/^v/i, '');
-  const latestVersionCode = Number(releaseManifest?.android?.version_code || 10032);
+  const latestVersionName = String(releaseManifest?.version || '1.0.72').replace(/^v/i, '');
+  const latestVersionCode = Number(releaseManifest?.android?.version_code || 10067);
   const latestOtaVersion = otaManifest?.version ? String(otaManifest.version) : null;
 
   const nativeUpdateAvailable = Boolean(

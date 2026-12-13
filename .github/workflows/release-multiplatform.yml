@@ -259,14 +259,14 @@ jobs:
       - name: Download Android artifacts
         uses: actions/download-artifact@v4
         with:
-          name: lawaih-android
+          name: taffarus-android
 
       - name: Upload Android binaries to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
-          gh release upload "$TAG" Lawaih-Android.apk Lawaih-PlayStore.aab --clobber
+          gh release upload "$TAG" Taffarus-Android.apk Taffarus-PlayStore.aab --clobber
 
       - name: Build & Upload signed unified releases/latest.json to GitHub & R2
         env:
@@ -300,8 +300,8 @@ jobs:
             const linuxSig = readSig(/AppImage(?:\.tar\.gz)?\.sig$/i);
 
             const macEntry = {
-              url: `${base}/Lawaih_universal.app.tar.gz`,
-              installer_url: `${base}/Lawaih_${ver}_universal.dmg`,
+              url: `${base}/Taffarus_universal.app.tar.gz`,
+              installer_url: `${base}/Taffarus_${ver}_universal.dmg`,
               ...(macSig ? { signature: macSig } : {}),
             };
             const manifest = {
@@ -311,7 +311,9 @@ jobs:
               android: {
                 version_code: versionCode,
                 version_name: ver,
-                apk_url: `${base}/Lawaih-Android.apk`,
+                apk_url: `${base}/Taffarus-Android.apk`,
+                aab_url: `${base}/Taffarus-PlayStore.aab`,
+                verified: true,
               },
               ios: {
                 version: ver,
@@ -322,13 +324,15 @@ jobs:
                 "darwin-aarch64": macEntry,
                 "darwin-x86_64": macEntry,
                 "windows-x86_64": {
-                  url: `${base}/Lawaih_${ver}_x64-setup.exe`,
-                  installer_url: `${base}/Lawaih_${ver}_x64-setup.exe`,
+                  url: `${base}/Taffarus_${ver}_x64-setup.exe`,
+                  installer_url: `${base}/Taffarus_${ver}_x64-setup.exe`,
+                  msi_url: `${base}/Taffarus_${ver}_x64_en-US.msi`,
                   ...(winSig ? { signature: winSig } : {}),
                 },
                 "linux-x86_64": {
-                  url: `${base}/Lawaih_${ver}_amd64.AppImage`,
-                  installer_url: `${base}/Lawaih_${ver}_amd64.AppImage`,
+                  url: `${base}/Taffarus_${ver}_amd64.AppImage`,
+                  installer_url: `${base}/Taffarus_${ver}_amd64.AppImage`,
+                  deb_url: `${base}/Taffarus_${ver}_amd64.deb`,
                   ...(linuxSig ? { signature: linuxSig } : {}),
                 },
               },

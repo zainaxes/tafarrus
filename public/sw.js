@@ -1,7 +1,12 @@
-const SHELL_CACHE = 'taffarus-shell-v1';
-const FONT_CACHE = 'taffarus-fonts-v1';
-const ASSETS_CACHE = 'taffarus-assets-v1';
+const SHELL_CACHE = 'taffarus-shell-v2';
+const FONT_CACHE = 'taffarus-fonts-v2';
+const ASSETS_CACHE = 'taffarus-assets-v2';
 const MAX_ASSET_ENTRIES = 40;
+
+const IS_CREATOR_HOST =
+  typeof self !== 'undefined' &&
+  self.location &&
+  /^(?:creator|creators)\./i.test(self.location.hostname || '');
 
 const STATIC_ASSETS = [
   '/',
@@ -21,8 +26,8 @@ async function trimCache(cacheName, maxEntries) {
     if (keys.length <= maxEntries) return;
     const excess = keys.length - maxEntries;
     await Promise.all(keys.slice(0, excess).map((key) => cache.delete(key)));
-  } catch {
-    // ignore storage eviction errors
+  } catch (err) {
+    console.warn('[sw] cache eviction failed:', cacheName, err);
   }
 }
 
@@ -33,16 +38,35 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('install', (event) => {
+  if (IS_CREATOR_HOST) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     caches
       .open(SHELL_CACHE)
       .then((cache) => cache.addAll(STATIC_ASSETS))
-      .catch(() => {})
+      .catch((err) => {
+        console.warn('[sw] precache warning:', err);
+      })
       .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
+  if (IS_CREATOR_HOST) {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .then(() => self.registration.unregister())
+        .catch((err) => {
+          console.warn('[sw] creator host cleanup failed:', err);
+        })
+    );
+    return;
+  }
+
   const activeCaches = new Set([SHELL_CACHE, FONT_CACHE, ASSETS_CACHE]);
   event.waitUntil(
     caches
@@ -59,15 +83,19 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (IS_CREATOR_HOST) return;
+
   const { request } = event;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
 
-  // Never intercept Range media streams, image/media proxy, R2 objects, or Supabase API calls
+  // Never intercept Range media streams, image/media proxy, release manifests, R2 objects, or Supabase API calls
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/r2/') ||
+    url.pathname.startsWith('/releases/') ||
+    url.pathname.startsWith('/marketing/') ||
     url.hostname.endsWith('.supabase.co') ||
     request.headers.has('range')
   ) {
@@ -85,7 +113,9 @@ self.addEventListener('fetch', (event) => {
         if (cached) return cached;
         const fresh = await fetch(request);
         if (fresh && (fresh.ok || fresh.type === 'opaque')) {
-          cache.put(request, fresh.clone()).catch(() => {});
+          cache.put(request, fresh.clone()).catch((err) => {
+            console.warn('[sw] font cache write failed:', err);
+          });
         }
         return fresh;
       })
@@ -103,7 +133,12 @@ self.addEventListener('fetch', (event) => {
           const ct = (resp.headers.get('content-type') || '').toLowerCase();
           if (resp && resp.ok && url.pathname === '/' && ct.includes('text/html')) {
             const copy = resp.clone();
-            caches.open(SHELL_CACHE).then((c) => c.put('/', copy)).catch(() => {});
+            caches
+              .open(SHELL_CACHE)
+              .then((c) => c.put('/', copy))
+              .catch((err) => {
+                console.warn('[sw] shell cache write failed:', err);
+              });
           }
           return resp;
         })
@@ -130,7 +165,9 @@ self.addEventListener('fetch', (event) => {
           cache
             .put(request, fresh.clone())
             .then(() => trimCache(ASSETS_CACHE, MAX_ASSET_ENTRIES))
-            .catch(() => {});
+            .catch((err) => {
+              console.warn('[sw] static chunk cache write failed:', err);
+            });
         }
         return fresh;
       })
@@ -150,11 +187,18 @@ self.addEventListener('fetch', (event) => {
           .then((fresh) => {
             const ct = (fresh.headers.get('content-type') || '').toLowerCase();
             if (fresh && fresh.ok && !ct.includes('text/html')) {
-              cache.put(request, fresh.clone()).catch(() => {});
+              cache.put(request, fresh.clone()).catch((err) => {
+                console.warn('[sw] asset cache write failed:', err);
+              });
             }
             return fresh;
           })
-          .catch(() => cached);
+          .catch((err) => {
+            if (!cached) {
+              console.warn('[sw] offline asset fetch failed:', url.pathname, err);
+            }
+            return cached;
+          });
         return cached || networkPromise;
       })
     );
