@@ -329,7 +329,8 @@ function applyGlobalSecurityHeaders(response, allowFrameEmbed = false) {
   if (allowFrameEmbed) {
     headers.delete('x-frame-options');
   }
-  return new Response(response.body, {
+  const hasNoBodyStatus = response.status === 204 || response.status === 304;
+  return new Response(hasNoBodyStatus ? null : response.body, {
     status: response.status,
     statusText: response.statusText,
     headers,
@@ -1312,6 +1313,9 @@ async function handleRequest(context) {
   }
 
   const response = await next();
+  if (response.status === 304 || response.status === 204) {
+    return response;
+  }
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
   if (!contentType.includes('text/html')) {
     return response;
