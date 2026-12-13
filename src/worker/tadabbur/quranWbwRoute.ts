@@ -9,7 +9,7 @@ interface WbwRequestWord {
 }
 
 const WBW_CACHE_TTL_SECONDS = 60 * 60 * 24 * 30;
-const WBW_CACHE_PREFIX = 'quran_wbw_v1';
+const WBW_CACHE_PREFIX = 'quran_wbw_v2';
 
 function extractJsonObject(raw: unknown): Record<string, unknown> | null {
   if (!raw) return null;
@@ -107,11 +107,11 @@ async function runBatchWbwTranslation(
   const isArabicMode = args.targetLang === 'ar';
   const systemPrompt = isArabicMode
     ? 'You provide concise Classical Arabic lexical word meanings (معاني المفردات القرآنية) for individual Quranic words. Output ONLY a JSON object mapping each integer word position string (e.g. "1") to a brief 1-5 word Arabic explanation.'
-    : `You provide accurate, scholarly Quran word-by-word translations strictly in ${args.langName} (${args.nativeName}, code "${args.targetLang}"). Ground every word meaning cleanly against both the Arabic Quranic token and the reference ${args.langName} Ayah translation. NEVER output English unless "${args.targetLang}" is "en". Output ONLY a JSON object mapping each integer word position string (e.g. "1") to its concise 1-5 word ${args.langName} gloss.`;
+    : `You provide accurate, scholarly Quran word-by-word translations strictly in ${args.langName} (${args.nativeName}, code "${args.targetLang}"). Translate EACH word token directly from its Arabic form and English gloss ("en") into ${args.langName}; use the Ayah translation only for style/terminology context (never shift or substitute words if Ayah numbering omits Bismillah). NEVER output English unless "${args.targetLang}" is "en". Output ONLY a JSON object mapping each integer word position string (e.g. "1") to its concise 1-5 word ${args.langName} gloss.`;
 
   const userPrompt = [
     `Surah ${args.surah}, Ayah ${args.ayah}`,
-    args.ayahTranslation ? `Full ${args.langName} Ayah translation: ${args.ayahTranslation}` : '',
+    args.ayahTranslation ? `Reference ${args.langName} Ayah translation: ${args.ayahTranslation}` : '',
     'Words JSON lines:',
     wordLines,
     'Return ONLY JSON like {"1":"...","2":"..."} with no markdown or extra commentary.',
@@ -124,10 +124,10 @@ async function runBatchWbwTranslation(
     { role: 'user', content: userPrompt },
   ];
 
-  // 1. Prefer Groq JSON mode when GROQ_API_KEY is present for strong 13-language lexical accuracy
+  // 1. Prefer Groq 70B JSON mode when GROQ_API_KEY is present for strong 13-language lexical accuracy
   const groqKey = String(env.GROQ_API_KEY || '').trim();
   if (groqKey) {
-    for (const model of ['llama-3.1-8b-instant', 'llama-3.3-70b-versatile']) {
+    for (const model of ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']) {
       const parsed = await callGroqJson(groqKey, model, messages);
       const collected = collectValidatedBatch(parsed, args.batch);
       if (Object.keys(collected).length > 0) return collected;
