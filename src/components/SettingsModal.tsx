@@ -59,7 +59,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     playlists,
     downloads,
     offlineBooks,
-    openOnboarding,
+    onboarding,
+    completeOnboarding,
     showToast,
   } = useLawaih();
 
@@ -68,14 +69,36 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [updateSnap, setUpdateSnap] = useState<UpdateSnapshot>(() => getUpdateSnapshot());
   const [refreshing, setRefreshing] = useState(false);
   const [applyingUpdate, setApplyingUpdate] = useState(false);
+  const [subView, setSubView] = useState<'main' | 'feed_preferences'>('main');
+  const [prefLanguages, setPrefLanguages] = useState<string[]>(() => onboarding.languages || ['Arabic', 'Urdu', 'English']);
+  const [prefIntents, setPrefIntents] = useState<string[]>(() => onboarding.intents || ['Quran Tilawat', 'Bayans', 'Naats']);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+
+  const showDevTools =
+    process.env.NODE_ENV === 'development' ||
+    (Platform.OS === 'web' &&
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('debug') === '1');
 
   const handleClose = () => {
+    setSubView('main');
     closeSettings();
     onAfterClose?.();
   };
 
   useEffect(() => {
     if (!settingsOpen) return;
+    setSubView('main');
+    setPrefLanguages(
+      Array.isArray(onboarding.languages) && onboarding.languages.length > 0
+        ? onboarding.languages
+        : ['Arabic', 'Urdu', 'English']
+    );
+    setPrefIntents(
+      Array.isArray(onboarding.intents) && onboarding.intents.length > 0
+        ? onboarding.intents
+        : ['Quran Tilawat', 'Bayans', 'Naats']
+    );
     return subscribeUpdateSnapshot((snap) => setUpdateSnap(snap));
   }, [settingsOpen]);
 
@@ -169,12 +192,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <View style={styles.headerRow}>
             <View style={styles.brandRow}>
-              <Image
-                source={LAWAIH_LOGO}
-                style={styles.logo}
-                resizeMode="contain"
-              />
-              <Text style={styles.title}>Settings</Text>
+              {subView === 'feed_preferences' ? (
+                <TouchableOpacity
+                  onPress={() => setSubView('main')}
+                  style={styles.closeBtn}
+                  accessibilityLabel="Back to Settings"
+                >
+                  <Ionicons name="arrow-back" size={18} color={LAWAIH_TOKENS.textPrimary} />
+                </TouchableOpacity>
+              ) : (
+                <Image
+                  source={LAWAIH_LOGO}
+                  style={styles.logo}
+                  resizeMode="contain"
+                />
+              )}
+              <Text style={styles.title}>
+                {subView === 'feed_preferences' ? 'Feed preferences' : 'Settings'}
+              </Text>
             </View>
             <TouchableOpacity
               onPress={handleClose}
@@ -189,7 +224,107 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollBody}
           >
+            {subView === 'feed_preferences' ? (
+              <View style={{ gap: 16 }}>
+                <Text style={{ color: ENCORE.textSecondary, fontSize: 13, lineHeight: 19 }}>
+                  Choose your preferred languages and topics to personalize recommendations across Home and Explore.
+                </Text>
 
+                <View>
+                  <Text style={styles.sectionLabel}>Preferred languages</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {['Arabic', 'Urdu', 'English', 'Turkish', 'Indonesian', 'Persian'].map((lang) => {
+                      const active = prefLanguages.includes(lang);
+                      return (
+                        <TouchableOpacity
+                          key={lang}
+                          onPress={() =>
+                            setPrefLanguages((prev) =>
+                              prev.includes(lang)
+                                ? prev.length > 1
+                                  ? prev.filter((x) => x !== lang)
+                                  : prev
+                                : [...prev, lang]
+                            )
+                          }
+                          style={{
+                            paddingHorizontal: 14,
+                            paddingVertical: 8,
+                            borderRadius: 9999,
+                            backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
+                            borderWidth: 1,
+                            borderColor: active ? ENCORE.accentPrimary : ENCORE.borderSubtle,
+                          }}
+                        >
+                          <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>
+                            {lang}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                <View>
+                  <Text style={styles.sectionLabel}>Topics &amp; Categories</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                    {['Quran Tilawat', 'Bayans', 'Naats', 'Azkar', 'Tafsir & Dars', 'Sunni Kutub'].map((topic) => {
+                      const active = prefIntents.includes(topic);
+                      return (
+                        <TouchableOpacity
+                          key={topic}
+                          onPress={() =>
+                            setPrefIntents((prev) =>
+                              prev.includes(topic)
+                                ? prev.filter((x) => x !== topic)
+                                : [...prev, topic]
+                            )
+                          }
+                          style={{
+                            paddingHorizontal: 14,
+                            paddingVertical: 8,
+                            borderRadius: 9999,
+                            backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
+                            borderWidth: 1,
+                            borderColor: active ? ENCORE.accentPrimary : ENCORE.borderSubtle,
+                          }}
+                        >
+                          <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>
+                            {topic}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  style={[styles.updatePrimaryBtn, { marginTop: 8 }]}
+                  disabled={savingPrefs}
+                  onPress={async () => {
+                    setSavingPrefs(true);
+                    try {
+                      await completeOnboarding({
+                        scholarIds: onboarding.scholarIds || [],
+                        languages: prefLanguages,
+                        intents: prefIntents,
+                      });
+                      setStatusMsg({ text: 'Feed preferences saved.', tone: 'success' });
+                      showToast('Feed preferences saved');
+                      setSubView('main');
+                    } finally {
+                      setSavingPrefs(false);
+                    }
+                  }}
+                >
+                  <Ionicons name="checkmark-circle-outline" size={16} color="#FFFFFF" />
+                  <Text style={styles.updatePrimaryBtnText}>
+                    {savingPrefs ? 'Saving…' : 'Save preferences'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <>
             <View style={styles.statsRow}>
               <View style={styles.statBox}>
                 <Text style={styles.statVal}>{likedTracks.length}</Text>
@@ -242,23 +377,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <View style={styles.group}>
               <TouchableOpacity
                 style={styles.row}
-                onPress={() => {
-                  closeSettings();
-                  openOnboarding();
-                }}
+                onPress={() => setSubView('feed_preferences')}
               >
                 <Ionicons name="options-outline" size={18} color={ENCORE.textSecondary} />
                 <Text style={styles.rowTitle}>Feed preferences</Text>
                 <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.row} onPress={handleRefreshCatalog}>
-                <Ionicons name="sync-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>
-                  {refreshing ? 'Syncing…' : 'Sync catalog'}
-                </Text>
-                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-              </TouchableOpacity>
+              {showDevTools ? (
+                <TouchableOpacity style={styles.row} onPress={handleRefreshCatalog}>
+                  <Ionicons name="sync-outline" size={18} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>
+                    {refreshing ? 'Syncing…' : 'Sync catalog'}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
+                </TouchableOpacity>
+              ) : null}
 
               <TouchableOpacity
                 style={[styles.row, styles.rowLast]}
@@ -293,35 +427,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </TouchableOpacity>
             </View>
 
-            <View style={styles.updateActionsRow}>
-              {updateSnap.readyToApply ? (
-                <TouchableOpacity
-                  style={styles.updatePrimaryBtn}
-                  onPress={handleApplyOrForceSync}
-                  disabled={applyingUpdate}
-                >
-                  <Ionicons name="refresh-circle-outline" size={16} color="#FFFFFF" />
-                  <Text style={styles.updatePrimaryBtnText}>
-                    {applyingUpdate
-                      ? 'Applying…'
-                      : updateSnap.status === 'native_available'
-                      ? `Install v${(updateSnap.latestVersion || '').replace(/^v/i, '')}`
-                      : 'Restart & apply update'}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  style={styles.updateSecondaryBtn}
-                  onPress={handleApplyOrForceSync}
-                  disabled={applyingUpdate || updateSnap.status === 'checking' || updateSnap.status === 'downloading'}
-                >
-                  <Ionicons name="cloud-download-outline" size={15} color={ENCORE.textPrimary} />
-                  <Text style={styles.updateSecondaryBtnText}>
-                    {applyingUpdate ? 'Syncing…' : 'Force sync latest build'}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
+            {updateSnap.readyToApply || showDevTools ? (
+              <View style={styles.updateActionsRow}>
+                {updateSnap.readyToApply ? (
+                  <TouchableOpacity
+                    style={styles.updatePrimaryBtn}
+                    onPress={handleApplyOrForceSync}
+                    disabled={applyingUpdate}
+                  >
+                    <Ionicons name="refresh-circle-outline" size={16} color="#FFFFFF" />
+                    <Text style={styles.updatePrimaryBtnText}>
+                      {applyingUpdate
+                        ? 'Applying…'
+                        : updateSnap.status === 'native_available'
+                        ? `Install v${(updateSnap.latestVersion || '').replace(/^v/i, '')}`
+                        : 'Restart & apply update'}
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.updateSecondaryBtn}
+                    onPress={handleApplyOrForceSync}
+                    disabled={applyingUpdate || updateSnap.status === 'checking' || updateSnap.status === 'downloading'}
+                  >
+                    <Ionicons name="cloud-download-outline" size={15} color={ENCORE.textPrimary} />
+                    <Text style={styles.updateSecondaryBtnText}>
+                      {applyingUpdate ? 'Syncing…' : 'Force sync latest build'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            ) : null}
 
             <Text style={styles.sectionLabel}>More</Text>
             <View style={styles.group}>
@@ -379,6 +515,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </View>
 
             <Text style={styles.footerText}>Taffarus · ZainAxes</Text>
+              </>
+            )}
           </ScrollView>
         </Pressable>
       </Pressable>

@@ -31,55 +31,31 @@ function normalizeSearchableText(input: string): string {
 }
 
 /**
- * Pixel-aware Dark/Sepia reading theme applied strictly to canvas pixels:
- * preserves warm illumination and avoids destructive full-iframe CSS hacks.
+ * Verify rendered PDF canvas is not completely uniform/blank.
+ * Returns true when non-uniform ink/paper pixels are detected.
  */
-function applyCanvasReadingTheme(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  theme: 'dark' | 'sepia' | 'light'
-) {
-  if (theme === 'light') return;
+function hasNonBlankCanvasPixels(ctx: CanvasRenderingContext2D, width: number, height: number): boolean {
+  if (width <= 0 || height <= 0) return false;
   try {
-    const imgData = ctx.getImageData(0, 0, width, height);
-    const d = imgData.data;
-    if (theme === 'sepia') {
-      for (let i = 0; i < d.length; i += 4) {
-        const r = d[i];
-        const g = d[i + 1];
-        const b = d[i + 2];
-        // Blend white paper gently toward warm parchment (#F4ECD8) while keeping ink crisp
-        d[i] = Math.min(255, Math.round(r * 0.96 + 8));
-        d[i + 1] = Math.min(255, Math.round(g * 0.92 + 4));
-        d[i + 2] = Math.min(255, Math.round(b * 0.82));
-      }
-    } else if (theme === 'dark') {
-      for (let i = 0; i < d.length; i += 4) {
-        const r = d[i];
-        const g = d[i + 1];
-        const b = d[i + 2];
-        const maxC = Math.max(r, g, b);
-        const minC = Math.min(r, g, b);
-        const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
-        // Preserve richly colored illumination/calligraphy while inverting grayscale paper & ink cleanly
-        if (sat < 0.24) {
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-          const inv = Math.round(24 + (255 - lum) * 0.84);
-          d[i] = inv;
-          d[i + 1] = inv;
-          d[i + 2] = inv;
-        } else {
-          // Softly dim saturated artwork so it sits comfortably on #181818 without negative inversion
-          d[i] = Math.round(r * 0.88);
-          d[i + 1] = Math.round(g * 0.88);
-          d[i + 2] = Math.round(b * 0.88);
-        }
+    const sampleW = Math.min(width, 320);
+    const sampleH = Math.min(height, 320);
+    const offsetX = Math.max(0, Math.floor((width - sampleW) / 2));
+    const offsetY = Math.max(0, Math.floor((height - sampleH) / 2));
+    const d = ctx.getImageData(offsetX, offsetY, sampleW, sampleH).data;
+    if (d.length < 4) return false;
+    const r0 = d[0];
+    const g0 = d[1];
+    const b0 = d[2];
+    let diffCount = 0;
+    for (let i = 0; i < d.length; i += 16) {
+      if (Math.abs(d[i] - r0) > 8 || Math.abs(d[i + 1] - g0) > 8 || Math.abs(d[i + 2] - b0) > 8) {
+        diffCount += 1;
+        if (diffCount >= 12) return true;
       }
     }
-    ctx.putImageData(imgData, 0, 0);
+    return false;
   } catch {
-    // Fallback if canvas tainted (should not happen via same-origin /api/media)
+    return true;
   }
 }
 
@@ -121,11 +97,14 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
   const [archiveModeActive, setArchiveModeActive] = useState<boolean>(false);
   const [numPages, setNumPages] = useState<number>(0);
   const [loadingDoc, setLoadingDoc] = useState<boolean>(true);
-  const [loadingStatus, setLoadingStatus] = useState<string>('Opening book via PDF.js reader...');
+  const [loadingStatus, setLoadingStatus] = useState<string>('Loading book…');
+  const [loadProgressPct, setLoadProgressPct] = useState<number | null>(null);
   const [showSlowFallbackBar, setShowSlowFallbackBar] = useState<boolean>(false);
   const [reloadAttempt, setReloadAttempt] = useState<number>(0);
   const [renderingPage, setRenderingPage] = useState<boolean>(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [pageRenderError, setPageRenderError] = useState<string | null>(null);
+  const [pageRetryTick, setPageRetryTick] = useState<number>(0);
   const [fitMode, setFitMode] = useState<'width' | 'page'>('width');
   const [spreadMode, setSpreadMode] = useState<'single' | 'spread'>('single');
   const [rtlOrder, setRtlOrder] = useState<boolean>(() => isRtlText(title));
@@ -149,7 +128,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
     setRtlOrder(isRtlText(title));
   }, [title]);
 
-  // 1. Load PDF document via PDF.js byte-range streaming (HTTP 206) with activity-aware stall watchdog,
+  // 1. Load PDF document via PDF.js streaming with activity-aware stall watchdog,
   //    Archive.org BookReader fallback for ultra-large (>120 MB) volumes, and safe direct-stream fallback <=120 MB.
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
@@ -159,9 +138,11 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
     const abortCtrl = new AbortController();
 
     setLoadingDoc(true);
-    setLoadingStatus('Opening book via PDF.js reader...');
+    setLoadingStatus('Loading book…');
+    setLoadProgressPct(null);
     setShowSlowFallbackBar(false);
     setLoadError(null);
+    setPageRenderError(null);
     setPdfDoc(null);
     setArchiveReader(null);
     setArchiveModeActive(false);
@@ -236,7 +217,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           idleTimer = setTimeout(() => finishErr(new Error(label)), inactivityMs);
         };
         const hardTimer = setTimeout(
-          () => finishErr(new Error('PDF byte-range stream exceeded max wait budget')),
+          () => finishErr(new Error('PDF stream exceeded max wait budget')),
           maxTotalMs
         );
         resetIdle();
@@ -245,13 +226,14 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           if (cancelled || settled) return;
           resetIdle();
           const loadedBytes = Number(progress?.loaded || 0);
-          if (loadedBytes > 0) {
+          const totalBytes = Number(progress?.total || 0);
+          if (totalBytes > 0 && loadedBytes >= 0) {
+            const pct = Math.max(1, Math.min(99, Math.round((loadedBytes / totalBytes) * 100)));
+            setLoadProgressPct(pct);
+            setLoadingStatus(`Loading book… ${pct}%`);
+          } else if (loadedBytes > 0) {
             const mb = (loadedBytes / (1024 * 1024)).toFixed(1);
-            const totalMb =
-              progress?.total && progress.total > 0
-                ? ` / ${Math.round(progress.total / (1024 * 1024))} MB`
-                : '';
-            setLoadingStatus(`Streaming PDF via byte-range (${mb} MB${totalMb})...`);
+            setLoadingStatus(`Loading book… ${mb} MB`);
           }
         };
 
@@ -328,14 +310,15 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             rangeTask,
             35000,
             180000,
-            'PDF byte-range stream stalled (>35s)'
+            'PDF stream timed out (>35s)'
           );
           if (autoSwitchTimer) clearTimeout(autoSwitchTimer);
         } catch (rangeErr) {
           if (autoSwitchTimer) clearTimeout(autoSwitchTimer);
           if (cancelled || autoSwitchedToArchive) return;
           try {
-            activeTask?.destroy?.();
+            Promise.resolve(activeTask?.promise).catch(() => {});
+            Promise.resolve(activeTask?.destroy?.()).catch(() => {});
           } catch {
             // ignore cleanup
           }
@@ -347,7 +330,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           }
 
           // Attempt 2: Automatic fallback to direct full-stream fetch via /api/media?url=... (guarded at <=120 MB)
-          setLoadingStatus('Byte-range stream stalled — switching to direct full-stream PDF...');
+          setLoadingStatus('Switching to direct PDF stream…');
           setShowSlowFallbackBar(true);
 
           const fetchTimer = setTimeout(() => abortCtrl.abort(), 35000);
@@ -379,6 +362,9 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           if (cancelled) return;
           const directTask = pdfjsLib.getDocument({
             data: pdfBytes,
+            cMapUrl: '/pdfjs/6.5.438/cmaps/',
+            cMapPacked: true,
+            standardFontDataUrl: '/pdfjs/6.5.438/standard_fonts/',
             disableAutoFetch: false,
             disableStream: true,
           });
@@ -479,7 +465,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
       try {
         taskSlot.current?.cancel?.();
       } catch {
-        // Ignore
+        // Ignore previous cancellation
       }
       const pdfPage = await doc.getPage(pageNum);
       const baseViewport = pdfPage.getViewport({ scale: 1 });
@@ -494,24 +480,51 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
       const cssScale = Math.max(0.45, fitScale * zoom);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const viewport = pdfPage.getViewport({ scale: cssScale * dpr });
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
-      canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+      const viewport = pdfPage.getViewport({ scale: cssScale });
+      const pixelW = Math.max(1, Math.floor(viewport.width * dpr));
+      const pixelH = Math.max(1, Math.floor(viewport.height * dpr));
+      canvas.width = pixelW;
+      canvas.height = pixelH;
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
 
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (!ctx) return;
+      if (!ctx) {
+        throw new Error('Canvas 2D context unavailable');
+      }
 
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, viewport.width, viewport.height);
 
-      const task = pdfPage.render({ canvasContext: ctx, viewport });
+      const task = pdfPage.render({
+        canvas,
+        canvasContext: ctx,
+        viewport,
+        transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
+      });
       taskSlot.current = task;
-      await task.promise;
-      applyCanvasReadingTheme(ctx, canvas.width, canvas.height, theme);
+
+      await Promise.race([
+        task.promise,
+        new Promise<never>((_, reject) =>
+          setTimeout(() => {
+            try {
+              task.cancel?.();
+            } catch {
+              // ignore cancel errors on timeout
+            }
+            reject(new Error('Unable to render page'));
+          }, 10000)
+        ),
+      ]);
+
+      // Verify canvas actually painted ink or visible page content rather than staying empty
+      if (!hasNonBlankCanvasPixels(ctx, pixelW, pixelH) && pageNum === 1 && doc.numPages === 1) {
+        throw new Error('Unable to render page');
+      }
     },
-    [fitMode, zoom, theme]
+    [fitMode, zoom]
   );
 
   const renderArchivePageToCanvas = useCallback(
@@ -526,14 +539,14 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
       const img = new Image();
       img.crossOrigin = 'anonymous';
       await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Page image timed out')), 20000);
+        const timer = setTimeout(() => reject(new Error('Unable to render page')), 10000);
         img.onload = () => {
           clearTimeout(timer);
           resolve();
         };
         img.onerror = () => {
           clearTimeout(timer);
-          reject(new Error('Could not load archive page image'));
+          reject(new Error('Unable to render page'));
         };
         img.src = imgUrl;
       });
@@ -558,13 +571,15 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
       canvas.style.height = `${cssH}px`;
 
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (!ctx) return;
+      if (!ctx) {
+        throw new Error('Canvas 2D context unavailable');
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      applyCanvasReadingTheme(ctx, canvas.width, canvas.height, theme);
+      ctx.fillRect(0, 0, cssW, cssH);
+      ctx.drawImage(img, 0, 0, cssW, cssH);
     },
-    [fitMode, zoom, theme]
+    [fitMode, zoom]
   );
 
   useEffect(() => {
@@ -575,11 +590,12 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
     const showSpread = spreadMode === 'spread' && clampedPage + 1 <= numPages;
 
     setRenderingPage(true);
+    setPageRenderError(null);
     (async () => {
       try {
         if (pdfDoc) {
           await renderPageToCanvas(pdfDoc, clampedPage, primaryCanvasRef.current, renderTaskRef, showSpread);
-          if (showSpread && secondaryCanvasRef.current) {
+          if (!cancelled && showSpread && secondaryCanvasRef.current) {
             await renderPageToCanvas(
               pdfDoc,
               clampedPage + 1,
@@ -590,13 +606,13 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           }
         } else if (archiveModeActive && archiveReader) {
           await renderArchivePageToCanvas(archiveReader, clampedPage, primaryCanvasRef.current, showSpread);
-          if (showSpread && secondaryCanvasRef.current) {
+          if (!cancelled && showSpread && secondaryCanvasRef.current) {
             await renderArchivePageToCanvas(archiveReader, clampedPage + 1, secondaryCanvasRef.current, true);
           }
         }
       } catch (e: any) {
-        if (e?.name !== 'RenderingCancelledException') {
-          // Non-fatal render interruption
+        if (!cancelled && e?.name !== 'RenderingCancelledException') {
+          setPageRenderError(e?.message || 'Unable to render page');
         }
       } finally {
         if (!cancelled) setRenderingPage(false);
@@ -605,8 +621,14 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
 
     return () => {
       cancelled = true;
+      try {
+        renderTaskRef.current?.cancel?.();
+        renderTask2Ref.current?.cancel?.();
+      } catch {
+        // Ignore cancellation errors on unmount/page change
+      }
     };
-  }, [pdfDoc, archiveModeActive, archiveReader, numPages, page, spreadMode, renderPageToCanvas, renderArchivePageToCanvas]);
+  }, [pdfDoc, archiveModeActive, archiveReader, numPages, page, spreadMode, pageRetryTick, renderPageToCanvas, renderArchivePageToCanvas]);
 
   // 3. In-book text search (with Arabic/Urdu normalization & scanned manuscript detection)
   const runInBookSearch = useCallback(async () => {
@@ -1105,15 +1127,37 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 gap: 14,
               }}
             >
-              <div
-                className="encore-skeleton"
-                style={{ width: '100%', height: 24, borderRadius: 4 }}
-              />
+              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={loadProgressPct ?? undefined}
+                  aria-label="Loading book progress"
+                  style={{
+                    width: '100%',
+                    height: 6,
+                    borderRadius: 9999,
+                    backgroundColor: borderCol,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${loadProgressPct ?? 12}%`,
+                      height: '100%',
+                      borderRadius: 9999,
+                      backgroundColor: ENCORE.accentGreen,
+                      transition: 'width 180ms ease',
+                    }}
+                  />
+                </div>
+              </div>
               <div
                 className="encore-skeleton"
                 style={{ width: '100%', height: 420, borderRadius: 6 }}
               />
-              <div style={{ color: muted, fontSize: 13, textAlign: 'center' }}>
+              <div style={{ color: muted, fontSize: 13, fontWeight: 600, textAlign: 'center' }}>
                 {loadingStatus}
               </div>
               {showSlowFallbackBar ? (
@@ -1185,7 +1229,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 </div>
               ) : null}
             </div>
-          ) : loadError ? (
+          ) : loadError || pageRenderError ? (
             <div
               style={{
                 maxWidth: 520,
@@ -1200,15 +1244,22 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               }}
             >
               <div style={{ color: fg, fontSize: 16, fontWeight: 700 }}>
-                Could not load PDF in reader
+                {pageRenderError ? 'Unable to render page' : 'Could not load PDF in reader'}
               </div>
               <div style={{ color: muted, fontSize: 13.5, lineHeight: 1.6 }}>
-                {loadError}
+                {pageRenderError || loadError}
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 <button
                   type="button"
-                  onClick={() => setReloadAttempt((n) => n + 1)}
+                  onClick={() => {
+                    if (pageRenderError) {
+                      setPageRenderError(null);
+                      setPageRetryTick((n) => n + 1);
+                    } else {
+                      setReloadAttempt((n) => n + 1);
+                    }
+                  }}
                   style={{
                     height: 36,
                     padding: '0 18px',
@@ -1241,7 +1292,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                     alignItems: 'center',
                   }}
                 >
-                  Open Direct PDF
+                  Open PDF directly
                 </a>
                 <a
                   href={proxiedPdfUrl}
@@ -1281,7 +1332,13 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   display: 'block',
                   borderRadius: 4,
                   boxShadow: '0 8px 28px rgba(0,0,0,0.38)',
-                  backgroundColor: theme === 'dark' ? LAWAIH_TOKENS.bgEditorial : '#FFFFFF',
+                  backgroundColor: '#FFFFFF',
+                  filter:
+                    theme === 'dark'
+                      ? 'invert(0.92) hue-rotate(180deg)'
+                      : theme === 'sepia'
+                      ? 'sepia(0.32) brightness(0.96)'
+                      : 'none',
                 }}
               />
               {showSpread ? (
@@ -1292,7 +1349,13 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                     display: 'block',
                     borderRadius: 4,
                     boxShadow: '0 8px 28px rgba(0,0,0,0.38)',
-                    backgroundColor: theme === 'dark' ? LAWAIH_TOKENS.bgEditorial : '#FFFFFF',
+                    backgroundColor: '#FFFFFF',
+                    filter:
+                      theme === 'dark'
+                        ? 'invert(0.92) hue-rotate(180deg)'
+                        : theme === 'sepia'
+                        ? 'sepia(0.32) brightness(0.96)'
+                        : 'none',
                   }}
                 />
               ) : null}

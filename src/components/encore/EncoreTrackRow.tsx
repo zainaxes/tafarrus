@@ -17,6 +17,7 @@ import { useLawaih } from '../../context/LawaihContext';
 import { Track } from '../../types/catalog';
 import { SmartArtwork } from '../SmartArtwork';
 import { EqualizerBars } from './EqualizerBars';
+import { canDownloadTrack } from '../../utils/trackCapabilities';
 
 interface EncoreTrackRowProps {
   track: Track;
@@ -293,34 +294,36 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
             />
           </button>
 
-          <button
-            type="button"
-            aria-label="Download track"
-            className="encore-icon-hover"
-            onClick={(e) => {
-              e.stopPropagation();
-              openDownloadSheet(track);
-            }}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              padding: 4,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {typeof dlProgress === 'number' ? (
-              <ActivityIndicator size="small" color={ENCORE.accentGreen} />
-            ) : (
-              <Ionicons
-                name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
-                size={16}
-                color={isDownloaded ? ENCORE.accentGreen : ENCORE.textSecondary}
-              />
-            )}
-          </button>
+          {canDownloadTrack(track) ? (
+            <button
+              type="button"
+              aria-label="Download track"
+              className="encore-icon-hover"
+              onClick={(e) => {
+                e.stopPropagation();
+                openDownloadSheet(track);
+              }}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                padding: 4,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {typeof dlProgress === 'number' ? (
+                <ActivityIndicator size="small" color={ENCORE.accentGreen} />
+              ) : (
+                <Ionicons
+                  name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
+                  size={16}
+                  color={isDownloaded ? ENCORE.accentGreen : ENCORE.textSecondary}
+                />
+              )}
+            </button>
+          ) : null}
 
           <span
             style={{

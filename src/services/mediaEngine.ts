@@ -26,6 +26,8 @@ import { adaptiveStreamService } from './adaptiveStreamService';
 import { mediaSessionController } from './mediaSessionController';
 
 const PLAYER_STATE_STORAGE_KEY = 'lawaih_player_state_v1';
+const VOLUME_STORAGE_KEY = 'taffarus_volume_v1';
+const LAST_PLAYED_STORAGE_KEY = 'taffarus_last_played_v1';
 const HISTORY_STORAGE_KEY = 'lawaih_history_v1';
 
 export interface RecentlyPlayedEntry {
@@ -240,28 +242,48 @@ class MediaEngine {
       return;
     }
     try {
+      const savedVolRaw = window.localStorage.getItem(VOLUME_STORAGE_KEY);
+      const savedVolNum = savedVolRaw !== null ? Number(savedVolRaw) : NaN;
       const raw = window.localStorage.getItem(PLAYER_STATE_STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as Partial<PersistedPlayerState>;
-      if (!parsed || typeof parsed !== 'object') return;
+      const parsed = raw ? (JSON.parse(raw) as Partial<PersistedPlayerState>) : null;
 
       // Always default fresh sessions to 1.0x speed so users aren't locked into a prior session's speed boost
       const rate = 1.0;
       const vol =
-        typeof parsed.volume === 'number' && Number.isFinite(parsed.volume)
+        Number.isFinite(savedVolNum)
+          ? Math.max(0, Math.min(1, savedVolNum))
+          : parsed && typeof parsed.volume === 'number' && Number.isFinite(parsed.volume)
           ? Math.max(0, Math.min(1, parsed.volume))
           : 1.0;
-      const isMuted = Boolean(parsed.isMuted);
-      const isShuffle = Boolean(parsed.shuffle);
+      const isMuted = parsed ? Boolean(parsed.isMuted) : vol === 0;
+      const isShuffle = parsed ? Boolean(parsed.shuffle) : false;
       const repeatMode: 'off' | 'all' | 'one' =
-        parsed.repeatMode === 'all' || parsed.repeatMode === 'one'
+        parsed && (parsed.repeatMode === 'all' || parsed.repeatMode === 'one')
           ? parsed.repeatMode
           : 'off';
 
-      const restoredHistory = Array.isArray(parsed.history)
+      const restoredHistory = parsed && Array.isArray(parsed.history)
         ? parsed.history.filter((t): t is Track => Boolean(t && typeof t.id === 'string')).slice(-30)
         : [];
       this.playHistory = restoredHistory;
+
+      // Zero Ghost Pre-Loaded Track on First Visit:
+      // Only restore a persisted track if the user explicitly played a track in a previous session
+      const hasExplicitPlaybackHistory = Boolean(
+        window.localStorage.getItem(LAST_PLAYED_STORAGE_KEY)
+      );
+
+      if (!parsed || typeof parsed !== 'object' || !hasExplicitPlaybackHistory) {
+        this.state = {
+          ...this.state,
+          volume: vol,
+          isMuted: vol === 0 ? true : isMuted,
+          isShuffle,
+          repeatMode,
+        };
+        this.hydratedFromLocalStorage = true;
+        return;
+      }
 
       const restoredTrack =
         parsed.currentTrack && typeof parsed.currentTrack.id === 'string' && !parsed.currentTrack.is_live_stream
@@ -1092,6 +1114,17 @@ class MediaEngine {
     this.bgSurvivalSentForTrackId = null;
     this.prefetchedForTrackId = null;
 
+    if (autoPlay && !isFromHistory && Platform.OS === 'web' && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.setItem(
+          LAST_PLAYED_STORAGE_KEY,
+          JSON.stringify({ trackId: track.id, playedAt: Date.now() })
+        );
+      } catch {
+        // ignore quota errors
+      }
+    }
+
     if (autoPlay && !track.is_live_stream) {
       telemetryService.trackEvent({
         event_type: 'play_start',
@@ -1131,6 +1164,7 @@ class MediaEngine {
     }
 
     this.emit({ isOfflinePlayback: isOffline });
+
     if (autoPlay && !track.is_live_stream) {
       this.recordRecentlyPlayedEntry(track);
       recordTrackPlayed(track.id).catch(() => {});
@@ -2022,9 +2056,18 @@ class MediaEngine {
     }
 
     this.emit({ volume: clamped, isMuted: nextMuted });
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.setItem(VOLUME_STORAGE_KEY, String(clamped));
+      } catch {
+        // ignore quota errors
+      }
+    }
     this.persistResumeIfNeeded(true);
     if (Platform.OS === 'web') {
       if (this.webAudio) {
+        this.webAudio.volume = nextMuted ? 0 : clamped;
+        this.webAudio.muted = nextMuted;
         audioPhysics.applyLoudnessNormalization(
           this.webAudio,
           this.state.currentTrack,
@@ -2043,9 +2086,18 @@ class MediaEngine {
     const nextMuted = !this.state.isMuted;
     const effectiveVol = nextMuted ? 0 : Math.max(0.25, this.state.volume || 0.8);
     this.emit({ isMuted: nextMuted, volume: nextMuted ? this.state.volume : effectiveVol });
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.setItem(VOLUME_STORAGE_KEY, String(nextMuted ? 0 : effectiveVol));
+      } catch {
+        // ignore quota errors
+      }
+    }
     this.persistResumeIfNeeded(true);
     if (Platform.OS === 'web') {
       if (this.webAudio) {
+        this.webAudio.volume = nextMuted ? 0 : effectiveVol;
+        this.webAudio.muted = nextMuted;
         audioPhysics.applyLoudnessNormalization(
           this.webAudio,
           this.state.currentTrack,

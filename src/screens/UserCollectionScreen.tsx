@@ -86,6 +86,54 @@ const SECTION_META: Record<UserCollectionSection, { title: string; subtitle: str
   },
 };
 
+export const LikedPageSkeleton: React.FC = () => (
+  <div
+    aria-label="Loading liked tracks"
+    style={{
+      minHeight: '100%',
+      backgroundColor: LAWAIH_TOKENS.bgCanvas,
+      padding: '24px 28px 64px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 20,
+      boxSizing: 'border-box',
+    }}
+  >
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="encore-skeleton" style={{ width: 96, height: 14, borderRadius: 4 }} />
+      <div className="encore-skeleton" style={{ width: 180, height: 32, borderRadius: 6 }} />
+      <div className="encore-skeleton" style={{ width: 260, height: 14, borderRadius: 4 }} />
+    </div>
+    <div style={{ display: 'flex', gap: 8 }}>
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} className="encore-skeleton" style={{ width: 88, height: 32, borderRadius: 9999 }} />
+      ))}
+    </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <div
+          key={i}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '8px 12px',
+            borderRadius: 8,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+          }}
+        >
+          <div className="encore-skeleton" style={{ width: 44, height: 44, borderRadius: 6 }} />
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div className="encore-skeleton" style={{ width: '48%', height: 14, borderRadius: 4 }} />
+            <div className="encore-skeleton" style={{ width: '28%', height: 12, borderRadius: 4 }} />
+          </div>
+          <div className="encore-skeleton" style={{ width: 44, height: 14, borderRadius: 4 }} />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
   section,
   onNavigate,
@@ -99,6 +147,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
 
   const {
     catalog,
+    userDataHydrated,
     playback,
     playTrack,
     playLiveStream,
@@ -1189,7 +1238,30 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
             </div>
           </div>
 
-          {mergedTracks.length === 0 ? (
+          {section === 'tracks' && !userDataHydrated && mergedTracks.length === 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  }}
+                >
+                  <div className="encore-skeleton" style={{ width: 44, height: 44, borderRadius: 6 }} />
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div className="encore-skeleton" style={{ width: '48%', height: 14, borderRadius: 4 }} />
+                    <div className="encore-skeleton" style={{ width: '28%', height: 12, borderRadius: 4 }} />
+                  </div>
+                  <div className="encore-skeleton" style={{ width: 44, height: 14, borderRadius: 4 }} />
+                </div>
+              ))}
+            </div>
+          ) : mergedTracks.length === 0 ? (
             <div
               style={{
                 padding: 28,
@@ -1197,11 +1269,34 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 color: LAWAIH_TOKENS.textSubdued,
                 fontSize: 14,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: 14,
               }}
             >
-              {tracksFilter === 'downloaded'
-                ? 'No downloaded tracks yet. Download any track for offline listening.'
-                : 'No liked tracks yet. Tap the heart on any recitation, bayan, or naat to save it here.'}
+              <div>
+                {tracksFilter === 'downloaded'
+                  ? 'No downloaded tracks yet. Download any track for offline listening.'
+                  : 'No liked tracks yet. Tap the heart on any recitation, bayan, or naat to save it here.'}
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/explore')}
+                style={{
+                  height: 34,
+                  padding: '0 16px',
+                  borderRadius: 9999,
+                  border: 'none',
+                  backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                  color: '#FFFFFF',
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Explore Tracks
+              </button>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

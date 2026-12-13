@@ -119,6 +119,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
 }) => {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const showDesktopVolume = width >= 1024;
 
   const {
     playback,
@@ -129,6 +130,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
     toggleShuffle,
     cycleRepeatMode,
     setPlaybackRate,
+    setVolume,
+    toggleMute,
     likedTrackIds,
     dislikedTrackIds,
     toggleLike,
@@ -1489,7 +1492,65 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             {openBarPopover === 'speed' && canUseTrackControl ? renderSpeedMenu() : null}
           </div>
 
-          {/* Item 6: Unified ⋮ Three-Dot Menu (Queue, A-B Loop, Sleep Timer, Volume, Expand, Car Mode, Connect) */}
+          {/* Desktop Persistent Volume Control (>= 1024px) */}
+          {showDesktopVolume ? (() => {
+            const effVol = playback.isMuted ? 0 : playback.volume;
+            const volIcon: keyof typeof Ionicons.glyphMap =
+              effVol === 0
+                ? 'volume-mute-outline'
+                : effVol < 0.5
+                ? 'volume-low-outline'
+                : 'volume-high-outline';
+            return (
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  flexShrink: 0,
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-label={playback.isMuted || effVol === 0 ? 'Unmute' : 'Mute'}
+                  title={playback.isMuted || effVol === 0 ? 'Unmute' : 'Mute'}
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: '50%',
+                    border: 'none',
+                    background: 'transparent',
+                    color: LAWAIH_TOKENS.textSecondary,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    padding: 0,
+                  }}
+                >
+                  <Ionicons name={volIcon} size={17} color="currentColor" />
+                </button>
+                <input
+                  type="range"
+                  aria-label="Volume"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={effVol}
+                  onChange={(e) => setVolume(Number(e.target.value))}
+                  style={{
+                    width: 96,
+                    accentColor: LAWAIH_TOKENS.accentPrimary,
+                    cursor: 'pointer',
+                    height: 4,
+                  }}
+                />
+              </div>
+            );
+          })() : null}
+
+          {/* Item 6: Unified ⋮ Three-Dot Menu (Queue, A-B Loop, Sleep Timer, Expand, Car Mode, Connect) */}
           <div data-lawaih-bar-popover="1" style={{ position: 'relative', flexShrink: 0 }}>
             <button
               type="button"

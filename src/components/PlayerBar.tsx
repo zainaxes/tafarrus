@@ -13,6 +13,7 @@ import { useLawaih } from '../context/LawaihContext';
 import { formatDuration } from './TrackRow';
 import { SmartArtwork } from './SmartArtwork';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { canDownloadTrack } from '../utils/trackCapabilities';
 
 interface PlayerBarProps {
   onOpenFullPlayer: () => void;
@@ -153,16 +154,18 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
             color={isLiked ? colors.brandPrimary : colors.greyInactive}
           />
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => openDownloadSheet(track)}
-          style={styles.smallIconBtn}
-        >
-          <Ionicons
-            name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
-            size={19}
-            color={isDownloaded ? colors.brandPrimary : colors.greyInactive}
-          />
-        </TouchableOpacity>
+        {canDownloadTrack(track) ? (
+          <TouchableOpacity
+            onPress={() => openDownloadSheet(track)}
+            style={styles.smallIconBtn}
+          >
+            <Ionicons
+              name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
+              size={19}
+              color={isDownloaded ? colors.brandPrimary : colors.greyInactive}
+            />
+          </TouchableOpacity>
+        ) : null}
       </TouchableOpacity>
 
       <View style={styles.desktopCenter}>

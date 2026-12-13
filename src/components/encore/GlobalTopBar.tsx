@@ -32,6 +32,10 @@ interface GlobalTopBarProps {
   profileMenuOpen?: boolean;
   onToggleProfileMenu?: () => void;
   onClosePopover?: () => void;
+  isSignedIn?: boolean;
+  userEmail?: string | null;
+  onOpenAuth?: (mode: 'signin' | 'signup') => void;
+  onSignOut?: () => void;
 }
 
 export const LawaihMarkSvg: React.FC<{ size?: number }> = ({ size = 36 }) => {
@@ -90,6 +94,10 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
   profileMenuOpen,
   onToggleProfileMenu,
   onClosePopover,
+  isSignedIn = false,
+  userEmail = null,
+  onOpenAuth,
+  onSignOut,
 }) => {
   const [localProfileMenuOpen, setLocalProfileMenuOpen] = useState(false);
   const isProfileOpen = profileMenuOpen ?? localProfileMenuOpen;
@@ -622,129 +630,309 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
                 zIndex: Z_INDEX.POPOVER_MENU,
               }}
             >
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  closeProfileMenu();
-                  onNavigate?.('/recap');
-                }}
-                className="encore-sidebar-row"
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  borderRadius: 4,
-                  border: 'none',
-                  background: 'transparent',
-                  color: ENCORE.textPrimary,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                }}
-              >
-                <Ionicons name="bar-chart-outline" size={17} color="#B3B3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Reflection Recap</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Your listening journey
-                  </div>
-                </div>
-              </button>
+              {!isSignedIn ? (
+                <>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeProfileMenu();
+                      if (onOpenAuth) onOpenAuth('signin');
+                      else onNavigate?.('/login');
+                    }}
+                    className="encore-sidebar-row"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 6,
+                      border: 'none',
+                      background: 'rgba(52, 136, 136, 0.16)',
+                      color: ENCORE.textPrimary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      marginBottom: 4,
+                    }}
+                  >
+                    <Ionicons name="log-in-outline" size={17} color="#6FB3B3" />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700 }}>Sign In</div>
+                      <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
+                        Sync likes &amp; bookmarks
+                      </div>
+                    </div>
+                  </button>
 
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  closeProfileMenu();
-                  onNavigate?.('/profile');
-                }}
-                className="encore-sidebar-row"
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  borderRadius: 4,
-                  border: 'none',
-                  background: 'transparent',
-                  color: ENCORE.textPrimary,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                }}
-              >
-                <Ionicons name="person-circle-outline" size={17} color="#B3B3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Studio &amp; My Profile</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Upload audio/clips &amp; manage profile
-                  </div>
-                </div>
-              </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeProfileMenu();
+                      if (onOpenAuth) onOpenAuth('signup');
+                      else onNavigate?.('/login');
+                    }}
+                    className="encore-sidebar-row"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 4,
+                      border: 'none',
+                      background: 'transparent',
+                      color: ENCORE.textPrimary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Ionicons name="person-add-outline" size={17} color="#B3B3B3" />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700 }}>Create Account</div>
+                      <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
+                        Free personal library sync
+                      </div>
+                    </div>
+                  </button>
 
-              {onOpenLawaihPlus ? (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    closeProfileMenu();
-                    onOpenLawaihPlus();
-                  }}
-                  className="encore-sidebar-row"
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: 4,
-                    border: 'none',
-                    background: 'transparent',
-                    color: ENCORE.textPrimary,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Ionicons name="sparkles-outline" size={17} color="#B3B3B3" />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700 }}>Taffarus Plus</div>
-                    <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>Coming soon</div>
-                  </div>
-                </button>
-              ) : null}
+                  <div style={{ height: 1, backgroundColor: ENCORE.borderSubtle, margin: '4px 8px' }} />
 
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  closeProfileMenu();
-                  onOpenSettings();
-                }}
-                className="encore-sidebar-row"
-                style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  borderRadius: 4,
-                  border: 'none',
-                  background: 'transparent',
-                  color: ENCORE.textPrimary,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                }}
-              >
-                <Ionicons name="settings-outline" size={17} color="#B3B3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Settings</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Playback &amp; preferences
-                  </div>
-                </div>
-              </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeProfileMenu();
+                      onOpenSettings();
+                    }}
+                    className="encore-sidebar-row"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 4,
+                      border: 'none',
+                      background: 'transparent',
+                      color: ENCORE.textPrimary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Ionicons name="settings-outline" size={17} color="#B3B3B3" />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700 }}>Settings</div>
+                      <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
+                        Playback &amp; preferences
+                      </div>
+                    </div>
+                  </button>
+
+                  {onOpenLawaihPlus ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        closeProfileMenu();
+                        onOpenLawaihPlus();
+                      }}
+                      className="encore-sidebar-row"
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: 4,
+                        border: 'none',
+                        background: 'transparent',
+                        color: ENCORE.textPrimary,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Ionicons name="sparkles-outline" size={17} color="#B3B3B3" />
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700 }}>Taffarus Plus</div>
+                        <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>Coming soon</div>
+                      </div>
+                    </button>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  {userEmail ? (
+                    <div
+                      style={{
+                        padding: '8px 12px',
+                        borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+                        marginBottom: 4,
+                        fontSize: 11.5,
+                        color: ENCORE.textSecondary,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {userEmail}
+                    </div>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeProfileMenu();
+                      onNavigate?.('/recap');
+                    }}
+                    className="encore-sidebar-row"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 4,
+                      border: 'none',
+                      background: 'transparent',
+                      color: ENCORE.textPrimary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Ionicons name="bar-chart-outline" size={17} color="#B3B3B3" />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700 }}>Reflection Recap</div>
+                      <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
+                        Your listening journey
+                      </div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeProfileMenu();
+                      onNavigate?.('/profile');
+                    }}
+                    className="encore-sidebar-row"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 4,
+                      border: 'none',
+                      background: 'transparent',
+                      color: ENCORE.textPrimary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Ionicons name="person-circle-outline" size={17} color="#B3B3B3" />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700 }}>Studio &amp; My Profile</div>
+                      <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
+                        Upload audio/clips &amp; manage profile
+                      </div>
+                    </div>
+                  </button>
+
+                  {onOpenLawaihPlus ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        closeProfileMenu();
+                        onOpenLawaihPlus();
+                      }}
+                      className="encore-sidebar-row"
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: 4,
+                        border: 'none',
+                        background: 'transparent',
+                        color: ENCORE.textPrimary,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Ionicons name="sparkles-outline" size={17} color="#B3B3B3" />
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700 }}>Taffarus Plus</div>
+                        <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>Coming soon</div>
+                      </div>
+                    </button>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeProfileMenu();
+                      onOpenSettings();
+                    }}
+                    className="encore-sidebar-row"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 4,
+                      border: 'none',
+                      background: 'transparent',
+                      color: ENCORE.textPrimary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Ionicons name="settings-outline" size={17} color="#B3B3B3" />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 700 }}>Settings</div>
+                      <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
+                        Playback &amp; preferences
+                      </div>
+                    </div>
+                  </button>
+
+                  {onSignOut ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        closeProfileMenu();
+                        onSignOut();
+                      }}
+                      className="encore-sidebar-row"
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: 4,
+                        border: 'none',
+                        background: 'transparent',
+                        color: '#FCA5A5',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Ionicons name="log-out-outline" size={17} color="#FCA5A5" />
+                      <div style={{ fontSize: 13, fontWeight: 700 }}>Sign Out</div>
+                    </button>
+                  ) : null}
+                </>
+              )}
             </div>
           ) : null}
         </div>

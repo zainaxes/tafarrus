@@ -5,6 +5,7 @@ import * as FileSystem from 'expo-file-system';
 import localforage from 'localforage';
 import { DownloadQuality, OfflineTrackRecord, Track } from '../types/catalog';
 import { cleanTrackTitle } from './artworkResolver';
+import { canDownloadTrack } from '../utils/trackCapabilities';
 import { isCapacitorNative, isTauriDesktop } from '../platform/detect';
 import {
   removeOfflineMedia,
@@ -253,6 +254,9 @@ export async function downloadTrack(
   quality: DownloadQuality,
   onProgress?: (progress: number) => void
 ): Promise<OfflineTrackRecord> {
+  if (!canDownloadTrack(track)) {
+    throw new Error('Live radio streams cannot be downloaded offline');
+  }
   const remoteUrl = getQualityUrl(track, quality);
   if (!remoteUrl) {
     throw new Error('Selected quality stream is unavailable for this item.');
@@ -413,10 +417,25 @@ export async function removeDownload(trackId: string): Promise<void> {
   await AsyncStorage.setItem(INDEX_KEY, JSON.stringify(next));
 }
 
+export type NetworkStatus = 'online' | 'offline';
+
+export function getInitialNetworkStatus(): NetworkStatus {
+  if (Platform.OS === 'web' && typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean') {
+    return navigator.onLine ? 'online' : 'offline';
+  }
+  return 'online';
+}
+
 export async function checkIsOnline(): Promise<boolean> {
   if (Platform.OS === 'web') {
     if (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean') {
-      return navigator.onLine;
+      if (!navigator.onLine) return false;
+      try {
+        const res = await fetch('/api/check-update', { method: 'HEAD', cache: 'no-store' });
+        return res.status > 0;
+      } catch (err: any) {
+        return err?.name === 'AbortError';
+      }
     }
     return true;
   }
@@ -432,11 +451,26 @@ export function subscribeNetworkStatus(
   callback: (isConnected: boolean) => void
 ): () => void {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const emitFromBrowser = (probeIfOffline = false) => {
+      const navOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+      if (navOnline) {
+        callback(true);
+        return;
+      }
+      if (!probeIfOffline) {
+        callback(false);
+        return;
+      }
+      fetch('/api/check-update', { method: 'HEAD', cache: 'no-store' })
+        .then((res) => callback(res.ok))
+        .catch(() => callback(false));
+    };
+
     const onOnline = () => callback(true);
-    const onOffline = () => callback(false);
+    const onOffline = () => emitFromBrowser(true);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
-    callback(typeof navigator !== 'undefined' ? navigator.onLine !== false : true);
+    callback(getInitialNetworkStatus() === 'online');
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);

@@ -15,6 +15,7 @@ import { Track } from '../types/catalog';
 import { SmartArtwork } from './SmartArtwork';
 import { formatDuration } from '../utils/formatDuration';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { canDownloadTrack } from '../utils/trackCapabilities';
 
 export { formatDuration };
 
@@ -125,23 +126,25 @@ export const TrackRow: React.FC<TrackRowProps> = ({
             />
           </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={() => openDownloadSheet(track)}
-            style={styles.iconBtn}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            {typeof progress === 'number' ? (
-              <ActivityIndicator size="small" color={colors.brandPrimary} />
-            ) : (
-              <Ionicons
-                name={
-                  isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'
-                }
-                size={21}
-                color={isDownloaded ? colors.brandPrimary : colors.greyInactive}
-              />
-            )}
-          </TouchableOpacity>
+          {canDownloadTrack(track) ? (
+            <TouchableOpacity
+              onPress={() => openDownloadSheet(track)}
+              style={styles.iconBtn}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              {typeof progress === 'number' ? (
+                <ActivityIndicator size="small" color={colors.brandPrimary} />
+              ) : (
+                <Ionicons
+                  name={
+                    isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'
+                  }
+                  size={21}
+                  color={isDownloaded ? colors.brandPrimary : colors.greyInactive}
+                />
+              )}
+            </TouchableOpacity>
+          ) : null}
 
           <TouchableOpacity
             onPress={() => setMenuOpen(true)}
@@ -189,20 +192,22 @@ export const TrackRow: React.FC<TrackRowProps> = ({
               <Text style={styles.menuItemText}>Add to Queue</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.menuItem}
-              onPress={() => {
-                setMenuOpen(false);
-                openDownloadSheet(track);
-              }}
-            >
-              <Ionicons
-                name="arrow-down-circle-outline"
-                size={20}
-                color={colors.brandPrimary}
-              />
-              <Text style={styles.menuItemText}>Download / Quality</Text>
-            </TouchableOpacity>
+            {canDownloadTrack(track) ? (
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={() => {
+                  setMenuOpen(false);
+                  openDownloadSheet(track);
+                }}
+              >
+                <Ionicons
+                  name="arrow-down-circle-outline"
+                  size={20}
+                  color={colors.brandPrimary}
+                />
+                <Text style={styles.menuItemText}>Download / Quality</Text>
+              </TouchableOpacity>
+            ) : null}
 
             {playlists.slice(0, 4).map((pl) => (
               <TouchableOpacity

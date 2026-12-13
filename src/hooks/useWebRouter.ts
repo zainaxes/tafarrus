@@ -99,7 +99,7 @@ export function parseAppPath(rawPath: string): ParsedRoute {
   if (normalized === '/') {
     return { name: 'home' };
   }
-  if (normalized === '/listen' || normalized === '/player') {
+  if (normalized === '/listen' || normalized === '/player' || normalized === '/login') {
     return { name: 'home' };
   }
   if (normalized === '/explore') {

@@ -170,7 +170,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
     <aside
       aria-label="Now Playing View"
       style={{
-        width: 320,
+        width: isOverlay ? 320 : 360,
         maxWidth: 'calc(100vw - 24px)',
         height: isOverlay ? '100%' : undefined,
         backgroundColor: ENCORE.bgBase,

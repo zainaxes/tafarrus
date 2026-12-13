@@ -26,6 +26,7 @@ import { CoverMosaic } from '../components/encore/CoverMosaic';
 import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { Z_INDEX } from '../theme/zIndex';
+import { canDownloadTrack } from '../utils/trackCapabilities';
 
 interface CollectionScreenProps {
   mode: 'collection' | 'playlist' | 'track';
@@ -407,8 +408,11 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
   };
 
   const handleDownloadAll = async () => {
-    const candidates = filteredTracks.slice(0, 10);
-    if (candidates.length === 0) return;
+    const candidates = filteredTracks.filter((t) => canDownloadTrack(t)).slice(0, 10);
+    if (candidates.length === 0) {
+      showToast('Live radio streams cannot be downloaded offline');
+      return;
+    }
     showToast(
       `Saving ${candidates.length} ${candidates.length === 1 ? 'track' : 'tracks'} offline...`
     );

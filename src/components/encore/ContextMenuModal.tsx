@@ -8,6 +8,7 @@ import { SmartArtwork } from '../SmartArtwork';
 import { getScholarRoleLabel, resolveScholarRole } from '../../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 import { StatsForNerdsModal } from '../StatsForNerdsModal';
+import { canDownloadTrack } from '../../utils/trackCapabilities';
 
 export interface ContextMenuModalProps {
   track: Track | null;
@@ -391,15 +392,17 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           onClose();
           openSaveToPlaylist(track);
         })}
-        {renderRow(
-          isDownloaded ? 'checkmark-circle' : 'download-outline',
-          isDownloaded ? 'Saved for offline' : 'Download',
-          () => {
-            onClose();
-            openDownloadSheet(track);
-          },
-          { active: isDownloaded }
-        )}
+        {canDownloadTrack(track)
+          ? renderRow(
+              isDownloaded ? 'checkmark-circle' : 'download-outline',
+              isDownloaded ? 'Saved for offline' : 'Download',
+              () => {
+                onClose();
+                openDownloadSheet(track);
+              },
+              { active: isDownloaded }
+            )
+          : null}
 
         {/* Secondary Player Tools (Sleep Timer, A-B Loop, Queue, Car Mode, Connect) */}
         {showPlayerTools ? (
@@ -565,8 +568,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                 })()
               : null}
 
-            {/* Compact Inline Volume Control */}
-            {(() => {
+            {/* Compact Inline Volume Control — Mobile / Tablet (< 1024px) only; desktop has persistent bar slider */}
+            {width < 1024 ? (() => {
               const effVol = playback.isMuted ? 0 : playback.volume;
               const pct = Math.round(effVol * 100);
               const volIcon: keyof typeof Ionicons.glyphMap =
@@ -631,7 +634,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                   </span>
                 </div>
               );
-            })()}
+            })() : null}
 
             {onOpenFullPlayer
               ? renderRow('expand-outline', 'Expand Full Player', () => {

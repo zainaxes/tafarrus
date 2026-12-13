@@ -23,6 +23,7 @@ import { SmartArtwork } from '../components/SmartArtwork';
 import { MostReplayedHeatmapBar } from '../components/MostReplayedHeatmapBar';
 import { LyricsView, MobileLyricsPreviewCard } from '../components/encore/LyricsView';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { canDownloadTrack } from '../utils/trackCapabilities';
 
 interface NowPlayingModalProps {
   visible: boolean;
@@ -236,28 +237,32 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              aria-label={isDownloaded ? 'Saved offline' : 'Download'}
-              title={isDownloaded ? 'Saved offline' : 'Save for offline listening'}
-              onClick={() => openDownloadSheet(track)}
-              style={{
-                minWidth: 44,
-                minHeight: 44,
-                background: 'transparent',
-                border: 'none',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              <Ionicons
-                name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
-                size={22}
-                color={isDownloaded ? ENCORE.accentGreen : '#FFFFFF'}
-              />
-            </button>
+            {canDownloadTrack(track) ? (
+              <button
+                type="button"
+                aria-label={isDownloaded ? 'Saved offline' : 'Download'}
+                title={isDownloaded ? 'Saved offline' : 'Save for offline listening'}
+                onClick={() => openDownloadSheet(track)}
+                style={{
+                  minWidth: 44,
+                  minHeight: 44,
+                  background: 'transparent',
+                  border: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <Ionicons
+                  name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
+                  size={22}
+                  color={isDownloaded ? ENCORE.accentGreen : '#FFFFFF'}
+                />
+              </button>
+            ) : (
+              <div style={{ width: 44, height: 44 }} />
+            )}
           </div>
 
           {/* Large Centered Artwork min(86vw, 340px) */}

@@ -33,9 +33,11 @@ import { mediaEngine } from '../services/mediaEngine';
 import {
   downloadTrack,
   getDownloadedTracks,
+  getInitialNetworkStatus,
   removeDownload,
   subscribeNetworkStatus,
 } from '../services/offlineStorage';
+import { canDownloadTrack } from '../utils/trackCapabilities';
 import { cleanTrackTitle } from '../services/artworkResolver';
 import {
   downloadBookOffline,
@@ -129,6 +131,7 @@ function readInitialOnboarding(): OnboardingState {
 interface LawaihContextValue {
   catalog: CatalogSnapshot | null;
   isCatalogLoading: boolean;
+  userDataHydrated: boolean;
   isOnline: boolean;
   selectedCategorySlug: string;
   setSelectedCategorySlug: (slug: string) => void;
@@ -270,7 +273,8 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [catalog, setCatalog] = useState<CatalogSnapshot | null>(null);
   const [isCatalogLoading, setIsCatalogLoading] = useState(true);
-  const [isOnline, setIsOnline] = useState(true);
+  const [userDataHydrated, setUserDataHydrated] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => getInitialNetworkStatus() === 'online');
   const [selectedCategorySlug, setSelectedCategorySlug] = useState('all');
 
   const [playback, setPlayback] = useState<PlaybackState>(mediaEngine.getState());
@@ -791,14 +795,23 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const loadLocalUserState = useCallback(async () => {
-    const [likes, pls, hist] = await Promise.all([
-      getLikedTrackIds(),
-      getCustomPlaylists(),
-      getPlaybackHistory(),
-    ]);
-    setLikedTrackIds(likes);
-    setPlaylists(pls);
-    setRecentTrackIds(hist);
+    try {
+      const [likes, pls, hist] = await Promise.race([
+        Promise.all([
+          getLikedTrackIds(),
+          getCustomPlaylists(),
+          getPlaybackHistory(),
+        ]),
+        new Promise<[string[], CustomPlaylist[], string[]]>((resolve) =>
+          setTimeout(() => resolve([[], [], []]), 90)
+        ),
+      ]);
+      setLikedTrackIds(likes);
+      setPlaylists(pls);
+      setRecentTrackIds(hist);
+    } finally {
+      setUserDataHydrated(true);
+    }
 
     // Background hydrate backend-synced playlists and merge without losing local-only playlists
     fetchRemotePlaylists()
@@ -858,11 +871,19 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
       return;
     }
     restoredResumeRef.current = true;
+    // Only restore a persisted track if the user explicitly played a track previously
+    if (
+      Platform.OS === 'web' &&
+      typeof window !== 'undefined' &&
+      !window.localStorage?.getItem('taffarus_last_played_v1')
+    ) {
+      return;
+    }
     getPlaybackResumeState().then((resume) => {
       if (mediaEngine.getState().currentTrack) return;
       if (!resume.trackId) return;
       const track = catalog.tracks.find((t) => t.id === resume.trackId);
-      if (!track) return;
+      if (!track || track.is_live_stream) return;
       const qTracks = resume.queueTrackIds
         .map((id) => catalog.tracks.find((t) => t.id === id))
         .filter((t): t is Track => Boolean(t));
@@ -871,13 +892,18 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
         qTracks.length > 0 ? qTracks : [track],
         resume.positionMillis || 0,
         'audio',
-        false
+        false,
+        true
       );
     });
   }, [catalog]);
 
   const startDownload = useCallback(
     async (track: Track, quality: DownloadQuality) => {
+      if (!canDownloadTrack(track)) {
+        showToast('Live radio streams cannot be downloaded offline');
+        throw new Error('Live radio streams cannot be downloaded offline');
+      }
       setDownloadProgress((prev) => ({ ...prev, [track.id]: 0.01 }));
       try {
         await downloadTrack(track, quality, (pct) => {
@@ -892,7 +918,7 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
         });
       }
     },
-    [refreshDownloads]
+    [refreshDownloads, showToast]
   );
 
   const deleteDownload = useCallback(
@@ -1216,6 +1242,7 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
       value={{
         catalog,
         isCatalogLoading,
+        userDataHydrated,
         isOnline,
         selectedCategorySlug,
         setSelectedCategorySlug,
@@ -1309,7 +1336,13 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
         importBackupJson,
 
         downloadSheetTrack,
-        openDownloadSheet: setDownloadSheetTrack,
+        openDownloadSheet: (t) => {
+          if (t && !canDownloadTrack(t)) {
+            showToast('Live radio streams cannot be downloaded offline');
+            return;
+          }
+          setDownloadSheetTrack(t);
+        },
         closeDownloadSheet: () => setDownloadSheetTrack(null),
 
         reportModalTrack,

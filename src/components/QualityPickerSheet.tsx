@@ -16,6 +16,7 @@ import { getAvailableQualities, formatBytes } from '../services/offlineStorage';
 import { DownloadQuality } from '../types/catalog';
 import { SmartArtwork } from './SmartArtwork';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { canDownloadTrack } from '../utils/trackCapabilities';
 
 export const QualityPickerSheet: React.FC = () => {
   const {
@@ -36,7 +37,7 @@ export const QualityPickerSheet: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [downloadSheetTrack, closeDownloadSheet]);
 
-  if (!downloadSheetTrack) return null;
+  if (!downloadSheetTrack || !canDownloadTrack(downloadSheetTrack)) return null;
 
   const options = getAvailableQualities(downloadSheetTrack);
   const existing = downloads.find((d) => d.trackId === downloadSheetTrack.id);

@@ -152,9 +152,12 @@ const DownloadPage = lazyWithRetry(() =>
 const EmbedTrackPage = lazyWithRetry(() =>
   import('../pages/EmbedTrackPage').then((m) => ({ default: m.EmbedTrackPage }))
 );
-const UserCollectionScreen = lazyWithRetry(() =>
-  import('../screens/UserCollectionScreen').then((m) => ({ default: m.UserCollectionScreen }))
-);
+const UserCollectionScreen = UserCollectionModule;
+import {
+  LikedPageSkeleton,
+  UserCollectionScreen as UserCollectionModule,
+} from '../screens/UserCollectionScreen';
+import { AuthModal } from './AuthModal';
 const ProfilePage = lazyWithRetry(() =>
   import('../pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
 );
@@ -224,8 +227,8 @@ export const AppShell: React.FC = () => {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
   const isWideDesktop = width >= 1280;
-  // Keep main center stage >= 560px; dock right panel inline only on wide desktop (>= 1320px)
-  const canDockRightPanel = width >= 1320 && width - 280 - 320 - 32 >= 560;
+  // Non-blocking docked right panel on all desktop viewports >= 1024px
+  const canDockRightPanel = width >= 1024;
 
   const router = useWebRouter();
   const keyboardOpen = useKeyboardOpen();
@@ -339,6 +342,8 @@ export const AppShell: React.FC = () => {
   const [mushafModalVisible, setMushafModalVisible] = useState<boolean>(false);
   const [lyricsOpen, setLyricsOpen] = useState<boolean>(false);
   const [activePopover, setActivePopover] = useState<'profile' | 'library-create' | null>(null);
+  const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | null>(null);
+  const [authSession, setAuthSession] = useState<{ user?: { id?: string; email?: string | null } } | null>(null);
   const [contextMenu, setContextMenu] = useState<{
     track: Track;
     coords?: { x: number; y: number };
@@ -402,6 +407,7 @@ export const AppShell: React.FC = () => {
     // Listen for live moderation alerts (account ban / content removal) while signed in
     let modChannel: ReturnType<typeof creatorSupabase.channel> | null = null;
     creatorSupabase.auth.getSession().then(({ data }) => {
+      if (active) setAuthSession(data.session ?? null);
       const uid = data.session?.user?.id;
       if (!uid || !active) return;
       fetchUserModerationAlerts(uid).then((alerts) => {
@@ -423,6 +429,10 @@ export const AppShell: React.FC = () => {
           }
         )
         .subscribe();
+    });
+
+    const { data: authSub } = creatorSupabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (active) setAuthSession(nextSession ?? null);
     });
 
     const normalizeDeepLinkPath = (raw: string): string | null => {
@@ -500,6 +510,7 @@ export const AppShell: React.FC = () => {
     return () => {
       active = false;
       unbindOAuth();
+      authSub?.subscription?.unsubscribe?.();
       if (modChannel) creatorSupabase.removeChannel(modChannel);
       backSub?.then((s) => s.remove()).catch(() => {});
       appUrlOpenSub?.then((s) => s.remove()).catch(() => {});
@@ -515,10 +526,17 @@ export const AppShell: React.FC = () => {
 
   // Auto-open Right Now Playing Panel only on wide desktops (>=1280px) once a track starts playing
   useEffect(() => {
-    if (!rightPanelTouched && canDockRightPanel && playback.currentTrack) {
+    if (!rightPanelTouched && isWideDesktop && playback.currentTrack) {
       setRightPanelOpen(true);
     }
-  }, [canDockRightPanel, playback.currentTrack, rightPanelTouched]);
+  }, [isWideDesktop, playback.currentTrack, rightPanelTouched]);
+
+  // Auto-open Now Playing Panel once on wide desktop, and open AuthModal on /login if requested
+  useEffect(() => {
+    if (Platform.OS === 'web' && router.path === '/login') {
+      setAuthModalMode('signin');
+    }
+  }, [router.path]);
 
   // Sync /settings route with SettingsModal & /offline alias to /library?tab=offline
   const openedSettingsForRouteRef = useRef(false);
@@ -539,19 +557,17 @@ export const AppShell: React.FC = () => {
     }
   }, [router.route.name, router.replace]);
 
-  // Offline mode detection: strictly bound to real browser offline status (online/offline events)
-  // so the pill NEVER stays stuck when online and streaming.
+  // Offline mode detection: strictly bound to genuine browser/network offline status
   const isBrowserOffline =
     Platform.OS === 'web'
-      ? typeof navigator !== 'undefined' && navigator.onLine === false
+      ? typeof navigator !== 'undefined' && navigator.onLine === false && !isOnline
       : !isOnline;
-  const isEffectivelyOffline =
-    isBrowserOffline && !(playback.isPlaying && !playback.isOfflinePlayback);
+  const isEffectivelyOffline = isBrowserOffline;
   const isPlayingOfflineTrack = Boolean(
     isBrowserOffline && playback.currentTrack && playback.isOfflinePlayback
   );
 
-  const showOfflineNotice = isEffectivelyOffline || isPlayingOfflineTrack;
+  const showOfflineNotice = isEffectivelyOffline;
   useEffect(() => {
     if (!showOfflineNotice) {
       setOfflineToastDismissed(false);
@@ -1523,7 +1539,10 @@ export const AppShell: React.FC = () => {
     }
   };
 
-  const showRightPanel = isDesktop && rightPanelOpen && (canDockRightPanel || rightPanelTouched);
+  const showRightPanel =
+    isDesktop &&
+    rightPanelOpen &&
+    (width >= 1280 || rightPanelTouched || width >= 1024);
   const isRightPanelOverlay = showRightPanel && !canDockRightPanel;
 
   // WEB SHELL (Desktop 4-Region & Mobile Touch Shell + Editorial Landing + Creators Portal)
@@ -1713,6 +1732,14 @@ export const AppShell: React.FC = () => {
               setActivePopover((prev) => (prev === 'profile' ? null : 'profile'))
             }
             onClosePopover={() => setActivePopover(null)}
+            isSignedIn={Boolean(authSession)}
+            userEmail={authSession?.user?.email || null}
+            onOpenAuth={(mode) => setAuthModalMode(mode)}
+            onSignOut={() => {
+              creatorSupabase.auth.signOut().catch(() => {});
+              setAuthSession(null);
+              showToast('Signed out');
+            }}
           />
         ) : (
           <header
@@ -1871,6 +1898,62 @@ export const AppShell: React.FC = () => {
           </header>
         )}
 
+        {/* Non-Blocking Slim Top Offline Bar inside layout flow — shown ONLY when genuinely offline */}
+        {(isEffectivelyOffline || isPlayingOfflineTrack) &&
+        !offlineToastDismissed &&
+        router.route.name !== 'lamhat' ? (
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              backgroundColor: LAWAIH_TOKENS.bgEditorial,
+              borderBottom: '1px solid rgba(52, 136, 136, 0.35)',
+              color: LAWAIH_TOKENS.textPrimary,
+              padding: '6px 16px',
+              fontSize: 12.5,
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              flexShrink: 0,
+            }}
+          >
+            <span
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: '50%',
+                backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                flexShrink: 0,
+              }}
+            />
+            <span>
+              {isPlayingOfflineTrack
+                ? 'Offline Mode • Playing from Your Library'
+                : 'Offline Mode • Saved Library Available'}
+            </span>
+            <button
+              type="button"
+              aria-label="Dismiss offline notice"
+              onClick={() => setOfflineToastDismissed(true)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#A7B8B8',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 2,
+                marginLeft: 4,
+              }}
+            >
+              <Ionicons name="close" size={14} color="currentColor" />
+            </button>
+          </div>
+        ) : null}
+
         {/* Region 2: TIDAL Minimalist Sidebar + Main Matte-Black Canvas */}
         <div
           style={{
@@ -1923,16 +2006,20 @@ export const AppShell: React.FC = () => {
               <>
                 <React.Suspense
                   fallback={
-                    <div
-                      style={{
-                        minHeight: '60vh',
-                        backgroundColor: ENCORE.bgBase,
-                        padding: isDesktop ? 24 : 16,
-                      }}
-                    >
-                      <div className="encore-skeleton" style={{ width: 180, height: 20, borderRadius: 4, marginBottom: 16 }} />
-                      <div className="encore-skeleton" style={{ width: '100%', height: 220, borderRadius: 8 }} />
-                    </div>
+                    router.route.name === 'user_collection' ? (
+                      <LikedPageSkeleton />
+                    ) : (
+                      <div
+                        style={{
+                          minHeight: '60vh',
+                          backgroundColor: ENCORE.bgBase,
+                          padding: isDesktop ? 24 : 16,
+                        }}
+                      >
+                        <div className="encore-skeleton" style={{ width: 180, height: 20, borderRadius: 4, marginBottom: 16 }} />
+                        <div className="encore-skeleton" style={{ width: '100%', height: 220, borderRadius: 8 }} />
+                      </div>
+                    )
                   }
                 >
                   {renderMainRoute()}
@@ -2616,67 +2703,22 @@ export const AppShell: React.FC = () => {
           </div>
         ) : null}
 
-        {/* Offline Connectivity Pill — shown ONLY when truly offline (never online, never overlapping /lamhat) */}
-        {(isEffectivelyOffline || isPlayingOfflineTrack) &&
-        !offlineToastDismissed &&
-        router.route.name !== 'lamhat' ? (
-          <div
-            role="status"
-            aria-live="polite"
-            style={{
-              position: 'fixed',
-              left: isDesktop ? 296 : 14,
-              bottom: isDesktop ? 'calc(var(--player-bar-h, 72px) + 16px)' : 'calc(132px + var(--sab))',
-              maxWidth: 'calc(100vw - 28px)',
-              backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              border: '1px solid rgba(52, 136, 136, 0.4)',
-              color: LAWAIH_TOKENS.textPrimary,
-              padding: '7px 10px 7px 13px',
-              borderRadius: 9999,
-              fontSize: 12.5,
-              fontWeight: 600,
-              zIndex: Z_INDEX.TOAST,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              boxShadow: '0 8px 20px rgba(0, 0, 0, 0.45)',
-            }}
-          >
-            <span
-              style={{
-                width: 7,
-                height: 7,
-                borderRadius: '50%',
-                backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                flexShrink: 0,
-              }}
-            />
-            <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {isPlayingOfflineTrack
-                ? 'Offline Mode • Playing from Your Library'
-                : 'Offline Mode • Saved Library Available'}
-            </span>
-            <button
-              type="button"
-              aria-label="Dismiss offline notice"
-              onClick={() => setOfflineToastDismissed(true)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#A7B8B8',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: 2,
-                marginLeft: 2,
-                flexShrink: 0,
-              }}
-            >
-              <Ionicons name="close" size={14} color="currentColor" />
-            </button>
-          </div>
-        ) : null}
+        <AuthModal
+          visible={Boolean(authModalMode)}
+          initialMode={authModalMode || 'signin'}
+          onClose={() => {
+            setAuthModalMode(null);
+            if (router.path === '/login') {
+              router.replace('/');
+            }
+          }}
+          onAuthenticated={() => {
+            showToast('Signed in to Taffarus');
+            if (router.path === '/login') {
+              router.replace('/');
+            }
+          }}
+        />
 
         {/* Companion Tools Slide-Over Drawer (Salah & Qibla, Digital Tasbih, Hijri Calendar) */}
         {companionDrawerOpen ? (
