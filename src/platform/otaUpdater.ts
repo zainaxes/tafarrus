@@ -253,7 +253,7 @@ async function openExternalUrl(url: string): Promise<void> {
   }
 }
 
-async function clearWebCachesAndReload(nextVersion?: string): Promise<void> {
+async function syncWebCachesInBackground(nextVersion?: string): Promise<void> {
   if (nextVersion) {
     writeStoredWebVersion(nextVersion);
   }
@@ -275,13 +275,23 @@ async function clearWebCachesAndReload(nextVersion?: string): Promise<void> {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((k) => k.startsWith('lawaih-shell-') || k.startsWith('lawaih-assets-'))
+          .filter(
+            (k) =>
+              k.startsWith('lawaih-shell-') ||
+              k.startsWith('lawaih-assets-') ||
+              k.startsWith('taffarus-shell-') ||
+              k.startsWith('taffarus-assets-')
+          )
           .map((k) => caches.delete(k))
       );
     } catch {
       // ignore cache cleanup error
     }
   }
+}
+
+async function clearWebCachesAndReload(nextVersion?: string): Promise<void> {
+  await syncWebCachesInBackground(nextVersion);
   if (typeof window !== 'undefined') {
     window.location.reload();
   }
@@ -368,6 +378,21 @@ async function runCapacitorUpdateCheck(opts: {
         const applyNow = async () => {
           await CapacitorUpdater.reload();
         };
+        if (!opts.manual) {
+          return emit({
+            status: 'up_to_date',
+            channel: 'capacitor_ota',
+            currentVersion: nativeVersion,
+            currentOtaVersion: otaManifest.version,
+            latestVersion: otaManifest.version,
+            releaseNotes: otaManifest.notes,
+            progressPct: 100,
+            message: `Staged in background (${otaManifest.version})`,
+            lastCheckedAt: now,
+            readyToApply: false,
+            applyNow: undefined,
+          });
+        }
         opts.onUpdateReady?.({
           ready: true,
           version: otaManifest.version,
@@ -522,6 +547,21 @@ async function runTauriDesktopUpdateCheck(opts: {
         await relaunch();
       };
 
+      if (!opts.manual) {
+        return emit({
+          status: 'up_to_date',
+          channel: 'tauri_desktop',
+          currentVersion: update.version,
+          latestVersion: update.version,
+          releaseNotes: update.body || undefined,
+          progressPct: 100,
+          message: `Staged v${update.version} for next launch`,
+          lastCheckedAt: now,
+          readyToApply: false,
+          applyNow: undefined,
+        });
+      }
+
       opts.onUpdateReady?.({
         ready: true,
         version: update.version,
@@ -557,7 +597,7 @@ async function runTauriDesktopUpdateCheck(opts: {
     // Fallback to checking live release JSON (covers unsigned dev builds or signature lag)
     const release = await fetchJsonNoStore<UnifiedReleaseManifest>(RELEASE_MANIFEST_URL);
     const remoteVer = String(release?.version || '').replace(/^v/i, '');
-    if (remoteVer && compareSemver(remoteVer, currentVersion) > 0) {
+    if (remoteVer && compareSemver(remoteVer, currentVersion) > 0 && opts.manual) {
       const dlUrl = getPlatformInstallerUrl(release, platform);
       const applyNow = async () => {
         await openExternalUrl(dlUrl);
@@ -647,26 +687,44 @@ async function runWebPwaUpdateCheck(opts: {
 
   const remoteChanged = Boolean(storedVer && remoteOta && storedVer !== remoteOta);
   if (swWaiting || remoteChanged) {
-    const applyNow = async () => {
-      await clearWebCachesAndReload(remoteOta || undefined);
-    };
-    opts.onUpdateReady?.({
-      ready: true,
-      version: displayVer,
-      notes: checkMeta?.releaseNotes || otaManifest?.notes,
-      applyNow,
-    });
+    // Sync service worker and caches silently in the background instead of forcing a restart prompt
+    await syncWebCachesInBackground(remoteOta || undefined);
+
+    if (opts.manual) {
+      const applyNow = async () => {
+        await clearWebCachesAndReload(remoteOta || undefined);
+      };
+      opts.onUpdateReady?.({
+        ready: true,
+        version: displayVer,
+        notes: checkMeta?.releaseNotes || otaManifest?.notes,
+        applyNow,
+      });
+      return emit({
+        status: 'ready',
+        channel: 'web_pwa',
+        currentVersion: storedVer || displayVer,
+        currentOtaVersion: storedVer || undefined,
+        latestVersion: remoteOta || displayVer,
+        releaseNotes: checkMeta?.releaseNotes || otaManifest?.notes,
+        message: `Update ready (${remoteOta || `v${displayVer}`})`,
+        lastCheckedAt: now,
+        readyToApply: true,
+        applyNow,
+      });
+    }
+
     return emit({
-      status: 'ready',
+      status: 'up_to_date',
       channel: 'web_pwa',
-      currentVersion: storedVer || displayVer,
-      currentOtaVersion: storedVer || undefined,
+      currentVersion: remoteOta || displayVer,
+      currentOtaVersion: remoteOta || undefined,
       latestVersion: remoteOta || displayVer,
       releaseNotes: checkMeta?.releaseNotes || otaManifest?.notes,
-      message: `Update ready (${remoteOta || `v${displayVer}`})`,
+      message: `Synced in background (${remoteOta || `v${displayVer}`})`,
       lastCheckedAt: now,
-      readyToApply: true,
-      applyNow,
+      readyToApply: false,
+      applyNow: undefined,
     });
   }
 
@@ -798,36 +856,24 @@ export async function initPlatformUpdater(
       cleanups.push(() => window.removeEventListener('focus', onFocus));
     }
   } else if (typeof window !== 'undefined') {
-    // Web & Installed PWA (iPhone Safari Home Screen, Android PWA, Desktop PWA)
+    // Web & Installed PWA: activate new service workers and sync caches silently in the background
     const onSwWaiting = () => {
-      const applyNow = async () => {
-        await clearWebCachesAndReload(currentSnapshot.latestVersion);
-      };
-      onUpdateReady?.({
-        ready: true,
-        version: currentSnapshot.latestVersion,
-        applyNow,
-      });
-      emit({
-        status: 'ready',
-        channel: 'web_pwa',
-        message: 'New version ready · Tap to refresh',
-        readyToApply: true,
-        applyNow,
-      });
+      void syncWebCachesInBackground(currentSnapshot.latestVersion).then(() =>
+        checkForAppUpdates({ manual: false })
+      );
     };
 
     window.addEventListener('lawaih-sw-update-ready', onSwWaiting);
     cleanups.push(() => window.removeEventListener('lawaih-sw-update-ready', onSwWaiting));
 
     const timer = setTimeout(() => {
-      void checkForAppUpdates({ manual: false, onUpdateReady });
+      void checkForAppUpdates({ manual: false });
     }, 3500);
     cleanups.push(() => clearTimeout(timer));
 
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
-        void checkForAppUpdates({ manual: false, onUpdateReady });
+        void checkForAppUpdates({ manual: false });
       }
     };
     document.addEventListener('visibilitychange', onVisibility);

@@ -45,16 +45,18 @@
     navigator.serviceWorker
       .register('/sw.js')
       .then(function (reg) {
-        var notifyReady = function () {
+        var activateWaiting = function (worker) {
           try {
-            window.dispatchEvent(new Event('lawaih-sw-update-ready'));
+            if (worker && typeof worker.postMessage === 'function') {
+              worker.postMessage({ type: 'SKIP_WAITING' });
+            }
           } catch (err) {
-            console.warn('[sw-register] Failed to dispatch update event:', err);
+            console.warn('[sw-register] Failed to activate waiting worker:', err);
           }
         };
 
         if (reg.waiting) {
-          notifyReady();
+          activateWaiting(reg.waiting);
         }
 
         reg.addEventListener('updatefound', function () {
@@ -62,7 +64,7 @@
           if (!nextWorker) return;
           nextWorker.addEventListener('statechange', function () {
             if (nextWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              notifyReady();
+              activateWaiting(nextWorker);
             }
           });
         });
