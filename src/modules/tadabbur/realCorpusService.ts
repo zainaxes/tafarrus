@@ -1043,16 +1043,24 @@ export async function enrichRealSurah(
         (w: any) =>
           w.char_type_name === 'word' && !isNonWordQuranMarker(String(w.text_uthmani || w.text || ''))
       );
-      wordsByAyah[key] = wEn.map((w: any, idx: number) => ({
-        id: `${key}:${idx + 1}`,
-        position: idx + 1,
-        text_uthmani: String(w.text_uthmani || w.text || '').trim(),
-        text_indopak: String(w.text_indopak || w.text_uthmani || w.text || '').trim(),
-        meaning_en: String(w.translation?.text || '').trim() || undefined,
-        meaning_ur: String(wUr[idx]?.translation?.text || '').trim() || undefined,
-        transliteration: String(w.transliteration?.text || '').trim() || undefined,
-        audio_url: normalizeQuranAudioUrl(w.audio_url) ?? undefined,
-      }));
+      wordsByAyah[key] = wEn.map((w: any, idx: number) => {
+        const meaningEn = String(w.translation?.text || '').trim() || undefined;
+        const meaningUr = String(wUr[idx]?.translation?.text || '').trim() || undefined;
+        const meaningsByLang: Record<string, string> = {};
+        if (meaningEn) meaningsByLang.en = meaningEn;
+        if (meaningUr) meaningsByLang.ur = meaningUr;
+        return {
+          id: `${key}:${idx + 1}`,
+          position: idx + 1,
+          text_uthmani: String(w.text_uthmani || w.text || '').trim(),
+          text_indopak: String(w.text_indopak || w.text_uthmani || w.text || '').trim(),
+          meaning_en: meaningEn,
+          meaning_ur: meaningUr,
+          ...(Object.keys(meaningsByLang).length > 0 ? { meanings_by_lang: meaningsByLang } : {}),
+          transliteration: String(w.transliteration?.text || '').trim() || undefined,
+          audio_url: normalizeQuranAudioUrl(w.audio_url) ?? undefined,
+        };
+      });
       indopakByAyah[key] = wEn
         .map((w: any) => String(w.text_indopak || w.text_uthmani || w.text || '').trim())
         .join(' ');
@@ -1073,6 +1081,250 @@ export async function enrichRealSurah(
   };
   enrichmentCache.set(safeNum, enrichment);
   return composeSurahPack(meta, surahRows.ayahs, enrichment, reciterId);
+}
+
+const wbwBySurahLangCache = new Map<string, Record<string, Record<number, string>>>();
+const wbwInflightCache = new Map<string, Promise<Record<string, Record<number, string>>>>();
+
+const QURAN_COM_NATIVE_WBW_LANGS = new Set(['en', 'ur', 'tr', 'id']);
+
+export function mergeWbwLanguageIntoPack(
+  pack: SurahPackContent,
+  lang: string,
+  wbwMap: Record<string, Record<number, string>>
+): SurahPackContent {
+  const cleanLang = String(lang || '').trim().toLowerCase();
+  if (!cleanLang || !wbwMap || Object.keys(wbwMap).length === 0) return pack;
+
+  let changed = false;
+  const nextAyahs = pack.ayahs.map((ayah) => {
+    const ayahMap = wbwMap[ayah.key];
+    if (!ayahMap) return ayah;
+    let ayahChanged = false;
+    const nextWords = ayah.words.map((w) => {
+      const gloss = ayahMap[w.position];
+      if (!gloss || w.meanings_by_lang?.[cleanLang] === gloss) return w;
+      ayahChanged = true;
+      return {
+        ...w,
+        ...(cleanLang === 'en' && !w.meaning_en ? { meaning_en: gloss } : {}),
+        ...(cleanLang === 'ur' && !w.meaning_ur ? { meaning_ur: gloss } : {}),
+        meanings_by_lang: {
+          ...(w.meanings_by_lang ?? {}),
+          [cleanLang]: gloss,
+        },
+      };
+    });
+    if (!ayahChanged) return ayah;
+    changed = true;
+    return { ...ayah, words: nextWords };
+  });
+
+  return changed ? { ...pack, ayahs: nextAyahs } : pack;
+}
+
+/**
+ * Loads word-by-word meanings strictly in the user's selected Quran language (`lang`).
+ * - `en`, `ur`, `tr`, `id` -> direct verified Quran.com v4 word-by-word endpoint
+ * - `ms`, `ru`, `uz`, `bs`, `sq`, `sw`, `dv`, `tt`, `ar` -> `/api/tadabbur/quran/wbw`
+ *   grounded in the exact verified R2 Ayah translation + Arabic token + EN lexical gloss,
+ *   cached per Ayah in memory and Cloudflare KV.
+ */
+export async function loadWbwMeaningsForLanguage(args: {
+  surah: number;
+  lang: string;
+  pack: SurahPackContent;
+  ayahTranslationsByNum?: Record<number, string> | null;
+  targetAyahNums?: number[];
+  reciterId?: string;
+}): Promise<Record<string, Record<number, string>>> {
+  const safeNum = Math.max(1, Math.min(114, Math.floor(args.surah || 1)));
+  const lang = String(args.lang || 'en').trim().toLowerCase();
+  if (!lang) return {};
+
+  const cacheKey = `${safeNum}:${lang}`;
+  const existingMap = wbwBySurahLangCache.get(cacheKey) ?? {};
+
+  // 1. Native Quran.com v4 WBW languages: EN, UR, TR, ID
+  if (QURAN_COM_NATIVE_WBW_LANGS.has(lang)) {
+    // Check if pack already contains this language across its first Ayah
+    const firstWord = args.pack.ayahs[0]?.words[0];
+    if (
+      firstWord &&
+      (firstWord.meanings_by_lang?.[lang] ||
+        (lang === 'en' && firstWord.meaning_en) ||
+        (lang === 'ur' && firstWord.meaning_ur))
+    ) {
+      const fromPack: Record<string, Record<number, string>> = {};
+      for (const ayah of args.pack.ayahs) {
+        const rec: Record<number, string> = {};
+        for (const w of ayah.words) {
+          const val =
+            w.meanings_by_lang?.[lang] ||
+            (lang === 'en' ? w.meaning_en : lang === 'ur' ? w.meaning_ur : undefined);
+          if (val) rec[w.position] = val;
+        }
+        if (Object.keys(rec).length > 0) fromPack[ayah.key] = rec;
+      }
+      if (Object.keys(fromPack).length > 0) {
+        wbwBySurahLangCache.set(cacheKey, fromPack);
+        return fromPack;
+      }
+    }
+
+    if (Object.keys(existingMap).length >= args.pack.ayah_count) {
+      return existingMap;
+    }
+
+    const inflightKey = `${cacheKey}:surah`;
+    const existingPromise = wbwInflightCache.get(inflightKey);
+    if (existingPromise) return existingPromise;
+
+    const job = (async () => {
+      try {
+        if (lang === 'en' || lang === 'ur') {
+          const enriched = await enrichRealSurah(safeNum, args.reciterId);
+          const out: Record<string, Record<number, string>> = {};
+          for (const ayah of enriched.ayahs) {
+            const rec: Record<number, string> = {};
+            for (const w of ayah.words) {
+              const val = lang === 'en' ? w.meaning_en : w.meaning_ur;
+              if (val) rec[w.position] = val;
+            }
+            if (Object.keys(rec).length > 0) out[ayah.key] = rec;
+          }
+          wbwBySurahLangCache.set(cacheKey, out);
+          return out;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(args.pack.ayah_count / 50));
+        const pagePromises = [];
+        for (let page = 1; page <= totalPages; page += 1) {
+          pagePromises.push(
+            fetchJsonSafe<any>(
+              `https://api.quran.com/api/v4/verses/by_chapter/${safeNum}?language=${encodeURIComponent(
+                lang
+              )}&words=true&word_fields=text_uthmani,text_indopak&per_page=50&page=${page}`
+            ).catch(() => null)
+          );
+        }
+        const pages = await Promise.all(pagePromises);
+        const out: Record<string, Record<number, string>> = {};
+        for (const p of pages) {
+          for (const v of p?.verses || []) {
+            const vKey = String(v.verse_key || '');
+            if (!vKey) continue;
+            const filtered = (v.words || []).filter(
+              (w: any) =>
+                w.char_type_name === 'word' &&
+                !isNonWordQuranMarker(String(w.text_uthmani || w.text || ''))
+            );
+            const rec: Record<number, string> = {};
+            filtered.forEach((w: any, idx: number) => {
+              const txt = String(w.translation?.text || '').trim();
+              if (txt) rec[idx + 1] = txt;
+            });
+            if (Object.keys(rec).length > 0) out[vKey] = rec;
+          }
+        }
+        if (Object.keys(out).length > 0) {
+          wbwBySurahLangCache.set(cacheKey, out);
+        }
+        return out;
+      } finally {
+        wbwInflightCache.delete(inflightKey);
+      }
+    })();
+
+    wbwInflightCache.set(inflightKey, job);
+    return job;
+  }
+
+  // 2. Global R2 languages (MS, RU, UZ, BS, SQ, SW, DV, TT, AR) -> grounded Worker WBW endpoint
+  const requestedAyahNums =
+    args.targetAyahNums && args.targetAyahNums.length > 0
+      ? Array.from(new Set(args.targetAyahNums))
+      : args.pack.ayahs.slice(0, 10).map((a) => a.ayah);
+
+  const missingNums = requestedAyahNums.filter((n) => !existingMap[`${safeNum}:${n}`]);
+  if (missingNums.length === 0) {
+    return existingMap;
+  }
+
+  // Ensure base English lexical glosses are available as anchor alongside Arabic tokens
+  let workingPack = args.pack;
+  if (workingPack.ayahs[0]?.words[0] && !workingPack.ayahs[0].words[0].meaning_en) {
+    try {
+      workingPack = await enrichRealSurah(safeNum, args.reciterId);
+    } catch {
+      // Proceed cleanly with Arabic tokens + R2 translation
+    }
+  }
+
+  const nextMap: Record<string, Record<number, string>> = { ...existingMap };
+  await Promise.all(
+    missingNums.map(async (ayahNum) => {
+      const ayahObj = workingPack.ayahs.find((a) => a.ayah === ayahNum);
+      if (!ayahObj || ayahObj.words.length === 0) return;
+
+      const ayahKey = ayahObj.key;
+      const inflightKey = `${cacheKey}:${ayahNum}`;
+      const pending = wbwInflightCache.get(inflightKey);
+      if (pending) {
+        const resMap = await pending;
+        if (resMap[ayahKey]) nextMap[ayahKey] = resMap[ayahKey];
+        return;
+      }
+
+      const job = (async (): Promise<Record<string, Record<number, string>>> => {
+        try {
+          if (typeof fetch !== 'function') return {};
+          const res = await fetch('/api/tadabbur/quran/wbw', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              surah: safeNum,
+              ayah: ayahNum,
+              targetLang: lang,
+              ayahTranslation: args.ayahTranslationsByNum?.[ayahNum] || '',
+              words: ayahObj.words.map((w) => ({
+                position: w.position,
+                arabic: w.text_uthmani,
+                glossEn: w.meaning_en || undefined,
+              })),
+            }),
+          });
+          if (!res.ok) return {};
+          const data = (await res.json()) as { ok?: boolean; meanings?: Record<string, string> };
+          if (!data?.ok || !data.meanings) return {};
+          const rec: Record<number, string> = {};
+          for (const [k, v] of Object.entries(data.meanings)) {
+            const pos = Number.parseInt(k, 10);
+            if (Number.isInteger(pos) && pos >= 1 && typeof v === 'string' && v.trim()) {
+              rec[pos] = v.trim();
+            }
+          }
+          if (Object.keys(rec).length === 0) return {};
+          const latest = wbwBySurahLangCache.get(cacheKey) ?? {};
+          latest[ayahKey] = rec;
+          wbwBySurahLangCache.set(cacheKey, latest);
+          return { [ayahKey]: rec };
+        } catch {
+          return {};
+        } finally {
+          wbwInflightCache.delete(inflightKey);
+        }
+      })();
+
+      wbwInflightCache.set(inflightKey, job);
+      const resMap = await job;
+      if (resMap[ayahKey]) {
+        nextMap[ayahKey] = resMap[ayahKey];
+      }
+    })
+  );
+
+  return nextMap;
 }
 
 async function sha256HexBytes(bytes: Uint8Array): Promise<string> {

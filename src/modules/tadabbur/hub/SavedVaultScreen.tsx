@@ -697,11 +697,13 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
 
                     {item.translationSnippet ? (
                       <p
+                        dir="auto"
                         style={{
                           margin: 0,
-                          fontSize: 13.5,
-                          lineHeight: 1.55,
+                          fontSize: 14,
+                          lineHeight: 1.85,
                           color: t.textSecondary,
+                          unicodeBidi: 'plaintext',
                         }}
                       >
                         {item.translationSnippet}

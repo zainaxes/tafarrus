@@ -20,6 +20,7 @@ import {
   handleMasailEntryById,
   handleMasailSearch,
 } from './masailRoutes';
+import { handleQuranWbwTranslate } from './quranWbwRoute';
 import type { TadabburWorkerEnv } from './types';
 
 function safeDecodeSegment(raw: string): string | null {
@@ -193,8 +194,15 @@ export async function handleTadabburWorkerRequest(
     }
 
     // -------------------------------------------------------------------------
-    // C. Admin / Pipeline Endpoint
+    // C. Quran Word-by-Word Localization & Admin Pipeline
     // -------------------------------------------------------------------------
+    if (pathname === '/api/tadabbur/quran/wbw') {
+      if (method !== 'POST') {
+        return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use POST for this endpoint.');
+      }
+      return await handleQuranWbwTranslate(request, env);
+    }
+
     if (pathname === '/api/tadabbur/admin/corpus-bump') {
       if (method !== 'POST') {
         return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use POST for this endpoint.');

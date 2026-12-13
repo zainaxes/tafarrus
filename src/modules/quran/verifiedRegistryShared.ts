@@ -206,3 +206,32 @@ export const DEFAULT_TRANSLATION_BY_LANG: Readonly<
   dv: 'dv.divehi',
   tt: 'tt.nugman',
 });
+
+export const DEFAULT_TAFSIR_BY_LANG: Readonly<
+  Partial<Record<GlobalQuranLanguageCode, string>>
+> = Object.freeze({
+  ar: 'ar-tafsir-al-jalalayn',
+  ur: 'ur-khazain-ul-irfan',
+  en: 'en-al-jalalayn',
+  id: 'id.jalalayn',
+  ms: 'ms.basmeih',
+});
+
+export const DEFAULT_ASBAB_BY_LANG: Readonly<
+  Partial<Record<GlobalQuranLanguageCode, string>>
+> = Object.freeze({
+  ar: 'ar-asbab-al-nuzul-by-al-wahidi',
+  en: 'en-asbab-al-nuzul-by-al-wahidi',
+});
+
+export function inferLangFromEditionId(
+  editionId: string | null | undefined
+): GlobalQuranLanguageCode | null {
+  const cleaned = String(editionId ?? '').trim().toLowerCase();
+  if (!cleaned) return null;
+  const prefix = cleaned.split(/[.\-_]/)[0];
+  if (prefix && Object.prototype.hasOwnProperty.call(GLOBAL_QURAN_LANGUAGE_BY_CODE, prefix)) {
+    return prefix as GlobalQuranLanguageCode;
+  }
+  return null;
+}

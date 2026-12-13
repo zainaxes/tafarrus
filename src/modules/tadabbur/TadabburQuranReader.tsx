@@ -14,6 +14,8 @@ import {
   loadSurahsMeta,
   loadSurahWordTimings,
   loadTadabburPackManifest,
+  loadWbwMeaningsForLanguage,
+  mergeWbwLanguageIntoPack,
   type SurahMeta,
 } from './realCorpusService';
 import type {
@@ -74,9 +76,12 @@ import {
   OfflinePacksModal,
   TranslationPickerModal,
   ensureThaanaFontLoaded,
+  getDefaultAsbabForLanguage,
+  getDefaultTafsirForLanguage,
   getScriptContainerProps,
   getScriptTextStyle,
   globalQuranLoader,
+  inferLangFromEditionId,
   readGlobalQuranReaderPrefs,
   writeGlobalQuranReaderPrefs,
   type GlobalQuranManifest,
@@ -198,13 +203,19 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
   const [enrichingSurah, setEnrichingSurah] = useState<boolean>(false);
 
   // Corner controls (manifest-driven 13-language R2 translations & Qaris)
-  const [translationOn, setTranslationOn] = useState<boolean>(false);
-  const [translationLang, setTranslationLang] = useState<string>('en');
   const [globalPrefs, setGlobalPrefs] = useState<GlobalQuranReaderPrefs>(() =>
     readGlobalQuranReaderPrefs()
   );
+  const [translationOn, setTranslationOn] = useState<boolean>(
+    () => globalPrefs.translationOn ?? false
+  );
+  const [translationLang, setTranslationLang] = useState<string>(
+    () => inferLangFromEditionId(globalPrefs.primaryEditionId) || 'en'
+  );
   const [globalManifest, setGlobalManifest] = useState<GlobalQuranManifest | null>(null);
   const [primaryR2Map, setPrimaryR2Map] = useState<Record<number, string> | null>(null);
+  const primaryR2MapRef = useRef<Record<number, string> | null>(null);
+  primaryR2MapRef.current = primaryR2Map;
   const [secondaryR2Map, setSecondaryR2Map] = useState<Record<number, string> | null>(null);
   const [translationPickerOpen, setTranslationPickerOpen] = useState<boolean>(false);
   const [offlinePacksOpen, setOfflinePacksOpen] = useState<boolean>(false);
@@ -260,13 +271,29 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
 
   const primaryEditionMeta = useMemo(() => {
     if (!globalManifest) return null;
+    const inferred = inferLangFromEditionId(globalPrefs.primaryEditionId) ?? translationLang;
     return (
       globalManifest.translations.find((t) => t.id === globalPrefs.primaryEditionId) ??
-      globalManifest.translations.find((t) => t.lang === translationLang) ??
+      globalManifest.translations.find((t) => t.lang === inferred) ??
       globalManifest.translations[0] ??
       null
     );
   }, [globalManifest, globalPrefs.primaryEditionId, translationLang]);
+
+  const activeTranslationLang = useMemo(
+    () =>
+      primaryEditionMeta?.lang ??
+      inferLangFromEditionId(globalPrefs.primaryEditionId) ??
+      translationLang ??
+      'en',
+    [primaryEditionMeta?.lang, globalPrefs.primaryEditionId, translationLang]
+  );
+
+  useEffect(() => {
+    if (activeTranslationLang && activeTranslationLang !== translationLang) {
+      setTranslationLang(activeTranslationLang);
+    }
+  }, [activeTranslationLang, translationLang]);
 
   const secondaryEditionMeta = useMemo(() => {
     if (!globalManifest || !globalPrefs.secondaryEditionId) return null;
@@ -284,6 +311,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
   useEffect(() => {
     if (!globalManifest || !primaryEditionMeta) return;
     let active = true;
+    setPrimaryR2Map(null);
     globalQuranLoader
       .loadTranslationSurah(primaryEditionMeta.id, surahNumber)
       .then((map) => {
@@ -303,6 +331,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
       return;
     }
     let active = true;
+    setSecondaryR2Map(null);
     globalQuranLoader
       .loadTranslationSurah(secondaryEditionMeta.id, surahNumber)
       .then((map) => {
@@ -540,17 +569,42 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
         void loadSurahWordTimings(reciterId, loaded.surah, loaded.ayah_count, packBaseUrl);
 
         // Proactively enrich Surahs 2..114 in background so single-word & partial-phrase meanings are ready
-        const needsEnrichment = loaded.ayahs.length > 0 && !loaded.ayahs[0].words[0]?.meaning_en;
-        if (needsEnrichment) {
+        const needsBaseEnrichment = loaded.ayahs.length > 0 && !loaded.ayahs[0].words[0]?.meaning_en;
+        const activeWbwLang = activeTranslationLang;
+        if (needsBaseEnrichment) {
           setEnrichingSurah(true);
           enrichRealSurah(loaded.surah, reciterId, packBaseUrl)
-            .then((enriched) => {
-              if (active) setPack(enriched);
+            .then(async (enriched) => {
+              let finalPack = enriched;
+              if (activeWbwLang === 'tr' || activeWbwLang === 'id') {
+                const langMap = await loadWbwMeaningsForLanguage({
+                  surah: loaded.surah,
+                  lang: activeWbwLang,
+                  pack: enriched,
+                  reciterId,
+                });
+                finalPack = mergeWbwLanguageIntoPack(enriched, activeWbwLang, langMap);
+              }
+              if (active) setPack(finalPack);
             })
             .catch(() => {})
             .finally(() => {
               if (active) setEnrichingSurah(false);
             });
+        } else if (activeWbwLang === 'tr' || activeWbwLang === 'id') {
+          loadWbwMeaningsForLanguage({
+            surah: loaded.surah,
+            lang: activeWbwLang,
+            pack: loaded,
+            reciterId,
+          })
+            .then((langMap) => {
+              if (active && Object.keys(langMap).length > 0) {
+                setPack((prev) => (prev ? mergeWbwLanguageIntoPack(prev, activeWbwLang, langMap) : prev));
+              }
+            })
+            .catch(() => {});
+          setEnrichingSurah(false);
         } else {
           setEnrichingSurah(false);
         }
@@ -1715,8 +1769,9 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
     const targetAyah = sel.primaryAyah;
     const canonicalId = `${p.surah}:${targetAyah.ayah}`;
     const translationSnippet =
-      targetAyah.translations.find((t) => t.language === translationLang)?.text ||
-      targetAyah.translations[0]?.text;
+      primaryR2MapRef.current?.[targetAyah.ayah] ||
+      targetAyah.translations.find((t) => t.language === activeTranslationLang)?.text ||
+      undefined;
 
     const nowSaved = savedAyahs.toggleSave({
       id: canonicalId,
@@ -1732,27 +1787,116 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
         ? `Saved Surah ${p.name_en}, Ayah ${targetAyah.ayah}.`
         : `Removed Surah ${p.name_en}, Ayah ${targetAyah.ayah} from Saved Quran.`
     );
-  }, [savedAyahs, translationLang, showToast]);
+  }, [savedAyahs, activeTranslationLang, showToast]);
 
-  // Open Scope-Gated Study Tab (triggers enrichment if needed for Surahs 2..114)
+  // Ensure word-by-word meanings exist in the exact active language (plus optional comparison language)
+  const ensureWbwForSelection = useCallback(
+    async (
+      targetPack: SurahPackContent,
+      targetAyahNums?: number[],
+      overridePrimaryLang?: string,
+      overrideSecondaryLang?: string | null
+    ) => {
+      const lang = overridePrimaryLang || activeTranslationLang;
+      const compLang =
+        overrideSecondaryLang !== undefined
+          ? overrideSecondaryLang
+          : secondaryEditionMeta?.lang ?? null;
+      const firstAyah = targetAyahNums?.length
+        ? targetPack.ayahs.find((a) => a.ayah === targetAyahNums[0])
+        : targetPack.ayahs[0];
+      const hasPrimaryWbw = Boolean(
+        firstAyah?.words[0]?.meanings_by_lang?.[lang] ||
+          (lang === 'en' && firstAyah?.words[0]?.meaning_en) ||
+          (lang === 'ur' && firstAyah?.words[0]?.meaning_ur)
+      );
+      const hasSecondaryWbw =
+        !compLang ||
+        Boolean(
+          firstAyah?.words[0]?.meanings_by_lang?.[compLang] ||
+            (compLang === 'en' && firstAyah?.words[0]?.meaning_en) ||
+            (compLang === 'ur' && firstAyah?.words[0]?.meaning_ur)
+        );
+      if (hasPrimaryWbw && hasSecondaryWbw) return;
+
+      setEnrichingSurah(true);
+      try {
+        let workingPack = targetPack;
+        if (!workingPack.ayahs[0]?.words[0]?.meaning_en) {
+          workingPack = await enrichRealSurah(workingPack.surah, reciterId, packBaseUrl);
+        }
+        const [primaryWbw, secondaryWbw] = await Promise.all([
+          !hasPrimaryWbw
+            ? loadWbwMeaningsForLanguage({
+                surah: workingPack.surah,
+                lang,
+                pack: workingPack,
+                ayahTranslationsByNum: primaryR2MapRef.current,
+                targetAyahNums,
+                reciterId,
+              })
+            : Promise.resolve({}),
+          compLang && !hasSecondaryWbw
+            ? loadWbwMeaningsForLanguage({
+                surah: workingPack.surah,
+                lang: compLang,
+                pack: workingPack,
+                ayahTranslationsByNum: secondaryR2Map,
+                targetAyahNums,
+                reciterId,
+              })
+            : Promise.resolve({}),
+        ]);
+        if (Object.keys(primaryWbw).length > 0) {
+          workingPack = mergeWbwLanguageIntoPack(workingPack, lang, primaryWbw);
+        }
+        if (compLang && Object.keys(secondaryWbw).length > 0) {
+          workingPack = mergeWbwLanguageIntoPack(workingPack, compLang, secondaryWbw);
+        }
+        setPack(workingPack);
+      } catch {
+        // fail gracefully without cross-language leakage
+      } finally {
+        setEnrichingSurah(false);
+      }
+    },
+    [activeTranslationLang, secondaryEditionMeta?.lang, reciterId, packBaseUrl, secondaryR2Map]
+  );
+
+  // Open Scope-Gated Study Tab (triggers enrichment & WBW in active selected language)
   const handleOpenStudyTab = useCallback(
     (tab: StudyTabId) => {
       setActiveModalTab(tab);
       const p = packRef.current;
+      const sel = selectionRef.current;
+      if (!p) return;
+      const selectedAyahNums = sel?.selectedAyahs.map((a) => a.ayah);
+      if (tab === 'translation' && sel && sel.scope !== 'COMPLETE_AYAH' && sel.scope !== 'COMPLETE_MULTI_AYAH') {
+        void ensureWbwForSelection(p, selectedAyahNums);
+        return;
+      }
       if (
-        p &&
-        ((tab === 'tafseer' && p.ayahs[0]?.commentaries.length === 0) ||
-          (tab === 'translation' && !p.ayahs[0]?.words[0]?.meaning_en))
+        (tab === 'tafseer' && p.ayahs[0]?.commentaries.length === 0) ||
+        (tab === 'translation' && !p.ayahs[0]?.words[0]?.meaning_en)
       ) {
         setEnrichingSurah(true);
-        enrichRealSurah(p.surah, reciterId)
+        enrichRealSurah(p.surah, reciterId, packBaseUrl)
           .then((enriched) => setPack(enriched))
           .catch(() => {})
           .finally(() => setEnrichingSurah(false));
       }
     },
-    [reciterId]
+    [reciterId, packBaseUrl, ensureWbwForSelection]
   );
+
+  // Sync WBW enrichment whenever user switches active Surah or selects Turkish/Indonesian
+  useEffect(() => {
+    const p = packRef.current;
+    if (!p) return;
+    if (activeTranslationLang === 'tr' || activeTranslationLang === 'id') {
+      void ensureWbwForSelection(p, undefined, activeTranslationLang);
+    }
+  }, [pack?.surah, activeTranslationLang, ensureWbwForSelection]);
 
   // Keyboard shortcuts (Escape dismisses + auto-resumes; Left/Right turns pages when not reciting)
   useEffect(() => {
@@ -2008,7 +2152,11 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               setSelection(null);
               setToolbarPos(null);
               setTouchHandlesVisible(false);
-              setTranslationOn((v) => !v);
+              setTranslationOn((v) => {
+                const next = !v;
+                updateGlobalPrefs({ translationOn: next });
+                return next;
+              });
             }}
             style={{
               height: 30,
@@ -2048,7 +2196,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             }}
           >
             {availableLanguages.map((lang) => {
-              const active = (primaryEditionMeta?.lang ?? translationLang) === lang.code;
+              const active = activeTranslationLang === lang.code;
               return (
                 <button
                   key={lang.code}
@@ -2060,8 +2208,13 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                     setToolbarPos(null);
                     setTouchHandlesVisible(false);
                     setTranslationLang(lang.code);
+                    setPrimaryR2Map(null);
+                    const nextCode = lang.code === 'ur' ? 'ur' : 'en';
                     updateGlobalPrefs({
-                      primaryEditionId: lang.code === 'ur' ? 'ur.kanzuliman' : 'en.ahmedraza',
+                      primaryEditionId: nextCode === 'ur' ? 'ur.kanzuliman' : 'en.ahmedraza',
+                      preferredTafsirId: getDefaultTafsirForLanguage(nextCode),
+                      preferredAsbabId: getDefaultAsbabForLanguage(nextCode),
+                      translationOn: true,
                     });
                     if (!translationOn) setTranslationOn(true);
                   }}
@@ -2532,9 +2685,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                   const isAyahReciting = isContinuousPlaying && activeReciteAyahKey === ayah.key;
                   const isMarkedStop = continuity.isAyahMarkedStop(ayah.surah, ayah.ayah);
                   const isAyahPulsing = continuity.isAyahInReturnHighlight(ayah);
-                  const trans =
-                    ayah.translations.find((t) => t.language === translationLang) ||
-                    ayah.translations[0];
+                  const trans = ayah.translations.find((t) => t.language === activeTranslationLang);
 
                   return (
                     <div
@@ -2693,7 +2844,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                       </div>
 
                       {(() => {
-                        const activeLang = primaryEditionMeta?.lang ?? translationLang;
+                        const activeLang = activeTranslationLang;
                         const primaryText = primaryR2Map?.[ayah.ayah] ?? trans?.text ?? '';
                         const secondaryText = secondaryEditionMeta
                           ? secondaryR2Map?.[ayah.ayah] ?? ''
@@ -2712,7 +2863,17 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                               >
                                 {primaryText}
                               </div>
-                            ) : null}
+                            ) : (
+                              <div
+                                style={{
+                                  marginTop: 10,
+                                  fontSize: 12.5,
+                                  color: palette.textMuted,
+                                }}
+                              >
+                                Loading {activeLang.toUpperCase()} translation…
+                              </div>
+                            )}
                             {secondaryEditionMeta && secondaryText ? (
                               <div
                                 data-testid={`mushaf-translation-secondary-${ayah.key}`}
@@ -2745,7 +2906,9 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 >
                   {primaryEditionMeta
                     ? `${primaryEditionMeta.title} · ${primaryEditionMeta.scholar}`
-                    : 'Kanzul Iman · Imam Ahmad Raza Khan'}
+                    : activeTranslationLang === 'ur' || activeTranslationLang === 'en'
+                      ? 'Kanzul Iman · Imam Ahmad Raza Khan'
+                      : `Active language: ${activeTranslationLang.toUpperCase()}`}
                   {secondaryEditionMeta
                     ? `  |  Compare: ${secondaryEditionMeta.title} (${secondaryEditionMeta.lang.toUpperCase()})`
                     : ''}
@@ -3266,19 +3429,33 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
         offlineReadyIds={offlineReadyIds}
         onSelectPrimary={(editionId) => {
           const ed = globalManifest?.translations.find((t) => t.id === editionId);
-          updateGlobalPrefs({ primaryEditionId: editionId });
+          const nextLang = ed?.lang ?? inferLangFromEditionId(editionId) ?? 'en';
+          setPrimaryR2Map(null);
+          setTranslationLang(nextLang);
+          updateGlobalPrefs({
+            primaryEditionId: editionId,
+            preferredTafsirId: getDefaultTafsirForLanguage(nextLang),
+            preferredAsbabId: getDefaultAsbabForLanguage(nextLang),
+            translationOn: true,
+          });
           if (ed) {
-            setTranslationLang(ed.lang);
             showToast(`${ed.title} (${ed.lang.toUpperCase()})`);
           }
           if (!translationOn) setTranslationOn(true);
+          if (packRef.current && (nextLang === 'tr' || nextLang === 'id')) {
+            void ensureWbwForSelection(packRef.current, undefined, nextLang);
+          }
         }}
         onSelectSecondary={(editionId) => {
+          setSecondaryR2Map(null);
           updateGlobalPrefs({ secondaryEditionId: editionId });
           if (editionId) {
             const ed = globalManifest?.translations.find((t) => t.id === editionId);
             if (ed) showToast(`Comparing with ${ed.title}`);
-            if (!translationOn) setTranslationOn(true);
+            if (!translationOn) {
+              setTranslationOn(true);
+              updateGlobalPrefs({ secondaryEditionId: editionId, translationOn: true });
+            }
           } else {
             showToast('Comparison translation cleared');
           }

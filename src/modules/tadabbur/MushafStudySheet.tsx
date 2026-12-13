@@ -391,6 +391,10 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
   );
 
   const activeReadingLang = primaryEditionMeta?.lang || translationLang || 'en';
+  const compareReadingLang =
+    secondaryEditionMeta?.lang && secondaryEditionMeta.lang !== activeReadingLang
+      ? secondaryEditionMeta.lang
+      : null;
   const showHonestTafsirFallback = !isVerifiedTafsirLanguage(activeReadingLang);
 
   useEffect(() => {
@@ -458,7 +462,12 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
   };
 
   const phraseData = !isCompleteScope
-    ? composeSelectedPhraseTranslation(selection.selectedWordRefs)
+    ? composeSelectedPhraseTranslation(
+        selection.selectedWordRefs,
+        undefined,
+        activeReadingLang,
+        compareReadingLang
+      )
     : null;
 
   const selectedArabicText = isCompleteScope
@@ -625,7 +634,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
             {selectedArabicText}
           </div>
 
-          {/* 1. SINGLE_WORD — Strictly word meaning only (NEVER full Ayah translation) */}
+          {/* 1. SINGLE_WORD — Strictly word meaning in user's selected translation language (NEVER leaks EN/UR or full Ayah) */}
           {effectiveTab === 'translation' && isSingleWord && phraseData ? (
             <div data-testid="mushaf-single-word-meaning" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {phraseData.wordChips[0]?.transliteration ? (
@@ -634,71 +643,81 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                 </div>
               ) : null}
 
-              {phraseData.wordChips[0]?.en ? (
-                <div style={{ fontSize: 16, fontWeight: 500, color: palette.text, lineHeight: 1.6 }}>
-                  {phraseData.wordChips[0].en}
-                </div>
-              ) : null}
-
-              {phraseData.wordChips[0]?.ur ? (
+              {phraseData.wordChips[0]?.primary ? (
                 <div
-                  dir="rtl"
+                  data-testid="mushaf-single-word-primary"
+                  {...getScriptContainerProps(activeReadingLang)}
                   style={{
-                    fontFamily: URDU_FONT,
-                    fontSize: 21,
-                    color: palette.textSecondary,
-                    lineHeight: 2.35,
-                    textAlign: 'right',
+                    ...getScriptTextStyle(activeReadingLang),
+                    fontWeight: activeReadingLang === 'ur' || activeReadingLang === 'ar' ? 400 : 500,
+                    color: palette.text,
                   }}
                 >
-                  {phraseData.wordChips[0].ur}
+                  {phraseData.wordChips[0].primary}
                 </div>
               ) : null}
 
-              {!phraseData.wordChips[0]?.en && !phraseData.wordChips[0]?.ur ? (
+              {compareReadingLang && phraseData.wordChips[0]?.secondary ? (
+                <div
+                  data-testid="mushaf-single-word-secondary"
+                  {...getScriptContainerProps(compareReadingLang)}
+                  style={{
+                    ...getScriptTextStyle(compareReadingLang, { secondary: true }),
+                    paddingTop: 8,
+                    borderTop: `1px dashed ${palette.border}`,
+                    color: palette.textSecondary,
+                  }}
+                >
+                  {phraseData.wordChips[0].secondary}
+                </div>
+              ) : null}
+
+              {!phraseData.wordChips[0]?.primary ? (
                 <div style={{ fontSize: 13.5, color: palette.textMuted, lineHeight: 1.6 }}>
                   {enrichingSurah
-                    ? 'Loading verified word-by-word glossary…'
-                    : 'Word-level lexical gloss is unavailable offline for this token.'}
+                    ? `Loading ${activeReadingLang.toUpperCase()} word-by-word glossary…`
+                    : `Word-level lexical gloss in ${activeReadingLang.toUpperCase()} is currently unavailable offline for this token.`}
                 </div>
               ) : null}
             </div>
           ) : null}
 
-          {/* 2. PARTIAL_MULTI_WORD — Combined phrase translation + word-by-word chips (NEVER full Ayah translation) */}
+          {/* 2. PARTIAL_MULTI_WORD — Combined phrase translation + word chips strictly in active selected language */}
           {effectiveTab === 'translation' && isPartialMulti && phraseData ? (
             <div data-testid="mushaf-partial-phrase-meaning" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {phraseData.phraseEn || phraseData.phraseUr ? (
+              {phraseData.phrasePrimary ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {phraseData.phraseEn ? (
+                  <div
+                    data-testid="mushaf-phrase-combined-primary"
+                    {...getScriptContainerProps(activeReadingLang)}
+                    style={{
+                      ...getScriptTextStyle(activeReadingLang),
+                      fontWeight: activeReadingLang === 'ur' || activeReadingLang === 'ar' ? 400 : 500,
+                      color: palette.text,
+                    }}
+                  >
+                    {phraseData.phrasePrimary}
+                  </div>
+                  {compareReadingLang && phraseData.phraseSecondary ? (
                     <div
-                      data-testid="mushaf-phrase-combined-en"
-                      style={{ fontSize: 15.5, fontWeight: 500, color: palette.text, lineHeight: 1.65 }}
-                    >
-                      {phraseData.phraseEn}
-                    </div>
-                  ) : null}
-                  {phraseData.phraseUr ? (
-                    <div
-                      dir="rtl"
-                      data-testid="mushaf-phrase-combined-ur"
+                      data-testid="mushaf-phrase-combined-secondary"
+                      {...getScriptContainerProps(compareReadingLang)}
                       style={{
-                        fontFamily: URDU_FONT,
-                        fontSize: 20,
+                        ...getScriptTextStyle(compareReadingLang, { secondary: true }),
+                        paddingTop: 8,
+                        borderTop: `1px dashed ${palette.border}`,
                         color: palette.textSecondary,
-                        lineHeight: 2.35,
-                        textAlign: 'right',
                       }}
                     >
-                      {phraseData.phraseUr}
+                      {phraseData.phraseSecondary}
                     </div>
                   ) : null}
                 </div>
               ) : (
                 <div style={{ fontSize: 13.5, color: palette.textMuted }}>
                   {enrichingSurah
-                    ? 'Loading verified word-by-word glossary…'
-                    : 'Word-level glosses are unavailable offline for this phrase.'}
+                    ? `Loading ${activeReadingLang.toUpperCase()} word-by-word glossary…`
+                    : `Word-level glosses in ${activeReadingLang.toUpperCase()} are currently unavailable offline for this phrase.`}
                 </div>
               )}
 
@@ -714,45 +733,50 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                   borderTop: `1px solid ${palette.border}`,
                 }}
               >
-                {phraseData.wordChips.map((chip) => (
-                  <div
-                    key={chip.id}
-                    style={{
-                      padding: '8px 11px',
-                      borderRadius: 8,
-                      backgroundColor: palette.surfaceSubtle,
-                      border: `1px solid ${palette.border}`,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: 3,
-                      minWidth: 74,
-                    }}
-                  >
-                    <span
+                {phraseData.wordChips.map((chip) => {
+                  const chipStyle = getScriptTextStyle(activeReadingLang);
+                  const chipContainer = getScriptContainerProps(activeReadingLang);
+                  return (
+                    <div
+                      key={chip.id}
                       style={{
-                        fontFamily: ARABIC_FONT,
-                        fontSize: 21,
-                        lineHeight: 1.6,
-                        color: palette.text,
+                        padding: '8px 11px',
+                        borderRadius: 8,
+                        backgroundColor: palette.surfaceSubtle,
+                        border: `1px solid ${palette.border}`,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: 3,
+                        minWidth: 74,
                       }}
                     >
-                      {chip.arabic}
-                    </span>
-                    <span
-                      dir={translationLang === 'ur' && chip.ur ? 'rtl' : 'ltr'}
-                      style={{
-                        fontFamily: translationLang === 'ur' && chip.ur ? URDU_FONT : SANS_FONT,
-                        fontSize: translationLang === 'ur' && chip.ur ? 14 : 11.5,
-                        lineHeight: translationLang === 'ur' && chip.ur ? 1.9 : 1.35,
-                        color: palette.textSecondary,
-                        textAlign: 'center',
-                      }}
-                    >
-                      {(translationLang === 'ur' ? chip.ur || chip.en : chip.en || chip.ur) || '—'}
-                    </span>
-                  </div>
-                ))}
+                      <span
+                        style={{
+                          fontFamily: ARABIC_FONT,
+                          fontSize: 21,
+                          lineHeight: 1.6,
+                          color: palette.text,
+                        }}
+                      >
+                        {chip.arabic}
+                      </span>
+                      <span
+                        dir={chipContainer.dir}
+                        lang={chipContainer.lang}
+                        style={{
+                          fontFamily: chipStyle.fontFamily,
+                          fontSize: activeReadingLang === 'ur' ? 14 : 11.5,
+                          lineHeight: activeReadingLang === 'ur' ? 1.95 : 1.35,
+                          color: palette.textSecondary,
+                          textAlign: 'center',
+                        }}
+                      >
+                        {chip.primary || (enrichingSurah ? '…' : '—')}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ) : null}
@@ -823,22 +847,34 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                     ) : null}
 
                     {!primaryR2Text
-                      ? ayah.translations.map((tr) => (
-                          <div key={tr.edition_id} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                            <div style={{ fontSize: 11, color: palette.textMuted, letterSpacing: '0.03em' }}>
-                              {tr.edition_label} · {tr.translator}
+                      ? (() => {
+                          const matchedTr = ayah.translations.find(
+                            (tr) => tr.language === activeReadingLang
+                          );
+                          if (!matchedTr) {
+                            return (
+                              <div style={{ fontSize: 13.5, color: palette.textMuted }}>
+                                Loading verified {activeReadingLang.toUpperCase()} translation…
+                              </div>
+                            );
+                          }
+                          return (
+                            <div key={matchedTr.edition_id} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                              <div style={{ fontSize: 11, color: palette.textMuted, letterSpacing: '0.03em' }}>
+                                {matchedTr.edition_label} · {matchedTr.translator}
+                              </div>
+                              <div
+                                {...getScriptContainerProps(matchedTr.language)}
+                                style={{
+                                  ...getScriptTextStyle(matchedTr.language),
+                                  color: palette.text,
+                                }}
+                              >
+                                {matchedTr.text}
+                              </div>
                             </div>
-                            <div
-                              {...getScriptContainerProps(tr.language)}
-                              style={{
-                                ...getScriptTextStyle(tr.language),
-                                color: palette.text,
-                              }}
-                            >
-                              {tr.text}
-                            </div>
-                          </div>
-                        ))
+                          );
+                        })()
                       : null}
                   </div>
                 );
@@ -978,7 +1014,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                       </div>
                     ) : null}
 
-                    {khazain ? (
+                    {khazain && (activeReadingLang === 'ur' || activeReadingLang === 'en' || activeTafsirMeta?.lang === 'ur' || activeTafsirMeta?.lang === 'en') ? (
                       <div
                         style={{
                           display: 'flex',
@@ -991,18 +1027,21 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         <div style={{ fontSize: 11.5, color: palette.accentText, fontWeight: 600 }}>
                           {khazain.source}
                         </div>
-                        <div style={{ fontSize: 14.5, lineHeight: 1.75, color: palette.text }}>
-                          {khazain.en}
-                        </div>
-                        <div
-                          {...getScriptContainerProps('ur')}
-                          style={{
-                            ...getScriptTextStyle('ur'),
-                            color: palette.textSecondary,
-                          }}
-                        >
-                          {khazain.ur}
-                        </div>
+                        {(activeTafsirMeta?.lang === 'ur' || (activeReadingLang === 'ur' && activeTafsirMeta?.lang !== 'en')) ? (
+                          <div
+                            {...getScriptContainerProps('ur')}
+                            style={{
+                              ...getScriptTextStyle('ur'),
+                              color: palette.text,
+                            }}
+                          >
+                            {khazain.ur}
+                          </div>
+                        ) : (
+                          <div style={{ fontSize: 14.5, lineHeight: 1.75, color: palette.text }}>
+                            {khazain.en}
+                          </div>
+                        )}
                       </div>
                     ) : null}
 
@@ -1107,22 +1146,21 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         >
                           {r2AsbabText}
                         </div>
+                      ) : activeReadingLang === 'ur' && note?.ur ? (
+                        <div
+                          {...getScriptContainerProps('ur')}
+                          style={{
+                            ...getScriptTextStyle('ur'),
+                            color: palette.text,
+                          }}
+                        >
+                          {note.ur}
+                        </div>
                       ) : (
                         <div style={{ fontSize: 14.5, lineHeight: 1.75, color: palette.text }}>
                           {note ? note.en : packShan?.text}
                         </div>
                       )}
-                      {note?.ur ? (
-                        <div
-                          {...getScriptContainerProps('ur')}
-                          style={{
-                            ...getScriptTextStyle('ur'),
-                            color: palette.textSecondary,
-                          }}
-                        >
-                          {note.ur}
-                        </div>
-                      ) : null}
                     </div>
                   );
                 })

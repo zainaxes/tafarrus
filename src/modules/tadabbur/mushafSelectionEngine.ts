@@ -460,55 +460,91 @@ export interface WordChipGloss {
   arabic: string;
   en: string | null;
   ur: string | null;
+  primary: string | null;
+  secondary: string | null;
   transliteration: string | null;
 }
 
 export interface ScopedPhraseTranslationResult {
   phraseEn: string | null;
   phraseUr: string | null;
+  phrasePrimary: string | null;
+  phraseSecondary: string | null;
   isOverride: boolean;
   wordChips: WordChipGloss[];
   missingMeaningsCount: number;
 }
 
+export function getWordMeaningForLang(
+  word: PageWordRef['word'],
+  lang: string | null | undefined
+): string | null {
+  const code = String(lang || '').trim().toLowerCase();
+  if (!code) return null;
+  const fromMap = word.meanings_by_lang?.[code]?.trim();
+  if (fromMap) return fromMap;
+  if (code === 'en') return word.meaning_en?.trim() || null;
+  if (code === 'ur') return word.meaning_ur?.trim() || null;
+  return null;
+}
+
 /**
- * Composes strictly scoped word / partial-phrase translation.
- * NEVER falls back to full Ayah translation.
+ * Composes strictly scoped word / partial-phrase translation in the requested active language.
+ * NEVER falls back to unrequested languages or full Ayah translation.
  */
 export function composeSelectedPhraseTranslation(
   selectedRefs: ReadonlyArray<PageWordRef>,
-  phraseOverrides: Readonly<Record<string, PhraseMeaningOverride>> = PHRASE_MEANINGS_OVERRIDES
+  phraseOverrides: Readonly<Record<string, PhraseMeaningOverride>> = PHRASE_MEANINGS_OVERRIDES,
+  activeLang = 'en',
+  secondaryLang: string | null = null
 ): ScopedPhraseTranslationResult {
   if (selectedRefs.length === 0) {
     return {
       phraseEn: null,
       phraseUr: null,
+      phrasePrimary: null,
+      phraseSecondary: null,
       isOverride: false,
       wordChips: [],
       missingMeaningsCount: 0,
     };
   }
 
+  const normalizedPrimary = String(activeLang || 'en').trim().toLowerCase();
+  const normalizedSecondary =
+    secondaryLang && secondaryLang.trim().toLowerCase() !== normalizedPrimary
+      ? secondaryLang.trim().toLowerCase()
+      : null;
+
   const wordChips: WordChipGloss[] = selectedRefs.map((ref) => ({
     id: ref.word.id,
     arabic: ref.word.text_uthmani,
     en: ref.word.meaning_en?.trim() || null,
     ur: ref.word.meaning_ur?.trim() || null,
+    primary: getWordMeaningForLang(ref.word, normalizedPrimary),
+    secondary: normalizedSecondary ? getWordMeaningForLang(ref.word, normalizedSecondary) : null,
     transliteration: ref.word.transliteration?.trim() || null,
   }));
 
-  const missingMeaningsCount = wordChips.filter((c) => !c.en && !c.ur).length;
+  const missingMeaningsCount = wordChips.filter((c) => !c.primary).length;
 
-  // Check span override for single-Ayah multi-word spans
+  // Check span override for single-Ayah multi-word spans (EN/UR verified overrides only)
   const first = selectedRefs[0];
   const last = selectedRefs[selectedRefs.length - 1];
   if (first.ayahKey === last.ayahKey && selectedRefs.length >= 2) {
     const spanKey = `${first.ayahKey}:${first.wordIndex}-${last.wordIndex}`;
     const hit = phraseOverrides[spanKey];
-    if (hit) {
+    if (hit && (normalizedPrimary === 'en' || normalizedPrimary === 'ur')) {
       return {
         phraseEn: hit.en,
         phraseUr: hit.ur,
+        phrasePrimary: normalizedPrimary === 'ur' ? hit.ur : hit.en,
+        phraseSecondary:
+          normalizedSecondary === 'ur'
+            ? hit.ur
+            : normalizedSecondary === 'en'
+              ? hit.en
+              : null,
         isOverride: true,
         wordChips,
         missingMeaningsCount,
@@ -518,10 +554,16 @@ export function composeSelectedPhraseTranslation(
 
   const enParts = wordChips.map((c) => c.en).filter((v): v is string => Boolean(v));
   const urParts = wordChips.map((c) => c.ur).filter((v): v is string => Boolean(v));
+  const primaryParts = wordChips.map((c) => c.primary).filter((v): v is string => Boolean(v));
+  const secondaryParts = normalizedSecondary
+    ? wordChips.map((c) => c.secondary).filter((v): v is string => Boolean(v))
+    : [];
 
   return {
     phraseEn: enParts.length > 0 ? enParts.join(' ') : null,
     phraseUr: urParts.length > 0 ? urParts.join(' ') : null,
+    phrasePrimary: primaryParts.length > 0 ? primaryParts.join(' ') : null,
+    phraseSecondary: secondaryParts.length > 0 ? secondaryParts.join(' ') : null,
     isOverride: false,
     wordChips,
     missingMeaningsCount,

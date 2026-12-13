@@ -35,6 +35,8 @@ export interface WordToken {
   waqf_after?: string;
   meaning_ur?: string;
   meaning_en?: string;
+  /** Word-by-word lexical meanings keyed strictly by BCP-47/Quran language code (e.g. tr, id, ms, ru, uz, bs, sq, sw, dv, tt, ar, ur, en) */
+  meanings_by_lang?: Record<string, string>;
   transliteration?: string;
   audio_url?: string;
   root?: string;

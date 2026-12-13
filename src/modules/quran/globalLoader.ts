@@ -7,6 +7,8 @@ import { R2_QURAN_PUBLIC_BASE_URL } from './scriptTokens';
 import {
   assertNotBannedRuntimeEdition,
   BANNED_EDITION_PATTERNS,
+  DEFAULT_ASBAB_BY_LANG,
+  DEFAULT_TAFSIR_BY_LANG,
   DEFAULT_TRANSLATION_BY_LANG,
   GLOBAL_QURAN_LANGUAGES,
   type GlobalManifestEditionEntry,
@@ -39,6 +41,7 @@ export interface GlobalQuranReaderPrefs {
   readonly secondaryEditionId: string | null;
   readonly preferredTafsirId: string;
   readonly preferredAsbabId: string;
+  readonly translationOn?: boolean;
 }
 
 export const DEFAULT_GLOBAL_QURAN_PREFS: GlobalQuranReaderPrefs = Object.freeze({
@@ -957,6 +960,9 @@ export function readGlobalQuranReaderPrefs(): GlobalQuranReaderPrefs {
       secondaryEditionId: secondary === primary ? null : secondary,
       preferredTafsirId: tafsir,
       preferredAsbabId: asbab,
+      ...(typeof parsed.translationOn === 'boolean'
+        ? { translationOn: parsed.translationOn }
+        : {}),
     };
   } catch {
     return DEFAULT_GLOBAL_QURAN_PREFS;
@@ -978,4 +984,12 @@ export function writeGlobalQuranReaderPrefs(prefs: GlobalQuranReaderPrefs): void
 
 export function getDefaultTranslationForLanguage(lang: GlobalQuranLanguageCode): string {
   return DEFAULT_TRANSLATION_BY_LANG[lang] ?? 'en.ahmedraza';
+}
+
+export function getDefaultTafsirForLanguage(lang: GlobalQuranLanguageCode): string {
+  return DEFAULT_TAFSIR_BY_LANG[lang] ?? 'en-al-jalalayn';
+}
+
+export function getDefaultAsbabForLanguage(lang: GlobalQuranLanguageCode): string {
+  return DEFAULT_ASBAB_BY_LANG[lang] ?? 'en-asbab-al-nuzul-by-al-wahidi';
 }
