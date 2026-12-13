@@ -240,7 +240,7 @@ export function parseAppPath(rawPath: string): ParsedRoute {
   }
   if (normalized === '/offline') return { name: 'offline' };
   if (normalized === '/settings') return { name: 'settings' };
-  if (normalized === '/tools' || normalized === '/tools/salah') {
+  if (normalized === '/salah' || normalized === '/tools' || normalized === '/tools/salah') {
     return { name: 'tool', tool: 'salah' };
   }
   if (normalized === '/tools/qibla') return { name: 'tool', tool: 'qibla' };

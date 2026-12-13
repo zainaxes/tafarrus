@@ -88,6 +88,18 @@ const ROUTE_META: Record<string, { title: string; desc: string }> = {
     title: 'Studio Overview — Taffarus for Creators',
     desc: 'Manage your published Quran Tilawat, Naat Sharif, Bayans, and Sunni Kutub.',
   },
+  '/studio': {
+    title: 'Creator Studio — Taffarus for Creators',
+    desc: 'Manage your published Quran Tilawat, Naat Sharif, Bayans, and Sunni Kutub.',
+  },
+  '/portal': {
+    title: 'Creator Portal — Taffarus for Creators',
+    desc: 'Manage your published Quran Tilawat, Naat Sharif, Bayans, and Sunni Kutub.',
+  },
+  '/auth/callback': {
+    title: 'Completing Sign-In — Taffarus for Creators',
+    desc: 'Finalizing your Taffarus for Creators sign-in session.',
+  },
   '/upload': {
     title: 'Upload Audio or Book — Taffarus for Creators',
     desc: 'Stream MP3, M4A, or PDF releases directly to permanent archive storage.',
@@ -246,6 +258,9 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
   const isStudioRoute =
     normalizedSub === '/onboarding' ||
     normalizedSub === '/dashboard' ||
+    normalizedSub === '/studio' ||
+    normalizedSub === '/portal' ||
+    normalizedSub === '/auth/callback' ||
     normalizedSub === '/upload' ||
     normalizedSub === '/content' ||
     normalizedSub === '/profile';
@@ -601,6 +616,9 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
 
       const sectionMap: Record<string, StudioSection> = {
         '/dashboard': 'dashboard',
+        '/studio': 'dashboard',
+        '/portal': 'dashboard',
+        '/auth/callback': 'dashboard',
         '/upload': 'upload',
         '/content': 'content',
         '/profile': 'profile',

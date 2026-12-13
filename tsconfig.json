@@ -9,5 +9,6 @@
     "resolveJsonModule": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*", "App.js", "App.tsx"]
+  "include": ["src/**/*", "worker/**/*.ts", "App.js", "App.tsx"],
+  "exclude": ["node_modules", "dist", "scripts", "src/**/__tests__", "**/*.spec.ts", "**/*.spec.tsx"]
 }

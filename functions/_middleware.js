@@ -112,7 +112,7 @@ const CREATOR_PUBLIC_META = {
   },
 };
 
-const CREATOR_APP_PREFIXES = ['/login', '/onboarding', '/dashboard', '/upload', '/content', '/profile', '/admin'];
+const CREATOR_APP_PREFIXES = ['/login', '/onboarding', '/dashboard', '/studio', '/portal', '/auth/callback', '/upload', '/content', '/profile', '/admin'];
 
 const MAIN_STATIC_META = {
   '/': {
@@ -339,6 +339,9 @@ function applyGlobalSecurityHeaders(response, allowFrameEmbed = false) {
 function isKnownMainPath(normPath) {
   if (MAIN_STATIC_META[normPath]) return true;
   if (
+    normPath === '/tools' ||
+    normPath === '/salah' ||
+    normPath.startsWith('/tools/') ||
     normPath === '/auth/mobile-return' ||
     normPath === '/profile' ||
     normPath === '/courses' ||
@@ -477,6 +480,9 @@ function resolvePageMeta(hostname, normPath) {
     normPath.startsWith('/collection/') ||
     normPath.startsWith('/u/') ||
     normPath.startsWith('/embed/') ||
+    normPath === '/tools' ||
+    normPath === '/salah' ||
+    normPath.startsWith('/tools/') ||
     normPath === '/auth/mobile-return' ||
     normPath === '/creators' ||
     normPath.startsWith('/creators/');

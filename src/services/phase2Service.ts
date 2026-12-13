@@ -623,7 +623,7 @@ function normalizeServerClips(
         video_url: c.video_url || null,
         video_poster_url: c.video_poster_url || c.artwork_url || null,
         deep_link: `https://taffarus.com/clips/${encodeURIComponent(c.track_id)}`,
-      };
+      } as LamhatClip;
     });
   return enforceAntiClumpingWindow(mapped, 5, recentSources);
 }

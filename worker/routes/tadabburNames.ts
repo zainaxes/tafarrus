@@ -123,28 +123,22 @@ export function parsePageLimit(raw: string | null): number {
 
 export function encodeUtf8Base64Url(payload: string): string {
   const bytes = new TextEncoder().encode(payload);
-  if (typeof btoa === 'function') {
-    let binary = '';
-    for (let i = 0; i < bytes.length; i += 1) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
   }
-  return Buffer.from(bytes).toString('base64url');
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
 
 export function decodeUtf8Base64Url(cursor: string): string {
-  if (typeof atob === 'function') {
-    const normalized = cursor.replace(/-/g, '+').replace(/_/g, '/');
-    const padLen = (4 - (normalized.length % 4)) % 4;
-    const binary = atob(normalized + '='.repeat(padLen));
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  const normalized = cursor.replace(/-/g, '+').replace(/_/g, '/');
+  const padLen = (4 - (normalized.length % 4)) % 4;
+  const binary = atob(normalized + '='.repeat(padLen));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
   }
-  return Buffer.from(cursor, 'base64url').toString('utf8');
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
 }
 
 export function encodeOffsetCursor(offset: number, queryContext?: string): string {

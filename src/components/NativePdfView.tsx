@@ -213,6 +213,13 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             if (!resp.ok) {
               throw new Error(`Direct PDF stream returned HTTP ${resp.status}`);
             }
+            const contentLength = Number(resp.headers.get('content-length') || 0);
+            if (contentLength > 120 * 1024 * 1024) {
+              abortCtrl.abort();
+              throw new Error(
+                `This volume (${Math.round(contentLength / (1024 * 1024))} MB) is too large for in-browser full buffering. Use "Open Original PDF" or "Download PDF".`
+              );
+            }
             const buf = await resp.arrayBuffer();
             if (!buf || buf.byteLength < 64) {
               throw new Error('Received empty PDF response');

@@ -72,6 +72,9 @@ import { checkRateLimit } from './rateLimit.js';
 import { handleTadabburWorkerRequest, buildTadabburCorsHeaders } from '../src/worker/tadabbur/index.ts';
 import { handleTadabburNamesRequest } from './routes/tadabburNames.ts';
 import { handleIdentifyAudioApi } from './src/identify/route.ts';
+import { onRequest as handleReleasesLatest } from '../functions/releases/latest.json.js';
+import { onRequest as handleSbProxy } from '../functions/api/sb/[[path]].js';
+import { onRequest as handleAdminProxy } from '../functions/api/admin/[[path]].js';
 export { HalqahRoomDO } from './halqahRoomDO.js';
 export { UserConnectDO } from './userConnectDO.js';
 
@@ -88,8 +91,49 @@ const CORS_HEADERS = {
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(self), geolocation=(self), payment=()',
+  'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(self), payment=()',
 };
+
+function buildHtmlSecurityHeaders(allowFrameEmbed = false) {
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://static.cloudflareinsights.com https://challenges.cloudflare.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob: https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https:",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
+    "worker-src 'self' blob:",
+    "frame-src 'self' https://challenges.cloudflare.com",
+    allowFrameEmbed ? 'frame-ancestors *' : "frame-ancestors 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+  ].join('; ');
+  const headers = {
+    'Content-Security-Policy': csp,
+    ...SECURITY_HEADERS,
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+  };
+  if (!allowFrameEmbed) {
+    headers['X-Frame-Options'] = 'SAMEORIGIN';
+  }
+  return headers;
+}
+
+function applyHtmlSecurityHeaders(response, allowFrameEmbed = false) {
+  if (!response) return response;
+  const headers = new Headers(response.headers);
+  const sec = buildHtmlSecurityHeaders(allowFrameEmbed);
+  Object.entries(sec).forEach(([k, v]) => headers.set(k, v));
+  if (allowFrameEmbed) {
+    headers.delete('X-Frame-Options');
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB cap
 const MAX_REDIRECTS = 5;
@@ -1573,6 +1617,12 @@ const WORKER_KNOWN_NON_SSR_EXACT = new Set([
   '/courses',
   '/tadabbur',
   '/masail',
+  '/salah',
+  '/tools',
+  '/tools/salah',
+  '/tools/qibla',
+  '/tools/tasbih',
+  '/tools/hijri',
   '/auth/mobile-return',
   '/creators',
 ]);
@@ -1629,6 +1679,9 @@ const CREATOR_STUDIO_PREFIXES = [
   '/login',
   '/onboarding',
   '/dashboard',
+  '/studio',
+  '/portal',
+  '/auth/callback',
   '/upload',
   '/content',
   '/profile',
@@ -1992,9 +2045,59 @@ async function checkSupabaseConnectivity(env) {
 async function routeWorkerRequest(request, env, ctx, url, pathname) {
   const hostname = url.hostname.toLowerCase();
 
+    // Block public access to internal scratch exports
+    if (pathname === '/assets/aistudio' || pathname.startsWith('/assets/aistudio/')) {
+      return new Response('Not Found', {
+        status: 404,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex, nofollow',
+          ...SECURITY_HEADERS,
+        },
+      });
+    }
+
     // Redirect legacy creators.taffarus.com -> creator.taffarus.com
     if (hostname === 'creators.taffarus.com' && !pathname.startsWith('/api/')) {
       return Response.redirect(`https://creator.taffarus.com${pathname}${url.search}`, 301);
+    }
+
+    // Isolate Creator Studio PWA manifest & Service Worker from the listener app
+    if (hostname === 'creator.taffarus.com' && (request.method === 'GET' || request.method === 'HEAD')) {
+      if (pathname === '/manifest.json') {
+        const res = await env.ASSETS.fetch(new Request(new URL('/creator-manifest.json', url.origin).toString(), request));
+        const headers = new Headers(res.headers);
+        headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
+        headers.set('Cache-Control', 'public, max-age=300');
+        headers.set('Vary', 'Host');
+        return new Response(request.method === 'HEAD' ? null : res.body, {
+          status: res.ok ? 200 : res.status,
+          headers,
+        });
+      }
+      if (pathname === '/sw.js') {
+        const res = await env.ASSETS.fetch(new Request(new URL('/creator-sw.js', url.origin).toString(), request));
+        const headers = new Headers(res.headers);
+        headers.set('Content-Type', 'application/javascript; charset=utf-8');
+        headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+        headers.set('Vary', 'Host');
+        return new Response(request.method === 'HEAD' ? null : res.body, {
+          status: res.ok ? 200 : res.status,
+          headers,
+        });
+      }
+    }
+
+    // Unified release manifest & same-origin Supabase / Admin Edge proxies (shared with Pages Functions)
+    if (pathname === '/releases/latest.json') {
+      return handleReleasesLatest({ request, env, ctx });
+    }
+    if (pathname === '/api/sb' || pathname.startsWith('/api/sb/')) {
+      return handleSbProxy({ request, env, ctx });
+    }
+    if (pathname === '/api/admin' || pathname.startsWith('/api/admin/')) {
+      return handleAdminProxy({ request, env, ctx });
     }
 
     if (pathname === '/.well-known/apple-app-site-association' || pathname === '/.well-known/assetlinks.json') {
@@ -2084,7 +2187,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         }
         if (legalRes.ok) {
           const headers = new Headers(legalRes.headers);
-          Object.entries(SECURITY_HEADERS).forEach(([k, v]) => headers.set(k, v));
+          Object.entries(buildHtmlSecurityHeaders(false)).forEach(([k, v]) => headers.set(k, v));
           headers.set('Content-Type', 'text/html; charset=utf-8');
           headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
           return new Response(request.method === 'HEAD' ? null : legalRes.body, {
@@ -2191,7 +2294,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         return Response.redirect(creatorRedirects[normMarketingPath], 301);
       }
       if (pathname === '/') {
-        return env.ASSETS.fetch(new Request(new URL('/marketing/', url.origin).toString(), request));
+        const res = await env.ASSETS.fetch(new Request(new URL('/marketing/', url.origin).toString(), request));
+        return applyHtmlSecurityHeaders(res, false);
       }
     }
 
@@ -2217,7 +2321,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         '/marketing/legal-notice/': '/marketing/legal-notice/',
       };
       if (validMarketing[pathname]) {
-        return env.ASSETS.fetch(new Request(new URL(validMarketing[pathname], url.origin).toString(), request));
+        const res = await env.ASSETS.fetch(new Request(new URL(validMarketing[pathname], url.origin).toString(), request));
+        return applyHtmlSecurityHeaders(res, false);
       }
       if (pathname.startsWith('/marketing/assets/')) {
         const assetRes = await env.ASSETS.fetch(request);
@@ -2918,8 +3023,9 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         }
 
         const headers = new Headers(assetResponse.headers);
-        Object.entries(SECURITY_HEADERS).forEach(([k, v]) => headers.set(k, v));
-        if (!isCreatorHost && cleanPath.startsWith('/embed/')) {
+        const allowFrameEmbed = !isCreatorHost && cleanPath.startsWith('/embed/');
+        Object.entries(buildHtmlSecurityHeaders(allowFrameEmbed)).forEach(([k, v]) => headers.set(k, v));
+        if (allowFrameEmbed) {
           headers.delete('X-Frame-Options');
         }
         headers.set('Cache-Control', seo.status === 404 ? 'no-store' : 'public, max-age=0, must-revalidate');

@@ -50,7 +50,7 @@ export const StandaloneTadabburHost: React.FC<StandaloneHostProps> = ({
     };
   }, [customBridge, originUrl]);
 
-  return <TadabburApp bridge={bridge} subPath={currentPath} packContent={packContent} guideEnabled={false} />;
+  return <TadabburApp bridge={bridge} subPath={currentPath} packContent={packContent} />;
 };
 
 export default StandaloneTadabburHost;

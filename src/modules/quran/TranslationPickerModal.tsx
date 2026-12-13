@@ -145,7 +145,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
               Quran Translations · 13 Verified Languages
             </span>
             <span style={{ fontSize: 12, color: palette.textMuted }}>
-              100% Ahl-us-Sunnah wal-Jama&apos;ah editions served directly from Lawaih R2
+              100% Ahl-us-Sunnah wal-Jama&apos;ah editions served directly from Taffarus R2
             </span>
           </div>
           <button

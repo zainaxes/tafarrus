@@ -459,7 +459,7 @@ export function resolveClipBackdrop(params: {
     picked.item.url || picked.item.urls?.low || picked.item.urls?.medium || picked.item.urls?.high
   );
   const resolvedType: 'video' | 'image' =
-    !forcePoster && hasVideoUrl && backdropType !== 'image' ? 'video' : 'image';
+    !forcePoster && hasVideoUrl ? 'video' : 'image';
 
   return {
     scene: picked.scene,

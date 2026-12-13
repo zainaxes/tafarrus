@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 import { useLawaihGuide } from '../context/LawaihGuideContext';
 import {
-  LAWAIH_AI_GUIDE_ENABLED,
   TADABBUR_PALETTE,
   loadTadabburTheme,
 } from '../modules/tadabbur/tadabburState';
+
+const LAWAIH_AI_GUIDE_ENABLED = false;
 
 export interface FloatingGuideChatProps {
   /** True when rendered inside the dedicated /tadabbur section (no bottom player bar). */

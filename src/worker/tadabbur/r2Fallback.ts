@@ -664,6 +664,7 @@ export interface R2MasailManifestBook {
   book_priority: number;
   archive_identifier: string | null;
   total_volumes: number;
+  entry_chunks?: number;
   is_verified: boolean;
   created_at: number;
   volumes_manifest: Array<Record<string, unknown>>;
@@ -723,6 +724,22 @@ export async function searchR2MasailEntries(
     return true;
   };
 
+  const ocrCorruptionPenalty = (item: MasailEntryDto): number => {
+    const ur = `${item.title_ur || ''} ${item.short_answer_ur || ''}`;
+    // Corrupted Urdu OCR commonly injects mismatched ASCII brackets/pipes/tildes into Nastaliq lines.
+    if (/[\[\]{}|~^\\]/.test(ur)) return 120;
+    return 0;
+  };
+
+  const landingQualityRank = (item: MasailEntryDto): number => {
+    let rank = ocrCorruptionPenalty(item) > 0 ? -100 : 0;
+    const enAns = item.short_answer_en || '';
+    if (enAns && !enAns.includes('(see Urdu verbatim book text)')) rank += 25;
+    if (item.language === 'en') rank += 15;
+    if (item.is_essential) rank += 5;
+    return rank;
+  };
+
   if (!query) {
     if (categorySlug) {
       const catItems =
@@ -731,11 +748,17 @@ export async function searchR2MasailEntries(
           `tadabbur/masail/cat/${categorySlug}.json`,
           true
         )) ?? [];
-      return catItems.filter(matchesFilter).slice(offset, offset + limit);
+      return catItems
+        .filter(matchesFilter)
+        .sort((a, b) => landingQualityRank(b) - landingQualityRank(a))
+        .slice(offset, offset + limit);
     }
     const essential =
       (await readR2Json<MasailEntryDto[]>(bucket, 'tadabbur/masail/essential.json', true)) ?? [];
-    return essential.filter(matchesFilter).slice(offset, offset + limit);
+    return essential
+      .filter(matchesFilter)
+      .sort((a, b) => landingQualityRank(b) - landingQualityRank(a))
+      .slice(offset, offset + limit);
   }
 
   const phrase = query.toLowerCase();
@@ -751,17 +774,17 @@ export async function searchR2MasailEntries(
       )) ?? [];
   } else {
     const manifest = await loadR2MasailManifest(bucket);
-    const priorityBooks = (manifest?.books ?? []).slice(0, 6);
+    const booksToScan = manifest?.books ?? [];
     const reads: Array<Promise<MasailEntryDto[] | null>> = [
       readR2Json<MasailEntryDto[]>(bucket, 'tadabbur/masail/essential.json', true),
     ];
-    for (const b of priorityBooks) {
-      reads.push(
-        readR2Json<MasailEntryDto[]>(bucket, `tadabbur/masail/books/${b.slug}/idx/0.json`, false)
-      );
-      reads.push(
-        readR2Json<MasailEntryDto[]>(bucket, `tadabbur/masail/books/${b.slug}/idx/1.json`, false)
-      );
+    for (const b of booksToScan) {
+      const chunkCount = Math.min(3, Math.max(2, Number(b.entry_chunks) || 2));
+      for (let c = 0; c < chunkCount; c += 1) {
+        reads.push(
+          readR2Json<MasailEntryDto[]>(bucket, `tadabbur/masail/books/${b.slug}/idx/${c}.json`, false)
+        );
+      }
     }
     const batches = await Promise.all(reads);
     const seen = new Set<string>();
@@ -792,7 +815,12 @@ export async function searchR2MasailEntries(
       .join(' ');
     const s = scoreTextMatch(blob, phrase, tokens);
     if (s > 0) {
-      scored.push({ entry: item, score: s + (item.is_essential ? 5 : 0) });
+      const enBoost =
+        item.short_answer_en && !item.short_answer_en.includes('(see Urdu verbatim book text)')
+          ? 8
+          : 0;
+      const cleanScore = s + (item.is_essential ? 5 : 0) + enBoost - ocrCorruptionPenalty(item);
+      scored.push({ entry: item, score: cleanScore });
     }
   }
 

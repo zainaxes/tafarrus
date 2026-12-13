@@ -12,13 +12,77 @@ import {
 export interface EnvLike {
   AI?: { run: (model: string, input: { text: string[] }) => Promise<{ data?: number[][] }> };
   SUPABASE_URL?: string;
+  SUPABASE_ANON_KEY?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   ADMIN_API_KEY?: string;
+  REC_ADMIN_SECRET?: string;
   LAWAIH_ADMIN_EMAIL?: string;
   LAWAIH_KV?: {
     get: (key: string, type?: string) => Promise<unknown>;
     put: (key: string, value: string, opts?: { expirationTtl?: number }) => Promise<void>;
   };
+}
+
+interface ExecutionContextLike {
+  waitUntil: (promise: Promise<unknown>) => void;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function extractAdminToken(request: Request): string {
+  const xKey = request.headers.get('X-Admin-Key')?.trim();
+  if (xKey) return xKey;
+  const auth = request.headers.get('Authorization') || '';
+  return auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+}
+
+function isServerSecretToken(token: string, env: EnvLike): boolean {
+  if (!token) return false;
+  if (env.ADMIN_API_KEY && token === env.ADMIN_API_KEY) return true;
+  if (env.REC_ADMIN_SECRET && token === env.REC_ADMIN_SECRET) return true;
+  if (env.SUPABASE_SERVICE_ROLE_KEY && token === env.SUPABASE_SERVICE_ROLE_KEY) return true;
+  return false;
+}
+
+async function authorizeEmbedTrackRequest(
+  request: Request,
+  env: EnvLike,
+  trackId: string | null
+): Promise<{ authorized: boolean; isAdmin: boolean; userId?: string }> {
+  const token = extractAdminToken(request);
+  if (!token) return { authorized: false, isAdmin: false };
+  if (isServerSecretToken(token, env)) return { authorized: true, isAdmin: true };
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return { authorized: false, isAdmin: false };
+  }
+  try {
+    const userRes = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    });
+    if (!userRes.ok) return { authorized: false, isAdmin: false };
+    const user = (await userRes.json().catch(() => null)) as { id?: string } | null;
+    if (!user?.id || !UUID_RE.test(user.id)) return { authorized: false, isAdmin: false };
+
+    const cpRes = await sbFetch(env, `creator_profiles?id=eq.${user.id}&select=role,is_verified,is_banned&limit=1`);
+    const cpRows = (await cpRes.json().catch(() => [])) as Array<{ role?: string; is_verified?: boolean; is_banned?: boolean }>;
+    const cp = cpRows[0];
+    if (!cp || cp.is_banned) return { authorized: false, isAdmin: false };
+    if (cp.role === 'admin' || cp.role === 'super_admin') {
+      return { authorized: true, isAdmin: true, userId: user.id };
+    }
+    if (!cp.is_verified || !trackId || !UUID_RE.test(trackId)) {
+      return { authorized: false, isAdmin: false };
+    }
+    const trRes = await sbFetch(env, `tracks?id=eq.${encodeURIComponent(trackId)}&select=uploaded_by&limit=1`);
+    const trRows = (await trRes.json().catch(() => [])) as Array<{ uploaded_by?: string | null }>;
+    return {
+      authorized: Boolean(trRows[0] && trRows[0].uploaded_by === user.id),
+      isAdmin: false,
+      userId: user.id,
+    };
+  } catch {
+    return { authorized: false, isAdmin: false };
+  }
 }
 
 function jsonResp(body: unknown, status = 200, cors: Record<string, string> = {}, extra: Record<string, string> = {}): Response {
@@ -67,7 +131,11 @@ async function embedText(env: EnvLike, text: string): Promise<number[] | null> {
 
 async function handleEmbedTrack(request: Request, env: EnvLike, cors: Record<string, string>): Promise<Response> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
-    return jsonResp({ error: 'Supabase env unconfigured' }, 500, cors);
+    return jsonResp({ error: 'Supabase env unconfigured' }, 503, cors);
+  }
+  const token = extractAdminToken(request);
+  if (!token) {
+    return jsonResp({ error: 'Unauthorized: server secret or verified creator token required' }, 401, cors);
   }
   const body = (await request.json().catch(() => ({}))) as {
     track_id?: string;
@@ -80,7 +148,12 @@ async function handleEmbedTrack(request: Request, env: EnvLike, cors: Record<str
     audio_dna?: Record<string, unknown>;
     duration_seconds?: number;
   };
-  if (!body.track_id) return jsonResp({ error: 'track_id required' }, 400, cors);
+  const trackId = typeof body.track_id === 'string' ? body.track_id.trim() : '';
+  const authz = await authorizeEmbedTrackRequest(request, env, trackId || null);
+  if (!authz.authorized) {
+    return jsonResp({ error: 'Unauthorized: server secret or verified creator ownership required' }, 401, cors);
+  }
+  if (!trackId || !UUID_RE.test(trackId)) return jsonResp({ error: 'Valid UUID track_id required' }, 400, cors);
 
   let title = body.title || '';
   let language = body.language || 'ur';
@@ -89,7 +162,7 @@ async function handleEmbedTrack(request: Request, env: EnvLike, cors: Record<str
   let durationSec = Number(body.duration_seconds || 0);
 
   if (!title) {
-    const r = await sbFetch(env, `tracks?id=eq.${encodeURIComponent(body.track_id)}&select=title,language,album_or_collection,tags,duration_seconds,duration_sec&limit=1`);
+    const r = await sbFetch(env, `tracks?id=eq.${encodeURIComponent(trackId)}&select=title,language,album_or_collection,tags,duration_seconds,duration_sec&limit=1`);
     const rows = (await r.json().catch(() => [])) as Array<Record<string, unknown>>;
     if (rows[0]) {
       title = String(rows[0].title || '');
@@ -116,17 +189,20 @@ async function handleEmbedTrack(request: Request, env: EnvLike, cors: Record<str
   };
   if (vec) patch.embedding = formatVector(vec);
 
-  await sbFetch(env, `tracks?id=eq.${encodeURIComponent(body.track_id)}`, {
+  await sbFetch(env, `tracks?id=eq.${encodeURIComponent(trackId)}`, {
     method: 'PATCH',
     body: JSON.stringify(patch),
   });
 
-  return jsonResp({ ok: true, track_id: body.track_id, embedded: Boolean(vec), highlight_start_sec: startSec, highlight_end_sec: endSec }, 200, cors);
+  return jsonResp({ ok: true, track_id: trackId, embedded: Boolean(vec), highlight_start_sec: startSec, highlight_end_sec: endSec }, 200, cors);
 }
 
 async function handleBackfillEmbeddings(request: Request, env: EnvLike, cors: Record<string, string>): Promise<Response> {
-  const adminKey = request.headers.get('X-Admin-Key') || request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
-  if (env.ADMIN_API_KEY && adminKey !== env.ADMIN_API_KEY) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return jsonResp({ error: 'Supabase env unconfigured' }, 503, cors);
+  }
+  const adminKey = extractAdminToken(request);
+  if (!isServerSecretToken(adminKey, env)) {
     return jsonResp({ error: 'Unauthorized admin backfill' }, 401, cors);
   }
   const body = (await request.json().catch(() => ({}))) as { limit?: number };
@@ -397,7 +473,7 @@ async function fetchCandidatesAndProfile(
 export async function handleRecommenderRoutes(
   request: Request,
   env: EnvLike,
-  ctx: ExecutionContext,
+  ctx: ExecutionContextLike,
   url: URL,
   cors: Record<string, string>
 ): Promise<Response | null> {
@@ -446,7 +522,7 @@ export async function handleRecommenderRoutes(
     const hijri = getHijriContext();
 
     const { candidates, profile } = await fetchCandidatesAndProfile(env, actorId, 'autoplay', hijri.contextBucket, 120);
-    const filtered = candidates.filter((c) => c.track_id !== current_trackId);
+    const filtered = candidates.filter((c) => c.track_id !== currentTrackId);
     const queue = rankAndDiversify(filtered, profile, hijri, { surface: 'autoplay', limit });
 
     return jsonResp({ ok: true, current_track_id: currentTrackId, items: queue }, 200, cors);

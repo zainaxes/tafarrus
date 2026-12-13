@@ -509,13 +509,15 @@ export async function handleIdentifyAudioApi(
     );
   }
 
-  let form: FormData;
+  let form: { get: (name: string) => { type?: string; arrayBuffer?: () => Promise<ArrayBuffer> } | string | null };
   try {
     const copy = new Uint8Array(bounded.bytes.byteLength);
     copy.set(bounded.bytes);
-    form = await new Response(copy.buffer, {
+    form = (await new Response(copy.buffer, {
       headers: { 'content-type': rawCt },
-    }).formData();
+    }).formData()) as unknown as {
+      get: (name: string) => { type?: string; arrayBuffer?: () => Promise<ArrayBuffer> } | string | null;
+    };
   } catch {
     return respondJson(
       request,
@@ -543,7 +545,7 @@ export async function handleIdentifyAudioApi(
   }
 
   const audioField = form.get('audio') || form.get('file');
-  if (!audioField || typeof audioField === 'string') {
+  if (!audioField || typeof audioField === 'string' || typeof audioField.arrayBuffer !== 'function') {
     return respondJson(
       request,
       env,

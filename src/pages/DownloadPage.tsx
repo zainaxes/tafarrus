@@ -22,11 +22,11 @@ interface ReleaseManifest {
 const VERIFIED_ANDROID_FALLBACK_APK =
   'https://github.com/zainaxes/tafarrus/releases/download/v1.0.67/Lawaih-Android.apk';
 const VERIFIED_WINDOWS_FALLBACK =
-  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_x64-setup.exe';
+  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.73/Taffarus_1.0.73_x64-setup.exe';
 const VERIFIED_MACOS_FALLBACK =
-  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_universal.dmg';
+  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.73/Taffarus_1.0.73_universal.dmg';
 const VERIFIED_LINUX_FALLBACK =
-  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_amd64.AppImage';
+  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.73/Taffarus_1.0.73_amd64.AppImage';
 
 type DetectedOS = 'android' | 'windows' | 'macos' | 'linux' | 'ios' | 'other';
 
