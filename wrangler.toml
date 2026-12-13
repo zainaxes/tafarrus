@@ -7,7 +7,7 @@ directory = "./dist"
 binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "single-page-application"
-run_worker_first = ["/", "/index.html", "/marketing", "/marketing/*", "/wp-content/*", "/wp-includes/*", "/events", "/about-us", "/legal-notice", "/llms.txt", "/robots.txt", "/sitemap.xml", "/sitemap-index.xml", "/sitemaps/*", "/rss/*", "/releases/*", "/.well-known/*", "/api/*", "/r2/*", "/clips-bg/*", "/portraits/*", "/t/*"]
+run_worker_first = true
 
 [[r2_buckets]]
 binding = "LAWAIH_R2"

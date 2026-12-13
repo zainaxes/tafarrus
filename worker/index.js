@@ -2074,7 +2074,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         return Response.redirect(creatorRedirects[normMarketingPath], 301);
       }
       if (pathname === '/') {
-        return env.ASSETS.fetch(new Request(new URL('/marketing/index.html', url.origin).toString(), request));
+        return env.ASSETS.fetch(new Request(new URL('/marketing/', url.origin).toString(), request));
       }
     }
 
@@ -2095,9 +2095,9 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         return Response.redirect(`https://creator.taffarus.com${pathname}/${url.search}`, 301);
       }
       const validMarketing = {
-        '/marketing/events/': '/marketing/events/index.html',
-        '/marketing/about-us/': '/marketing/about-us/index.html',
-        '/marketing/legal-notice/': '/marketing/legal-notice/index.html',
+        '/marketing/events/': '/marketing/events/',
+        '/marketing/about-us/': '/marketing/about-us/',
+        '/marketing/legal-notice/': '/marketing/legal-notice/',
       };
       if (validMarketing[pathname]) {
         return env.ASSETS.fetch(new Request(new URL(validMarketing[pathname], url.origin).toString(), request));
