@@ -347,7 +347,7 @@ export async function handleMasailSearch(
 
   // 2. Non-Empty Query: KV Cache Lookup
   const normalizedRequest = {
-    v: 2,
+    v: 3,
     query: query.toLowerCase(),
     category_slug: categorySlug ?? null,
     subcategory_slug: subcategorySlug ?? null,

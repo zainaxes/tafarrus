@@ -140,10 +140,26 @@ export function scoreMasailTextCorruption(entry: {
   }
 
   // Heavy penalty for unbalanced OCR junk punctuation, stray markup angles, or Latin/digit collisions
-  if (/[\[\]{}|~^\\<>]/.test(urCombined)) {
+  if (/[\[\]{}|~^\\<>'"_]/.test(urCombined)) {
     penalty += 240;
   }
-  if (/^\s*[)0-9\]]+\s*[)0-9\]]/.test(entry.title_ur || '') || /؛\s*؛/.test(urCombined)) {
+  const titleUrTrimmed = String(entry.title_ur || '').trim();
+  if (
+    titleUrTrimmed.length > 0 &&
+    (titleUrTrimmed.length < 12 || /^\s*[\d()\[\].\-—–,;:]/.test(titleUrTrimmed))
+  ) {
+    penalty += 260;
+  }
+  if (/^\s*[)0-9\]]+\s*[)0-9\]]/.test(titleUrTrimmed) || /؛\s*؛/.test(urCombined)) {
+    penalty += 240;
+  }
+  const openParens = (urCombined.match(/\(/g) || []).length;
+  const closeParens = (urCombined.match(/\)/g) || []).length;
+  if (Math.abs(openParens - closeParens) >= 1) {
+    penalty += 220;
+  }
+  const standaloneNums = urCombined.match(/(?:^|\s)[\d٠-٩۰-۹]{1,4}(?=\s|$|[().,\-؛])/g);
+  if (standaloneNums && standaloneNums.length >= 3) {
     penalty += 240;
   }
   const digitWordCollisions = urCombined.match(/[\u0600-\u06FF]\d|\d[\u0600-\u06FF]/g);
