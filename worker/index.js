@@ -100,9 +100,9 @@ function buildHtmlSecurityHeaders(allowFrameEmbed = false) {
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://static.cloudflareinsights.com https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https:",
+    "img-src 'self' data: blob: https: https://analytics.google.com https://www.google-analytics.com https://stats.g.doubleclick.net",
     "media-src 'self' blob: https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
     "worker-src 'self' blob:",
     "frame-src 'self' https://challenges.cloudflare.com",
     allowFrameEmbed ? 'frame-ancestors *' : "frame-ancestors 'self'",
@@ -128,7 +128,7 @@ function applyHtmlSecurityHeaders(response, allowFrameEmbed = false) {
   if (allowFrameEmbed) {
     headers.delete('X-Frame-Options');
   }
-  return new Response(response.body, {
+  return new Response(response.status === 204 || response.status === 304 ? null : response.body, {
     status: response.status,
     statusText: response.statusText,
     headers,
@@ -2071,7 +2071,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         headers.set('Content-Type', 'application/manifest+json; charset=utf-8');
         headers.set('Cache-Control', 'public, max-age=300');
         headers.set('Vary', 'Host');
-        return new Response(request.method === 'HEAD' ? null : res.body, {
+        return new Response(request.method === 'HEAD' || res.status === 304 ? null : res.body, {
           status: res.ok ? 200 : res.status,
           headers,
         });
@@ -2082,7 +2082,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         headers.set('Content-Type', 'application/javascript; charset=utf-8');
         headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
         headers.set('Vary', 'Host');
-        return new Response(request.method === 'HEAD' ? null : res.body, {
+        return new Response(request.method === 'HEAD' || res.status === 304 ? null : res.body, {
           status: res.ok ? 200 : res.status,
           headers,
         });
@@ -2103,14 +2103,14 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     if (pathname === '/.well-known/apple-app-site-association' || pathname === '/.well-known/assetlinks.json') {
       const wkRes = await env.ASSETS.fetch(request);
       const wkCt = (wkRes.headers.get('content-type') || '').toLowerCase();
-      if (!wkRes.ok || wkCt.includes('text/html')) {
+      if ((!wkRes.ok && wkRes.status !== 304) || wkCt.includes('text/html')) {
         return jsonResponse({ ok: false, error: 'Not found' }, 404, 0);
       }
       const headers = new Headers(wkRes.headers);
       headers.set('Content-Type', 'application/json; charset=utf-8');
       headers.set('Cache-Control', 'public, max-age=3600');
       Object.entries(SECURITY_HEADERS).forEach(([k, v]) => headers.set(k, v));
-      return new Response(request.method === 'HEAD' ? null : wkRes.body, { status: 200, headers });
+      return new Response(request.method === 'HEAD' || wkRes.status === 304 ? null : wkRes.body, { status: wkRes.status === 304 ? 304 : 200, headers });
     }
 
     if (pathname === '/llms.txt' && !hostname.startsWith('creator.')) {
@@ -2238,7 +2238,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       const assetUrl = new URL(`/marketing${pathname}${url.search}`, url.origin);
       const assetRes = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
       const assetCt = (assetRes.headers.get('content-type') || '').toLowerCase();
-      if (assetRes.ok && !assetCt.includes('text/html')) {
+      if ((assetRes.ok || assetRes.status === 304) && !assetCt.includes('text/html')) {
         return assetRes;
       }
       return new Response(
@@ -2252,7 +2252,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     ) {
       const assetRes = await env.ASSETS.fetch(request);
       const assetCt = (assetRes.headers.get('content-type') || '').toLowerCase();
-      if (assetRes.ok && !assetCt.includes('text/html')) {
+      if ((assetRes.ok || assetRes.status === 304) && !assetCt.includes('text/html')) {
         return assetRes;
       }
       return new Response(
@@ -2327,7 +2327,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       if (pathname.startsWith('/marketing/assets/')) {
         const assetRes = await env.ASSETS.fetch(request);
         const assetCt = (assetRes.headers.get('content-type') || '').toLowerCase();
-        if (assetRes.ok && !assetCt.includes('text/html')) {
+        if ((assetRes.ok || assetRes.status === 304) && !assetCt.includes('text/html')) {
           return assetRes;
         }
       }
