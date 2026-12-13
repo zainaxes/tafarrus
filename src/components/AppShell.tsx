@@ -219,7 +219,9 @@ export const AppShell: React.FC = () => {
         const origin = getApiOrigin();
         const [feedRes, manifestRes] = await Promise.all([
           fetch(`${origin}/api/clips/feed?limit=6`).catch(() => null),
-          fetch('https://taffarusmain.taffarus.com/clips-bg/manifest.json').catch(() => null),
+          fetch('https://taffarusmain.taffarus.com/clips-bg/manifest.json')
+            .then((r) => (r.ok ? r : fetch(`${origin}/clips-bg/manifest.json`)))
+            .catch(() => fetch(`${origin}/clips-bg/manifest.json`).catch(() => null)),
         ]);
         const feedData = feedRes && feedRes.ok ? await feedRes.json() : null;
         const manifestData = manifestRes && manifestRes.ok ? await manifestRes.json() : null;

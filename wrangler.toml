@@ -17,6 +17,10 @@ bucket_name = "lawaih-updates"
 binding = "BOOKS_R2"
 bucket_name = "tadabbur-storage"
 
+[[r2_buckets]]
+binding = "MAIN_R2"
+bucket_name = "taffarus"
+
 [[d1_databases]]
 binding = "TADABBUR_DB"
 database_name = "taffarus-tadabbur-db"

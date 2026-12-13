@@ -36,6 +36,8 @@ const MAX_PROMOTE_BYTES = 120 * 1024 * 1024; // 120 MB safety cap
 const ALLOWED_STREAM_HOSTS = [
   'archive.org',
   'r2.dev',
+  'taffarus.com',
+  'tafarrus.com',
   'zainaxes.com',
   'quranicaudio.com',
   'mp3quran.net',

@@ -44,7 +44,7 @@ export async function lookupBarcodeOpenFoodFacts(
     };
   }
   const fetchImpl: typeof fetch = options.fetchImpl
-    ? options.fetchImpl
+    ? ((input, init) => (rawFetch as (...a: unknown[]) => Promise<Response>).call(globalThis, input, init)) as typeof fetch
     : (input, init) => globalThis.fetch(input, init);
 
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;

@@ -187,10 +187,13 @@ export class IbadahPackSyncService {
   }
 
   private async fetchWithTimeout(url: string, headers: Record<string, string> = {}): Promise<Response> {
-    const fn = this.fetchImpl ?? globalThis.fetch;
-    if (typeof fn !== 'function') {
+    const rawFn = this.fetchImpl ?? (typeof globalThis !== 'undefined' ? globalThis.fetch : undefined);
+    if (typeof rawFn !== 'function') {
       throw new Error('Fetch API is unavailable in this runtime.');
     }
+    const fn: typeof fetch = this.fetchImpl
+      ? ((input, init) => (rawFn as (...a: unknown[]) => Promise<Response>).call(globalThis, input, init)) as typeof fetch
+      : (input, init) => globalThis.fetch(input, init);
 
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer =
@@ -199,11 +202,33 @@ export class IbadahPackSyncService {
         : null;
 
     try {
-      return await fn(url, {
+      const primary = await fn(url, {
         method: 'GET',
         headers,
         signal: controller?.signal,
       });
+      if (
+        !primary.ok &&
+        primary.status !== 304 &&
+        !this.fetchImpl &&
+        typeof window !== 'undefined' &&
+        url.startsWith('https://tadabburstorage.taffarus.com/')
+      ) {
+        const proxyUrl = `/api/r2-tadabbur/${url.slice('https://tadabburstorage.taffarus.com/'.length).replace(/^\/+/, '')}`;
+        const proxyRes = await fn(proxyUrl, { method: 'GET', headers, signal: controller?.signal }).catch(() => null);
+        if (proxyRes && (proxyRes.ok || proxyRes.status === 304)) return proxyRes;
+      }
+      return primary;
+    } catch (err) {
+      if (
+        !this.fetchImpl &&
+        typeof window !== 'undefined' &&
+        url.startsWith('https://tadabburstorage.taffarus.com/')
+      ) {
+        const proxyUrl = `/api/r2-tadabbur/${url.slice('https://tadabburstorage.taffarus.com/'.length).replace(/^\/+/, '')}`;
+        return await fn(proxyUrl, { method: 'GET', headers, signal: controller?.signal });
+      }
+      throw err;
     } finally {
       if (timer !== null) {
         clearTimeout(timer);

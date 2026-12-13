@@ -198,7 +198,7 @@ export class BarcodeLookupService {
       };
     }
     const fn: typeof fetch = this.fetchImpl
-      ? this.fetchImpl
+      ? ((input, init) => (rawFn as (...a: unknown[]) => Promise<Response>).call(globalThis, input, init)) as typeof fetch
       : (input, init) => globalThis.fetch(input, init);
 
     const fields =

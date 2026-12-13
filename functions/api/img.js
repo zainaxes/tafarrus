@@ -16,6 +16,8 @@ const ALLOWED_IMAGE_HOST_SUFFIXES = [
   'xethub.hf.co',
   'supabase.co',
   'r2.dev',
+  'taffarus.com',
+  'tafarrus.com',
   'zainaxes.com',
   'wikimedia.org',
   'wikipedia.org',

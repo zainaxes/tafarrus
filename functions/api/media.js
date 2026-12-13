@@ -37,6 +37,8 @@ const ALLOWED_MEDIA_HOST_SUFFIXES = [
   'xethub.hf.co',
   'supabase.co',
   'r2.dev',
+  'taffarus.com',
+  'tafarrus.com',
   'zainaxes.com',
   'alahazrat.net',
   'alahazrat.info',

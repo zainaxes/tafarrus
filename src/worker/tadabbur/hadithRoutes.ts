@@ -1,5 +1,12 @@
 import { readValidatedJsonObject, tadabburError, tadabburJson } from './cors';
 import {
+  loadR2SihahChapterEntries,
+  loadR2SihahChapters,
+  loadR2SihahEntryById,
+  loadR2SihahMeta,
+  searchR2SihahEntries,
+} from './r2Fallback';
+import {
   buildSafeFts5Query,
   buildSearchCacheKey,
   clampInt,
@@ -92,7 +99,13 @@ export async function handleHadithMeta(
   if (env.SEARCH_KV) {
     try {
       const cached = (await env.SEARCH_KV.get(cacheKey, 'json')) as Record<string, unknown> | null;
-      if (cached && Array.isArray(cached.books)) {
+      if (
+        cached &&
+        Array.isArray(cached.books) &&
+        cached.books.length > 0 &&
+        Array.isArray(cached.featured_foundations) &&
+        cached.featured_foundations.length > 0
+      ) {
         return tadabburJson(
           request,
           env,
@@ -162,7 +175,7 @@ export async function handleHadithMeta(
     ).all<HadithEntryDbRow>(),
   ]);
 
-  const books = (booksRes.results || []).map((b) => ({
+  let books = (booksRes.results || []).map((b) => ({
     ...b,
     is_published: Boolean(b.is_published),
   }));
@@ -170,7 +183,29 @@ export async function handleHadithMeta(
   const topics = topicsRes.results || [];
   const portion1Topics = topics.filter((t) => t.portion === 'aqeedah_foundations');
   const portion2Topics = topics.filter((t) => t.portion === 'everyday_sunnah');
-  const featuredFoundations = (featuredRes.results || []).map(hydrateHadithEntry);
+  let featuredFoundations = (featuredRes.results || []).map(hydrateHadithEntry);
+
+  if (featuredFoundations.length === 0 && env.BOOKS_R2) {
+    const r2Meta = await loadR2SihahMeta(env.BOOKS_R2);
+    if (r2Meta) {
+      if (books.length === 0) {
+        books = r2Meta.books;
+      } else {
+        const bySlug = new Map(r2Meta.books.map((rb) => [rb.slug, rb]));
+        books = books.map((b) => {
+          const rb = bySlug.get(b.slug);
+          return rb
+            ? {
+                ...b,
+                total_hadiths: b.total_hadiths > 0 ? b.total_hadiths : rb.total_hadiths,
+                is_published: b.is_published || rb.is_published,
+              }
+            : b;
+        });
+      }
+      featuredFoundations = r2Meta.featured_foundations;
+    }
+  }
 
   const payload = {
     ok: true,
@@ -181,7 +216,7 @@ export async function handleHadithMeta(
     featured_foundations: featuredFoundations,
   };
 
-  if (env.SEARCH_KV) {
+  if (env.SEARCH_KV && featuredFoundations.length > 0) {
     try {
       await env.SEARCH_KV.put(cacheKey, JSON.stringify(payload), {
         expirationTtl: SEARCH_CACHE_TTL_SECONDS,
@@ -290,7 +325,18 @@ export async function handleHadithSearch(
       .bind(...params)
       .all<HadithEntryDbRow>();
 
-    const results = (rowsRes.results || []).map(hydrateHadithEntry);
+    let results = (rowsRes.results || []).map(hydrateHadithEntry);
+    if (results.length === 0 && env.BOOKS_R2) {
+      const r2Res = await searchR2SihahEntries(env.BOOKS_R2, {
+        query: '',
+        bookSlug,
+        portionTag,
+        topicSlug,
+        limit,
+        offset,
+      });
+      results = r2Res.results;
+    }
     return tadabburJson(request, env, {
       ok: true,
       corpus_version: corpusVersion,
@@ -315,7 +361,7 @@ export async function handleHadithSearch(
   if (env.SEARCH_KV) {
     try {
       const cached = (await env.SEARCH_KV.get(cacheKey, 'json')) as Record<string, unknown> | null;
-      if (cached && Array.isArray(cached.results)) {
+      if (cached && Array.isArray(cached.results) && cached.results.length > 0) {
         return tadabburJson(
           request,
           env,
@@ -510,22 +556,39 @@ export async function handleHadithSearch(
     results = hydrated.slice(offset, offset + limit);
   }
 
+  let r2ExactCitation = false;
+  let usedR2Fallback = false;
+  if (results.length === 0 && env.BOOKS_R2) {
+    const r2Res = await searchR2SihahEntries(env.BOOKS_R2, {
+      query,
+      bookSlug,
+      portionTag,
+      topicSlug,
+      limit,
+      offset,
+    });
+    results = r2Res.results;
+    r2ExactCitation = r2Res.exactCitationMatched;
+    usedR2Fallback = results.length > 0;
+  }
+
+  const exactCitationMatched = exactIds.length > 0 || r2ExactCitation;
   const matchConfidence = classifyMatchConfidence({
     resultCount: results.length,
     topVectorScore: vectorRes.topScore,
-    hasFtsMatch: ftsIds.length > 0,
-    hasExactCitation: exactIds.length > 0,
+    hasFtsMatch: ftsIds.length > 0 || usedR2Fallback,
+    hasExactCitation: exactCitationMatched,
   });
 
   const payload = {
     ok: true,
     corpus_version: corpusVersion,
-    exact_citation_matched: exactIds.length > 0,
+    exact_citation_matched: exactCitationMatched,
     match_confidence: matchConfidence,
     results,
   };
 
-  if (env.SEARCH_KV) {
+  if (env.SEARCH_KV && results.length > 0) {
     try {
       await env.SEARCH_KV.put(cacheKey, JSON.stringify(payload), {
         expirationTtl: SEARCH_CACHE_TTL_SECONDS,
@@ -597,7 +660,20 @@ export async function handleHadithBookChapters(
       .all<Record<string, unknown>>(),
   ]);
 
-  if (!bookRow) {
+  let book = bookRow
+    ? { ...bookRow, is_published: Boolean(bookRow.is_published) }
+    : null;
+  let chapters = chaptersRes.results || [];
+
+  if ((!book || chapters.length === 0) && env.BOOKS_R2) {
+    const r2Data = await loadR2SihahChapters(env.BOOKS_R2, bookSlug);
+    if (r2Data) {
+      book = r2Data.book;
+      chapters = r2Data.chapters;
+    }
+  }
+
+  if (!book) {
     return tadabburError(request, env, 404, 'BOOK_NOT_FOUND', 'Hadith book not found.');
   }
 
@@ -606,11 +682,8 @@ export async function handleHadithBookChapters(
     env,
     {
       ok: true,
-      book: {
-        ...bookRow,
-        is_published: Boolean(bookRow.is_published),
-      },
-      chapters: chaptersRes.results || [],
+      book,
+      chapters,
     },
     { cacheControl: 'public, max-age=300' }
   );
@@ -680,11 +753,29 @@ export async function handleHadithChapterEntries(
       .all<HadithEntryDbRow>(),
   ]);
 
-  if (!chapterRow) {
+  let activeChapter = chapterRow;
+  let total = Number(countRow?.total || 0);
+  let results = (entriesRes.results || []).map(hydrateHadithEntry);
+
+  if ((!activeChapter || results.length === 0) && env.BOOKS_R2) {
+    const r2Chapter = await loadR2SihahChapterEntries(
+      env.BOOKS_R2,
+      bookSlug,
+      chapterId,
+      page,
+      limit
+    );
+    if (r2Chapter) {
+      activeChapter = r2Chapter.chapter;
+      total = r2Chapter.total;
+      results = r2Chapter.results;
+    }
+  }
+
+  if (!activeChapter) {
     return tadabburError(request, env, 404, 'CHAPTER_NOT_FOUND', 'Hadith chapter not found.');
   }
 
-  const total = Number(countRow?.total || 0);
   const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
 
   return tadabburJson(
@@ -693,12 +784,12 @@ export async function handleHadithChapterEntries(
     {
       ok: true,
       book_slug: bookSlug,
-      chapter: chapterRow,
+      chapter: activeChapter,
       page,
       limit,
       total,
       total_pages: totalPages,
-      results: (entriesRes.results || []).map(hydrateHadithEntry),
+      results,
     },
     { cacheControl: 'public, max-age=300' }
   );
@@ -740,6 +831,25 @@ export async function handleHadithEntryById(
   )
     .bind(id)
     .first<HadithEntryDbRow>();
+
+  if (!row && env.BOOKS_R2) {
+    const r2Resolved = await loadR2SihahEntryById(env.BOOKS_R2, id);
+    if (r2Resolved) {
+      return tadabburJson(
+        request,
+        env,
+        {
+          ok: true,
+          entry: r2Resolved.entry,
+          neighbors: {
+            prev: r2Resolved.prev,
+            next: r2Resolved.next,
+          },
+        },
+        { cacheControl: 'public, max-age=300' }
+      );
+    }
+  }
 
   if (!row) {
     return tadabburError(request, env, 404, 'ENTRY_NOT_FOUND', 'Hadith entry not found.');

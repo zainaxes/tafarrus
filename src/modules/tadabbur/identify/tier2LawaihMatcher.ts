@@ -83,8 +83,8 @@ export async function runTier2LawaihMatch(
     return { tier: 2, matched: false, kind: 'no_speech' };
   }
 
-  const fetchFn = options?.fetchImpl ?? (typeof fetch !== 'undefined' ? fetch : null);
-  if (!fetchFn) {
+  const rawFetch = options?.fetchImpl ?? (typeof fetch !== 'undefined' ? fetch : null);
+  if (!rawFetch) {
     return {
       tier: 2,
       matched: false,
@@ -93,6 +93,9 @@ export async function runTier2LawaihMatch(
       message: 'Network fetch is unavailable in this environment.',
     };
   }
+  const fetchFn: typeof fetch = options?.fetchImpl
+    ? ((input, init) => (rawFetch as (...a: unknown[]) => Promise<Response>).call(globalThis, input, init)) as typeof fetch
+    : (input, init) => globalThis.fetch(input, init);
 
   const formData = new FormData();
   formData.append('audio', wavBlob, 'identify.wav');

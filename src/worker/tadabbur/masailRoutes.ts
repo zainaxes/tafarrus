@@ -1,5 +1,10 @@
 import { readValidatedJsonObject, tadabburError, tadabburJson } from './cors';
 import {
+  loadR2MasailEntryById,
+  loadR2MasailManifest,
+  searchR2MasailEntries,
+} from './r2Fallback';
+import {
   buildSearchCacheKey,
   clampInt,
   classifyMatchConfidence,
@@ -100,7 +105,11 @@ export async function handleMasailCategories(
   if (env.SEARCH_KV) {
     try {
       const cached = (await env.SEARCH_KV.get(cacheKey, 'json')) as Record<string, unknown> | null;
-      if (cached && Array.isArray(cached.categories)) {
+      const cachedCats = Array.isArray(cached?.categories)
+        ? (cached.categories as Array<{ published_count?: number }>)
+        : [];
+      const hasPublishedCounts = cachedCats.some((c) => Number(c?.published_count || 0) > 0);
+      if (cached && cachedCats.length > 0 && hasPublishedCounts) {
         return tadabburJson(
           request,
           env,
@@ -153,6 +162,18 @@ export async function handleMasailCategories(
     parentCountMap.set(row.category_slug, Number(row.cnt || 0));
   }
 
+  if (parentCountMap.size === 0 && subCountMap.size === 0 && env.BOOKS_R2) {
+    const r2Manifest = await loadR2MasailManifest(env.BOOKS_R2);
+    if (r2Manifest) {
+      for (const [k, v] of Object.entries(r2Manifest.parent_counts || {})) {
+        parentCountMap.set(k, Number(v || 0));
+      }
+      for (const [k, v] of Object.entries(r2Manifest.sub_counts || {})) {
+        subCountMap.set(k, Number(v || 0));
+      }
+    }
+  }
+
   const parents: MasailCategoryNode[] = [];
   const parentMap = new Map<string, MasailCategoryNode>();
   let totalSubcategories = 0;
@@ -202,7 +223,7 @@ export async function handleMasailCategories(
     categories: parents,
   };
 
-  if (env.SEARCH_KV) {
+  if (env.SEARCH_KV && parentCountMap.size > 0) {
     try {
       await env.SEARCH_KV.put(cacheKey, JSON.stringify(payload), {
         expirationTtl: SEARCH_CACHE_TTL_SECONDS,
@@ -294,7 +315,16 @@ export async function handleMasailSearch(
       .bind(...params)
       .all<MasailEntryDbRow>();
 
-    const results = (rowsRes.results || []).map(hydrateMasailEntry);
+    let results = (rowsRes.results || []).map(hydrateMasailEntry);
+    if (results.length === 0 && env.BOOKS_R2) {
+      results = await searchR2MasailEntries(env.BOOKS_R2, {
+        query: '',
+        categorySlug,
+        subcategorySlug,
+        limit,
+        offset,
+      });
+    }
     return tadabburJson(request, env, {
       ok: true,
       corpus_version: corpusVersion,
@@ -318,7 +348,7 @@ export async function handleMasailSearch(
   if (env.SEARCH_KV) {
     try {
       const cached = (await env.SEARCH_KV.get(cacheKey, 'json')) as Record<string, unknown> | null;
-      if (cached && Array.isArray(cached.results)) {
+      if (cached && Array.isArray(cached.results) && cached.results.length > 0) {
         return tadabburJson(
           request,
           env,
@@ -461,10 +491,22 @@ export async function handleMasailSearch(
     results = hydrated.slice(offset, offset + limit);
   }
 
+  let usedR2Fallback = false;
+  if (results.length === 0 && env.BOOKS_R2) {
+    results = await searchR2MasailEntries(env.BOOKS_R2, {
+      query,
+      categorySlug,
+      subcategorySlug,
+      limit,
+      offset,
+    });
+    usedR2Fallback = results.length > 0;
+  }
+
   const matchConfidence = classifyMatchConfidence({
     resultCount: results.length,
     topVectorScore: vectorRes.topScore,
-    hasFtsMatch: ftsIds.length > 0,
+    hasFtsMatch: ftsIds.length > 0 || usedR2Fallback,
   });
 
   const payload = {
@@ -475,7 +517,7 @@ export async function handleMasailSearch(
     results,
   };
 
-  if (env.SEARCH_KV) {
+  if (env.SEARCH_KV && results.length > 0) {
     try {
       await env.SEARCH_KV.put(cacheKey, JSON.stringify(payload), {
         expirationTtl: SEARCH_CACHE_TTL_SECONDS,
@@ -529,6 +571,22 @@ export async function handleMasailEntryById(
   )
     .bind(id)
     .first<MasailEntryDbRow>();
+
+  if (!row && env.BOOKS_R2) {
+    const r2Entry = await loadR2MasailEntryById(env.BOOKS_R2, id);
+    if (r2Entry) {
+      return tadabburJson(
+        request,
+        env,
+        {
+          ok: true,
+          disclaimer: MASAIL_DISCLAIMER,
+          entry: r2Entry,
+        },
+        { cacheControl: 'public, max-age=300' }
+      );
+    }
+  }
 
   if (!row) {
     return tadabburError(request, env, 404, 'ENTRY_NOT_FOUND', 'Masail entry not found.');
@@ -586,7 +644,7 @@ export async function handleMasailBooks(
     created_at: number;
   }>();
 
-  const books = (rowsRes.results || []).map((row) => {
+  let books = (rowsRes.results || []).map((row) => {
     const volumes = safeJsonParse<Array<Record<string, unknown>>>(row.volumes_manifest_json, []).map(
       (vol) => {
         const r2Key = typeof vol.r2_key === 'string' ? vol.r2_key.replace(/^\/+/, '') : '';
@@ -619,6 +677,39 @@ export async function handleMasailBooks(
       volumes_manifest: volumes,
     };
   });
+
+  if (books.length === 0 && env.BOOKS_R2) {
+    const r2Manifest = await loadR2MasailManifest(env.BOOKS_R2);
+    if (r2Manifest && Array.isArray(r2Manifest.books)) {
+      books = r2Manifest.books.map((b) => ({
+        slug: b.slug,
+        title_en: b.title_en,
+        title_ur: b.title_ur,
+        author_en: b.author_en,
+        author_ur: b.author_ur,
+        language: b.language,
+        madhab: b.madhab,
+        book_priority: b.book_priority,
+        archive_identifier: b.archive_identifier,
+        total_volumes: b.total_volumes,
+        is_verified: Boolean(b.is_verified),
+        created_at: b.created_at,
+        r2_manifest_url: `${r2Base}/tadabbur/masail/books/${encodeURIComponent(b.slug)}/manifest.json`,
+        volumes_manifest: (b.volumes_manifest || []).map((vol) => {
+          const r2Key = typeof vol.r2_key === 'string' ? vol.r2_key.replace(/^\/+/, '') : '';
+          return {
+            ...vol,
+            r2_url:
+              typeof vol.r2_url === 'string' && vol.r2_url
+                ? vol.r2_url
+                : r2Key
+                ? `${r2Base}/${r2Key}`
+                : undefined,
+          };
+        }),
+      }));
+    }
+  }
 
   return tadabburJson(
     request,

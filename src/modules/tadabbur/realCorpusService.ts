@@ -618,7 +618,37 @@ export function getAyahAudioUrl(
 }
 
 async function fetchJsonSafe<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+  const tryFetch = async (target: string): Promise<Response> => globalThis.fetch(target);
+  const canFallbackToProxy =
+    typeof window !== 'undefined' &&
+    typeof window.location?.origin === 'string' &&
+    /^https?:/i.test(window.location.origin) &&
+    url.startsWith('https://tadabburstorage.taffarus.com/');
+
+  let res: Response | null = null;
+  let primaryErr: unknown = null;
+  try {
+    res = await tryFetch(url);
+  } catch (err) {
+    primaryErr = err;
+  }
+
+  if ((!res || !res.ok) && canFallbackToProxy) {
+    const proxyUrl = `/api/r2-tadabbur/${url.slice('https://tadabburstorage.taffarus.com/'.length).replace(/^\/+/, '')}`;
+    try {
+      const proxyRes = await tryFetch(proxyUrl);
+      if (proxyRes.ok) {
+        return (await proxyRes.json()) as T;
+      }
+      res = proxyRes;
+    } catch {
+      // Keep original status/error below
+    }
+  }
+
+  if (!res) {
+    throw primaryErr instanceof Error ? primaryErr : new Error(`Network failure loading ${url}`);
+  }
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} loading ${url}`);
   }

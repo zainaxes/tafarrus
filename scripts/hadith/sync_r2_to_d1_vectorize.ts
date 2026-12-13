@@ -755,7 +755,7 @@ async function main(): Promise<void> {
   if (!dryRun) {
     const accountId = (process.env.CLOUDFLARE_ACCOUNT_ID || '').trim();
     const token = (process.env.CLOUDFLARE_API_TOKEN || '').trim();
-    const dbId = (process.env.CLOUDFLARE_D1_DATABASE_ID || 'b52360a4-69c0-46ec-9d91-483a31d3f7d6').trim();
+    const dbId = (process.env.CLOUDFLARE_D1_DATABASE_ID || 'eb93ae9e-8b51-46a1-95c1-e36eaafcad68').trim();
     if (!accountId || !token) {
       throw new Error('CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required unless --dry-run is specified.');
     }

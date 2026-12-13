@@ -35,6 +35,11 @@ except ImportError:
     rf_fuzz = None
 
 try:
+    import lxml  # type: ignore  # noqa: F401
+except ImportError:
+    pass
+
+try:
     from bs4 import BeautifulSoup  # type: ignore
 except ImportError:
     BeautifulSoup = None
@@ -169,6 +174,9 @@ def partial_match_score(needle: str, haystack: str) -> float:
     if a in b or b in a:
         return 100.0
     shorter, longer = (a, b) if len(a) <= len(b) else (b, a)
+    s_tokens = shorter.split()
+    if len(s_tokens) >= 3 and (sum(1 for t in s_tokens if t in longer) / len(s_tokens)) < 0.35:
+        return 0.0
     m = SequenceMatcher(None, shorter, longer)
     best = 0.0
     for block in m.get_matching_blocks():
@@ -259,11 +267,55 @@ def parse_hocr_bytes(raw_bytes: bytes, is_gzipped: bool = True) -> Dict[int, Hoc
     Parses an hOCR HTML (gzipped or plain) document into `pdf_page_index -> HocrPage`
     carrying page dimensions and `ocr_line` / `ocr_par` bounding boxes + `x_wconf`.
     """
-    html_text = gzip.decompress(raw_bytes).decode("utf-8", errors="replace") if is_gzipped else raw_bytes.decode("utf-8", errors="replace")
+    decompressed = gzip.decompress(raw_bytes) if is_gzipped else raw_bytes
     pages: Dict[int, HocrPage] = {}
 
+    try:
+        from lxml import etree as _lxml_etree  # type: ignore
+
+        root = _lxml_etree.fromstring(decompressed, _lxml_etree.HTMLParser(recover=True))
+        if root is not None:
+            page_xpath = _lxml_etree.XPath(".//*[contains(concat(' ', normalize-space(@class), ' '), ' ocr_page ')]")
+            line_xpath = _lxml_etree.XPath(
+                ".//*[contains(concat(' ', normalize-space(@class), ' '), ' ocr_line ') or contains(concat(' ', normalize-space(@class), ' '), ' ocr_par ')]"
+            )
+            for idx, pnode in enumerate(page_xpath(root), start=1):
+                title_attr = pnode.attrib.get("title", "")
+                m_page = BBOX_TITLE_RE.search(title_attr)
+                width = int(m_page.group(3)) if m_page else 1000
+                height = int(m_page.group(4)) if m_page else 1400
+                lines: List[HocrLineBox] = []
+                for lnode in line_xpath(pnode):
+                    lt = lnode.attrib.get("title", "")
+                    mb = BBOX_TITLE_RE.search(lt)
+                    if not mb:
+                        continue
+                    bbox = (int(mb.group(1)), int(mb.group(2)), int(mb.group(3)), int(mb.group(4)))
+                    text = re.sub(r"\s+", " ", "".join(lnode.itertext())).strip()
+                    if not text:
+                        continue
+                    word_confs: List[int] = []
+                    for desc in lnode.iter():
+                        dt = desc.attrib.get("title")
+                        if dt and "x_wconf" in dt:
+                            for wc in X_WCONF_RE.finditer(dt):
+                                word_confs.append(int(wc.group(1)))
+                    avg_conf = (sum(word_confs) / len(word_confs) / 100.0) if word_confs else None
+                    lines.append(HocrLineBox(text=text, bbox=bbox, wconf=avg_conf))
+                pages[idx] = HocrPage(pdf_page_index=idx, width=max(1, width), height=max(1, height), lines=lines)
+            if pages:
+                return pages
+    except Exception:
+        pass
+
+    html_text = decompressed.decode("utf-8", errors="replace")
+
     if BeautifulSoup is not None:
-        soup = BeautifulSoup(html_text, "lxml") if "lxml" in sys.modules else BeautifulSoup(html_text, "html.parser")
+        try:
+            import lxml.etree  # type: ignore  # noqa: F401
+            soup = BeautifulSoup(html_text, "lxml")
+        except Exception:
+            soup = BeautifulSoup(html_text, "html.parser")
         page_nodes = soup.find_all(class_="ocr_page")
         for idx, pnode in enumerate(page_nodes, start=1):
             title_attr = pnode.get("title", "")
@@ -921,32 +973,70 @@ def upsert_entries_to_d1(
     """
     for start in range(0, len(entries), batch_size):
         chunk = entries[start : start + batch_size]
-        for entry in chunk:
+        # D1 allows up to 100 bound params per statement; 18 params * 5 rows = 90 params
+        sub_batch = 5
+        multi_sql_prefix = """
+        INSERT INTO masail_entries (
+          id, book_slug, language, category_slug, subcategory_slug,
+          title_en, title_ur, ruling_tag, short_answer_en, short_answer_ur,
+          verbatim_text, conditions_json, user_questions_text, is_essential,
+          pdf_ref_json, ocr_confidence, verification_status, content_sha256, updated_at
+        ) VALUES """
+        multi_sql_suffix = """
+        ON CONFLICT(id) DO UPDATE SET
+          category_slug = excluded.category_slug,
+          subcategory_slug = excluded.subcategory_slug,
+          title_en = excluded.title_en,
+          title_ur = excluded.title_ur,
+          ruling_tag = excluded.ruling_tag,
+          short_answer_en = excluded.short_answer_en,
+          short_answer_ur = excluded.short_answer_ur,
+          verbatim_text = excluded.verbatim_text,
+          conditions_json = excluded.conditions_json,
+          user_questions_text = excluded.user_questions_text,
+          is_essential = excluded.is_essential,
+          pdf_ref_json = excluded.pdf_ref_json,
+          ocr_confidence = excluded.ocr_confidence,
+          verification_status = excluded.verification_status,
+          content_sha256 = excluded.content_sha256,
+          updated_at = unixepoch()
+        """
+        for s_idx in range(0, len(chunk), sub_batch):
+            sub = chunk[s_idx : s_idx + sub_batch]
+            placeholders = ", ".join(
+                "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, unixepoch())"
+                for _ in sub
+            )
+            params: List[Any] = []
+            for entry in sub:
+                params.extend(
+                    [
+                        entry.id,
+                        entry.book_slug,
+                        entry.language,
+                        entry.category_slug,
+                        entry.subcategory_slug,
+                        entry.title_en,
+                        entry.title_ur,
+                        entry.ruling_tag,
+                        entry.short_answer_en,
+                        entry.short_answer_ur,
+                        entry.verbatim_text,
+                        entry.conditions_json,
+                        entry.user_questions_text,
+                        entry.is_essential,
+                        entry.pdf_ref_json,
+                        entry.ocr_confidence,
+                        entry.verification_status,
+                        entry.content_sha256,
+                    ]
+                )
             cf_d1_execute(
                 account_id,
                 api_token,
                 database_id,
-                upsert_sql,
-                [
-                    entry.id,
-                    entry.book_slug,
-                    entry.language,
-                    entry.category_slug,
-                    entry.subcategory_slug,
-                    entry.title_en,
-                    entry.title_ur,
-                    entry.ruling_tag,
-                    entry.short_answer_en,
-                    entry.short_answer_ur,
-                    entry.verbatim_text,
-                    entry.conditions_json,
-                    entry.user_questions_text,
-                    entry.is_essential,
-                    entry.pdf_ref_json,
-                    entry.ocr_confidence,
-                    entry.verification_status,
-                    entry.content_sha256,
-                ],
+                multi_sql_prefix + placeholders + multi_sql_suffix,
+                params,
             )
         print(f"  [D1] Upserted {min(start + batch_size, len(entries))}/{len(entries)} Masail rows")
 
@@ -1006,7 +1096,8 @@ def run_pipeline(args: argparse.Namespace) -> int:
         obj = r2.get_object(Bucket=args.r2_bucket, Key=DEFAULT_MANIFEST_KEY)
         manifest = json.loads(obj["Body"].read().decode("utf-8"))
 
-    books_list = manifest.get("books", [])
+    raw_books = manifest.get("books", [])
+    books_list = list(raw_books.values()) if isinstance(raw_books, dict) else (raw_books or [])
     selected_books = (
         books_list
         if args.book == "all"
@@ -1120,7 +1211,7 @@ def run_pipeline(args: argparse.Namespace) -> int:
 
         account_id = os.environ["CF_ACCOUNT_ID"]
         api_token = os.environ["CF_API_TOKEN"]
-        database_id = os.environ.get("D1_DATABASE_ID", "b52360a4-69c0-46ec-9d91-483a31d3f7d6")
+        database_id = os.environ.get("D1_DATABASE_ID", "eb93ae9e-8b51-46a1-95c1-e36eaafcad68")
 
         cfg_meta = chapter_map.get("books", {}).get(book_slug, {})
         book_row = {
@@ -1129,7 +1220,7 @@ def run_pipeline(args: argparse.Namespace) -> int:
             "title_ur": book.get("title_ur") or cfg_meta.get("title_ur"),
             "author_en": book.get("author_en") or cfg_meta.get("author_en"),
             "author_ur": book.get("author_ur") or cfg_meta.get("author_ur"),
-            "language": book.get("language") or cfg_meta.get("language") or "en",
+            "language": book.get("language") or book.get("lang") or cfg_meta.get("language") or "en",
             "book_priority": book.get("book_priority") or cfg_meta.get("book_priority") or 10,
             "archive_identifier": book.get("archive_identifier"),
             "total_volumes": max(1, len(volumes)),

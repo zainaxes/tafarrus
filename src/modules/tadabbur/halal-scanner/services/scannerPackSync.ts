@@ -67,7 +67,7 @@ export async function syncScannerPackFromR2(params: {
     return { updated: false, reason: 'no_fetch' };
   }
   const fetchImpl: typeof fetch = params.fetchImpl
-    ? params.fetchImpl
+    ? ((input, init) => (rawFetch as (...a: unknown[]) => Promise<Response>).call(globalThis, input, init)) as typeof fetch
     : (input, init) => globalThis.fetch(input, init);
 
   const storage = params.storage ?? createDefaultScannerStorage();

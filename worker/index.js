@@ -70,6 +70,7 @@ import { handleVoiceSearchApi } from './routes/voiceSearch.js';
 import { handleCorsPreflight, withCors } from './cors.js';
 import { checkRateLimit } from './rateLimit.js';
 import { handleTadabburWorkerRequest, buildTadabburCorsHeaders } from '../src/worker/tadabbur/index.ts';
+import { handleTadabburNamesRequest } from './routes/tadabburNames.ts';
 import { handleIdentifyAudioApi } from './src/identify/route.ts';
 export { HalqahRoomDO } from './halqahRoomDO.js';
 export { UserConnectDO } from './userConnectDO.js';
@@ -100,6 +101,8 @@ const ALLOWED_IMAGE_HOST_SUFFIXES = [
   'xethub.hf.co',
   'supabase.co',
   'r2.dev',
+  'taffarus.com',
+  'tafarrus.com',
   'zainaxes.com',
   'wikimedia.org',
   'wikipedia.org',
@@ -349,7 +352,24 @@ async function fetchWithSafeRedirects(
   return lastResult;
 }
 
-async function handleImageProxy(request) {
+function resolveBoundR2Target(parsedUrl, env) {
+  if (!parsedUrl || !env) return null;
+  const host = parsedUrl.hostname.toLowerCase();
+  const key = decodeURIComponent(parsedUrl.pathname.replace(/^\/+/, ''));
+  if (!key || key.includes('..') || key.includes('\\') || key.includes('\0')) return null;
+  if (host === 'taffarusmain.taffarus.com' || host === 'media.taffarus.com') {
+    return env.MAIN_R2 ? { bucket: env.MAIN_R2, key } : env.LAWAIH_R2 ? { bucket: env.LAWAIH_R2, key } : null;
+  }
+  if (host === 'cdn.taffarus.com' || host === 'assets.taffarus.com') {
+    return env.LAWAIH_R2 ? { bucket: env.LAWAIH_R2, key } : env.MAIN_R2 ? { bucket: env.MAIN_R2, key } : null;
+  }
+  if (host === 'tadabburstorage.taffarus.com') {
+    return env.BOOKS_R2 ? { bucket: env.BOOKS_R2, key } : null;
+  }
+  return null;
+}
+
+async function handleImageProxy(request, env) {
   const reqUrl = new URL(request.url);
   const initialUrl = parseAllowlistedUrl(
     reqUrl.searchParams.get('url'),
@@ -357,6 +377,28 @@ async function handleImageProxy(request) {
   );
   if (!initialUrl) {
     return jsonResponse({ error: 'Invalid or disallowed image URL' }, 400, 0);
+  }
+
+  const r2Direct = resolveBoundR2Target(initialUrl, env);
+  if (r2Direct) {
+    const obj = await r2Direct.bucket.get(r2Direct.key);
+    if (obj && obj.size && obj.size <= MAX_IMAGE_BYTES) {
+      const headers = new Headers({
+        'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400',
+        ...SECURITY_HEADERS,
+        ...CORS_HEADERS,
+      });
+      if (typeof obj.writeHttpMetadata === 'function') obj.writeHttpMetadata(headers);
+      if (!headers.get('Content-Type') || headers.get('Content-Type') === 'application/octet-stream') {
+        const ext = r2Direct.key.split('.').pop()?.toLowerCase() || '';
+        headers.set(
+          'Content-Type',
+          ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'avif' ? 'image/avif' : 'image/jpeg'
+        );
+      }
+      headers.set('Content-Length', String(obj.size));
+      return new Response(request.method === 'HEAD' ? null : obj.body, { status: 200, headers });
+    }
   }
 
   const { upstream, errorStatus, errorMessage } = await fetchWithSafeRedirects(
@@ -408,7 +450,10 @@ async function handleImageProxy(request) {
   });
 }
 
-async function handleMediaProxy(request, options = {}) {
+async function handleMediaProxy(request, envOrOptions = {}, maybeOptions = {}) {
+  const hasEnv = envOrOptions && ('LAWAIH_R2' in envOrOptions || 'MAIN_R2' in envOrOptions || 'BOOKS_R2' in envOrOptions || 'SUPABASE_URL' in envOrOptions);
+  const env = hasEnv ? envOrOptions : null;
+  const options = hasEnv ? maybeOptions : envOrOptions;
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return jsonResponse({ error: 'Method not allowed' }, 405, 0);
   }
@@ -430,6 +475,54 @@ async function handleMediaProxy(request, options = {}) {
     hostLower.endsWith('radiojar.com') ||
     hostLower.endsWith('zeno.fm') ||
     hostLower.endsWith('quranradio.org');
+
+  if (!isLiveRadio && env) {
+    const r2Direct = resolveBoundR2Target(initialUrl, env);
+    if (r2Direct) {
+      const rangeHeader = request.headers.get('range');
+      let r2Range;
+      if (rangeHeader) {
+        const m = rangeHeader.match(/^bytes=(\d*)-(\d*)$/i);
+        if (m) {
+          const start = m[1] ? Number.parseInt(m[1], 10) : 0;
+          const end = m[2] ? Number.parseInt(m[2], 10) : undefined;
+          if (Number.isFinite(start) && (end === undefined || end >= start)) {
+            r2Range = end !== undefined ? { offset: start, length: end - start + 1 } : { offset: start };
+          }
+        }
+      }
+      const obj =
+        request.method === 'HEAD'
+          ? await r2Direct.bucket.head(r2Direct.key)
+          : await r2Direct.bucket.get(r2Direct.key, r2Range ? { range: r2Range } : undefined);
+      if (obj) {
+        const respHeaders = new Headers({
+          'Cache-Control': 'public, max-age=86400',
+          'Cross-Origin-Resource-Policy': 'cross-origin',
+          'Accept-Ranges': 'bytes',
+          ...SECURITY_HEADERS,
+          ...CORS_HEADERS,
+        });
+        if (typeof obj.writeHttpMetadata === 'function') obj.writeHttpMetadata(respHeaders);
+        if (!respHeaders.get('Content-Type') || respHeaders.get('Content-Type') === 'application/octet-stream') {
+          const ext = r2Direct.key.split('.').pop()?.toLowerCase() || '';
+          respHeaders.set(
+            'Content-Type',
+            ext === 'pdf' ? 'application/pdf' : ext === 'm4a' ? 'audio/mp4' : ext === 'opus' ? 'audio/opus' : ext === 'mp4' ? 'video/mp4' : 'audio/mpeg'
+          );
+        }
+        if (r2Range && obj.size) {
+          const start = r2Range.offset || 0;
+          const end = r2Range.length ? Math.min(obj.size - 1, start + r2Range.length - 1) : obj.size - 1;
+          respHeaders.set('Content-Range', `bytes ${start}-${end}/${obj.size}`);
+          respHeaders.set('Content-Length', String(end - start + 1));
+          return new Response(request.method === 'HEAD' ? null : obj.body, { status: 206, headers: respHeaders });
+        }
+        if (obj.size) respHeaders.set('Content-Length', String(obj.size));
+        return new Response(request.method === 'HEAD' ? null : obj.body, { status: 200, headers: respHeaders });
+      }
+    }
+  }
 
   const upstreamHeaders = {
     'User-Agent': 'TaffarusAudioStream/1.0 (+https://taffarus.com)',
@@ -1739,6 +1832,9 @@ export default {
     // Phase 3: Standalone Tadabbur Edge Knowledge Engine (/api/tadabbur/*)
     // Mounted before generic CORS so strict TADABBUR_ALLOWED_ORIGINS rules stay intact.
     if (pathname === '/api/tadabbur' || pathname.startsWith('/api/tadabbur/')) {
+      if (pathname.startsWith('/api/tadabbur/names/')) {
+        return await handleTadabburNamesRequest(request, env);
+      }
       if (
         request.method === 'POST' &&
         (pathname === '/api/tadabbur/masail/search' ||
@@ -2347,19 +2443,69 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       const proxyHeaders = new Headers();
       const range = request.headers.get('range');
       if (range) proxyHeaders.set('range', range);
-      return handleMediaProxy(new Request(proxyUrl.toString(), { method: request.method, headers: proxyHeaders }));
+      return handleMediaProxy(new Request(proxyUrl.toString(), { method: request.method, headers: proxyHeaders }), env);
+    }
+
+    if (pathname.startsWith('/api/r2-tadabbur/') && env.BOOKS_R2) {
+      let key;
+      try {
+        key = decodeURIComponent(pathname.slice('/api/r2-tadabbur/'.length));
+      } catch {
+        return jsonResponse({ error: 'Invalid R2 key encoding' }, 400, 0);
+      }
+      if (!key || key.includes('..') || key.includes('\\') || key.includes('\0') || key.startsWith('/')) {
+        return jsonResponse({ error: 'Invalid R2 key' }, 400, 0);
+      }
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return jsonResponse({ error: 'Method not allowed' }, 405, 0);
+      }
+      const rangeHeader = request.headers.get('range');
+      const obj =
+        request.method === 'HEAD'
+          ? await env.BOOKS_R2.head(key)
+          : await env.BOOKS_R2.get(key, rangeHeader ? { range: request.headers } : undefined);
+      if (!obj) {
+        return jsonResponse({ error: 'Object not found' }, 404, 15);
+      }
+      const headers = new Headers({
+        ...CORS_HEADERS,
+        ...SECURITY_HEADERS,
+        'Access-Control-Allow-Origin': '*',
+        'Cross-Origin-Resource-Policy': 'cross-origin',
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': key.endsWith('manifest.json') ? 'public, max-age=300' : 'public, max-age=86400',
+      });
+      if (typeof obj.writeHttpMetadata === 'function') obj.writeHttpMetadata(headers);
+      if (!headers.get('Content-Type') || headers.get('Content-Type') === 'application/octet-stream') {
+        if (key.endsWith('.json') || key.endsWith('.json.gz')) headers.set('Content-Type', 'application/json; charset=utf-8');
+        else if (key.endsWith('.woff2')) headers.set('Content-Type', 'font/woff2');
+        else if (key.endsWith('.pdf')) headers.set('Content-Type', 'application/pdf');
+      }
+      if (obj.httpEtag) headers.set('etag', obj.httpEtag);
+      let status = 200;
+      if (rangeHeader && obj.range && typeof obj.size === 'number') {
+        const start = typeof obj.range.offset === 'number' ? obj.range.offset : 0;
+        const length = typeof obj.range.length === 'number' ? obj.range.length : Math.max(0, obj.size - start);
+        const end = Math.max(start, start + length - 1);
+        headers.set('Content-Range', `bytes ${start}-${end}/${obj.size}`);
+        headers.set('Content-Length', String(length));
+        status = 206;
+      } else if (typeof obj.size === 'number') {
+        headers.set('Content-Length', String(obj.size));
+      }
+      return new Response(request.method === 'HEAD' ? null : obj.body, { status, headers });
     }
 
     if (pathname === '/api/img') {
-      return handleImageProxy(request);
+      return handleImageProxy(request, env);
     }
 
     if (pathname === '/api/media') {
-      return handleMediaProxy(request);
+      return handleMediaProxy(request, env);
     }
 
     if (pathname === '/api/radio-proxy') {
-      return handleMediaProxy(request, { isLiveRadio: true });
+      return handleMediaProxy(request, env, { isLiveRadio: true });
     }
 
     if (pathname.startsWith('/api/lyrics/')) {
@@ -2590,11 +2736,11 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         }
       );
 
-    if (r2DirectKey === 'clips-bg/manifest.json' && !env.LAWAIH_R2) {
+    if (r2DirectKey === 'clips-bg/manifest.json' && !env.MAIN_R2 && !env.LAWAIH_R2) {
       return buildFallbackClipsManifestResponse();
     }
 
-    if (r2DirectKey !== null && env.LAWAIH_R2) {
+    if (r2DirectKey !== null && (env.MAIN_R2 || env.LAWAIH_R2)) {
       let key;
       try {
         key = decodeURIComponent(r2DirectKey);
@@ -2638,10 +2784,15 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         }
       }
 
+      const readDirectR2Obj = async (bucket) => {
+        if (!bucket) return null;
+        return request.method === 'HEAD'
+          ? bucket.head(key)
+          : bucket.get(key, r2Range ? { range: r2Range } : undefined);
+      };
       const obj =
-        request.method === 'HEAD'
-          ? await env.LAWAIH_R2.head(key)
-          : await env.LAWAIH_R2.get(key, r2Range ? { range: r2Range } : undefined);
+        (await readDirectR2Obj(env.MAIN_R2)) ||
+        (await readDirectR2Obj(env.LAWAIH_R2));
       if (!obj) {
         if (key === 'clips-bg/manifest.json') {
           return buildFallbackClipsManifestResponse();

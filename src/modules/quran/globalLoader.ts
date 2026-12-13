@@ -470,8 +470,10 @@ function assertValidSurahNumber(surah: number): number {
 export function createGlobalQuranLoader(options?: GlobalQuranLoaderOptions): GlobalQuranLoader {
   const r2BaseUrl = (options?.r2BaseUrl || R2_QURAN_PUBLIC_BASE_URL).replace(/\/+$/, '');
   const storage = options?.storage ?? createIndexedDbQuranStorageAdapter();
-  const fetchFn: typeof fetch =
-    options?.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
+  const rawCustomFetch = options?.fetchImpl;
+  const fetchFn: typeof fetch = rawCustomFetch
+    ? ((input, init) => (rawCustomFetch as (...a: unknown[]) => Promise<Response>).call(globalThis, input, init)) as typeof fetch
+    : (input, init) => globalThis.fetch(input, init);
   const scheduleIdle = options?.scheduleIdle ?? defaultIdleScheduler;
 
   let memoryManifest: GlobalQuranManifest | null = null;
@@ -480,9 +482,39 @@ export function createGlobalQuranLoader(options?: GlobalQuranLoaderOptions): Glo
   const packMemoryCache = new Map<string, Record<string, string>>();
   const packInflight = new Map<string, Promise<Record<string, string>>>();
 
+  const fetchR2AssetWithFallback = async (relPath: string, init: RequestInit): Promise<Response> => {
+    const url = buildStrictR2Url(r2BaseUrl, relPath);
+    try {
+      const res = await fetchFn(url, init);
+      if (
+        !res.ok &&
+        res.status !== 404 &&
+        !rawCustomFetch &&
+        typeof window !== 'undefined' &&
+        /^https?:/.test(window.location?.origin || '') &&
+        !r2BaseUrl.startsWith(window.location.origin)
+      ) {
+        return fetchFn(`${window.location.origin}/api/r2-tadabbur/${relPath.replace(/^\/+/, '')}`, init);
+      }
+      return res;
+    } catch (err) {
+      if (
+        !rawCustomFetch &&
+        typeof window !== 'undefined' &&
+        /^https?:/.test(window.location?.origin || '') &&
+        !r2BaseUrl.startsWith(window.location.origin)
+      ) {
+        return fetchFn(`${window.location.origin}/api/r2-tadabbur/${relPath.replace(/^\/+/, '')}`, init);
+      }
+      throw err;
+    }
+  };
+
   const fetchNetworkManifest = async (): Promise<GlobalQuranManifest> => {
-    const url = buildStrictR2Url(r2BaseUrl, 'quran/global-manifest.json');
-    const res = await fetchFn(url, { method: 'GET', cache: 'no-cache' });
+    const res = await fetchR2AssetWithFallback('quran/global-manifest.json', {
+      method: 'GET',
+      cache: 'no-cache',
+    });
     if (!res.ok) {
       throw new Error(`Failed to fetch R2 global-manifest.json (HTTP ${res.status})`);
     }
@@ -641,8 +673,10 @@ export function createGlobalQuranLoader(options?: GlobalQuranLoaderOptions): Glo
     }
 
     const job = (async () => {
-      const url = buildStrictR2Url(r2BaseUrl, relPath);
-      const res = await fetchFn(url, { method: 'GET', signal: options?.signal });
+      const res = await fetchR2AssetWithFallback(relPath, {
+        method: 'GET',
+        signal: options?.signal,
+      });
       if (res.status === 404 && kind === 'asbab') {
         await storage.putPack(storageKey, {});
         packMemoryCache.set(storageKey, {});

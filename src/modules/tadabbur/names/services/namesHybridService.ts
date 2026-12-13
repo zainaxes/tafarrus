@@ -194,7 +194,12 @@ export class NamesHybridService {
     this.storage = options.storage ?? createIndexedDbNamesStorage();
     this.apiBaseUrl = (options.apiBaseUrl ?? '').replace(/\/+$/, '');
     this.r2BaseUrl = resolveNamesR2BaseUrl(options.r2BaseUrl);
-    this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
+    const customFetch = options.fetchImpl;
+    this.fetchImpl = customFetch
+      ? ((input, init) => (customFetch as (...a: unknown[]) => Promise<Response>).call(globalThis, input, init)) as typeof fetch
+      : typeof globalThis !== 'undefined' && typeof globalThis.fetch === 'function'
+        ? (input, init) => globalThis.fetch(input, init)
+        : (undefined as unknown as typeof fetch);
     this.checkOnline =
       options.isOnline ??
       (() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
@@ -245,6 +250,32 @@ export class NamesHybridService {
     };
   }
 
+  private async fetchR2WithFallback(r2Key: string, init: RequestInit): Promise<Response> {
+    const primaryUrl = `${this.r2BaseUrl}/${r2Key}`;
+    try {
+      const res = await this.fetchImpl(primaryUrl, init);
+      if (res.ok) return res;
+      if (
+        typeof window !== 'undefined' &&
+        /^https?:/.test(window.location?.origin || '') &&
+        !this.r2BaseUrl.startsWith(window.location.origin)
+      ) {
+        const proxyRes = await this.fetchImpl(`${window.location.origin}/api/r2-tadabbur/${r2Key}`, init);
+        if (proxyRes.ok) return proxyRes;
+      }
+      return res;
+    } catch (err) {
+      if (
+        typeof window !== 'undefined' &&
+        /^https?:/.test(window.location?.origin || '') &&
+        !this.r2BaseUrl.startsWith(window.location.origin)
+      ) {
+        return this.fetchImpl(`${window.location.origin}/api/r2-tadabbur/${r2Key}`, init);
+      }
+      throw err;
+    }
+  }
+
   /**
    * Hydrates the full R2 core pack (`names/names_core_v1.json.gz`) into IndexedDB when online
    * so local search/filtering queries the full 2,500+ verified catalog instead of only the
@@ -275,10 +306,10 @@ export class NamesHybridService {
       if (!options.force && hasR2Synced) {
         // Check lightweight manifest for version upgrades when already R2-synced
         try {
-          const manifestRes = await this.fetchImpl(
-            `${this.r2BaseUrl}/${NAMES_CORE_MANIFEST_R2_KEY}`,
-            { method: 'GET', headers: { Accept: 'application/json' } }
-          );
+          const manifestRes = await this.fetchR2WithFallback(NAMES_CORE_MANIFEST_R2_KEY, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+          });
           if (manifestRes.ok) {
             remoteManifest = (await manifestRes.json()) as NamesCoreManifestPayload;
             if (
@@ -313,8 +344,7 @@ export class NamesHybridService {
         }
       }
 
-      const packUrl = `${this.r2BaseUrl}/${NAMES_CORE_PACK_R2_KEY}`;
-      const res = await this.fetchImpl(packUrl, {
+      const res = await this.fetchR2WithFallback(NAMES_CORE_PACK_R2_KEY, {
         method: 'GET',
         headers: { Accept: 'application/json, application/gzip' },
       });

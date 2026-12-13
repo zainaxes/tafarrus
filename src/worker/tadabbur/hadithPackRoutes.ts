@@ -1,5 +1,11 @@
 import { readValidatedJsonObject, tadabburError, tadabburJson } from './cors';
 import {
+  loadR2CanonicalTranslations,
+  loadR2HadithPack,
+  loadR2MergedHadithEditions,
+  searchR2HadithTranslations,
+} from './r2Fallback';
+import {
   buildSafeFts5Query,
   buildSearchCacheKey,
   clampInt,
@@ -203,7 +209,8 @@ export async function handleHadithEditions(
   if (env.SEARCH_KV) {
     try {
       const cached = (await env.SEARCH_KV.get(cacheKey, 'json')) as Record<string, unknown> | null;
-      if (cached && Array.isArray(cached.editions)) {
+      const minExpected = bookSlug || lang ? 1 : 20;
+      if (cached && Array.isArray(cached.editions) && cached.editions.length >= minExpected) {
         return tadabburJson(
           request,
           env,
@@ -242,13 +249,26 @@ export async function handleHadithEditions(
     .bind(...params)
     .all<HadithEditionDto>();
 
+  let editions = rowsRes.results || [];
+  if (env.BOOKS_R2 && editions.length < 25) {
+    const r2Editions = await loadR2MergedHadithEditions(env.BOOKS_R2, { lang, bookSlug });
+    if (r2Editions.length > 0) {
+      const byId = new Map<string, HadithEditionDto>();
+      for (const re of r2Editions) byId.set(re.edition_id, re);
+      for (const de of editions) byId.set(de.edition_id, de);
+      editions = Array.from(byId.values()).sort(
+        (a, b) => a.lang.localeCompare(b.lang) || a.book_slug.localeCompare(b.book_slug)
+      );
+    }
+  }
+
   const payload = {
     ok: true,
     corpus_version: corpusVersion,
-    editions: rowsRes.results || [],
+    editions,
   };
 
-  if (env.SEARCH_KV) {
+  if (env.SEARCH_KV && editions.length > 0) {
     try {
       await env.SEARCH_KV.put(cacheKey, JSON.stringify(payload), {
         expirationTtl: SEARCH_CACHE_TTL_SECONDS,
@@ -296,20 +316,23 @@ export async function handleHadithPackDownload(
     );
   }
 
-  const r2Key = `hadith/v1/live/packs/${lang}/${bookSlug}.json`;
-  const obj = await env.BOOKS_R2.get(r2Key);
-  if (!obj) {
-    return tadabburError(request, env, 404, 'PACK_NOT_FOUND', `Verified pack not found at ${r2Key}.`);
+  const packJson = await loadR2HadithPack(env.BOOKS_R2, lang, bookSlug);
+  if (!packJson) {
+    return tadabburError(
+      request,
+      env,
+      404,
+      'PACK_NOT_FOUND',
+      `Verified pack not found at hadith/v1/live/packs/${lang}/${bookSlug}.json.`
+    );
   }
 
-  const packJson = await obj.json<Record<string, unknown>>();
   return tadabburJson(
     request,
     env,
     packJson,
     {
       cacheControl: 'public, max-age=3600',
-      extraHeaders: obj.httpEtag ? { ETag: obj.httpEtag } : undefined,
     }
   );
 }
@@ -367,7 +390,10 @@ export async function handleHadithCanonicalById(
     .bind(...params)
     .all<HadithTranslationJoinedRow>();
 
-  const translations = (rowsRes.results || []).map(hydrateTranslationRow);
+  let translations = (rowsRes.results || []).map(hydrateTranslationRow);
+  if (translations.length === 0 && env.BOOKS_R2) {
+    translations = await loadR2CanonicalTranslations(env.BOOKS_R2, canonicalId, lang);
+  }
   if (translations.length === 0) {
     return tadabburError(request, env, 404, 'CANONICAL_NOT_FOUND', 'No verified translations found for canonical_id.');
   }
@@ -456,7 +482,17 @@ export async function handleHadithTranslationsSearch(
       .bind(...params)
       .all<HadithTranslationJoinedRow>();
 
-    const results = (rowsRes.results || []).map(hydrateTranslationRow);
+    let results = (rowsRes.results || []).map(hydrateTranslationRow);
+    if (results.length === 0 && env.BOOKS_R2) {
+      results = await searchR2HadithTranslations(env.BOOKS_R2, {
+        query: '',
+        lang,
+        bookSlug,
+        editionId,
+        limit,
+        offset,
+      });
+    }
     return tadabburJson(request, env, {
       ok: true,
       corpus_version: corpusVersion,
@@ -479,7 +515,7 @@ export async function handleHadithTranslationsSearch(
   if (env.SEARCH_KV) {
     try {
       const cached = (await env.SEARCH_KV.get(cacheKey, 'json')) as Record<string, unknown> | null;
-      if (cached && Array.isArray(cached.results)) {
+      if (cached && Array.isArray(cached.results) && cached.results.length > 0) {
         return tadabburJson(
           request,
           env,
@@ -670,10 +706,23 @@ export async function handleHadithTranslationsSearch(
     results = hydrated.slice(offset, offset + limit);
   }
 
+  let usedR2Fallback = false;
+  if (results.length === 0 && env.BOOKS_R2) {
+    results = await searchR2HadithTranslations(env.BOOKS_R2, {
+      query,
+      lang,
+      bookSlug,
+      editionId,
+      limit,
+      offset,
+    });
+    usedR2Fallback = results.length > 0;
+  }
+
   const matchConfidence = classifyMatchConfidence({
     resultCount: results.length,
     topVectorScore: vecRes.topScore,
-    hasFtsMatch: ftsIds.length > 0,
+    hasFtsMatch: ftsIds.length > 0 || usedR2Fallback,
     hasExactCitation: exactIds.length > 0,
   });
 
@@ -684,7 +733,7 @@ export async function handleHadithTranslationsSearch(
     results,
   };
 
-  if (env.SEARCH_KV) {
+  if (env.SEARCH_KV && results.length > 0) {
     try {
       await env.SEARCH_KV.put(cacheKey, JSON.stringify(payload), {
         expirationTtl: SEARCH_CACHE_TTL_SECONDS,

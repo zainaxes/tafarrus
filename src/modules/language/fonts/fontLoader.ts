@@ -58,10 +58,10 @@ function getSafeFontFaceSet(override?: FontFaceSet | null): FontFaceSet | null {
 }
 
 function getSafeFetch(override?: typeof fetch): typeof fetch | null {
-  if (override) return override;
+  if (override) return ((input, init) => (override as (...a: unknown[]) => Promise<Response>).call(globalThis, input, init)) as typeof fetch;
   try {
     if (typeof globalThis !== 'undefined' && typeof globalThis.fetch === 'function') {
-      return globalThis.fetch;
+      return (input, init) => globalThis.fetch(input, init);
     }
   } catch {
     // No fetch available

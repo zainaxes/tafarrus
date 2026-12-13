@@ -291,7 +291,7 @@ export function ensureThaanaFontLoaded(r2BaseUrl = R2_QURAN_PUBLIC_BASE_URL): vo
   style.id = styleId;
   style.textContent = `@font-face {
   font-family: 'Noto Sans Thaana';
-  src: url('${fontUrl}') format('woff2');
+  src: url('${fontUrl}') format('woff2'), url('/api/r2-tadabbur/fonts/noto-sans-thaana.woff2') format('woff2');
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;

@@ -299,18 +299,40 @@ async function fetchR2JsonOrGzip<T>(
   options: QuranR2LoaderOptions = {}
 ): Promise<T> {
   const url = buildSafeR2Url(r2Key, options.baseUrl);
-  const fetchFn = options.fetchImpl ?? globalThis.fetch;
-  if (typeof fetchFn !== 'function') {
+  const rawFetch = options.fetchImpl ?? (typeof globalThis !== 'undefined' ? globalThis.fetch : undefined);
+  if (typeof rawFetch !== 'function') {
     throw new Error('Global fetch implementation is unavailable.');
   }
+  const fetchFn: typeof fetch = options.fetchImpl
+    ? ((input, init) => (rawFetch as (...a: unknown[]) => Promise<Response>).call(globalThis, input, init)) as typeof fetch
+    : (input, init) => globalThis.fetch(input, init);
 
-  const response = await fetchFn(url, {
-    method: 'GET',
-    signal: options.signal,
-    headers: {
-      Accept: 'application/json',
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetchFn(url, {
+      method: 'GET',
+      signal: options.signal,
+      headers: {
+        Accept: 'application/json',
+      },
+    });
+  } catch (err) {
+    if (
+      !options.fetchImpl &&
+      typeof window !== 'undefined' &&
+      /^https?:/.test(window.location?.origin || '') &&
+      !(options.baseUrl || DEFAULT_R2_PUBLIC_BASE_URL).startsWith(window.location.origin)
+    ) {
+      const cleanKey = r2Key.replace(/^\/+/, '');
+      response = await fetchFn(`${window.location.origin}/api/r2-tadabbur/${cleanKey}`, {
+        method: 'GET',
+        signal: options.signal,
+        headers: { Accept: 'application/json' },
+      });
+    } else {
+      throw err;
+    }
+  }
 
   if (!response.ok) {
     throw new Error(`R2 fetch failed (${response.status}) for "${r2Key}".`);

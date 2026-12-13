@@ -23,11 +23,15 @@
  *   npx tsx scripts/ingest-quran-global.ts --edition=ru.kalam --upload
  */
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import {
   GetObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -60,7 +64,7 @@ import { EXPECTED_SURAH_COUNT } from './quran/constants/hanafiSajdahSet';
 
 export const GLOBAL_MANIFEST_R2_KEY = 'quran/global-manifest.json';
 export const GLOBAL_MANIFEST_VERSION = '1.0.0';
-export const DEFAULT_R2_BUCKET_NAME = 'ltadabbur-storage';
+export const DEFAULT_R2_BUCKET_NAME = 'tadabbur-storage';
 export const DEFAULT_CACHE_DIR = resolve(process.cwd(), '.cache/quran-global');
 export const MAX_CONCURRENCY = 6;
 
@@ -92,6 +96,7 @@ export interface GlobalQuranManifest {
 export interface IngestCliOptions {
   dryRun: boolean;
   upload: boolean;
+  useCache?: boolean;
   editionId?: string;
   cacheDir: string;
   concurrency: number;
@@ -135,6 +140,7 @@ export interface IngestionRunResult {
 export function parseCliArgs(argv: readonly string[]): IngestCliOptions {
   let dryRunFlag = false;
   let uploadFlag = false;
+  let useCacheFlag = false;
   let editionId: string | undefined;
   let cacheDir = DEFAULT_CACHE_DIR;
   let concurrency = MAX_CONCURRENCY;
@@ -145,6 +151,8 @@ export function parseCliArgs(argv: readonly string[]): IngestCliOptions {
       dryRunFlag = true;
     } else if (arg === '--upload') {
       uploadFlag = true;
+    } else if (arg === '--use-cache') {
+      useCacheFlag = true;
     } else if (arg.startsWith('--edition=')) {
       editionId = arg.slice('--edition='.length).trim();
     } else if (arg === '--edition') {
@@ -182,6 +190,7 @@ export function parseCliArgs(argv: readonly string[]): IngestCliOptions {
   return {
     dryRun: !uploadFlag,
     upload: uploadFlag,
+    useCache: useCacheFlag,
     editionId: editionId?.toLowerCase(),
     cacheDir,
     concurrency,
@@ -202,12 +211,13 @@ export async function fetchWithRetry(
   const baseDelayMs = options.baseDelayMs ?? 400;
 
   let lastError: unknown;
+  let activeUrl = url;
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
     let response: Response;
     try {
-      response = await fetchImpl(url, {
+      response = await fetchImpl(activeUrl, {
         headers: {
-          'User-Agent': 'Lawaih-Global-Quran-Pipeline/1.0 (+https://lawaih.app)',
+          'User-Agent': 'Taffarus-Global-Quran-Pipeline/1.0 (+https://taffarus.com)',
           Accept: 'application/json, text/plain;q=0.9, */*;q=0.8',
         },
       });
@@ -229,8 +239,17 @@ export async function fetchWithRetry(
       return null;
     }
 
-    const retryable = response.status === 429 || response.status >= 500;
-    const httpErr = new Error(`HTTP ${response.status} ${response.statusText} for ${url}`);
+    if (response.status === 403 && activeUrl.includes('cdn.jsdelivr.net/gh/spa5k/tafsir_api@')) {
+      activeUrl = activeUrl.replace(
+        /^https:\/\/cdn\.jsdelivr\.net\/gh\/spa5k\/tafsir_api@[^/]+\//,
+        'https://raw.githubusercontent.com/spa5k/tafsir_api/main/'
+      );
+      await sleep(250);
+      continue;
+    }
+
+    const retryable = response.status === 403 || response.status === 429 || response.status >= 500;
+    const httpErr = new Error(`HTTP ${response.status} ${response.statusText} for ${activeUrl}`);
     if (!retryable || attempt === maxRetries) {
       throw httpErr;
     }
@@ -535,38 +554,77 @@ export async function runGlobalQuranIngestion(
     const id = getEditionCanonicalId(edition);
     const bucketPrefix = getEditionR2BucketPrefix(edition);
 
-    if (!silent) {
-      console.log(`\n[Ingest] Fetching & validating ${id} (${edition.source}/${edition.type})...`);
-    }
-
-    const surahs =
-      edition.source === 'tanzil'
-        ? await fetchAndValidateTanzilEdition(edition, fetchImpl)
-        : await fetchAndValidateSpa5kEdition(edition, fetchImpl, options.concurrency);
-
-    // Automated Aqeedah Checksum Gate on Surah 20:5
-    const aqeedah = runAqeedahChecksumGate(edition, surahs);
-    if (!aqeedah.passed) {
-      throw new Error(aqeedah.error ?? `[Aqeedah Gate FAIL] ${id} failed Surah 20:5 check.`);
-    }
-
-    // Compress all 114 Surah packs with gzip level 9 + SHA-256 and write local cache
-    const packs: GzippedPackResult[] = [];
-    const sha256Index: Record<string, string> = {};
+    let packs: GzippedPackResult[] = [];
+    let sha256Index: Record<string, string> = {};
     let totalBytesGz = 0;
     let totalEntries = 0;
+    let loadedFromCache = false;
 
-    for (let s = 1; s <= EXPECTED_SURAH_COUNT; s += 1) {
-      const ayahMap = surahs.get(s) ?? {};
-      totalEntries += Object.keys(ayahMap).length;
-      const pack = gzipSurahPackWithSha256(edition, s, ayahMap);
-      packs.push(pack);
-      sha256Index[String(s)] = pack.sha256;
-      totalBytesGz += pack.bytesGz;
+    if (options.useCache) {
+      let allCached = true;
+      for (let s = 1; s <= EXPECTED_SURAH_COUNT; s += 1) {
+        if (!existsSync(join(options.cacheDir, bucketPrefix, id, `${s}.json.gz`))) {
+          allCached = false;
+          break;
+        }
+      }
+      if (allCached) {
+        const cachedSurahs = new Map<number, Record<string, string>>();
+        for (let s = 1; s <= EXPECTED_SURAH_COUNT; s += 1) {
+          const gzBuffer = await readFile(join(options.cacheDir, bucketPrefix, id, `${s}.json.gz`));
+          const parsedJson = JSON.parse(gunzipSync(gzBuffer).toString('utf8')) as { ayahs?: Record<string, string> };
+          const ayahMap = parsedJson.ayahs ?? {};
+          cachedSurahs.set(s, ayahMap);
+          totalEntries += Object.keys(ayahMap).length;
+          const sha256 = createHash('sha256').update(gzBuffer).digest('hex');
+          sha256Index[String(s)] = sha256;
+          totalBytesGz += gzBuffer.byteLength;
+          packs.push({ surah: s, gzBuffer, bytesGz: gzBuffer.byteLength, sha256 });
+        }
+        const aqeedah = runAqeedahChecksumGate(edition, cachedSurahs);
+        if (aqeedah.passed) {
+          loadedFromCache = true;
+          if (!silent) {
+            console.log(`\n[Ingest] Loaded ${id} (${EXPECTED_SURAH_COUNT} Surahs, ${totalEntries} entries) from local cache.`);
+          }
+        } else {
+          packs = [];
+          sha256Index = {};
+          totalBytesGz = 0;
+          totalEntries = 0;
+        }
+      }
+    }
 
-      const localFile = join(options.cacheDir, bucketPrefix, id, `${s}.json.gz`);
-      await mkdir(dirname(localFile), { recursive: true });
-      await writeFile(localFile, pack.gzBuffer);
+    if (!loadedFromCache) {
+      if (!silent) {
+        console.log(`\n[Ingest] Fetching & validating ${id} (${edition.source}/${edition.type})...`);
+      }
+
+      const surahs =
+        edition.source === 'tanzil'
+          ? await fetchAndValidateTanzilEdition(edition, fetchImpl)
+          : await fetchAndValidateSpa5kEdition(edition, fetchImpl, options.concurrency);
+
+      // Automated Aqeedah Checksum Gate on Surah 20:5
+      const aqeedah = runAqeedahChecksumGate(edition, surahs);
+      if (!aqeedah.passed) {
+        throw new Error(aqeedah.error ?? `[Aqeedah Gate FAIL] ${id} failed Surah 20:5 check.`);
+      }
+
+      // Compress all 114 Surah packs with gzip level 9 + SHA-256 and write local cache
+      for (let s = 1; s <= EXPECTED_SURAH_COUNT; s += 1) {
+        const ayahMap = surahs.get(s) ?? {};
+        totalEntries += Object.keys(ayahMap).length;
+        const pack = gzipSurahPackWithSha256(edition, s, ayahMap);
+        packs.push(pack);
+        sha256Index[String(s)] = pack.sha256;
+        totalBytesGz += pack.bytesGz;
+
+        const localFile = join(options.cacheDir, bucketPrefix, id, `${s}.json.gz`);
+        await mkdir(dirname(localFile), { recursive: true });
+        await writeFile(localFile, pack.gzBuffer);
+      }
     }
 
     let uploadedPacks = 0;
@@ -575,7 +633,29 @@ export async function runGlobalQuranIngestion(
 
     if (options.upload && s3Client) {
       const existingSha = findExistingSha256Index(existingManifest, edition);
-      const packsToUpload = packs.filter((p) => existingSha[String(p.surah)] !== p.sha256);
+      let existingKeys: Set<string> | null = null;
+      if (Object.keys(existingSha).length === 0) {
+        try {
+          const listRes = (await s3Client.send(
+            new ListObjectsV2Command({
+              Bucket: bucketName,
+              Prefix: `quran/${bucketPrefix}/${id}/`,
+              MaxKeys: 200,
+            })
+          )) as { Contents?: Array<{ Key?: string }> };
+          existingKeys = new Set(
+            (listRes.Contents ?? []).map((o) => o.Key).filter((k): k is string => Boolean(k))
+          );
+        } catch {
+          existingKeys = null;
+        }
+      }
+
+      const packsToUpload = packs.filter((p) => {
+        if (existingSha[String(p.surah)] === p.sha256) return false;
+        if (existingKeys && existingKeys.has(getEditionSurahR2Key(edition, p.surah))) return false;
+        return true;
+      });
       skippedPacks = packs.length - packsToUpload.length;
 
       await runWithConcurrency(packsToUpload, options.concurrency, async (pack) => {
