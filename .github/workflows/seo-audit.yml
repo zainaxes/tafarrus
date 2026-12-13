@@ -2,12 +2,14 @@ name: Post-Deploy SEO Audit
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows: ["Deploy Web App to Cloudflare"]
+    types: [completed]
+    branches: [main]
 
 jobs:
   seo-audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Run Live Entity SEO, SSR, Sitemap & Subdomain Audit
