@@ -211,8 +211,11 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           clearTimeout(hardTimer);
           reject(err);
         };
+        let lastProgressAt = Date.now();
+        let knownTotalBytes = 0;
         const resetIdle = () => {
           if (settled) return;
+          lastProgressAt = Date.now();
           if (idleTimer) clearTimeout(idleTimer);
           idleTimer = setTimeout(() => finishErr(new Error(label)), inactivityMs);
         };
@@ -227,6 +230,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           resetIdle();
           const loadedBytes = Number(progress?.loaded || 0);
           const totalBytes = Number(progress?.total || 0);
+          if (totalBytes > 0) knownTotalBytes = totalBytes;
           if (totalBytes > 0 && loadedBytes >= 0) {
             const pct = Math.max(1, Math.min(99, Math.round((loadedBytes / totalBytes) * 100)));
             setLoadProgressPct(pct);
@@ -289,21 +293,24 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           });
           activeTask = rangeTask;
 
-          // For Archive.org volumes where non-linearized XRef scanning takes >18s, auto-switch
-          // cleanly to instant page-image rendering once metadata is ready rather than blocking the user.
+          // For ultra-large Archive.org volumes (> 50 MB) where non-linearized XRef scanning takes >25s,
+          // auto-switch cleanly to instant page-image rendering once metadata is ready rather than blocking the user.
           if (isArchiveOrgDownload) {
-            autoSwitchTimer = setTimeout(async () => {
+            const checkAutoSwitch = async () => {
               if (cancelled || loadedDoc) return;
               const meta = await metaPromise;
               if (meta && !cancelled && !loadedDoc) {
                 autoSwitchedToArchive = true;
-                try {
-                  Promise.resolve(rangeTask?.promise).catch(() => {});
-                  Promise.resolve(rangeTask?.destroy?.()).catch(() => {});
-                } catch {}
                 activateArchivePageMode(meta);
+                // Clean up rangeTask in background after settling so active worker requests don't reject unhandled
+                Promise.resolve(rangeTask?.promise)
+                  .then((doc) => doc?.destroy?.())
+                  .catch(() => {});
               }
-            }, 18000);
+            };
+            autoSwitchTimer = setTimeout(() => {
+              void checkAutoSwitch();
+            }, 35000);
           }
 
           loadedDoc = await loadWithActivityWatchdog(
