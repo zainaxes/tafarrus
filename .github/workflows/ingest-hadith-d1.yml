@@ -84,14 +84,8 @@ jobs:
           test -n "$CLOUDFLARE_D1_DATABASE_ID" || { echo "::error::Missing CLOUDFLARE_D1_DATABASE_ID GitHub Secret"; exit 1; }
           npm install -g wrangler
           wrangler whoami
-          for mig in \
-            migrations/0001_tadabbur_d1.sql \
-            migrations/0002_tadabbur_seeds.sql \
-            migrations/tadabbur_names_v1.sql \
-            migrations/d1_hadith_i18n_migration.sql; do
-            echo "Applying migration: $mig"
-            wrangler d1 execute lawaih-tadabbur-db --remote --file="$mig"
-          done
+          D1_DB_NAME="${{ vars.CLOUDFLARE_D1_DATABASE_NAME || 'taffarus-tadabbur-db' }}"
+          npx --yes wrangler@latest d1 migrations apply "$D1_DB_NAME" --remote
 
       - name: Run Sanitized Hadith Ingestion Pipeline
         run: |

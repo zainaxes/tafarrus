@@ -79,7 +79,18 @@ jobs:
         working-directory: ${{ env.WORKER_DIR }}
         run: |
           if [ -d "migrations" ]; then
-            npx --yes wrangler@latest d1 migrations apply "$D1_DB_NAME" --remote
+            set +e
+            MIG_OUT=$(npx --yes wrangler@latest d1 migrations apply "$D1_DB_NAME" --remote 2>&1)
+            MIG_RC=$?
+            set -e
+            echo "$MIG_OUT"
+            if [ $MIG_RC -ne 0 ]; then
+              if echo "$MIG_OUT" | grep -qiE "code: 7500|exceeded D1's free tier daily row write limit"; then
+                echo "::warning::D1 free-tier daily row write quota reached (resets at 00:00 UTC). Skipping pending D1 migrations for this run and continuing Worker deploy."
+              else
+                exit $MIG_RC
+              fi
+            fi
           else
             echo "ERROR: migrations/ folder not found in ${{ env.WORKER_DIR }}."
             exit 1
