@@ -19,6 +19,7 @@ on:
       - "scripts/build-identify-worker.js"
       - "scripts/generate-capacitor-ota.js"
       - "src/**"
+      - "worker/**"
       - "web/**"
       - "wrangler.toml"
   workflow_dispatch:
