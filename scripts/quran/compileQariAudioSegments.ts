@@ -90,6 +90,8 @@ export interface CompileQariAudioOptions {
   qaris?: readonly QariConfig[];
   /** Optional targeted Surah subset (defaults to all 1..114). */
   surahNumbers?: readonly number[];
+  /** Allow deterministic offline fixture generation when raw QUL audio timings are absent. Defaults to true. */
+  allowFixtureFallback?: boolean;
   silent?: boolean;
 }
 
@@ -354,6 +356,14 @@ export function compileQariAudioSegments(
     const qulSegmentsMap = loadQulSegmentsMap(segmentsJsonPath);
     const hasQulRaw = qulSegmentsMap !== null;
     const sourceMode: QuranCoreSourceMode = hasQulRaw ? 'qul_verified' : 'fixture_test';
+    const allowFixtureFallback = options.allowFixtureFallback !== false;
+
+    if (!allowFixtureFallback && sourceMode !== 'qul_verified') {
+      throw new Error(
+        `[Quran Audio Segments Compiler] Strict verified mode enabled, refusing to emit 'fixture_test' timings for '${qari.qariSlug}'. ` +
+          `Missing verified QUL segment file: ${segmentsJsonPath}.`
+      );
+    }
 
     const segOutDir = path.join(outDir, 'audio', qari.qariSlug, 'segments');
     fs.mkdirSync(segOutDir, { recursive: true });
@@ -473,5 +483,9 @@ const isDirectExecution =
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
 if (isDirectExecution) {
-  compileQariAudioSegments();
+  const args = process.argv.slice(2);
+  const allowFixtureFlag = args.includes('--allow-fixture-fallback');
+  const strictEnv = process.env.CI_REQUIRE_VERIFIED_QURAN === '1' || process.env.CI_REQUIRE_VERIFIED_QURAN === 'true';
+  const strictVerified = !allowFixtureFlag && (args.includes('--strict-verified') || strictEnv);
+  compileQariAudioSegments({ allowFixtureFallback: !strictVerified });
 }

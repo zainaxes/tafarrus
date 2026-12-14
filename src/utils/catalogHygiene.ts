@@ -288,12 +288,14 @@ export function splitBilingualTitle(
   return null;
 }
 
-export function bilingualClampStyle(lines = 2): React.CSSProperties {
+export function bilingualClampStyle(lines = 2, isRtl = false): React.CSSProperties {
   return {
     display: '-webkit-box',
     WebkitLineClamp: lines,
     WebkitBoxOrient: 'vertical',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
+    unicodeBidi: 'isolate',
+    ...(isRtl ? { paddingBlock: '0.2em', letterSpacing: 0, fontSynthesis: 'none' } : {}),
   };
 }

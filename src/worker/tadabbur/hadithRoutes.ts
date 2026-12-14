@@ -473,8 +473,9 @@ export async function handleHadithSearch(
         .bind(...params)
         .all<{ id: string }>();
       return (ftsRes.results || []).map((r) => String(r.id || '')).filter(Boolean);
-    } catch {
-      return [];
+    } catch (err) {
+      console.warn('[hadithRoutes] FTS query degraded; falling back to vector search', err);
+      return [] as string[];
     }
   })();
 
@@ -746,8 +747,8 @@ export async function handleHadithChapterEntries(
        WHERE e.verification_status = 'published'
          AND e.book_slug = ?
          AND e.chapter_id = ?
-       ORDER BY e.hadith_number_int ASC, e.hadith_number ASC
-       LIMIT ? OFFSET ?`
+        ORDER BY e.hadith_number_int ASC, CAST(e.hadith_number AS REAL) ASC, LENGTH(e.hadith_number) ASC, e.hadith_number ASC
+        LIMIT ? OFFSET ?`
     )
       .bind(bookSlug, chapterId, limit, offset)
       .all<HadithEntryDbRow>(),

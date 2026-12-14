@@ -24,23 +24,31 @@ export function injectEncoreStyles(): void {
       background: rgba(229, 229, 231, 0.16);
       border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(229, 229, 231, 0.28);
-    }
-
     .encore-card {
       position: relative;
       transition: transform 160ms ease, opacity 160ms ease, background-color 160ms ease;
     }
-    .encore-card:hover .encore-play-fab {
-      opacity: 1 !important;
-      transform: translateY(0) !important;
+    @media (hover: hover) and (pointer: fine) {
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(229, 229, 231, 0.28);
+      }
+      .encore-card:hover .encore-play-fab {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+      }
+      .encore-row:hover {
+        background-color: rgba(255, 255, 255, 0.06);
+      }
+      .encore-row:hover .encore-row-play {
+        opacity: 1 !important;
+      }
+      .lawaih-borderless-card:hover {
+        opacity: 0.96;
+      }
     }
-    .encore-row:hover {
-      background-color: rgba(255, 255, 255, 0.06);
-    }
-    .encore-row:hover .encore-row-play {
-      opacity: 1 !important;
+    .lawaih-embed-root {
+      min-height: 100vh;
+      min-height: 100dvh;
     }
     .lawaih-shelf-scroll {
       scrollbar-width: none;
@@ -48,9 +56,6 @@ export function injectEncoreStyles(): void {
     }
     .lawaih-shelf-scroll::-webkit-scrollbar {
       display: none;
-    }
-    .lawaih-borderless-card:hover {
-      opacity: 0.96;
     }
     @keyframes lawaihEqBounce {
       0%, 100% { transform: scaleY(0.35); }
@@ -63,6 +68,28 @@ export function injectEncoreStyles(): void {
     @keyframes lawaihSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
+    }
+    @keyframes taffarusShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .taffarus-shimmer,
+    .encore-skeleton {
+      background: linear-gradient(
+        90deg,
+        #1C1D20 0%,
+        #242528 50%,
+        #1C1D20 100%
+      );
+      background-size: 200% 100%;
+      animation: taffarusShimmer 1.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .taffarus-shimmer,
+      .encore-skeleton {
+        animation: none;
+        background: #1C1D20;
+      }
     }
   `;
   document.head.appendChild(style);

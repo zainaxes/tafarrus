@@ -1,0 +1,47 @@
+name: Tafarrus Release Gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: release-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Unit Tests, Build & Release Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies (frozen lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: TypeScript Strict Typecheck
+        run: bun run typecheck
+
+      - name: Run Unit Test Suites (Phases 1–5 + Core Engines)
+        run: |
+          bun run scripts/phase5-architecture-scale.test.ts
+          bun run scripts/phase4-nastaleeq-err-a11y.test.ts
+          bun run scripts/phase2-security.test.ts
+          bun run scripts/tadabbur.test.ts
+          bun run scripts/hadith-r2-phase0.test.ts
+          bun run scripts/salah-engine.test.ts
+
+      - name: Production Web Build
+        run: bun run build
+
+      - name: Automated CI Release Gates (Security, Nastaleeq, Hygiene, Bundle Budget)
+        run: bun run verify:gates

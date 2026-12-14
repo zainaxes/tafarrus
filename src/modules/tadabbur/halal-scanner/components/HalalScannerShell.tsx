@@ -314,7 +314,9 @@ const HALAL_SCANNER_STYLES = `
 
 .hs-shell [dir="rtl"] {
   unicode-bidi: isolate;
-  line-height: 1.75;
+  line-height: 2.3;
+  letter-spacing: 0;
+  font-synthesis: none;
 }
 
 .hs-shell [dir="ltr"] {

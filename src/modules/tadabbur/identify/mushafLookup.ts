@@ -81,6 +81,7 @@ export function hydrateCandidateFromCorpus(
     arabicVerse: ayahRow.ar.trim(),
     nextWordsArabic: collectedNextWords.join(' '),
     translationEn: ayahRow.en?.trim() || undefined,
+    translationUr: ayahRow.ur?.trim() || undefined,
   };
 }
 

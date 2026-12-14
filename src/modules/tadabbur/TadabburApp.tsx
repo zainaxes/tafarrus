@@ -49,8 +49,8 @@ export function parseTadabburSubPath(subPath: string, search = ''): TadabburRout
   const parts = clean.split('/').filter(Boolean);
   const head = (parts[0] || '').toLowerCase();
 
-  if (head === 'hadith') return { space: 'hadith' };
-  if (head === 'masail') return { space: 'masail', masailSlug: parts[1] };
+  if (head === 'hadith' || head === 'ahadith') return { space: 'hadith' };
+  if (head === 'fiqh' || head === 'masail') return { space: 'masail', masailSlug: parts[1] };
   if (head === 'guide') return { space: 'quran' };
   if (head === 'quran') {
     const s = parts[1] ? Number.parseInt(parts[1], 10) : undefined;
@@ -83,6 +83,7 @@ export interface TadabburAppProps {
   subPath?: string;
   packContent?: SurahPackContent | null;
   onNavigateApp?: (path: string) => void;
+  onOpenCompanionTools?: (initialTab?: 'salah' | 'tasbih' | 'hijri') => void;
   renderMasailPublic?: (slug?: string) => React.ReactNode;
   renderAdminConsole?: (mode: 'verify' | 'masail') => React.ReactNode;
 }
@@ -90,13 +91,14 @@ export interface TadabburAppProps {
 const SPACES: ReadonlyArray<{ id: TadabburSpace; label: string; path: string }> = [
   { id: 'quran', label: 'Quran', path: '/tadabbur/quran' },
   { id: 'hadith', label: 'Hadith', path: '/tadabbur/hadith' },
-  { id: 'masail', label: 'Masail', path: '/tadabbur/masail' },
+  { id: 'masail', label: 'Fiqh', path: '/tadabbur/fiqh' },
 ];
 
 export const TadabburApp: React.FC<TadabburAppProps> = ({
   bridge,
   subPath = '/',
   onNavigateApp,
+  onOpenCompanionTools,
 }) => {
   const parsed = useMemo(() => {
     const search =
@@ -130,7 +132,7 @@ export const TadabburApp: React.FC<TadabburAppProps> = ({
 
   const handleBackToLawaih = useCallback(() => {
     if (onNavigateApp) {
-      onNavigateApp('/explore');
+      onNavigateApp('/');
     } else {
       bridge.onNavigateBack();
     }
@@ -172,7 +174,7 @@ export const TadabburApp: React.FC<TadabburAppProps> = ({
             }}
           >
             <Pressable onPress={handleBackToLawaih}>
-              <Text style={{ color: palette.textSecondary, fontSize: 13 }}>← Explore</Text>
+              <Text style={{ color: palette.textSecondary, fontSize: 13 }}>← Home</Text>
             </Pressable>
             <View style={{ flexDirection: 'row', gap: 16 }}>
               {SPACES.map((s) => (
@@ -226,6 +228,7 @@ export const TadabburApp: React.FC<TadabburAppProps> = ({
         theme={theme}
         onToggleTheme={handleToggleTheme}
         onNavigateApp={onNavigateApp}
+        onOpenCompanionTools={onOpenCompanionTools}
         onExitToHost={handleBackToLawaih}
         onPauseHostAudio={bridge.media.pauseExternalAudio}
         onPlayExternalTrack={handlePlayExternalTrack}

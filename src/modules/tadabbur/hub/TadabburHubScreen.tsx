@@ -1,33 +1,40 @@
 /**
- * Taffarus Tadabbur — Minimal 3-Row Hub Dashboard ("App Inside an App")
+ * Taffarus Tadabbur — Phase 2 Hub Screen
  *
- * Visual parity with Explore:
- *  - Dark obsidian canvas (#141416), elevated card surface (#1C1D20), hover (#242528),
- *    1px hairline border rgba(255,255,255,0.08) -> hover rgba(255,255,255,0.16),
- *    10px–12px corners, crisp white titles, muted gray subtitles, zero visual clutter.
- *  - Supports crisp Light Mode switch consistently across all surfaces.
- *
- * Exact 3-Row Layout:
- *  - Row 1: Primary Pillars (Quran · Hadith · Masail)
- *  - Row 2: Continue (Continue Quran · Continue Hadith · Continue Masail)
- *  - Row 3: Saved Vaults (Saved Quran · Saved Hadith · Saved Masail)
+ * Timeless, tactile 6-Book Library Shelf with:
+ *   - One-Time 13-Language Onboarding Gate (shown once on first visit)
+ *   - Clean Single-Row Header with subtle Language Switcher Pill (`اردو ▾` / `EN ▾`)
+ *   - Conditional Continue Reading Silk Ribbon (`#348888` bookmark ribbon; omitted when empty)
+ *   - Symmetrical 6-Book Shelf (3×2 desktop/tablet >=768px, 2×3 mobile <768px)
+ *   - Dedicated 2-Slot Tactile Utility Bar beneath shelf:
+ *       1. Salah Tools (live next-prayer name & countdown updating every minute)
+ *       2. Halal Scanner (clean barcode scanner tile)
  */
 
-import React from 'react';
-import type { TadabburColorScheme } from '../tadabburState';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
-  useContinueStrip,
-  useSavedAyahs,
-  useSavedHadiths,
-  useSavedMasail,
-} from '../vaults/useTadabburVaults';
+  computePrayerProgress,
+  type FardPrayerId,
+} from '../../salah/salahEngine';
+import { toCalculationConfig, useSalahStore } from '../../salah/salahStore';
 import { IdentifyTriggerButton } from '../identify/IdentifyQuranModal';
+import {
+  GlobeOutlineSvg,
+  TadabburLanguageGate,
+  TadabburLanguageModal,
+} from '../components/TadabburLanguageSelector';
+import { useUnifiedReadingProgress } from '../progress/useUnifiedReadingProgress';
+import type { TadabburColorScheme } from '../tadabburState';
+import { TadabburBookCover, type TadabburBookId } from './TadabburBookCover';
 
 export interface TadabburHubScreenProps {
   theme: TadabburColorScheme;
   isEmbedded: boolean;
   onBackToExplore: () => void;
   onNavigateRelative: (relativePath: string) => void;
+  onNavigateApp?: (path: string) => void;
+  onOpenCompanionTools?: (initialTab?: 'salah' | 'tasbih' | 'hijri') => void;
   onToggleTheme: () => void;
   onOpenIdentify?: () => void;
 }
@@ -39,79 +46,90 @@ function getHubTokens(theme: TadabburColorScheme) {
     return {
       canvas: '#FAF9F6',
       surface: '#FFFFFF',
-      surfaceHover: '#F3F1EC',
-      border: 'rgba(17, 18, 18, 0.08)',
-      borderHover: 'rgba(17, 18, 18, 0.18)',
-      heading: '#111212',
-      textPrimary: '#1A1C1C',
-      textSecondary: '#4E5252',
-      textMuted: '#727676',
-      accent: '#14B8A6',
-      accentText: '#0F766E',
-      gold: '#C9932E',
+      surfaceElevated: '#F4F1EA',
+      surfaceHover: '#EFECE3',
+      border: 'rgba(17, 24, 24, 0.10)',
+      borderTeal: 'rgba(52, 136, 136, 0.30)',
+      borderHover: 'rgba(52, 136, 136, 0.56)',
+      heading: '#132020',
+      textPrimary: '#1A2424',
+      textSecondary: '#4E5D5D',
+      textMuted: '#6D7A7A',
+      teal: '#348888',
+      tealSoft: 'rgba(52, 136, 136, 0.12)',
+      tealText: '#236868',
+      gold: '#9E7830',
     };
   }
   return {
     canvas: '#141416',
-    surface: '#1C1D20',
-    surfaceHover: '#242528',
+    surface: '#162424',
+    surfaceElevated: '#1C2C2C',
+    surfaceHover: '#1E3131',
     border: 'rgba(255, 255, 255, 0.08)',
-    borderHover: 'rgba(255, 255, 255, 0.16)',
-    heading: '#F4F4F5',
-    textPrimary: '#E5E5E7',
-    textSecondary: '#B3BABA',
-    textMuted: '#8E9696',
-    accent: '#14B8A6',
-    accentText: '#6FB3B3',
-    gold: '#D9A541',
+    borderTeal: 'rgba(52, 136, 136, 0.32)',
+    borderHover: 'rgba(52, 136, 136, 0.62)',
+    heading: '#F2EFE9',
+    textPrimary: '#E8E6E0',
+    textSecondary: '#A8B8B8',
+    textMuted: '#849696',
+    teal: '#348888',
+    tealSoft: 'rgba(52, 136, 136, 0.16)',
+    tealText: '#8CCACA',
+    gold: '#D6BC88',
   };
 }
 
-function MushafIcon({ color }: { color: string }) {
+function RibbonBookmarkSvg({ color }: { color: string }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a3 3 0 0 1 2 1 3 3 0 0 1 2-1h5.5A2.5 2.5 0 0 1 22 5.5V19a1.5 1.5 0 0 1-1.5 1.5H14a2.5 2.5 0 0 0-2 1 2.5 2.5 0 0 0-2-1H3.5A1.5 1.5 0 0 1 2 19V5.5Z" />
-      <path d="M12 4v17.5" />
+    <svg
+      width="16"
+      height="18"
+      viewBox="0 0 18 20"
+      fill={color}
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <path d="M3 1.5A1.5 1.5 0 0 1 4.5 0h9A1.5 1.5 0 0 1 15 1.5v17.7a.6.6 0 0 1-.95.48L9 15.8l-5.05 3.88a.6.6 0 0 1-.95-.48V1.5Z" />
     </svg>
   );
 }
 
-function ScrollIcon({ color }: { color: string }) {
+function SalahCrescentArchSvg({ color }: { color: string }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4" />
-      <path d="M19 17V5a2 2 0 0 0-2-2H4" />
-      <path d="M10 8h6" />
-      <path d="M10 12h5" />
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      <path d="M17.5 4.5v2" />
+      <path d="M16.5 5.5h2" />
     </svg>
   );
 }
 
-function ScaleCheckIcon({ color }: { color: string }) {
+function HalalBarcodeSvg({ color }: { color: string }) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3v18" />
-      <path d="M7 21h10" />
-      <path d="M4 7h16" />
-      <path d="m5 7-2 6h4l-2-6Z" />
-      <path d="m19 7-2 6h4l-2-6Z" />
-    </svg>
-  );
-}
-
-function IbadahBeadsIcon({ color }: { color: string }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="9" r="5" />
-      <path d="M12 14v7" />
-      <path d="M9 18h6" />
-    </svg>
-  );
-}
-
-function HalalScannerIcon({ color }: { color: string }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
       <path d="M3 7V5a2 2 0 0 1 2-2h2" />
       <path d="M17 3h2a2 2 0 0 1 2 2v2" />
       <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
@@ -123,31 +141,52 @@ function HalalScannerIcon({ color }: { color: string }) {
   );
 }
 
-function IslamicNamesIcon({ color }: { color: string }) {
+function DirectionalChevronSvg({
+  color,
+  isRtl,
+}: {
+  color: string;
+  isRtl: boolean;
+}) {
   return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-      <path d="M9 8h6" />
-      <path d="M9 12h4" />
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{
+        flexShrink: 0,
+        transform: isRtl ? 'scaleX(-1)' : undefined,
+      }}
+    >
+      <path d="m9 18 6-6-6-6" />
     </svg>
   );
 }
 
-function BookmarkOutlineIcon({ color }: { color: string }) {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-    </svg>
+function formatCountdownCompact(
+  nextPrayerTime: Date,
+  now: Date,
+  formatNumber: (n: number | string) => string
+): string {
+  const diffMin = Math.max(
+    1,
+    Math.round((nextPrayerTime.getTime() - now.getTime()) / 60000)
   );
-}
-
-function ArrowRightIcon({ color }: { color: string }) {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12h14" />
-      <path d="m13 6 6 6-6 6" />
-    </svg>
-  );
+  const hours = Math.floor(diffMin / 60);
+  const mins = diffMin % 60;
+  if (hours > 0 && mins > 0) {
+    return `${formatNumber(hours)}h ${formatNumber(mins)}m`;
+  }
+  if (hours > 0) {
+    return `${formatNumber(hours)}h`;
+  }
+  return `${formatNumber(mins)}m`;
 }
 
 export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
@@ -155,37 +194,264 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
   isEmbedded,
   onBackToExplore,
   onNavigateRelative,
+  onNavigateApp,
+  onOpenCompanionTools,
   onToggleTheme,
   onOpenIdentify,
 }) => {
-  const t = getHubTokens(theme);
-  const { snapshot } = useContinueStrip();
-  const savedAyahs = useSavedAyahs();
-  const savedHadiths = useSavedHadiths();
-  const savedMasail = useSavedMasail();
+  const {
+    language,
+    languageMeta,
+    dir,
+    isRtl,
+    dict,
+    hasSelectedLanguage,
+    formatNumber,
+  } = useTadabburLanguage();
+  const { activePosition } = useUnifiedReadingProgress();
+  const { state: salahState } = useSalahStore();
 
-  const hasActiveMarkStop = Boolean(snapshot.quran.explicitStop);
+  const [langModalOpen, setLangModalOpen] = useState<boolean>(false);
+  const [clockTick, setClockTick] = useState<number>(() => Date.now());
+
+  // Update Salah Tools next-prayer countdown every minute
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const id = window.setInterval(() => {
+      setClockTick(Date.now());
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const salahSummary = useMemo(() => {
+    const loc = salahState.location;
+    const hasCoords =
+      loc &&
+      Number.isFinite(loc.latitude) &&
+      Number.isFinite(loc.longitude) &&
+      !(loc.latitude === 0 && loc.longitude === 0);
+
+    if (!hasCoords) {
+      return {
+        hasLiveTime: false,
+        text: dict.setLocationForPrayerTimes,
+      };
+    }
+
+    try {
+      const now = new Date(clockTick);
+      const progress = computePrayerProgress(
+        toCalculationConfig(salahState),
+        now
+      );
+      const prayerNames: Record<FardPrayerId, string> = {
+        fajr: dict.fajr,
+        dhuhr: dict.dhuhr,
+        asr: dict.asr,
+        maghrib: dict.maghrib,
+        isha: dict.isha,
+      };
+      const localizedPrayer =
+        prayerNames[progress.nextPrayerId] || progress.nextPrayerLabel;
+      const compactCountdown = formatCountdownCompact(
+        progress.nextPrayerTime,
+        now,
+        formatNumber
+      );
+      return {
+        hasLiveTime: true,
+        text: `${localizedPrayer} · ${compactCountdown}`,
+      };
+    } catch {
+      return {
+        hasLiveTime: false,
+        text: dict.setLocationForPrayerTimes,
+      };
+    }
+  }, [salahState, clockTick, dict, formatNumber]);
+
+  const handleOpenSalahTools = () => {
+    if (onOpenCompanionTools) {
+      onOpenCompanionTools('salah');
+      return;
+    }
+    if (onNavigateApp) {
+      onNavigateApp('/tools/salah');
+    }
+  };
+
+  const handleOpenBooks = () => {
+    onNavigateRelative('/books');
+  };
+
+  const handleResumeReading = () => {
+    if (!activePosition) return;
+    const route = activePosition.route;
+    if (route.startsWith('/tadabbur')) {
+      const rel = route.replace(/^\/tadabbur/, '') || '/';
+      onNavigateRelative(rel);
+      return;
+    }
+    if (onNavigateApp) {
+      onNavigateApp(route);
+      return;
+    }
+    onNavigateRelative(route);
+  };
+
+  const t = getHubTokens(theme);
+
+  // First-Time One-Time Language Onboarding Gate
+  if (!hasSelectedLanguage) {
+    return (
+      <div
+        data-testid="tadabbur-hub-gate-shell"
+        data-theme={theme}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          backgroundColor: t.canvas,
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          fontFamily: SANS_FONT,
+        }}
+      >
+        {isEmbedded ? (
+          <div
+            style={{
+              padding: '14px clamp(16px, 4vw, 32px) 0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-start',
+            }}
+          >
+            <button
+              type="button"
+              data-testid="tadabbur-hub-back-explore"
+              aria-label={dict.home}
+              onClick={onBackToExplore}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                height: 34,
+                padding: '0 10px',
+                borderRadius: 8,
+                border: `1px solid ${t.border}`,
+                background: 'transparent',
+                color: t.textSecondary,
+                fontSize: 13,
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              <span aria-hidden="true">{isRtl ? '→' : '←'}</span>
+              <span>{dict.home}</span>
+            </button>
+          </div>
+        ) : null}
+        <TadabburLanguageGate theme={theme} />
+      </div>
+    );
+  }
+
+  const books: ReadonlyArray<{
+    id: TadabburBookId;
+    title: string;
+    arabicSubtitle: string;
+    testId: string;
+    onPress: () => void;
+  }> = [
+    {
+      id: 'quran',
+      title: dict.quran,
+      arabicSubtitle: 'القرآن الكريم',
+      testId: 'hub-book-quran',
+      onPress: () => onNavigateRelative('/quran'),
+    },
+    {
+      id: 'ahadith',
+      title: dict.ahadith,
+      arabicSubtitle: 'الحديث الشريف',
+      testId: 'hub-book-ahadith',
+      onPress: () => onNavigateRelative('/ahadith'),
+    },
+    {
+      id: 'fiqh',
+      title: dict.fiqh,
+      arabicSubtitle: language === 'ar' ? 'الفقه الإسلامي' : 'الفقه',
+      testId: 'hub-book-fiqh',
+      onPress: () => onNavigateRelative('/fiqh'),
+    },
+    {
+      id: 'ibadah',
+      title: dict.ibadah,
+      arabicSubtitle: language === 'ar' ? 'العبادات والأذكار' : 'العبادة',
+      testId: 'hub-book-ibadah',
+      onPress: () => onNavigateRelative('/ibadah'),
+    },
+    {
+      id: 'names',
+      title: dict.names,
+      arabicSubtitle: language === 'ar' ? 'الأسماء الإسلامية' : 'الأسماء',
+      testId: 'hub-book-names',
+      onPress: () => onNavigateRelative('/names'),
+    },
+    {
+      id: 'books',
+      title: dict.books,
+      arabicSubtitle: language === 'ar' ? 'المكتبة الإسلامية' : 'الكتب',
+      testId: 'hub-book-books',
+      onPress: handleOpenBooks,
+    },
+  ];
+
+  const activeModuleLabel = activePosition
+    ? {
+        quran: dict.quran,
+        ahadith: dict.ahadith,
+        fiqh: dict.fiqh,
+        ibadah: dict.ibadah,
+        names: dict.names,
+        books: dict.books,
+      }[activePosition.module]
+    : '';
+
+  const formattedContinueSubtitle = activePosition
+    ? formatNumber(
+        activePosition.subtitle
+          ? `${activePosition.title} · ${activePosition.subtitle}`
+          : activePosition.title
+      )
+    : '';
 
   return (
     <div
       data-testid="tadabbur-hub-screen"
       data-theme={theme}
+      data-lang={language}
+      data-dir={dir}
       className="tadabbur-hub-root"
       style={
         {
           '--hub-canvas': t.canvas,
           '--hub-surface': t.surface,
+          '--hub-surface-elevated': t.surfaceElevated,
           '--hub-surface-hover': t.surfaceHover,
           '--hub-border': t.border,
+          '--hub-border-teal': t.borderTeal,
           '--hub-border-hover': t.borderHover,
           '--hub-heading': t.heading,
           '--hub-text-primary': t.textPrimary,
           '--hub-text-secondary': t.textSecondary,
           '--hub-text-muted': t.textMuted,
-          '--hub-accent': t.accent,
-          '--hub-accent-text': t.accentText,
+          '--hub-teal': t.teal,
+          '--hub-teal-soft': t.tealSoft,
+          '--hub-teal-text': t.tealText,
           '--hub-gold': t.gold,
-          fontFamily: SANS_FONT,
+          fontFamily: isRtl ? languageMeta.fontFamily : SANS_FONT,
         } as React.CSSProperties
       }
     >
@@ -199,318 +465,441 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           background-color: var(--hub-canvas);
           color: var(--hub-text-primary);
           box-sizing: border-box;
-          padding: 20px clamp(16px, 4vw, 32px) calc(24px + env(safe-area-inset-bottom, 0px));
+          padding: 18px clamp(14px, 3.6vw, 32px) calc(28px + env(safe-area-inset-bottom, 0px));
           transition: background-color 180ms ease, color 180ms ease;
         }
         .tadabbur-hub-inner {
           width: 100%;
-          max-width: 1080px;
+          max-width: 760px;
           margin: 0 auto;
           display: flex;
           flex-direction: column;
-          gap: 28px;
+          gap: 18px;
           box-sizing: border-box;
         }
         .tadabbur-hub-header {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 12px;
+          gap: 10px;
+          min-height: 40px;
         }
-        .tadabbur-hub-header-left {
+        .tadabbur-hub-header-start {
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 10px;
           min-width: 0;
+          flex: 1;
         }
-        .tadabbur-hub-back-btn {
+        .tadabbur-hub-header-end {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          flex-shrink: 0;
+        }
+        .tadabbur-hub-ctrl-btn {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          height: 36px;
-          padding: 0 10px 0 6px;
-          border-radius: 8px;
-          border: 1px solid var(--hub-border);
-          background: transparent;
-          color: var(--hub-text-secondary);
-          font-size: 13px;
-          font-weight: 500;
-          cursor: pointer;
-          white-space: nowrap;
-          flex-shrink: 0;
-          transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
-        }
-        .tadabbur-hub-back-btn:hover {
-          background-color: var(--hub-surface);
-          border-color: var(--hub-border-hover);
-          color: var(--hub-heading);
-        }
-        .tadabbur-hub-back-btn:focus-visible,
-        .tadabbur-hub-theme-btn:focus-visible,
-        .tadabbur-hub-card:focus-visible {
-          outline: 2px solid var(--hub-accent);
-          outline-offset: 2px;
-        }
-        .tadabbur-hub-title {
-          margin: 0;
-          font-size: clamp(24px, 3vw, 30px);
-          font-weight: 800;
-          letter-spacing: -0.02em;
-          color: var(--hub-heading);
-          line-height: 1.15;
-        }
-        .tadabbur-hub-theme-btn {
           height: 34px;
           padding: 0 11px;
           border-radius: 8px;
           border: 1px solid var(--hub-border);
           background-color: var(--hub-surface);
           color: var(--hub-text-secondary);
-          font-size: 12px;
-          font-weight: 500;
+          font-size: 12.5px;
+          font-weight: 600;
           cursor: pointer;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
           white-space: nowrap;
           flex-shrink: 0;
-          transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+          transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
         }
-        .tadabbur-hub-theme-btn:hover {
+        .tadabbur-hub-ctrl-btn:hover {
           background-color: var(--hub-surface-hover);
           border-color: var(--hub-border-hover);
           color: var(--hub-heading);
         }
-        .tadabbur-hub-section {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-          min-width: 0;
+        .tadabbur-hub-lang-pill {
+          border-color: var(--hub-border-teal);
+          color: var(--hub-teal-text);
+          background-color: var(--hub-teal-soft);
         }
-        .tadabbur-hub-section-label {
+        .tadabbur-hub-lang-pill:hover {
+          border-color: var(--hub-teal);
+          color: var(--hub-heading);
+        }
+        .tadabbur-hub-title {
           margin: 0;
-          font-size: 13px;
-          font-weight: 600;
-          letter-spacing: 0.01em;
-          color: var(--hub-text-muted);
-        }
-        .tadabbur-hub-card {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          text-align: left;
-          background-color: var(--hub-surface);
-          border: 1px solid var(--hub-border);
-          border-radius: 11px;
-          cursor: pointer;
-          min-width: 0;
-          width: 100%;
-          box-sizing: border-box;
-          transition: background-color 140ms ease, border-color 140ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .tadabbur-hub-card:hover {
-          background-color: var(--hub-surface-hover);
-          border-color: var(--hub-border-hover);
-        }
-        .tadabbur-hub-card:active {
-          transform: scale(0.99);
-        }
-
-        /* Row 1: Primary Pillars — balanced 3x2 on desktop/tablet, 2x3 on mobile */
-        .tadabbur-pillars-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 14px;
-        }
-        .tadabbur-pillar-card {
-          padding: 20px 20px 18px;
-          gap: 14px;
-          min-height: 122px;
-          justify-content: space-between;
-        }
-        .tadabbur-pillar-copy {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-          min-width: 0;
-          width: 100%;
-        }
-        .tadabbur-pillar-title {
-          font-size: 17px;
-          font-weight: 700;
-          letter-spacing: -0.01em;
+          font-size: clamp(21px, 2.5vw, 26px);
+          font-weight: 800;
+          letter-spacing: -0.02em;
           color: var(--hub-heading);
-          line-height: 1.2;
-        }
-        .tadabbur-pillar-sub {
-          font-size: 13px;
-          color: var(--hub-text-muted);
+          line-height: 1.4;
+          padding-block: 2px;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-          line-height: 1.35;
+        }
+        .tadabbur-mobile-hide-label {
+          display: inline;
         }
 
-        /* Row 2: Continue — 3-column on desktop (>= 768px), clean 1-column stack on mobile */
-        .tadabbur-continue-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 12px;
-        }
-        .tadabbur-continue-card {
-          padding: 14px 16px;
-          gap: 6px;
-        }
-        .tadabbur-continue-top {
+        /* Continue Reading Silk Ribbon */
+        .tadabbur-continue-ribbon {
           width: 100%;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 8px;
+          gap: 12px;
+          padding: 12px 16px;
+          border-radius: 10px;
+          background-color: var(--hub-surface);
+          border: 1px solid var(--hub-border-teal);
+          border-inline-start: 4px solid var(--hub-teal);
+          color: var(--hub-text-primary);
+          cursor: pointer;
+          text-align: start;
+          box-sizing: border-box;
+          transition: background-color 160ms ease, border-color 160ms ease, transform 180ms ease;
+        }
+        .tadabbur-continue-ribbon:hover {
+          background-color: var(--hub-surface-hover);
+          border-color: var(--hub-border-hover);
+          border-inline-start-color: var(--hub-teal);
+          transform: translateY(-1px);
+        }
+        .tadabbur-continue-ribbon-start {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 0;
+          flex: 1;
+        }
+        .tadabbur-continue-ribbon-copy {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
           min-width: 0;
         }
-        .tadabbur-continue-heading {
+        .tadabbur-continue-ribbon-eyebrow {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: var(--hub-teal-text);
+          line-height: 1.3;
+        }
+        .tadabbur-continue-ribbon-detail {
           font-size: 13.5px;
           font-weight: 600;
           color: var(--hub-heading);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-        }
-        .tadabbur-continue-meta {
-          width: 100%;
-          font-size: 12.5px;
-          color: var(--hub-text-secondary);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          line-height: 1.4;
-        }
-        .tadabbur-continue-meta-muted {
-          color: var(--hub-text-muted);
+          line-height: 1.35;
         }
 
-        /* Row 3: Saved Vaults — 3-column on desktop AND compact 3-column on mobile */
-        .tadabbur-saved-grid {
+        /* Realistic 6-Book Shelf: Exact 3x2 desktop/tablet (>=768px), 2x3 mobile (<768px) */
+        .tadabbur-bookshelf-grid {
+          width: 100%;
+          max-width: 610px;
+          margin: 0 auto;
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 12px;
+          gap: 20px;
+          align-items: start;
         }
-        .tadabbur-saved-card {
-          padding: 16px;
-          gap: 12px;
-          justify-content: space-between;
-        }
-        .tadabbur-saved-icon-row {
+        .tadabbur-book-btn {
+          position: relative;
+          display: block;
           width: 100%;
+          padding: 0;
+          margin: 0;
+          border: none;
+          background: transparent;
+          cursor: pointer;
+          text-align: center;
+          transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+          -webkit-tap-highlight-color: transparent;
+        }
+        .tadabbur-book-btn:hover {
+          transform: translateY(-4px);
+        }
+        .tadabbur-book-btn:active {
+          transform: translateY(-1px);
+        }
+        .tadabbur-book-btn:focus-visible,
+        .tadabbur-hub-ctrl-btn:focus-visible,
+        .tadabbur-continue-ribbon:focus-visible,
+        .tadabbur-utility-tile:focus-visible {
+          outline: 2px solid var(--hub-teal);
+          outline-offset: 3px;
+        }
+        .tadabbur-book-volume {
+          position: relative;
+          display: block;
+          width: 100%;
+          aspect-ratio: 3 / 4;
+          box-shadow:
+            0 14px 26px -8px rgba(0, 0, 0, 0.52),
+            0 4px 10px -2px rgba(0, 0, 0, 0.34);
+          transition: box-shadow 200ms ease;
+          overflow: hidden;
+        }
+        .tadabbur-book-btn:hover .tadabbur-book-volume {
+          box-shadow:
+            0 20px 34px -8px rgba(0, 0, 0, 0.62),
+            0 6px 14px -2px rgba(0, 0, 0, 0.38);
+        }
+        .tadabbur-book-pages {
+          position: absolute;
+          top: 3px;
+          bottom: 3px;
+          width: 5px;
+          background:
+            repeating-linear-gradient(
+              180deg,
+              #EAE2D2 0px,
+              #EAE2D2 1px,
+              #D5CBB8 1px,
+              #D5CBB8 2px
+            );
+        }
+        .tadabbur-book-face {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          overflow: hidden;
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.14),
+            inset 0 -1px 0 rgba(0, 0, 0, 0.38);
+        }
+        .tadabbur-book-grain {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          background-image:
+            radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.06) 0%, transparent 56%),
+            radial-gradient(circle at 80% 88%, rgba(0, 0, 0, 0.24) 0%, transparent 60%),
+            repeating-linear-gradient(
+              45deg,
+              rgba(255, 255, 255, 0.014) 0px,
+              rgba(255, 255, 255, 0.014) 1px,
+              transparent 1px,
+              transparent 3px
+            );
+        }
+        .tadabbur-book-spine {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          width: 13px;
+          pointer-events: none;
+        }
+        .tadabbur-spine-rib {
+          position: absolute;
+          left: 1px;
+          right: 1px;
+          height: 1.5px;
+          opacity: 0.72;
+        }
+        .tadabbur-book-hinge {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          width: 2px;
+          background: linear-gradient(
+            90deg,
+            rgba(0, 0, 0, 0.42),
+            rgba(255, 255, 255, 0.10)
+          );
+          pointer-events: none;
+        }
+        .tadabbur-book-plate {
+          position: relative;
+          z-index: 2;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 3px;
+          padding-bottom: clamp(18px, 2.8vw, 28px);
+          padding-top: 8px;
+          box-sizing: border-box;
+          width: 100%;
+        }
+        .tadabbur-book-title {
+          font-weight: 700;
+          letter-spacing: 0.01em;
+          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .tadabbur-book-arabic {
+          font-family: 'Amiri', 'Noto Naskh Arabic', 'Scheherazade New', serif;
+          font-size: clamp(13px, 1.55vw, 16px);
+          font-weight: 600;
+          line-height: 1.4;
+          text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        /* Dedicated 2-Slot Tactile Utility Bar (Salah Tools + Halal Scanner) */
+        .tadabbur-utility-bar-v2 {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          background-color: var(--hub-surface);
+          border: 1px solid var(--hub-border-teal);
+          border-radius: 12px;
+          overflow: hidden;
+          box-sizing: border-box;
+        }
+        .tadabbur-utility-tile {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 6px;
+          gap: 12px;
+          padding: 15px 18px;
+          background: transparent;
+          border: none;
+          color: var(--hub-text-primary);
+          cursor: pointer;
+          text-align: start;
+          min-width: 0;
+          transition: background-color 150ms ease;
         }
-        .tadabbur-saved-gold-dot {
-          width: 7px;
-          height: 7px;
-          border-radius: 9999px;
-          background-color: var(--hub-gold);
-          box-shadow: 0 0 0 2px rgba(217, 165, 65, 0.22);
+        .tadabbur-utility-tile:hover {
+          background-color: var(--hub-surface-hover);
+        }
+        .tadabbur-utility-tile + .tadabbur-utility-tile {
+          border-inline-start: 1px solid var(--hub-border-teal);
+        }
+        .tadabbur-utility-tile-start {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 0;
+          flex: 1;
+        }
+        .tadabbur-utility-icon-box {
+          width: 40px;
+          height: 40px;
+          border-radius: 9px;
+          background-color: var(--hub-teal-soft);
+          border: 1px solid var(--hub-border-teal);
+          display: flex;
+          align-items: center;
+          justify-content: center;
           flex-shrink: 0;
         }
-        .tadabbur-saved-copy {
+        .tadabbur-utility-copy {
           display: flex;
           flex-direction: column;
-          gap: 3px;
+          gap: 2px;
           min-width: 0;
-          width: 100%;
+          flex: 1;
         }
-        .tadabbur-saved-title {
-          font-size: 14px;
-          font-weight: 600;
+        .tadabbur-utility-title {
+          font-size: 14.5px;
+          font-weight: 700;
           color: var(--hub-heading);
+          line-height: 1.25;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
-        .tadabbur-saved-count {
-          font-size: 12px;
-          color: var(--hub-text-muted);
-          font-variant-numeric: tabular-nums;
+        .tadabbur-utility-sub {
+          font-size: 12.5px;
+          font-weight: 500;
+          color: var(--hub-text-secondary);
+          line-height: 1.35;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+          font-variant-numeric: tabular-nums;
+        }
+        .tadabbur-utility-live {
+          color: var(--hub-teal-text);
+          font-weight: 600;
+        }
+
+        @media (max-width: 1024px) and (min-width: 768px) {
+          .tadabbur-bookshelf-grid {
+            gap: 18px;
+          }
         }
 
         @media (max-width: 767px) {
           .tadabbur-hub-root {
-            padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+            padding: 14px 12px calc(24px + env(safe-area-inset-bottom, 0px));
           }
           .tadabbur-hub-inner {
-            gap: 22px;
+            gap: 16px;
           }
-          .tadabbur-pillars-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-          }
-          .tadabbur-pillar-card {
-            padding: 14px 10px;
-            gap: 10px;
-            min-height: 92px;
-            align-items: center;
-            text-align: center;
-          }
-          .tadabbur-pillar-copy {
-            align-items: center;
-          }
-          .tadabbur-pillar-title {
-            font-size: 14.5px;
-          }
-          .tadabbur-pillar-sub {
-            font-size: 11px;
+          .tadabbur-bookshelf-grid {
             max-width: 100%;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
           }
-          .tadabbur-continue-grid {
+          .tadabbur-book-plate {
+            padding-bottom: 16px;
+          }
+          .tadabbur-hub-ctrl-btn {
+            height: 32px;
+            padding: 0 9px;
+            font-size: 12px;
+          }
+          .tadabbur-mobile-hide-label {
+            display: none;
+          }
+          .tadabbur-hub-title {
+            font-size: 20px;
+          }
+        }
+
+        @media (max-width: 639px) {
+          .tadabbur-utility-bar-v2 {
             grid-template-columns: 1fr;
-            gap: 8px;
           }
-          .tadabbur-continue-card {
-            padding: 12px 14px;
+          .tadabbur-utility-tile {
+            padding: 13px 14px;
           }
-          .tadabbur-saved-grid {
-            gap: 8px;
-          }
-          .tadabbur-saved-card {
-            padding: 12px 10px;
-            gap: 10px;
-          }
-          .tadabbur-saved-title {
-            font-size: 12.5px;
-          }
-          .tadabbur-saved-count {
-            font-size: 11.5px;
+          .tadabbur-utility-tile + .tadabbur-utility-tile {
+            border-inline-start: none;
+            border-top: 1px solid var(--hub-border-teal);
           }
         }
       `}</style>
 
       <div className="tadabbur-hub-inner">
-        {/* Header */}
+        {/* Clean Single-Row Header */}
         <header className="tadabbur-hub-header">
-          <div className="tadabbur-hub-header-left">
+          <div className="tadabbur-hub-header-start">
             {isEmbedded ? (
               <button
                 type="button"
                 data-testid="tadabbur-hub-back-explore"
-                aria-label="Back to Explore"
+                aria-label={dict.home}
                 onClick={onBackToExplore}
-                className="tadabbur-hub-back-btn"
+                className="tadabbur-hub-ctrl-btn"
               >
-                <span aria-hidden="true">←</span>
-                <span>Explore</span>
+                <span aria-hidden="true">{isRtl ? '→' : '←'}</span>
+                <span className="tadabbur-mobile-hide-label">{dict.home}</span>
               </button>
             ) : null}
-            <h1 className="tadabbur-hub-title">Tadabbur</h1>
+            <h1 className="tadabbur-hub-title">{dict.tadabbur}</h1>
           </div>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <div className="tadabbur-hub-header-end">
             {onOpenIdentify ? (
               <IdentifyTriggerButton
                 variant="hub"
@@ -521,10 +910,30 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
 
             <button
               type="button"
+              data-testid="tadabbur-lang-switcher"
+              aria-label={`${dict.changeLanguage}: ${languageMeta.englishName}`}
+              onClick={() => setLangModalOpen(true)}
+              className="tadabbur-hub-ctrl-btn tadabbur-hub-lang-pill"
+            >
+              <GlobeOutlineSvg color={t.tealText} size={14} />
+              <span
+                dir={languageMeta.dir}
+                lang={languageMeta.code}
+                style={{ fontFamily: languageMeta.fontFamily }}
+              >
+                {languageMeta.shortLabel}
+              </span>
+              <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.8 }}>
+                ▾
+              </span>
+            </button>
+
+            <button
+              type="button"
               data-testid="tadabbur-theme-toggle"
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? dict.light : dict.dark}
               onClick={onToggleTheme}
-              className="tadabbur-hub-theme-btn"
+              className="tadabbur-hub-ctrl-btn"
             >
               <span
                 aria-hidden="true"
@@ -536,244 +945,119 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
                   backgroundColor: theme === 'dark' ? 'transparent' : t.heading,
                 }}
               />
-              <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              <span className="tadabbur-mobile-hide-label">
+                {theme === 'dark' ? dict.light : dict.dark}
+              </span>
             </button>
           </div>
         </header>
 
-        {/* Row 1 — Primary Pillars (3 Large Minimal Cards) */}
-        <section aria-label="Study Pillars" className="tadabbur-hub-section">
-          <div className="tadabbur-pillars-grid">
-            <button
-              type="button"
-              data-testid="hub-pillar-quran"
-              aria-label="Open Quran — Mushaf and Study"
-              onClick={() => onNavigateRelative('/quran')}
-              className="tadabbur-hub-card tadabbur-pillar-card"
-            >
-              <MushafIcon color={t.textPrimary} />
-              <div className="tadabbur-pillar-copy">
-                <span className="tadabbur-pillar-title">Quran</span>
-                <span className="tadabbur-pillar-sub">Mushaf &amp; Study</span>
-              </div>
-            </button>
+        {/* Continue Reading Silk Ribbon — Rendered ONLY when last-read progress exists */}
+        {activePosition ? (
+          <button
+            type="button"
+            data-testid="tadabbur-continue-ribbon"
+            aria-label={`${dict.continueReading}: ${formattedContinueSubtitle}`}
+            onClick={handleResumeReading}
+            className="tadabbur-continue-ribbon"
+          >
+            <span className="tadabbur-continue-ribbon-start">
+              <RibbonBookmarkSvg color={t.teal} />
+              <span className="tadabbur-continue-ribbon-copy">
+                <span className="tadabbur-continue-ribbon-eyebrow">
+                  {dict.continueReading} · {activeModuleLabel}
+                </span>
+                <span className="tadabbur-continue-ribbon-detail">
+                  {formattedContinueSubtitle}
+                </span>
+              </span>
+            </span>
+            <DirectionalChevronSvg color={t.tealText} isRtl={isRtl} />
+          </button>
+        ) : null}
 
-            <button
-              type="button"
-              data-testid="hub-pillar-hadith"
-              aria-label="Open Hadith — Prophetic Traditions"
-              onClick={() => onNavigateRelative('/hadith')}
-              className="tadabbur-hub-card tadabbur-pillar-card"
-            >
-              <ScrollIcon color={t.textPrimary} />
-              <div className="tadabbur-pillar-copy">
-                <span className="tadabbur-pillar-title">Hadith</span>
-                <span className="tadabbur-pillar-sub">Prophetic Traditions</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              data-testid="hub-pillar-masail"
-              aria-label="Open Masail — Verified Hanafi Rulings"
-              onClick={() => onNavigateRelative('/masail')}
-              className="tadabbur-hub-card tadabbur-pillar-card"
-            >
-              <ScaleCheckIcon color={t.textPrimary} />
-              <div className="tadabbur-pillar-copy">
-                <span className="tadabbur-pillar-title">Masail</span>
-                <span className="tadabbur-pillar-sub">Verified Hanafi Rulings</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              data-testid="hub-pillar-ibadah"
-              aria-label="Open Ibadah — Duas, Azkar and Worship Guides"
-              onClick={() => onNavigateRelative('/ibadah')}
-              className="tadabbur-hub-card tadabbur-pillar-card"
-            >
-              <IbadahBeadsIcon color={t.textPrimary} />
-              <div className="tadabbur-pillar-copy">
-                <span className="tadabbur-pillar-title">Ibadah</span>
-                <span className="tadabbur-pillar-sub">Duas, Azkar &amp; Guides</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              data-testid="hub-pillar-halal-scanner"
-              aria-label="Open Halal Scanner — Halal and Boycott Check"
-              onClick={() => onNavigateRelative('/halal-scanner')}
-              className="tadabbur-hub-card tadabbur-pillar-card"
-            >
-              <HalalScannerIcon color={t.textPrimary} />
-              <div className="tadabbur-pillar-copy">
-                <span className="tadabbur-pillar-title">Halal Scanner</span>
-                <span className="tadabbur-pillar-sub">Halal &amp; Boycott Check</span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              data-testid="hub-pillar-names"
-              aria-label="Open Islamic Names — Verified Muslim Names"
-              onClick={() => onNavigateRelative('/names')}
-              className="tadabbur-hub-card tadabbur-pillar-card"
-            >
-              <IslamicNamesIcon color={t.textPrimary} />
-              <div className="tadabbur-pillar-copy">
-                <span className="tadabbur-pillar-title">Islamic Names</span>
-                <span className="tadabbur-pillar-sub">Verified Muslim Names</span>
-              </div>
-            </button>
-          </div>
+        {/* Realistic 6-Book Library Shelf (3×2 Desktop/Tablet, 2×3 Mobile) */}
+        <section
+          aria-label={dict.tadabbur}
+          data-testid="tadabbur-bookshelf"
+          className="tadabbur-bookshelf-grid"
+        >
+          {books.map((book) => (
+            <TadabburBookCover
+              key={book.id}
+              bookId={book.id}
+              title={book.title}
+              arabicSubtitle={book.arabicSubtitle}
+              dir={dir}
+              langCode={language}
+              fontFamily={languageMeta.fontFamily}
+              testId={book.testId}
+              onClick={book.onPress}
+            />
+          ))}
         </section>
 
-        {/* Row 2 — Continue Section (3 Compact Resume Cards) */}
-        <section aria-labelledby="tadabbur-continue-heading" className="tadabbur-hub-section">
-          <h2 id="tadabbur-continue-heading" className="tadabbur-hub-section-label">
-            Continue
-          </h2>
-          <div className="tadabbur-continue-grid">
-            <button
-              type="button"
-              data-testid="hub-continue-quran"
-              aria-label={`Continue Quran: ${snapshot.quran.label}`}
-              onClick={() => onNavigateRelative(snapshot.quran.relativePath)}
-              className="tadabbur-hub-card tadabbur-continue-card"
-            >
-              <div className="tadabbur-continue-top">
-                <span className="tadabbur-continue-heading">Continue Quran</span>
-                <ArrowRightIcon color={t.textMuted} />
-              </div>
-              <span
-                className={
-                  snapshot.quran.hasProgress
-                    ? 'tadabbur-continue-meta'
-                    : 'tadabbur-continue-meta tadabbur-continue-meta-muted'
-                }
-              >
-                {snapshot.quran.label}
+        {/* Dedicated 2-Slot Tactile Utility Bar (Salah Tools + Halal Scanner) */}
+        <section
+          aria-label={`${dict.salahTools} & ${dict.halalScanner}`}
+          data-testid="tadabbur-utility-bar"
+          className="tadabbur-utility-bar-v2"
+        >
+          <button
+            type="button"
+            data-testid="tadabbur-utility-salah"
+            onClick={handleOpenSalahTools}
+            className="tadabbur-utility-tile"
+          >
+            <span className="tadabbur-utility-tile-start">
+              <span className="tadabbur-utility-icon-box">
+                <SalahCrescentArchSvg color={t.tealText} />
               </span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="hub-continue-hadith"
-              aria-label={`Continue Hadith: ${snapshot.hadith.label}`}
-              onClick={() => onNavigateRelative(snapshot.hadith.relativePath)}
-              className="tadabbur-hub-card tadabbur-continue-card"
-            >
-              <div className="tadabbur-continue-top">
-                <span className="tadabbur-continue-heading">Continue Hadith</span>
-                <ArrowRightIcon color={t.textMuted} />
-              </div>
-              <span
-                className={
-                  snapshot.hadith.hasProgress
-                    ? 'tadabbur-continue-meta'
-                    : 'tadabbur-continue-meta tadabbur-continue-meta-muted'
-                }
-              >
-                {snapshot.hadith.label}
+              <span className="tadabbur-utility-copy">
+                <span className="tadabbur-utility-title">{dict.salahTools}</span>
+                <span
+                  data-testid="tadabbur-salah-live-status"
+                  className={
+                    salahSummary.hasLiveTime
+                      ? 'tadabbur-utility-sub tadabbur-utility-live'
+                      : 'tadabbur-utility-sub'
+                  }
+                >
+                  {salahSummary.text}
+                </span>
               </span>
-            </button>
+            </span>
+            <DirectionalChevronSvg color={t.textMuted} isRtl={isRtl} />
+          </button>
 
-            <button
-              type="button"
-              data-testid="hub-continue-masail"
-              aria-label={`Continue Masail: ${snapshot.masail.label}`}
-              onClick={() => onNavigateRelative(snapshot.masail.relativePath)}
-              className="tadabbur-hub-card tadabbur-continue-card"
-            >
-              <div className="tadabbur-continue-top">
-                <span className="tadabbur-continue-heading">Continue Masail</span>
-                <ArrowRightIcon color={t.textMuted} />
-              </div>
-              <span
-                className={
-                  snapshot.masail.hasProgress
-                    ? 'tadabbur-continue-meta'
-                    : 'tadabbur-continue-meta tadabbur-continue-meta-muted'
-                }
-              >
-                {snapshot.masail.label}
+          <button
+            type="button"
+            data-testid="tadabbur-utility-halal-scanner"
+            onClick={() => onNavigateRelative('/halal-scanner')}
+            className="tadabbur-utility-tile"
+          >
+            <span className="tadabbur-utility-tile-start">
+              <span className="tadabbur-utility-icon-box">
+                <HalalBarcodeSvg color={t.tealText} />
               </span>
-            </button>
-          </div>
-        </section>
-
-        {/* Row 3 — Saved Vaults Section (3 Separate Saved Cards) */}
-        <section aria-labelledby="tadabbur-saved-heading" className="tadabbur-hub-section">
-          <h2 id="tadabbur-saved-heading" className="tadabbur-hub-section-label">
-            Saved
-          </h2>
-          <div className="tadabbur-saved-grid">
-            <button
-              type="button"
-              data-testid="hub-saved-quran"
-              aria-label={`Saved Quran, ${savedAyahs.count} saved${hasActiveMarkStop ? ', active daily stop set' : ''}`}
-              onClick={() => onNavigateRelative('/saved/quran')}
-              className="tadabbur-hub-card tadabbur-saved-card"
-            >
-              <div className="tadabbur-saved-icon-row">
-                <BookmarkOutlineIcon color={t.textSecondary} />
-                {hasActiveMarkStop ? (
-                  <span
-                    data-testid="hub-saved-quran-stop-dot"
-                    title="Active daily stop set"
-                    aria-hidden="true"
-                    className="tadabbur-saved-gold-dot"
-                  />
-                ) : null}
-              </div>
-              <div className="tadabbur-saved-copy">
-                <span className="tadabbur-saved-title">Saved Quran</span>
-                <span data-testid="hub-saved-quran-count" className="tadabbur-saved-count">
-                  {savedAyahs.count} saved
+              <span className="tadabbur-utility-copy">
+                <span className="tadabbur-utility-title">{dict.halalScanner}</span>
+                <span className="tadabbur-utility-sub">
+                  {dict.halalScannerSubtitle}
                 </span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              data-testid="hub-saved-hadith"
-              aria-label={`Saved Hadith, ${savedHadiths.count} saved`}
-              onClick={() => onNavigateRelative('/saved/hadith')}
-              className="tadabbur-hub-card tadabbur-saved-card"
-            >
-              <div className="tadabbur-saved-icon-row">
-                <BookmarkOutlineIcon color={t.textSecondary} />
-              </div>
-              <div className="tadabbur-saved-copy">
-                <span className="tadabbur-saved-title">Saved Hadith</span>
-                <span data-testid="hub-saved-hadith-count" className="tadabbur-saved-count">
-                  {savedHadiths.count} saved
-                </span>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              data-testid="hub-saved-masail"
-              aria-label={`Saved Masail, ${savedMasail.count} saved`}
-              onClick={() => onNavigateRelative('/saved/masail')}
-              className="tadabbur-hub-card tadabbur-saved-card"
-            >
-              <div className="tadabbur-saved-icon-row">
-                <BookmarkOutlineIcon color={t.textSecondary} />
-              </div>
-              <div className="tadabbur-saved-copy">
-                <span className="tadabbur-saved-title">Saved Masail</span>
-                <span data-testid="hub-saved-masail-count" className="tadabbur-saved-count">
-                  {savedMasail.count} saved
-                </span>
-              </div>
-            </button>
-          </div>
+              </span>
+            </span>
+            <DirectionalChevronSvg color={t.textMuted} isRtl={isRtl} />
+          </button>
         </section>
       </div>
+
+      {/* 13-Language Switcher Modal */}
+      <TadabburLanguageModal
+        open={langModalOpen}
+        theme={theme}
+        onClose={() => setLangModalOpen(false)}
+      />
     </div>
   );
 };

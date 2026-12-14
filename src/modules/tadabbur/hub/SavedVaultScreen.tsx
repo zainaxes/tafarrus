@@ -65,12 +65,12 @@ const VAULT_META: Record<
     searchPlaceholder: 'Filter saved Hadiths by book, number, or text…',
   },
   masail: {
-    title: 'Saved Masail',
-    emptyHeading: 'No saved Masail yet',
+    title: 'Saved Fiqh',
+    emptyHeading: 'No saved Fiqh rulings yet',
     emptyBody: 'Bookmark verified Hanafi rulings to build your personal reference list.',
-    emptyCta: 'Search Masail',
-    emptyPath: '/masail',
-    searchPlaceholder: 'Filter saved Masail by topic, ruling, or citation…',
+    emptyCta: 'Search Fiqh',
+    emptyPath: '/fiqh',
+    searchPlaceholder: 'Filter saved Fiqh by topic, ruling, or citation…',
   },
 };
 
@@ -869,7 +869,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
                       <button
                         type="button"
                         onClick={() =>
-                          onNavigateRelative(`/masail/${encodeURIComponent(item.id)}`)
+                          onNavigateRelative(`/fiqh/${encodeURIComponent(item.id)}`)
                         }
                         style={{
                           border: 'none',
@@ -888,7 +888,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
                         <button
                           type="button"
                           data-testid={`saved-masla-remove-${item.id}`}
-                          aria-label={`Remove ${item.title} from Saved Masail`}
+                          aria-label={`Remove ${item.title} from Saved Fiqh`}
                           onClick={() => handleRemoveMasla(item.id)}
                           className="tadabbur-vault-remove-btn"
                         >
@@ -899,7 +899,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
                           data-testid={`saved-masla-open-${item.id}`}
                           aria-label={`Open ${item.title}`}
                           onClick={() =>
-                            onNavigateRelative(`/masail/${encodeURIComponent(item.id)}`)
+                            onNavigateRelative(`/fiqh/${encodeURIComponent(item.id)}`)
                           }
                           className="tadabbur-vault-action-btn"
                         >

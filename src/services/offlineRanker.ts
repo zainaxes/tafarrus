@@ -109,10 +109,20 @@ export function rankOfflineTracks(
  * and ranks them for offline Home shelves or offline Autoplay.
  */
 export async function getOfflineRankedQueue(ctx: OfflineRankContext = {}): Promise<Track[]> {
-  const [pinned, autoEntries] = await Promise.all([
-    getDownloadedTracks().catch(() => []),
-    offlineAutoCache.getAllIndexEntries().catch(() => []),
+  const [pinnedSettled, autoSettled] = await Promise.allSettled([
+    getDownloadedTracks(),
+    offlineAutoCache.getAllIndexEntries(),
   ]);
+
+  if (pinnedSettled.status === 'rejected') {
+    console.warn('[offlineRanker] failed to read pinned downloads', pinnedSettled.reason);
+  }
+  if (autoSettled.status === 'rejected') {
+    console.warn('[offlineRanker] failed to read auto-cache index', autoSettled.reason);
+  }
+
+  const pinned = pinnedSettled.status === 'fulfilled' ? pinnedSettled.value : [];
+  const autoEntries = autoSettled.status === 'fulfilled' ? autoSettled.value : [];
 
   const combined: Track[] = [
     ...pinned.map((d) => d.track),

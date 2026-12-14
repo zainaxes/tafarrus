@@ -31,6 +31,7 @@ import {
   normalizeRouteCategorySlug,
 } from '../constants/canonicalCategories';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { SkeletonBlock } from '../components/ui/SkeletonBlock';
 
 type CategorySortKey = 'surah' | 'qari' | 'popular' | 'newest' | 'az' | 'duration';
 
@@ -652,7 +653,25 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                 gap: 12,
               }}
             >
-              {streams.map((stream, idx) => {
+              {isCatalogLoading && streams.length === 0
+                ? Array.from({ length: 8 }).map((_, idx) => (
+                    <div
+                      key={`radio-skel-${idx}`}
+                      style={{
+                        padding: 12,
+                        borderRadius: 8,
+                        backgroundColor: LAWAIH_TOKENS.bgSurface,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 10,
+                      }}
+                    >
+                      <SkeletonBlock width="100%" height={isDesktop ? 160 : 128} borderRadius={6} />
+                      <SkeletonBlock width="78%" height={14} borderRadius={4} />
+                      <SkeletonBlock width="52%" height={12} borderRadius={4} />
+                    </div>
+                  ))
+                : streams.map((stream, idx) => {
                 const isLivePlaying =
                   playback.isPlaying &&
                   playback.currentTrack?.id === `live-${stream.id}`;

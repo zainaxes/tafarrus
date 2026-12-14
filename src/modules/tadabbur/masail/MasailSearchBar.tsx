@@ -59,7 +59,7 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
   return (
     <form
       role="search"
-      aria-label="Search verified Hanafi Masail"
+      aria-label="Search verified Hanafi Fiqh"
       onSubmit={(ev) => {
         ev.preventDefault();
         onSubmitQuery();
@@ -108,8 +108,8 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
           data-testid="masail-search-input"
           value={query}
           onChange={(ev) => onChangeQuery(ev.target.value)}
-          placeholder="Ask a Masla in English, Urdu, or Roman Urdu..."
-          aria-label="Ask a Masla in English, Urdu, or Roman Urdu"
+          placeholder="Search Fiqh rulings in English, Urdu, or Roman Urdu..."
+          aria-label="Search Fiqh rulings in English, Urdu, or Roman Urdu"
           autoComplete="off"
           spellCheck={false}
           dir="auto"

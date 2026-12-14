@@ -61,6 +61,8 @@ export interface VerifiedMushafCandidate extends IdentifyCandidateCoordinate {
   nextWordsArabic: string;
   /** Optional verified English translation (Kanzul Iman) */
   translationEn?: string;
+  /** Optional verified Urdu translation (Kanzul Iman) */
+  translationUr?: string;
 }
 
 export interface LawaihMatchedTrack {

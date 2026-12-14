@@ -1,0 +1,26 @@
+### Result
+{
+  "path": "/tadabbur",
+  "title": "Taffarus — Ahl-us-Sunnah Audio, Quran & Books",
+  "dir": "",
+  "dataAppLang": null,
+  "overflowX": false,
+  "hasGuideAiText": false,
+  "hasIdentifyBtn": true,
+  "headings": [
+    "Tadabbur",
+    "Continue",
+    "Saved"
+  ],
+  "sample": "\n\n\n\n\n\n\n\n\nSalah & Tools\n\nInstall\n\nTaffarus\n\n\nHome\n\nClips\n\nExplore\n\nTadabbur\n\nCollection\n\n\nUpload\n\nLiked\nPlaylists\n\n\n←\nExplore\nTadabbur\nIdentify\nLight\nQuran\nMushaf & Study\nHadith\nProphetic Traditions\nMasail\nVerified Hanafi Rulings\nIbadah\nDuas, Azkar & Guides\nHalal Scanner\nHalal & Boycott Check\nIslamic Names\nVerified Muslim Names\nContinue\nContinue Quran\nStart · Surah Al-Fatihah\n"
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => ({\n  path: location.pathname,\n  title: document.title,\n  dir: document.documentElement.dir,\n  dataAppLang: document.documentElement.getAttribute(\'data-app-lang\'),\n  overflowX: document.documentElement.scrollWidth > window.innerWidth,\n  hasGuideAiText: /guide ai|ask guide/i.test(document.body.innerText || \'\'),\n  hasIdentifyBtn: Array.from(document.querySelectorAll(\'button,[role=button]\')).some(b => /identify|recitation|shazam|listen/i.test((b.getAttribute(\'aria-label\') || b.textContent || \'\'))),\n  headings: Array.from(document.querySelectorAll(\'h1,h2,h3\')).map(h => h.textContent?.trim()).filter(Boolean).slice(0, 10),\n  sample: (document.body.innerText || \'\').trim().slice(0, 400)\n})');
+```
+### Page
+- Page URL: http://127.0.0.1:4175/tadabbur
+- Page Title: Taffarus — Ahl-us-Sunnah Audio, Quran & Books
+- Console: 7 errors, 0 warnings
+### Events
+- New console entries: .playwright-cli/console-2026-12-12T10-47-45-050Z.log#L1-L7

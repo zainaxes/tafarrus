@@ -335,7 +335,10 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
                     style={{
                       color: LAWAIH_TOKENS.accentWarm,
                       fontSize: 12.5,
-                      lineHeight: 1.5,
+                      lineHeight: hasRtlAttr ? 2.3 : 1.5,
+                      letterSpacing: hasRtlAttr ? 0 : undefined,
+                      fontSynthesis: hasRtlAttr ? 'none' : undefined,
+                      unicodeBidi: 'isolate',
                       fontWeight: 700,
                       textAlign: 'center',
                       fontFamily: hasRtlAttr ? ARABIC_URDU_FONT_STACK : LATIN_FONT_STACK,

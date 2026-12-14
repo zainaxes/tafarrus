@@ -237,6 +237,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                   }}
                 >
                   <div
+                    aria-hidden="true"
                     style={{
                       width: 20,
                       height: 20,
@@ -249,7 +250,15 @@ export const SaveToPlaylistModal: React.FC = () => {
                       flexShrink: 0,
                     }}
                   >
-                    {isIncluded ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
+                    {isIncluded ? (
+                      <Ionicons
+                        name="checkmark"
+                        size={14}
+                        color="#FFFFFF"
+                        accessible={false}
+                        importantForAccessibility="no"
+                      />
+                    ) : null}
                   </div>
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
@@ -267,13 +276,18 @@ export const SaveToPlaylistModal: React.FC = () => {
                     </div>
                     <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 12, marginTop: 1 }}>
                       {pl.trackIds.length} {pl.trackIds.length === 1 ? 'track' : 'tracks'} · {visLabel}
+                      {isIncluded ? ' · Remove from playlist' : ''}
                     </div>
                   </div>
-                  <Ionicons
-                    name={pl.visibility === 'public' ? 'globe-outline' : 'lock-closed-outline'}
-                    size={15}
-                    color={LAWAIH_TOKENS.textSubdued}
-                  />
+                  <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+                    <Ionicons
+                      name={pl.visibility === 'public' ? 'globe-outline' : 'lock-closed-outline'}
+                      size={15}
+                      color={LAWAIH_TOKENS.textSubdued}
+                      accessible={false}
+                      importantForAccessibility="no"
+                    />
+                  </span>
                 </button>
               );
             })

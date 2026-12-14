@@ -29,7 +29,10 @@ import {
   shouldSuppressAutoOnboarding,
 } from '../utils/clientSeo';
 
-import { GlobalTopBar, LawaihMarkSvg } from './encore/GlobalTopBar';
+import { GlobalTopBar, LawaihMarkSvg, ProfileDropdownButton } from './encore/GlobalTopBar';
+import { AppShellLayoutProvider, useAppShellLayout } from '../context/AppShellLayoutContext';
+import { TadabburLanguageProvider } from '../context/TadabburLanguageContext';
+import { resolveMasailRedirectPath } from '../utils/phase1ShellLogic';
 import { Sidebar } from './Sidebar';
 import { AppFooter } from './AppFooter';
 import { RightNowPlayingPanel } from './encore/RightNowPlayingPanel';
@@ -229,7 +232,7 @@ const MOBILE_TOP_CHIPS = [
   { key: 'books', label: 'Books', path: '/books' },
 ];
 
-export const AppShell: React.FC = () => {
+const AppShellInner: React.FC = () => {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
   const isWideDesktop = width >= 1280;
@@ -238,6 +241,23 @@ export const AppShell: React.FC = () => {
 
   const router = useWebRouter();
   const keyboardOpen = useKeyboardOpen();
+  const { effectiveHideGlobalTopBar, setHideGlobalTopBar, setRouteMeta } = useAppShellLayout();
+
+  useEffect(() => {
+    setHideGlobalTopBar(false);
+    setRouteMeta({ hideGlobalTopBar: false });
+  }, [router.path, setHideGlobalTopBar, setRouteMeta]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const redirectTarget = resolveMasailRedirectPath(
+      window.location.pathname,
+      window.location.search
+    );
+    if (redirectTarget) {
+      router.replace(redirectTarget);
+    }
+  }, [router.path, router.replace]);
 
   const {
     catalog,
@@ -1523,6 +1543,10 @@ export const AppShell: React.FC = () => {
             routeBase={route.routeBase}
             onNavigate={router.navigate}
             onGoBack={router.goBack}
+            onOpenCompanionTools={(tab) => {
+              if (tab) setCompanionTab(tab);
+              setCompanionDrawerOpen(true);
+            }}
           />
         );
       case 'legal':
@@ -1618,13 +1642,13 @@ export const AppShell: React.FC = () => {
     }
 
     const isTadabburRoute = router.route.name === 'tadabbur' && isTadabburEnabled();
-    const mobileTabActive = (tab: 'home' | 'explore' | 'lamhat' | 'search' | 'library') => {
+    const mobileTabActive = (tab: 'home' | 'explore' | 'lamhat' | 'tadabbur' | 'library') => {
       if (tab === 'home') return router.route.name === 'home';
       if (tab === 'explore') {
-        return router.route.name === 'explore' || router.route.name === 'release' || isTadabburRoute;
+        return router.route.name === 'explore' || router.route.name === 'release';
       }
       if (tab === 'lamhat') return router.route.name === 'lamhat';
-      if (tab === 'search') return router.route.name === 'search';
+      if (tab === 'tadabbur') return isTadabburRoute;
       return (
         router.route.name === 'library' ||
         router.route.name === 'offline' ||
@@ -1725,199 +1749,219 @@ export const AppShell: React.FC = () => {
           </div>
         ) : null}
 
-        {/* Region 1: Desktop Global Top Bar OR Mobile Top Bar */}
-        {isDesktop ? (
-          <GlobalTopBar
-            isHome={router.route.name === 'home'}
-            isExplore={router.route.name === 'explore' || router.route.name === 'release'}
-            isLamhat={router.route.name === 'lamhat'}
-            searchQuery={searchQuery}
-            canGoBack={router.canGoBack}
-            canGoForward={router.canGoForward}
-            onGoHome={() => router.navigate(webPlayerHome)}
-            onOpenExplore={() => router.navigate('/explore')}
-            onGoBack={router.goBack}
-            onGoForward={router.goForward}
-            onSearchChange={handleSearchChange}
-            onOpenBrowse={() => router.navigate('/search')}
-            onOpenLamhat={() => router.navigate('/clips')}
-            onOpenSettings={openSettings}
-            onOpenCompanionTools={() => setCompanionDrawerOpen(true)}
-            onOpenLawaihPlus={() => setPlusModalOpen(true)}
-            onNavigate={router.navigate}
-            onInstallApp={handleInstallApp}
-            isInstalled={pwa.isInstalled}
-            searchInputRef={searchInputRef}
-            profileMenuOpen={activePopover === 'profile'}
-            onToggleProfileMenu={() =>
-              setActivePopover((prev) => (prev === 'profile' ? null : 'profile'))
-            }
-            onClosePopover={() => setActivePopover(null)}
-            isSignedIn={Boolean(authSession)}
-            userEmail={authSession?.user?.email || null}
-            onOpenAuth={(mode) => setAuthModalMode(mode)}
-            onSignOut={() => {
-              creatorSupabase.auth.signOut().catch(() => {});
-              setAuthSession(null);
-              showToast('Signed out');
-            }}
-          />
-        ) : (
-          <header
-            style={{
-              paddingTop: 'env(safe-area-inset-top, var(--sat))',
-              backgroundColor: 'rgba(20, 20, 22, 0.96)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              display: 'flex',
-              flexDirection: 'column',
-              flexShrink: 0,
-              borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-            }}
-          >
-            {/* Compact Top Row: Brand left, Search + Voice + Settings right */}
-            <div
+        {/* Region 1: Desktop Global Top Bar OR Mobile Top Bar (can be hidden via hideGlobalTopBar layout hook) */}
+        {!effectiveHideGlobalTopBar ? (
+          isDesktop ? (
+            <GlobalTopBar
+              searchQuery={searchQuery}
+              canGoBack={router.canGoBack}
+              canGoForward={router.canGoForward}
+              onGoHome={() => router.navigate(webPlayerHome)}
+              onGoBack={router.goBack}
+              onGoForward={router.goForward}
+              onSearchChange={handleSearchChange}
+              onOpenBrowse={() => router.navigate('/search')}
+              onOpenSettings={openSettings}
+              onOpenLawaihPlus={() => setPlusModalOpen(true)}
+              onNavigate={router.navigate}
+              onInstallApp={handleInstallApp}
+              isInstalled={pwa.isInstalled}
+              searchInputRef={searchInputRef}
+              profileMenuOpen={activePopover === 'profile'}
+              onToggleProfileMenu={() =>
+                setActivePopover((prev) => (prev === 'profile' ? null : 'profile'))
+              }
+              onClosePopover={() => setActivePopover(null)}
+              isSignedIn={Boolean(authSession)}
+              userEmail={authSession?.user?.email || null}
+              onOpenAuth={(mode) => setAuthModalMode(mode)}
+              onSignOut={() => {
+                creatorSupabase.auth.signOut().catch(() => {});
+                setAuthSession(null);
+                showToast('Signed out');
+              }}
+            />
+          ) : (
+            <header
+              data-testid="mobile-top-bar"
               style={{
-                height: 48,
-                paddingLeft: 'max(14px, env(safe-area-inset-left))',
-                paddingRight: 'max(8px, env(safe-area-inset-right))',
+                paddingTop: 'env(safe-area-inset-top, var(--sat))',
+                backgroundColor: 'rgba(20, 20, 22, 0.96)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
                 display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 8,
+                flexDirection: 'column',
+                flexShrink: 0,
+                borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                position: 'relative',
+                zIndex: Z_INDEX.POPOVER_MENU,
               }}
             >
-              <button
-                type="button"
-                aria-label="Taffarus Home"
-                onClick={() => router.navigate('/')}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  padding: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  flexShrink: 0,
-                  cursor: 'pointer',
-                }}
-              >
-                <LawaihMarkSvg size={30} />
-                <span
-                  style={{
-                    color: ENCORE.textPrimary,
-                    fontSize: 18,
-                    fontWeight: 800,
-                    letterSpacing: '-0.02em',
-                  }}
-                >
-                  Taffarus
-                </span>
-              </button>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <button
-                  type="button"
-                  aria-label="Search"
-                  onClick={() => router.navigate('/search?focus=1')}
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: '50%',
-                    border: 'none',
-                    background: 'transparent',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Ionicons name="search-outline" size={21} color={ENCORE.textPrimary} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Voice Search"
-                  onClick={() => router.navigate('/search?voice=1')}
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: '50%',
-                    border: 'none',
-                    background: 'transparent',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Ionicons name="mic-outline" size={20} color={ENCORE.textPrimary} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Settings"
-                  onClick={openSettings}
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: '50%',
-                    border: 'none',
-                    background: 'transparent',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Ionicons name="settings-outline" size={20} color={ENCORE.textPrimary} />
-                </button>
-              </div>
-            </div>
-
-            {/* Full-Width Edge-to-Edge Category Strip on Category / Books pages (Home renders its own sticky strip directly below) */}
-            {router.route.name === 'category' || router.route.name === 'books' ? (
+              {/* Compact Top Row: Brand left, Search + Voice + Install + Profile right */}
               <div
-                className="encore-no-scrollbar"
                 style={{
+                  height: 48,
+                  paddingLeft: 'max(14px, env(safe-area-inset-left))',
+                  paddingRight: 'max(10px, env(safe-area-inset-right))',
                   display: 'flex',
-                  flexWrap: 'nowrap',
                   alignItems: 'center',
+                  justifyContent: 'space-between',
                   gap: 8,
-                  overflowX: 'auto',
-                  padding: '4px 16px 10px',
                 }}
               >
-                {MOBILE_TOP_CHIPS.map((chip) => {
-                  const targetPath = chip.path === '/' ? webPlayerHome : chip.path;
-                  const active = router.path === targetPath;
-                  return (
+                <button
+                  type="button"
+                  aria-label="Taffarus Home"
+                  onClick={() => router.navigate('/')}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    flexShrink: 0,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <LawaihMarkSvg size={30} />
+                  <span
+                    style={{
+                      color: ENCORE.textPrimary,
+                      fontSize: 18,
+                      fontWeight: 800,
+                      letterSpacing: '-0.02em',
+                    }}
+                  >
+                    Taffarus
+                  </span>
+                </button>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <button
+                    type="button"
+                    aria-label="Search"
+                    onClick={() => router.navigate('/search?focus=1')}
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: '50%',
+                      border: 'none',
+                      background: 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Ionicons name="search-outline" size={20} color={ENCORE.textPrimary} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Voice Search"
+                    onClick={() => router.navigate('/search?voice=1')}
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: '50%',
+                      border: 'none',
+                      background: 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Ionicons name="mic-outline" size={19} color={ENCORE.textPrimary} />
+                  </button>
+                  {!pwa.isInstalled ? (
                     <button
-                      key={chip.key}
                       type="button"
-                      onClick={() => router.navigate(targetPath)}
+                      aria-label="Install App"
+                      title="Install App"
+                      onClick={handleInstallApp}
                       style={{
+                        width: 36,
                         height: 36,
-                        padding: '0 14px',
-                        borderRadius: 9999,
-                        border: active
-                          ? '1px solid #E5E5E7'
-                          : '1px solid rgba(229, 229, 231, 0.12)',
-                        backgroundColor: active ? '#E5E5E7' : '#1C1D20',
-                        color: active ? LAWAIH_TOKENS.bgVoid : '#E5E5E7',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        whiteSpace: 'nowrap',
-                        flexShrink: 0,
+                        borderRadius: '50%',
+                        border: 'none',
+                        background: 'transparent',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         cursor: 'pointer',
                       }}
                     >
-                      {chip.label}
+                      <Ionicons name="download-outline" size={19} color={ENCORE.textSecondary} />
                     </button>
-                  );
-                })}
+                  ) : null}
+                  <ProfileDropdownButton
+                    compact
+                    isProfileOpen={activePopover === 'profile'}
+                    onToggle={() =>
+                      setActivePopover((prev) => (prev === 'profile' ? null : 'profile'))
+                    }
+                    onClose={() => setActivePopover(null)}
+                    onNavigate={router.navigate}
+                    onOpenSettings={openSettings}
+                    isSignedIn={Boolean(authSession)}
+                    userEmail={authSession?.user?.email || null}
+                    onOpenAuth={(mode) => setAuthModalMode(mode)}
+                    onSignOut={() => {
+                      creatorSupabase.auth.signOut().catch(() => {});
+                      setAuthSession(null);
+                      showToast('Signed out');
+                    }}
+                  />
+                </div>
               </div>
-            ) : null}
-          </header>
-        )}
+
+              {/* Full-Width Edge-to-Edge Category Strip on Category / Books pages (Home renders its own sticky strip directly below) */}
+              {router.route.name === 'category' || router.route.name === 'books' ? (
+                <div
+                  className="encore-no-scrollbar"
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'nowrap',
+                    alignItems: 'center',
+                    gap: 8,
+                    overflowX: 'auto',
+                    padding: '4px 16px 10px',
+                  }}
+                >
+                  {MOBILE_TOP_CHIPS.map((chip) => {
+                    const targetPath = chip.path === '/' ? webPlayerHome : chip.path;
+                    const active = router.path === targetPath;
+                    return (
+                      <button
+                        key={chip.key}
+                        type="button"
+                        onClick={() => router.navigate(targetPath)}
+                        style={{
+                          height: 36,
+                          padding: '0 14px',
+                          borderRadius: 9999,
+                          border: active
+                            ? '1px solid #E5E5E7'
+                            : '1px solid rgba(229, 229, 231, 0.12)',
+                          backgroundColor: active ? '#E5E5E7' : '#1C1D20',
+                          color: active ? LAWAIH_TOKENS.bgVoid : '#E5E5E7',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {chip.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </header>
+          )
+        ) : null}
 
         {/* Non-Blocking Slim Top Offline Bar inside layout flow — shown ONLY when genuinely offline */}
         {(isEffectivelyOffline || isPlayingOfflineTrack) &&
@@ -2013,7 +2057,10 @@ export const AppShell: React.FC = () => {
                   ? 'flex'
                   : 'block',
               flexDirection: 'column',
-              paddingBottom: isTadabburRoute && !isDesktop ? 'calc(60px + var(--sab, 0px))' : 0,
+              paddingBottom:
+                isTadabburRoute && !isDesktop && !effectiveHideGlobalTopBar
+                  ? 'calc(60px + var(--sab, 0px))'
+                  : 0,
               boxSizing: 'border-box',
             }}
           >
@@ -2154,10 +2201,11 @@ export const AppShell: React.FC = () => {
           />
         ) : null}
 
-        {/* Mobile Bottom Tab Bar (Home | Lamhat | Search | Library — hidden when keyboard opens) */}
-        {!isDesktop && !keyboardOpen ? (
+        {/* Mobile Bottom Tab Bar (Home | Explore | Clips | Tadabbur | Library — hidden when keyboard opens or full-screen reader hides chrome) */}
+        {!isDesktop && !keyboardOpen && !effectiveHideGlobalTopBar ? (
           <nav
             aria-label="Primary navigation"
+            data-testid="mobile-bottom-nav"
             style={{
               position: 'fixed',
               left: 0,
@@ -2198,11 +2246,11 @@ export const AppShell: React.FC = () => {
                   iconActive: 'play-circle' as const,
                 },
                 {
-                  key: 'search',
-                  label: 'Search',
-                  path: '/search',
-                  icon: 'search-outline' as const,
-                  iconActive: 'search' as const,
+                  key: 'tadabbur',
+                  label: 'Tadabbur',
+                  path: '/tadabbur',
+                  icon: 'book-outline' as const,
+                  iconActive: 'book' as const,
                 },
                 {
                   key: 'library',
@@ -3057,6 +3105,14 @@ export const AppShell: React.FC = () => {
     </SafeAreaView>
   );
 };
+
+export const AppShell: React.FC = () => (
+  <TadabburLanguageProvider>
+    <AppShellLayoutProvider>
+      <AppShellInner />
+    </AppShellLayoutProvider>
+  </TadabburLanguageProvider>
+);
 
 const styles = StyleSheet.create({
   nativeRoot: {

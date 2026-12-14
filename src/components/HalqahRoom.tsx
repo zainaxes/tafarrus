@@ -6,7 +6,7 @@
  *  - Zero-friction guest join via `/halqah/<code>` (plays immediately; soft prompt at 60s)
  *  - Friday Surah Al-Kahf, Night Surah Al-Mulk, Seerah Circle & Naat Mehfil room templates
  *  - Host-only vs. Collaborative queue toggle
- *  - Silent emoji/dua reactions (`🤲`, `💚`, `✨`, `📿`, `🤍`) — zero chat spam
+ *  - Silent spiritual reactions (Dua, Heart, SubhanAllah, Alhamdulillah, Ameen) — zero chat spam
  *  - Built-in Synced Mushaf drawer so every listener follows the exact Ayah together
  */
 
@@ -36,23 +36,71 @@ interface HalqahRoomProps {
   onNavigate: (path: string) => void;
 }
 
+type ReactionKey = 'dua' | 'heart' | 'subhanallah' | 'alhamdulillah' | 'ameen';
+
 interface FloatingReaction {
   id: string;
-  emoji: string;
+  key: ReactionKey;
   from: string;
   offsetPct: number;
 }
 
-const REACTION_OPTIONS: Array<{ key: string; emoji: string; label: string }> = [
-  { key: 'dua', emoji: '🤲', label: 'Dua' },
-  { key: 'heart', emoji: '💚', label: 'Heart' },
-  { key: 'subhanallah', emoji: '✨', label: 'SubhanAllah' },
-  { key: 'alhamdulillah', emoji: '📿', label: 'Alhamdulillah' },
-  { key: 'ameen', emoji: '🤍', label: 'Ameen' },
+const REACTION_OPTIONS: Array<{ key: ReactionKey; label: string }> = [
+  { key: 'dua', label: 'Dua' },
+  { key: 'heart', label: 'Heart' },
+  { key: 'subhanallah', label: 'SubhanAllah' },
+  { key: 'alhamdulillah', label: 'Alhamdulillah' },
+  { key: 'ameen', label: 'Ameen' },
 ];
-const REACTION_EMOJI_MAP: Record<string, string> = Object.fromEntries(
-  REACTION_OPTIONS.map((r) => [r.key, r.emoji])
-);
+
+const REACTION_KEY_SET = new Set<string>(REACTION_OPTIONS.map((r) => r.key));
+
+const HalqahReactionSvg: React.FC<{ kind: ReactionKey; size?: number; color?: string }> = ({
+  kind,
+  size = 18,
+  color = '#E5E5E7',
+}) => {
+  switch (kind) {
+    case 'dua':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 4v6" />
+          <path d="M7.5 14.5c0-2.5 1.8-4.5 4.5-4.5s4.5 2 4.5 4.5V19a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-4.5z" />
+          <path d="M4.5 13.5 7.5 15" />
+          <path d="M19.5 13.5 16.5 15" />
+        </svg>
+      );
+    case 'heart':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 20.5 4.9 13.8a4.6 4.6 0 0 1 6.5-6.5L12 8l.6-.7a4.6 4.6 0 0 1 6.5 6.5L12 20.5z" />
+        </svg>
+      );
+    case 'subhanallah':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z" />
+        </svg>
+      );
+    case 'alhamdulillah':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="7" r="2.2" />
+          <circle cx="17" cy="11.5" r="2.2" />
+          <circle cx="15" cy="17.5" r="2.2" />
+          <circle cx="9" cy="17.5" r="2.2" />
+          <circle cx="7" cy="11.5" r="2.2" />
+        </svg>
+      );
+    case 'ameen':
+    default:
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z" />
+        </svg>
+      );
+  }
+};
 
 const ROOM_TEMPLATES: Array<{
   id: HalqahTemplateType;
@@ -66,28 +114,28 @@ const ROOM_TEMPLATES: Array<{
     title: 'Friday Surah Al-Kahf',
     subtitle: 'Pre-loaded Jumu’ah recitation room with Synced Mushaf',
     icon: 'sunny-outline',
-    accent: LAWAIH_TOKENS.accentPrimary,
+    accent: '#348888',
   },
   {
     id: 'tahajjud_mulk',
     title: 'Night Surah Al-Mulk',
     subtitle: 'Tranquil evening recitation for family before sleep',
     icon: 'moon-outline',
-    accent: '#3D91F4',
+    accent: '#6FB3B3',
   },
   {
     id: 'seerah_circle',
     title: 'Seerah & Bayan Circle',
     subtitle: 'Listen to authentic Ahl-us-Sunnah discourses together',
     icon: 'mic-outline',
-    accent: ENCORE.accentWarm,
+    accent: '#348888',
   },
   {
     id: 'naat_mehfil',
     title: 'Mehfil-e-Naat & Durood',
     subtitle: 'Pure vocals-only Naat Sharif & Salam gathering',
     icon: 'heart-outline',
-    accent: '#EC4899',
+    accent: '#E5E5E7',
   },
 ];
 
@@ -308,12 +356,15 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               prev ? { ...prev, listener_count: msg.listener_count } : prev
             );
           } else if (msg.type === 'room:reaction' && msg.reaction) {
-            const emoji = REACTION_EMOJI_MAP[String(msg.reaction)] || '🤲';
+            const rawKey = String(msg.reaction);
+            const reactionKey: ReactionKey = REACTION_KEY_SET.has(rawKey)
+              ? (rawKey as ReactionKey)
+              : 'dua';
             const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
             const offsetPct = 15 + Math.floor(Math.random() * 70);
             setReactions((prev) => [
               ...prev.slice(-12),
-              { id, emoji, from: msg.sender_name || '', offsetPct },
+              { id, key: reactionKey, from: msg.sender_name || '', offsetPct },
             ]);
             window.setTimeout(() => {
               setReactions((prev) => prev.filter((r) => r.id !== id));
@@ -646,7 +697,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               disabled={creatingTemplate !== null}
               onClick={() => handleCreateRoom(tpl.id)}
               style={{
-                textAlign: 'left',
+                textAlign: 'start',
                 padding: 18,
                 borderRadius: 12,
                 backgroundColor: ENCORE.bgCardSolid,
@@ -702,7 +753,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         }}
       />
 
-      {/* Floating Silent Dua / Emoji Reactions */}
+      {/* Floating Silent Reactions */}
       <div
         style={{
           pointerEvents: 'none',
@@ -718,13 +769,20 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             style={{
               position: 'absolute',
               bottom: 130,
-              left: `${r.offsetPct}%`,
-              fontSize: 32,
+              insetInlineStart: `${r.offsetPct}%`,
+              width: 42,
+              height: 42,
+              borderRadius: '50%',
+              backgroundColor: '#162424',
+              border: '1px solid rgba(52, 136, 136, 0.5)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.45))',
               animation: 'fadeIn 250ms ease',
             }}
           >
-            {r.emoji}
+            <HalqahReactionSvg kind={r.key} size={20} color="#348888" />
           </div>
         ))}
       </div>
@@ -1065,8 +1123,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                 </>
               ) : null}
 
-              {/* Silent Dua / Emoji Reactions (Zero chat spam) */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
+              {/* Silent Spiritual Reactions (Zero chat spam) */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginInlineStart: 'auto' }}>
                 {REACTION_OPTIONS.map((opt) => (
                   <button
                     key={opt.key}
@@ -1079,15 +1137,15 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                       height: 38,
                       borderRadius: '50%',
                       border: `1px solid ${ENCORE.borderSubtle}`,
-                      backgroundColor: 'rgba(255,255,255,0.06)',
-                      fontSize: 18,
+                      backgroundColor: '#1C1D20',
+                      color: '#E5E5E7',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
                   >
-                    {opt.emoji}
+                    <HalqahReactionSvg kind={opt.key} size={17} color="#348888" />
                   </button>
                 ))}
               </div>
@@ -1200,7 +1258,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
                     color: LAWAIH_TOKENS.textPrimary,
                     cursor: 'pointer',
-                    textAlign: 'left',
+                    textAlign: 'start',
                   }}
                 >
                   <div style={{ minWidth: 0 }}>

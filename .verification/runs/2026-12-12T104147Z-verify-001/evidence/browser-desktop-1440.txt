@@ -1,0 +1,771 @@
+### Result
+{
+  "title": "Taffarus — Ahl-us-Sunnah Audio, Quran & Books",
+  "url": "http://127.0.0.1:4173/",
+  "lang": "en",
+  "dir": "",
+  "bodyTextLen": 6056,
+  "bodySample": "\n\n\n\n\n\n\n\n\nSalah & Tools\n\nInstall\n\nTaffarus\n\n\nHome\n\nClips\n\nExplore\n\nTadabbur\n\nCollection\n\n\nUpload\n\nLiked\nPlaylists\n\n\nAll\nQuran\nBayans\nNaat & Nasheed\nBooks\nTrending Now\nMost played & searched across Taffarus\nPlay all\n\n\n\nAye Sabz Gumbad Wale · Emotional Kalam 2026 - Maulana Imran Attari · Ashfaq Attari, Hassan Attari\nHaji Muhammad Imran Attari · 19:54 · Naat Sharif\n\n\nHuzur ﷺ Ki Aamad Ka Anokha Waqia Emotional Bayan Saqib Raza Mustafai Mujahideen Islam 92\nSaqib Raza Mustafai · 11:15 · Bayans & Lectures\n\n\nDil Cheer Dene Wala BayanDr. Hafiz Suleman Misbahi Bayan speech.\nS",
+  "scrollWidth": 1440,
+  "innerWidth": 1440,
+  "overflowX": false,
+  "brokenImgs": [],
+  "totalImgs": 54,
+  "buttonsWithoutName": 0,
+  "totalButtons": 131,
+  "fontsLoaded": [
+    "Noto Naskh Arabic",
+    "Plus Jakarta Sans",
+    "ionicons",
+    "Ionicons",
+    "ionicons"
+  ],
+  "perfEntries": [
+    {
+      "name": "/fonts/subset-14-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2",
+      "type": "link",
+      "transferSize": 27648,
+      "encodedBodySize": 27348,
+      "decodedBodySize": 27348,
+      "status": 200
+    },
+    {
+      "name": "/fonts/lawaih-fonts.css",
+      "type": "link",
+      "transferSize": 4839,
+      "encodedBodySize": 4539,
+      "decodedBodySize": 4539,
+      "status": 200
+    },
+    {
+      "name": "/sw-register.js",
+      "type": "script",
+      "transferSize": 1393,
+      "encodedBodySize": 1093,
+      "decodedBodySize": 1093,
+      "status": 200
+    },
+    {
+      "name": "/_expo/static/css/lamhatPlayer-5b615c2e561e3e7e1d76f7f44f97d2db.css",
+      "type": "link",
+      "transferSize": 2512,
+      "encodedBodySize": 2212,
+      "decodedBodySize": 2212,
+      "status": 200
+    },
+    {
+      "name": "/_expo/static/js/web/__expo-metro-runtime-bb21d83bfcba176144b133f9db5631d8.js",
+      "type": "script",
+      "transferSize": 4112,
+      "encodedBodySize": 3812,
+      "decodedBodySize": 3812,
+      "status": 200
+    },
+    {
+      "name": "/_expo/static/js/web/__common-f6912fbb0309653d499971ff0f408e1a.js",
+      "type": "script",
+      "transferSize": 207535,
+      "encodedBodySize": 207235,
+      "decodedBodySize": 207235,
+      "status": 200
+    },
+    {
+      "name": "/_expo/static/js/web/AppEntry-b50522690beb4f2aca4d9c7e7e1f6095.js",
+      "type": "script",
+      "transferSize": 1540405,
+      "encodedBodySize": 1540105,
+      "decodedBodySize": 1540105,
+      "status": 200
+    },
+    {
+      "name": "/fonts/Ionicons.ttf",
+      "type": "css",
+      "transferSize": 390024,
+      "encodedBodySize": 389724,
+      "decodedBodySize": 389724,
+      "status": 200
+    },
+    {
+      "name": "/assets/vendor/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.b4eb097d35f44ed943676fd56f6bdc51.ttf",
+      "type": "css",
+      "transferSize": 390024,
+      "encodedBodySize": 389724,
+      "decodedBodySize": 389724,
+      "status": 200
+    },
+    {
+      "name": "/logo-mark.png",
+      "type": "img",
+      "transferSize": 43760,
+      "encodedBodySize": 43460,
+      "decodedBodySize": 43460,
+      "status": 200
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/categories?select=id%2Cname%2Cslug%2Cgradient_colors%2Ccover_icon_url%2Csort_order%2Cis_active&is_active=eq.true&order=sort_order.asc",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/public_verified_reciters?select=*&order=name.asc&limit=1000",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/public_verified_tracks?select=*&order=is_featured.desc%2Ccreated_at.desc&limit=200",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/home_sections?select=id%2Ctitle%2Csubtitle%2Csection_type%2Cfilter_query%2Csort_order%2Cis_active&is_active=eq.true&order=sort_order.asc",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/moderation_rules?select=id%2Crule_type%2Cpattern%2Cnotes&is_active=eq.true",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/remote_app_config?select=id%2Cannouncement_banner%2Cseasonal_theme%2Cfeatured_collection_id%2Ccontact_email%2Cr2_manifest_url%2Cstore_update_url&id=eq.default",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/public_verified_authors?select=id%2Cname%2Cslug%2Cera%2Cbio%2Cavatar_url%2Cis_verified_sunni&order=name.asc&limit=100",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/public_verified_books?select=*&order=is_featured.desc%2Ccreated_at.desc&limit=120",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/public_verified_live_streams?select=*&order=sort_order.asc",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F6%2F6f%2FImran_Attari_Latest_Pic.jpg&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.googleusercontent.com%2FjcHpqMvff--kOwtnSnB4ybqZnPxeuwTPkDnOM8sltS3Ynfd9vkM-6S2LeqCD8JOEyTraLPCDyQ%3Ds160-c-k-c0x00ffffff-no-rj&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.googleusercontent.com%2FyMtIkegbDfbGyNF7T2eXU2SZPBTVUcGamLsREzJkSwDsD76RiRfrMFQvyLUd6Oj-w1W0SlYZ%3Ds160-c-k-c0x00ffffff-no-rj&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.googleusercontent.com%2FCOJJTVeVC8qezf8J2-oMP4Q8JX7WpX6_hrA2f-JBMqN0CrOSHVTgmQG3-Vyd0N5T7GHNNvvA%3Ds160-c-k-c0x00ffffff-no-rj&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/fonts/subset-3-RrQKbpV-9Dd1b1OAGA6M9PkyDuVBeN2DHV20Lg.woff2",
+      "type": "css",
+      "transferSize": 0,
+      "encodedBodySize": 94032,
+      "decodedBodySize": 94032,
+      "status": 200
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2Fd%2Fd6%2FAllama_Khadim_Hussain_Rizvi.jpg&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F1e%2FMaulana_Ilyas_Qadri_Rizivi.jpg&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.googleusercontent.com%2FjcHpqMvff--kOwtnSnB4ybqZnPxeuwTPkDnOM8sltS3Ynfd9vkM-6S2LeqCD8JOEyTraLPCDyQ%3Ds320-c-k-c0x00ffffff-no-rj&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F6%2F6f%2FImran_Attari_Latest_Pic.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.googleusercontent.com%2FyMtIkegbDfbGyNF7T2eXU2SZPBTVUcGamLsREzJkSwDsD76RiRfrMFQvyLUd6Oj-w1W0SlYZ%3Ds320-c-k-c0x00ffffff-no-rj&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.googleusercontent.com%2FCOJJTVeVC8qezf8J2-oMP4Q8JX7WpX6_hrA2f-JBMqN0CrOSHVTgmQG3-Vyd0N5T7GHNNvvA%3Ds320-c-k-c0x00ffffff-no-rj&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2Fd%2Fd6%2FAllama_Khadim_Hussain_Rizvi.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F1%2F1e%2FMaulana_Ilyas_Qadri_Rizivi.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1609599006353-e629aaabfeae%3Fauto%3Dformat%26fit%3Dcrop%26w%3D320%26q%3D75&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.ggpht.com%2FaxITQCIdJrbUZONVfnA0ZsQV6pXI4pI06qT_l2a6CbOP85Y0i1QWzz0GuKze9k69flolX28RfiM%3Ds320-c-k-c0x00ffffff-no-rj&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fthumb.wikimedia.org%2Fwikipedia%2Fcommons%2Fthumb%2Ff%2Fff%2FAbdulbari_ath-Thubaity_delivering_sermon_at_Prophet%2527s_Mosque_Medina.jpg%2F320px-Abdulbari_ath-Thubaity_delivering_sermon_at_Prophet%2527s_Mosque_Medina.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.ggpht.com%2FeW5ODUM0dk3zVChyv2aZ9PinTp__8bCXegNsN0jl-QDVN-jQ-EStU0kwY23H-Yz3SxddcSTiKac%3Ds320-c-k-c0x00ffffff-no-rj&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fthumb.wikimedia.org%2Fwikipedia%2Fcommons%2Fthumb%2Fa%2Fa0%2F%25D8%25B5%25D9%2588%25D8%25B1%25D8%25A9_%25D8%25B4%25D8%25AE%25D8%25B5%25D9%258A%25D8%25A9_%25D8%25B9%25D8%25A8%25D8%25AF_%25D8%25A7%25D9%2584%25D8%25B9%25D8%25B2%25D9%258A%25D8%25B2_%25D8%25A7%25D9%2584%25D8%25A3%25D8%25AD%25D9%2585%25D8%25AF.jpg%2F320px-%25D8%25B5%25D9%2588%25D8%25B1%25D8%25A9_%25D8%25B4%25D8%25AE%25D8%25B5%25D9%258A%25D8%25A9_%25D8%25B9%25D8%25A8%25D8%25AF_%25D8%25A7%25D9%2584%25D8%25B9%25D8%25B2%25D9%258A%25D8%25B2_%25D8%25A7%25D9%2584%25D8%25A3%25D8%25AD%25D9%2585%25D8%25AF.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.googleusercontent.com%2Fytc%2FAIdro_lzKfkPLT-lu55dJCp3U2mrkcgYKOQudNJjBWSpbssh9g%3Ds320-c-k-c0x00ffffff-no-rj&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.googleusercontent.com%2Fytc%2FAIdro_kOTxN-q-JtB6ga22tQst6OkHSETcxMb9N5hwGxOqplPg%3Ds320-c-k-c0x00ffffff-no-rj&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1564769625905-50e93615e769%3Fauto%3Dformat%26fit%3Dcrop%26w%3D160%26q%3D75&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1591604129939-f1efa4d9f7fa%3Fauto%3Dformat%26fit%3Dcrop%26w%3D160%26q%3D75&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1609599006353-e629aaabfeae%3Fauto%3Dformat%26fit%3Dcrop%26w%3D160%26q%3D75&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fimages.unsplash.com%2Fphoto-1585036156171-384164a8c675%3Fauto%3Dformat%26fit%3Dcrop%26w%3D160%26q%3D75&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Fyt3.ggpht.com%2FaxITQCIdJrbUZONVfnA0ZsQV6pXI4pI06qT_l2a6CbOP85Y0i1QWzz0GuKze9k69flolX28RfiM%3Ds160-c-k-c0x00ffffff-no-rj&w=160&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Flawaihmedia.zainaxes.com%2Fcovers%2Fbooks%2Fef3f4af5-0dd1-4f43-80cb-28ed318e6ed9.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Flawaihmedia.zainaxes.com%2Fcovers%2Fbooks%2F9bb173ac-fc55-4275-a2f4-5dc223799bc3.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Flawaihmedia.zainaxes.com%2Fcovers%2Fbooks%2F31e314f7-27bf-476b-aee7-4884c30d7778.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Flawaihmedia.zainaxes.com%2Fcovers%2Fbooks%2F41ae2d47-7434-4844-b46c-d3d779069bb2.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Flawaihmedia.zainaxes.com%2Fcovers%2Fbooks%2Fc165477c-2961-42e4-9544-bde0915b961c.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Flawaihmedia.zainaxes.com%2Fcovers%2Fbooks%2F2dc1634c-95fc-4e1c-b0d5-14ef8441a5cb.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/img?url=https%3A%2F%2Flawaihmedia.zainaxes.com%2Fcovers%2Fbooks%2F2be1ccf2-ef64-4ba2-9981-e27d7d19c19a.jpg&w=320&q=75",
+      "type": "img",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/feed/trending-now?actor_id=24c7b38c-5e45-4f62-9f32-63612a642dc8&seed=1797072348799-wnuqwo&limit=36",
+      "type": "fetch",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/feed/home?localHour=10&dayOfWeek=6&seed=1797072348799-wnuqwo&exclude=4c81d9bc-8493-43de-9180-ee990ccaa504%2Caa3b1ada-67c8-4012-b838-a29e6fb44d42%2C9225e5da-5fc7-4168-abd1-48336fcf8014%2C26a082be-9c6e-4984-afd0-c0e3eb22abc8%2C05ce5ff1-041d-467a-9532-855f3d32bbfa%2C48347397-087f-4904-afba-fdb82a71804c%2Cb6ae42ef-d17d-4966-a958-e69c50811bd5%2C703b4abb-c8fc-49eb-9b27-b352c74a7225%2Cc85ee5ff-de5a-4c60-92a4-b386f3f63445%2C2c3973f0-e56f-4ffd-9895-bb5f63a97261%2C45a53b23-e9e1-4093-80b6-68888b279e03%2C76cc6db6-2e8c-4a45-9646-38298cb03a30",
+      "type": "fetch",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Imran_Attari_Latest_Pic.jpg",
+      "type": "img",
+      "transferSize": 782785,
+      "encodedBodySize": 782485,
+      "decodedBodySize": 782485,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.googleusercontent.com/jcHpqMvff--kOwtnSnB4ybqZnPxeuwTPkDnOM8sltS3Ynfd9vkM-6S2LeqCD8JOEyTraLPCDyQ=s160-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 9943,
+      "encodedBodySize": 9643,
+      "decodedBodySize": 9643,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.googleusercontent.com/yMtIkegbDfbGyNF7T2eXU2SZPBTVUcGamLsREzJkSwDsD76RiRfrMFQvyLUd6Oj-w1W0SlYZ=s160-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 10620,
+      "encodedBodySize": 10320,
+      "decodedBodySize": 10320,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.googleusercontent.com/COJJTVeVC8qezf8J2-oMP4Q8JX7WpX6_hrA2f-JBMqN0CrOSHVTgmQG3-Vyd0N5T7GHNNvvA=s160-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 13907,
+      "encodedBodySize": 13607,
+      "decodedBodySize": 13607,
+      "status": 0
+    },
+    {
+      "name": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Allama_Khadim_Hussain_Rizvi.jpg",
+      "type": "img",
+      "transferSize": 243898,
+      "encodedBodySize": 243598,
+      "decodedBodySize": 243598,
+      "status": 0
+    },
+    {
+      "name": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Maulana_Ilyas_Qadri_Rizivi.jpg",
+      "type": "img",
+      "transferSize": 52891,
+      "encodedBodySize": 52591,
+      "decodedBodySize": 52591,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.googleusercontent.com/jcHpqMvff--kOwtnSnB4ybqZnPxeuwTPkDnOM8sltS3Ynfd9vkM-6S2LeqCD8JOEyTraLPCDyQ=s320-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 30490,
+      "encodedBodySize": 30190,
+      "decodedBodySize": 30190,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.googleusercontent.com/yMtIkegbDfbGyNF7T2eXU2SZPBTVUcGamLsREzJkSwDsD76RiRfrMFQvyLUd6Oj-w1W0SlYZ=s320-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 27822,
+      "encodedBodySize": 27522,
+      "decodedBodySize": 27522,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.googleusercontent.com/COJJTVeVC8qezf8J2-oMP4Q8JX7WpX6_hrA2f-JBMqN0CrOSHVTgmQG3-Vyd0N5T7GHNNvvA=s320-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 35607,
+      "encodedBodySize": 35307,
+      "decodedBodySize": 35307,
+      "status": 0
+    },
+    {
+      "name": "https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=320&q=75",
+      "type": "img",
+      "transferSize": 16122,
+      "encodedBodySize": 15822,
+      "decodedBodySize": 15822,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.ggpht.com/axITQCIdJrbUZONVfnA0ZsQV6pXI4pI06qT_l2a6CbOP85Y0i1QWzz0GuKze9k69flolX28RfiM=s320-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 18041,
+      "encodedBodySize": 17741,
+      "decodedBodySize": 17741,
+      "status": 0
+    },
+    {
+      "name": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Abdulbari_ath-Thubaity_delivering_sermon_at_Prophet%27s_Mosque_Medina.jpg/320px-Abdulbari_ath-Thubaity_delivering_sermon_at_Prophet%27s_Mosque_Medina.jpg",
+      "type": "img",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.ggpht.com/eW5ODUM0dk3zVChyv2aZ9PinTp__8bCXegNsN0jl-QDVN-jQ-EStU0kwY23H-Yz3SxddcSTiKac=s320-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 26885,
+      "encodedBodySize": 26585,
+      "decodedBodySize": 26585,
+      "status": 0
+    },
+    {
+      "name": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/%D8%B5%D9%88%D8%B1%D8%A9_%D8%B4%D8%AE%D8%B5%D9%8A%D8%A9_%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2_%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%AF.jpg/320px-%D8%B5%D9%88%D8%B1%D8%A9_%D8%B4%D8%AE%D8%B5%D9%8A%D8%A9_%D8%B9%D8%A8%D8%AF_%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B2_%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%AF.jpg",
+      "type": "img",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.googleusercontent.com/ytc/AIdro_lzKfkPLT-lu55dJCp3U2mrkcgYKOQudNJjBWSpbssh9g=s320-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 18267,
+      "encodedBodySize": 17967,
+      "decodedBodySize": 17967,
+      "status": 0
+    },
+    {
+      "name": "https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=160&q=75",
+      "type": "img",
+      "transferSize": 18694,
+      "encodedBodySize": 18394,
+      "decodedBodySize": 18394,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.googleusercontent.com/ytc/AIdro_kOTxN-q-JtB6ga22tQst6OkHSETcxMb9N5hwGxOqplPg=s320-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 19116,
+      "encodedBodySize": 18816,
+      "decodedBodySize": 18816,
+      "status": 0
+    },
+    {
+      "name": "https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=160&q=75",
+      "type": "img",
+      "transferSize": 7721,
+      "encodedBodySize": 7421,
+      "decodedBodySize": 7421,
+      "status": 0
+    },
+    {
+      "name": "https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=160&q=75",
+      "type": "img",
+      "transferSize": 8136,
+      "encodedBodySize": 7836,
+      "decodedBodySize": 7836,
+      "status": 0
+    },
+    {
+      "name": "https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=160&q=75",
+      "type": "img",
+      "transferSize": 7541,
+      "encodedBodySize": 7241,
+      "decodedBodySize": 7241,
+      "status": 0
+    },
+    {
+      "name": "https://yt3.ggpht.com/axITQCIdJrbUZONVfnA0ZsQV6pXI4pI06qT_l2a6CbOP85Y0i1QWzz0GuKze9k69flolX28RfiM=s160-c-k-c0x00ffffff-no-rj",
+      "type": "img",
+      "transferSize": 7680,
+      "encodedBodySize": 7380,
+      "decodedBodySize": 7380,
+      "status": 0
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/covers/books/ef3f4af5-0dd1-4f43-80cb-28ed318e6ed9.jpg",
+      "type": "img",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/covers/books/9bb173ac-fc55-4275-a2f4-5dc223799bc3.jpg",
+      "type": "img",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/covers/books/31e314f7-27bf-476b-aee7-4884c30d7778.jpg",
+      "type": "img",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/covers/books/41ae2d47-7434-4844-b46c-d3d779069bb2.jpg",
+      "type": "img",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/covers/books/c165477c-2961-42e4-9544-bde0915b961c.jpg",
+      "type": "img",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/covers/books/2dc1634c-95fc-4e1c-b0d5-14ef8441a5cb.jpg",
+      "type": "img",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/covers/books/2be1ccf2-ef64-4ba2-9981-e27d7d19c19a.jpg",
+      "type": "img",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/audio/bayans/3ab220c7-035d-5fb5-b164-35aa28dd989a.mp3",
+      "type": "audio",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "/ota/manifest.json?t=1797072352576",
+      "type": "fetch",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/check-update?t=1797072352576",
+      "type": "fetch",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "/api/lyrics/23b55819-4144-4770-9c01-3434aaf0e753?lang=original&title=Youm+e+Pakistan+23+03+2018&scholar=Allama+Khadim+Hussain+Rizvi&category=bayans&duration=2&audioUrl=https%3A%2F%2Flawaihmedia.zainaxes.com%2Faudio%2Fbayans%2F3ab220c7-035d-5fb5-b164-35aa28dd989a.mp3",
+      "type": "fetch",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/track_lyrics?select=poet_name%2Clanguage%2Cprimary_lang%2Cis_rtl%2Cis_verified%2Csync_type%2Clines_json%2Cplain_text%2Clrc_content&track_id=eq.23b55819-4144-4770-9c01-3434aaf0e753&is_verified=eq.true",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/audio/bayans/c8a33d9b-3fef-50d6-a54b-f33f5b241a25.mp3",
+      "type": "audio",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "/api/lyrics/c01b1e84-868e-4009-a900-2e1aaf101049?lang=original&title=Faqeron+Ke+Andaz+By+Dr+Suleman+Misbahi+Emotional+Bayan&scholar=Suleman+Misbahi&category=bayans&duration=1&audioUrl=https%3A%2F%2Flawaihmedia.zainaxes.com%2Faudio%2Fbayans%2Fc8a33d9b-3fef-50d6-a54b-f33f5b241a25.mp3",
+      "type": "fetch",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/track_lyrics?select=poet_name%2Clanguage%2Cprimary_lang%2Cis_rtl%2Cis_verified%2Csync_type%2Clines_json%2Cplain_text%2Clrc_content&track_id=eq.c01b1e84-868e-4009-a900-2e1aaf101049&is_verified=eq.true",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    },
+    {
+      "name": "https://lawaihmedia.zainaxes.com/audio/bayans/c17333ce-9b33-557e-9294-f3b2ab957992.mp3",
+      "type": "audio",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 0
+    },
+    {
+      "name": "/api/lyrics/1310a8da-b75a-4c1d-8af3-4ef516bfbaea?lang=original&title=Jannat+Kis+Ko+Mile+Gi+%C2%B7+Jannat+Kya+Hai+or+Kaisi+hai+%C2%B7+Jannat+Ka+Bayan+%C2%B7+Maulana+Imran+Attari+%28Eng+Sub%29&scholar=Haji+Muhammad+Imran+Attari&category=bayans&duration=699&audioUrl=https%3A%2F%2Flawaihmedia.zainaxes.com%2Faudio%2Fbayans%2Fc17333ce-9b33-557e-9294-f3b2ab957992.mp3",
+      "type": "fetch",
+      "transferSize": 635,
+      "encodedBodySize": 335,
+      "decodedBodySize": 335,
+      "status": 404
+    },
+    {
+      "name": "https://nnfziizfwyicqfddckyk.supabase.co/rest/v1/track_lyrics?select=poet_name%2Clanguage%2Cprimary_lang%2Cis_rtl%2Cis_verified%2Csync_type%2Clines_json%2Cplain_text%2Clrc_content&track_id=eq.1310a8da-b75a-4c1d-8af3-4ef516bfbaea&is_verified=eq.true",
+      "type": "fetch",
+      "transferSize": 0,
+      "encodedBodySize": 0,
+      "decodedBodySize": 0,
+      "status": 200
+    }
+  ]
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => ({\n  title: document.title,\n  url: location.href,\n  lang: document.documentElement.lang,\n  dir: document.documentElement.dir,\n  bodyTextLen: (document.body.innerText || \'\').trim().length,\n  bodySample: (document.body.innerText || \'\').trim().slice(0, 600),\n  scrollWidth: document.documentElement.scrollWidth,\n  innerWidth: window.innerWidth,\n  overflowX: document.documentElement.scrollWidth > window.innerWidth,\n  brokenImgs: Array.from(document.images).filter(i => i.complete && i.naturalWidth === 0).map(i => i.src).slice(0, 10),\n  totalImgs: document.images.length,\n  buttonsWithoutName: Array.from(document.querySelectorAll(\'button,[role=button]\')).filter(el => !(el.getAttribute(\'aria-label\') || el.getAttribute(\'title\') || (el.textContent || \'\').trim())).length,\n  totalButtons: document.querySelectorAll(\'button,[role=button]\').length,\n  fontsLoaded: Array.from(document.fonts).filter(f => f.status === \'loaded\').map(f => f.family),\n  perfEntries: performance.getEntriesByType(\'resource\').map(r => ({\n    name: r.name.replace(location.origin, \'\'),\n    type: r.initiatorType,\n    transferSize: r.transferSize,\n    encodedBodySize: r.encodedBodySize,\n    decodedBodySize: r.decodedBodySize,\n    status: r.responseStatus\n  }))\n})');
+```
+### Page
+- Page URL: http://127.0.0.1:4173/
+- Page Title: Taffarus — Ahl-us-Sunnah Audio, Quran & Books
+- Console: 38 errors, 0 warnings
+### Events
+- New console entries: .playwright-cli/console-2026-12-12T10-45-48-334Z.log#L1-L38

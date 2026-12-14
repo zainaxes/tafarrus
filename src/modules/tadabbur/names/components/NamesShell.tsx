@@ -354,7 +354,9 @@ const NAMES_SHELL_STYLES = `
 
 .nm-shell [dir="rtl"] {
   unicode-bidi: isolate;
-  line-height: 1.75;
+  line-height: 2.3;
+  letter-spacing: 0;
+  font-synthesis: none;
 }
 
 .nm-shell [dir="ltr"] {
@@ -639,7 +641,7 @@ const NAMES_SHELL_STYLES = `
   border-bottom: 1px solid var(--nm-border);
   background: transparent;
   color: var(--nm-text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: background 150ms ease;
 }
@@ -857,7 +859,7 @@ const NAMES_SHELL_STYLES = `
   border: none;
   background: transparent;
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -954,7 +956,7 @@ const NAMES_SHELL_STYLES = `
   min-height: 48px;
   padding: 0 12px;
   border: none;
-  border-left: 1px solid var(--nm-border);
+  border-inline-start: 1px solid var(--nm-border);
   background: transparent;
   color: var(--nm-muted);
   cursor: pointer;
@@ -1323,7 +1325,7 @@ const NAMES_SHELL_STYLES = `
   border: none;
   background: transparent;
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -1342,7 +1344,7 @@ const NAMES_SHELL_STYLES = `
   min-width: 44px;
   min-height: 44px;
   border: none;
-  border-left: 1px solid var(--nm-border);
+  border-inline-start: 1px solid var(--nm-border);
   background: transparent;
   color: var(--nm-muted);
   cursor: pointer;

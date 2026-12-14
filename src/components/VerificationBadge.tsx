@@ -20,15 +20,23 @@ const DEFAULT_VERIFIED_TIER: BadgeTier = {
   tooltip_text: 'Verified creator or scholar account',
 };
 
+const BRAND_BADGE_COLORS = new Set(['#348888', '#162424', '#6FB3B3', '#E5E5E7']);
+
+function resolveBrandBadgeHex(raw?: string | null): string {
+  const upper = String(raw || '').trim().toUpperCase();
+  if (BRAND_BADGE_COLORS.has(upper)) return upper;
+  return '#348888';
+}
+
 function getCheckStrokeColor(hex: string): string {
   const clean = String(hex || '').replace('#', '');
-  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#FFFFFF';
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#E5E5E7';
   const r = parseInt(clean.slice(0, 2), 16) / 255;
   const g = parseInt(clean.slice(2, 4), 16) / 255;
   const b = parseInt(clean.slice(4, 6), 16) / 255;
   const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
   const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-  return luminance > 0.48 ? '#111827' : '#FFFFFF';
+  return luminance > 0.48 ? '#0A0B0C' : '#E5E5E7';
 }
 
 export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
@@ -43,7 +51,7 @@ export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
   if (!effectiveTier) return null;
 
   const px = size === 'sm' ? 14 : size === 'lg' ? 20 : 16;
-  const fillHex = effectiveTier.color_hex || '#3B82F6';
+  const fillHex = resolveBrandBadgeHex(effectiveTier.color_hex);
   const checkHex = getCheckStrokeColor(fillHex);
 
   if (Platform.OS !== 'web') {

@@ -1,0 +1,373 @@
+import React from 'react';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import type { FetchErrorCode } from '../types/fetchResult';
+
+export type InlineStateVariant = 'error' | 'permission' | 'filtered-empty' | 'empty';
+
+export interface InlineErrorRetryProps {
+  variant?: InlineStateVariant;
+  code?: FetchErrorCode;
+  title?: string;
+  message?: string;
+  retryLabel?: string;
+  onRetry?: () => void;
+  clearFiltersLabel?: string;
+  onClearFilters?: () => void;
+  signInLabel?: string;
+  onSignIn?: () => void;
+  compact?: boolean;
+  testID?: string;
+}
+
+const SURFACE = '#141416';
+const SURFACE_ELEVATED = '#1C1D20';
+const BORDER = '#242528';
+const ACCENT = '#348888';
+const ACCENT_SURFACE = '#162424';
+const TEXT_PRIMARY = '#E5E5E7';
+const TEXT_MUTED = '#8E9696';
+
+function defaultTitle(variant: InlineStateVariant, code?: FetchErrorCode): string {
+  if (variant === 'permission' || code === 'UNAUTHORIZED') {
+    return 'Sign in required';
+  }
+  if (variant === 'filtered-empty') {
+    return 'No matching items';
+  }
+  if (variant === 'empty') {
+    return 'Nothing here yet';
+  }
+  if (code === 'TIMEOUT') {
+    return 'Request timed out';
+  }
+  if (code === 'SERVER') {
+    return 'Service temporarily unavailable';
+  }
+  return 'Could not load content';
+}
+
+function defaultMessage(variant: InlineStateVariant, code?: FetchErrorCode): string {
+  if (variant === 'permission' || code === 'UNAUTHORIZED') {
+    return 'Sign in to your account to view and manage your saved items.';
+  }
+  if (variant === 'filtered-empty') {
+    return 'No items matched your current search or filters.';
+  }
+  if (variant === 'empty') {
+    return 'Items you add will appear here.';
+  }
+  if (code === 'TIMEOUT') {
+    return 'The connection took too long to respond. Try again when ready.';
+  }
+  if (code === 'SERVER') {
+    return 'We could not complete this request right now. Please try again.';
+  }
+  return 'Check your internet connection and retry.';
+}
+
+function StateGlyph({ variant }: { variant: InlineStateVariant }) {
+  if (variant === 'permission') {
+    return (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#6FB3B3"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+    );
+  }
+  if (variant === 'filtered-empty') {
+    return (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#8E9696"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+      </svg>
+    );
+  }
+  if (variant === 'empty') {
+    return (
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#8E9696"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <line x1="9" y1="12" x2="15" y2="12" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#6FB3B3"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+  );
+}
+
+export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
+  variant: variantProp,
+  code,
+  title,
+  message,
+  retryLabel = 'Retry',
+  onRetry,
+  clearFiltersLabel = 'Clear filters',
+  onClearFilters,
+  signInLabel = 'Sign in',
+  onSignIn,
+  compact = false,
+  testID = 'inline-error-retry',
+}) => {
+  const variant: InlineStateVariant =
+    variantProp || (code === 'UNAUTHORIZED' ? 'permission' : 'error');
+  const resolvedTitle = title || defaultTitle(variant, code);
+  const resolvedMessage = message || defaultMessage(variant, code);
+  const isAlert = variant === 'error';
+
+  const primaryAction =
+    variant === 'permission' && onSignIn
+      ? { label: signInLabel, onPress: onSignIn }
+      : variant === 'filtered-empty' && onClearFilters
+      ? { label: clearFiltersLabel, onPress: onClearFilters }
+      : onRetry
+      ? { label: retryLabel, onPress: onRetry }
+      : null;
+
+  if (Platform.OS === 'web') {
+    return (
+      <div
+        role={isAlert ? 'alert' : 'status'}
+        aria-live={isAlert ? 'assertive' : 'polite'}
+        data-testid={testID}
+        data-variant={variant}
+        style={{
+          backgroundColor: SURFACE,
+          border: `1px solid ${BORDER}`,
+          borderRadius: 12,
+          padding: compact ? '14px 16px' : '24px 20px',
+          display: 'flex',
+          flexDirection: compact ? 'row' : 'column',
+          alignItems: 'center',
+          justifyContent: compact ? 'space-between' : 'center',
+          textAlign: compact ? 'left' : 'center',
+          gap: compact ? 14 : 12,
+          width: '100%',
+          maxWidth: '100%',
+          boxSizing: 'border-box',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: compact ? 'row' : 'column',
+            alignItems: 'center',
+            gap: compact ? 12 : 10,
+            minWidth: 0,
+            flex: compact ? 1 : undefined,
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 10,
+              backgroundColor: variant === 'error' || variant === 'permission' ? ACCENT_SURFACE : SURFACE_ELEVATED,
+              border: `1px solid ${BORDER}`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <StateGlyph variant={variant} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div
+              style={{
+                color: TEXT_PRIMARY,
+                fontSize: compact ? 14 : 15,
+                fontWeight: 600,
+                lineHeight: 1.4,
+              }}
+            >
+              {resolvedTitle}
+            </div>
+            <div
+              style={{
+                color: TEXT_MUTED,
+                fontSize: 13,
+                lineHeight: 1.5,
+                marginTop: 4,
+                maxWidth: 460,
+              }}
+            >
+              {resolvedMessage}
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          {primaryAction ? (
+            <button
+              type="button"
+              onClick={primaryAction.onPress}
+              style={{
+                backgroundColor: ACCENT,
+                color: '#FFFFFF',
+                border: 'none',
+                borderRadius: 8,
+                padding: '9px 18px',
+                minHeight: 38,
+                fontSize: 13.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {primaryAction.label}
+            </button>
+          ) : null}
+          {variant === 'error' && onClearFilters ? (
+            <button
+              type="button"
+              onClick={onClearFilters}
+              style={{
+                backgroundColor: SURFACE_ELEVATED,
+                color: TEXT_PRIMARY,
+                border: `1px solid ${BORDER}`,
+                borderRadius: 8,
+                padding: '9px 14px',
+                minHeight: 38,
+                fontSize: 13,
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              {clearFiltersLabel}
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <View
+      accessible
+      accessibilityRole={isAlert ? 'alert' : 'summary'}
+      testID={testID}
+      style={[styles.nativeCard, compact && styles.nativeCardCompact]}
+    >
+      <View style={styles.nativeBody}>
+        <Text style={styles.nativeTitle}>{resolvedTitle}</Text>
+        <Text style={styles.nativeMessage}>{resolvedMessage}</Text>
+      </View>
+      {primaryAction ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={primaryAction.label}
+          onPress={primaryAction.onPress}
+          style={styles.nativeButton}
+        >
+          <Text style={styles.nativeButtonText}>{primaryAction.label}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  nativeCard: {
+    backgroundColor: SURFACE,
+    borderWidth: 1,
+    borderColor: BORDER,
+    borderRadius: 12,
+    paddingVertical: 22,
+    paddingHorizontal: 18,
+    alignItems: 'center',
+    gap: 12,
+    width: '100%',
+  },
+  nativeCardCompact: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  nativeBody: {
+    alignItems: 'center',
+    gap: 4,
+    flexShrink: 1,
+  },
+  nativeTitle: {
+    color: TEXT_PRIMARY,
+    fontSize: 15,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  nativeMessage: {
+    color: TEXT_MUTED,
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+  },
+  nativeButton: {
+    backgroundColor: ACCENT,
+    borderRadius: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 18,
+    minHeight: 38,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  nativeButtonText: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '600',
+  },
+});
+
+export default InlineErrorRetry;

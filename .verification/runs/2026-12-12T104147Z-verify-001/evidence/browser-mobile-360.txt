@@ -1,0 +1,70 @@
+### Result
+{
+  "vw": 360,
+  "scrollWidth": 360,
+  "overflowX": false,
+  "wsRequests": [],
+  "smallTargetsCount": 11,
+  "smallTargetsSample": [
+    {
+      "label": "Show all",
+      "w": 53,
+      "h": 23
+    },
+    {
+      "label": "Show all",
+      "w": 53,
+      "h": 23
+    },
+    {
+      "label": "Show all",
+      "w": 53,
+      "h": 23
+    },
+    {
+      "label": "Show all",
+      "w": 53,
+      "h": 23
+    },
+    {
+      "label": "Show all",
+      "w": 53,
+      "h": 23
+    },
+    {
+      "label": "Taffarus for Creators",
+      "w": 120,
+      "h": 16
+    },
+    {
+      "label": "About",
+      "w": 36,
+      "h": 16
+    },
+    {
+      "label": "Privacy",
+      "w": 44,
+      "h": 16
+    },
+    {
+      "label": "Terms",
+      "w": 35,
+      "h": 16
+    },
+    {
+      "label": "Copyright",
+      "w": 60,
+      "h": 16
+    }
+  ]
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => ({\n  vw: window.innerWidth,\n  scrollWidth: document.documentElement.scrollWidth,\n  overflowX: document.documentElement.scrollWidth > window.innerWidth,\n  wsRequests: performance.getEntriesByType(\'resource\').filter(r => r.name.includes(\'connect/ws\')).map(r => r.name),\n  smallTargetsCount: Array.from(document.querySelectorAll(\'button,a,[role=button],[role=tab]\')).filter(el => {\n    const r = el.getBoundingClientRect();\n    return r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24);\n  }).length,\n  smallTargetsSample: Array.from(document.querySelectorAll(\'button,a,[role=button],[role=tab]\')).filter(el => {\n    const r = el.getBoundingClientRect();\n    return r.width > 0 && r.height > 0 && (r.width < 24 || r.height < 24);\n  }).map(el => ({ label: (el.getAttribute(\'aria-label\') || el.textContent || \'\').trim().slice(0,30), w: Math.round(el.getBoundingClientRect().width), h: Math.round(el.getBoundingClientRect().height) })).slice(0, 10)\n})');
+```
+### Page
+- Page URL: http://127.0.0.1:4175/
+- Page Title: Taffarus — Ahl-us-Sunnah Audio, Quran & Books
+- Console: 42 errors, 0 warnings
+### Events
+- New console entries: .playwright-cli/console-2026-12-12T10-47-33-432Z.log#L37-L42

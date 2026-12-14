@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { Z_LAYERS } from '../theme/zIndex';
 
 export interface ImageCropModalProps {
   visible: boolean;
@@ -228,7 +229,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 10050,
+        zIndex: Z_LAYERS.modalContent,
         backgroundColor: 'rgba(10, 11, 12, 0.86)',
         display: 'flex',
         alignItems: 'center',

@@ -1,0 +1,28 @@
+{
+  "runId": "2026-12-12T104147Z-verify-001",
+  "claims": 20,
+  "journeys": [
+    { "id": "J-001", "name": "Clean build, strict types, CI workflows & test sensitivity" },
+    { "id": "J-002", "name": "Listener web cold load, navigation, a11y & viewport reflow" },
+    { "id": "J-003", "name": "Urdu Nastaleeq & Arabic RTL/BiDi rendering" },
+    { "id": "J-004", "name": "Guide AI retirement & Shazam for Quran preservation" },
+    { "id": "J-005", "name": "Edge API auth, billing webhooks, moderation & DB security" },
+    { "id": "J-006", "name": "Domain migration, SEO, Wrangler config & DB-to-R2 consistency" },
+    { "id": "J-007", "name": "Android Capacitor & Tauri Desktop packaging & hardware flows" }
+  ],
+  "cases": { "total": 20, "PASS": 8, "FAIL": 8, "FLAKY": 0, "PARTIAL": 2, "BLOCKED": 2, "NOT_TESTED": 0, "N/A": 0 },
+  "unitTests": { "files": 37, "pass": 235, "fail": 4 },
+  "evidence": {
+    "E-001": "bun install --frozen-lockfile (exit 0, 44ms)",
+    "E-002": "bun run typecheck (0 errors) + bun test scripts/ (90/91) + phase5 (11/11) + bun test src/modules/ (134/137) + release-gates.yml bun run failure",
+    "E-003": "bun run verify:gates (3/4 PASS, Gate D FAIL: 416.31 KB gz AppEntry)",
+    "E-004": ".verification/runs/2026-12-12T104147Z-verify-001/evidence/browser-desktop-1440.txt + .playwright-cli/page-2026-12-12T10-45-49-193Z.yml",
+    "E-005": ".verification/runs/2026-12-12T104147Z-verify-001/evidence/browser-urdu-1440.txt",
+    "E-006": ".verification/runs/2026-12-12T104147Z-verify-001/evidence/browser-mobile-360.txt + browser-tadabbur.txt",
+    "E-007": ".verification/runs/2026-12-12T104147Z-verify-001/evidence/worker-runtime-probes.json",
+    "E-008": ".verification/runs/2026-12-12T104147Z-verify-001/evidence/worker-billing-mod-probes.json",
+    "E-009": "BiDi scan (0 override files) + bun audit (0 runtime High/Critical) + decode-uri-component@0.5.1 + verify-db-r2-consistency exit 2",
+    "E-010": "4/4 disposable /tmp negative controls (Stripe verify, LexoRank, sessionPurge, service_role gate)",
+    "E-011": "Source inspection of AndroidManifest.xml, tauri.conf.json, wrangler.toml, public/_headers, public/index.html, README.md"
+  }
+}

@@ -29,7 +29,16 @@ import {
 import { ImageCropModal } from '../../components/ImageCropModal';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 
-export type StudioSection = 'dashboard' | 'upload' | 'content' | 'profile';
+import {
+  AUDIO_CATEGORIES,
+  BOOK_SUBJECTS,
+  LANGUAGES,
+  SURAH_NAMES,
+  VerifiedTick,
+  type StudioSection,
+} from './studio/studioConstants';
+
+export type { StudioSection };
 
 interface CreatorStudioScreenProps {
   section: StudioSection;
@@ -39,49 +48,6 @@ interface CreatorStudioScreenProps {
   onNavigateCreator: (subPath: string) => void;
   onSignedOut: () => void;
 }
-
-const AUDIO_CATEGORIES = [
-  { slug: 'quran', label: 'Quran Tilawat' },
-  { slug: 'naats', label: 'Naat Sharif' },
-  { slug: 'bayans', label: 'Bayans & Lectures' },
-  { slug: 'azkar', label: 'Dua & Azkar' },
-  { slug: 'nasheeds', label: 'Nasheeds & Qasidah' },
-  { slug: 'tafsir-dars', label: 'Tafsir & Dars' },
-];
-
-const LANGUAGES = ['Arabic', 'Urdu', 'English', 'Punjabi', 'Farsi', 'Turkish'];
-
-const BOOK_SUBJECTS = [
-  'Fiqh & Fatawa',
-  'Tafsir & Quranic Sciences',
-  'Hadith & Sharh',
-  'Aqeedah & Kalam',
-  'Seerah & Manaqib',
-  'Classical Tasawwuf',
-  'Naat Diwan & Poetry',
-  'Islamic History',
-];
-
-const SURAH_NAMES: string[] = [
-  'Al-Fatihah', 'Al-Baqarah', 'Ali Imran', 'An-Nisa', 'Al-Maidah', 'Al-Anam', 'Al-Araf', 'Al-Anfal',
-  'At-Tawbah', 'Yunus', 'Hud', 'Yusuf', 'Ar-Rad', 'Ibrahim', 'Al-Hijr', 'An-Nahl', 'Al-Isra', 'Al-Kahf',
-  'Maryam', 'Ta-Ha', 'Al-Anbiya', 'Al-Hajj', 'Al-Muminun', 'An-Nur', 'Al-Furqan', 'Ash-Shuara', 'An-Naml',
-  'Al-Qasas', 'Al-Ankabut', 'Ar-Rum', 'Luqman', 'As-Sajdah', 'Al-Ahzab', 'Saba', 'Fatir', 'Ya-Sin',
-  'As-Saffat', 'Sad', 'Az-Zumar', 'Ghafir', 'Fussilat', 'Ash-Shura', 'Az-Zukhruf', 'Ad-Dukhan', 'Al-Jathiyah',
-  'Al-Ahqaf', 'Muhammad', 'Al-Fath', 'Al-Hujurat', 'Qaf', 'Adh-Dhariyat', 'At-Tur', 'An-Najm', 'Al-Qamar',
-  'Ar-Rahman', 'Al-Waqiah', 'Al-Hadid', 'Al-Mujadila', 'Al-Hashr', 'Al-Mumtahanah', 'As-Saff', 'Al-Jumuah',
-  'Al-Munafiqun', 'At-Taghabun', 'At-Talaq', 'At-Tahrim', 'Al-Mulk', 'Al-Qalam', 'Al-Haqqah', 'Al-Maarij',
-  'Nuh', 'Al-Jinn', 'Al-Muzzammil', 'Al-Muddaththir', 'Al-Qiyamah', 'Al-Insan', 'Al-Mursalat', 'An-Naba',
-  'An-Naziat', 'Abasa', 'At-Takwir', 'Al-Infitar', 'Al-Mutaffifin', 'Al-Inshiqaq', 'Al-Buruj', 'At-Tariq',
-  'Al-Ala', 'Al-Ghashiyah', 'Al-Fajr', 'Al-Balad', 'Ash-Shams', 'Al-Layl', 'Ad-Duha', 'Ash-Sharh',
-  'At-Tin', 'Al-Alaq', 'Al-Qadr', 'Al-Bayyinah', 'Az-Zalzalah', 'Al-Adiyat', 'Al-Qariah', 'At-Takathur',
-  'Al-Asr', 'Al-Humazah', 'Al-Fil', 'Quraysh', 'Al-Maun', 'Al-Kawthar', 'Al-Kafirun', 'An-Nasr',
-  'Al-Masad', 'Al-Ikhlas', 'Al-Falaq', 'An-Nas',
-];
-
-const VerifiedTick: React.FC<{ size?: number }> = ({ size = 16 }) => (
-  <Ionicons name="checkmark-circle" size={size} color={ENCORE.accentVerified} />
-);
 
 export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
   section,
@@ -2186,7 +2152,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                                 cursor: isDeleting ? 'wait' : 'pointer',
                               }}
                             >
-                              {isDeleting ? 'Removing...' : 'Confirm delete'}
+                              {isDeleting
+                                ? 'Deleting...'
+                                : item.kind === 'book'
+                                ? 'Delete book permanently'
+                                : 'Delete track permanently'}
                             </button>
                             <button
                               type="button"
@@ -2209,6 +2179,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         ) : (
                           <button
                             type="button"
+                            aria-label={
+                              item.kind === 'book'
+                                ? `Delete book permanently: ${item.title}`
+                                : `Delete track permanently: ${item.title}`
+                            }
                             onClick={() => setConfirmDeleteKey(key)}
                             style={{
                               height: 34,
@@ -2222,7 +2197,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                               cursor: 'pointer',
                             }}
                           >
-                            Delete
+                            {item.kind === 'book' ? 'Delete book permanently' : 'Delete track permanently'}
                           </button>
                         )}
                       </div>

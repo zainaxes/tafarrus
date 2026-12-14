@@ -20,7 +20,7 @@ export type TadabburHubRoute =
   | { kind: 'hadith'; bookSlug?: string; hadithNumber?: string; returnTo?: string }
   | { kind: 'hadith_book'; bookSlug: string }
   | { kind: 'hadith_chapter'; bookSlug: string; chapterId: string }
-  | { kind: 'masail'; maslaId?: string }
+  | { kind: 'masail'; maslaId?: string; focusMaslaId?: string }
   | {
       kind: 'masail_pdf';
       pdfId: string;
@@ -35,11 +35,44 @@ export type TadabburHubRoute =
       returnTo?: string;
     }
   | { kind: 'saved'; vaultType: VaultType }
-  | { kind: 'ibadah'; subPath?: string }
-  | { kind: 'names'; subPath?: string }
-  | { kind: 'halal_scanner'; subPath?: string };
+  | {
+      kind: 'ibadah';
+      subPath?: string;
+      sectionType?: 'guide' | 'dua_category';
+      sectionId?: string;
+      focusItemId?: string;
+    }
+  | { kind: 'names'; subPath?: string; categorySlug?: string }
+  | { kind: 'books'; subject?: string; bookSlug?: string }
+  | { kind: 'halal_scanner'; subPath?: string }
+  | { kind: 'engine_test'; mode?: 'index' | 'reader' };
 
 const VALID_VAULTS = new Set<VaultType>(['quran', 'hadith', 'masail']);
+
+const HADITH_BOOK_ALIASES: Record<string, string> = {
+  bukhari: 'sahih-bukhari',
+  'sahih-bukhari': 'sahih-bukhari',
+  muslim: 'sahih-muslim',
+  'sahih-muslim': 'sahih-muslim',
+  abudawud: 'sunan-abi-dawud',
+  'abu-dawud': 'sunan-abi-dawud',
+  'abi-dawud': 'sunan-abi-dawud',
+  'sunan-abi-dawud': 'sunan-abi-dawud',
+  tirmidhi: 'jami-tirmidhi',
+  'jami-tirmidhi': 'jami-tirmidhi',
+  nasai: 'sunan-nasai',
+  'sunan-nasai': 'sunan-nasai',
+  ibnmajah: 'sunan-ibn-majah',
+  'ibn-majah': 'sunan-ibn-majah',
+  'sunan-ibn-majah': 'sunan-ibn-majah',
+};
+
+function normalizeClientHadithBookSlug(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const decoded = decodeURIComponent(raw).trim();
+  const key = decoded.toLowerCase();
+  return HADITH_BOOK_ALIASES[key] ?? decoded;
+}
 
 /**
  * Joins a subpath-agnostic `basePath` (e.g. `"/tadabbur"` or `"/"`) with a relative
@@ -89,8 +122,17 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
   const parts = clean.split('/').filter(Boolean);
   const head = (parts[0] || '').toLowerCase();
 
+  if (head === '_engine-test') {
+    const rawMode = (params?.get('mode') || parts[1] || '').toLowerCase();
+    return {
+      kind: 'engine_test',
+      mode: rawMode === 'reader' ? 'reader' : rawMode === 'index' ? 'index' : undefined,
+    };
+  }
+
   if (head === 'saved') {
-    const candidate = (parts[1] || 'quran').toLowerCase() as VaultType;
+    const rawVault = (parts[1] || 'quran').toLowerCase();
+    const candidate = (rawVault === 'fiqh' ? 'masail' : rawVault) as VaultType;
     return {
       kind: 'saved',
       vaultType: VALID_VAULTS.has(candidate) ? candidate : 'quran',
@@ -99,12 +141,47 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
 
   if (head === 'ibadah') {
     const rest = parts.slice(1).join('/');
+    const seg1 = (parts[1] || '').toLowerCase();
+    const seg2 = parts[2] ? decodeURIComponent(parts[2]) : undefined;
+    const focusItemId = params?.get('item') || undefined;
+    if ((seg1 === 'guide' || seg1 === 'guides') && seg2) {
+      return {
+        kind: 'ibadah',
+        subPath: rest,
+        sectionType: 'guide',
+        sectionId: seg2,
+        ...(focusItemId ? { focusItemId } : {}),
+      };
+    }
+    if ((seg1 === 'dua' || seg1 === 'duas' || seg1 === 'dua_category') && seg2) {
+      return {
+        kind: 'ibadah',
+        subPath: rest,
+        sectionType: 'dua_category',
+        sectionId: seg2,
+        ...(focusItemId ? { focusItemId } : {}),
+      };
+    }
     return rest ? { kind: 'ibadah', subPath: rest } : { kind: 'ibadah' };
   }
 
   if (head === 'names' || head === 'baby-names') {
     const rest = parts.slice(1).join('/');
+    const categorySlug = parts[1] ? decodeURIComponent(parts[1]) : undefined;
+    if (categorySlug) {
+      return { kind: 'names', subPath: rest, categorySlug };
+    }
     return rest ? { kind: 'names', subPath: rest } : { kind: 'names' };
+  }
+
+  if (head === 'books' || head === 'book') {
+    if (parts[1]?.toLowerCase() === 'subject' && parts[2]) {
+      return { kind: 'books', subject: decodeURIComponent(parts[2]) };
+    }
+    if (parts[1]) {
+      return { kind: 'books', bookSlug: decodeURIComponent(parts[1]) };
+    }
+    return { kind: 'books' };
   }
 
   if (head === 'halal-scanner' || head === 'scanner' || head === 'halal') {
@@ -112,32 +189,7 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
     return rest ? { kind: 'halal_scanner', subPath: rest } : { kind: 'halal_scanner' };
   }
 
-const HADITH_BOOK_ALIASES: Record<string, string> = {
-  bukhari: 'sahih-bukhari',
-  'sahih-bukhari': 'sahih-bukhari',
-  muslim: 'sahih-muslim',
-  'sahih-muslim': 'sahih-muslim',
-  abudawud: 'sunan-abi-dawud',
-  'abu-dawud': 'sunan-abi-dawud',
-  'abi-dawud': 'sunan-abi-dawud',
-  'sunan-abi-dawud': 'sunan-abi-dawud',
-  tirmidhi: 'jami-tirmidhi',
-  'jami-tirmidhi': 'jami-tirmidhi',
-  nasai: 'sunan-nasai',
-  'sunan-nasai': 'sunan-nasai',
-  ibnmajah: 'sunan-ibn-majah',
-  'ibn-majah': 'sunan-ibn-majah',
-  'sunan-ibn-majah': 'sunan-ibn-majah',
-};
-
-function normalizeClientHadithBookSlug(raw?: string): string | undefined {
-  if (!raw) return undefined;
-  const decoded = decodeURIComponent(raw).trim();
-  const key = decoded.toLowerCase();
-  return HADITH_BOOK_ALIASES[key] ?? decoded;
-}
-
-  if (head === 'hadith') {
+  if (head === 'hadith' || head === 'ahadith') {
     if ((parts[1] || '').toLowerCase() === 'book' && parts[2]) {
       const bookSlug = normalizeClientHadithBookSlug(parts[2])!;
       if ((parts[3] || '').toLowerCase() === 'chapter' && parts[4]) {
@@ -163,7 +215,7 @@ function normalizeClientHadithBookSlug(raw?: string): string | undefined {
     return base;
   }
 
-  if (head === 'masail') {
+  if (head === 'fiqh' || head === 'masail') {
     if ((parts[1] || '').toLowerCase() === 'book' && parts[2]) {
       const rawEndPage = params?.get('endPage');
       const parsedEndPage = rawEndPage ? Number.parseInt(rawEndPage, 10) : undefined;
@@ -185,9 +237,13 @@ function normalizeClientHadithBookSlug(raw?: string): string | undefined {
       };
     }
 
+    const seg1 = parts[1] ? decodeURIComponent(parts[1]) : undefined;
+    const seg2 = parts[2] ? decodeURIComponent(parts[2]) : undefined;
+    const focusParam = params?.get('masla') || seg2 || undefined;
     return {
       kind: 'masail',
-      maslaId: parts[1] ? decodeURIComponent(parts[1]) : undefined,
+      maslaId: seg1,
+      ...(focusParam ? { focusMaslaId: focusParam } : {}),
     };
   }
 

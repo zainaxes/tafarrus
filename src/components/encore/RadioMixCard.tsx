@@ -1,7 +1,7 @@
 import React from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ENCORE, isRtlText } from '../../constants/encoreTheme';
+import { ENCORE, Z_LAYERS, getUiTextAlign, getUiTextDir, isRtlText } from '../../constants/encoreTheme';
 import { SmartArtwork } from '../SmartArtwork';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 
@@ -50,6 +50,8 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
   const artSize = cardWidth - 24;
   const centerSize = Math.round(artSize * 0.58);
   const rtl = isRtlText(title);
+  const uiDir = getUiTextDir();
+  const uiAlign = getUiTextAlign();
 
   const centerCircle: RadioCircleItem = circleItems?.[0] || {
     uri: imageUri,
@@ -215,7 +217,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
           <button
             type="button"
             aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
-            className={`encore-card-fab${isPlaying ? ' is-playing' : ''}`}
+            className={`encore-card-fab play-btn${isPlaying ? ' is-playing' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
               onPlayPress();
@@ -235,7 +237,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
               cursor: 'pointer',
               boxShadow: '0 8px 16px rgba(0, 0, 0, 0.45)',
               padding: 0,
-              zIndex: 4,
+              zIndex: Z_LAYERS.cardOverlay,
             }}
           >
             <Ionicons
@@ -249,7 +251,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
 
         {/* Clean 2-Line Title + 1-Line Subtitle Below Artwork */}
         <div
-          dir="auto"
+          dir={uiDir}
           title={title}
           style={{
             width: '100%',
@@ -257,18 +259,17 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
             fontSize: 14,
             fontWeight: 600,
             lineHeight: rtl ? 1.55 : 1.32,
-            unicodeBidi: 'plaintext',
             display: '-webkit-box',
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
             overflow: 'hidden',
-            textAlign: rtl ? 'right' : 'left',
+            textAlign: uiAlign,
           }}
         >
-          {title}
+          <bdi style={{ unicodeBidi: 'isolate' }}>{title}</bdi>
         </div>
         <div
-          dir="auto"
+          dir={uiDir}
           title={subtitle}
           style={{
             width: '100%',
@@ -277,13 +278,13 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
             fontWeight: 400,
             lineHeight: 1.35,
             marginTop: 4,
-            unicodeBidi: 'plaintext',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
+            textAlign: uiAlign,
           }}
         >
-          {subtitle}
+          <bdi style={{ unicodeBidi: 'isolate' }}>{subtitle}</bdi>
         </div>
       </div>
     );

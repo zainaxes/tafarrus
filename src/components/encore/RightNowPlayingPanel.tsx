@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ENCORE, isRtlText } from '../../constants/encoreTheme';
+import { ENCORE, getUiTextAlign, getUiTextDir, isRtlText } from '../../constants/encoreTheme';
 import { useLawaih } from '../../context/LawaihContext';
 import { detectSurahNumber, loadSyncedSurahAyahs } from '../../services/quranSyncService';
 import { fetchSyncedLyrics, getCachedLyricsSync, SyncedLyricLine } from '../../services/lyricsService';
@@ -366,7 +366,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                         />
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div
-                            dir="auto"
+                            dir={getUiTextDir()}
                             style={{
                               color: isCurrent ? LAWAIH_TOKENS.accentPrimaryHover : ENCORE.textPrimary,
                               fontSize: 13.5,
@@ -374,10 +374,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
-                              unicodeBidi: 'plaintext',
+                              textAlign: getUiTextAlign(),
                             }}
                           >
-                            {entry.track.title}
+                            <bdi style={{ unicodeBidi: 'isolate' }}>{entry.track.title}</bdi>
                           </div>
                           <div
                             style={{
@@ -448,7 +448,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
-                      dir="auto"
+                      dir={getUiTextDir()}
                       style={{
                         color: LAWAIH_TOKENS.accentPrimaryHover,
                         fontSize: 14,
@@ -456,10 +456,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
-                        unicodeBidi: 'plaintext',
+                        textAlign: getUiTextAlign(),
                       }}
                     >
-                      {track.title}
+                      <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
                     </div>
                     <div
                       style={{
@@ -619,7 +619,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                           />
                           <div style={{ minWidth: 0, flex: 1 }}>
                             <div
-                              dir="auto"
+                              dir={getUiTextDir()}
                               style={{
                                 color: ENCORE.textPrimary,
                                 fontSize: 13,
@@ -627,10 +627,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
-                                unicodeBidi: 'plaintext',
+                                textAlign: getUiTextAlign(),
                               }}
                             >
-                              {item.title}
+                              <bdi style={{ unicodeBidi: 'isolate' }}>{item.title}</bdi>
                             </div>
                             <div
                               style={{
@@ -767,7 +767,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
           >
             <div style={{ minWidth: 0, flex: 1 }}>
               <div
-                dir="auto"
+                dir={getUiTextDir()}
                 onClick={() => onNavigate(`/track/${encodeURIComponent(track.id)}`)}
                 className="encore-link-hover"
                 style={{
@@ -776,10 +776,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   fontWeight: 700,
                   lineHeight: isRtlText(track.title) ? 1.55 : 1.3,
                   cursor: 'pointer',
-                  unicodeBidi: 'plaintext',
+                  textAlign: getUiTextAlign(),
                 }}
               >
-                {track.title}
+                <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
               </div>
               <div
                 onClick={() => scholarPath && onNavigate(scholarPath)}

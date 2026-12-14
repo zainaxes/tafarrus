@@ -222,17 +222,21 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               borderRadius: 9999,
               padding: '0 14px',
               height: 40,
-              minWidth: isDesktop ? 290 : '100%',
+              flex: isDesktop ? '1 1 280px' : '1 1 100%',
+              minWidth: isDesktop ? 280 : '100%',
+              maxWidth: isDesktop ? 420 : '100%',
+              boxSizing: 'border-box',
               border: `1px solid ${ENCORE.borderSubtle}`,
             }}
           >
-            <Ionicons name="search" size={16} color={ENCORE.textSecondary} />
+            <Ionicons name="search" size={16} color={ENCORE.textSecondary} style={{ flexShrink: 0 }} />
             <input
+              data-testid="scholars-search-input"
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter scholars, Qaris, or Naat Khwans..."
-              aria-label="Filter scholars or Qaris"
+              placeholder="Search scholars, Qaris, Naat Khwans"
+              aria-label="Search scholars, Qaris, Naat Khwans"
               style={{
                 flex: 1,
                 minWidth: 0,

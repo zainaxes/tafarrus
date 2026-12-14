@@ -431,8 +431,9 @@ export async function handleMasailSearch(
         .bind(...params)
         .all<{ id: string }>();
       return (ftsRes.results || []).map((r) => String(r.id || '')).filter(Boolean);
-    } catch {
-      return [];
+    } catch (err) {
+      console.warn('[masailRoutes] FTS query degraded; falling back to vector search', err);
+      return [] as string[];
     }
   })();
 
@@ -663,16 +664,31 @@ export async function handleMasailBooks(
 
   let books = (rowsRes.results || []).map((row) => {
     const volumes = safeJsonParse<Array<Record<string, unknown>>>(row.volumes_manifest_json, []).map(
-      (vol) => {
-        const r2Key = typeof vol.r2_key === 'string' ? vol.r2_key.replace(/^\/+/, '') : '';
+      (vol, index) => {
+        const rawVolNum = Number(vol.volume ?? index + 1);
+        const volNum = Number.isFinite(rawVolNum) && rawVolNum > 0 ? Math.floor(rawVolNum) : index + 1;
+        const defaultR2Key = `tadabbur/books/${encodeURIComponent(row.slug)}/vol_${String(volNum).padStart(2, '0')}.pdf`;
+        const r2Key = typeof vol.r2_key === 'string' && vol.r2_key.trim()
+          ? vol.r2_key.trim().replace(/^\/+/, '')
+          : defaultR2Key;
+        const explicitUrl =
+          typeof vol.r2_url === 'string' && vol.r2_url.trim()
+            ? vol.r2_url.trim()
+            : typeof vol.r2_pdf_url === 'string' && vol.r2_pdf_url.trim()
+            ? vol.r2_pdf_url.trim()
+            : '';
+        const totalPages =
+          typeof vol.total_pages === 'number'
+            ? vol.total_pages
+            : typeof vol.total_pdf_pages === 'number'
+            ? vol.total_pdf_pages
+            : undefined;
         return {
           ...vol,
-          r2_url:
-            typeof vol.r2_url === 'string' && vol.r2_url
-              ? vol.r2_url
-              : r2Key
-              ? `${r2Base}/${r2Key}`
-              : undefined,
+          volume: volNum,
+          r2_key: r2Key,
+          ...(totalPages !== undefined ? { total_pages: totalPages } : {}),
+          r2_url: explicitUrl || `${r2Base}/${r2Key}`,
         };
       }
     );
@@ -690,7 +706,7 @@ export async function handleMasailBooks(
       total_volumes: row.total_volumes,
       is_verified: Boolean(row.is_verified),
       created_at: row.created_at,
-      r2_manifest_url: `${r2Base}/tadabbur/masail/books/${encodeURIComponent(row.slug)}/manifest.json`,
+      r2_manifest_url: `${r2Base}/tadabbur/books/r2_books_manifest.json`,
       volumes_manifest: volumes,
     };
   });
@@ -712,16 +728,18 @@ export async function handleMasailBooks(
         is_verified: Boolean(b.is_verified),
         created_at: b.created_at,
         r2_manifest_url: `${r2Base}/tadabbur/masail/books/${encodeURIComponent(b.slug)}/manifest.json`,
-        volumes_manifest: (b.volumes_manifest || []).map((vol) => {
+        volumes_manifest: (b.volumes_manifest || []).map((vol, idx) => {
           const r2Key = typeof vol.r2_key === 'string' ? vol.r2_key.replace(/^\/+/, '') : '';
           return {
             ...vol,
+            volume: typeof vol.volume === 'number' ? vol.volume : idx + 1,
+            r2_key: r2Key,
             r2_url:
               typeof vol.r2_url === 'string' && vol.r2_url
                 ? vol.r2_url
                 : r2Key
                 ? `${r2Base}/${r2Key}`
-                : undefined,
+                : '',
           };
         }),
       }));

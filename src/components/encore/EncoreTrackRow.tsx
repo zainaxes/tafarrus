@@ -7,10 +7,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from '../DecorativeIonicons';
 import {
   ENCORE,
   formatTrackDuration,
+  getUiTextAlign,
+  getUiTextDir,
   isRtlText,
 } from '../../constants/encoreTheme';
 import { useLawaih } from '../../context/LawaihContext';
@@ -77,14 +79,8 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
 
   if (Platform.OS === 'web') {
     const hasRtl = isRtlText(track.title);
-    const hasLatin = /[A-Za-z]/.test(track.title);
-    const isMixedBidi = hasRtl && hasLatin;
-    const isPureRtl = hasRtl && !hasLatin;
-    const bidiSegments = isMixedBidi
-      ? track.title
-          .split(/(\s*[·|•–—]\s*)/)
-          .filter((seg) => seg.length > 0)
-      : null;
+    const uiDir = getUiTextDir();
+    const uiAlign = getUiTextAlign();
 
     return (
       <div
@@ -160,20 +156,23 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
             overflow: 'hidden',
           }}
         >
-          <SmartArtwork
-            uri={track.cover_url}
-            title={track.title}
-            subtitle={track.reciter?.name}
-            seedId={track.id}
-            scholarAvatarUri={track.reciter?.avatar_url}
-            categoryHint={track.category_slug || track.category?.slug || track.category?.name}
-            variant="track"
-            size={40}
-            borderRadius={ENCORE.radiusThumbSm}
-          />
-          <div style={{ minWidth: 120, flex: 1, overflow: 'hidden' }}>
+          <div data-testid="track-row-thumb" style={{ flexShrink: 0 }}>
+            <SmartArtwork
+              uri={track.cover_url}
+              title={track.title}
+              subtitle={track.reciter?.name}
+              seedId={track.id}
+              scholarAvatarUri={track.reciter?.avatar_url}
+              categoryHint={track.category_slug || track.category?.slug || track.category?.name}
+              variant="track"
+              size={40}
+              borderRadius={ENCORE.radiusThumbSm}
+            />
+          </div>
+          <div style={{ minWidth: 0, flex: 1, overflow: 'hidden' }}>
             <div
-              dir={isPureRtl ? 'rtl' : 'ltr'}
+              data-testid="track-row-title"
+              dir={uiDir}
               className="bidi-text"
               title={track.title}
               style={{
@@ -181,24 +180,13 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
                 fontSize: 15,
                 fontWeight: 500,
                 lineHeight: hasRtl ? 1.5 : 1.3,
-                textAlign: isPureRtl ? 'right' : 'left',
+                textAlign: uiAlign,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-                unicodeBidi: isMixedBidi ? 'isolate' : 'plaintext',
               }}
             >
-              {bidiSegments
-                ? bidiSegments.map((seg, i) => (
-                    <bdi
-                      key={i}
-                      dir="auto"
-                      style={{ unicodeBidi: 'isolate' }}
-                    >
-                      {seg}
-                    </bdi>
-                  ))
-                : track.title}
+              <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
             </div>
             <div
               style={{

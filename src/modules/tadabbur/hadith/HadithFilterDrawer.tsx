@@ -280,7 +280,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                       padding: '8px 11px',
                       borderRadius: 9,
                       border: `1px solid ${isSelected ? accent : border}`,
-                      borderLeft: `3px solid ${book.cover_accent_color}`,
+                      borderInlineStart: `3px solid ${book.cover_accent_color}`,
                       backgroundColor: isSelected
                         ? isLight
                           ? 'rgba(20,184,166,0.1)'
@@ -289,7 +289,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                       color: locked ? textMuted : textPrimary,
                       opacity: locked ? 0.55 : 1,
                       cursor: locked ? 'not-allowed' : 'pointer',
-                      textAlign: 'left',
+                      textAlign: 'start',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'center',
@@ -407,7 +407,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                       padding: '10px 12px',
                       borderRadius: 9,
                       border: `1px solid ${isSelected ? accent : border}`,
-                      borderLeft: `3px solid ${topic.accent_color}`,
+                      borderInlineStart: `3px solid ${topic.accent_color}`,
                       backgroundColor: isSelected
                         ? isLight
                           ? 'rgba(20,184,166,0.1)'
@@ -415,7 +415,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                         : cardBg,
                       color: textPrimary,
                       cursor: 'pointer',
-                      textAlign: 'left',
+                      textAlign: 'start',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 2,
@@ -488,7 +488,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                       padding: '9px 12px',
                       borderRadius: 9,
                       border: `1px solid ${isSelected ? accent : border}`,
-                      borderLeft: `3px solid ${topic.accent_color}`,
+                      borderInlineStart: `3px solid ${topic.accent_color}`,
                       backgroundColor: isSelected
                         ? isLight
                           ? 'rgba(20,184,166,0.1)'
@@ -496,7 +496,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                         : cardBg,
                       color: textPrimary,
                       cursor: 'pointer',
-                      textAlign: 'left',
+                      textAlign: 'start',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 2,

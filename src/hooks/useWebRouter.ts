@@ -219,7 +219,17 @@ export function parseAppPath(rawPath: string): ParsedRoute {
     const sub = normalized.slice('/tadabbur'.length) || '/';
     return { name: 'tadabbur', subPath: sub };
   }
+  if (normalized === '/fiqh' || normalized.startsWith('/fiqh/')) {
+    return { name: 'tadabbur', subPath: normalized };
+  }
   if (normalized === '/masail' || normalized.startsWith('/masail/')) {
+    const suffix = normalized.slice('/masail'.length);
+    return { name: 'tadabbur', subPath: `/fiqh${suffix}` };
+  }
+  if (normalized === '/ibadah' || normalized.startsWith('/ibadah/')) {
+    return { name: 'tadabbur', subPath: normalized };
+  }
+  if (normalized === '/names' || normalized.startsWith('/names/')) {
     return { name: 'tadabbur', subPath: normalized };
   }
   if (normalized === '/verify') {
@@ -325,7 +335,16 @@ export function parseAppPath(rawPath: string): ParsedRoute {
 
 function getInitialLocation(): string {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    return `${window.location.pathname}${window.location.search}` || '/';
+    let pathname = window.location.pathname || '/';
+    // Transparently redirect legacy /masail and /tadabbur/masail bookmarks to /fiqh
+    if (pathname === '/masail' || pathname.startsWith('/masail/')) {
+      pathname = `/fiqh${pathname.slice('/masail'.length)}`;
+      window.history.replaceState(null, '', `${pathname}${window.location.search}`);
+    } else if (pathname === '/tadabbur/masail' || pathname.startsWith('/tadabbur/masail/')) {
+      pathname = `/tadabbur/fiqh${pathname.slice('/tadabbur/masail'.length)}`;
+      window.history.replaceState(null, '', `${pathname}${window.location.search}`);
+    }
+    return `${pathname}${window.location.search}` || '/';
   }
   return '/';
 }

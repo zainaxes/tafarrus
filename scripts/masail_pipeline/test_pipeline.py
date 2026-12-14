@@ -3,18 +3,26 @@
 
 import gzip
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
 from run_masail_ingest import (
     CHAPTER_MAP_PATH,
+    D1_MAX_BIND_PARAMETERS,
+    MASAIL_D1_BATCH_SIZE,
+    ParsedMasla,
+    build_masail_batch_upsert_sql,
     build_printed_to_pdf_page_map,
     classify_taxonomy_two_stage,
+    extract_manifest_books,
     load_seeded_taxonomy,
     match_hocr_bbox_norm,
     parse_hocr_bytes,
     parse_volume_entries,
+    resolve_hocr_meta_key,
+    resolve_volume_total_pages,
     score_urdu_ocr_quality,
 )
 
@@ -130,6 +138,105 @@ class MasailPipelineTests(unittest.TestCase):
         self.assertEqual(self.subs[sub]["parent_slug"], cat)
         self.assertLess(conf, 0.75)
         self.assertTrue(stage.startswith("stage2"))
+
+    def test_manifest_dict_and_list_normalization_and_hocr_key(self) -> None:
+        # Exact dict-shaped manifest emitted by scripts/sync_masail_to_r2.py
+        dict_manifest = {
+            "updated_at": 1730000000,
+            "books": {
+                "bahar-e-shariat-en": {
+                    "slug": "bahar-e-shariat-en",
+                    "title": "Bahar-e-Shariat (English)",
+                    "lang": "en",
+                    "archive_identifier": "bahar-e-shariat-english",
+                    "volumes": [
+                        {
+                            "volume": 1,
+                            "r2_key": "tadabbur/books/bahar-e-shariat-en/vol_01.pdf",
+                            "total_pdf_pages": 412,
+                            "meta_keys": {
+                                "page_numbers": "tadabbur/books_meta/bahar-e-shariat-en/vol_01_page_numbers",
+                                "djvu_txt": "tadabbur/books_meta/bahar-e-shariat-en/vol_01_djvu_txt",
+                                "hocr_html": "tadabbur/books_meta/bahar-e-shariat-en/vol_01_hocr_html.gz",
+                            },
+                        }
+                    ],
+                }
+            },
+        }
+        books = extract_manifest_books(dict_manifest)
+        self.assertEqual(len(books), 1)
+        self.assertEqual(books[0]["slug"], "bahar-e-shariat-en")
+        self.assertEqual(books[0]["title"], "Bahar-e-Shariat (English)")
+        self.assertEqual(books[0]["lang"], "en")
+
+        vol = books[0]["volumes"][0]
+        self.assertEqual(resolve_volume_total_pages(vol), 412)
+        self.assertEqual(
+            resolve_hocr_meta_key(vol["meta_keys"]),
+            "tadabbur/books_meta/bahar-e-shariat-en/vol_01_hocr_html.gz",
+        )
+        self.assertEqual(
+            resolve_hocr_meta_key({"hocr_html_gz": "k1.gz"}),
+            "k1.gz",
+        )
+
+        # List-shaped manifest also supported
+        list_manifest = {"books": [books[0]]}
+        self.assertEqual(len(extract_manifest_books(list_manifest)), 1)
+
+    def test_batched_masail_upsert_sql_and_sqlite_execution(self) -> None:
+        sample_entries = [
+            ParsedMasla(
+                id=f"bahar-e-shariat-en-v1-p10-m{i}",
+                book_slug="bahar-e-shariat-en",
+                language="en",
+                category_slug="wudu-and-ablution",
+                subcategory_slug="wudu-nullifiers-and-bleeding",
+                title_en=f"Wudu ruling {i}",
+                title_ur=None,
+                ruling_tag="fard",
+                short_answer_en=f"Short answer {i}",
+                short_answer_ur=None,
+                verbatim_text=f"Mas'ala {i}: Flowing blood nullifies wudu.",
+                conditions_json="[]",
+                user_questions_text="wudu blood",
+                is_essential=1,
+                pdf_ref_json='{"volume":1,"pdf_page_index":10}',
+                ocr_confidence=0.95,
+                verification_status="published",
+                content_sha256="a" * 64,
+            )
+            for i in range(1, MASAIL_D1_BATCH_SIZE + 1)
+        ]
+
+        sql, params = build_masail_batch_upsert_sql(sample_entries)
+        self.assertLessEqual(len(params), D1_MAX_BIND_PARAMETERS)
+        self.assertEqual(sql.count("unixepoch()"), len(sample_entries) + 1)
+
+        # Reject oversized batch that would breach D1's 100-parameter ceiling
+        with self.assertRaises(ValueError):
+            build_masail_batch_upsert_sql(sample_entries + [sample_entries[0]])
+
+        # Execute generated multi-row SQL against real SQLite with migrations 0001 + 0002
+        repo_root = Path(__file__).resolve().parents[2]
+        conn = sqlite3.connect(":memory:")
+        conn.execute("PRAGMA foreign_keys = ON;")
+        conn.executescript((repo_root / "migrations" / "0001_tadabbur_d1.sql").read_text(encoding="utf-8"))
+        conn.executescript((repo_root / "migrations" / "0002_tadabbur_seeds.sql").read_text(encoding="utf-8"))
+        conn.execute(
+            """INSERT INTO masail_books (
+              slug, title_en, language, madhab, book_priority, total_volumes, volumes_manifest_json, is_verified
+            ) VALUES ('bahar-e-shariat-en', 'Bahar-e-Shariat (English)', 'en', 'hanafi', 1, 1, '[]', 1)"""
+        )
+        conn.execute(sql, params)
+        count = conn.execute("SELECT COUNT(*) FROM masail_entries").fetchone()[0]
+        self.assertEqual(count, len(sample_entries))
+        # Idempotent re-execution updates cleanly without duplicates
+        conn.execute(sql, params)
+        count_after = conn.execute("SELECT COUNT(*) FROM masail_entries").fetchone()[0]
+        self.assertEqual(count_after, len(sample_entries))
+        conn.close()
 
 
 if __name__ == "__main__":

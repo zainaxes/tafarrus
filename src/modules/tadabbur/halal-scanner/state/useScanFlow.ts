@@ -201,13 +201,16 @@ export function useScanFlow(options: UseScanFlowOptions = {}) {
   const [fallbackBarcode, setFallbackBarcode] = useState<string>('');
   const [fallbackMessage, setFallbackMessage] = useState<string>('');
   const [history, setHistory] = useState<DualScanEvaluation[]>([]);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
   const refreshHistory = useCallback(async () => {
     try {
       const items = await storage.readScanHistory();
       setHistory(items);
-    } catch {
-      setHistory([]);
+      setHistoryError(null);
+    } catch (err) {
+      console.warn('[useScanFlow] failed to read scan history', err);
+      setHistoryError('Could not load recent scan history.');
     }
   }, [storage]);
 

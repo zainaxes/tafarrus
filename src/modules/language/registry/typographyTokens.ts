@@ -43,9 +43,9 @@ export const TYPOGRAPHY_TOKEN_MATRIX: Readonly<
       letterSpacing: 0,
       overflow: 'visible',
       fontSize: 13,
-      lineHeight: 2.1,
+      lineHeight: 2.25,
       paddingBlock: 6,
-      minHeight: 40,
+      minHeight: 44,
     }),
     badge: Object.freeze({
       scriptProfile: 'urdu_nastaleeq',
@@ -55,9 +55,9 @@ export const TYPOGRAPHY_TOKEN_MATRIX: Readonly<
       letterSpacing: 0,
       overflow: 'visible',
       fontSize: 11,
-      lineHeight: 2.0,
+      lineHeight: 2.2,
       paddingBlock: 4,
-      minHeight: 28,
+      minHeight: 30,
     }),
     heading: Object.freeze({
       scriptProfile: 'urdu_nastaleeq',
@@ -196,6 +196,7 @@ export interface CssTypographyStyleObject {
   overflow: 'visible';
   fontSize: number;
   lineHeight: number;
+  fontSynthesis?: 'none';
   paddingTop?: number;
   paddingBottom?: number;
   minHeight?: number;
@@ -215,6 +216,10 @@ export function tokenToStyleObject(token: TypographyStyleToken): CssTypographySt
     fontSize: token.fontSize,
     lineHeight: token.lineHeight,
   };
+
+  if (token.scriptProfile === 'urdu_nastaleeq' || token.scriptProfile === 'quran_arabic') {
+    style.fontSynthesis = 'none';
+  }
 
   if (typeof token.paddingBlock === 'number' && token.paddingBlock > 0) {
     style.paddingTop = token.paddingBlock;

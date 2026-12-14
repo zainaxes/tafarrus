@@ -1,73 +1,53 @@
 /**
  * Strict CORS utility for Taffarus Cloudflare Pages Functions.
- * Explicitly allows the main app, Creator Studio subdomains, Capacitor WebView,
- * Tauri desktop, and local development origins — never wildcarding authenticated routes.
+ * Delegates to the single shared `shared/securityHeaders.js` helper so admin,
+ * proxy, and authenticated routes share identical origin allowlists and `Vary` isolation.
  */
 
-import { DEFAULT_SITE_ORIGIN, isAllowedDomainOrigin } from '../shared/domains.js';
+import {
+  applyStrictCorsToResponse,
+  buildStrictCorsHeaders,
+  enforceStrictCors,
+  isStrictAllowedOrigin,
+  resolveStrictCorsOrigin,
+} from '../shared/securityHeaders.js';
 
-export function resolveAllowedOrigin(request, env) {
+export function resolveAllowedOrigin(request, env = {}) {
   const origin = request?.headers?.get?.('Origin') || '';
-  if (!origin) return DEFAULT_SITE_ORIGIN;
-  const normalized = origin.trim();
-  if (isAllowedDomainOrigin(normalized, env)) {
-    return normalized;
-  }
-  return null;
+  if (!origin) return '';
+  const normalized = origin.trim().replace(/\/+$/, '');
+  return isStrictAllowedOrigin(normalized, env) ? normalized : null;
 }
 
-export function buildCorsHeaders(request, extraHeaders = {}) {
-  const allowedOrigin = resolveAllowedOrigin(request);
-  const headers = new Headers(extraHeaders);
-  if (allowedOrigin) {
-    headers.set('Access-Control-Allow-Origin', allowedOrigin);
-    headers.set('Access-Control-Allow-Credentials', 'true');
-  }
-  headers.set(
-    'Access-Control-Allow-Methods',
-    'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS'
-  );
-  headers.set(
-    'Access-Control-Allow-Headers',
-    'Authorization, Content-Type, Accept, apikey, x-client-info, X-Lawaih-User, X-Requested-With, Range, If-Range'
-  );
-  headers.set(
-    'Access-Control-Expose-Headers',
-    'Content-Length, Content-Range, Accept-Ranges, Content-Type, ETag'
-  );
-  headers.set('Access-Control-Max-Age', '86400');
-
-  const existingVary = headers.get('Vary');
-  if (!existingVary) {
-    headers.set('Vary', 'Origin');
-  } else if (!existingVary.toLowerCase().includes('origin')) {
-    headers.set('Vary', `${existingVary}, Origin`);
-  }
-  return headers;
-}
-
-export function handleCorsPreflight(request) {
-  const allowedOrigin = resolveAllowedOrigin(request);
-  if (!allowedOrigin) {
-    return new Response(JSON.stringify({ ok: false, error: 'Origin not allowed' }), {
-      status: 403,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        Vary: 'Origin',
-      },
-    });
-  }
-  return new Response(null, {
-    status: 204,
-    headers: buildCorsHeaders(request),
+export function buildCorsHeaders(request, extraHeaders = {}, env = {}) {
+  return buildStrictCorsHeaders(request, env, {
+    isAuthenticated: false,
+    extraHeaders,
   });
 }
 
-export function withCors(request, response) {
-  const nextHeaders = buildCorsHeaders(request, response.headers);
+export function handleCorsPreflight(request, env = {}) {
+  return enforceStrictCors(request, env, {
+    isAuthenticated: true,
+    rejectDisallowedOnAllMethods: true,
+  });
+}
+
+export function withCors(request, response, env = {}, options = {}) {
+  const resolved = resolveStrictCorsOrigin(request, env);
+  const nextHeaders = buildStrictCorsHeaders(request, env, {
+    isAuthenticated: Boolean(options.isAuthenticated),
+    extraHeaders: response.headers,
+  });
+  if (resolved === null) {
+    nextHeaders.delete('Access-Control-Allow-Origin');
+    nextHeaders.delete('Access-Control-Allow-Credentials');
+  }
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
     headers: nextHeaders,
   });
 }
+
+export { applyStrictCorsToResponse, enforceStrictCors, isStrictAllowedOrigin };

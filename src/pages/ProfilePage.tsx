@@ -9,6 +9,7 @@ import {
 import { getApiOrigin } from '../platform/detect';
 import { ImageCropModal } from '../components/ImageCropModal';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { TadabburProfileLanguageCard } from '../modules/tadabbur/components/TadabburLanguageSelector';
 
 interface ProfilePageProps {
   onNavigate: (path: string) => void;
@@ -511,11 +512,34 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             }}
           >
             <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: '#FFFFFF' }}>
-              Studio & Profile
+              Studio &amp; Profile
             </h1>
             <p style={{ margin: 0, fontSize: 14, color: '#8E9696', lineHeight: 1.55 }}>
-              Sign in to manage your profile and uploads.
+              Sign in to manage your profile, creator studio, and uploads.
             </p>
+
+            <button
+              type="button"
+              data-testid="profile-page-upload-btn"
+              onClick={() => onNavigate('/upload')}
+              style={{
+                height: 44,
+                borderRadius: 9999,
+                border: '1px solid rgba(52, 136, 136, 0.45)',
+                backgroundColor: 'rgba(52, 136, 136, 0.14)',
+                color: '#6FB3B3',
+                fontSize: 13.5,
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+              }}
+            >
+              <Ionicons name="cloud-upload-outline" size={17} color="#6FB3B3" />
+              <span>Upload / Creator Studio</span>
+            </button>
 
             {authError ? (
               <div
@@ -609,6 +633,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 Sign In with Password
               </button>
             </form>
+            <div style={{ marginTop: 8 }}>
+              <TadabburProfileLanguageCard />
+            </div>
           </div>
         ) : (
           <>
@@ -650,6 +677,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button
                   type="button"
+                  data-testid="profile-page-upload-btn"
                   onClick={() => onNavigate('/upload')}
                   style={{
                     height: 38,
@@ -667,7 +695,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   }}
                 >
                   <Ionicons name="cloud-upload-outline" size={16} color="#FFFFFF" />
-                  <span>Upload Audio / Clip</span>
+                  <span>Upload / Creator Studio</span>
                 </button>
                 <button
                   type="button"
@@ -814,6 +842,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <TadabburProfileLanguageCard />
                 <form
                   onSubmit={handleSaveProfile}
                   style={{

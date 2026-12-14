@@ -9,6 +9,7 @@ export interface LawaihTadabburRouteProps {
   routeBase?: string;
   onNavigate: (path: string) => void;
   onGoBack: () => void;
+  onOpenCompanionTools?: (initialTab?: 'salah' | 'tasbih' | 'hijri') => void;
 }
 
 export const LawaihTadabburRoute: React.FC<LawaihTadabburRouteProps> = ({
@@ -16,6 +17,7 @@ export const LawaihTadabburRoute: React.FC<LawaihTadabburRouteProps> = ({
   routeBase = '/tadabbur',
   onNavigate,
   onGoBack,
+  onOpenCompanionTools,
 }) => {
   const { auth, pausePlayback, catalog, playTrack } = useLawaih() as any;
   const sessionListeners = useRef(new Set<(session: TadabburUserSession | null) => void>());
@@ -81,6 +83,7 @@ export const LawaihTadabburRoute: React.FC<LawaihTadabburRouteProps> = ({
       bridge={bridge}
       subPath={subPath}
       onNavigateApp={onNavigate}
+      onOpenCompanionTools={onOpenCompanionTools}
     />
   );
 };

@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { safeParseJsonArray, safeReadStorageItem } from '../types/fetchResult';
 import { Track } from '../types/catalog';
 import { telemetryService } from './telemetryService';
 import { isExcludedScholar, isQuarantinedTrackTitle } from '../utils/catalogHygiene';
@@ -147,14 +148,8 @@ export interface ImportCommitResponse {
 
 export function getPinnedQuickPickIds(): string[] {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(PINNED_QUICK_PICKS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
+  const raw = safeReadStorageItem(() => window.localStorage.getItem(PINNED_QUICK_PICKS_KEY));
+  return safeParseJsonArray<unknown>(raw).filter((x): x is string => typeof x === 'string');
 }
 
 export function pinTrackToQuickPicks(trackId: string): void {
@@ -281,13 +276,8 @@ function computeClipPeakWindow(
 
 function getSessionSeenClipIds(): string[] {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return [];
-  try {
-    const raw = window.sessionStorage.getItem('lawaih_lamhat_seen_v1');
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.slice(-120) : [];
-  } catch {
-    return [];
-  }
+  const raw = safeReadStorageItem(() => window.sessionStorage.getItem('lawaih_lamhat_seen_v1'));
+  return safeParseJsonArray<string>(raw).slice(-120);
 }
 
 export function markSessionClipSeen(clipIdOrTrackId: string): void {

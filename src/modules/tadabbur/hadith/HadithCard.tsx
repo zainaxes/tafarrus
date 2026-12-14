@@ -387,10 +387,13 @@ export const HadithCard: React.FC<HadithCardProps> = ({
           style={{
             fontFamily: URDU_FONT,
             fontSize: compact ? 14.5 : 15.5,
-            lineHeight: 2.0,
+            lineHeight: 2.35,
+            letterSpacing: 0,
+            fontSynthesis: 'none',
             color: textSecondary,
             textAlign: 'right',
             unicodeBidi: 'isolate',
+            overflow: 'visible',
           }}
         >
           {entry.text_urdu}

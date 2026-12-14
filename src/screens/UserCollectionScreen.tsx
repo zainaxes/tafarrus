@@ -15,6 +15,8 @@ import { Book, CustomPlaylist, LiveStream, Reciter, Release, Track } from '../ty
 import { SmartArtwork } from '../components/SmartArtwork';
 import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
 import { getCanonicalScholarAvatar, normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
+import { InlineErrorRetry } from '../components/InlineErrorRetry';
+import type { FetchFailure } from '../types/fetchResult';
 import {
   fetchCollectionAlbums,
   fetchCollectionBooks,
@@ -165,6 +167,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
   } = useLawaih();
 
   const [isLoading, setIsLoading] = useState(false);
+  const [sectionError, setSectionError] = useState<FetchFailure | null>(null);
 
   // Mixes & Radio
   const [savedMixes, setSavedMixes] = useState<
@@ -213,42 +216,71 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
 
   const loadSectionData = useCallback(async () => {
     setIsLoading(true);
+    setSectionError(null);
     try {
       if (section === 'mixes') {
         const res = await fetchCollectionMixes();
-        setSavedMixes(res.mixes);
-        setSavedRadios(res.radios);
+        if (!res.ok) {
+          setSectionError(res);
+          return;
+        }
+        setSavedMixes(res.data.mixes);
+        setSavedRadios(res.data.radios);
         setFeaturedRadios(
-          res.featuredRadios.length > 0 ? res.featuredRadios : catalog?.liveStreams || []
+          res.data.featuredRadios.length > 0 ? res.data.featuredRadios : catalog?.liveStreams || []
         );
       } else if (section === 'playlists') {
         const res = await fetchCollectionPlaylists(playlistSort);
-        setRemotePlaylists(res);
+        if (!res.ok) {
+          setSectionError(res);
+          return;
+        }
+        setRemotePlaylists(res.data);
       } else if (section === 'albums') {
         const res = await fetchCollectionAlbums();
-        setSavedAlbums(res);
+        if (!res.ok) {
+          setSectionError(res);
+          return;
+        }
+        setSavedAlbums(res.data);
       } else if (section === 'tracks') {
         const res = await fetchCollectionTracks();
-        setRemoteTracks(res);
+        if (!res.ok) {
+          setSectionError(res);
+          return;
+        }
+        setRemoteTracks(res.data);
       } else if (section === 'books') {
         const res = await fetchCollectionBooks();
-        setRemoteBooks(res);
+        if (!res.ok) {
+          setSectionError(res);
+          return;
+        }
+        setRemoteBooks(res.data);
       } else if (section === 'profiles') {
         const [me, profs] = await Promise.all([
           fetchMyProfile(),
           fetchCollectionProfiles(profileTab),
         ]);
         if (me) setMyProfile(me);
+        if (!profs.ok) {
+          setSectionError(profs);
+          return;
+        }
         if (profileTab === 'users') {
-          setFollowedUsers(profs.profiles);
-          setDiscoverUsers(profs.discoverProfiles);
-          setFollowedUserIds(new Set(profs.followedIds));
+          setFollowedUsers(profs.data.profiles);
+          setDiscoverUsers(profs.data.discoverProfiles);
+          setFollowedUserIds(new Set(profs.data.followedIds));
         } else {
-          setRemoteCreators(profs.creators);
+          setRemoteCreators(profs.data.creators);
         }
       } else if (section === 'saved') {
         const res = await fetchCollectionSaved();
-        setSavedItems(res);
+        if (!res.ok) {
+          setSectionError(res);
+          return;
+        }
+        setSavedItems(res.data);
       }
     } finally {
       setIsLoading(false);
@@ -552,8 +584,18 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
         </div>
       </div>
 
+      {sectionError ? (
+        <InlineErrorRetry
+          code={sectionError.code}
+          message={sectionError.message}
+          onRetry={loadSectionData}
+          onSignIn={() => onNavigate('/login')}
+          testID="collection-section-error"
+        />
+      ) : null}
+
       {/* Section: Mixes & Radio */}
-      {section === 'mixes' ? (
+      {!sectionError && section === 'mixes' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
           {(savedMixes.length > 0 || savedRadios.length > 0) ? (
             <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -837,7 +879,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
       ) : null}
 
       {/* Section: Playlists */}
-      {section === 'playlists' ? (
+      {!sectionError && section === 'playlists' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div
             style={{
@@ -1027,7 +1069,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
       ) : null}
 
       {/* Section: Albums */}
-      {section === 'albums' ? (
+      {!sectionError && section === 'albums' ? (
         savedAlbums.length === 0 ? (
           <div
             style={{
@@ -1155,7 +1197,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
       ) : null}
 
       {/* Section: Tracks */}
-      {section === 'tracks' ? (
+      {!sectionError && section === 'tracks' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div
             style={{
@@ -1319,7 +1361,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
       ) : null}
 
       {/* Section: Books */}
-      {section === 'books' ? (
+      {!sectionError && section === 'books' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div
             style={{
@@ -1498,7 +1540,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
       ) : null}
 
       {/* Section: Profiles (Users | Followed Creators) */}
-      {section === 'profiles' ? (
+      {!sectionError && section === 'profiles' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <button
@@ -1924,7 +1966,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
       ) : null}
 
       {/* Section: Save for Later */}
-      {section === 'saved' ? (
+      {!sectionError && section === 'saved' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {(

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "lib": ["es2022", "webworker"],
+    "noEmit": true
+  },
+  "include": ["worker/**/*.ts", "worker/**/*.js", "functions/**/*.js"],
+  "exclude": ["node_modules", "dist"]
+}

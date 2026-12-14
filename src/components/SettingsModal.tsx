@@ -16,6 +16,7 @@ import { colors } from '../constants';
 import { ENCORE } from '../constants/encoreTheme';
 import { Z_INDEX } from '../theme/zIndex';
 import { useLawaih } from '../context/LawaihContext';
+import { useTadabburLanguage } from '../context/TadabburLanguageContext';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { RestoreBackupModal } from './RestoreBackupModal';
 import {
@@ -64,12 +65,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     showToast,
   } = useLawaih();
 
+  const {
+    language: tadabburLanguage,
+    languageMeta: tadabburLanguageMeta,
+    languages: tadabburLanguages,
+    selectLanguage: selectTadabburLanguage,
+  } = useTadabburLanguage();
   const [restoreModalOpen, setRestoreModalOpen] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
   const [updateSnap, setUpdateSnap] = useState<UpdateSnapshot>(() => getUpdateSnapshot());
   const [refreshing, setRefreshing] = useState(false);
   const [applyingUpdate, setApplyingUpdate] = useState(false);
-  const [subView, setSubView] = useState<'main' | 'feed_preferences'>('main');
+  const [subView, setSubView] = useState<'main' | 'feed_preferences' | 'reading_language'>('main');
   const [prefLanguages, setPrefLanguages] = useState<string[]>(() => onboarding.languages || ['Arabic', 'Urdu', 'English']);
   const [prefIntents, setPrefIntents] = useState<string[]>(() => onboarding.intents || ['Quran Tilawat', 'Bayans', 'Naats']);
   const [savingPrefs, setSavingPrefs] = useState(false);
@@ -192,7 +199,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <View style={styles.headerRow}>
             <View style={styles.brandRow}>
-              {subView === 'feed_preferences' ? (
+              {subView !== 'main' ? (
                 <TouchableOpacity
                   onPress={() => setSubView('main')}
                   style={styles.closeBtn}
@@ -208,7 +215,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 />
               )}
               <Text style={styles.title}>
-                {subView === 'feed_preferences' ? 'Feed preferences' : 'Settings'}
+                {subView === 'feed_preferences'
+                  ? 'Feed preferences'
+                  : subView === 'reading_language'
+                  ? 'Reading Language'
+                  : 'Settings'}
               </Text>
             </View>
             <TouchableOpacity
@@ -323,6 +334,46 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </Text>
                 </TouchableOpacity>
               </View>
+            ) : subView === 'reading_language' ? (
+              <View style={{ gap: 12 }}>
+                <Text style={{ color: ENCORE.textSecondary, fontSize: 13, lineHeight: 19 }}>
+                  Choose your primary reading language for Tadabbur (Quran, Ahadith, Fiqh, Ibadah, Names &amp; Books).
+                </Text>
+                <View style={styles.group}>
+                  {tadabburLanguages.map((item, idx) => {
+                    const active = item.code === tadabburLanguage;
+                    const isLast = idx === tadabburLanguages.length - 1;
+                    return (
+                      <TouchableOpacity
+                        key={item.code}
+                        testID={`settings-lang-option-${item.code}`}
+                        style={[
+                          styles.row,
+                          isLast ? styles.rowLast : null,
+                          active ? { backgroundColor: 'rgba(52, 136, 136, 0.16)' } : null,
+                        ]}
+                        onPress={() => {
+                          selectTadabburLanguage(item.code);
+                          showToast(`Reading language set to ${item.englishName}`);
+                          setSubView('main');
+                        }}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <Text style={[styles.rowTitle, { fontWeight: active ? '700' : '600' }]}>
+                            {item.nativeName}
+                          </Text>
+                          <Text style={styles.updateSubText}>{item.englishName}</Text>
+                        </View>
+                        {active ? (
+                          <Ionicons name="checkmark-circle" size={18} color="#348888" />
+                        ) : (
+                          <Ionicons name="chevron-forward" size={15} color={ENCORE.textSubdued} />
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
             ) : (
               <>
             <View style={styles.statsRow}>
@@ -375,6 +426,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             <Text style={styles.sectionLabel}>Preferences</Text>
             <View style={styles.group}>
+              <TouchableOpacity
+                testID="settings-reading-language-row"
+                style={styles.row}
+                onPress={() => setSubView('reading_language')}
+              >
+                <Ionicons name="globe-outline" size={18} color="#348888" />
+                <Text style={styles.rowTitle}>Reading Language</Text>
+                <Text style={styles.rowMeta}>{tadabburLanguageMeta.nativeName}</Text>
+                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
+              </TouchableOpacity>
+
               <TouchableOpacity
                 style={styles.row}
                 onPress={() => setSubView('feed_preferences')}

@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { safeParseJsonArray } from '../types/fetchResult';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import * as FileSystem from 'expo-file-system';
@@ -140,24 +141,27 @@ export async function getDownloadedTracks(): Promise<OfflineTrackRecord[]> {
     }
   }
 
+  let raw: string | null = null;
   try {
-    const raw = await AsyncStorage.getItem(INDEX_KEY);
-    if (!raw) return [];
-    const list = JSON.parse(raw) as OfflineTrackRecord[];
-    return list
-      .map((item) => ({
-        ...item,
-        track: item.track
-          ? {
-              ...item.track,
-              title: cleanTrackTitle(item.track.title, 'Untitled Recitation'),
-            }
-          : item.track,
-      }))
-      .sort((a, b) => b.downloadedAt - a.downloadedAt);
-  } catch {
+    raw = await AsyncStorage.getItem(INDEX_KEY);
+  } catch (err) {
+    console.warn('[offlineStorage] failed to read download index', err);
     return [];
   }
+  const list = safeParseJsonArray<OfflineTrackRecord>(raw, (err) =>
+    console.warn('[offlineStorage] corrupt download index JSON', err)
+  );
+  return list
+    .map((item) => ({
+      ...item,
+      track: item.track
+        ? {
+            ...item.track,
+            title: cleanTrackTitle(item.track.title, 'Untitled Recitation'),
+          }
+        : item.track,
+    }))
+    .sort((a, b) => b.downloadedAt - a.downloadedAt);
 }
 
 export async function getOfflineTrack(

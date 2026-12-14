@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from '../DecorativeIonicons';
 import { ENCORE, Z_INDEX } from '../../constants/encoreTheme';
 import { useLawaih } from '../../context/LawaihContext';
 import { Track } from '../../types/catalog';
@@ -261,7 +261,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: 10,
-                      textAlign: 'left',
+                      textAlign: 'start',
                       cursor: 'pointer',
                     }}
                   >
@@ -309,7 +309,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
               flexWrap: 'nowrap',
               overflowX: 'auto',
               gap: 6,
-              paddingRight: 20,
+              paddingInlineEnd: 20,
             }}
           >
             {(
@@ -908,7 +908,7 @@ const SidebarRow: React.FC<{
       gap: 12,
       backgroundColor: active ? ENCORE.bgChip : 'transparent',
       cursor: 'pointer',
-      textAlign: 'left',
+      textAlign: 'start',
       transition: 'background-color 140ms ease',
     }}
   >

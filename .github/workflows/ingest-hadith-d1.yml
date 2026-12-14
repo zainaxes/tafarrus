@@ -1,14 +1,19 @@
+# Core 6-Book Sihah Sitta D1 Ingestion Workflow
+# Populates `hadith_books`, `hadith_chapters`, and `hadith_entries` (served by `/api/tadabbur/hadith/meta`,
+# `/book/:slug/chapters`, `/book/:slug/chapter/:id`, and `/search`).
+# Companion workflow `sync-hadith-r2-corpus.yml` populates multilingual R2 packs (`hadith_editions` / `hadith_translations`).
 name: Ingest Hadith to Cloudflare D1 & Vectorize
 
 on:
   workflow_dispatch:
     inputs:
       book:
-        description: "Collection to ingest (wave1, sahih-bukhari, sahih-muslim, wave2, sunan-abi-dawud, jami-tirmidhi, sunan-nasai, sunan-ibn-majah, all)"
+        description: "Collection to ingest (all, wave1, sahih-bukhari, sahih-muslim, wave2, sunan-abi-dawud, jami-tirmidhi, sunan-nasai, sunan-ibn-majah)"
         required: true
-        default: "wave1"
+        default: "all"
         type: choice
         options:
+          - all
           - wave1
           - sahih-bukhari
           - sahih-muslim
@@ -17,7 +22,6 @@ on:
           - jami-tirmidhi
           - sunan-nasai
           - sunan-ibn-majah
-          - all
       dry_run:
         description: "Parse, sanitize, and audit locally without uploading to D1 or Vectorize"
         required: false
@@ -29,13 +33,37 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ingest-hadith-d1
+  cancel-in-progress: false
+
 jobs:
   ingest-hadith:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID || secrets.R2_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+      CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID || secrets.D1_DATABASE_ID }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME || secrets.R2_BUCKET || 'tadabbur-storage' }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET_NAME || secrets.R2_BUCKET || 'tadabbur-storage' }}
+      TADABBUR_ADMIN_API_URL: ${{ secrets.TADABBUR_ADMIN_API_URL || vars.TADABBUR_API_BASE_URL || 'https://tafarrus.com' }}
+      TADABBUR_ADMIN_TOKEN: ${{ secrets.TADABBUR_ADMIN_TOKEN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: inputs.dry_run != true
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -48,17 +76,24 @@ jobs:
       - name: Run Classical Sunni Grading & Curation unit tests
         run: python3 -m unittest discover -s scripts/hadith_pipeline -p "test_*.py" -v
 
+      - name: Validate Required Secrets & Apply All 4 Base D1 Migrations
+        if: inputs.dry_run != true
+        run: |
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID GitHub Secret"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN GitHub Secret"; exit 1; }
+          test -n "$CLOUDFLARE_D1_DATABASE_ID" || { echo "::error::Missing CLOUDFLARE_D1_DATABASE_ID GitHub Secret"; exit 1; }
+          npm install -g wrangler
+          wrangler whoami
+          for mig in \
+            migrations/0001_tadabbur_d1.sql \
+            migrations/0002_tadabbur_seeds.sql \
+            migrations/tadabbur_names_v1.sql \
+            migrations/d1_hadith_i18n_migration.sql; do
+            echo "Applying migration: $mig"
+            wrangler d1 execute lawaih-tadabbur-db --remote --file="$mig"
+          done
+
       - name: Run Sanitized Hadith Ingestion Pipeline
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET || 'tadabbur-storage' }}
-          TADABBUR_ADMIN_API_URL: ${{ secrets.TADABBUR_ADMIN_API_URL }}
-          TADABBUR_ADMIN_TOKEN: ${{ secrets.TADABBUR_ADMIN_TOKEN }}
         run: |
           FLAGS="--book ${{ inputs.book }}"
           if [ "${{ inputs.dry_run }}" = "true" ]; then

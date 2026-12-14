@@ -545,5 +545,9 @@ const isDirectExecution =
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
 if (isDirectExecution) {
-  compileClassicalTafsirPacks();
+  const args = process.argv.slice(2);
+  const allowFixtureFlag = args.includes('--allow-fixture-fallback');
+  const strictEnv = process.env.CI_REQUIRE_VERIFIED_QURAN === '1' || process.env.CI_REQUIRE_VERIFIED_QURAN === 'true';
+  const strictVerified = !allowFixtureFlag && (args.includes('--strict-verified') || strictEnv);
+  compileClassicalTafsirPacks({ allowFixtureFallback: !strictVerified });
 }

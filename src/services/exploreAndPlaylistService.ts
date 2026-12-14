@@ -16,6 +16,7 @@ import { slugifyLabel } from '../constants/encoreTheme';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { supabase } from './supabaseClient';
 import { getApiOrigin } from '../platform/detect';
+import { rankBetween } from '../utils/lexorank';
 
 const API_BASE = getApiOrigin();
 
@@ -274,6 +275,36 @@ export async function removeRemotePlaylistItem(playlistId: string, trackId: stri
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+export async function reorderRemotePlaylistItem(
+  playlistId: string,
+  trackId: string,
+  prevRankKey?: string | null,
+  nextRankKey?: string | null
+): Promise<{ ok: boolean; rankKey: string }> {
+  const rankKey = rankBetween(prevRankKey, nextRankKey);
+  try {
+    const headers = await getPlaylistAuthHeaders({ 'Content-Type': 'application/json' });
+    if (!headers) return { ok: false, rankKey };
+    const res = await fetch(
+      `${API_BASE}/api/playlists/${encodeURIComponent(playlistId)}/items/${encodeURIComponent(
+        trackId
+      )}`,
+      {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({
+          rank_key: rankKey,
+          prev_rank_key: prevRankKey ?? null,
+          next_rank_key: nextRankKey ?? null,
+        }),
+      }
+    );
+    return { ok: res.ok, rankKey };
+  } catch {
+    return { ok: false, rankKey };
   }
 }
 

@@ -112,7 +112,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Filter Masail by category"
+      aria-label="Filter Fiqh by category"
       data-testid="masail-filter-drawer"
       onClick={(ev) => {
         if (ev.target === ev.currentTarget) onClose();
@@ -176,7 +176,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              Masail Categories
+              Fiqh Categories
             </h2>
             <span
               style={{

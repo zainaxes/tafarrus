@@ -64,7 +64,26 @@ export const QURAN_MIC_CONSTRAINTS: MediaStreamConstraints = {
   video: false,
 };
 
-function mapGetUserMediaError(err: unknown): MicCaptureError {
+/**
+ * Selects the best MediaRecorder audio MIME type across Web & Capacitor Android
+ * (`audio/webm;codecs=opus` -> `audio/webm` -> `audio/mp4` fallback).
+ */
+export function selectSupportedRecorderMime(): string {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+    return 'audio/mp4';
+  }
+  const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  for (const mime of candidates) {
+    try {
+      if (MediaRecorder.isTypeSupported(mime)) return mime;
+    } catch {
+      // try next mime
+    }
+  }
+  return 'audio/mp4';
+}
+
+export function mapGetUserMediaError(err: unknown): MicCaptureError {
   const name = err instanceof Error ? err.name : '';
   const msg = err instanceof Error ? err.message : String(err);
 
@@ -82,7 +101,7 @@ function mapGetUserMediaError(err: unknown): MicCaptureError {
   }
   return new MicCaptureError(
     'mic_unavailable',
-    msg || 'No working microphone was found on this device.'
+    'No working microphone was found on this device. Check microphone permissions and try again.'
   );
 }
 

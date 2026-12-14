@@ -240,10 +240,10 @@ export function resolveContinueStripSnapshot(
   const masailAnchor = loadContinueMasailAnchor(storage);
   const masailLabel = masailAnchor
     ? masailAnchor.citationLabel || masailAnchor.title
-    : 'Search Hanafi Masail';
+    : 'Search Hanafi Fiqh';
   const masailPath = masailAnchor
-    ? `/masail/${encodeURIComponent(masailAnchor.maslaId)}`
-    : '/masail';
+    ? `/fiqh/${encodeURIComponent(masailAnchor.maslaId)}`
+    : '/fiqh';
 
   return {
     quran: {

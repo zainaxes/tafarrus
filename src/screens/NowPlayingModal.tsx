@@ -18,6 +18,7 @@ import {
 } from '../constants/encoreTheme';
 import { formatDuration, formatPosition } from '../utils/formatDuration';
 import { useLawaih } from '../context/LawaihContext';
+import { usePlaybackProgress } from '../store/playbackProgressStore';
 import { Book } from '../types/catalog';
 import { SmartArtwork } from '../components/SmartArtwork';
 import { MostReplayedHeatmapBar } from '../components/MostReplayedHeatmapBar';
@@ -63,6 +64,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
     playFromQueueIndex,
     showToast,
   } = useLawaih();
+  const progress = usePlaybackProgress();
 
   const [scrubPreviewRatio, setScrubPreviewRatio] = useState<number | null>(null);
   const [fullscreenLyricsOpen, setFullscreenLyricsOpen] = useState<boolean>(false);
@@ -83,10 +85,10 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
   const isDownloaded = downloads.some((d) => d.trackId === track.id);
   const isLive = Boolean(track.is_live_stream);
   const durationSec =
-    playback.durationMillis > 0
-      ? playback.durationMillis / 1000
+    progress.durationMillis > 0
+      ? progress.durationMillis / 1000
       : track.duration_sec || 0;
-  const positionSec = playback.positionMillis / 1000;
+  const positionSec = progress.positionMillis / 1000;
   const baseRatio =
     durationSec > 0 ? Math.max(0, Math.min(1, positionSec / durationSec)) : 0;
   const displayRatio = scrubPreviewRatio !== null ? scrubPreviewRatio : baseRatio;
@@ -138,7 +140,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
 
   const handleShare = async () => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    const secs = Math.floor((playback.positionMillis || 0) / 1000);
+    const secs = Math.floor((progress.positionMillis || 0) / 1000);
     const url = `${window.location.origin}/track/${encodeURIComponent(track.id)}${
       secs >= 5 && !isLive ? `?t=${secs}` : ''
     }`;
@@ -414,10 +416,10 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   if (durationSec <= 0) return;
                   if (e.key === 'ArrowRight') {
                     e.preventDefault();
-                    seekTo(Math.min(durationSec * 1000, playback.positionMillis + 5000));
+                    seekTo(Math.min(durationSec * 1000, progress.positionMillis + 5000));
                   } else if (e.key === 'ArrowLeft') {
                     e.preventDefault();
-                    seekTo(Math.max(0, playback.positionMillis - 5000));
+                    seekTo(Math.max(0, progress.positionMillis - 5000));
                   }
                 }}
                 style={{ padding: '12px 0', cursor: 'pointer', touchAction: 'none' }}
@@ -544,7 +546,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 cursor: 'pointer',
               }}
             >
-              {playback.isBuffering ? (
+              {progress.isBuffering ? (
                 <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
               ) : (
                 <Ionicons

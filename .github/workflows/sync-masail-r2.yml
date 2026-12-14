@@ -4,22 +4,44 @@ on:
   workflow_dispatch:
     inputs:
       wave:
-        description: "Which verified book wave to sync"
+        description: "Which verified book wave to sync (default: all)"
         required: true
-        default: "wave1"
+        default: "all"
         type: choice
         options:
+          - all
           - wave1
           - wave2
-          - all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-masail-r2
+  cancel-in-progress: false
 
 jobs:
   sync-books:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID || secrets.R2_ACCOUNT_ID }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME || secrets.R2_BUCKET || 'tadabbur-storage' }}
+      R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+
+      - name: Validate Required R2 Secrets
+        run: |
+          test -n "$R2_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID / R2_ACCOUNT_ID GitHub Secret"; exit 1; }
+          test -n "$R2_ACCESS_KEY_ID" || { echo "::error::Missing R2_ACCESS_KEY_ID GitHub Secret"; exit 1; }
+          test -n "$R2_SECRET_ACCESS_KEY" || { echo "::error::Missing R2_SECRET_ACCESS_KEY GitHub Secret"; exit 1; }
+          test -n "$R2_BUCKET_NAME" || { echo "::error::Missing R2_BUCKET_NAME GitHub Secret"; exit 1; }
+          test -n "$R2_PUBLIC_BASE_URL" || { echo "::error::Missing R2_PUBLIC_BASE_URL GitHub Secret"; exit 1; }
 
       - name: Install Ghostscript & QPDF
         run: |
@@ -33,10 +55,4 @@ jobs:
       - run: pip install -q boto3 requests
 
       - name: Run R2 Book Sync
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME || secrets.R2_BUCKET || 'tadabbur-storage' }}
-          R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
         run: python3 -u scripts/sync_masail_to_r2.py --wave "${{ inputs.wave }}"

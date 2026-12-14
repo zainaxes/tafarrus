@@ -89,78 +89,21 @@ import {
   type GlobalQuranReaderPrefs,
 } from '../quran';
 
-export interface TadabburQuranReaderProps {
-  theme: TadabburColorScheme;
-  basePath?: string;
-  packBaseUrl?: string;
-  initialSurah?: number;
-  initialAyah?: number;
-  initialPage?: number;
-  fromReminder?: boolean;
-  fromIdentify?: boolean;
-  onPauseHostAudio?: () => Promise<void> | void;
-  onOpenIdentify?: () => void;
-}
+import {
+  ARABIC_FONT,
+  CURSOR_PERSIST_THROTTLE_MS,
+  DOUBLE_CLICK_WINDOW_MS,
+  LONG_PRESS_MS,
+  MOUSE_DRAG_THRESHOLD_PX,
+  SANS_FONT,
+  TOUCH_MOVE_SLOP_PX,
+  URDU_FONT,
+  findFlatIndexFromPoint,
+  rampAudioVolume,
+  type TadabburQuranReaderProps,
+} from './quran/quranReaderHelpers';
 
-const ARABIC_FONT = "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
-const URDU_FONT = "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif";
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
-
-const LONG_PRESS_MS = 350;
-const TOUCH_MOVE_SLOP_PX = 8;
-const MOUSE_DRAG_THRESHOLD_PX = 6;
-const DOUBLE_CLICK_WINDOW_MS = 260;
-const CURSOR_PERSIST_THROTTLE_MS = 1000;
-
-/**
- * Smooth volume ramp helper (works across all CORS media streams without WebAudio tainting).
- */
-function rampAudioVolume(
-  audio: HTMLAudioElement,
-  fromVol: number,
-  toVol: number,
-  durationMs: number,
-  onDone?: () => void
-): () => void {
-  const start = performance.now();
-  let rafId: number | null = null;
-  let cancelled = false;
-  try {
-    audio.volume = Math.max(0, Math.min(1, fromVol));
-  } catch {
-    // ignore readonly volume on iOS Safari
-  }
-  const step = (now: number) => {
-    if (cancelled) return;
-    const t = durationMs <= 0 ? 1 : Math.min(1, (now - start) / durationMs);
-    try {
-      audio.volume = Math.max(0, Math.min(1, fromVol + (toVol - fromVol) * t));
-    } catch {
-      // ignore
-    }
-    if (t < 1) {
-      rafId = requestAnimationFrame(step);
-    } else {
-      onDone?.();
-    }
-  };
-  rafId = requestAnimationFrame(step);
-  return () => {
-    cancelled = true;
-    if (rafId !== null) cancelAnimationFrame(rafId);
-  };
-}
-
-function findFlatIndexFromPoint(clientX: number, clientY: number): number | null {
-  if (typeof document === 'undefined') return null;
-  const el = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
-  const wordEl = el?.closest?.('[data-flat-idx]') as HTMLElement | null;
-  if (!wordEl) return null;
-  const raw = wordEl.getAttribute('data-flat-idx');
-  if (raw === null) return null;
-  const idx = Number.parseInt(raw, 10);
-  return Number.isInteger(idx) && idx >= 0 ? idx : null;
-}
+export type { TadabburQuranReaderProps };
 
 export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
   theme,
@@ -2095,7 +2038,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             alignItems: 'baseline',
             gap: 10,
             color: palette.text,
-            textAlign: 'left',
+            textAlign: 'start',
           }}
         >
           <span style={{ fontSize: 14, fontWeight: 600, letterSpacing: '-0.01em' }}>
@@ -2188,8 +2131,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              borderLeft: `1px solid ${palette.border}`,
-              borderRight: `1px solid ${palette.border}`,
+              borderInlineStart: `1px solid ${palette.border}`,
+              borderInlineEnd: `1px solid ${palette.border}`,
               padding: '0 4px',
               margin: '0 2px',
               gap: 2,
@@ -2342,7 +2285,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 height: 26,
                 padding: '0 7px',
                 border: 'none',
-                borderLeft: `1px solid ${palette.border}`,
+                borderInlineStart: `1px solid ${palette.border}`,
                 background: 'transparent',
                 color: palette.textMuted,
                 fontSize: 11,
@@ -2372,7 +2315,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 height: 28,
                 padding: '0 8px',
                 border: 'none',
-                borderLeft: `1px solid ${palette.border}`,
+                borderInlineStart: `1px solid ${palette.border}`,
                 background: 'transparent',
                 color: qariPickerOpen ? palette.accentText : palette.textMuted,
                 fontSize: 11,
@@ -2406,7 +2349,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               height: 28,
               width: 30,
               border: 'none',
-              borderLeft: `1px solid ${palette.border}`,
+              borderInlineStart: `1px solid ${palette.border}`,
               background: 'transparent',
               color: continuity.progressState.reminderPrefs.enabled
                 ? palette.accentText
@@ -3297,7 +3240,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     cursor: 'pointer',
-                    textAlign: 'left',
+                    textAlign: 'start',
                   }}
                 >
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
@@ -3383,7 +3326,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                   alignItems: 'flex-start',
                   gap: 2,
                   cursor: 'pointer',
-                  textAlign: 'left',
+                  textAlign: 'start',
                 }}
               >
                 <span style={{ fontSize: 13, fontWeight: active ? 600 : 500, color: active ? palette.accentText : palette.text }}>

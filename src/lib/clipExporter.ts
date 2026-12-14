@@ -1,4 +1,3 @@
-import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { LyricsPayload } from '../services/lyricsService';
 import type { LamhatClip } from '../services/phase2Service';
 import { buildShortClipFilename } from '../utils/clipTitleFormat';
@@ -632,6 +631,7 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
     });
   }
 
+  const { ArrayBufferTarget, Muxer } = await import('mp4-muxer');
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
     video: { codec: 'avc', width: W, height: H },

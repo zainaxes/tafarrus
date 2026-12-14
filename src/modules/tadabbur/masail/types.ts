@@ -246,7 +246,7 @@ export function buildMasailPdfViewerRelativeUrl(
     params.set('returnTo', returnTo);
   }
 
-  return `/masail/book/${encodeURIComponent(pdfId)}?${params.toString()}`;
+  return `/fiqh/book/${encodeURIComponent(pdfId)}?${params.toString()}`;
 }
 
 /**

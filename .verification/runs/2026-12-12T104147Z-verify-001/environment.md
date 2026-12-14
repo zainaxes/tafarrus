@@ -1,0 +1,41 @@
+# Environment Snapshot — Run `2026-12-12T104147Z-verify-001`
+
+- **UTC Timestamp:** `2026-12-12T10:41:47Z` (completed ~`2026-12-12T10:51:00Z`)
+- **Protocol:** `VERIFY.md v2.0`
+- **Mode:** `VERIFY_ONLY` (`PROFILE = none`; requirements discovered directly from workspace sources)
+- **Independence Disclosure:** **Self-review** (same agent session lineage as prior Phase 6 edits; freshly verified on disk via live CLI runs, local Worker execution, real headless Chromium against `dist/`, and 4 disposable `/tmp` negative controls)
+- **Workspace:** `/app/applet` (non-git worktree; no `.git`, `.gitmodules`, or `.gitattributes`)
+- **Workspace Content Fingerprint (pre-run):** `9632116452ea2cef70996c0ed8a289dd2647971ea481a27716ea159c59c324f3`
+- **Workspace Content Fingerprint (post-run):** `9632116452ea2cef70996c0ed8a289dd2647971ea481a27716ea159c59c324f3` (identical — zero product files modified)
+- **Lockfile (`bun.lock`) SHA-256:** `aaeacdaffca8e06b7ddd33fb488cf4e3847f9ef5091cc11b5375687a20006355`
+- **Package Version:** `tafarrus@1.0.32`
+- **OS & Kernel:** `Linux localhost 4.19.0-gvisor x86_64`
+- **Locale:** `en_US.UTF-8`
+- **Tools:**
+  - `bun`: `1.4.5`
+  - `node`: `v22.23.5`
+  - `npm`: `10.9.9`
+  - `playwright-cli`: `0.1.22` (Chromium headless)
+  - `curl`, `python3`
+- **Active Processes / Local Targets:**
+  - Dev server listening on `127.0.0.1:3000` (`node` pid 5095)
+  - Production `dist/` tested via temporary isolated Python HTTP / SPA server on `127.0.0.1:4173–4175` (stopped on exit)
+- **Repository Census (excluding `node_modules/`, `dist/`, `.aistudio/`, `.expo/`, native build outputs):**
+  - `src/`: 434 files
+  - `public/`: 454 files
+  - `scripts/`: 102 files
+  - `android/`: 78 files
+  - `supabase/`: 54 files
+  - `worker/`: 40 files
+  - `functions/`: 38 files
+  - `src-tauri/`: 23 files
+  - `docs/`: 17 files
+  - `.github/`: 14 files
+  - `migrations/`: 4 files
+  - `shared/`: 4 files
+  - `ml/`: 3 files
+  - `web/`: 2 files
+  - `backups/`: 1 file
+  - Test files discovered: **37** (`15` in `scripts/*.test.ts` + `22` in `src/modules/**/*.spec.ts(x)`)
+- **Exclusions & Unavailable Environments:**
+  - Physical Android device (Capacitor APK/AAB), Windows (DirectWrite), macOS (CoreText), NVDA/TalkBack/VoiceOver screen readers, physical 4G network, live staging Supabase/R2 credentials, and external Cloudflare production account access were unavailable in this isolated sandbox.

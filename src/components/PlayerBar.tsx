@@ -10,6 +10,7 @@ import Slider from '@react-native-community/slider';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors } from '../constants';
 import { useLawaih } from '../context/LawaihContext';
+import { usePlaybackProgress } from '../store/playbackProgressStore';
 import { formatDuration } from './TrackRow';
 import { SmartArtwork } from './SmartArtwork';
 import { LAWAIH_TOKENS } from '../theme/tokens';
@@ -38,15 +39,18 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
     downloads,
   } = useLawaih();
 
+  const progress = usePlaybackProgress();
   const track = playback.currentTrack;
   if (!track) return null;
 
   const isLiked = likedTrackIds.includes(track.id);
   const isDownloaded = downloads.some((d) => d.trackId === track.id);
   const hasVideo = Boolean(track.video_480p_url || track.video_720p_url);
+  const effectiveDurationMs =
+    progress.durationMillis > 0 ? progress.durationMillis : (track.duration_sec || 0) * 1000;
   const progressRatio =
-    playback.durationMillis > 0
-      ? Math.min(1, playback.positionMillis / playback.durationMillis)
+    effectiveDurationMs > 0
+      ? Math.min(1, progress.positionMillis / effectiveDurationMs)
       : 0;
 
   if (!isDesktop) {
@@ -206,20 +210,20 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
         {!track.is_live_stream ? (
           <View style={styles.scrubberRow}>
             <Text style={styles.timeText}>
-              {formatDuration(playback.positionMillis / 1000)}
+              {formatDuration(progress.positionMillis / 1000)}
             </Text>
             <Slider
               style={styles.slider}
               minimumValue={0}
-              maximumValue={Math.max(1, playback.durationMillis)}
-              value={playback.positionMillis}
+              maximumValue={Math.max(1, effectiveDurationMs)}
+              value={progress.positionMillis}
               onSlidingComplete={seekTo}
               minimumTrackTintColor={colors.brandPrimary}
               maximumTrackTintColor="#4d4d4d"
               thumbTintColor={colors.white}
             />
             <Text style={styles.timeText}>
-              {formatDuration(playback.durationMillis / 1000)}
+              {formatDuration(effectiveDurationMs / 1000)}
             </Text>
           </View>
         ) : (

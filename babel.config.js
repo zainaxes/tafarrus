@@ -3,6 +3,9 @@ module.exports = function (api) {
 
   return {
     presets: ['babel-preset-expo'],
-    plugins: ['react-native-reanimated/plugin']
+    plugins: [
+      './scripts/babel-plugin-lucide-direct',
+      'react-native-reanimated/plugin',
+    ]
   };
 };

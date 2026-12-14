@@ -925,8 +925,8 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
             style={{
               flex: 1,
               backgroundColor: LAWAIH_TOKENS.bgBase,
-              paddingLeft: 24,
-              paddingRight: 24,
+              paddingInlineStart: 24,
+              paddingInlineEnd: 24,
               paddingBottom: 'calc(24px + env(safe-area-inset-bottom, 0px))',
               marginTop: -44,
               position: 'relative',
@@ -1602,7 +1602,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                         ? '2px solid #E5E5E7'
                         : '2px solid rgba(255,255,255,0.08)',
                       cursor: 'pointer',
-                      textAlign: 'left',
+                      textAlign: 'start',
                       display: 'flex',
                       flexDirection: 'column',
                       justifyContent: 'space-between',
@@ -1615,7 +1615,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                         flexWrap: 'wrap',
                         alignItems: 'baseline',
                         gap: '0 6px',
-                        paddingRight: 26,
+                        paddingInlineEnd: 26,
                       }}
                     >
                       <span
@@ -1757,8 +1757,8 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
             position: 'relative',
             zIndex: Z_LOCAL.CONTENT,
             paddingTop: 'calc(16px + env(safe-area-inset-top, 0px))',
-            paddingLeft: 20,
-            paddingRight: 20,
+            paddingInlineStart: 20,
+            paddingInlineEnd: 20,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -1938,8 +1938,8 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
           style={{
             position: 'relative',
             zIndex: Z_LOCAL.CONTENT,
-            paddingLeft: 24,
-            paddingRight: 24,
+            paddingInlineStart: 24,
+            paddingInlineEnd: 24,
             paddingBottom: 'calc(28px + env(safe-area-inset-bottom, 0px))',
             display: 'flex',
             flexDirection: 'column',
@@ -2239,7 +2239,7 @@ const nativeStyles = StyleSheet.create({
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 16,
     fontWeight: '800',
-    paddingRight: 26,
+    paddingEnd: 26,
   },
   checkBadgeLang: {
     position: 'absolute',

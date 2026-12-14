@@ -5,7 +5,7 @@ import { Track } from '../../types/catalog';
 import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../../theme/tokens';
 import { useLawaih } from '../../context/LawaihContext';
 import { formatDuration } from '../../utils/formatDuration';
-import { isRtlText } from '../../constants/encoreTheme';
+import { getUiTextAlign, getUiTextDir, isRtlText } from '../../constants/encoreTheme';
 import { SmartArtwork } from '../SmartArtwork';
 import { EqualizerBars } from './EqualizerBars';
 
@@ -40,6 +40,8 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
   const cols = width >= 1200 ? 3 : width >= 768 ? 2 : 1;
   const rows = 4;
   const perPage = cols * rows;
+  const uiDir = getUiTextDir();
+  const uiAlign = getUiTextAlign();
 
   const [page, setPage] = useState(0);
 
@@ -61,7 +63,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
 
   const visibleTracks = pages[page] || [];
 
-  const renderRow = (track: Track) => {
+  const renderRow = (track: Track, idx: number) => {
     const isActive = currentTrackId === track.id;
     const isActivePlaying = isActive && isPlaying;
     const creatorName = track.reciter?.name || 'Taffarus';
@@ -153,37 +155,37 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
 
         <div style={{ minWidth: 0, flex: 1, marginLeft: 12 }}>
           <div
-            dir="auto"
+            data-testid="track-row-title"
+            dir={uiDir}
             title={track.title}
             style={{
               fontSize: 14,
               fontWeight: 600,
               lineHeight: rtl ? 1.4 : 1.25,
               color: isActive ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
-              unicodeBidi: 'plaintext',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
-              textAlign: rtl ? 'right' : 'left',
+              textAlign: uiAlign,
             }}
           >
-            {track.title}
+            <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
           </div>
           <div
-            dir="auto"
+            dir={uiDir}
             style={{
               ...TABULAR_NUMS_STYLE,
               fontSize: 12.5,
               lineHeight: 1.35,
               color: LAWAIH_TOKENS.textSubdued,
-              unicodeBidi: 'plaintext',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
+              textAlign: uiAlign,
               marginTop: 2,
             }}
           >
-            {metaLine}
+            <bdi style={{ unicodeBidi: 'isolate' }}>{metaLine}</bdi>
           </div>
         </div>
 
@@ -370,7 +372,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                   minWidth: 0,
                 }}
               >
-                {pg.map(renderRow)}
+                {pg.map((t, i) => renderRow(t, idx === 0 ? i : 100))}
               </div>
             ))}
           </div>
@@ -379,13 +381,13 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             style={{
               display: 'grid',
               gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-              gridTemplateRows: 'repeat(4, 60px)',
+              gridTemplateRows: `repeat(${Math.max(1, Math.min(rows, visibleTracks.length))}, 60px)`,
               gridAutoFlow: 'column',
               columnGap: cols === 3 ? 20 : 16,
               rowGap: 4,
             }}
           >
-            {visibleTracks.map(renderRow)}
+            {visibleTracks.map((t, i) => renderRow(t, i))}
           </div>
         )}
       </section>
