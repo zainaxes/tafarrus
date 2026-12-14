@@ -1312,9 +1312,14 @@ async function handleRequest(context) {
     }
   }
 
-  const response = await next();
+  let response = await next();
   if (response.status === 304 || response.status === 204) {
-    return response;
+    const cleanHeaders = new Headers(request.headers);
+    cleanHeaders.delete('if-none-match');
+    cleanHeaders.delete('if-modified-since');
+    response = await env.ASSETS.fetch(
+      new Request(request.url, { method: request.method, headers: cleanHeaders })
+    );
   }
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
   if (!contentType.includes('text/html')) {
@@ -1353,8 +1358,9 @@ async function handleRequest(context) {
   }
 
   const headers = new Headers(response.headers);
-  // Strip overly broad wildcard CORS on HTML documents
+  // Strip overly broad wildcard CORS and raw static ETag on dynamically rewritten HTML
   headers.delete('access-control-allow-origin');
+  headers.delete('etag');
   const isEmbedRoute = !isCreatorSub && normPath.startsWith('/embed/');
   if (isEmbedRoute) {
     headers.delete('x-frame-options');

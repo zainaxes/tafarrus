@@ -128,17 +128,20 @@ self.addEventListener('fetch', (event) => {
   // so route-specific SSR HTML (/about, /clips, /track/...) never poisons '/'.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((resp) => {
+      fetch(new Request(request.url, { cache: 'no-cache', credentials: 'same-origin' }))
+        .then(async (resp) => {
           const ct = (resp.headers.get('content-type') || '').toLowerCase();
           if (resp && resp.ok && url.pathname === '/' && ct.includes('text/html')) {
             const copy = resp.clone();
-            caches
-              .open(SHELL_CACHE)
-              .then((c) => c.put('/', copy))
-              .catch((err) => {
-                console.warn('[sw] shell cache write failed:', err);
-              });
+            const text = await copy.text().catch(() => '');
+            if (text.length > 200) {
+              caches
+                .open(SHELL_CACHE)
+                .then((c) => c.put('/', new Response(text, { status: resp.status, headers: resp.headers })))
+                .catch((err) => {
+                  console.warn('[sw] shell cache write failed:', err);
+                });
+            }
           }
           return resp;
         })
