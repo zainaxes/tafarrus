@@ -476,12 +476,77 @@ export function cleanTrackTitle(val?: string | null, fallback = 'Taffarus Select
   return cleaned || fallback;
 }
 
+export interface DisplayImageUriOptions {
+  width?: number;
+  quality?: number;
+}
+
+/**
+ * Downsizes known high-resolution image hosts to match card thumbnail dimensions
+ * (e.g. w=320&q=75) so homepage cover transfer stays well under budget.
+ */
+export function optimizeUpstreamThumbnailUrl(
+  rawUrl: string,
+  width: number,
+  quality = 75
+): string {
+  const safeW = Math.max(64, Math.min(1200, Math.round(width)));
+  const safeQ = Math.max(50, Math.min(90, Math.round(quality)));
+  try {
+    const parsed = new URL(rawUrl);
+    const host = parsed.hostname.toLowerCase();
+
+    // YouTube thumbnails: use lightweight mqdefault (~12 KB) for small/card tiles
+    if (host.endsWith('ytimg.com') && safeW <= 320) {
+      parsed.pathname = parsed.pathname.replace(
+        /\/(maxresdefault|sddefault|hqdefault)\.(jpg|webp)$/i,
+        '/mqdefault.$2'
+      );
+      return parsed.toString();
+    }
+
+    // Google / YouTube channel avatars (`=s800-c-k-c0x00ffffff-no-rj` -> `=s320-...`)
+    if (host.endsWith('ggpht.com') || host.endsWith('googleusercontent.com')) {
+      const targetSize = Math.max(128, Math.min(400, safeW));
+      if (/=s\d+/i.test(parsed.pathname)) {
+        parsed.pathname = parsed.pathname.replace(/=s\d+/i, `=s${targetSize}`);
+        return parsed.toString();
+      }
+    }
+
+    // Wikimedia Commons thumbnails (`.../800px-File.jpg` -> `.../320px-File.jpg`)
+    if (host.endsWith('wikimedia.org') && /\/thumb\//i.test(parsed.pathname)) {
+      parsed.pathname = parsed.pathname.replace(/\/(\d{3,4})px-/i, (full, pxStr) => {
+        const px = Number(pxStr);
+        return px > safeW ? `/${safeW}px-` : full;
+      });
+      return parsed.toString();
+    }
+
+    // Unsplash CDN
+    if (host.endsWith('unsplash.com')) {
+      parsed.searchParams.set('w', String(safeW));
+      parsed.searchParams.set('q', String(safeQ));
+      parsed.searchParams.set('auto', 'format');
+      parsed.searchParams.set('fit', 'crop');
+      return parsed.toString();
+    }
+  } catch {
+    // Return original URL on parse error
+  }
+  return rawUrl;
+}
+
 /**
  * Routes external http(s) images through the same-origin /api/img proxy on web
  * to eliminate HTTP mixed-content blocks and third-party hotlink 403 errors.
- * Already-proxied relative /api/img URLs pass straight through untouched.
+ * When `opts.width` is provided, requests sized thumbnails (`w` & `q`) to stay
+ * within the cold-load image transfer budget (AUD-PERF-002).
  */
-export function toDisplayImageUri(uri?: string | null): string | null {
+export function toDisplayImageUri(
+  uri?: string | null,
+  opts?: DisplayImageUriOptions
+): string | null {
   if (!uri || isSyntheticPlaceholderUrl(uri)) return null;
   const trimmed = uri.trim();
   if (
@@ -500,7 +565,11 @@ export function toDisplayImageUri(uri?: string | null): string | null {
     return Platform.OS === 'web' ? trimmed : `${LIVE_ORIGIN}${trimmed}`;
   }
   if (Platform.OS === 'web' && /^https?:\/\//i.test(trimmed)) {
-    return `/api/img?url=${encodeURIComponent(trimmed)}`;
+    const reqW = opts?.width ? Math.max(64, Math.min(1200, Math.round(opts.width))) : null;
+    const reqQ = opts?.quality ? Math.max(50, Math.min(90, Math.round(opts.quality))) : 75;
+    const optimized = reqW ? optimizeUpstreamThumbnailUrl(trimmed, reqW, reqQ) : trimmed;
+    const sizeParams = reqW ? `&w=${reqW}&q=${reqQ}` : '';
+    return `/api/img?url=${encodeURIComponent(optimized)}${sizeParams}`;
   }
   return trimmed;
 }

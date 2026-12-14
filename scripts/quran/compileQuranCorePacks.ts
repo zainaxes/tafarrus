@@ -104,6 +104,8 @@ export interface CompileQuranCoreOptions {
   qulLayout15LinePath?: string;
   outDir?: string;
   version?: string;
+  /** When true, fail loudly if raw QUL verified IndoPak WBW or 15-line layout sources are missing instead of emitting `fixture_test`. */
+  requireVerifiedSources?: boolean;
   silent?: boolean;
 }
 
@@ -436,6 +438,17 @@ export function compileQuranCorePacks(
   const sourceMode: QuranCoreSourceMode =
     qulWbwMap !== null && qulLayoutMap !== null ? 'qul_verified' : 'fixture_test';
 
+  if (options.requireVerifiedSources && sourceMode !== 'qul_verified') {
+    const missing: string[] = [];
+    if (qulWbwMap === null) missing.push(qulIndopakWbwPath ?? defaultWbwPath);
+    if (qulLayoutMap === null) missing.push(qulLayout15LinePath ?? defaultLayoutPath);
+    throw new Error(
+      `[Quran Core Compiler] Strict verified mode enabled, refusing to emit 'fixture_test' packs. ` +
+        `Missing verified QUL raw source file(s): ${missing.join(', ')}. ` +
+        `Provide verified raw files under data/raw/quran/ or explicitly pass --allow-fixture-fallback for non-production tests.`
+    );
+  }
+
   fs.mkdirSync(coreOutDir, { recursive: true });
 
   const coreManifestEntries: Record<string, QuranManifestPackRef> = {};
@@ -696,5 +709,10 @@ const isDirectExecution =
   import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
 if (isDirectExecution) {
-  compileQuranCorePacks();
+  const args = process.argv.slice(2);
+  const allowFixtureFlag = args.includes('--allow-fixture-fallback');
+  const strictEnv = process.env.CI_REQUIRE_VERIFIED_QURAN === '1' || process.env.CI_REQUIRE_VERIFIED_QURAN === 'true';
+  const requireVerifiedSources =
+    !allowFixtureFlag && (args.includes('--strict-verified') || strictEnv);
+  compileQuranCorePacks({ requireVerifiedSources });
 }

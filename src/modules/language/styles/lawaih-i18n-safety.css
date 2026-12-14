@@ -29,9 +29,9 @@
 [data-app-lang="ur"] {
   --lawaih-control-min-h: 44px;
   --lawaih-control-py: 6px;
-  --lawaih-control-lh: 2.1;
-  --lawaih-badge-lh: 2.0;
-  --lawaih-heading-lh: 2.3;
+  --lawaih-control-lh: 2.25;
+  --lawaih-badge-lh: 2.2;
+  --lawaih-heading-lh: 2.35;
   --lawaih-body-lh: 2.5;
 }
 
@@ -44,6 +44,7 @@
   line-height: var(--lawaih-control-lh);
   padding-block: var(--lawaih-control-py);
   min-height: var(--lawaih-control-min-h);
+  font-synthesis: none;
 }
 
 /* ============================================================================
@@ -57,6 +58,7 @@
   letter-spacing: 0 !important;
   overflow: visible;
   line-height: var(--lawaih-body-lh, 2.5);
+  font-synthesis: none;
 }
 
 .lawaih-script-quran {
@@ -65,6 +67,7 @@
   unicode-bidi: isolate !important;
   letter-spacing: 0 !important;
   overflow: visible;
+  font-synthesis: none;
 }
 
 /* Guarantee Quranic Mushaf surfaces stay strictly immune to Urdu UI cascade */
@@ -75,6 +78,7 @@
   unicode-bidi: isolate !important;
   letter-spacing: 0 !important;
   overflow: visible;
+  font-synthesis: none;
 }
 
 .lawaih-script-latin {

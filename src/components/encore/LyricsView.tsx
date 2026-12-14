@@ -3,6 +3,7 @@ import { ActivityIndicator, Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE, formatDuration, formatPosition, Z_INDEX } from '../../constants/encoreTheme';
 import { useLawaih } from '../../context/LawaihContext';
+import { usePlaybackProgress } from '../../store/playbackProgressStore';
 import { mediaEngine } from '../../services/mediaEngine';
 import {
   detectScriptClass,
@@ -722,12 +723,15 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     wordRefs.current = [];
   }, [track?.id]);
 
+  const { durationMillis: progressDurationMillis, isBuffering: progressIsBuffering } =
+    usePlaybackProgress();
+
   // Bind 60fps imperative DOM attribute updater to frameCallbackRef (zero React state churn)
   useEffect(() => {
     const lines = payload?.lines || [];
     const isStatic = Boolean(payload?.isStaticKalam);
     const totalSec =
-      playback.durationMillis > 0 ? playback.durationMillis / 1000 : track?.duration_sec || 0;
+      progressDurationMillis > 0 ? progressDurationMillis / 1000 : track?.duration_sec || 0;
 
     frameCallbackRef.current = (nowMs: number) => {
       if (compactMobileFullscreen && totalSec > 0) {
@@ -792,7 +796,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     return () => {
       frameCallbackRef.current = null;
     };
-  }, [payload, compactMobileFullscreen, playback.durationMillis, track?.duration_sec]);
+  }, [payload, compactMobileFullscreen, progressDurationMillis, track?.duration_sec]);
 
   // Smart auto-scroll active line to vertical center unless user manually scrolled
   useEffect(() => {
@@ -982,8 +986,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     transScriptClass === 'lawaih-script-persian';
 
   const durationSec =
-    playback.durationMillis > 0
-      ? playback.durationMillis / 1000
+    progressDurationMillis > 0
+      ? progressDurationMillis / 1000
       : track.duration_sec || 0;
   const progressRatio =
     durationSec > 0 ? Math.max(0, Math.min(1, currentTimeSec / durationSec)) : 0;
@@ -1713,7 +1717,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 cursor: 'pointer',
               }}
             >
-              {playback.isBuffering ? (
+              {progressIsBuffering ? (
                 <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
               ) : (
                 <Ionicons
@@ -1878,8 +1882,10 @@ export const MobileLyricsPreviewCard: React.FC<{
                       : ENCORE.fontSans,
                     fontSize: isUrduPreview ? 18 : 20,
                     fontWeight: isUrduPreview ? 500 : isRtl ? 400 : 700,
-                    lineHeight: isUrduPreview ? 2.55 : isRtl ? 1.85 : 1.35,
+                    lineHeight: isUrduPreview ? 2.55 : isRtl ? 2.2 : 1.35,
                     letterSpacing: isRtl || isUrduPreview ? 0 : undefined,
+                    fontSynthesis: isRtl || isUrduPreview ? 'none' : undefined,
+                    unicodeBidi: 'isolate',
                     paddingTop: isUrduPreview ? 4 : 0,
                     paddingBottom: isUrduPreview ? 4 : 0,
                     color: isActive

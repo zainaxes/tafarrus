@@ -3,6 +3,14 @@ import { Book, CustomPlaylist, LiveStream, Reciter, Release, Track } from '../ty
 import { getActorId } from './exploreAndPlaylistService';
 import { cleanTrackTitle } from './artworkResolver';
 import { getApiOrigin } from '../platform/detect';
+import {
+  classifyFetchError,
+  classifyHttpStatus,
+  fetchOk,
+  FetchResult,
+  safeParseJsonArray,
+  safeReadStorageItem,
+} from '../types/fetchResult';
 
 const API_BASE = getApiOrigin();
 
@@ -59,13 +67,8 @@ export function makeCollectionKey(
 
 export function loadLocalCollectionEntries(): LocalSavedEntry[] {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(LS_COLLECTION_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  const raw = safeReadStorageItem(() => window.localStorage.getItem(LS_COLLECTION_KEY));
+  return safeParseJsonArray<LocalSavedEntry>(raw);
 }
 
 function saveLocalCollectionEntries(entries: LocalSavedEntry[]) {
@@ -181,70 +184,48 @@ export async function toggleCollectionItem(
   return { saved: optimisticSaved };
 }
 
-export async function fetchCollectionMixes(): Promise<{
+export interface CollectionMixesPayload {
   mixes: Array<{ id: string; title: string; subtitle: string; cover_url?: string | null; metadata?: any }>;
   radios: LiveStream[];
   featuredRadios: Array<LiveStream & { saved?: boolean }>;
-}> {
+}
+
+export async function fetchCollectionMixes(): Promise<FetchResult<CollectionMixesPayload>> {
   try {
     const actorId = getActorId();
     const res = await fetch(
       `${API_BASE}/api/collection/mixes?actor_id=${encodeURIComponent(actorId)}`,
       { headers: { 'X-Lawaih-Actor': actorId } }
     );
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        mixes: Array.isArray(data?.mixes) ? data.mixes : [],
-        radios: Array.isArray(data?.radios) ? data.radios : [],
-        featuredRadios: Array.isArray(data?.featured_radios) ? data.featured_radios : [],
-      };
+    if (!res.ok) {
+      return classifyHttpStatus(res.status, 'Could not load your mixes and radio stations.');
     }
-  } catch {
-    // local fallback below
+    const data = await res.json();
+    return fetchOk({
+      mixes: Array.isArray(data?.mixes) ? data.mixes : [],
+      radios: Array.isArray(data?.radios) ? data.radios : [],
+      featuredRadios: Array.isArray(data?.featured_radios) ? data.featured_radios : [],
+    });
+  } catch (err) {
+    return classifyFetchError(err);
   }
-
-  const local = loadLocalCollectionEntries().filter((e) => e.bucket === 'saved_mix');
-  return {
-    mixes: local
-      .filter((e) => e.entity_type === 'mix')
-      .map((e) => ({
-        id: e.entity_id,
-        title: e.metadata?.title || 'Saved Mix',
-        subtitle: e.metadata?.subtitle || 'Taffarus Mix',
-        cover_url: e.metadata?.cover_url || null,
-        metadata: e.metadata,
-      })),
-    radios: local
-      .filter((e) => e.entity_type === 'radio')
-      .map((e) => ({
-        id: e.entity_id,
-        slug: e.entity_id,
-        title: e.metadata?.title || '24/7 Radio',
-        subtitle: e.metadata?.subtitle || 'Live Stream',
-        stream_url: e.metadata?.stream_url || '',
-        cover_url: e.metadata?.cover_url || null,
-        category: 'radios',
-        is_verified_sunni: true,
-        sort_order: 0,
-      })),
-    featuredRadios: [],
-  };
 }
 
 export async function fetchCollectionPlaylists(
   sort: 'recents' | 'az' = 'recents'
-): Promise<Array<CustomPlaylist & { track_count?: number; cover_url?: string | null }>> {
+): Promise<FetchResult<Array<CustomPlaylist & { track_count?: number; cover_url?: string | null }>>> {
   try {
     const actorId = getActorId();
     const res = await fetch(
       `${API_BASE}/api/collection/playlists?actor_id=${encodeURIComponent(actorId)}&sort=${sort}`,
       { headers: { 'X-Lawaih-Actor': actorId } }
     );
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data?.playlists)) {
-        return data.playlists.map((p: any) => ({
+    if (!res.ok) {
+      return classifyHttpStatus(res.status, 'Could not load your playlists.');
+    }
+    const data = await res.json();
+    const playlists = Array.isArray(data?.playlists)
+      ? data.playlists.map((p: any) => ({
           id: p.id,
           name: p.title || p.name || 'Playlist',
           description: p.description || '',
@@ -253,140 +234,120 @@ export async function fetchCollectionPlaylists(
           track_count: Number(p.track_count) || 0,
           cover_url: p.cover_url || null,
           createdAt: p.created_at ? Date.parse(p.created_at) : Date.now(),
-        }));
-      }
-    }
-  } catch {
-    // caller combines with LawaihContext playlists
+        }))
+      : [];
+    return fetchOk(playlists);
+  } catch (err) {
+    return classifyFetchError(err);
   }
-  return [];
 }
 
-export async function fetchCollectionAlbums(): Promise<Release[]> {
+export async function fetchCollectionAlbums(): Promise<FetchResult<Release[]>> {
   try {
     const actorId = getActorId();
     const res = await fetch(
       `${API_BASE}/api/collection/albums?actor_id=${encodeURIComponent(actorId)}`,
       { headers: { 'X-Lawaih-Actor': actorId } }
     );
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data?.albums)) return data.albums;
+    if (!res.ok) {
+      return classifyHttpStatus(res.status, 'Could not load your saved albums.');
     }
-  } catch {
-    // fallback
+    const data = await res.json();
+    return fetchOk(Array.isArray(data?.albums) ? data.albums : []);
+  } catch (err) {
+    return classifyFetchError(err);
   }
-  return loadLocalCollectionEntries()
-    .filter((e) => e.bucket === 'saved_album')
-    .map((e) => ({
-      id: e.entity_id,
-      slug: e.metadata?.slug || e.entity_id,
-      creator_id: e.metadata?.creator_id || '',
-      release_type: e.metadata?.release_type || 'album',
-      title: e.metadata?.title || 'Saved Album',
-      cover_url: e.metadata?.cover_url || null,
-      creator: e.metadata?.creator_name ? ({ name: e.metadata.creator_name } as any) : null,
-    }));
 }
 
-export async function fetchCollectionTracks(): Promise<Track[]> {
+export async function fetchCollectionTracks(): Promise<FetchResult<Track[]>> {
   try {
     const actorId = getActorId();
     const res = await fetch(
       `${API_BASE}/api/collection/tracks?actor_id=${encodeURIComponent(actorId)}`,
       { headers: { 'X-Lawaih-Actor': actorId } }
     );
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data?.tracks)) {
-        return data.tracks.map((t: Track) => ({
+    if (!res.ok) {
+      return classifyHttpStatus(res.status, 'Could not load your saved tracks.');
+    }
+    const data = await res.json();
+    const tracks = Array.isArray(data?.tracks)
+      ? data.tracks.map((t: Track) => ({
           ...t,
           title: cleanTrackTitle(t.title, 'Untitled Recitation'),
           album_or_collection: t.album_or_collection
             ? cleanTrackTitle(t.album_or_collection, '')
             : t.album_or_collection,
-        }));
-      }
-    }
-  } catch {
-    // caller hydrates from LawaihContext catalog + likedTrackIds
+        }))
+      : [];
+    return fetchOk(tracks);
+  } catch (err) {
+    return classifyFetchError(err);
   }
-  return [];
 }
 
-export async function fetchCollectionBooks(): Promise<Book[]> {
+export async function fetchCollectionBooks(): Promise<FetchResult<Book[]>> {
   try {
     const actorId = getActorId();
     const res = await fetch(
       `${API_BASE}/api/collection/books?actor_id=${encodeURIComponent(actorId)}`,
       { headers: { 'X-Lawaih-Actor': actorId } }
     );
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data?.books)) return data.books;
+    if (!res.ok) {
+      return classifyHttpStatus(res.status, 'Could not load your saved books.');
     }
-  } catch {
-    // caller hydrates from catalog
+    const data = await res.json();
+    return fetchOk(Array.isArray(data?.books) ? data.books : []);
+  } catch (err) {
+    return classifyFetchError(err);
   }
-  return [];
 }
 
-export async function fetchCollectionProfiles(tab: 'users' | 'creators'): Promise<{
+export interface CollectionProfilesPayload {
   profiles: ListenerProfile[];
   discoverProfiles: ListenerProfile[];
   creators: Reciter[];
   followedIds: string[];
-}> {
+}
+
+export async function fetchCollectionProfiles(
+  tab: 'users' | 'creators'
+): Promise<FetchResult<CollectionProfilesPayload>> {
   try {
     const actorId = getActorId();
     const res = await fetch(
       `${API_BASE}/api/collection/profiles?actor_id=${encodeURIComponent(actorId)}&tab=${tab}`,
       { headers: { 'X-Lawaih-Actor': actorId } }
     );
-    if (res.ok) {
-      const data = await res.json();
-      return {
-        profiles: Array.isArray(data?.profiles) ? data.profiles : [],
-        discoverProfiles: Array.isArray(data?.discover_profiles) ? data.discover_profiles : [],
-        creators: Array.isArray(data?.creators) ? data.creators : [],
-        followedIds: Array.isArray(data?.followed_ids) ? data.followed_ids : [],
-      };
+    if (!res.ok) {
+      return classifyHttpStatus(res.status, 'Could not load community profiles.');
     }
-  } catch {
-    // fallback
+    const data = await res.json();
+    return fetchOk({
+      profiles: Array.isArray(data?.profiles) ? data.profiles : [],
+      discoverProfiles: Array.isArray(data?.discover_profiles) ? data.discover_profiles : [],
+      creators: Array.isArray(data?.creators) ? data.creators : [],
+      followedIds: Array.isArray(data?.followed_ids) ? data.followed_ids : [],
+    });
+  } catch (err) {
+    return classifyFetchError(err);
   }
-  const local = loadLocalFollows();
-  return {
-    profiles: [],
-    discoverProfiles: [],
-    creators: [],
-    followedIds: tab === 'creators' ? local.creators : local.users,
-  };
 }
 
-export async function fetchCollectionSaved(): Promise<SavedForLaterItem[]> {
+export async function fetchCollectionSaved(): Promise<FetchResult<SavedForLaterItem[]>> {
   try {
     const actorId = getActorId();
     const res = await fetch(
       `${API_BASE}/api/collection/saved?actor_id=${encodeURIComponent(actorId)}`,
       { headers: { 'X-Lawaih-Actor': actorId } }
     );
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data?.items)) return data.items;
+    if (!res.ok) {
+      return classifyHttpStatus(res.status, 'Could not load your saved items.');
     }
-  } catch {
-    // fallback
+    const data = await res.json();
+    return fetchOk(Array.isArray(data?.items) ? data.items : []);
+  } catch (err) {
+    return classifyFetchError(err);
   }
-  return loadLocalCollectionEntries()
-    .filter((e) => e.bucket === 'save_for_later')
-    .map((e) => ({
-      entity_type: e.entity_type,
-      entity_id: e.entity_id,
-      metadata: e.metadata || {},
-      saved_at: e.saved_at,
-      entity: null,
-    }));
 }
 
 export async function fetchMyProfile(): Promise<ListenerProfile | null> {

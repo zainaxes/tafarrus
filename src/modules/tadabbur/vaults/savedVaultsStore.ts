@@ -1,3 +1,5 @@
+import { safeParseJsonArray } from '../../../types/fetchResult';
+
 /**
  * Taffarus Tadabbur — 3 Strictly Isolated Saved Vault Stores
  *
@@ -183,22 +185,16 @@ export function createIsolatedVaultStore<T extends VaultItemBase>(params: {
     if (!st) return [];
     const raw = st.getItem(storageKey);
     if (!raw) return [];
-    try {
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      const seen = new Set<string>();
-      const valid: T[] = [];
-      for (const entry of parsed) {
-        if (validator(entry) && !seen.has(entry.id)) {
-          seen.add(entry.id);
-          valid.push(entry);
-        }
+    const parsed = safeParseJsonArray<unknown>(raw);
+    const seen = new Set<string>();
+    const valid: T[] = [];
+    for (const entry of parsed) {
+      if (validator(entry) && !seen.has(entry.id)) {
+        seen.add(entry.id);
+        valid.push(entry);
       }
-      return sortDesc(valid);
-    } catch {
-      // Corrupted JSON recovers gracefully to []
-      return [];
     }
+    return sortDesc(valid);
   };
 
   const emit = () => {

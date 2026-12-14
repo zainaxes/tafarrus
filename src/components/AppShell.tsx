@@ -2036,7 +2036,10 @@ const AppShellInner: React.FC = () => {
                   ? 'flex'
                   : 'block',
               flexDirection: 'column',
-              paddingBottom: isTadabburRoute && !isDesktop ? 'calc(60px + var(--sab, 0px))' : 0,
+              paddingBottom:
+                isTadabburRoute && !isDesktop && !effectiveHideGlobalTopBar
+                  ? 'calc(60px + var(--sab, 0px))'
+                  : 0,
               boxSizing: 'border-box',
             }}
           >
@@ -2177,8 +2180,8 @@ const AppShellInner: React.FC = () => {
           />
         ) : null}
 
-        {/* Mobile Bottom Tab Bar (Home | Explore | Clips | Tadabbur | Library — hidden when keyboard opens) */}
-        {!isDesktop && !keyboardOpen ? (
+        {/* Mobile Bottom Tab Bar (Home | Explore | Clips | Tadabbur | Library — hidden when keyboard opens or full-screen reader hides chrome) */}
+        {!isDesktop && !keyboardOpen && !effectiveHideGlobalTopBar ? (
           <nav
             aria-label="Primary navigation"
             data-testid="mobile-bottom-nav"

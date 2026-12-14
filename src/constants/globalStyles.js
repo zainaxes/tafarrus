@@ -62,17 +62,17 @@ export default {
 
   // text
   // ///////////////////////////////////////////////////////////////////////////
-  textSpotify10: { fontFamily: fonts.spotifyRegular, fontSize: 10 },
-  textSpotify12: { fontFamily: fonts.spotifyRegular, fontSize: 12 },
-  textSpotify14: { fontFamily: fonts.spotifyRegular, fontSize: 14 },
-  textSpotify16: { fontFamily: fonts.spotifyRegular, fontSize: 16 },
-  textSpotify18: { fontFamily: fonts.spotifyRegular, fontSize: 18 },
-  textSpotifyBold12: { fontFamily: fonts.spotifyBold, fontSize: 12 },
-  textSpotifyBold16: { fontFamily: fonts.spotifyBold, fontSize: 16 },
-  textSpotifyBold18: { fontFamily: fonts.spotifyBold, fontSize: 18 },
-  textSpotifyBold20: { fontFamily: fonts.spotifyBold, fontSize: 20 },
-  textSpotifyBold22: { fontFamily: fonts.spotifyBold, fontSize: 22 },
-  textSpotifyBold24: { fontFamily: fonts.spotifyBold, fontSize: 24 },
+  textDisplay10: { fontFamily: fonts.tafarrusDisplayRegular, fontSize: 10 },
+  textDisplay12: { fontFamily: fonts.tafarrusDisplayRegular, fontSize: 12 },
+  textDisplay14: { fontFamily: fonts.tafarrusDisplayRegular, fontSize: 14 },
+  textDisplay16: { fontFamily: fonts.tafarrusDisplayRegular, fontSize: 16 },
+  textDisplay18: { fontFamily: fonts.tafarrusDisplayRegular, fontSize: 18 },
+  textDisplayBold12: { fontFamily: fonts.tafarrusDisplayBold, fontSize: 12 },
+  textDisplayBold16: { fontFamily: fonts.tafarrusDisplayBold, fontSize: 16 },
+  textDisplayBold18: { fontFamily: fonts.tafarrusDisplayBold, fontSize: 18 },
+  textDisplayBold20: { fontFamily: fonts.tafarrusDisplayBold, fontSize: 20 },
+  textDisplayBold22: { fontFamily: fonts.tafarrusDisplayBold, fontSize: 22 },
+  textDisplayBold24: { fontFamily: fonts.tafarrusDisplayBold, fontSize: 24 },
 
   // spacers
   // ///////////////////////////////////////////////////////////////////////////
@@ -95,13 +95,13 @@ export default {
   mB2: { marginBottom: space2 },
   mB3: { marginBottom: space3 },
 
-  mL1: { marginLeft: space1 },
-  mL2: { marginLeft: space2 },
-  mL3: { marginLeft: space3 },
+  mL1: { marginStart: space1 },
+  mL2: { marginStart: space2 },
+  mL3: { marginStart: space3 },
 
-  mR1: { marginRight: space1 },
-  mR2: { marginRight: space2 },
-  mR3: { marginRight: space3 },
+  mR1: { marginEnd: space1 },
+  mR2: { marginEnd: space2 },
+  mR3: { marginEnd: space3 },
 
   mTHalf: { marginTop: spaceHalf },
   mT1: { marginTop: space1 },
@@ -127,13 +127,13 @@ export default {
   pB2: { paddingBottom: space2 },
   pB3: { paddingBottom: space3 },
 
-  pL1: { paddingLeft: space1 },
-  pL2: { paddingLeft: space2 },
-  pL3: { paddingLeft: space3 },
+  pL1: { paddingStart: space1 },
+  pL2: { paddingStart: space2 },
+  pL3: { paddingStart: space3 },
 
-  pR1: { paddingRight: space1 },
-  pR2: { paddingRight: space2 },
-  pR3: { paddingRight: space3 },
+  pR1: { paddingEnd: space1 },
+  pR2: { paddingEnd: space2 },
+  pR3: { paddingEnd: space3 },
 
   pT1: { paddingTop: space1 },
   pT2: { paddingTop: space2 },

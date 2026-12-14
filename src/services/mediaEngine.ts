@@ -13,7 +13,6 @@ import {
   recordTrackPlayed,
   savePlaybackResumeState,
 } from './localUserData';
-import { computeSalahSchedule, isAdhanMinuteNow } from './salahService';
 import { setHealedDuration } from '../utils/formatDuration';
 import {
   prefetchSurahQueue,
@@ -24,6 +23,10 @@ import { prefetchNextTrackAndLyrics } from './recommendationService';
 import { audioPhysics } from './audioPhysics';
 import { adaptiveStreamService } from './adaptiveStreamService';
 import { mediaSessionController } from './mediaSessionController';
+import {
+  resetPlaybackProgress,
+  setPlaybackProgress,
+} from '../store/playbackProgressStore';
 
 const PLAYER_STATE_STORAGE_KEY = 'lawaih_player_state_v1';
 const VOLUME_STORAGE_KEY = 'taffarus_volume_v1';
@@ -339,6 +342,12 @@ class MediaEngine {
       };
 
       this.hydratedFromLocalStorage = true;
+      setPlaybackProgress({
+        positionMillis: this.state.positionMillis,
+        durationMillis: this.state.durationMillis,
+        bufferedMillis: 0,
+        isBuffering: false,
+      });
 
       if (restoredTrack) {
         this.pendingRestoredAudioLoad = true;
@@ -562,7 +571,8 @@ class MediaEngine {
         }
       }
       return [];
-    } catch {
+    } catch (err) {
+      console.warn('[mediaEngine] Autoplay queue refill failed', err);
       return [];
     } finally {
       this.isRefillingAutoplay = false;
@@ -592,6 +602,7 @@ class MediaEngine {
       try {
         const settings = await getSalahSettings();
         if (!settings.autoPauseOnAdhan) return;
+        const { computeSalahSchedule, isAdhanMinuteNow } = await import('./salahService');
         const schedule = computeSalahSchedule(settings);
         const adhanName = isAdhanMinuteNow(schedule);
         const key = adhanName
@@ -679,9 +690,43 @@ class MediaEngine {
     }
   }
 
-  private emit(partial: Partial<PlaybackState>) {
-    this.state = { ...this.state, ...partial };
-    this.listeners.forEach((fn) => fn(this.state));
+  private emit(partial: Partial<PlaybackState>, bufferedMillis?: number) {
+    const prev = this.state;
+    const next = { ...prev, ...partial };
+    this.state = next;
+
+    // AUD-PERF-001: Push high-frequency progress ticks straight into the external store
+    const hasProgressField =
+      partial.positionMillis !== undefined ||
+      partial.durationMillis !== undefined ||
+      partial.isBuffering !== undefined ||
+      bufferedMillis !== undefined;
+    if (hasProgressField) {
+      setPlaybackProgress({
+        positionMillis:
+          partial.positionMillis !== undefined ? next.positionMillis : undefined,
+        durationMillis:
+          partial.durationMillis !== undefined ? next.durationMillis : undefined,
+        bufferedMillis,
+        isBuffering:
+          partial.isBuffering !== undefined ? next.isBuffering : undefined,
+      });
+    }
+
+    // Only notify root context listeners when a non-progress field actually changed
+    let structuralChanged = false;
+    for (const key of Object.keys(partial) as Array<keyof PlaybackState>) {
+      if (key === 'positionMillis' || key === 'durationMillis' || key === 'isBuffering') {
+        continue;
+      }
+      if (!Object.is(prev[key], next[key])) {
+        structuralChanged = true;
+        break;
+      }
+    }
+    if (structuralChanged) {
+      this.listeners.forEach((fn) => fn(this.state));
+    }
   }
 
   public registerVideoRef(ref: any) {
@@ -1079,6 +1124,13 @@ class MediaEngine {
   ): Promise<void> {
     this.pendingRestoredAudioLoad = false;
     this.queueExplicitlyCleared = false;
+    if (autoPlay && typeof window !== 'undefined') {
+      try {
+        window.dispatchEvent(new CustomEvent('taffarus:host-media-playing', { detail: { trackId: track.id } }));
+      } catch {
+        // ignore event dispatch errors in restricted environments
+      }
+    }
     const prevTrackBeforeSwitch = this.state.currentTrack;
     if (prevTrackBeforeSwitch && prevTrackBeforeSwitch.id !== track.id) {
       this.evaluatePreviousTrackTelemetry('switch');
@@ -1676,11 +1728,22 @@ class MediaEngine {
         !isPlaying && posMillis === 0 && this.state.positionMillis > 0 && mediaEl.readyState < 1
           ? this.state.positionMillis
           : posMillis;
-      this.emit({
-        positionMillis: effectivePosMillis,
-        durationMillis: durMillis,
-        isPlaying,
-      });
+      let bufferedMillis = 0;
+      try {
+        if (mediaEl.buffered && mediaEl.buffered.length > 0) {
+          bufferedMillis = mediaEl.buffered.end(mediaEl.buffered.length - 1) * 1000;
+        }
+      } catch {
+        bufferedMillis = 0;
+      }
+      this.emit(
+        {
+          positionMillis: effectivePosMillis,
+          durationMillis: durMillis,
+          isPlaying,
+        },
+        bufferedMillis
+      );
       this.checkABLoopAndSleep(effectivePosMillis);
       this.updateTelemetryAndPrefetch(effectivePosMillis, durMillis, isPlaying);
       if (isPlaying) {
@@ -1760,6 +1823,17 @@ class MediaEngine {
             }
           }
           await el.play();
+          if (!el.paused && typeof window !== 'undefined') {
+            try {
+              window.dispatchEvent(
+                new CustomEvent('taffarus:host-media-playing', {
+                  detail: { trackId: this.state.currentTrack?.id ?? null },
+                })
+              );
+            } catch {
+              // ignore
+            }
+          }
           this.emit({ isPlaying: !el.paused, isBuffering: false, error: null });
         } catch {
           this.emit({ isPlaying: false, isBuffering: false });
@@ -1770,12 +1844,26 @@ class MediaEngine {
 
     if (this.state.mode === 'video' && this.nativeVideoPlayer) {
       this.nativeVideoPlayer.play();
+      if (typeof window !== 'undefined') {
+        try {
+          window.dispatchEvent(new CustomEvent('taffarus:host-media-playing'));
+        } catch {
+          // ignore
+        }
+      }
       this.emit({ isPlaying: true });
       return;
     }
 
     if (this.nativeSound) {
       this.nativeSound.play();
+      if (typeof window !== 'undefined') {
+        try {
+          window.dispatchEvent(new CustomEvent('taffarus:host-media-playing'));
+        } catch {
+          // ignore
+        }
+      }
       this.emit({ isPlaying: true });
     }
   }
@@ -2194,6 +2282,77 @@ class MediaEngine {
     const target = this.state.queue[index];
     if (!target) return;
     await this.playTrack(target, this.state.queue, 0);
+  }
+
+  /**
+   * AUD-AUTH-001: Cleanly pauses/stops playback, invalidates in-flight loads,
+   * wipes active queue/current track/history/resume state, and clears OS MediaSession metadata.
+   */
+  public async resetSession(): Promise<void> {
+    this.playSeq += 1;
+    if (this.sleepTimeoutId) {
+      clearTimeout(this.sleepTimeoutId);
+      this.sleepTimeoutId = null;
+    }
+
+    try {
+      await this.unloadCurrent();
+    } catch {
+      // Ignore teardown errors during sign-out
+    }
+
+    this.playHistory = [];
+    this.recentlyPlayed = [];
+    this.lastPlayedTrack = null;
+    this.pendingRestoredAudioLoad = false;
+    this.queueExplicitlyCleared = true;
+    this.isRefillingAutoplay = false;
+    this.trackStartedAtMs = 0;
+    this.trackListenedSec = 0;
+    this.lastTickAtMs = 0;
+    this.heartbeatSentForTrackId = null;
+    this.completeSentForTrackId = null;
+    this.bgSurvivalSentForTrackId = null;
+    this.prefetchedForTrackId = null;
+    this.lastKnownProgressSec = -1;
+
+    this.state = {
+      ...INITIAL_STATE,
+      volume: this.state.volume,
+      isMuted: this.state.isMuted,
+    };
+    resetPlaybackProgress();
+    this.listeners.forEach((fn) => fn(this.state));
+    this.historyListeners.forEach((fn) => fn(this.recentlyPlayed));
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.removeItem(PLAYER_STATE_STORAGE_KEY);
+        window.localStorage.removeItem(HISTORY_STORAGE_KEY);
+        window.localStorage.removeItem('lawaih_last_cursor_v1');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    try {
+      await savePlaybackResumeState({
+        trackId: null,
+        positionMillis: 0,
+        queueTrackIds: [],
+      });
+    } catch {
+      // Ignore persistence errors during sign-out
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.mediaSession) {
+      try {
+        navigator.mediaSession.metadata = null;
+        navigator.mediaSession.playbackState = 'none';
+      } catch {
+        // Ignore browser MediaSession restrictions
+      }
+    }
   }
 }
 

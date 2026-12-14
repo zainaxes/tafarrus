@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from '../DecorativeIonicons';
 import {
   ENCORE,
   formatTrackDuration,

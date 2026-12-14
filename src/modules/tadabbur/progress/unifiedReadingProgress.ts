@@ -315,6 +315,119 @@ export function getActiveContinueReadingPosition(
   return state.positions[state.lastActiveModule] ?? null;
 }
 
+let activeContinueReadingSync: {
+  executor: (data: Record<string, unknown>) => Promise<{ error?: unknown } | void>;
+} | null = null;
+
+export const REMOTE_CONTINUE_READING_FIELD = 'tadabbur_continue_reading';
+
+function parseUnifiedStateRecord(raw: unknown): UnifiedTadabburReadingState | null {
+  if (!isRecord(raw)) return null;
+  const positions: Partial<Record<TadabburProgressModuleId, TadabburReadingPosition>> = {};
+  if (isRecord(raw.positions)) {
+    for (const [key, val] of Object.entries(raw.positions)) {
+      const clean = parsePosition(val);
+      if (clean && key === clean.module) {
+        positions[clean.module] = clean;
+      }
+    }
+  }
+  let latestModule: TadabburProgressModuleId | null = null;
+  let latestTs = -1;
+  for (const pos of Object.values(positions)) {
+    if (pos && pos.updatedAt > latestTs) {
+      latestTs = pos.updatedAt;
+      latestModule = pos.module;
+    }
+  }
+  return {
+    lastActiveModule: latestModule,
+    positions,
+  };
+}
+
+/**
+ * Reconciles local Unified Continue Reading state with Supabase `user_metadata`
+ * using per-module `updatedAt` timestamps (guest -> account merge & multi-device sync).
+ */
+export function syncUnifiedReadingProgressWithSession(
+  metadata: Record<string, unknown> | null | undefined,
+  executor: (data: Record<string, unknown>) => Promise<{ error?: unknown } | void>,
+  storage?: StorageLike | null
+): UnifiedTadabburReadingState {
+  activeContinueReadingSync = { executor };
+  const st = storage === undefined ? getDefaultStorage() : storage;
+  const localState = resolveUnifiedReadingProgress(st);
+  const remoteState = parseUnifiedStateRecord(metadata?.[REMOTE_CONTINUE_READING_FIELD]);
+
+  const mergedPositions: Partial<Record<TadabburProgressModuleId, TadabburReadingPosition>> = {
+    ...localState.positions,
+  };
+  let shouldWriteLocal = false;
+  let shouldPushRemote = false;
+
+  const remotePositions = remoteState?.positions ?? {};
+  const allModules = new Set<TadabburProgressModuleId>([
+    ...(Object.keys(localState.positions) as TadabburProgressModuleId[]),
+    ...(Object.keys(remotePositions) as TadabburProgressModuleId[]),
+  ]);
+
+  for (const mod of allModules) {
+    const lPos = localState.positions[mod];
+    const rPos = remotePositions[mod];
+    if (lPos && !rPos) {
+      mergedPositions[mod] = lPos;
+      shouldPushRemote = true;
+    } else if (!lPos && rPos) {
+      mergedPositions[mod] = rPos;
+      shouldWriteLocal = true;
+    } else if (lPos && rPos) {
+      if (rPos.updatedAt > lPos.updatedAt) {
+        mergedPositions[mod] = rPos;
+        shouldWriteLocal = true;
+      } else if (lPos.updatedAt > rPos.updatedAt) {
+        mergedPositions[mod] = lPos;
+        shouldPushRemote = true;
+      }
+    }
+  }
+
+  let latestModule: TadabburProgressModuleId | null = null;
+  let latestTs = -1;
+  for (const pos of Object.values(mergedPositions)) {
+    if (pos && pos.updatedAt > latestTs) {
+      latestTs = pos.updatedAt;
+      latestModule = pos.module;
+    }
+  }
+
+  const merged: UnifiedTadabburReadingState = {
+    lastActiveModule: latestModule,
+    positions: mergedPositions,
+  };
+
+  if (shouldWriteLocal && st) {
+    try {
+      st.setItem(UNIFIED_READING_PROGRESS_KEY, JSON.stringify(merged));
+    } catch {
+      // ignore storage quota errors
+    }
+    emitUnifiedChange();
+  }
+
+  if (shouldPushRemote && Object.keys(merged.positions).length > 0) {
+    void Promise.resolve(
+      executor({ [REMOTE_CONTINUE_READING_FIELD]: merged })
+    ).catch(() => {});
+  }
+
+  return merged;
+}
+
+export function clearUnifiedReadingSyncSession(): void {
+  activeContinueReadingSync = null;
+}
+
 export function saveUnifiedReadingPosition(
   position: Omit<TadabburReadingPosition, 'updatedAt'> & { updatedAt?: number },
   storage?: StorageLike | null
@@ -338,6 +451,11 @@ export function saveUnifiedReadingPosition(
     } catch {
       // ignore storage quota errors
     }
+  }
+  if (activeContinueReadingSync && storage === undefined) {
+    void Promise.resolve(
+      activeContinueReadingSync.executor({ [REMOTE_CONTINUE_READING_FIELD]: next })
+    ).catch(() => {});
   }
   emitUnifiedChange();
   return next;

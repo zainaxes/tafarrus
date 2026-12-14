@@ -39,6 +39,8 @@ import { getCanonicalScholarAvatar, normalizeBookTitle } from '../utils/catalogH
 import { normalizeIslamicText, scoreIslamicMatch } from '../utils/islamicTextNormalize';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { useVoiceSearch } from '../hooks/useVoiceSearch';
+import { InlineErrorRetry } from '../components/InlineErrorRetry';
+import { classifyFetchError, FetchFailure } from '../types/fetchResult';
 
 interface SearchScreenProps {
   query: string;
@@ -87,6 +89,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
   const [booksHasMore, setBooksHasMore] = useState(false);
   const [loadingMoreBooks, setLoadingMoreBooks] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [searchError, setSearchError] = useState<FetchFailure | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       try {
@@ -260,27 +264,42 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     }
 
     setLoading(true);
+    setSearchError(null);
     const timer = setTimeout(() => {
       const activeSnap = catalogRef.current;
-      Promise.all([
+      Promise.allSettled([
         searchTracksPaginated({
           query: trimmed,
           limit: 40,
           offset: 0,
           snapshot: activeSnap,
-        }).catch(() => ({ tracks: localTracks.slice(0, 40), hasMore: localTracks.length > 40 })),
+        }),
         searchBooksPaginated({
           query: trimmed,
           limit: 24,
           offset: 0,
           snapshot: activeSnap,
-        }).catch(() => ({
-          books: localBooks.slice(0, 24),
-          hasMore: localBooks.length > 24,
-        })),
+        }),
       ])
-        .then(([trackRes, bookRes]) => {
+        .then(([trackSettled, bookSettled]) => {
           if (cancelled) return;
+          const trackFailed = trackSettled.status === 'rejected';
+          const bookFailed = bookSettled.status === 'rejected';
+          if (trackFailed && bookFailed) {
+            setSearchError(classifyFetchError(trackSettled.reason));
+          } else {
+            setSearchError(null);
+          }
+
+          const trackRes =
+            trackSettled.status === 'fulfilled'
+              ? trackSettled.value
+              : { tracks: localTracks.slice(0, 40), hasMore: localTracks.length > 40 };
+          const bookRes =
+            bookSettled.status === 'fulfilled'
+              ? bookSettled.value
+              : { books: localBooks.slice(0, 24), hasMore: localBooks.length > 24 };
+
           const qariMushafMatches = searchQariMushafCatalog(
             trimmed,
             activeSnap?.reciters || [],
@@ -326,7 +345,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [trimmed]);
+  }, [trimmed, retryNonce]);
 
   const handleLoadMoreTracks = async () => {
     if (loadingMoreTracks || !tracksHasMore || !trimmed) return;
@@ -839,8 +858,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                         backgroundColor: ENCORE.bgChip,
                         display: 'inline-flex',
                         alignItems: 'center',
-                        paddingLeft: 14,
-                        paddingRight: 6,
+                        paddingInlineStart: 14,
+                        paddingInlineEnd: 6,
                         gap: 6,
                       }}
                     >
@@ -919,7 +938,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     padding: 16,
                     overflow: 'hidden',
                     cursor: 'pointer',
-                    textAlign: 'left',
+                    textAlign: 'start',
                     display: 'flex',
                     alignItems: 'flex-start',
                     boxShadow: '0 4px 14px rgba(0, 0, 0, 0.28)',
@@ -998,25 +1017,28 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               />
             ))}
           </div>
+        ) : searchError && totalResults === 0 ? (
+          <InlineErrorRetry
+            code={searchError.code}
+            title="Search could not complete"
+            message={searchError.message}
+            onRetry={() => setRetryNonce((n) => n + 1)}
+            onClearFilters={() => onQueryChange('')}
+            testID="search-error-retry"
+          />
         ) : totalResults === 0 ? (
-          /* Genuine Empty Search Result */
-          <div
-            style={{
-              padding: '56px 16px',
-              textAlign: 'center',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 8,
+          /* Genuine Filtered-Empty Search Result */
+          <InlineErrorRetry
+            variant="filtered-empty"
+            title={`No results found for "${trimmed}"`}
+            message="Check your spelling or clear filters to browse Surahs, scholars, bayans, and Sunni books."
+            clearFiltersLabel="Clear filters"
+            onClearFilters={() => {
+              setFilter('all');
+              onQueryChange('');
             }}
-          >
-            <div style={{ color: ENCORE.textPrimary, fontSize: 20, fontWeight: 700 }}>
-              No results found for &ldquo;{trimmed}&rdquo;
-            </div>
-            <div style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
-              Check your spelling or try searching for a Surah, scholar name, bayan topic, or Sunni book.
-            </div>
-          </div>
+            testID="search-empty-state"
+          />
         ) : (
           /* Results View */
           <>
@@ -1154,7 +1176,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     <div
                       style={{
                         marginTop: 16,
-                        paddingRight: topResult.kind !== 'book' ? 64 : 0,
+                        paddingInlineEnd: topResult.kind !== 'book' ? 64 : 0,
                         minWidth: 0,
                       }}
                     >

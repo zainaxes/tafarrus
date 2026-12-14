@@ -4,6 +4,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Track } from '../types/catalog';
 import { useLawaih } from '../context/LawaihContext';
 import {
+  usePlaybackPositionSeconds,
+  usePlaybackProgress,
+} from '../store/playbackProgressStore';
+import {
   adaptiveStreamService,
   formatQualityBadge,
   StreamQualityPreference,
@@ -23,6 +27,8 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
   onClose,
 }) => {
   const { playback, downloads, showToast } = useLawaih();
+  const progress = usePlaybackProgress();
+  const positionSec = usePlaybackPositionSeconds();
   const [tier, setTier] = useState<StreamQualityTier>(() => adaptiveStreamService.getEffectiveTier());
   const [pref, setPref] = useState<StreamQualityPreference>(() => adaptiveStreamService.getPreference());
 
@@ -59,12 +65,12 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
   const durationSec = Math.max(
     0,
     Math.floor(
-      isCurrent && playback.durationMillis > 0
-        ? playback.durationMillis / 1000
+      isCurrent && progress.durationMillis > 0
+        ? progress.durationMillis / 1000
         : track.duration_sec || 0
     )
   );
-  const posSec = isCurrent ? Math.floor(playback.positionMillis / 1000) : 0;
+  const posSec = isCurrent ? positionSec : 0;
   const streamUrl = adaptiveStreamService.resolveTrackStreamUrl(track, tier);
   const qualityBadge = formatQualityBadge(pref, tier);
 

@@ -34,6 +34,18 @@ import {
   type TadabburLanguageMeta,
   type TadabburTextDirection,
 } from '../modules/tadabbur/language/tadabburLanguageRegistry';
+import {
+  enqueueTadabburMetadataSync,
+  readLocalPrefTimestamp,
+  readRemotePrefTimestamp,
+  reconcileTimestampedPreference,
+  setTadabburAuthSyncActive,
+  writeLocalPrefTimestamp,
+} from '../modules/tadabbur/state/tadabburSyncLogic';
+import {
+  clearUnifiedReadingSyncSession,
+  syncUnifiedReadingProgressWithSession,
+} from '../modules/tadabbur/progress/unifiedReadingProgress';
 
 export interface TadabburLanguageContextValue {
   language: TadabburLanguageCode;
@@ -48,33 +60,39 @@ export interface TadabburLanguageContextValue {
   formatNumber: (num: number | string) => string;
 }
 
+const supabaseMetadataExecutor = (data: Record<string, unknown>) =>
+  creatorSupabase.auth.updateUser({ data });
+
 function readLocalLanguageState(): {
   language: TadabburLanguageCode;
   hasSelected: boolean;
+  updatedAt: number;
 } {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
-      return { language: DEFAULT_TADABBUR_LANGUAGE, hasSelected: false };
+      return { language: DEFAULT_TADABBUR_LANGUAGE, hasSelected: false, updatedAt: 0 };
     }
     const storedLang = window.localStorage.getItem(TADABBUR_LANGUAGE_STORAGE_KEY);
     const storedSelected = window.localStorage.getItem(TADABBUR_LANGUAGE_SELECTED_KEY);
     if (isValidTadabburLanguage(storedLang)) {
       return {
         language: storedLang,
-        hasSelected: storedSelected === 'true',
+        hasSelected: storedSelected === 'true' || storedSelected === '1',
+        updatedAt: readLocalPrefTimestamp(TADABBUR_LANGUAGE_STORAGE_KEY),
       };
     }
   } catch {
     // ignore storage access errors
   }
-  return { language: DEFAULT_TADABBUR_LANGUAGE, hasSelected: false };
+  return { language: DEFAULT_TADABBUR_LANGUAGE, hasSelected: false, updatedAt: 0 };
 }
 
-function writeLocalLanguageState(code: TadabburLanguageCode): void {
+function writeLocalLanguageState(code: TadabburLanguageCode, updatedAt = Date.now()): void {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
     window.localStorage.setItem(TADABBUR_LANGUAGE_STORAGE_KEY, code);
     window.localStorage.setItem(TADABBUR_LANGUAGE_SELECTED_KEY, 'true');
+    writeLocalPrefTimestamp(TADABBUR_LANGUAGE_STORAGE_KEY, updatedAt);
   } catch {
     // ignore storage access errors
   }
@@ -112,14 +130,18 @@ export const TadabburLanguageProvider: React.FC<{ children: React.ReactNode }> =
   const hasSelectedRef = useRef<boolean>(hasSelectedLanguage);
   hasSelectedRef.current = hasSelectedLanguage;
 
-  const pushLanguageToSupabase = useCallback((code: TadabburLanguageCode) => {
-    if (!hasAuthSessionRef.current) return;
-    creatorSupabase.auth
-      .updateUser({ data: { tadabbur_language: code } })
-      .catch(() => {
-        // Silent background sync — local state already persisted
-      });
-  }, []);
+  const pushLanguageToSupabase = useCallback(
+    (code: TadabburLanguageCode, updatedAt = Date.now()) => {
+      enqueueTadabburMetadataSync(
+        'tadabbur_language',
+        code,
+        updatedAt,
+        supabaseMetadataExecutor,
+        hasAuthSessionRef.current
+      );
+    },
+    []
+  );
 
   const reconcileWithSession = useCallback(
     (
@@ -127,16 +149,49 @@ export const TadabburLanguageProvider: React.FC<{ children: React.ReactNode }> =
         user?: { user_metadata?: Record<string, unknown> | null } | null;
       } | null
     ) => {
-      hasAuthSessionRef.current = Boolean(session?.user);
-      if (!session?.user) return;
+      const signedIn = Boolean(session?.user);
+      hasAuthSessionRef.current = signedIn;
+      const meta = (session?.user?.user_metadata ?? null) as Record<string, unknown> | null;
 
-      const meta = session.user.user_metadata;
+      setTadabburAuthSyncActive(signedIn, meta, supabaseMetadataExecutor);
+
+      if (!signedIn) {
+        // Sign-out: clear account sync bindings while preserving guest language cleanly
+        clearUnifiedReadingSyncSession();
+        return;
+      }
+
+      // Sync unified Continue Reading progress with authenticated account
+      syncUnifiedReadingProgressWithSession(meta, supabaseMetadataExecutor);
+
       const remoteLang =
-        meta && typeof meta.tadabbur_language === 'string'
+        meta && typeof meta.tadabbur_language === 'string' && isValidTadabburLanguage(meta.tadabbur_language)
           ? meta.tadabbur_language
           : null;
+      const remoteTs = readRemotePrefTimestamp(meta, 'tadabbur_language');
 
       const local = readLocalLanguageState();
+      if (local.hasSelected && remoteLang) {
+        const lww = reconcileTimestampedPreference<TadabburLanguageCode>({
+          hasLocal: true,
+          localValue: local.language,
+          localUpdatedAt: local.updatedAt,
+          hasRemote: true,
+          remoteValue: remoteLang,
+          remoteUpdatedAt: remoteTs,
+        });
+        if (lww.resolvedValue) {
+          setLanguage(lww.resolvedValue);
+          setHasSelectedLanguage(true);
+          if (lww.action === 'apply_remote') {
+            writeLocalLanguageState(lww.resolvedValue, lww.resolvedUpdatedAt);
+          } else if (lww.action === 'push_remote') {
+            pushLanguageToSupabase(lww.resolvedValue, lww.resolvedUpdatedAt);
+          }
+        }
+        return;
+      }
+
       const decision = reconcileLanguagePreference({
         localLanguage: local.hasSelected ? local.language : null,
         localSelected: local.hasSelected,
@@ -144,13 +199,17 @@ export const TadabburLanguageProvider: React.FC<{ children: React.ReactNode }> =
       });
 
       if (decision.hasSelected) {
+        const resolvedTs =
+          decision.shouldWriteLocal
+            ? remoteTs || Date.now()
+            : local.updatedAt || Date.now();
         setLanguage(decision.resolvedLanguage);
         setHasSelectedLanguage(true);
         if (decision.shouldWriteLocal) {
-          writeLocalLanguageState(decision.resolvedLanguage);
+          writeLocalLanguageState(decision.resolvedLanguage, resolvedTs);
         }
         if (decision.shouldPushAccount) {
-          pushLanguageToSupabase(decision.resolvedLanguage);
+          pushLanguageToSupabase(decision.resolvedLanguage, resolvedTs);
         }
       }
     },
@@ -209,10 +268,11 @@ export const TadabburLanguageProvider: React.FC<{ children: React.ReactNode }> =
   const selectLanguage = useCallback(
     (code: TadabburLanguageCode) => {
       if (!isValidTadabburLanguage(code)) return;
+      const now = Date.now();
       setLanguage(code);
       setHasSelectedLanguage(true);
-      writeLocalLanguageState(code);
-      pushLanguageToSupabase(code);
+      writeLocalLanguageState(code, now);
+      pushLanguageToSupabase(code, now);
     },
     [pushLanguageToSupabase]
   );

@@ -6,10 +6,17 @@
 //   PATCH  /api/playlists/:id
 //   DELETE /api/playlists/:id
 //   POST   /api/playlists/:id/items
+//   PATCH  /api/playlists/:id/items/:trackId   (O(1) LexoRank reorder)
 //   DELETE /api/playlists/:id/items/:trackId
 // ============================================================================
 
 import { requireAuth } from '../authMiddleware.js';
+import {
+  generateInitialRank,
+  generateRankSequence,
+  rankAfter,
+  rankBetween,
+} from '../../src/utils/lexorank';
 
 export interface PlaylistWorkerEnv {
   SUPABASE_URL?: string;
@@ -19,6 +26,7 @@ export interface PlaylistWorkerEnv {
 
 const DEFAULT_SUPABASE_URL = 'https://nnfziizfwyicqfddckyk.supabase.co';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const RANK_KEY_RE = /^[0-9]\|[0-9a-z]{1,120}$/;
 const ALLOWED_VISIBILITIES = new Set(['private', 'public', 'unlisted']);
 
 function jsonResp(
@@ -107,15 +115,27 @@ async function handleListPlaylists(
   }
 
   const playlistIds = playlists.map((p) => p.id).filter((id) => UUID_RE.test(String(id)));
-  const itemsByPlaylist = new Map<string, { trackIds: string[]; artworkUrls: string[] }>();
-  playlistIds.forEach((id) => itemsByPlaylist.set(id, { trackIds: [], artworkUrls: [] }));
+  const itemsByPlaylist = new Map<
+    string,
+    { trackIds: string[]; rankKeys: Record<string, string>; artworkUrls: string[] }
+  >();
+  playlistIds.forEach((id) =>
+    itemsByPlaylist.set(id, { trackIds: [], rankKeys: {}, artworkUrls: [] })
+  );
 
   if (playlistIds.length > 0) {
     const inClause = playlistIds.map((id) => encodeURIComponent(id)).join(',');
-    const itemsRes = await sbRest(
+    let itemsRes = await sbRest(
       env,
-      `playlist_items?playlist_id=in.(${inClause})&select=playlist_id,track_id,position,added_at&order=position.asc,added_at.asc&limit=1500`
+      `playlist_items?playlist_id=in.(${inClause})&select=playlist_id,track_id,rank_key,position,added_at&order=rank_key.asc,position.asc,added_at.asc&limit=1500`
     );
+    if (!itemsRes.ok) {
+      // Graceful fallback before rank_key migration is applied in older environments
+      itemsRes = await sbRest(
+        env,
+        `playlist_items?playlist_id=in.(${inClause})&select=playlist_id,track_id,position,added_at&order=position.asc,added_at.asc&limit=1500`
+      );
+    }
     if (itemsRes.ok) {
       const items = (await itemsRes.json().catch(() => [])) as any[];
       const firstTrackIds = new Set<string>();
@@ -123,6 +143,9 @@ async function handleListPlaylists(
         const bucket = itemsByPlaylist.get(item.playlist_id);
         if (!bucket) continue;
         bucket.trackIds.push(item.track_id);
+        if (typeof item.rank_key === 'string' && item.rank_key) {
+          bucket.rankKeys[item.track_id] = item.rank_key;
+        }
         if (bucket.trackIds.length <= 4 && UUID_RE.test(String(item.track_id))) {
           firstTrackIds.add(item.track_id);
         }
@@ -155,7 +178,7 @@ async function handleListPlaylists(
   }
 
   const enriched = playlists.map((p) => {
-    const bucket = itemsByPlaylist.get(p.id) || { trackIds: [], artworkUrls: [] };
+    const bucket = itemsByPlaylist.get(p.id) || { trackIds: [], rankKeys: {}, artworkUrls: [] };
     return {
       id: p.id,
       title: p.title,
@@ -165,6 +188,7 @@ async function handleListPlaylists(
       cover_url: p.cover_url || bucket.artworkUrls[0] || null,
       track_count: bucket.trackIds.length,
       track_ids: bucket.trackIds,
+      rank_keys: bucket.rankKeys,
       artwork_urls: bucket.artworkUrls,
       created_at: p.created_at,
       updated_at: p.updated_at,
@@ -223,10 +247,13 @@ async function handleCreatePlaylist(
   }
 
   if (initialTrackIds.length > 0) {
-    const rowsToInsert = initialTrackIds.slice(0, 100).map((trackId, idx) => ({
+    const capped = initialTrackIds.slice(0, 100);
+    const ranks = generateRankSequence(capped.length);
+    const rowsToInsert = capped.map((trackId, idx) => ({
       playlist_id: created.id,
       track_id: trackId,
       position: idx,
+      rank_key: ranks[idx] || generateInitialRank(),
     }));
     await sbRest(env, 'playlist_items?on_conflict=playlist_id,track_id', {
       method: 'POST',
@@ -344,16 +371,22 @@ async function handleAddPlaylistItem(
     return jsonResp({ ok: false, error: ownership.error }, ownership.status, cors);
   }
 
-  // Find current max position
-  const posRes = await sbRest(
+  // Find current tail LexoRank key and position
+  const tailRes = await sbRest(
     env,
-    `playlist_items?playlist_id=eq.${encodeURIComponent(playlistId)}&select=position&order=position.desc&limit=1`
+    `playlist_items?playlist_id=eq.${encodeURIComponent(playlistId)}&select=rank_key,position&order=rank_key.desc,position.desc&limit=1`
   );
   let nextPos = 0;
-  if (posRes.ok) {
-    const posRows = (await posRes.json().catch(() => [])) as any[];
-    if (Array.isArray(posRows) && posRows[0] && Number.isFinite(Number(posRows[0].position))) {
-      nextPos = Number(posRows[0].position) + 1;
+  let nextRankKey = generateInitialRank();
+  if (tailRes.ok) {
+    const tailRows = (await tailRes.json().catch(() => [])) as any[];
+    if (Array.isArray(tailRows) && tailRows[0]) {
+      if (Number.isFinite(Number(tailRows[0].position))) {
+        nextPos = Number(tailRows[0].position) + 1;
+      }
+      if (typeof tailRows[0].rank_key === 'string' && tailRows[0].rank_key.trim()) {
+        nextRankKey = rankAfter(tailRows[0].rank_key);
+      }
     }
   }
 
@@ -364,6 +397,7 @@ async function handleAddPlaylistItem(
       playlist_id: playlistId,
       track_id: trackId,
       position: nextPos,
+      rank_key: nextRankKey,
     }),
   });
   if (!addRes.ok) {
@@ -375,7 +409,66 @@ async function handleAddPlaylistItem(
     body: JSON.stringify({ updated_at: new Date().toISOString() }),
   }).catch(() => {});
 
-  return jsonResp({ ok: true, playlist_id: playlistId, track_id: trackId }, 200, cors);
+  return jsonResp(
+    { ok: true, playlist_id: playlistId, track_id: trackId, rank_key: nextRankKey },
+    200,
+    cors
+  );
+}
+
+async function handleReorderPlaylistItem(
+  request: Request,
+  userId: string,
+  env: PlaylistWorkerEnv,
+  playlistId: string,
+  trackId: string,
+  cors: Record<string, string>
+): Promise<Response> {
+  if (!UUID_RE.test(playlistId) || !UUID_RE.test(trackId)) {
+    return jsonResp({ ok: false, error: 'Invalid playlist_id or track_id' }, 400, cors);
+  }
+  const ownership = await verifyPlaylistOwnership(env, playlistId, userId);
+  if (!ownership.ok) {
+    return jsonResp({ ok: false, error: ownership.error }, ownership.status, cors);
+  }
+
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const explicitRank = typeof body.rank_key === 'string' ? body.rank_key.trim().toLowerCase() : '';
+  const prevRank = typeof body.prev_rank_key === 'string' ? body.prev_rank_key.trim().toLowerCase() : null;
+  const nextRank = typeof body.next_rank_key === 'string' ? body.next_rank_key.trim().toLowerCase() : null;
+
+  const computedRank = explicitRank && RANK_KEY_RE.test(explicitRank)
+    ? explicitRank
+    : rankBetween(prevRank, nextRank);
+
+  if (!RANK_KEY_RE.test(computedRank)) {
+    return jsonResp({ ok: false, error: 'Invalid LexoRank key' }, 400, cors);
+  }
+
+  // O(1) single-row rank_key update (zero multi-row rewrites)
+  const patchRes = await sbRest(
+    env,
+    `playlist_items?playlist_id=eq.${encodeURIComponent(playlistId)}&track_id=eq.${encodeURIComponent(trackId)}`,
+    {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ rank_key: computedRank }),
+    }
+  );
+  if (!patchRes.ok) {
+    return jsonResp({ ok: false, error: 'Failed to reorder playlist track' }, 502, cors);
+  }
+
+  await sbRest(env, `playlists?id=eq.${encodeURIComponent(playlistId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ updated_at: new Date().toISOString() }),
+  }).catch(() => {});
+
+  return jsonResp(
+    { ok: true, playlist_id: playlistId, track_id: trackId, rank_key: computedRank },
+    200,
+    cors
+  );
 }
 
 async function handleRemovePlaylistItem(
@@ -436,14 +529,13 @@ export async function handlePlaylistsRoutes(
   // /api/playlists/:id/items/:trackId
   const itemDelMatch = pathname.match(/^\/api\/playlists\/([^/]+)\/items\/([^/]+)$/);
   if (itemDelMatch) {
+    const pid = decodeURIComponent(itemDelMatch[1]);
+    const tid = decodeURIComponent(itemDelMatch[2]);
+    if (request.method === 'PATCH') {
+      return handleReorderPlaylistItem(request, userId, env, pid, tid, cors);
+    }
     if (request.method === 'DELETE') {
-      return handleRemovePlaylistItem(
-        userId,
-        env,
-        decodeURIComponent(itemDelMatch[1]),
-        decodeURIComponent(itemDelMatch[2]),
-        cors
-      );
+      return handleRemovePlaylistItem(userId, env, pid, tid, cors);
     }
     return jsonResp({ ok: false, error: 'Method not allowed' }, 405, cors);
   }

@@ -23,6 +23,9 @@ import { EncoreCard } from '../components/encore/EncoreCard';
 import { SmartArtwork } from '../components/SmartArtwork';
 import { normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { InlineErrorRetry } from '../components/InlineErrorRetry';
+import { classifyFetchError, FetchFailure } from '../types/fetchResult';
+import { ClassicalBooksIndexScreen } from '../modules/tadabbur/books/ClassicalBooksIndexScreen';
 
 interface BooksScreenProps {
   initialSubject?: string;
@@ -42,6 +45,24 @@ const SUBJECT_FILTERS = [
 ];
 
 export const BooksScreen: React.FC<BooksScreenProps> = ({
+  initialSubject,
+  onNavigate,
+}) => {
+  if (Platform.OS === 'web') {
+    return (
+      <ClassicalBooksIndexScreen
+        initialSubject={initialSubject}
+        fromTadabburHub={false}
+        onBack={() => onNavigate('/')}
+        onOpenBook={(_, targetUrl) => onNavigate(targetUrl)}
+      />
+    );
+  }
+
+  return <BooksScreenNative initialSubject={initialSubject} onNavigate={onNavigate} />;
+};
+
+const BooksScreenNative: React.FC<BooksScreenProps> = ({
   initialSubject,
   onNavigate,
 }) => {
@@ -78,6 +99,8 @@ export const BooksScreen: React.FC<BooksScreenProps> = ({
   const [isFetchingBooks, setIsFetchingBooks] = useState<boolean>(() => !initialCachedBooks);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
   const [offset, setOffset] = useState<number>(() => initialCachedBooks?.books.length || 0);
+  const [booksError, setBooksError] = useState<FetchFailure | null>(null);
+  const [retryNonce, setRetryNonce] = useState<number>(0);
   const [progressMap, setProgressMap] = useState<Record<string, BookProgress>>({});
   const inputRef = useRef<HTMLInputElement | null>(null);
   const catalogRef = useRef(catalog);
@@ -127,6 +150,7 @@ export const BooksScreen: React.FC<BooksScreenProps> = ({
     }
 
     setIsFetchingBooks(true);
+    setBooksError(null);
     setRemoteBooks([]);
     setExactTotalCount(null);
     setHasMore(false);
@@ -147,10 +171,11 @@ export const BooksScreen: React.FC<BooksScreenProps> = ({
           setHasMore(res.hasMore);
           setOffset(res.books.length);
           setExactTotalCount(typeof res.totalCount === 'number' ? res.totalCount : null);
+          setBooksError(null);
         })
-        .catch(() => {
+        .catch((err) => {
           if (!cancelled) {
-            setRemoteBooks([]);
+            setBooksError(classifyFetchError(err));
             setHasMore(false);
             setOffset(0);
             setExactTotalCount(null);
@@ -165,7 +190,7 @@ export const BooksScreen: React.FC<BooksScreenProps> = ({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, subject, language]);
+  }, [query, subject, language, retryNonce]);
 
   const handleLoadMore = async () => {
     if (isLoadingMore || !hasMore) return;
@@ -571,17 +596,35 @@ export const BooksScreen: React.FC<BooksScreenProps> = ({
                 />
               ))}
             </div>
+          ) : booksError ? (
+            <InlineErrorRetry
+              code={booksError.code}
+              title="Could not load books"
+              message={booksError.message}
+              onRetry={() => setRetryNonce((n) => n + 1)}
+              testID="books-error-retry"
+            />
           ) : filteredBooks.length === 0 ? (
-            <div
-              style={{
-                padding: '48px 16px',
-                textAlign: 'center',
-                color: ENCORE.textSecondary,
-                fontSize: 14,
-              }}
-            >
-              No books match your current subject or language filter.
-            </div>
+            <InlineErrorRetry
+              variant={isUnfiltered ? 'empty' : 'filtered-empty'}
+              title={isUnfiltered ? 'No books available yet' : 'No books match your filters'}
+              message={
+                isUnfiltered
+                  ? 'Verified books will appear here as soon as they are published.'
+                  : 'No books match your current search, subject, or language filter.'
+              }
+              onClearFilters={
+                isUnfiltered
+                  ? undefined
+                  : () => {
+                      setQuery('');
+                      setSubject('All');
+                      setLanguage('All');
+                      onNavigate('/books');
+                    }
+              }
+              testID="books-empty-state"
+            />
           ) : (
             <>
               <div

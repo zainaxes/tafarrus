@@ -30,6 +30,9 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  ascent-override: 135%;
+  descent-override: 65%;
+  line-gap-override: 12%;
   /* Self-hosted primary + Cloudflare R2 CDN fallback */
   src:
     url("/fonts/NotoNastaliqUrdu-Regular.woff2") format("woff2"),
@@ -42,6 +45,9 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
+  ascent-override: 135%;
+  descent-override: 65%;
+  line-gap-override: 12%;
   /* Self-hosted primary + Cloudflare R2 CDN fallback */
   src:
     url("/fonts/NotoNastaliqUrdu-Bold.woff2") format("woff2"),

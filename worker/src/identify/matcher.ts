@@ -43,6 +43,12 @@ export type IdentifyMatchOutcome =
       status: 'quran_locked';
       surah: number;
       ayah: number;
+      surahNumber: number;
+      ayahNumber: number;
+      surahNameAr: string;
+      surahNameEn: string;
+      ayahTextUthmani: string;
+      matchedExcerpt: string;
       confidence: number;
     }
   | {
@@ -136,7 +142,7 @@ export async function loadWorkerQuranIndex(
     if (env.ASSETS) {
       try {
         const assetReq = new Request(
-          `${(originUrl || 'https://taffarus.com').replace(/\/+$/, '')}/tadabbur-data/quran-kanzuliman-all.json`
+          `${(originUrl || 'https://tafarrus.com').replace(/\/+$/, '')}/tadabbur-data/quran-kanzuliman-all.json`
         );
         const res = await env.ASSETS.fetch(assetReq);
         if (res.ok) {

@@ -591,7 +591,7 @@ export function sanitizeTrack(
       /\bmakkah\b/i.test(cleanedTitle)
     ) {
       effectiveCoverRaw =
-        'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&q=80';
+        'https://tafarrus.com/og-image.png';
       if (effectiveAudio64 && /radiojar\.com/i.test(effectiveAudio64)) {
         effectiveAudio64 = 'https://qurango.net/radio/abdulrahman_alsudaes';
       }
@@ -603,7 +603,7 @@ export function sanitizeTrack(
       /\bmadinah\b/i.test(cleanedTitle)
     ) {
       effectiveCoverRaw =
-        'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80';
+        'https://tafarrus.com/og-image.png';
     }
   }
 
@@ -909,10 +909,8 @@ export async function fetchRemoteCatalog(): Promise<CatalogSnapshot> {
     (booksRes.data || []).map((b: any) => sanitizeBook(b, authorsById))
   );
 
-  const MAKKAH_COVER_URL =
-    'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&q=80';
-  const MADINAH_COVER_URL =
-    'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=800&q=80';
+  const MAKKAH_COVER_URL = 'https://tafarrus.com/og-image.png';
+  const MADINAH_COVER_URL = 'https://tafarrus.com/og-image.png';
   const MAKKAH_STREAM_FALLBACK = 'https://qurango.net/radio/abdulrahman_alsudaes';
 
   const liveStreams: LiveStream[] = (liveRes.data || []).map((s: any) => {
@@ -1106,8 +1104,9 @@ export async function searchTracksPaginated(params: {
         p_query: cleanQuery,
         p_category_slug: normalizedCategorySlug,
         p_reciter_id: params.reciterId || null,
+        p_cursor_created_at: (params as any).cursorCreatedAt || null,
+        p_cursor_id: (params as any).cursorId || null,
         p_limit: limit,
-        p_offset: offset,
       }),
       4500
     );
@@ -1448,8 +1447,9 @@ export async function searchBooksPaginated(params: {
           p_query: cleanQuery,
           p_subject: cleanSubject,
           p_language: cleanLang,
+          p_cursor_created_at: (params as any).cursorCreatedAt || null,
+          p_cursor_id: (params as any).cursorId || null,
           p_limit: limit,
-          p_offset: offset,
         }),
         6000
       ),
@@ -1800,46 +1800,62 @@ export async function submitContentReport(payload: {
   }
 }
 
-export async function fetchArticleCategories(): Promise<ArticleCategory[]> {
+export async function fetchArticleCategories(): Promise<
+  import('../types/fetchResult').FetchResult<ArticleCategory[]>
+> {
+  const { classifyFetchError, fetchErr, fetchOk } = await import('../types/fetchResult');
   try {
     const { data, error } = await supabase
       .from('article_categories')
       .select('id, slug, name, sort_order')
       .order('sort_order', { ascending: true });
-    if (error || !Array.isArray(data)) return [];
-    return data.map((row: any) => ({
-      id: String(row.id ?? row.slug ?? ''),
-      slug: String(row.slug ?? ''),
-      name: String(row.name ?? ''),
-      sort_order: typeof row.sort_order === 'number' ? row.sort_order : 0,
-    }));
-  } catch {
-    return [];
+    if (error) {
+      return fetchErr('SERVER', error.message || 'Could not load article categories.');
+    }
+    const rows = Array.isArray(data) ? data : [];
+    return fetchOk(
+      rows.map((row: any) => ({
+        id: String(row.id ?? row.slug ?? ''),
+        slug: String(row.slug ?? ''),
+        name: String(row.name ?? ''),
+        sort_order: typeof row.sort_order === 'number' ? row.sort_order : 0,
+      }))
+    );
+  } catch (err) {
+    return classifyFetchError(err);
   }
 }
 
-export async function fetchArticles(): Promise<Article[]> {
+export async function fetchArticles(): Promise<
+  import('../types/fetchResult').FetchResult<Article[]>
+> {
+  const { classifyFetchError, fetchErr, fetchOk } = await import('../types/fetchResult');
   try {
     const { data, error } = await supabase
       .from('articles')
       .select('id, slug, title, excerpt, content, author_name, source_url, category_slugs, category_names, published_at')
       .order('published_at', { ascending: false })
       .limit(200);
-    if (error || !Array.isArray(data)) return [];
-    return data.map((row: any) => ({
-      id: String(row.id ?? row.slug ?? ''),
-      slug: row.slug ? String(row.slug) : undefined,
-      title: String(row.title ?? ''),
-      excerpt: row.excerpt ? String(row.excerpt) : null,
-      content: row.content ? String(row.content) : null,
-      author_name: row.author_name ? String(row.author_name) : null,
-      source_url: row.source_url ? String(row.source_url) : null,
-      category_slugs: Array.isArray(row.category_slugs) ? row.category_slugs.map(String) : [],
-      category_names: Array.isArray(row.category_names) ? row.category_names.map(String) : [],
-      published_at: row.published_at ? String(row.published_at) : null,
-    }));
-  } catch {
-    return [];
+    if (error) {
+      return fetchErr('SERVER', error.message || 'Could not load articles.');
+    }
+    const rows = Array.isArray(data) ? data : [];
+    return fetchOk(
+      rows.map((row: any) => ({
+        id: String(row.id ?? row.slug ?? ''),
+        slug: row.slug ? String(row.slug) : undefined,
+        title: String(row.title ?? ''),
+        excerpt: row.excerpt ? String(row.excerpt) : null,
+        content: row.content ? String(row.content) : null,
+        author_name: row.author_name ? String(row.author_name) : null,
+        source_url: row.source_url ? String(row.source_url) : null,
+        category_slugs: Array.isArray(row.category_slugs) ? row.category_slugs.map(String) : [],
+        category_names: Array.isArray(row.category_names) ? row.category_names.map(String) : [],
+        published_at: row.published_at ? String(row.published_at) : null,
+      }))
+    );
+  } catch (err) {
+    return classifyFetchError(err);
   }
 }
 

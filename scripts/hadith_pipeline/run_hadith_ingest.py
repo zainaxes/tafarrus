@@ -57,8 +57,11 @@ from sunni_grading_lock import (
 DEFAULT_WORK_DIR = Path("/tmp/hadith_parse")
 DEFAULT_VECTORIZE_INDEX = "tadabbur-hadith-vec"
 DEFAULT_BGE_MODEL = "@cf/baai/bge-m3"
-DEFAULT_R2_BUCKET = os.environ.get("R2_BUCKET", "tadabbur-storage")
+DEFAULT_R2_BUCKET = os.environ.get("R2_BUCKET_NAME") or os.environ.get("R2_BUCKET") or "tadabbur-storage"
 DEFAULT_CDN_BASE = "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions"
+D1_MAX_BIND_PARAMETERS = 100
+HADITH_CHAPTER_BIND_COLUMNS = 7
+HADITH_ENTRY_BIND_COLUMNS = 19
 
 WAVE1_BOOKS = ["sahih-bukhari", "sahih-muslim"]
 WAVE2_BOOKS = ["sunan-abi-dawud", "jami-tirmidhi", "sunan-nasai", "sunan-ibn-majah"]
@@ -113,13 +116,47 @@ class HadithEntryRecord:
     updated_at: int
 
 
-def parse_hadith_number_int(raw_number: Any) -> Tuple[str, int]:
-    """Converts a raw hadith number (e.g. '1', '12a', 2564) into `(str, int)`."""
-    raw = str(raw_number or "").strip()
+def normalize_hadith_number(raw_number: Any) -> Tuple[str, int]:
+    """
+    Normalizes a raw hadith number (e.g. `1`, `1.0`, `93.01`, `93.1`, `'12a'`) into `(hadith_number, hadith_number_int)`.
+    Preserves fractional/suffixed sub-numbers verbatim while stripping redundant `.0` from exact integer floats.
+    """
+    if raw_number is None:
+        return ("0", 0)
+    if isinstance(raw_number, bool):
+        return ("0", 0)
+    if isinstance(raw_number, int):
+        return (str(raw_number), raw_number)
+    if isinstance(raw_number, float):
+        if raw_number.is_integer():
+            iv = int(raw_number)
+            return (str(iv), iv)
+        raw = f"{raw_number:g}"
+    else:
+        raw = str(raw_number).strip()
+        if re.fullmatch(r"\d+\.0+", raw):
+            raw = raw.split(".", 1)[0]
     m = re.search(r"\d+", raw)
     num_int = int(m.group(0)) if m else 0
     clean_str = raw if raw else str(num_int)
     return (clean_str, num_int)
+
+
+def parse_hadith_number_int(raw_number: Any) -> Tuple[str, int]:
+    """Backwards-compatible alias for `normalize_hadith_number`."""
+    return normalize_hadith_number(raw_number)
+
+
+def hadith_number_sort_key(hadith_number: str) -> Tuple[int, float, int, str]:
+    """
+    Deterministic ordering key matching Worker SQL:
+    `ORDER BY hadith_number_int ASC, CAST(hadith_number AS REAL) ASC, LENGTH(hadith_number) ASC, hadith_number ASC`
+    Orders `93 < 93.01 < 93.02 < 93.09 < 93.1 < 93.11 < 94` and `12 < 12a < 12b`.
+    """
+    clean_str, num_int = normalize_hadith_number(hadith_number)
+    m_real = re.match(r"^\s*(\d+(?:\.\d+)?)", clean_str)
+    real_val = float(m_real.group(1)) if m_real else float(num_int)
+    return (num_int, real_val, len(clean_str), clean_str)
 
 
 def split_narrator_en(text_english: Optional[str]) -> Tuple[Optional[str], Optional[str]]:
@@ -310,14 +347,17 @@ def transform_book_editions(
                 title_ar=ch_title_ar,
                 hadith_count=0,
             )
-        chapters_map[chapter_num].hadith_count += 1
 
-        # Strict Classical Sunni Grading Lock
+        # Strict Classical Sunni Grading Lock (strips denylisted graders without marking narrations draft)
         raw_grades = list(en_item.get("grades") or []) + list(raw.get("grades") or [])
         classical_grade, classical_grader = sanitize_hadith_grading(book_slug, raw_grades)
 
         # English translation polemical bracket audit
         audit_res = audit_english_translation(raw_en_text)
+
+        # Only count published narrations in chapter hadith_count so chapter totals match live reader counts
+        if audit_res.verification_status == "published":
+            chapters_map[chapter_num].hadith_count += 1
 
         # Deterministic Portion 1 / Portion 2 curation tagging
         portion_tag, topic_slug, is_featured, user_queries_text = tagger.tag_entry(
@@ -362,6 +402,13 @@ def transform_book_editions(
     assert_zero_denylisted_entries(asdict(e) for e in entries)
 
     ordered_chapters = sorted(chapters_map.values(), key=lambda c: c.chapter_number)
+    chapter_order_map = {c.id: c.chapter_number for c in ordered_chapters}
+    entries.sort(
+        key=lambda e: (
+            chapter_order_map.get(e.chapter_id or "", 0),
+            hadith_number_sort_key(e.hadith_number),
+        )
+    )
     return (ordered_chapters, entries, stats)
 
 
@@ -376,16 +423,34 @@ class CloudflareEdgeClient:
     def __init__(self) -> None:
         if requests is None:
             raise RuntimeError("requests is required for Cloudflare API calls.")
-        self.account_id = os.environ["CLOUDFLARE_ACCOUNT_ID"].strip()
-        self.api_token = os.environ["CLOUDFLARE_API_TOKEN"].strip()
-        self.d1_database_id = os.environ["CLOUDFLARE_D1_DATABASE_ID"].strip()
+        self.account_id = (
+            os.environ.get("CLOUDFLARE_ACCOUNT_ID") or os.environ.get("CF_ACCOUNT_ID") or ""
+        ).strip()
+        self.api_token = (
+            os.environ.get("CLOUDFLARE_API_TOKEN") or os.environ.get("CF_API_TOKEN") or ""
+        ).strip()
+        self.d1_database_id = (
+            os.environ.get("CLOUDFLARE_D1_DATABASE_ID") or os.environ.get("D1_DATABASE_ID") or ""
+        ).strip()
+        if not (self.account_id and self.api_token and self.d1_database_id):
+            raise RuntimeError(
+                "CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN, and CLOUDFLARE_D1_DATABASE_ID are required."
+            )
         self.vectorize_index = os.environ.get("HADITH_VECTORIZE_INDEX", DEFAULT_VECTORIZE_INDEX).strip()
-        self.admin_api_url = os.environ.get("TADABBUR_ADMIN_API_URL", "").strip()
+        self.admin_api_url = (
+            os.environ.get("TADABBUR_ADMIN_API_URL") or os.environ.get("TADABBUR_API_BASE_URL") or ""
+        ).strip()
         self.admin_token = os.environ.get("TADABBUR_ADMIN_TOKEN", "").strip()
         self.session = requests.Session()
         self.session.headers.update({"Authorization": f"Bearer {self.api_token}"})
 
-    def d1_query(self, sql: str, params: Optional[Sequence[Any]] = None) -> List[Dict[str, Any]]:
+    def d1_query(
+        self,
+        sql: str,
+        params: Optional[Sequence[Any]] = None,
+        max_retries: int = 5,
+        base_backoff_s: float = 1.0,
+    ) -> List[Dict[str, Any]]:
         url = (
             f"https://api.cloudflare.com/client/v4/accounts/{self.account_id}"
             f"/d1/database/{self.d1_database_id}/query"
@@ -393,18 +458,38 @@ class CloudflareEdgeClient:
         payload: Dict[str, Any] = {"sql": sql}
         if params is not None:
             payload["params"] = list(params)
-        resp = self.session.post(url, json=payload, timeout=60)
-        resp.raise_for_status()
-        body = resp.json()
-        if not body.get("success"):
-            raise RuntimeError(f"D1 query failed: {body.get('errors')}")
-        results = body.get("result") or []
-        if results and isinstance(results[0], dict):
-            return results[0].get("results") or []
-        return []
+        last_exc: Optional[Exception] = None
+        for attempt in range(max_retries):
+            try:
+                resp = self.session.post(url, json=payload, timeout=60)
+                if resp.status_code in (429, 500, 502, 503, 504) and attempt + 1 < max_retries:
+                    retry_after = resp.headers.get("Retry-After")
+                    wait_s = (
+                        float(retry_after)
+                        if retry_after and retry_after.replace(".", "", 1).isdigit()
+                        else base_backoff_s * (2**attempt)
+                    )
+                    time.sleep(min(wait_s, 30.0))
+                    continue
+                resp.raise_for_status()
+                body = resp.json()
+                if not body.get("success"):
+                    raise RuntimeError(f"D1 query failed: {body.get('errors')}")
+                results = body.get("result") or []
+                if results and isinstance(results[0], dict):
+                    return results[0].get("results") or []
+                return []
+            except Exception as exc:
+                last_exc = exc
+                if attempt + 1 >= max_retries:
+                    raise
+                time.sleep(min(base_backoff_s * (2**attempt), 30.0))
+        raise RuntimeError(f"D1 query failed after {max_retries} attempts: {last_exc}")
 
     def upsert_chapters(self, chapters: Sequence[ChapterRecord]) -> None:
-        for chunk in _batches(chapters, 100):
+        # 7 bound columns per row -> batch of 14 stays safely under Cloudflare D1's 100 bind-parameter limit (98 <= 100)
+        batch_size = max(1, D1_MAX_BIND_PARAMETERS // HADITH_CHAPTER_BIND_COLUMNS)
+        for chunk in _batches(chapters, batch_size):
             placeholders = ", ".join(["(?, ?, ?, ?, ?, ?, ?)"] * len(chunk))
             params: List[Any] = []
             for ch in chunk:
@@ -430,8 +515,9 @@ class CloudflareEdgeClient:
             self.d1_query(sql, params)
 
     def upsert_entries(self, entries: Sequence[HadithEntryRecord]) -> None:
-        # 19 bound columns per row -> batch of 50 stays safely under SQLite's 999 bind parameter limit
-        for chunk in _batches(entries, 50):
+        # 19 bound columns per row -> batch of 5 stays safely under Cloudflare D1's 100 bind-parameter limit (95 <= 100)
+        batch_size = max(1, D1_MAX_BIND_PARAMETERS // HADITH_ENTRY_BIND_COLUMNS)
+        for chunk in _batches(entries, batch_size):
             placeholders = ", ".join(
                 ["(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"] * len(chunk)
             )
@@ -563,9 +649,14 @@ class CloudflareEdgeClient:
 
     def bump_corpus_version(self) -> None:
         if self.admin_api_url and self.admin_token:
+            base = self.admin_api_url.rstrip("/")
+            url = base if base.endswith("/api/tadabbur/admin/corpus-bump") else f"{base}/api/tadabbur/admin/corpus-bump"
             resp = self.session.post(
-                f"{self.admin_api_url.rstrip('/')}/api/tadabbur/admin/corpus-bump",
-                headers={"X-Admin-Token": self.admin_token},
+                url,
+                headers={
+                    "Authorization": f"Bearer {self.admin_token}",
+                    "Content-Type": "application/json",
+                },
                 timeout=30,
             )
             resp.raise_for_status()

@@ -14,13 +14,27 @@ import {
   submitModerationReport,
 } from '../../services/creatorService';
 import { CreatorLandingScreen, MarketingPageKey } from './CreatorLandingScreen';
-import { CreatorGuidelinesScreen } from '../CreatorGuidelinesScreen';
-import { CreatorLoginScreen } from './CreatorLoginScreen';
-import { CreatorOnboardingScreen } from './CreatorOnboardingScreen';
-import { CreatorStudioScreen, StudioSection } from './CreatorStudioScreen';
-import { CreatorAdminScreen } from './CreatorAdminScreen';
+import type { StudioSection } from './CreatorStudioScreen';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { bindNativeOAuthListeners } from '../../platform/authAdapter';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
+import { handleAuthSessionTransition } from '../../utils/sessionPurge';
+
+const CreatorGuidelinesScreen = lazyWithRetry(() =>
+  import('../CreatorGuidelinesScreen').then((m) => ({ default: m.CreatorGuidelinesScreen }))
+);
+const CreatorLoginScreen = lazyWithRetry(() =>
+  import('./CreatorLoginScreen').then((m) => ({ default: m.CreatorLoginScreen }))
+);
+const CreatorOnboardingScreen = lazyWithRetry(() =>
+  import('./CreatorOnboardingScreen').then((m) => ({ default: m.CreatorOnboardingScreen }))
+);
+const CreatorStudioScreen = lazyWithRetry(() =>
+  import('./CreatorStudioScreen').then((m) => ({ default: m.CreatorStudioScreen }))
+);
+const CreatorAdminScreen = lazyWithRetry(() =>
+  import('./CreatorAdminScreen').then((m) => ({ default: m.CreatorAdminScreen }))
+);
 
 interface CreatorPortalAppProps {
   subPath: string;
@@ -145,10 +159,12 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
   );
 
   const hydrateSession = useCallback(async (nextSession: Session | null) => {
+    await handleAuthSessionTransition(nextSession?.user?.id ?? null);
     setSession(nextSession);
     if (!nextSession) {
       setProfile(null);
       setBanAlerts([]);
+      setAppealEmail('');
       setAuthReady(true);
       return;
     }
@@ -644,8 +660,25 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
     );
   };
 
+  const suspenseFallback = (
+    <div
+      style={{
+        minHeight: '100dvh',
+        backgroundColor: LAWAIH_TOKENS.bgBase,
+        color: ENCORE.textSecondary,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 15,
+        fontWeight: 600,
+      }}
+    >
+      Loading Creator Studio...
+    </div>
+  );
+
   if (isEditorialPage) {
-    return <>{renderContent()}</>;
+    return <React.Suspense fallback={suspenseFallback}>{renderContent()}</React.Suspense>;
   }
 
   return (
@@ -660,7 +693,7 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
         fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
       }}
     >
-      {renderContent()}
+      <React.Suspense fallback={suspenseFallback}>{renderContent()}</React.Suspense>
     </div>
   );
 };

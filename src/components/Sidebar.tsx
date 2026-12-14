@@ -174,7 +174,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
         fontSize: 13.5,
         fontWeight: active ? 600 : 500,
         cursor: 'pointer',
-        textAlign: 'left',
+        textAlign: 'start',
         transition: 'background-color 140ms ease, color 140ms ease',
       }}
     >
@@ -198,7 +198,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
         width: collapsed ? 68 : 220,
         flexShrink: 0,
         backgroundColor: LAWAIH_TOKENS.bgSidebar,
-        borderRight: '1px solid rgba(229, 229, 231, 0.06)',
+        borderInlineEnd: '1px solid rgba(229, 229, 231, 0.06)',
         display: 'flex',
         flexDirection: 'column',
         minHeight: 0,
@@ -321,7 +321,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
               fontSize: 13.5,
               fontWeight: isCollectionActive || flyoutOpen ? 600 : 500,
               cursor: 'pointer',
-              textAlign: 'left',
+              textAlign: 'start',
               transition: 'background-color 140ms ease, color 140ms ease',
             }}
           >
@@ -357,7 +357,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                 position: 'fixed',
                 left: collapsed ? 62 : 214,
                 top: flyoutTop,
-                paddingLeft: 12,
+                paddingInlineStart: 12,
                 zIndex: Z_INDEX.POPOVER_MENU,
               }}
             >
@@ -402,7 +402,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                         fontSize: 13.5,
                         fontWeight: itemActive ? 600 : 500,
                         cursor: 'pointer',
-                        textAlign: 'left',
+                        textAlign: 'start',
                         transition: 'background-color 120ms ease, color 120ms ease',
                       }}
                     >
@@ -445,7 +445,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                     fontSize: 13.5,
                     fontWeight: currentPath === '/courses' ? 600 : 500,
                     cursor: 'pointer',
-                    textAlign: 'left',
+                    textAlign: 'start',
                   }}
                 >
                   <Ionicons
@@ -510,7 +510,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
             fontSize: 13.5,
             fontWeight: isLikedActive ? 600 : 500,
             cursor: 'pointer',
-            textAlign: 'left',
+            textAlign: 'start',
             transition: 'background-color 140ms ease, color 140ms ease',
           }}
         >
@@ -679,7 +679,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                     fontSize: 13,
                     fontWeight: active ? 600 : 400,
                     cursor: 'pointer',
-                    textAlign: 'left',
+                    textAlign: 'start',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',

@@ -37,6 +37,7 @@ export interface IndexedAyah {
   id: number;
   surah: number;
   ayah: number;
+  ar: string;
   norm: string;
   words: string[];
   trigramCount: number;
@@ -48,11 +49,54 @@ export interface QuranCorpusIndex {
   wordPostings: Map<string, number[]>;
 }
 
+const SURAH_NAMES_AR_EN: ReadonlyArray<readonly [string, string]> = [
+  ['الفاتحة', 'Al-Fatihah'], ['البقرة', 'Al-Baqarah'], ['آل عمران', 'Ali Imran'], ['النساء', 'An-Nisa'],
+  ['المائدة', 'Al-Maidah'], ['الأنعام', 'Al-Anam'], ['الأعراف', 'Al-Araf'], ['الأنفال', 'Al-Anfal'],
+  ['التوبة', 'At-Tawbah'], ['يونس', 'Yunus'], ['هود', 'Hud'], ['يوسف', 'Yusuf'],
+  ['الرعد', 'Ar-Rad'], ['إبراهيم', 'Ibrahim'], ['الحجر', 'Al-Hijr'], ['النحل', 'An-Nahl'],
+  ['الإسراء', 'Al-Isra'], ['الكهف', 'Al-Kahf'], ['مريم', 'Maryam'], ['طه', 'Ta-Ha'],
+  ['الأنبياء', 'Al-Anbiya'], ['الحج', 'Al-Hajj'], ['المؤمنون', 'Al-Muminun'], ['النور', 'An-Nur'],
+  ['الفرقان', 'Al-Furqan'], ['الشعراء', 'Ash-Shuara'], ['النمل', 'An-Naml'], ['القصص', 'Al-Qasas'],
+  ['العنكبوت', 'Al-Ankabut'], ['الروم', 'Ar-Rum'], ['لقمان', 'Luqman'], ['السجدة', 'As-Sajdah'],
+  ['الأحزاب', 'Al-Ahzab'], ['سبأ', 'Saba'], ['فاطر', 'Fatir'], ['يس', 'Ya-Sin'],
+  ['الصافات', 'As-Saffat'], ['ص', 'Sad'], ['الزمر', 'Az-Zumar'], ['غافر', 'Ghafir'],
+  ['فصلت', 'Fussilat'], ['الشورى', 'Ash-Shura'], ['الزخرف', 'Az-Zukhruf'], ['الدخان', 'Ad-Dukhan'],
+  ['الجاثية', 'Al-Jathiyah'], ['الأحقاف', 'Al-Ahqaf'], ['محمد', 'Muhammad'], ['الفتح', 'Al-Fath'],
+  ['الحجرات', 'Al-Hujurat'], ['ق', 'Qaf'], ['الذاريات', 'Adh-Dhariyat'], ['الطور', 'At-Tur'],
+  ['النجم', 'An-Najm'], ['القمر', 'Al-Qamar'], ['الرحمن', 'Ar-Rahman'], ['الواقعة', 'Al-Waqiah'],
+  ['الحديد', 'Al-Hadid'], ['المجادلة', 'Al-Mujadila'], ['الحشر', 'Al-Hashr'], ['الممتحنة', 'Al-Mumtahanah'],
+  ['الصف', 'As-Saff'], ['الجمعة', 'Al-Jumuah'], ['المنافقون', 'Al-Munafiqun'], ['التغابن', 'At-Taghabun'],
+  ['الطلاق', 'At-Talaq'], ['التحريم', 'At-Tahrim'], ['الملك', 'Al-Mulk'], ['القلم', 'Al-Qalam'],
+  ['الحاقة', 'Al-Haqqah'], ['المعارج', 'Al-Maarij'], ['نوح', 'Nuh'], ['الجن', 'Al-Jinn'],
+  ['المزمل', 'Al-Muzzammil'], ['المدثر', 'Al-Muddaththir'], ['القيامة', 'Al-Qiyamah'], ['الإنسان', 'Al-Insan'],
+  ['المرسلات', 'Al-Mursalat'], ['النبأ', 'An-Naba'], ['النازعات', 'An-Naziat'], ['عبس', 'Abasa'],
+  ['التكوير', 'At-Takwir'], ['الانفطار', 'Al-Infitar'], ['المطففين', 'Al-Mutaffifin'], ['الانشقاق', 'Al-Inshiqaq'],
+  ['البروج', 'Al-Buruj'], ['الطارق', 'At-Tariq'], ['الأعلى', 'Al-Ala'], ['الغاشية', 'Al-Ghashiyah'],
+  ['الفجر', 'Al-Fajr'], ['البلد', 'Al-Balad'], ['الشمس', 'Ash-Shams'], ['الليل', 'Al-Layl'],
+  ['الضحى', 'Ad-Duha'], ['الشرح', 'Ash-Sharh'], ['التين', 'At-Tin'], ['العلق', 'Al-Alaq'],
+  ['القدر', 'Al-Qadr'], ['البينة', 'Al-Bayyinah'], ['الزلزلة', 'Az-Zalzalah'], ['العاديات', 'Al-Adiyat'],
+  ['القارعة', 'Al-Qariah'], ['التكاثر', 'At-Takathur'], ['العصر', 'Al-Asr'], ['الهمزة', 'Al-Humazah'],
+  ['الفيل', 'Al-Fil'], ['قريش', 'Quraysh'], ['الماعون', 'Al-Maun'], ['الكوثر', 'Al-Kawthar'],
+  ['الكافرون', 'Al-Kafirun'], ['النصر', 'An-Nasr'], ['المسد', 'Al-Masad'], ['الإخلاص', 'Al-Ikhlas'],
+  ['الفلق', 'Al-Falaq'], ['الناس', 'An-Nas'],
+];
+
+export function getVerifiedSurahNames(surahNumber: number): { ar: string; en: string } {
+  const entry = SURAH_NAMES_AR_EN[surahNumber - 1];
+  return entry ? { ar: entry[0], en: entry[1] } : { ar: '', en: `Surah ${surahNumber}` };
+}
+
 export type QuranTextMatchResult =
   | {
       status: 'quran_locked';
       surah: number;
       ayah: number;
+      surahNumber: number;
+      ayahNumber: number;
+      surahNameAr: string;
+      surahNameEn: string;
+      ayahTextUthmani: string;
+      matchedExcerpt: string;
       confidence: number;
     }
   | {
@@ -90,6 +134,7 @@ export function buildQuranCorpusIndex(corpus: QuranCorpusFile): QuranCorpusIndex
         id,
         surah: surahNum,
         ayah: ayahNum,
+        ar: String(a.ar || '').trim(),
         norm,
         words,
         trigramCount: trigrams.size,
@@ -275,12 +320,13 @@ export function matchQuranTranscript(
     .sort((a, b) => b.rough - a.rough)
     .slice(0, 45);
 
-  const scored: Array<{ surah: number; ayah: number; confidence: number }> = [];
+  const scored: Array<{ id: number; surah: number; ayah: number; confidence: number }> = [];
   for (const item of shortlist) {
     const ayah = index.ayahs[item.id];
     const score = scoreQuranSequenceMatch(queryNorm, ayah, index.ayahs);
     if (score >= MIN_QURAN_AMBIGUOUS_SCORE) {
       scored.push({
+        id: ayah.id,
         surah: ayah.surah,
         ayah: ayah.ayah,
         confidence: Math.round(score * 10000) / 10000,
@@ -294,7 +340,7 @@ export function matchQuranTranscript(
 
   scored.sort((a, b) => b.confidence - a.confidence || a.surah - b.surah || a.ayah - b.ayah);
 
-  const unique: Array<{ surah: number; ayah: number; confidence: number }> = [];
+  const unique: Array<{ id: number; surah: number; ayah: number; confidence: number }> = [];
   const seen = new Set<string>();
   for (const c of scored) {
     const key = `${c.surah}:${c.ayah}`;
@@ -309,16 +355,29 @@ export function matchQuranTranscript(
   const margin = second ? top.confidence - second.confidence : 1;
 
   if (top.confidence >= minLockScore && margin >= minRunnerUpMargin) {
+    const matchedAyah = index.ayahs[top.id];
+    const surahNames = getVerifiedSurahNames(top.surah);
+    const ayahTextUthmani = matchedAyah?.ar || '';
     return {
       status: 'quran_locked',
       surah: top.surah,
       ayah: top.ayah,
+      surahNumber: top.surah,
+      ayahNumber: top.ayah,
+      surahNameAr: surahNames.ar,
+      surahNameEn: surahNames.en,
+      ayahTextUthmani,
+      matchedExcerpt: ayahTextUthmani.slice(0, 140),
       confidence: top.confidence,
     };
   }
 
   return {
     status: 'quran_ambiguous',
-    candidates: unique.slice(0, MAX_QURAN_AMBIGUOUS_CANDIDATES),
+    candidates: unique.slice(0, MAX_QURAN_AMBIGUOUS_CANDIDATES).map(({ surah, ayah, confidence }) => ({
+      surah,
+      ayah,
+      confidence,
+    })),
   };
 }

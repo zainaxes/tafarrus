@@ -13,11 +13,36 @@ import boto3
 import requests
 from botocore.exceptions import ClientError
 
-R2_ACCOUNT_ID = os.environ["R2_ACCOUNT_ID"]
-R2_ACCESS_KEY = os.environ["R2_ACCESS_KEY_ID"]
-R2_SECRET_KEY = os.environ["R2_SECRET_ACCESS_KEY"]
-R2_BUCKET = os.environ["R2_BUCKET_NAME"]
-R2_PUBLIC = os.environ["R2_PUBLIC_BASE_URL"].rstrip("/")
+def _require_env(*names: str) -> str:
+    for name in names:
+        val = (os.environ.get(name) or "").strip()
+        if val:
+            return val
+    raise RuntimeError(f"Missing required environment variable: one of {', '.join(names)}")
+
+
+R2_ACCOUNT_ID = ""
+R2_ACCESS_KEY = ""
+R2_SECRET_KEY = ""
+R2_BUCKET = ""
+R2_PUBLIC = ""
+s3 = None
+
+
+def init_r2_runtime() -> None:
+    global R2_ACCOUNT_ID, R2_ACCESS_KEY, R2_SECRET_KEY, R2_BUCKET, R2_PUBLIC, s3
+    R2_ACCOUNT_ID = _require_env("R2_ACCOUNT_ID", "CLOUDFLARE_ACCOUNT_ID", "CF_ACCOUNT_ID")
+    R2_ACCESS_KEY = _require_env("R2_ACCESS_KEY_ID")
+    R2_SECRET_KEY = _require_env("R2_SECRET_ACCESS_KEY")
+    R2_BUCKET = _require_env("R2_BUCKET_NAME", "R2_BUCKET")
+    R2_PUBLIC = _require_env("R2_PUBLIC_BASE_URL").rstrip("/")
+    s3 = boto3.client(
+        "s3",
+        endpoint_url=f"https://{R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+        aws_access_key_id=R2_ACCESS_KEY,
+        aws_secret_access_key=R2_SECRET_KEY,
+        region_name="auto",
+    )
 
 WAVE_1 = [
     {"slug": "bahar-e-shariat-en", "ia_id": "bahar-e-shariat-english", "lang": "en", "title": "Bahar-e-Shariat (English)"},
@@ -42,14 +67,6 @@ WAVE_2 = [
 
 TMP_DIR = Path("/tmp/masail_sync")
 HEADERS = {"User-Agent": "LawaihTadabburPipeline/1.0"}
-
-s3 = boto3.client(
-    "s3",
-    endpoint_url=f"https://{R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
-    aws_access_key_id=R2_ACCESS_KEY,
-    aws_secret_access_key=R2_SECRET_KEY,
-    region_name="auto",
-)
 
 def r2_exists(key: str) -> bool:
     try:
@@ -111,7 +128,19 @@ def get_pdf_pages(pdf_path: Path) -> int:
 def load_manifest() -> dict:
     try:
         obj = s3.get_object(Bucket=R2_BUCKET, Key="tadabbur/books/r2_books_manifest.json")
-        return json.loads(obj["Body"].read().decode("utf-8"))
+        data = json.loads(obj["Body"].read().decode("utf-8"))
+        raw_books = data.get("books")
+        if isinstance(raw_books, list):
+            normalized: dict = {}
+            for item in raw_books:
+                if isinstance(item, dict):
+                    slug = item.get("slug") or item.get("book_slug")
+                    if slug:
+                        normalized[str(slug)] = item
+            data["books"] = normalized
+        elif not isinstance(raw_books, dict):
+            data["books"] = {}
+        return data
     except Exception:
         return {"updated_at": 0, "books": {}}
 
@@ -186,17 +215,21 @@ def sync_book(book: dict, manifest: dict):
                             shutil.copyfileobj(src, dst)
                         r2_meta_key += ".gz"
                         s3.upload_file(str(gz_path), R2_BUCKET, r2_meta_key, ExtraArgs={"ContentType": "application/gzip"})
+                        meta_keys["hocr_html"] = r2_meta_key
+                        meta_keys["hocr_html_gz"] = r2_meta_key
                     else:
                         s3.upload_file(str(local_meta), R2_BUCKET, r2_meta_key, ExtraArgs={"ContentType": ctype})
-                    meta_keys[tag] = r2_meta_key
+                        meta_keys[tag] = r2_meta_key
 
         existing_by_vol[idx] = {
             "volume": idx,
             "original_filename": pdf_name,
             "r2_key": pdf_r2_key,
+            "r2_url": f"{R2_PUBLIC}/{pdf_r2_key}",
             "r2_pdf_url": f"{R2_PUBLIC}/{pdf_r2_key}",
             "sha256": digest,
             "bytes": size_bytes,
+            "total_pages": page_count,
             "total_pdf_pages": page_count,
             "linearized": linearized,
             "meta_keys": meta_keys,
@@ -205,7 +238,9 @@ def sync_book(book: dict, manifest: dict):
         manifest["books"][slug] = {
             "slug": slug,
             "title": book["title"],
+            "title_en": book["title"],
             "lang": book["lang"],
+            "language": book["lang"],
             "archive_identifier": ia_id,
             "volumes": [existing_by_vol[k] for k in sorted(existing_by_vol)],
         }
@@ -218,6 +253,7 @@ if __name__ == "__main__":
     parser.add_argument("--wave", choices=["wave1", "wave2", "all"], default="wave1")
     args = parser.parse_args()
 
+    init_r2_runtime()
     books = WAVE_1 if args.wave == "wave1" else (WAVE_2 if args.wave == "wave2" else WAVE_1 + WAVE_2)
     manifest = load_manifest()
     for b in books:

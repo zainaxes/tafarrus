@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
 import localforage from 'localforage';
 import { Book, BookProgress, OfflineBookRecord } from '../types/catalog';
+import { safeParseJsonArray } from '../types/fetchResult';
 
 const BOOK_INDEX_KEY = 'lawaih_offline_books_v1';
 const BOOK_PROGRESS_KEY = 'lawaih_book_progress_v1';
@@ -30,14 +31,17 @@ export async function saveBookProgress(progress: BookProgress): Promise<void> {
 }
 
 export async function getDownloadedBooks(): Promise<OfflineBookRecord[]> {
+  let raw: string | null = null;
   try {
-    const raw = await AsyncStorage.getItem(BOOK_INDEX_KEY);
-    if (!raw) return [];
-    const list = JSON.parse(raw) as OfflineBookRecord[];
-    return list.sort((a, b) => b.downloadedAt - a.downloadedAt);
-  } catch {
+    raw = await AsyncStorage.getItem(BOOK_INDEX_KEY);
+  } catch (err) {
+    console.warn('[bookStorage] failed to read offline book index', err);
     return [];
   }
+  const list = safeParseJsonArray<OfflineBookRecord>(raw, (err) =>
+    console.warn('[bookStorage] corrupt offline book index JSON', err)
+  );
+  return list.sort((a, b) => b.downloadedAt - a.downloadedAt);
 }
 
 export async function getOfflineBook(bookId: string): Promise<OfflineBookRecord | null> {

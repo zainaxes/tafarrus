@@ -19,6 +19,7 @@ import {
   deleteMediaViaEdgeFunction,
 } from '../../services/creatorService';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 
 interface CreatorAdminScreenProps {
   tab: 'accounts' | 'uploads';
@@ -63,6 +64,12 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
   const [pendingLyrics, setPendingLyrics] = useState<PendingTrackLyrics[]>([]);
   const [busyLyricsId, setBusyLyricsId] = useState<string | null>(null);
+  const [pendingBanTarget, setPendingBanTarget] = useState<CreatorProfile | null>(null);
+  const [pendingDeleteUpload, setPendingDeleteUpload] = useState<{
+    kind: 'audio' | 'book';
+    id: string;
+  } | null>(null);
+  const [confirmRemoveAllOpen, setConfirmRemoveAllOpen] = useState(false);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -209,24 +216,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
     );
   };
 
-  const handleToggleBanned = async (target: CreatorProfile) => {
-    if (target.id === adminProfile.id) {
-      setNotice('You cannot ban your own administrator account.');
-      return;
-    }
-    const nextVal = !target.is_banned;
-    let banReason: string | null = null;
-    if (nextVal) {
-      const entered =
-        typeof window !== 'undefined'
-          ? window.prompt(
-              `Enter policy violation reason for banning ${target.display_name}:`,
-              target.ban_reason || 'Violation of platform guidelines'
-            )
-          : 'Violation of platform guidelines';
-      if (entered === null) return;
-      banReason = entered.trim() || 'Violation of platform guidelines';
-    }
+  const executeToggleBanned = async (target: CreatorProfile, nextVal: boolean, banReason: string | null) => {
     setBusyUserId(target.id);
     setNotice(null);
     const res = await adminUpdateCreatorFlags(target.id, {
@@ -253,6 +243,19 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
     );
   };
 
+  const handleToggleBanned = async (target: CreatorProfile) => {
+    if (target.id === adminProfile.id) {
+      setNotice('You cannot ban your own administrator account.');
+      return;
+    }
+    const nextVal = !target.is_banned;
+    if (nextVal) {
+      setPendingBanTarget(target);
+      return;
+    }
+    await executeToggleBanned(target, false, null);
+  };
+
   const handleSaveLimit = async (target: CreatorProfile) => {
     const raw = limitDrafts[target.id];
     const parsed = parseInt(raw, 10);
@@ -271,12 +274,11 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
     setNotice(`Daily upload limit for ${target.display_name} set to ${parsed}.`);
   };
 
-  const handleDeleteUpload = async (kind: 'audio' | 'book', id: string) => {
-    const removalReason =
-      typeof window !== 'undefined'
-        ? window.prompt('Optional removal reason (alerts the uploader):', 'Policy violation')
-        : 'Policy violation';
-    if (removalReason === null) return;
+  const executeDeleteUpload = async (
+    kind: 'audio' | 'book',
+    id: string,
+    removalReason?: string
+  ) => {
     const key = `${kind}:${id}`;
     setDeletingKey(key);
     setNotice(null);
@@ -284,7 +286,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
       session.access_token,
       kind,
       id,
-      removalReason.trim() || undefined
+      (removalReason || '').trim() || undefined
     );
     setDeletingKey(null);
     if (!res.ok) {
@@ -297,6 +299,10 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
         : 'Removed permanently and uploader notified.'
     );
     loadAll();
+  };
+
+  const handleDeleteUpload = (kind: 'audio' | 'book', id: string) => {
+    setPendingDeleteUpload({ kind, id });
   };
 
   const handleRemoveAllForDrawerUser = async () => {
@@ -1033,7 +1039,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
               <button
                 type="button"
                 disabled={removingAllForUser}
-                onClick={handleRemoveAllForDrawerUser}
+                onClick={() => setConfirmRemoveAllOpen(true)}
                 style={{
                   height: 40,
                   borderRadius: 9999,
@@ -1120,6 +1126,76 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
           </div>
         </div>
       ) : null}
+
+      <ConfirmDialog
+        open={Boolean(pendingBanTarget)}
+        title={pendingBanTarget ? `Ban ${pendingBanTarget.display_name}?` : 'Ban creator account?'}
+        description="This immediately restricts uploads and notifies the account holder."
+        confirmLabel="Ban creator"
+        destructive
+        inputLabel="Policy violation reason"
+        inputPlaceholder="Violation of platform guidelines"
+        inputDefaultValue={pendingBanTarget?.ban_reason || 'Violation of platform guidelines'}
+        inputRequired
+        busy={Boolean(pendingBanTarget && busyUserId === pendingBanTarget.id)}
+        onCancel={() => setPendingBanTarget(null)}
+        onConfirm={(reason) => {
+          if (!pendingBanTarget) return;
+          const target = pendingBanTarget;
+          setPendingBanTarget(null);
+          void executeToggleBanned(target, true, (reason || '').trim() || 'Violation of platform guidelines');
+        }}
+        testID="admin-ban-confirm-dialog"
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteUpload)}
+        title={
+          pendingDeleteUpload?.kind === 'book'
+            ? 'Delete book permanently?'
+            : 'Delete track permanently?'
+        }
+        description="This removes the release from the public catalog and notifies the uploader."
+        confirmLabel={
+          pendingDeleteUpload?.kind === 'book'
+            ? 'Delete book permanently'
+            : 'Delete track permanently'
+        }
+        destructive
+        inputLabel="Removal reason (alerts the uploader)"
+        inputPlaceholder="Policy violation"
+        inputDefaultValue="Policy violation"
+        busy={Boolean(
+          pendingDeleteUpload && deletingKey === `${pendingDeleteUpload.kind}:${pendingDeleteUpload.id}`
+        )}
+        onCancel={() => setPendingDeleteUpload(null)}
+        onConfirm={(reason) => {
+          if (!pendingDeleteUpload) return;
+          const { kind, id } = pendingDeleteUpload;
+          setPendingDeleteUpload(null);
+          void executeDeleteUpload(kind, id, reason);
+        }}
+        testID="admin-delete-upload-confirm-dialog"
+      />
+
+      <ConfirmDialog
+        open={confirmRemoveAllOpen && Boolean(drawerUser)}
+        title={
+          drawerUser
+            ? `Delete all ${drawerUploads.length} releases for ${drawerUser.display_name}?`
+            : 'Delete all releases?'
+        }
+        description="This permanently deletes every track and book uploaded by this account."
+        confirmLabel="Delete tracks permanently"
+        destructive
+        busy={removingAllForUser}
+        onCancel={() => setConfirmRemoveAllOpen(false)}
+        onConfirm={() => {
+          setConfirmRemoveAllOpen(false);
+          void handleRemoveAllForDrawerUser();
+        }}
+        testID="admin-remove-all-confirm-dialog"
+      />
     </div>
   );
 };

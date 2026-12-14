@@ -14,22 +14,26 @@ import {
   detectSurahNumberFromTitle,
   getSurahWithKanzUlIman,
 } from '../services/quranSyncService';
+import { usePlaybackProgress } from '../store/playbackProgressStore';
 
 interface SyncedMushafSheetProps {
   track: Track;
-  positionMillis: number;
-  durationMillis: number;
+  positionMillis?: number;
+  durationMillis?: number;
   onSeekTo: (ms: number) => void;
   onShareAyah: (quoteText: string, attribution: string) => void;
 }
 
 export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
   track,
-  positionMillis,
-  durationMillis,
+  positionMillis: propPositionMillis,
+  durationMillis: propDurationMillis,
   onSeekTo,
   onShareAyah,
 }) => {
+  const progress = usePlaybackProgress();
+  const positionMillis = propPositionMillis ?? progress.positionMillis;
+  const durationMillis = propDurationMillis ?? progress.durationMillis;
   const [ayahs, setAyahs] = useState<AyahSegment[]>([]);
   const [loading, setLoading] = useState(false);
   const [langMode, setLangMode] = useState<'ur' | 'en'>('ur');

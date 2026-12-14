@@ -385,7 +385,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         fontSize: 13,
                         fontWeight: 500,
                         cursor: 'pointer',
-                        textAlign: 'left',
+                        textAlign: 'start',
                       }}
                     >
                       <Ionicons name={item.icon} size={16} color={ENCORE.textSecondary} />
@@ -735,7 +735,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       size={44}
                       borderRadius={4}
                     />
-                    <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                    <div style={{ flex: 1, minWidth: 0, textAlign: 'start' }}>
                       <div
                         style={{
                           color: ENCORE.textPrimary,
@@ -744,13 +744,13 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
-                          textAlign: 'left',
+                          textAlign: 'start',
                           unicodeBidi: 'plaintext',
                         }}
                       >
                         {dl.track.title}
                       </div>
-                      <div style={{ color: ENCORE.textSecondary, fontSize: 12, textAlign: 'left' }}>
+                      <div style={{ color: ENCORE.textSecondary, fontSize: 12, textAlign: 'start' }}>
                         {dl.track.reciter?.name || 'Audio'} · {formatBytesMB(dl.fileSizeBytes)}
                       </div>
                     </div>
@@ -800,7 +800,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       height={50}
                       borderRadius={4}
                     />
-                    <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                    <div style={{ flex: 1, minWidth: 0, textAlign: 'start' }}>
                       <div
                         style={{
                           color: ENCORE.textPrimary,
@@ -809,13 +809,13 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
-                          textAlign: 'left',
+                          textAlign: 'start',
                           unicodeBidi: 'plaintext',
                         }}
                       >
                         {normalizeBookTitle(ob.book.title)}
                       </div>
-                      <div style={{ color: ENCORE.textSecondary, fontSize: 12, textAlign: 'left' }}>
+                      <div style={{ color: ENCORE.textSecondary, fontSize: 12, textAlign: 'start' }}>
                         Offline PDF · {formatBytesMB(ob.fileSizeBytes)}
                       </div>
                     </div>
@@ -899,7 +899,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                   alignItems: 'center',
                   gap: 12,
                   cursor: 'pointer',
-                  textAlign: 'left',
+                  textAlign: 'start',
                 }}
               >
                 <div

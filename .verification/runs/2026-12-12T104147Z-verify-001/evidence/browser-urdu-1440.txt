@@ -1,0 +1,186 @@
+### Result
+{
+  "lang": "en",
+  "dir": "",
+  "dataAppLang": null,
+  "dataContentLang": null,
+  "overflowX": false,
+  "urduSampleCount": 15,
+  "urduSamples": [
+    {
+      "tag": "BDI",
+      "text": "رقت انگیز دعا · مولانا محمد عم",
+      "fontFamily": "\"Noto Naskh Arabic\", \"Noto Nastaliq Urdu\", sans-serif",
+      "fontSize": "14px",
+      "lineHeight": "32.2px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "rtl"
+    },
+    {
+      "tag": "BDI",
+      "text": "Kanz Ul Iman كنز الايمان",
+      "fontFamily": "\"Noto Naskh Arabic\", \"Noto Nastaliq Urdu\", sans-serif",
+      "fontSize": "15px",
+      "lineHeight": "34.5px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "ltr"
+    },
+    {
+      "tag": "BDI",
+      "text": "Kanz Ul Iman كنز الايمان",
+      "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Devanagari\", \"Noto Sans Beng",
+      "fontSize": "14.5px",
+      "lineHeight": "33.35px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "ltr"
+    },
+    {
+      "tag": "BDI",
+      "text": "تبیان القرآن مکمل 12 جلدیں Tib",
+      "fontFamily": "\"Noto Naskh Arabic\", \"Noto Nastaliq Urdu\", sans-serif",
+      "fontSize": "15px",
+      "lineHeight": "34.5px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "rtl"
+    },
+    {
+      "tag": "BDI",
+      "text": "تبیان القرآن مکمل 12 جلدیں Tib",
+      "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Devanagari\", \"Noto Sans Beng",
+      "fontSize": "14.5px",
+      "lineHeight": "33.35px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "rtl"
+    },
+    {
+      "tag": "DIV",
+      "text": "الفنون",
+      "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Devanagari\", \"Noto Sans Beng",
+      "fontSize": "9.5px",
+      "lineHeight": "normal",
+      "lhRatio": "normal",
+      "letterSpacing": "1px",
+      "fontSynthesis": "weight style small-caps",
+      "dir": "ltr"
+    },
+    {
+      "tag": "BDI",
+      "text": "عمدة الكتاب وعدة ذوي الألباب",
+      "fontFamily": "\"Noto Naskh Arabic\", \"Noto Nastaliq Urdu\", sans-serif",
+      "fontSize": "15px",
+      "lineHeight": "34.5px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "rtl"
+    },
+    {
+      "tag": "BDI",
+      "text": "عمدة الكتاب وعدة ذوي الألباب",
+      "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Devanagari\", \"Noto Sans Beng",
+      "fontSize": "14.5px",
+      "lineHeight": "33.35px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "rtl"
+    },
+    {
+      "tag": "DIV",
+      "text": "التربية والتعليم",
+      "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Devanagari\", \"Noto Sans Beng",
+      "fontSize": "9.5px",
+      "lineHeight": "normal",
+      "lhRatio": "normal",
+      "letterSpacing": "1px",
+      "fontSynthesis": "weight style small-caps",
+      "dir": "ltr"
+    },
+    {
+      "tag": "BDI",
+      "text": "أدب الطلب ومنتهى الأرب ويليه ا",
+      "fontFamily": "\"Noto Naskh Arabic\", \"Noto Nastaliq Urdu\", sans-serif",
+      "fontSize": "15px",
+      "lineHeight": "34.5px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "rtl"
+    },
+    {
+      "tag": "BDI",
+      "text": "أدب الطلب ومنتهى الأرب ويليه ا",
+      "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Devanagari\", \"Noto Sans Beng",
+      "fontSize": "14.5px",
+      "lineHeight": "33.35px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "rtl"
+    },
+    {
+      "tag": "DIV",
+      "text": "التربية والتعليم",
+      "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Devanagari\", \"Noto Sans Beng",
+      "fontSize": "9.5px",
+      "lineHeight": "normal",
+      "lhRatio": "normal",
+      "letterSpacing": "1px",
+      "fontSynthesis": "weight style small-caps",
+      "dir": "ltr"
+    },
+    {
+      "tag": "BDI",
+      "text": "فقه تربية الأبناء وطائفة من نص",
+      "fontFamily": "\"Noto Naskh Arabic\", \"Noto Nastaliq Urdu\", sans-serif",
+      "fontSize": "15px",
+      "lineHeight": "34.5px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "rtl"
+    },
+    {
+      "tag": "BDI",
+      "text": "فقه تربية الأبناء وطائفة من نص",
+      "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Devanagari\", \"Noto Sans Beng",
+      "fontSize": "14.5px",
+      "lineHeight": "33.35px",
+      "lhRatio": 2.3,
+      "letterSpacing": "normal",
+      "fontSynthesis": "none",
+      "dir": "rtl"
+    },
+    {
+      "tag": "DIV",
+      "text": "التربية والتعليم",
+      "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Devanagari\", \"Noto Sans Beng",
+      "fontSize": "9.5px",
+      "lineHeight": "normal",
+      "lhRatio": "normal",
+      "letterSpacing": "1px",
+      "fontSynthesis": "weight style small-caps",
+      "dir": "ltr"
+    }
+  ]
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => {\n  const html = document.documentElement;\n  const urduEls = Array.from(document.querySelectorAll(\'*\')).filter(el => {\n    const t = Array.from(el.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join(\'\').trim();\n    return /[\\u0600-\\u06FF]/.test(t) && el.getBoundingClientRect().height > 0;\n  }).slice(0, 15).map(el => {\n    const cs = getComputedStyle(el);\n    const fs = parseFloat(cs.fontSize) || 14;\n    const lh = parseFloat(cs.lineHeight);\n    return {\n      tag: el.tagName,\n      text: (el.textContent || \'\').trim().slice(0, 30),\n      fontFamily: cs.fontFamily.slice(0, 60),\n      fontSize: cs.fontSize,\n      lineHeight: cs.lineHeight,\n      lhRatio: isNaN(lh) ? cs.lineHeight : Number((lh / fs).toFixed(2)),\n      letterSpacing: cs.letterSpacing,\n      fontSynthesis: cs.fontSynthesis,\n      dir: cs.direction\n    };\n  });\n  return {\n    lang: html.lang,\n    dir: html.dir,\n    dataAppLang: html.getAttribute(\'data-app-lang\'),\n    dataContentLang: html.getAttribute(\'data-content-lang\'),\n    overflowX: html.scrollWidth > window.innerWidth,\n    urduSampleCount: urduEls.length,\n    urduSamples: urduEls\n  };\n}');
+```
+### Page
+- Page URL: http://127.0.0.1:4174/
+- Page Title: Taffarus — Ahl-us-Sunnah Audio, Quran & Books
+- Console: 44 errors, 0 warnings
+### Events
+- New console entries: .playwright-cli/console-2026-12-12T10-46-39-085Z.log#L75-L103

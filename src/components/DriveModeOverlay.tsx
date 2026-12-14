@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLawaih } from '../context/LawaihContext';
+import { usePlaybackProgress } from '../store/playbackProgressStore';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { Z_INDEX } from '../theme/zIndex';
 import { SmartArtwork } from './SmartArtwork';
@@ -20,6 +21,7 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
     playPrevious,
     seekTo,
   } = useLawaih();
+  const progress = usePlaybackProgress();
 
   // Acquire Screen Wake Lock while Car Mode is open
   useEffect(() => {
@@ -60,8 +62,8 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
 
   const track = playback.currentTrack;
   const isLive = Boolean(track?.is_live_stream);
-  const posMs = playback.positionMillis || 0;
-  const durMs = playback.durationMillis || (track?.duration_sec ? track.duration_sec * 1000 : 0);
+  const posMs = progress.positionMillis || 0;
+  const durMs = progress.durationMillis || (track?.duration_sec ? track.duration_sec * 1000 : 0);
   const posSec = posMs / 1000;
   const durSec = durMs / 1000;
   const progressPct = !isLive && durMs > 0 ? Math.max(0, Math.min(100, (posMs / durMs) * 100)) : 0;

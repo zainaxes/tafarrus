@@ -42,6 +42,8 @@ import {
   resolveScholarRole,
 } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { InlineErrorRetry } from '../components/InlineErrorRetry';
+import { classifyFetchError, FetchFailure } from '../types/fetchResult';
 
 interface ReciterScreenProps {
   reciterSlug: string;
@@ -81,6 +83,8 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
   const [hasMoreTracks, setHasMoreTracks] = useState(false);
   const [loadingMoreTracks, setLoadingMoreTracks] = useState(false);
   const [tracksOffset, setTracksOffset] = useState(0);
+  const [reciterLoadError, setReciterLoadError] = useState<FetchFailure | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
   const [remoteReciter, setRemoteReciter] = useState<Reciter | null>(null);
   const [hydratingReciter, setHydratingReciter] = useState(false);
   const [bannedNotice, setBannedNotice] = useState<PublicBannedProfileNotice | null>(null);
@@ -172,40 +176,42 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
       return;
     }
     setLoading(true);
+    setReciterLoadError(null);
     let timeoutId: ReturnType<typeof setTimeout> | null = setTimeout(() => {
       if (active) setLoading(false);
     }, 6500);
 
-    Promise.all([
+    Promise.allSettled([
       searchTracksPaginated({
         reciterId: reciter.id,
         limit: PAGE_SIZE,
         offset: 0,
         snapshot: catalog,
-      }).catch(() => ({ tracks: [] as Track[], hasMore: false })),
-      fetchExactReciterTrackCount(reciter.id).catch(() => null),
+      }),
+      fetchExactReciterTrackCount(reciter.id),
       searchBooksPaginated({
         query: reciter.name,
         limit: 16,
         offset: 0,
         snapshot: catalog,
-      }).catch(() => ({ books: [] as Book[], hasMore: false })),
+      }),
     ])
-      .then(([res, exactCount, booksRes]) => {
+      .then(([tracksSettled, countSettled, booksSettled]) => {
         if (!active) return;
-        setRemoteTracks(res.tracks || []);
-        setHasMoreTracks(Boolean(res.hasMore));
-        setTracksOffset((res.tracks || []).length);
-        setExactTrackCount(typeof exactCount === 'number' ? exactCount : null);
-        setScholarRemoteBooks(booksRes.books || []);
-      })
-      .catch(() => {
-        if (active) {
-          setRemoteTracks([]);
-          setExactTrackCount(null);
-          setScholarRemoteBooks([]);
+        if (tracksSettled.status === 'fulfilled') {
+          setRemoteTracks(tracksSettled.value.tracks || []);
+          setHasMoreTracks(Boolean(tracksSettled.value.hasMore));
+          setTracksOffset((tracksSettled.value.tracks || []).length);
+        } else {
+          setReciterLoadError(classifyFetchError(tracksSettled.reason));
           setHasMoreTracks(false);
           setTracksOffset(0);
+        }
+        if (countSettled.status === 'fulfilled') {
+          setExactTrackCount(typeof countSettled.value === 'number' ? countSettled.value : null);
+        }
+        if (booksSettled.status === 'fulfilled') {
+          setScholarRemoteBooks(booksSettled.value.books || []);
         }
       })
       .finally(() => {
@@ -219,7 +225,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
       active = false;
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [reciter?.id, reciter?.name, catalog]);
+  }, [reciter?.id, reciter?.name, catalog, retryNonce]);
 
   const handleLoadMoreTracks = async () => {
     if (!reciter || loadingMoreTracks || !hasMoreTracks) return;
@@ -970,6 +976,15 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             gap: 28,
           }}
         >
+          {reciterLoadError ? (
+            <InlineErrorRetry
+              code={reciterLoadError.code}
+              title={`Could not load tracks for ${reciter.name}`}
+              message={reciterLoadError.message}
+              onRetry={() => setRetryNonce((n) => n + 1)}
+              testID="reciter-error-retry"
+            />
+          ) : null}
           {tab === 'popular' ? (
             <>
               <div>

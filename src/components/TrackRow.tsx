@@ -82,7 +82,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
           subtitle={track.reciter?.name}
           size={48}
           borderRadius={6}
-          style={{ marginRight: 12 }}
+          style={{ marginEnd: 12 }}
         />
 
         <View style={styles.meta}>
@@ -98,7 +98,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
                 name="arrow-down-circle"
                 size={14}
                 color={colors.brandPrimary}
-                style={{ marginRight: 5 }}
+                style={{ marginEnd: 5 }}
               />
             ) : null}
             {hasVideo ? (
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
-    marginRight: 8,
+    marginEnd: 8,
   },
   meta: {
     flex: 1,
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     paddingHorizontal: 5,
     paddingVertical: 1,
-    marginRight: 6,
+    marginEnd: 6,
   },
   videoPillText: {
     color: colors.greyLight,
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginLeft: 8,
+    marginStart: 8,
   },
   iconBtn: {
     padding: 6,

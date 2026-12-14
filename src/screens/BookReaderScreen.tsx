@@ -22,6 +22,7 @@ import { NativePdfView } from '../components/NativePdfView';
 import { normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { saveUnifiedReadingPosition } from '../modules/tadabbur/progress/unifiedReadingProgress';
+import { ClassicalBookReaderScreen } from '../modules/tadabbur/books/ClassicalBookReaderScreen';
 
 interface BookReaderScreenProps {
   book: Book;
@@ -31,6 +32,23 @@ interface BookReaderScreenProps {
 type ReaderTheme = 'dark' | 'sepia' | 'light';
 
 export const BookReaderScreen: React.FC<BookReaderScreenProps> = ({
+  book,
+  onBack,
+}) => {
+  if (Platform.OS === 'web') {
+    return (
+      <ClassicalBookReaderScreen
+        book={book}
+        fromTadabburHub={false}
+        onBack={onBack}
+      />
+    );
+  }
+
+  return <BookReaderScreenNative book={book} onBack={onBack} />;
+};
+
+const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
   book,
   onBack,
 }) => {

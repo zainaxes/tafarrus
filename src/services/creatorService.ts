@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { getApiOrigin, isCapacitorNative, isTauriDesktop } from '../platform/detect';
 import { signInWithGooglePlatform } from '../platform/authAdapter';
 import { sendReportViaFormSubmit } from './formSubmitService';
+import { purgeUserSessionState } from '../utils/sessionPurge';
 
 const SUPABASE_URL =
   process.env.EXPO_PUBLIC_SUPABASE_URL ||
@@ -274,7 +275,11 @@ export async function verifyEmailOtp(
 }
 
 export async function signOutCreator(): Promise<void> {
-  await creatorSupabase.auth.signOut();
+  try {
+    await creatorSupabase.auth.signOut();
+  } finally {
+    await purgeUserSessionState({ reason: 'sign_out' });
+  }
 }
 
 export async function fetchOrEnsureCreatorProfile(

@@ -4,17 +4,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../theme/tokens';
 import { SmartArtwork } from './SmartArtwork';
 
-export interface CategoryCreatorItem {
-  id: string;
-  name: string;
-  slug: string;
-  avatar_url?: string | null;
-  verified_badge?: boolean;
-  role?: string | null;
-  creator_role?: string | null;
-  monthly_listeners?: number | null;
-  category_track_count?: number | null;
-}
+import type { CategoryCreatorItem } from '../types/categories';
+export type { CategoryCreatorItem };
 
 interface CreatorCarouselProps {
   category: string;

@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from '../components/DecorativeIonicons';
 import { fetchTrackByIdOrSlug } from '../services/catalogService';
 import { useLawaih } from '../context/LawaihContext';
 import { Track } from '../types/catalog';
 import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../theme/tokens';
 import { SmartArtwork } from '../components/SmartArtwork';
+import { InlineErrorRetry } from '../components/InlineErrorRetry';
+import { classifyFetchError, FetchFailure } from '../types/fetchResult';
 import { formatDuration } from '../utils/formatDuration';
 
 interface EmbedTrackPageProps {
@@ -19,6 +21,8 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
     return all.find((t) => t.id === trackId) || null;
   });
   const [loading, setLoading] = useState<boolean>(!track);
+  const [loadError, setLoadError] = useState<FetchFailure | null>(null);
+  const [retryNonce, setRetryNonce] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
@@ -27,20 +31,25 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setLoadError(null);
     fetchTrackByIdOrSlug(trackId, catalog)
       .then((found: Track | null) => {
         if (!cancelled && found) {
           setTrack(found);
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (!cancelled) {
+          setLoadError(classifyFetchError(err));
+        }
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [trackId, catalog]);
+  }, [trackId, catalog, retryNonce]);
 
   if (Platform.OS !== 'web') {
     return <View />;
@@ -63,8 +72,9 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
 
   return (
     <div
+      className="lawaih-embed-root"
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         backgroundColor: LAWAIH_TOKENS.bgVoid,
         color: LAWAIH_TOKENS.textPrimary,
         fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
@@ -93,6 +103,15 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
           <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSubdued }}>
             Loading recording from Taffarus...
           </div>
+        ) : loadError && !track ? (
+          <InlineErrorRetry
+            compact
+            code={loadError.code}
+            title="Could not load recording"
+            message={loadError.message}
+            onRetry={() => setRetryNonce((n) => n + 1)}
+            testID="embed-track-error"
+          />
         ) : !track ? (
           <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSubdued }}>
             Recording unavailable.{' '}

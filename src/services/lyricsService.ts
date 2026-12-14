@@ -658,7 +658,12 @@ async function fetchVerifiedQuranLyrics(track: Track): Promise<LyricsPayload | n
   const surahNum = detectTrackSurahNumber(track);
   if (!surahNum) return null;
 
-  const verifiedVerses = await fetchVerifiedQuranVerses(surahNum).catch(() => []);
+  let verifiedVerses: Awaited<ReturnType<typeof fetchVerifiedQuranVerses>> = [];
+  try {
+    verifiedVerses = await fetchVerifiedQuranVerses(surahNum);
+  } catch (err) {
+    console.warn(`[lyricsService] failed to fetch verified Quran verses for surah ${surahNum}`, err);
+  }
   const reciterId =
     typeof track.quran_com_reciter_id === 'number' && Number.isInteger(track.quran_com_reciter_id)
       ? track.quran_com_reciter_id

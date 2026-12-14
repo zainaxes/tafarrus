@@ -281,10 +281,6 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
   };
 
   const handleOpenBooks = () => {
-    if (onNavigateApp) {
-      onNavigateApp('/books');
-      return;
-    }
     onNavigateRelative('/books');
   };
 

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Stripe webhook no secret -> 401",
+    "status": 401,
+    "vary": "Origin, Authorization, Accept-Language",
+    "cc": "private, no-store",
+    "body": "{\"ok\":false,\"data\":null,\"next_cursor\":null,\"error\":\"Unauthorized: webhook verification failed\"}"
+  },
+  {
+    "name": "Paddle webhook no secret -> 401",
+    "status": 401,
+    "vary": "Origin, Authorization, Accept-Language",
+    "cc": "private, no-store",
+    "body": "{\"ok\":false,\"data\":null,\"next_cursor\":null,\"error\":\"Unauthorized: webhook verification failed\"}"
+  },
+  {
+    "name": "Webhook no signature header -> 401",
+    "status": 401,
+    "vary": "Origin, Authorization, Accept-Language",
+    "cc": "private, no-store",
+    "body": "{\"ok\":false,\"data\":null,\"next_cursor\":null,\"error\":\"Missing Stripe-Signature or Paddle-Signature header\"}"
+  },
+  {
+    "name": "Moderation /api/reports unauth -> 401",
+    "status": 202,
+    "vary": "Origin, Authorization, Accept-Language",
+    "cc": "private, no-store",
+    "body": "{\"ok\":true,\"queued\":true}"
+  },
+  {
+    "name": "Moderation /api/v1/reports unauth -> 401",
+    "status": 401,
+    "vary": "Origin, Authorization, Accept-Language",
+    "cc": "private, no-store",
+    "body": "{\"ok\":false,\"data\":null,\"next_cursor\":null,\"error\":\"Missing or invalid Bearer token\"}"
+  }
+]

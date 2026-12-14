@@ -653,7 +653,7 @@ test('Phase 3 D1 Migrations + Full Smoke Test Gate + Cleanup', async () => {
     assert.equal(books.length, 1);
     assert.equal(
       books[0].r2_manifest_url,
-      'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev/tadabbur/masail/books/bahar-e-shariat/manifest.json'
+      'https://pub-f18a420606b44f68bb6029fc2ecafc26.r2.dev/tadabbur/books/r2_books_manifest.json'
     );
   }
 

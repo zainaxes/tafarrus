@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from '../DecorativeIonicons';
 import {
   ENCORE,
   TABULAR_NUMS_STYLE,
@@ -18,6 +18,7 @@ import {
 } from '../../constants/encoreTheme';
 import { formatDuration, formatPosition } from '../../utils/formatDuration';
 import { useLawaih } from '../../context/LawaihContext';
+import { usePlaybackProgress } from '../../store/playbackProgressStore';
 import { SmartArtwork } from '../SmartArtwork';
 import { ContextMenuModal } from './ContextMenuModal';
 import { getScholarRoleLabel, resolveScholarRole } from '../../utils/catalogHygiene';
@@ -139,6 +140,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
     showToast,
   } = useLawaih();
 
+  const progress = usePlaybackProgress();
   const track = playback.currentTrack;
   const isLive = Boolean(track?.is_live_stream);
   const nextTrack =
@@ -146,11 +148,12 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
       ? playback.queue[playback.queueIndex + 1]
       : null;
   const durationMillis =
-    playback.durationMillis > 0
-      ? playback.durationMillis
+    progress.durationMillis > 0
+      ? progress.durationMillis
       : (track?.duration_sec || 0) * 1000;
   const durationSec = Math.round(durationMillis / 1000);
-  const positionMillis = playback.positionMillis || 0;
+  const positionMillis = progress.positionMillis || 0;
+  const isBuffering = progress.isBuffering;
 
   const catSlug = String(track?.category?.slug || track?.category_slug || '').toLowerCase();
   const isSpokenMode = Boolean(
@@ -315,7 +318,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 border: 'none',
                 padding: 0,
                 cursor: 'pointer',
-                textAlign: 'left',
+                textAlign: 'start',
               }}
             >
               <div style={{ width: 40, height: 40, borderRadius: 6, overflow: 'hidden', flexShrink: 0 }}>
@@ -385,7 +388,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 flexShrink: 0,
               }}
             >
-              {playback.isBuffering ? (
+              {isBuffering ? (
                 <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
               ) : (
                 <Ionicons name={playback.isPlaying ? 'pause' : 'play'} size={18} color={LAWAIH_TOKENS.bgVoid} />
@@ -466,7 +469,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
           </Text>
         </View>
         <TouchableOpacity onPress={togglePlayPause} style={nativeStyles.miniPlayBtn}>
-          {playback.isBuffering ? (
+          {isBuffering ? (
             <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
           ) : (
             <Ionicons name={playback.isPlaying ? 'pause' : 'play'} size={18} color={LAWAIH_TOKENS.bgVoid} />
@@ -811,7 +814,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     display: 'block',
                     width: '100%',
-                    textAlign: 'left',
+                    textAlign: 'start',
                     background: 'transparent',
                     border: 'none',
                     padding: 0,
@@ -980,7 +983,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   flexShrink: 0,
                 }}
               >
-                {playback.isBuffering ? (
+                {isBuffering ? (
                   <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
                 ) : (
                   <Ionicons
@@ -1132,7 +1135,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   flexShrink: 0,
                 }}
               >
-                {playback.isBuffering ? (
+                {isBuffering ? (
                   <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
                 ) : (
                   <Ionicons
@@ -1495,7 +1498,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
           {/* Desktop Persistent Volume Control (>= 1024px) */}
           {showDesktopVolume ? (() => {
             const effVol = playback.isMuted ? 0 : playback.volume;
-            const volIcon: keyof typeof Ionicons.glyphMap =
+            const volIcon: React.ComponentProps<typeof Ionicons>['name'] =
               effVol === 0
                 ? 'volume-mute-outline'
                 : effVol < 0.5
@@ -1690,7 +1693,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                       fontSize: 13,
                       fontWeight: 500,
                       cursor: 'pointer',
-                      textAlign: 'left',
+                      textAlign: 'start',
                     }}
                   >
                     <Ionicons

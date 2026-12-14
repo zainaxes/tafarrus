@@ -3,6 +3,10 @@ import { Platform, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { TABULAR_NUMS_STYLE, Z_INDEX, formatPosition, slugifyLabel } from '../../constants/encoreTheme';
 import { useLawaih } from '../../context/LawaihContext';
+import {
+  playbackProgressStore,
+  usePlaybackPositionSeconds,
+} from '../../store/playbackProgressStore';
 import { Track } from '../../types/catalog';
 import { SmartArtwork } from '../SmartArtwork';
 import { getScholarRoleLabel, resolveScholarRole } from '../../utils/catalogHygiene';
@@ -106,6 +110,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [track, onClose]);
 
+  const currentPosSec = usePlaybackPositionSeconds();
+
   if ((!track && !statsTrack) || Platform.OS !== 'web') return null;
 
   if (!track && statsTrack) {
@@ -156,7 +162,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
 
   const handleShare = () => {
     const baseUrl = `${window.location.origin}/track/${encodeURIComponent(track.id)}`;
-    const sec = Math.floor((playback.positionMillis || 0) / 1000);
+    const sec = Math.floor((playbackProgressStore.getSnapshot().positionMillis || 0) / 1000);
     const url = includeTimestamp && isCurrentTrack && sec > 0 ? `${baseUrl}?t=${sec}` : baseUrl;
     if (navigator.share && !isDesktop) {
       navigator.share({ title: track.title, url }).catch(() => {});
@@ -364,7 +370,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
         {/* Library & Offline Actions */}
         {renderRow(
           isLiked ? 'heart' : 'heart-outline',
-          isLiked ? 'Remove from Liked' : 'Add to Liked',
+          isLiked ? 'Remove from library' : 'Add to library',
           () => {
             toggleLike(track.id);
             onClose();
@@ -495,7 +501,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       type="button"
                       onClick={() => {
                         setLoopPointA();
-                        showToast(`Loop point A set at ${formatPosition(Math.floor(playback.positionMillis / 1000))}`);
+                        showToast(`Loop point A set at ${formatPosition(Math.floor(playbackProgressStore.getSnapshot().positionMillis / 1000))}`);
                       }}
                       style={{
                         flex: 1,
@@ -515,7 +521,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       type="button"
                       onClick={() => {
                         setLoopPointB();
-                        showToast(`Loop point B set at ${formatPosition(Math.floor(playback.positionMillis / 1000))}`);
+                        showToast(`Loop point B set at ${formatPosition(Math.floor(playbackProgressStore.getSnapshot().positionMillis / 1000))}`);
                       }}
                       style={{
                         flex: 1,
@@ -689,7 +695,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
         <div style={{ padding: '2px 0' }}>
           {renderRow('share-social-outline', 'Share', handleShare)}
           {renderRow('code-slash-outline', 'Embed', handleEmbed)}
-          {isCurrentTrack && playback.positionMillis > 1000 && !track.is_live_stream ? (
+          {isCurrentTrack && currentPosSec > 1 && !track.is_live_stream ? (
             <label
               style={{
                 display: 'flex',
@@ -709,7 +715,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                 style={{ accentColor: LAWAIH_TOKENS.accentPrimary, cursor: 'pointer' }}
               />
               <span style={TABULAR_NUMS_STYLE}>
-                Include timestamp ({formatPosition(Math.floor(playback.positionMillis / 1000))})
+                Include timestamp ({formatPosition(currentPosSec)})
               </span>
             </label>
           ) : null}

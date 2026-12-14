@@ -1450,21 +1450,42 @@ export async function buildRouteSeo(url, env, ctx = null) {
         '@graph': [
           {
             '@type': 'AudioObject',
+            '@id': `${canonical}#audio`,
             name: trackTitle,
             description,
+            inLanguage:
+              String(track.category_slug || '').toLowerCase().includes('quran')
+                ? 'ar'
+                : String(track.category_slug || '').toLowerCase().includes('naat')
+                ? 'ur'
+                : 'en',
             url: canonical,
+            contentUrl:
+              track.audio_320k_url && /^https?:\/\//i.test(track.audio_320k_url)
+                ? track.audio_320k_url
+                : `${SITE_URL}/api/audio/stream/${encodeURIComponent(track.id)}`,
+            embedUrl: `${canonical}?embed=1`,
+            encodingFormat: /\.m4a(\?|$)/i.test(String(track.audio_320k_url || ''))
+              ? 'audio/mp4'
+              : 'audio/mpeg',
             image: ogImage,
             thumbnailUrl: ogImage,
             byArtist: artistSchema,
             creator: artistSchema,
-            publisher: { '@id': `${SITE_URL}/#organization` },
+            publisher: {
+              '@type': 'Organization',
+              '@id': `${SITE_URL}/#organization`,
+              name: 'Tafarrus',
+              url: SITE_URL,
+              logo: { '@type': 'ImageObject', url: `${SITE_URL}/pwa-512x512.png` },
+            },
             ...(isoDuration ? { duration: isoDuration } : {}),
             ...(albumName ? { isPartOf: { '@type': 'MusicAlbum', name: albumName } } : {}),
             genre: catName,
             isAccessibleForFree: true,
           },
           buildBreadcrumbSchema([
-            { name: 'Taffarus', url: `${SITE_URL}/` },
+            { name: 'Tafarrus', url: `${SITE_URL}/` },
             { name: catName, url: `${SITE_URL}${catHub.path}` },
             { name: trackTitle, url: canonical },
           ]),
@@ -1552,18 +1573,34 @@ export async function buildRouteSeo(url, env, ctx = null) {
             '@graph': [
               {
                 '@type': isNativeVideo ? 'VideoObject' : 'AudioObject',
+                '@id': `${canonical}#audio`,
                 name: clipTitle,
                 description,
+                inLanguage:
+                  String(tr.category_slug || '').toLowerCase().includes('quran')
+                    ? 'ar'
+                    : String(tr.category_slug || '').toLowerCase().includes('naat')
+                    ? 'ur'
+                    : 'en',
                 url: canonical,
+                contentUrl: `${SITE_URL}/api/audio/stream/${encodeURIComponent(tr.id)}`,
+                embedUrl: `${canonical}?embed=1`,
+                encodingFormat: isNativeVideo ? 'video/mp4' : 'audio/mpeg',
                 thumbnailUrl: ogImage,
                 image: ogImage,
                 ...(isoDuration ? { duration: isoDuration } : {}),
                 byArtist: { '@type': 'Person', name: creatorName },
-                publisher: { '@id': `${SITE_URL}/#organization` },
+                publisher: {
+                  '@type': 'Organization',
+                  '@id': `${SITE_URL}/#organization`,
+                  name: 'Tafarrus',
+                  url: SITE_URL,
+                  logo: { '@type': 'ImageObject', url: `${SITE_URL}/pwa-512x512.png` },
+                },
                 isAccessibleForFree: true,
               },
               buildBreadcrumbSchema([
-                { name: 'Taffarus', url: `${SITE_URL}/` },
+                { name: 'Tafarrus', url: `${SITE_URL}/` },
                 { name: 'Clips', url: `${SITE_URL}/clips` },
                 { name: clipTitle, url: canonical },
               ]),

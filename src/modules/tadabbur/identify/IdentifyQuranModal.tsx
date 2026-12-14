@@ -16,6 +16,7 @@ import { useIdentifyOrchestrator } from './useIdentifyOrchestrator';
 import type { VerifiedMushafCandidate } from './types';
 
 const ARABIC_FONT = "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
+const URDU_FONT = "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif";
 const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
 
 function formatTimestampMmSs(ms: number): string {
@@ -129,7 +130,8 @@ export interface IdentifyQuranModalProps {
   apiBaseUrl?: string;
   onPauseExternalAudio?: () => Promise<void> | void;
   requestWakeLock?: () => Promise<() => void>;
-  onNavigateToAyah: (target: { surah: number; ayah: number; word?: number }) => void;
+  onNavigateToAyah: (target: { surah: number; ayah: number; word?: number; autoPlay?: boolean }) => void;
+  onPlayRecitation?: (target: { surah: number; ayah: number }) => Promise<void> | void;
   onPlayExternalTrack?: (trackId: string, startSec: number) => Promise<void> | void;
 }
 
@@ -140,6 +142,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
   onPauseExternalAudio,
   requestWakeLock,
   onNavigateToAyah,
+  onPlayRecitation,
   onPlayExternalTrack,
 }) => {
   const ringRef = useRef<HTMLDivElement | null>(null);
@@ -739,33 +742,90 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 margin: 0,
                 fontFamily: ARABIC_FONT,
                 fontSize: 22,
-                lineHeight: 1.9,
+                lineHeight: 2.2,
+                letterSpacing: 0,
+                fontSynthesis: 'none',
+                unicodeBidi: 'isolate',
                 color: '#E5E5E7',
-                textAlign: 'right',
+                textAlign: 'end',
               }}
             >
               {orchestrator.lockedMatch.arabicVerse}
             </p>
 
-            <button
-              type="button"
-              data-testid="identify-open-locked"
-              className="identify-modal-btn"
-              onClick={() => selectCandidate(orchestrator.lockedMatch!)}
-              style={{
-                height: 44,
-                width: '100%',
-                borderRadius: 8,
-                border: '1px solid #348888',
-                backgroundColor: '#162424',
-                color: '#E5E5E7',
-                fontSize: 13.5,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Open in Mushaf
-            </button>
+            {orchestrator.lockedMatch.translationUr ? (
+              <p
+                dir="rtl"
+                lang="ur"
+                data-testid="identify-locked-urdu"
+                style={{
+                  margin: 0,
+                  fontFamily: URDU_FONT,
+                  fontSize: 15,
+                  lineHeight: 2.35,
+                  letterSpacing: 0,
+                  fontSynthesis: 'none',
+                  unicodeBidi: 'isolate',
+                  overflow: 'visible',
+                  color: '#8E9696',
+                  textAlign: 'end',
+                }}
+              >
+                {orchestrator.lockedMatch.translationUr}
+              </p>
+            ) : null}
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <button
+                type="button"
+                data-testid="identify-open-locked"
+                className="identify-modal-btn"
+                onClick={() => selectCandidate(orchestrator.lockedMatch!)}
+                style={{
+                  flex: 1,
+                  minWidth: 160,
+                  height: 44,
+                  padding: '0 14px',
+                  borderRadius: 8,
+                  border: '1px solid #348888',
+                  backgroundColor: '#162424',
+                  color: '#E5E5E7',
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Open in Quran Reader at Ayah
+              </button>
+              <button
+                type="button"
+                data-testid="identify-play-recitation"
+                className="identify-modal-btn"
+                onClick={() => {
+                  const match = orchestrator.lockedMatch!;
+                  if (onPlayRecitation) {
+                    onClose();
+                    void onPlayRecitation({ surah: match.surah, ayah: match.ayah });
+                  } else {
+                    onClose();
+                    onNavigateToAyah({ surah: match.surah, ayah: match.ayah, word: match.word, autoPlay: true });
+                  }
+                }}
+                style={{
+                  height: 44,
+                  padding: '0 16px',
+                  borderRadius: 8,
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  backgroundColor: '#1C1D20',
+                  color: '#E5E5E7',
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Play Recitation
+              </button>
+            </div>
           </div>
         ) : null}
 

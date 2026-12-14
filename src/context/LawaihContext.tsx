@@ -53,6 +53,10 @@ import {
   toggleProfileFollow,
 } from '../services/collectionService';
 import {
+  consumePendingAuthIntent,
+  savePendingAuthIntent,
+} from '../utils/pendingAuthIntent';
+import {
   exportLibraryBackup,
   getCustomPlaylists,
   getLikedTrackIds,
@@ -83,7 +87,12 @@ import {
   removeRemotePlaylistItem,
 } from '../services/exploreAndPlaylistService';
 import { getApiOrigin } from '../platform/detect';
-import { clearCategoryFeedCache } from '../components/CategoryBrowseView';
+import { clearCategoryFeedCache } from '../types/categories';
+import { creatorSupabase } from '../services/creatorService';
+import {
+  handleAuthSessionTransition,
+  registerSessionResetHandler,
+} from '../utils/sessionPurge';
 
 interface SharedPlaylistView {
   name: string;
@@ -389,6 +398,111 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [playback.error, showToast]);
 
+  const signedInUserIdRef = useRef<string | null>(null);
+
+  const replayPendingAuthIntent = useCallback(async () => {
+    const intent = consumePendingAuthIntent();
+    if (!intent) return;
+
+    // Restore original returnPath without disturbing active playback
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      try {
+        const currentPath = `${window.location.pathname || '/'}${window.location.search || ''}`;
+        if (
+          intent.returnPath &&
+          intent.returnPath !== currentPath &&
+          !intent.returnPath.startsWith('/auth')
+        ) {
+          window.history.replaceState(null, '', intent.returnPath);
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        }
+      } catch {
+        // Ignore restricted history APIs
+      }
+    }
+
+    if (intent.type === 'like_track') {
+      setLikedTrackIds((prev) => {
+        const next = prev.includes(intent.trackId) ? prev : [intent.trackId, ...prev];
+        saveLikedTrackIds(next).catch(() => {});
+        return next;
+      });
+      toggleCollectionItem('liked_track', 'track', intent.trackId).catch(() => {});
+      showToast('Added to Liked');
+      return;
+    }
+
+    if (intent.type === 'save_track') {
+      const key = makeCollectionKey('save_for_later', 'track', intent.trackId);
+      setSavedCollectionKeys((prev) => {
+        const next = new Set(prev);
+        next.add(key);
+        return next;
+      });
+      toggleCollectionItem('save_for_later', 'track', intent.trackId).catch(() => {});
+      showToast('Saved to your library');
+      return;
+    }
+
+    if (intent.type === 'add_to_playlist' && intent.playlistId) {
+      const targetPlaylistId = intent.playlistId;
+      setPlaylists((prev) => {
+        const next = prev.map((p) => {
+          if (p.id !== targetPlaylistId || p.trackIds.includes(intent.trackId)) return p;
+          return { ...p, trackIds: [...p.trackIds, intent.trackId], updatedAt: Date.now() };
+        });
+        saveCustomPlaylists(next).catch(() => {});
+        return next;
+      });
+      addRemotePlaylistItem(targetPlaylistId, intent.trackId).catch(() => {});
+      showToast('Saved to playlist');
+    }
+  }, [showToast]);
+
+  // AUD-AUTH-001: Reset in-memory user library/likes/playlists/queue on sign-out or account switch
+  useEffect(() => {
+    const unregister = registerSessionResetHandler(() => {
+      setLikedTrackIds([]);
+      setDislikedTrackIds([]);
+      setRecentTrackIds([]);
+      setFollowedScholarIds([]);
+      setPlaylists([]);
+      setSavedCollectionKeys(new Set());
+      setDownloads([]);
+      setOfflineBooks([]);
+      setPersonalizedFeed(null);
+      setHomeRecFeed(null);
+      setSaveToPlaylistTrack(null);
+      setSharedPlaylist(null);
+      seenHomeTrackIdsRef.current = [];
+    });
+
+    const onSessionUser = async (uid: string | null) => {
+      const prevUid = signedInUserIdRef.current;
+      signedInUserIdRef.current = uid;
+      await handleAuthSessionTransition(uid);
+      if (uid && uid !== prevUid) {
+        await replayPendingAuthIntent();
+      }
+    };
+
+    creatorSupabase.auth
+      .getSession()
+      .then(({ data }) => {
+        void onSessionUser(data.session?.user?.id ?? null);
+      })
+      .catch(() => {});
+
+    const { data: authSub } = creatorSupabase.auth.onAuthStateChange((_event, nextSession) => {
+      void onSessionUser(nextSession?.user?.id ?? null);
+    });
+
+    return () => {
+      unregister();
+      authSub.subscription.unsubscribe();
+    };
+  }, [replayPendingAuthIntent]);
+
   // One-time post-install onboarding check & followed-scholars hydration on native mobile ONLY
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -475,6 +589,9 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     ): Promise<boolean> => {
       const key = makeCollectionKey(bucket, entityType, entityId);
       const wasSaved = savedCollectionKeys.has(key);
+      if (!wasSaved && entityType === 'track' && !signedInUserIdRef.current) {
+        savePendingAuthIntent({ type: 'save_track', trackId: entityId });
+      }
       setSavedCollectionKeys((prev) => {
         const next = new Set(prev);
         if (wasSaved) next.delete(key);
@@ -833,7 +950,36 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     refreshDownloads();
     loadLocalUserState();
 
-    const unsubMedia = mediaEngine.subscribe(setPlayback);
+    const unsubMedia = mediaEngine.subscribe((next) => {
+      setPlayback((prev) => {
+        if (
+          prev.currentTrack === next.currentTrack &&
+          prev.queue === next.queue &&
+          prev.queueIndex === next.queueIndex &&
+          prev.isPlaying === next.isPlaying &&
+          prev.mode === next.mode &&
+          prev.playbackRate === next.playbackRate &&
+          prev.volume === next.volume &&
+          prev.isMuted === next.isMuted &&
+          prev.isShuffle === next.isShuffle &&
+          prev.repeatMode === next.repeatMode &&
+          prev.isOfflinePlayback === next.isOfflinePlayback &&
+          prev.sleepTimerEndsAt === next.sleepTimerEndsAt &&
+          prev.sleepTimerEndOfTrack === next.sleepTimerEndOfTrack &&
+          prev.abLoop === next.abLoop &&
+          prev.sourceLabel === next.sourceLabel &&
+          prev.error === next.error
+        ) {
+          return prev;
+        }
+        return {
+          ...next,
+          positionMillis: 0,
+          durationMillis: 0,
+          isBuffering: false,
+        };
+      });
+    });
     const unsubNet = subscribeNetworkStatus(setIsOnline);
 
     // Handle shared playlist deep links
@@ -960,6 +1106,9 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     async (trackId: string) => {
       setLikedTrackIds((prev) => {
         const exists = prev.includes(trackId);
+        if (!exists && !signedInUserIdRef.current) {
+          savePendingAuthIntent({ type: 'like_track', trackId });
+        }
         const next = exists ? prev.filter((id) => id !== trackId) : [trackId, ...prev];
         saveLikedTrackIds(next).catch(() => {});
         if (!exists) {
@@ -1173,6 +1322,9 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const addTrackToPlaylist = useCallback(
     async (playlistId: string, trackId: string) => {
+      if (!signedInUserIdRef.current) {
+        savePendingAuthIntent({ type: 'add_to_playlist', trackId, playlistId });
+      }
       setPlaylists((prev) => {
         const target = prev.find((p) => p.id === playlistId);
         const next = prev.map((p) => {

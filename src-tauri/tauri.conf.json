@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://tafarrus.com https://media.tafarrus.com https://lawaih.zainaxes.com https://lawaihmedia.zainaxes.com; img-src 'self' data: blob: https://tafarrus.com https://media.tafarrus.com https://lawaih.zainaxes.com https://lawaihmedia.zainaxes.com https://*.archive.org https://nnfziizfwyicqfddckyk.supabase.co; media-src 'self' blob: https://media.tafarrus.com https://lawaihmedia.zainaxes.com https://*.archive.org https://nnfziizfwyicqfddckyk.supabase.co; connect-src 'self' https://tafarrus.com https://creator.tafarrus.com https://media.tafarrus.com https://lawaih.zainaxes.com https://creator.lawaih.zainaxes.com https://lawaihmedia.zainaxes.com https://nnfziizfwyicqfddckyk.supabase.co wss://nnfziizfwyicqfddckyk.supabase.co https://*.archive.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
     }
   },
   "bundle": {

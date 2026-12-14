@@ -1113,11 +1113,14 @@ def main() -> None:
         print("No matching editions found in PHASE_1_CATALOG.", file=sys.stderr)
         sys.exit(1)
 
-    cf_account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
-    cf_token = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
-    cf_d1_id = os.environ.get("CLOUDFLARE_D1_DATABASE_ID", "b52360a4-69c0-46ec-9d91-483a31d3f7d6").strip()
+    cf_account = (os.environ.get("CLOUDFLARE_ACCOUNT_ID") or os.environ.get("CF_ACCOUNT_ID") or "").strip()
+    cf_token = (os.environ.get("CLOUDFLARE_API_TOKEN") or os.environ.get("CF_API_TOKEN") or "").strip()
+    cf_d1_id = (os.environ.get("CLOUDFLARE_D1_DATABASE_ID") or os.environ.get("D1_DATABASE_ID") or "").strip()
     if (args.ingest_d1 or args.embed_vectorize) and not (cf_account and cf_token):
         print("ERROR: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required for --ingest-d1 / --embed-vectorize.", file=sys.stderr)
+        sys.exit(1)
+    if args.ingest_d1 and not cf_d1_id:
+        print("ERROR: CLOUDFLARE_D1_DATABASE_ID is required for --ingest-d1 (no silent legacy UUID fallback).", file=sys.stderr)
         sys.exit(1)
 
     registry_entries: List[Dict[str, Any]] = []

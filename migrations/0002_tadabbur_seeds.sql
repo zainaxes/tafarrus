@@ -305,7 +305,7 @@ INSERT INTO hadith_books (
   collection_tier, total_hadiths, cover_accent_color, display_order, is_published
 ) VALUES
   ('sahih-bukhari', 'Sahih al-Bukhari', 'صحیح بخاری', 'صحيح البخاري', 'Imam Muhammad ibn Ismail al-Bukhari', 'امام محمد بن اسماعیل بخاری رحمۃ اللہ علیہ', 1, 7563, '#D4AF37', 1, 0),
-  ('sahih-muslim', 'Sahih Muslim', 'صحیح مسلم', 'صحيح مسلم', 'Imam Muslim ibn al-Hajjaj al-Naysaburi', 'امام مسلم بن حجاج نیشاپوری رحمۃ اللہ علیہ', 1, 7563, '#14B8A6', 2, 0),
+  ('sahih-muslim', 'Sahih Muslim', 'صحیح مسلم', 'صحيح مسلم', 'Imam Muslim ibn al-Hajjaj al-Naysaburi', 'امام مسلم بن حجاج نیشاپوری رحمۃ اللہ علیہ', 1, 0, '#14B8A6', 2, 0),
   ('sunan-abi-dawud', 'Sunan Abi Dawud', 'سنن ابی داؤد', 'سنن أبي داود', 'Imam Abu Dawud Sulayman al-Sijistani', 'امام ابو داؤد سلیمان سجستانی رحمۃ اللہ علیہ', 2, 5274, '#3B82F6', 3, 0),
   ('jami-tirmidhi', 'Jami'' at-Tirmidhi', 'جامع ترمذی', 'جامع الترمذي', 'Imam Abu Isa Muhammad at-Tirmidhi', 'امام ابو عیسیٰ محمد ترمذی رحمۃ اللہ علیہ', 2, 3956, '#8B5CF6', 4, 0),
   ('sunan-nasai', 'Sunan an-Nasa''i', 'سنن نسائی', 'سنن النسائي', 'Imam Ahmad ibn Shu''ayb an-Nasa''i', 'امام احمد بن شعیب نسائی رحمۃ اللہ علیہ', 2, 5758, '#10B981', 5, 0),
@@ -317,6 +317,6 @@ ON CONFLICT(slug) DO UPDATE SET
   compiler_en = excluded.compiler_en,
   compiler_ur = excluded.compiler_ur,
   collection_tier = excluded.collection_tier,
-  total_hadiths = excluded.total_hadiths,
+  total_hadiths = CASE WHEN hadith_books.is_published = 1 THEN hadith_books.total_hadiths ELSE excluded.total_hadiths END,
   cover_accent_color = excluded.cover_accent_color,
   display_order = excluded.display_order;

@@ -1,0 +1,176 @@
+[
+  {
+    "name": "1. Retired /api/guide/chat",
+    "status": 404,
+    "headers": {
+      "acao": null,
+      "vary": "Origin, Authorization, Accept-Language",
+      "cc": "no-store",
+      "csp": null,
+      "loc": null
+    },
+    "body": "{\"ok\":false,\"error\":\"Not found\"}"
+  },
+  {
+    "name": "2. Typo domain 301 taffarus.com -> tafarrus.com",
+    "status": 404,
+    "headers": {
+      "acao": null,
+      "vary": "Origin, Authorization, Accept-Language",
+      "cc": "no-store",
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflarei",
+      "loc": null
+    },
+    "body": "<html><head><title>Recording Not Found · Taffarus</title>    <meta name=\"robots\" content=\"noindex, follow\" />\n  </head><body>OK</body></html>"
+  },
+  {
+    "name": "3. Stripe webhook missing secret -> fail closed",
+    "status": 404,
+    "headers": {
+      "acao": null,
+      "vary": "Origin, Authorization, Accept-Language",
+      "cc": "private, no-store",
+      "csp": null,
+      "loc": null
+    },
+    "body": "{\"ok\":false,\"error\":\"Not found\"}"
+  },
+  {
+    "name": "4. Paddle webhook missing secret -> fail closed",
+    "status": 404,
+    "headers": {
+      "acao": null,
+      "vary": "Origin, Authorization, Accept-Language",
+      "cc": "private, no-store",
+      "csp": null,
+      "loc": null
+    },
+    "body": "{\"ok\":false,\"error\":\"Not found\"}"
+  },
+  {
+    "name": "5. Voice search unauth -> 401",
+    "status": 401,
+    "headers": {
+      "acao": null,
+      "vary": "Origin, Authorization, Accept-Language",
+      "cc": "private, no-store",
+      "csp": null,
+      "loc": null
+    },
+    "body": "{\"ok\":false,\"data\":null,\"next_cursor\":null,\"error\":\"Missing or invalid Bearer token\"}"
+  },
+  {
+    "name": "6. Identify audio bad MIME -> 415",
+    "status": 415,
+    "headers": {
+      "acao": null,
+      "vary": "Origin",
+      "cc": "no-store",
+      "csp": null,
+      "loc": null
+    },
+    "body": "{\"ok\":false,\"error\":\"Expected multipart/form-data with audio field.\"}"
+  },
+  {
+    "name": "7. CORS evil origin on /api/identify/audio",
+    "status": 204,
+    "headers": {
+      "acao": null,
+      "vary": "Origin",
+      "cc": null,
+      "csp": null,
+      "loc": null
+    },
+    "body": ""
+  },
+  {
+    "name": "8. CORS allowed origin on /api/identify/audio",
+    "status": 204,
+    "headers": {
+      "acao": "https://tafarrus.com",
+      "vary": "Origin",
+      "cc": null,
+      "csp": null,
+      "loc": null
+    },
+    "body": ""
+  },
+  {
+    "name": "9. Missing /track/<uuid> SSR status",
+    "status": 404,
+    "headers": {
+      "acao": null,
+      "vary": "Origin, Authorization, Accept-Language",
+      "cc": "no-store",
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflarei",
+      "loc": null
+    },
+    "body": "<html><head><title>Recording Not Found · Taffarus</title>    <meta name=\"robots\" content=\"noindex, follow\" />\n  </head><body>OK</body></html>"
+  },
+  {
+    "name": "10. Missing /scholar/<slug> SSR status",
+    "status": 404,
+    "headers": {
+      "acao": null,
+      "vary": "Origin, Authorization, Accept-Language",
+      "cc": "no-store",
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflarei",
+      "loc": null
+    },
+    "body": "<html><head><title>Scholar Not Found · Taffarus</title>    <meta name=\"robots\" content=\"noindex, follow\" />\n  </head><body>OK</body></html>"
+  },
+  {
+    "name": "11. /robots.txt",
+    "status": 200,
+    "headers": {
+      "acao": null,
+      "vary": null,
+      "cc": "public, max-age=3600",
+      "csp": null,
+      "loc": null
+    },
+    "body": "User-agent: *\nAllow: /\nAllow: /explore\nAllow: /clips\nAllow: /books\nAllow: /book/\nAllow: /scholars\nAllow: /scholar/\nAllow: /quran\nAllow: /naats\nAllow: /bayans\nAllow: /azkar\nAllow: /nasheeds\nAllow: /radios\nAllow: /track/\nA"
+  },
+  {
+    "name": "12. /llms.txt",
+    "status": 200,
+    "headers": {
+      "acao": null,
+      "vary": null,
+      "cc": "public, max-age=3600",
+      "csp": null,
+      "loc": null
+    },
+    "body": "# Taffarus\n\nTaffarus is an Islamic knowledge and media platform founded in 2026 by Zain Ul Abidin under ZainAxes, headquartered in Layyah, Pakistan. Built to serve as a single reliable reference for Muslims worldwide, Ta"
+  },
+  {
+    "name": "13. /sitemap.xml",
+    "status": 200,
+    "headers": {
+      "acao": null,
+      "vary": null,
+      "cc": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
+      "csp": null,
+      "loc": null
+    },
+    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <sitemap>\n    <loc>https://taffarus.com/sitemaps/static.xml</loc>\n    <lastmod>2026-12-12</lastmod>\n  </sitemap>"
+  },
+  {
+    "name": "14. /api/moderation/report unauth",
+    "status": 404,
+    "headers": {
+      "acao": null,
+      "vary": "Origin, Authorization, Accept-Language",
+      "cc": "no-store",
+      "csp": null,
+      "loc": null
+    },
+    "body": "{\"ok\":false,\"error\":\"Not found\"}"
+  },
+  {
+    "name": "15. Pages _middleware /track/missing",
+    "status": 404,
+    "csp": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflarei",
+    "vary": null
+  }
+]

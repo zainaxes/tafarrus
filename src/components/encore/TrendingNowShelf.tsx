@@ -63,7 +63,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
 
   const visibleTracks = pages[page] || [];
 
-  const renderRow = (track: Track) => {
+  const renderRow = (track: Track, idx: number) => {
     const isActive = currentTrackId === track.id;
     const isActivePlaying = isActive && isPlaying;
     const creatorName = track.reciter?.name || 'Taffarus';
@@ -372,7 +372,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                   minWidth: 0,
                 }}
               >
-                {pg.map(renderRow)}
+                {pg.map((t, i) => renderRow(t, idx === 0 ? i : 100))}
               </div>
             ))}
           </div>
@@ -387,7 +387,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
               rowGap: 4,
             }}
           >
-            {visibleTracks.map(renderRow)}
+            {visibleTracks.map((t, i) => renderRow(t, i))}
           </div>
         )}
       </section>

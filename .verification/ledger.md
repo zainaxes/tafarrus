@@ -1,0 +1,16 @@
+# Permanent Finding Ledger
+
+| ID | Title | Severity | Status | First Run | Last Run | Latest Evidence | Replay Check | Disposition |
+|---|---|---|---|---|---|---|---|---|
+| `F-001` | `POST /api/reports` shadowed by unauthenticated `explore.ts` handler returning fake `202` | P0 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-008` | `.verification/checks/F-001-reports-auth-bypass.ts` | Must fix |
+| `F-002` | `.github/workflows/release-gates.yml` crashes (`bun run` vs `bun test`) & `deploy-web-app.yml` bypasses gates | P1 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-002` | `bun run scripts/phase4-nastaleeq-err-a11y.test.ts` | Must fix |
+| `F-003` | Split-brain domain/brand (`taffarus.com` vs `tafarrus.com`), unwired 301 redirect, stale sitemap & legacy `lawaih.zainaxes.com` | P1 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-007` | `worker.fetch` typo 301 + `/sitemap.xml` | Must fix |
+| `F-004` | Missing Android `CAMERA` permission, App Links host mismatch, Tauri updater vs CSP mismatch | P1 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-011` | `AndroidManifest.xml` & `tauri.conf.json` audit | Must fix |
+| `F-005` | Cold-load bundle exceeds cap (`416.31 KB` gz `AppEntry`) + duplicate `390 KB x 2` `Ionicons.ttf` & uncounted `207 KB` `__common` | P1 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-003`, `E-004` | `bun run verify:gates` + Playwright `perfEntries` | Must fix |
+| `F-006` | Rendered Arabic/Urdu category badges apply `letter-spacing: 1px`, `line-height: normal`, `dir: ltr` | P1 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-005` | Playwright computed-style audit on Home book badges | Must fix |
+| `F-007` | PUA Ionicon glyphs leak into Chromium accessible button names (false-positive unit test) | P1 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-004` | Playwright accessibility snapshot check | Must fix |
+| `F-008` | 4 failing tests across 37-file corpus (`235 pass / 4 fail`: 3 stale assertions + missing R2 manifest) | P2 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-002` | `bun test scripts/ src/modules/` | Should fix |
+| `F-009` | 11 interactive controls `< 24px` tall on mobile `360x800` | P2 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-006` | Playwright `360x800` rect scan | Should fix |
+| `F-010` | Unsolicited lyrics/home prefetch on `/tadabbur` & `/courses` + legacy `lawaihmedia.zainaxes.com` catalog URLs | P2 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-004`, `E-006` | Playwright `/tadabbur` network trace | Should fix |
+| `F-011` | Legacy Cloudflare IDs & retired Vectorize bindings in `wrangler.toml`; stale `README.md` (`ios/`, wrong OTA env var) | P2 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-011` | `wrangler.toml` & `README.md` diff | Should fix |
+| `F-012` | `public/og-image.png` is `801 KB` uncompressed; `public/_headers` omits static CSP/HSTS | P3 | OPEN | `2026-12-12T104147Z-verify-001` | `2026-12-12T104147Z-verify-001` | `E-011` | `ls -la public/og-image.png` & `public/_headers` | Later |

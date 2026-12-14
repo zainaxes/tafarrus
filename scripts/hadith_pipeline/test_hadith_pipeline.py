@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 PIPELINE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PIPELINE_DIR.parents[1]
@@ -15,7 +17,12 @@ if str(PIPELINE_DIR) not in sys.path:
 
 from apply_curated_tags import CuratedHadithTagger, load_seeded_hadith_topics
 from audit_translations import audit_english_translation
-from run_hadith_ingest import transform_book_editions
+from run_hadith_ingest import (
+    CloudflareEdgeClient,
+    hadith_number_sort_key,
+    normalize_hadith_number,
+    transform_book_editions,
+)
 from sunni_grading_lock import (
     DENYLIST_SQL_AUDIT_QUERY,
     assert_zero_denylisted_entries,
@@ -187,6 +194,95 @@ class HadithPipelineTests(unittest.TestCase):
         audit_rows = conn.execute(DENYLIST_SQL_AUDIT_QUERY).fetchall()
         self.assertEqual(len(audit_rows), 0, "Zero denylisted graders may exist in D1 hadith_entries")
         conn.close()
+
+    def test_sub_hadith_ordering_published_counts_and_wave2_grader_strip(self) -> None:
+        self.assertEqual(normalize_hadith_number(1.0), ("1", 1))
+        self.assertEqual(normalize_hadith_number("93.01"), ("93.01", 93))
+        self.assertEqual(normalize_hadith_number("12a"), ("12a", 12))
+
+        raw_nums = ["93.11", "93.02", "93.1", "93", "93.09", "93.01", "12b", "12", "12a"]
+        ordered = sorted(raw_nums, key=hadith_number_sort_key)
+        self.assertEqual(ordered, ["12", "12a", "12b", "93", "93.01", "93.02", "93.09", "93.1", "93.11"])
+
+        tagger = CuratedHadithTagger()
+        ar_data = {
+            "metadata": {"sections": {"1": "الطهارة"}},
+            "hadiths": [
+                {"hadithnumber": "93.1", "text": "حديث ٩٣.١", "reference": {"book": 1, "hadith": 3}},
+                {"hadithnumber": "93.01", "text": "حديث ٩٣.٠١", "reference": {"book": 1, "hadith": 1}},
+                {"hadithnumber": "93.02", "text": "حديث ٩٣.٠٢", "reference": {"book": 1, "hadith": 2}},
+            ],
+        }
+        en_data = {
+            "metadata": {"sections": {"1": "Purification"}},
+            "hadiths": [
+                {
+                    "hadithnumber": "93.01",
+                    "text": "Narrated Abu Hurairah: Clean narration with Al-Albani grade stripped.",
+                    "grades": [{"name": "Al-Albani", "grade": "Sahih"}],
+                    "reference": {"book": 1, "hadith": 1},
+                },
+                {
+                    "hadithnumber": "93.02",
+                    "text": "Narrated Anas: Flagged polemical [Note by Al-Albani: interpolation].",
+                    "grades": [{"name": "Al-Albani", "grade": "Sahih"}],
+                    "reference": {"book": 1, "hadith": 2},
+                },
+                {
+                    "hadithnumber": "93.1",
+                    "text": "Narrated Jabir: Clean narration with Zubair Ali Zai stripped.",
+                    "grades": [{"name": "Zubair Ali Zai", "grade": "Hasan"}],
+                    "reference": {"book": 1, "hadith": 3},
+                },
+            ],
+        }
+        chapters, entries, stats = transform_book_editions(
+            "sunan-abi-dawud", ar_data, en_data, {"hadiths": [], "metadata": {}}, tagger
+        )
+        # Entries sorted deterministically: 93.01 -> 93.02 -> 93.1
+        self.assertEqual([e.hadith_number for e in entries], ["93.01", "93.02", "93.1"])
+        # Stripping denylisted graders leaves clean entries published with (None, None) grading
+        self.assertEqual(entries[0].verification_status, "published")
+        self.assertIsNone(entries[0].classical_grade)
+        self.assertIsNone(entries[0].classical_grader)
+        self.assertEqual(entries[1].verification_status, "draft")
+        self.assertEqual(entries[2].verification_status, "published")
+        # Chapter hadith_count counts ONLY published rows (2, not 3)
+        self.assertEqual(stats["published"], 2)
+        self.assertEqual(stats["draft_flagged"], 1)
+        self.assertEqual(chapters[0].hadith_count, 2)
+
+    def test_corpus_bump_sends_authorization_bearer_header(self) -> None:
+        import run_hadith_ingest
+
+        env = {
+            "CLOUDFLARE_ACCOUNT_ID": "acct_test",
+            "CLOUDFLARE_API_TOKEN": "cf_token_test",
+            "CLOUDFLARE_D1_DATABASE_ID": "db_test_id",
+            "TADABBUR_ADMIN_API_URL": "https://tafarrus.com",
+            "TADABBUR_ADMIN_TOKEN": "super_secret_admin",
+        }
+        fake_session = mock.Mock()
+        fake_session.headers = {}
+        fake_resp = mock.Mock()
+        fake_resp.raise_for_status = mock.Mock()
+        fake_session.post = mock.Mock(return_value=fake_resp)
+        fake_requests = mock.Mock()
+        fake_requests.Session = mock.Mock(return_value=fake_session)
+
+        with (
+            mock.patch.dict(os.environ, env, clear=False),
+            mock.patch.object(run_hadith_ingest, "requests", fake_requests),
+        ):
+            client = CloudflareEdgeClient()
+            client.bump_corpus_version()
+
+            fake_session.post.assert_called_once()
+            called_url = fake_session.post.call_args.args[0]
+            called_headers = fake_session.post.call_args.kwargs["headers"]
+            self.assertEqual(called_url, "https://tafarrus.com/api/tadabbur/admin/corpus-bump")
+            self.assertEqual(called_headers.get("Authorization"), "Bearer super_secret_admin")
+            self.assertNotIn("X-Admin-Token", called_headers)
 
 
 if __name__ == "__main__":

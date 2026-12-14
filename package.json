@@ -1,5 +1,5 @@
 {
-  "name": "taffarus",
+  "name": "tafarrus",
   "version": "1.0.32",
   "description": "Taffarus — Free, zero-ads Ahl-us-Sunnah Islamic Audio, Quran Tadabbur, Hadith, Masail & Books",
   "homepage": "https://taffarus.com",
@@ -20,6 +20,8 @@
     "build:ota": "node scripts/generate-ota-update.js",
     "build:synced": "SYNC_ANDROID_OTA=1 node scripts/build-web-and-ota.js",
     "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "verify:gates": "bun run scripts/ci-release-gates.ts",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web --port 3000 --host lan",
@@ -124,6 +126,12 @@
     "eslint-plugin-react-native": "^4.0.0",
     "prettier": "^2.8.4",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "decode-uri-component": "^0.5.1"
+  },
+  "resolutions": {
+    "decode-uri-component": "^0.5.1"
   },
   "prettier": {
     "singleQuote": true,

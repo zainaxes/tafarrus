@@ -53,19 +53,21 @@ function sanitizeCanonicalId(raw: unknown): string | null {
 
 function safeParseGradesJson(raw: unknown): Array<{ name: string; grade: string }> {
   if (typeof raw !== 'string' || !raw.trim()) return [];
+  let parsed: unknown = null;
   try {
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
-      .map((item) => ({
-        name: String(item.name ?? '').trim(),
-        grade: String(item.grade ?? '').trim(),
-      }))
-      .filter((item) => item.name.length > 0);
-  } catch {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    console.warn('[hadithPackRoutes] invalid sunni_grades_json', err);
     return [];
   }
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => ({
+      name: String(item.name ?? '').trim(),
+      grade: String(item.grade ?? '').trim(),
+    }))
+    .filter((item) => item.name.length > 0);
 }
 
 interface HadithTranslationJoinedRow {
@@ -590,8 +592,9 @@ export async function handleHadithTranslationsSearch(
         .bind(...params)
         .all<{ id: number }>();
       return (ftsRes.results || []).map((r) => String(r.id));
-    } catch {
-      return [];
+    } catch (err) {
+      console.warn('[hadithPackRoutes] FTS query degraded; falling back to vector search', err);
+      return [] as string[];
     }
   })();
 

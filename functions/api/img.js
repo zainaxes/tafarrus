@@ -37,7 +37,6 @@ const ALLOWED_IMAGE_HOST_SUFFIXES = [
   'ytimg.com',
   'googleusercontent.com',
   'ggpht.com',
-  'unsplash.com',
   'rehmani.net',
   'ghazali.org',
   'banglakitab.com',
@@ -122,6 +121,13 @@ export async function onRequestGet(context) {
     return jsonErr(400, 'Invalid or disallowed image URL');
   }
 
+  const rawW = Number(reqUrl.searchParams.get('w') || 0);
+  const rawQ = Number(reqUrl.searchParams.get('q') || 75);
+  const resizeWidth =
+    Number.isFinite(rawW) && rawW >= 64 ? Math.min(1200, Math.round(rawW)) : null;
+  const resizeQuality =
+    Number.isFinite(rawQ) && rawQ >= 50 ? Math.min(90, Math.round(rawQ)) : 75;
+
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const cacheKey = new Request(reqUrl.toString(), { method: 'GET' });
   if (cache) {
@@ -133,14 +139,25 @@ export async function onRequestGet(context) {
   let upstream = null;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
     try {
-      upstream = await fetch(currentUrl.toString(), {
+      const fetchInit = {
         method: 'GET',
         redirect: 'manual',
         headers: {
           'User-Agent': 'TaffarusMediaProxy/1.0 (+https://taffarus.com)',
           Accept: 'image/avif,image/webp,image/apng,image/jpeg,image/png,*/*;q=0.8',
         },
-      });
+      };
+      if (resizeWidth) {
+        fetchInit.cf = {
+          image: {
+            width: resizeWidth,
+            quality: resizeQuality,
+            fit: 'scale-down',
+            format: 'auto',
+          },
+        };
+      }
+      upstream = await fetch(currentUrl.toString(), fetchInit);
     } catch {
       return jsonErr(502, 'Upstream image fetch failed');
     }

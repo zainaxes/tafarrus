@@ -24,23 +24,31 @@ export function injectEncoreStyles(): void {
       background: rgba(229, 229, 231, 0.16);
       border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(229, 229, 231, 0.28);
-    }
-
     .encore-card {
       position: relative;
       transition: transform 160ms ease, opacity 160ms ease, background-color 160ms ease;
     }
-    .encore-card:hover .encore-play-fab {
-      opacity: 1 !important;
-      transform: translateY(0) !important;
+    @media (hover: hover) and (pointer: fine) {
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(229, 229, 231, 0.28);
+      }
+      .encore-card:hover .encore-play-fab {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+      }
+      .encore-row:hover {
+        background-color: rgba(255, 255, 255, 0.06);
+      }
+      .encore-row:hover .encore-row-play {
+        opacity: 1 !important;
+      }
+      .lawaih-borderless-card:hover {
+        opacity: 0.96;
+      }
     }
-    .encore-row:hover {
-      background-color: rgba(255, 255, 255, 0.06);
-    }
-    .encore-row:hover .encore-row-play {
-      opacity: 1 !important;
+    .lawaih-embed-root {
+      min-height: 100vh;
+      min-height: 100dvh;
     }
     .lawaih-shelf-scroll {
       scrollbar-width: none;
@@ -48,9 +56,6 @@ export function injectEncoreStyles(): void {
     }
     .lawaih-shelf-scroll::-webkit-scrollbar {
       display: none;
-    }
-    .lawaih-borderless-card:hover {
-      opacity: 0.96;
     }
     @keyframes lawaihEqBounce {
       0%, 100% { transform: scaleY(0.35); }

@@ -6,6 +6,8 @@
  * Accent: Teal (#14B8A6) strictly as accent only (active tab underline, spoken word highlight, active toggle dot)
  */
 
+import { safeParseJsonArray } from '../../types/fetchResult';
+
 export type TadabburColorScheme = 'dark' | 'light';
 export type TadabburSpace = 'quran' | 'hadith' | 'masail';
 export type TranslationLanguage = 'ur' | 'en';
@@ -126,13 +128,7 @@ export function markTadabburDemoSeen(): void {
 
 export function loadMushafBookmarks(): MushafBookmark[] {
   const raw = safeStorage()?.getItem(KEY_BOOKMARKS);
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  return safeParseJsonArray<MushafBookmark>(raw);
 }
 
 export function toggleMushafBookmark(
