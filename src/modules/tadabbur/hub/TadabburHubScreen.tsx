@@ -751,6 +751,18 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           text-overflow: ellipsis;
           white-space: nowrap;
         }
+        .tadabbur-book-caption {
+          display: block;
+          margin-top: 8px;
+          font-size: clamp(13px, 1.45vw, 14.5px);
+          font-weight: 650;
+          color: var(--hub-heading);
+          line-height: 1.3;
+          text-align: center;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
 
         /* Dedicated 2-Slot Tactile Utility Bar (Salah Tools + Halal Scanner) */
         .tadabbur-utility-bar-v2 {

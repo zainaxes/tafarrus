@@ -288,6 +288,19 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
           textOverflow: 'ellipsis',
         }}
       >
+        <img
+          src={activeBookDef.coverImage}
+          alt=""
+          aria-hidden="true"
+          style={{
+            width: 17,
+            height: 23,
+            borderRadius: 2.5,
+            objectFit: 'cover',
+            flexShrink: 0,
+            boxShadow: '0 1px 3px rgba(0,0,0,0.35)',
+          }}
+        />
         <span
           data-testid="hadith-active-book-label"
           style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
@@ -352,8 +365,24 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                   textAlign: 'start',
                 }}
               >
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {localizedName}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                  <img
+                    src={book.coverImage}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    style={{
+                      width: 24,
+                      height: 32,
+                      borderRadius: 3,
+                      objectFit: 'cover',
+                      flexShrink: 0,
+                      boxShadow: '0 1px 4px rgba(0,0,0,0.28)',
+                    }}
+                  />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {localizedName}
+                  </span>
                 </span>
                 {language !== 'ar' ? (
                   <span

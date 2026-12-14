@@ -931,7 +931,23 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                       gap: 8,
                     }}
                   >
-                    <span>{getLocalizedHadithBookTitle(b.slug, language)}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                      <img
+                        src={b.coverImage}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        style={{
+                          width: 22,
+                          height: 30,
+                          borderRadius: 3,
+                          objectFit: 'cover',
+                          flexShrink: 0,
+                          boxShadow: '0 1px 4px rgba(0,0,0,0.28)',
+                        }}
+                      />
+                      <span>{getLocalizedHadithBookTitle(b.slug, language)}</span>
+                    </span>
                     <span dir="rtl" style={{ fontFamily: ARABIC_BOOK_FONT, fontSize: 14, color: 'var(--paper-ink-muted)' }}>
                       {b.titleAr}
                     </span>

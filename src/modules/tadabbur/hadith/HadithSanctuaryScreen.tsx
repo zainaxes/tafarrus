@@ -911,6 +911,15 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                 >
                   {search.books.map((book) => {
                     const locked = !book.is_published;
+                    const coverBySlug: Record<string, string> = {
+                      'sahih-bukhari': '/images/tadabbur-covers/sahih-bukhari.webp',
+                      'sahih-muslim': '/images/tadabbur-covers/sahih-muslim.webp',
+                      'sunan-abi-dawud': '/images/tadabbur-covers/sunan-abi-dawud.webp',
+                      'jami-tirmidhi': '/images/tadabbur-covers/jami-tirmidhi.webp',
+                      'sunan-nasai': '/images/tadabbur-covers/sunan-nasai.webp',
+                      'sunan-ibn-majah': '/images/tadabbur-covers/sunan-ibn-majah.webp',
+                    };
+                    const bookCoverUrl = coverBySlug[book.slug];
                     return (
                       <button
                         key={book.slug}
@@ -923,23 +932,50 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                         }
                         style={{
                           position: 'relative',
-                          minHeight: 164,
-                          padding: '16px 14px 14px 18px',
+                          minHeight: 148,
+                          padding: 14,
                           borderRadius: 12,
                           border: `1px solid ${border}`,
-                          borderInlineStart: `4px solid ${book.cover_accent_color}`,
                           backgroundColor: surfaceBg,
                           color: textPrimary,
                           cursor: locked ? 'default' : 'pointer',
                           opacity: locked ? 0.68 : 1,
                           textAlign: 'start',
                           display: 'flex',
-                          flexDirection: 'column',
-                          justifyContent: 'space-between',
+                          flexDirection: 'row',
+                          alignItems: 'center',
                           gap: 12,
                           boxSizing: 'border-box',
                         }}
                       >
+                        {bookCoverUrl ? (
+                          <img
+                            src={bookCoverUrl}
+                            alt={book.title_en}
+                            loading="lazy"
+                            decoding="async"
+                            style={{
+                              width: 72,
+                              height: 96,
+                              borderRadius: 6,
+                              objectFit: 'cover',
+                              flexShrink: 0,
+                              boxShadow: '0 6px 14px rgba(0,0,0,0.38)',
+                            }}
+                          />
+                        ) : null}
+
+                        <div
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: 8,
+                            alignSelf: 'stretch',
+                          }}
+                        >
                         <div
                           style={{
                             display: 'flex',
@@ -953,8 +989,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                             lang="ar"
                             style={{
                               fontFamily: ARABIC_FONT,
-                              fontSize: 19,
-                              lineHeight: 1.4,
+                              fontSize: 18,
+                              lineHeight: 1.35,
                               color: book.cover_accent_color,
                               unicodeBidi: 'isolate',
                             }}
@@ -1043,6 +1079,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                               return `${countToDisplay.toLocaleString()} narrations · Browse chapters →`;
                             })()}
                           </div>
+                        </div>
                         </div>
                       </button>
                     );

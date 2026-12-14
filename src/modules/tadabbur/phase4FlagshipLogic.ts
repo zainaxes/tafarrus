@@ -529,6 +529,7 @@ export interface CanonicalHadithBookDef {
   readonly compilerEn: string;
   readonly compilerAr: string;
   readonly compilerUr: string;
+  readonly coverImage: string;
   readonly defaultGrade: 'Sahih' | null;
   readonly defaultGrader: string | null;
 }
@@ -558,6 +559,7 @@ export const CANONICAL_HADITH_BOOKS: readonly CanonicalHadithBookDef[] = Object.
     compilerEn: 'Imam Muhammad ibn Ismail al-Bukhari',
     compilerAr: 'الإمام محمد بن إسماعيل البخاري',
     compilerUr: 'امام محمد بن اسماعیل بخاری رحمۃ اللہ علیہ',
+    coverImage: '/images/tadabbur-covers/sahih-bukhari.webp',
     defaultGrade: 'Sahih',
     defaultGrader: 'Imam al-Bukhari',
   },
@@ -585,6 +587,7 @@ export const CANONICAL_HADITH_BOOKS: readonly CanonicalHadithBookDef[] = Object.
     compilerEn: 'Imam Muslim ibn al-Hajjaj al-Naysaburi',
     compilerAr: 'الإمام مسلم بن الحجاج النيسابوري',
     compilerUr: 'امام مسلم بن حجاج نیشاپوری رحمۃ اللہ علیہ',
+    coverImage: '/images/tadabbur-covers/sahih-muslim.webp',
     defaultGrade: 'Sahih',
     defaultGrader: 'Imam Muslim',
   },
@@ -612,6 +615,7 @@ export const CANONICAL_HADITH_BOOKS: readonly CanonicalHadithBookDef[] = Object.
     compilerEn: 'Imam Abu Dawud Sulayman al-Sijistani',
     compilerAr: 'الإمام أبو داود السجستاني',
     compilerUr: 'امام ابو داؤد سجستانی رحمۃ اللہ علیہ',
+    coverImage: '/images/tadabbur-covers/sunan-abi-dawud.webp',
     defaultGrade: null,
     defaultGrader: null,
   },
@@ -639,6 +643,7 @@ export const CANONICAL_HADITH_BOOKS: readonly CanonicalHadithBookDef[] = Object.
     compilerEn: 'Imam Abu Isa Muhammad at-Tirmidhi',
     compilerAr: 'الإمام أبو عيسى الترمذي',
     compilerUr: 'امام ابو عیسیٰ ترمذی رحمۃ اللہ علیہ',
+    coverImage: '/images/tadabbur-covers/jami-tirmidhi.webp',
     defaultGrade: null,
     defaultGrader: null,
   },
@@ -666,6 +671,7 @@ export const CANONICAL_HADITH_BOOKS: readonly CanonicalHadithBookDef[] = Object.
     compilerEn: "Imam Ahmad ibn Shu'ayb an-Nasa'i",
     compilerAr: 'الإمام أحمد بن شعيب النسائي',
     compilerUr: 'امام احمد بن شعیب نسائی رحمۃ اللہ علیہ',
+    coverImage: '/images/tadabbur-covers/sunan-nasai.webp',
     defaultGrade: null,
     defaultGrader: null,
   },
@@ -693,6 +699,7 @@ export const CANONICAL_HADITH_BOOKS: readonly CanonicalHadithBookDef[] = Object.
     compilerEn: 'Imam Muhammad ibn Yazid Ibn Majah',
     compilerAr: 'الإمام محمد بن يزيد ابن ماجه',
     compilerUr: 'امام محمد بن یزید ابن ماجہ رحمۃ اللہ علیہ',
+    coverImage: '/images/tadabbur-covers/sunan-ibn-majah.webp',
     defaultGrade: null,
     defaultGrader: null,
   },

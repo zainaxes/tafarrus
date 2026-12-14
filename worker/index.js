@@ -192,7 +192,6 @@ const ALLOWED_IMAGE_HOST_SUFFIXES = [
   'ytimg.com',
   'googleusercontent.com',
   'ggpht.com',
-  'unsplash.com',
   'rehmani.net',
   'ghazali.org',
   'banglakitab.com',
