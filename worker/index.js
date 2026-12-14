@@ -3197,7 +3197,20 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     }
 
     // Serve static assets; for HTML SPA navigations, inject full Edge SSR HTML, JSON-LD, single canonical & real HTTP 404s
-    const assetResponse = await env.ASSETS.fetch(request);
+    let assetResponse = await env.ASSETS.fetch(request);
+    const rawCt = (assetResponse.headers.get('content-type') || '').toLowerCase();
+    if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      (assetResponse.status === 304 || assetResponse.status === 204) &&
+      (rawCt.includes('text/html') || rawCt === '')
+    ) {
+      const cleanHeaders = new Headers(request.headers);
+      cleanHeaders.delete('if-none-match');
+      cleanHeaders.delete('if-modified-since');
+      assetResponse = await env.ASSETS.fetch(
+        new Request(request.url, { method: request.method, headers: cleanHeaders })
+      );
+    }
     const ct = (assetResponse.headers.get('content-type') || '').toLowerCase();
     if (
       (request.method === 'GET' || request.method === 'HEAD') &&
@@ -3272,6 +3285,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         }
 
         const headers = new Headers(assetResponse.headers);
+        headers.delete('etag');
+        headers.delete('content-length');
         const allowFrameEmbed = !isCreatorHost && cleanPath.startsWith('/embed/');
         Object.entries(buildHtmlSecurityHeaders(allowFrameEmbed)).forEach(([k, v]) => headers.set(k, v));
         if (allowFrameEmbed) {
@@ -3289,6 +3304,9 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         }
 
         const html = await assetResponse.text();
+        if (!html || html.trim().length === 0) {
+          return assetResponse;
+        }
         const enrichedHtml = injectSeoIntoHtml(html, seo);
         return new Response(enrichedHtml, {
           status: seo.status || 200,
