@@ -11,6 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { generateQuoteShareCard } from '../../../services/shareCardGenerator';
 import type { TadabburColorScheme } from '../tadabburState';
 import {
   formatClassicalGradingLabel,
@@ -51,6 +52,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
     readPersistedHadithScriptMode()
   );
   const [copied, setCopied] = useState<boolean>(false);
+  const [sharingCard, setSharingCard] = useState<boolean>(false);
 
   useEffect(() => {
     return subscribeHadithScriptMode(setScriptMode);
@@ -63,7 +65,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
 
   const handleCopyCitation = useCallback(async () => {
     try {
-      const text = formatHadithCopyText(entry);
+      const text = `${formatHadithCopyText(entry)}\nhttps://taffarus.com/hadith/${encodeURIComponent(entry.book_slug)}/${encodeURIComponent(entry.hadith_number)}`;
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text);
       }
@@ -74,6 +76,51 @@ export const HadithCard: React.FC<HadithCardProps> = ({
       window.setTimeout(() => setCopied(false), 1800);
     }
   }, [entry]);
+
+  const handleWhatsAppShare = useCallback(() => {
+    const url = `https://taffarus.com/hadith/${encodeURIComponent(entry.book_slug)}/${encodeURIComponent(entry.hadith_number)}`;
+    const body = `${entry.narrative_title_en ? `*${entry.narrative_title_en}*\n` : ''}${formatHadithCitation(entry)}${
+      entry.classical_grade ? ` (${entry.classical_grade})` : ''
+    }\n\n${entry.text_english || entry.matn_ar || entry.text_arabic}\n\nRead Arabic, Urdu & chains: ${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
+  }, [entry]);
+
+  const handleShareQuoteCard = useCallback(async () => {
+    if (sharingCard) return;
+    setSharingCard(true);
+    try {
+      const { blob, dataUrl } = await generateQuoteShareCard({
+        arabicText: entry.matn_ar || entry.text_arabic,
+        translationText: entry.text_english || entry.text_urdu || undefined,
+        title: entry.narrative_title_en || formatHadithCitation(entry),
+        subtitle: entry.narrator_en || entry.book_title_en || entry.book_slug,
+        surahOrReference: `${formatHadithCitation(entry)}${entry.classical_grade ? ` · ${entry.classical_grade}` : ''}`,
+        aspect: 'story',
+        accentOverride: '#348888',
+      });
+      if (blob && typeof navigator !== 'undefined' && navigator.canShare) {
+        const file = new File([blob], `taffarus-${entry.book_slug}-${entry.hadith_number}.png`, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: formatHadithCitation(entry),
+            text: `https://taffarus.com/hadith/${encodeURIComponent(entry.book_slug)}/${encodeURIComponent(entry.hadith_number)}`,
+          });
+          return;
+        }
+      }
+      if (dataUrl) {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = `taffarus-${entry.book_slug}-${entry.hadith_number}.png`;
+        a.click();
+      }
+    } catch {
+      // ignore user-cancelled share sheet
+    } finally {
+      setSharingCard(false);
+    }
+  }, [entry, sharingCard]);
 
   const isLight = theme === 'light';
   const cardBg = isLight ? '#FFFFFF' : '#18181B';
@@ -254,6 +301,13 @@ export const HadithCard: React.FC<HadithCardProps> = ({
         </div>
       </div>
 
+      {/* Narrative Title (when curated) */}
+      {entry.narrative_title_en && (
+        <div style={{ fontSize: compact ? 15 : 17, fontWeight: 700, color: textPrimary, lineHeight: 1.35 }}>
+          {entry.narrative_title_en}
+        </div>
+      )}
+
       {/* Narrator Line */}
       {entry.narrator_en && (
         <div
@@ -268,7 +322,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
         </div>
       )}
 
-      {/* Verbatim Arabic Matn */}
+      {/* Matn-First Verbatim Arabic */}
       <div
         dir="rtl"
         lang="ar"
@@ -282,8 +336,32 @@ export const HadithCard: React.FC<HadithCardProps> = ({
           unicodeBidi: 'isolate',
         }}
       >
-        {entry.text_arabic}
+        {entry.matn_ar || entry.text_arabic}
       </div>
+
+      {/* Zero-JS Collapsible Arabic Isnad (when split) */}
+      {entry.isnad_ar && !compact && (
+        <details style={{ borderTop: `1px solid ${border}`, paddingTop: 8 }}>
+          <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 600, color: '#6FB3B3', userSelect: 'none' }}>
+            Show Arabic Isnad (Narrator Chain)
+          </summary>
+          <div
+            dir="rtl"
+            lang="ar"
+            style={{
+              marginTop: 8,
+              fontFamily: ARABIC_FONT,
+              fontSize: 16,
+              lineHeight: 1.85,
+              color: textMuted,
+              textAlign: 'right',
+              unicodeBidi: 'isolate',
+            }}
+          >
+            {entry.isnad_ar}
+          </div>
+        </details>
+      )}
 
       {/* Verified English Translation */}
       {showEnglish && entry.text_english && (
@@ -358,15 +436,16 @@ export const HadithCard: React.FC<HadithCardProps> = ({
           <span style={{ fontSize: 12, color: textMuted }}>{entry.book_title_en || entry.book_slug}</span>
         )}
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           {compact && onOpenHadith && (
             <button
               type="button"
               onClick={() => onOpenHadith(entry)}
               style={{
+                minHeight: 36,
                 border: 'none',
                 background: 'transparent',
-                padding: '2px 0',
+                padding: '2px 4px',
                 color: isLight ? '#0F766E' : '#5EEAD4',
                 fontSize: 12,
                 fontWeight: 600,
@@ -376,14 +455,54 @@ export const HadithCard: React.FC<HadithCardProps> = ({
               Read full →
             </button>
           )}
+          {!compact && (
+            <>
+              <button
+                type="button"
+                onClick={handleWhatsAppShare}
+                style={{
+                  minHeight: 40,
+                  padding: '0 12px',
+                  borderRadius: 8,
+                  border: 'none',
+                  backgroundColor: '#348888',
+                  color: '#0B1212',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={handleShareQuoteCard}
+                disabled={sharingCard}
+                style={{
+                  minHeight: 40,
+                  padding: '0 12px',
+                  borderRadius: 8,
+                  border: `1px solid ${border}`,
+                  backgroundColor: subtleBg,
+                  color: isLight ? '#0F766E' : '#6FB3B3',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {sharingCard ? 'Rendering…' : 'Share Card'}
+              </button>
+            </>
+          )}
           <button
             type="button"
             data-testid={`hadith-copy-btn-${entry.id}`}
             onClick={handleCopyCitation}
             style={{
+              minHeight: 40,
               border: 'none',
               background: 'transparent',
-              padding: '2px 0',
+              padding: '2px 6px',
               color: copied ? (isLight ? '#0F766E' : '#5EEAD4') : textMuted,
               fontSize: 12,
               fontWeight: 500,
@@ -391,7 +510,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
               whiteSpace: 'nowrap',
             }}
           >
-            {copied ? 'Copied' : 'Copy Citation'}
+            {copied ? 'Copied ✓' : 'Copy Citation'}
           </button>
         </div>
       </div>

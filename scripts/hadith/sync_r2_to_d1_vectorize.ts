@@ -213,22 +213,36 @@ export function createCloudflareVectorizeSink(
   return {
     async embedAndUpsert(items): Promise<number> {
       let total = 0;
-      const batchSize = 40;
-      for (let i = 0; i < items.length; i += batchSize) {
-        const chunk = items.slice(i, i + batchSize);
-        const getRes = await fetch(getByIdsUrl, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ ids: chunk.map((item) => item.id) }),
-        });
-        if (!getRes.ok) {
-          throw new Error(`Vectorize get-by-IDs HTTP ${getRes.status}: ${await getRes.text()}`);
+      const outerBatchSize = 100;
+      const getIdsLimit = 20; // Cloudflare Vectorize v2 get_by_ids hard limit (code 40007)
+      for (let i = 0; i < items.length; i += outerBatchSize) {
+        const chunk = items.slice(i, i + outerBatchSize);
+        const existingIds = new Set<string>();
+        const idChunks: string[][] = [];
+        for (let j = 0; j < chunk.length; j += getIdsLimit) {
+          idChunks.push(chunk.slice(j, j + getIdsLimit).map((item) => item.id));
         }
-        const getData = (await getRes.json()) as { result?: Array<{ id?: string }> };
-        const existingIds = new Set((getData.result ?? []).map((vector) => vector.id).filter(Boolean));
+        const getResponses = await Promise.all(
+          idChunks.map(async (ids) => {
+            const getRes = await fetch(getByIdsUrl, {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ ids }),
+            });
+            if (!getRes.ok) {
+              throw new Error(`Vectorize get-by-IDs HTTP ${getRes.status}: ${await getRes.text()}`);
+            }
+            return (await getRes.json()) as { result?: Array<{ id?: string }> };
+          })
+        );
+        for (const getData of getResponses) {
+          for (const vector of getData.result ?? []) {
+            if (vector.id) existingIds.add(vector.id);
+          }
+        }
         const pendingItems = chunk.filter((item) => !existingIds.has(item.id));
         if (pendingItems.length === 0) continue;
 

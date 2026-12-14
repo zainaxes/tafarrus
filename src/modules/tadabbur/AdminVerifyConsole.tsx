@@ -33,11 +33,42 @@ export interface Surah1ChecklistRow {
   layers: Record<string, string>;
 }
 
+export interface SeoEdgeReviewItem {
+  hadith_a_id: string;
+  hadith_b_id: string;
+  jaccard_score: number;
+  match_type: string;
+  review_status: string;
+  a_en?: string | null;
+  b_en?: string | null;
+}
+
+export interface SeoTopicReviewItem {
+  slug: string;
+  title_en: string;
+  category_group: string;
+  editorial_status: 'draft' | 'reviewed' | 'approved';
+  is_indexable: boolean | number;
+  is_manual_lock?: boolean | number;
+}
+
 export interface AdminVerifyConsoleProps {
   actorId: string;
   actorRoles: string[];
   items: AdminReviewItem[];
   checklistRows: Surah1ChecklistRow[];
+  seoEdges?: SeoEdgeReviewItem[];
+  seoTopics?: SeoTopicReviewItem[];
+  onReviewHadithEdge?: (payload: {
+    hadith_a_id: string;
+    hadith_b_id: string;
+    decision: 'approved' | 'rejected_split';
+  }) => Promise<{ ok: boolean; message?: string }>;
+  onUpdateTopicHub?: (payload: {
+    slug: string;
+    editorial_status: 'draft' | 'reviewed' | 'approved';
+    is_indexable: boolean;
+  }) => Promise<{ ok: boolean; message?: string }>;
   onTransition: (payload: {
     revision_id: string;
     action: 'approve' | 'reject' | 'publish' | 'withdraw';
@@ -62,6 +93,10 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
   actorRoles,
   items,
   checklistRows,
+  seoEdges = [],
+  seoTopics = [],
+  onReviewHadithEdge,
+  onUpdateTopicHub,
   onTransition,
   onClose,
 }) => {
@@ -361,6 +396,69 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
           </View>
         ))}
       </View>
+
+      {/* SEO & Hadith Family Review Queue */}
+      {(seoEdges.length > 0 || seoTopics.length > 0) && (
+        <View style={{ backgroundColor: '#141416', borderWidth: 1, borderColor: '#26282B', borderRadius: 8, padding: 16, gap: 12 }}>
+          <Text style={{ color: '#E5E5E7', fontSize: 16, fontWeight: '600' }}>
+            SEO Knowledge Graph &amp; Hadith Family Review Queue
+          </Text>
+          {seoEdges.map((edge) => (
+            <View key={`${edge.hadith_a_id}-${edge.hadith_b_id}`} style={{ borderTopWidth: 1, borderTopColor: '#26282B', paddingTop: 10, gap: 6 }}>
+              <Text style={{ color: '#72D1CC', fontSize: 13, fontWeight: '600' }}>
+                {edge.hadith_a_id} ↔ {edge.hadith_b_id} (Jaccard: {edge.jaccard_score})
+              </Text>
+              {edge.a_en ? <Text style={{ color: '#AAB4B4', fontSize: 12 }}>A: {edge.a_en.slice(0, 140)}</Text> : null}
+              {edge.b_en ? <Text style={{ color: '#AAB4B4', fontSize: 12 }}>B: {edge.b_en.slice(0, 140)}</Text> : null}
+              {onReviewHadithEdge && canReview && (
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => void onReviewHadithEdge({ hadith_a_id: edge.hadith_a_id, hadith_b_id: edge.hadith_b_id, decision: 'approved' })}
+                    style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, backgroundColor: '#163C3B' }}
+                  >
+                    <Text style={{ color: '#72D1CC', fontSize: 12.5, fontWeight: '600' }}>Approve Merge</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => void onReviewHadithEdge({ hadith_a_id: edge.hadith_a_id, hadith_b_id: edge.hadith_b_id, decision: 'rejected_split' })}
+                    style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, backgroundColor: '#2A1B18' }}
+                  >
+                    <Text style={{ color: '#FCA5A5', fontSize: 12.5, fontWeight: '600' }}>Split Family</Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          ))}
+          {seoTopics.map((topic) => (
+            <View key={topic.slug} style={{ borderTopWidth: 1, borderTopColor: '#26282B', paddingTop: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+              <View>
+                <Text style={{ color: '#E5E5E7', fontSize: 13.5, fontWeight: '600' }}>{topic.title_en}</Text>
+                <Text style={{ color: '#AAB4B4', fontSize: 12 }}>
+                  /topics/{topic.slug} · {topic.editorial_status} · {topic.is_indexable ? 'Indexable' : 'Noindex'}
+                </Text>
+              </View>
+              {onUpdateTopicHub && canPublish && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    void onUpdateTopicHub({
+                      slug: topic.slug,
+                      editorial_status: 'approved',
+                      is_indexable: !Boolean(topic.is_indexable),
+                    })
+                  }
+                  style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, backgroundColor: '#163C3B' }}
+                >
+                  <Text style={{ color: '#72D1CC', fontSize: 12.5, fontWeight: '600' }}>
+                    {topic.is_indexable ? 'Hold (Noindex)' : 'Approve & Index'}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          ))}
+        </View>
+      )}
     </ScrollView>
   );
 };

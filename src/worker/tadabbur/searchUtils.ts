@@ -14,6 +14,140 @@ const ENGLISH_STOPWORDS = new Set([
   'as', 'or', 'and', 'but', 'into', 'during', 'while',
 ]);
 
+const ARABIC_STRIP_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200C-\u200F]/g;
+const ARABIC_DIGIT_MAP: Record<string, string> = {
+  '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+  '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+  '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+  '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+};
+
+const MULTILINGUAL_SYNONYM_MAP: Record<string, string[]> = {
+  hadees: ['hadith'],
+  hadeeth: ['hadith'],
+  hadis: ['hadith'],
+  namaz: ['salah', 'prayer'],
+  salat: ['salah', 'prayer'],
+  sabar: ['sabr', 'patience'],
+  sabr: ['patience'],
+  patience: ['sabr'],
+  gussa: ['anger', 'angry'],
+  ghussa: ['anger', 'angry'],
+  anger: ['gussa', 'angry'],
+  rizk: ['rizq', 'provision'],
+  rizq: ['provision', 'halal'],
+  duaa: ['dua', 'supplication'],
+  durood: ['salawat', 'blessings'],
+  darood: ['durood', 'salawat'],
+  roza: ['fasting', 'sawm', 'ramadan'],
+  ramzan: ['ramadan'],
+  ramazan: ['ramadan'],
+  walidain: ['parents', 'mother', 'father'],
+  parents: ['walidain', 'mother', 'father'],
+  qarz: ['debt'],
+  tawbah: ['repentance', 'forgiveness'],
+  tauba: ['tawbah', 'repentance'],
+  shifa: ['healing', 'illness'],
+  quraan: ['quran'],
+  koran: ['quran'],
+};
+
+export const HADITH_SHORT_ALIAS_TO_SLUG: Record<string, string> = {
+  bukhari: 'sahih-bukhari',
+  'sahih-bukhari': 'sahih-bukhari',
+  muslim: 'sahih-muslim',
+  'sahih-muslim': 'sahih-muslim',
+  abudawud: 'sunan-abi-dawud',
+  'abu-dawud': 'sunan-abi-dawud',
+  'abi-dawud': 'sunan-abi-dawud',
+  'sunan-abi-dawud': 'sunan-abi-dawud',
+  tirmidhi: 'jami-tirmidhi',
+  'jami-tirmidhi': 'jami-tirmidhi',
+  nasai: 'sunan-nasai',
+  'sunan-nasai': 'sunan-nasai',
+  ibnmajah: 'sunan-ibn-majah',
+  'ibn-majah': 'sunan-ibn-majah',
+  'sunan-ibn-majah': 'sunan-ibn-majah',
+};
+
+export function normalizeHadithBookSlug(rawSlug?: string | null): string | null {
+  if (!rawSlug) return null;
+  const clean = String(rawSlug).trim().toLowerCase();
+  return HADITH_SHORT_ALIAS_TO_SLUG[clean] ?? (clean || null);
+}
+
+/**
+ * Strips WhatsApp forwarding noise (URLs, chat timestamps, emojis, "forward to..." footers)
+ * while preserving Arabic quotes, Urdu, Roman Urdu, and citation numbers.
+ */
+export function stripWhatsAppForwardNoise(raw: string): { cleaned: string; arabicSpan: string } {
+  let text = String(raw || '').trim();
+  text = text
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/(?:forward|share)\s+(?:this|to)\s+\d+[^.\n]*/gi, ' ')
+    .replace(/\[\d{1,2}:\d{2}(?:\s*[AP]M)?[^\]]*\]/gi, ' ')
+    .replace(/[\u{10000}-\u{10FFFF}]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const arMatches = text.match(/[\u0600-\u06FF\s]{10,}/g) || [];
+  return {
+    cleaned: text,
+    arabicSpan: arMatches.join(' ').replace(/\s+/g, ' ').trim(),
+  };
+}
+
+/**
+ * Normalizes Arabic text for search/indexing identically to `arabic_normalizer.py`.
+ */
+export function normalizeArabicSearchWorker(raw: string): string {
+  if (!raw) return '';
+  return String(raw)
+    .normalize('NFC')
+    .replace(/\uFDFA/g, ' صلي الله عليه وسلم ')
+    .replace(ARABIC_STRIP_RE, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/[ىیئ]/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/[ةہھۀ]/g, 'ه')
+    .replace(/ک/g, 'ك')
+    .replace(/[٠-٩۰-۹]/g, (d) => ARABIC_DIGIT_MAP[d] ?? d)
+    .replace(/[«»"'’`ʻʼ()[\]{}،؛:,.!؟?\-–—_/\\|*<>~]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export interface DetectedQuranCitation {
+  surah: number;
+  ayah: number;
+  key: string;
+}
+
+export function detectQuranCitation(rawQuery: string): DetectedQuranCitation | null {
+  const s = String(rawQuery || '').trim();
+  if (!s || s.length > 80) return null;
+  const m = s.match(/^(?:(?:holy\s+)?quran\s+|surah\s+[\w\s'-]{0,30}?)?\b(\d{1,3})\s*[:]\s*(\d{1,3})\b(?:\s*ayah)?$/i);
+  if (!m) return null;
+  const surah = Number.parseInt(m[1], 10);
+  const ayah = Number.parseInt(m[2], 10);
+  if (!Number.isInteger(surah) || surah < 1 || surah > 114 || !Number.isInteger(ayah) || ayah < 1 || ayah > 286) {
+    return null;
+  }
+  return { surah, ayah, key: `${surah}:${ayah}` };
+}
+
+export function computeWordOverlapSimilarity(a: string, b: string): number {
+  const normA = normalizeArabicSearchWorker(a).toLowerCase();
+  const normB = normalizeArabicSearchWorker(b).toLowerCase();
+  const tokA = new Set(normA.split(/\s+/).filter((w) => w.length >= 2));
+  const tokB = new Set(normB.split(/\s+/).filter((w) => w.length >= 2));
+  if (tokA.size === 0 || tokB.size === 0) return 0;
+  let inter = 0;
+  for (const t of tokA) {
+    if (tokB.has(t)) inter += 1;
+  }
+  return inter / Math.min(tokA.size, tokB.size);
+}
+
 const HADITH_BOOK_PATTERNS: Array<{ pattern: RegExp; book_slug: string }> = [
   {
     book_slug: 'sahih-bukhari',
@@ -56,29 +190,40 @@ export interface DetectedHadithCitation {
  * syntax errors or query injection.
  */
 export function buildSafeFts5Query(rawQuery: string): string {
-  const cleaned = String(rawQuery || '').trim().slice(0, 300);
-  if (!cleaned) return '';
+  const rawInput = String(rawQuery || '').trim().slice(0, 300);
+  if (!rawInput) return '';
 
   // Match Unicode letters (English, Arabic, Urdu, combining marks) and digits only.
-  const rawTokens = cleaned.match(/[\p{L}\p{M}]+[\p{L}\p{N}\p{M}]*|\p{N}+/gu) || [];
+  const rawTokens = rawInput.match(/[\p{L}\p{M}]+[\p{L}\p{N}\p{M}]*|\p{N}+/gu) || [];
 
   const normalizedTokens: string[] = [];
   const seen = new Set<string>();
-  for (const token of rawTokens) {
-    const t = token.toLowerCase().replace(/"/g, '').trim();
-    if (!t) continue;
-    if (FTS5_RESERVED_WORDS.has(t)) continue;
-    // Drop single-character Latin noise while keeping single-digit numbers or Arabic/Urdu roots.
-    if (/^[a-z]$/.test(t)) continue;
-    if (seen.has(t)) continue;
+  const addToken = (tok: string) => {
+    const t = tok.toLowerCase().replace(/"/g, '').trim();
+    if (!t || FTS5_RESERVED_WORDS.has(t)) return;
+    if (/^[a-z]$/.test(t)) return;
+    if (seen.has(t)) return;
     seen.add(t);
     normalizedTokens.push(t);
+  };
+
+  for (const token of rawTokens) {
+    const t = token.toLowerCase().replace(/"/g, '').trim();
+    addToken(t);
+    const arNormToken = normalizeArabicSearchWorker(t);
+    if (arNormToken && arNormToken !== t && !arNormToken.includes(' ')) {
+      addToken(arNormToken);
+    }
+    const syns = MULTILINGUAL_SYNONYM_MAP[t];
+    if (syns) {
+      for (const syn of syns) addToken(syn);
+    }
   }
 
   if (normalizedTokens.length === 0) return '';
 
   const contentTokens = normalizedTokens.filter((t) => !ENGLISH_STOPWORDS.has(t));
-  const selected = (contentTokens.length > 0 ? contentTokens : normalizedTokens).slice(0, 12);
+  const selected = (contentTokens.length > 0 ? contentTokens : normalizedTokens).slice(0, 14);
 
   return selected.map((token) => `"${token}"*`).join(' OR ');
 }

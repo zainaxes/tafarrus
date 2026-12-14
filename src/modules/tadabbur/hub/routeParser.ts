@@ -112,9 +112,34 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
     return rest ? { kind: 'halal_scanner', subPath: rest } : { kind: 'halal_scanner' };
   }
 
+const HADITH_BOOK_ALIASES: Record<string, string> = {
+  bukhari: 'sahih-bukhari',
+  'sahih-bukhari': 'sahih-bukhari',
+  muslim: 'sahih-muslim',
+  'sahih-muslim': 'sahih-muslim',
+  abudawud: 'sunan-abi-dawud',
+  'abu-dawud': 'sunan-abi-dawud',
+  'abi-dawud': 'sunan-abi-dawud',
+  'sunan-abi-dawud': 'sunan-abi-dawud',
+  tirmidhi: 'jami-tirmidhi',
+  'jami-tirmidhi': 'jami-tirmidhi',
+  nasai: 'sunan-nasai',
+  'sunan-nasai': 'sunan-nasai',
+  ibnmajah: 'sunan-ibn-majah',
+  'ibn-majah': 'sunan-ibn-majah',
+  'sunan-ibn-majah': 'sunan-ibn-majah',
+};
+
+function normalizeClientHadithBookSlug(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const decoded = decodeURIComponent(raw).trim();
+  const key = decoded.toLowerCase();
+  return HADITH_BOOK_ALIASES[key] ?? decoded;
+}
+
   if (head === 'hadith') {
     if ((parts[1] || '').toLowerCase() === 'book' && parts[2]) {
-      const bookSlug = decodeURIComponent(parts[2]);
+      const bookSlug = normalizeClientHadithBookSlug(parts[2])!;
       if ((parts[3] || '').toLowerCase() === 'chapter' && parts[4]) {
         return {
           kind: 'hadith_chapter',
@@ -131,7 +156,7 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
     const returnTo = params?.get('returnTo') || undefined;
     const base: { kind: 'hadith'; bookSlug?: string; hadithNumber?: string; returnTo?: string } = {
       kind: 'hadith',
-      bookSlug: parts[1] ? decodeURIComponent(parts[1]) : undefined,
+      bookSlug: normalizeClientHadithBookSlug(parts[1]),
       hadithNumber: parts[2] ? decodeURIComponent(parts[2]) : undefined,
     };
     if (returnTo) base.returnTo = returnTo;

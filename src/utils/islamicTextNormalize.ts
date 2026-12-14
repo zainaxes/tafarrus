@@ -1,4 +1,11 @@
-const ARABIC_DIACRITICS_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+const ARABIC_DIACRITICS_RE = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200C-\u200F]/g;
+
+const ARABIC_INDIC_DIGIT_MAP: Record<string, string> = {
+  '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+  '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+  '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+  '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+};
 
 const ISLAMIC_TRANSLITERATION_GROUPS: string[][] = [
   ['quran', 'quraan', 'koran', 'tilawat', 'tilawah', 'قرآن', 'قران'],
@@ -9,9 +16,20 @@ const ISLAMIC_TRANSLITERATION_GROUPS: string[][] = [
   ['azkar', 'adhkar', 'zikr', 'dhikr', 'ذکر', 'اذکار'],
   ['seerah', 'seerat', 'sirah', 'sirat', 'سیرت'],
   ['tafsir', 'tafseer', 'تفسیر', 'تفسير'],
-  ['hadith', 'hadees', 'hadis', 'حدیث', 'حديث'],
+  ['hadith', 'hadees', 'hadis', 'hadeeth', 'حدیث', 'حديث'],
   ['fiqh', 'fiqah', 'فقہ', 'فقه'],
   ['aqidah', 'aqeedah', 'aqida', 'عقیدہ', 'عقيدة'],
+  ['salah', 'salat', 'namaz', 'prayer', 'نماز', 'صلاة'],
+  ['sabr', 'sabar', 'patience', 'صبر'],
+  ['rizq', 'rizk', 'sustenance', 'rozi', 'رزق'],
+  ['ghussa', 'gussa', 'anger', 'ghazab', 'غصہ', 'غضب'],
+  ['tawakkul', 'tawakkal', 'trust', 'توکل'],
+  ['tawbah', 'tauba', 'repentance', 'istighfar', 'توبہ', 'استغفار'],
+  ['tahajjud', 'tahajud', 'night prayer', 'تہجد'],
+  ['istikhara', 'istikharah', 'استخارہ'],
+  ['wudu', 'wuzu', 'ablution', 'وضو'],
+  ['zakat', 'zakah', 'charity', 'sadaqah', 'sadqa', 'زکوٰۃ', 'صدقہ'],
+  ['walidain', 'parents', 'maa baap', 'والدین'],
   ['ramadan', 'ramzan', 'ramazan', 'رمضان'],
   ['jummah', 'jumah', 'jumma', 'جمعہ', 'جمعة'],
   ['milad', 'meelad', 'mawlid', 'میلاد'],
@@ -43,6 +61,27 @@ const ISLAMIC_TRANSLITERATION_GROUPS: string[][] = [
   ['dosari', 'dossari', 'al-dosari', 'الدوسري'],
   ['ajmi', 'ajmy', 'al-ajmi', 'العجمي'],
 ];
+
+/**
+ * Normalizes Arabic/Urdu text strictly for FTS5 and Imla'i script search while
+ * preserving word order and digits (matches `arabic_normalizer.py`).
+ */
+export function normalizeArabicSearch(input?: string | null): string {
+  if (!input) return '';
+  return String(input)
+    .normalize('NFC')
+    .replace(/\uFDFA/g, ' صلي الله عليه وسلم ')
+    .replace(ARABIC_DIACRITICS_RE, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/[ىیئ]/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/[ةہھۀ]/g, 'ه')
+    .replace(/ک/g, 'ك')
+    .replace(/[٠-٩۰-۹]/g, (d) => ARABIC_INDIC_DIGIT_MAP[d] ?? d)
+    .replace(/[«»"'’`ʻʼ()[\]{}،؛:,.!؟?\-–—_/\\|*<>~]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 /**
  * Normalizes Arabic, Urdu, Persian, and Latin/transliterated Islamic text so

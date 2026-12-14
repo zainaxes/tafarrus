@@ -72,6 +72,10 @@ export interface HadithEntry {
   verification_status: 'draft' | 'verified' | 'published';
   updated_at: number;
   user_queries_text?: string;
+  isnad_ar?: string | null;
+  matn_ar?: string | null;
+  narrative_title_en?: string | null;
+  canonical_role?: 'primary' | 'duplicate_chain' | 'related_variant' | 'stub_parent' | 'standalone';
 }
 
 export interface HadithMetaResponse {

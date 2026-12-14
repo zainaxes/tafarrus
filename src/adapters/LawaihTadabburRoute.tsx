@@ -6,12 +6,14 @@ import type { TadabburUserSession } from '../modules/tadabbur/bridge';
 
 export interface LawaihTadabburRouteProps {
   subPath: string;
+  routeBase?: string;
   onNavigate: (path: string) => void;
   onGoBack: () => void;
 }
 
 export const LawaihTadabburRoute: React.FC<LawaihTadabburRouteProps> = ({
   subPath,
+  routeBase = '/tadabbur',
   onNavigate,
   onGoBack,
 }) => {
@@ -69,9 +71,9 @@ export const LawaihTadabburRoute: React.FC<LawaihTadabburRouteProps> = ({
           const qs = safeStart > 0 ? `?t=${safeStart}` : '';
           onNavigate(`/track/${encodeURIComponent(safeId)}${qs}`);
         },
-        routeBase: '/tadabbur',
+        routeBase,
       }),
-    [onNavigate, onGoBack, pausePlayback, playTrack]
+    [onNavigate, onGoBack, pausePlayback, playTrack, routeBase]
   );
 
   return (

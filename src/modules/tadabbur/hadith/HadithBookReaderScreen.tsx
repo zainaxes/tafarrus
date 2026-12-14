@@ -67,6 +67,12 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
   const [totalEntries, setTotalEntries] = useState<number>(0);
 
   const [singleEntry, setSingleEntry] = useState<HadithEntry | null>(null);
+  const [canonicalExtras, setCanonicalExtras] = useState<{
+    other_chains: Array<{ id: string; book_slug: string; book_title_en?: string; hadith_number: string; classical_grade?: string | null }>;
+    topics: Array<{ slug: string; title_en: string }>;
+    related_ayahs: Array<{ ayah_key: string; surah_number: number; ayah_number: number; text_en: string; surah_name?: string | null }>;
+    related_media: Array<{ track_id: string; start_sec?: number | null; track_title?: string | null; speaker_name?: string | null; chapter_title?: string | null }>;
+  } | null>(null);
   const [pulseActive, setPulseActive] = useState<boolean>(mode === 'single_hadith');
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>('');
@@ -197,6 +203,32 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
 
     return () => controller.abort();
   }, [mode, bookSlug, chapterId, page, setContinueHadith]);
+
+  // 2b. Load clustered family chains, linked Quran Ayahs, Bayans & Topic Hubs
+  useEffect(() => {
+    if (mode !== 'single_hadith' || !hadithNumber) {
+      setCanonicalExtras(null);
+      return;
+    }
+    const controller = new AbortController();
+    fetch(
+      `/api/tadabbur/hadith/canonical-page/${encodeURIComponent(bookSlug)}/${encodeURIComponent(hadithNumber)}`,
+      { signal: controller.signal, headers: { Accept: 'application/json' } }
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!controller.signal.aborted && data?.ok) {
+          setCanonicalExtras({
+            other_chains: Array.isArray(data.other_chains) ? data.other_chains : [],
+            topics: Array.isArray(data.topics) ? data.topics : [],
+            related_ayahs: Array.isArray(data.related_ayahs) ? data.related_ayahs : [],
+            related_media: Array.isArray(data.related_media) ? data.related_media : [],
+          });
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [mode, bookSlug, hadithNumber]);
 
   // 3. Load single Hadith for direct deep-link (/tadabbur/hadith/:bookSlug/:hadithNumber)
   useEffect(() => {
@@ -959,6 +991,97 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                   }
                 }}
               />
+
+              {/* Next-Query Interceptor: Clustered Chains, Related Ayahs, Bayans & Topic Hubs */}
+              {canonicalExtras && (canonicalExtras.other_chains.length > 0 || canonicalExtras.related_ayahs.length > 0 || canonicalExtras.related_media.length > 0 || canonicalExtras.topics.length > 0) && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {canonicalExtras.other_chains.length > 0 && (
+                    <details style={{ borderRadius: 12, backgroundColor: surfaceBg, border: `1px solid ${border}`, padding: '12px 16px' }}>
+                      <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 600, color: textPrimary }}>
+                        Also Narrated In ({canonicalExtras.other_chains.length} Other Chains)
+                      </summary>
+                      <ul style={{ margin: '10px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {canonicalExtras.other_chains.map((c) => (
+                          <li key={c.id} style={{ fontSize: 13, color: textSecondary }}>
+                            <a
+                              href={`/hadith/${encodeURIComponent(c.book_slug)}/${encodeURIComponent(c.hadith_number)}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                onNavigateRelative(`/hadith/${encodeURIComponent(c.book_slug)}/${encodeURIComponent(c.hadith_number)}`);
+                              }}
+                              style={{ color: '#6FB3B3', textDecoration: 'none', fontWeight: 600 }}
+                            >
+                              {c.book_title_en || c.book_slug} {c.hadith_number}
+                            </a>
+                            {c.classical_grade ? ` (${c.classical_grade})` : ''}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+
+                  {canonicalExtras.related_ayahs.length > 0 && (
+                    <section style={{ borderRadius: 12, backgroundColor: surfaceBg, border: `1px solid ${border}`, padding: '12px 16px' }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: textPrimary, marginBottom: 8 }}>Related Quran Verses</div>
+                      <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {canonicalExtras.related_ayahs.map((a) => (
+                          <li key={a.ayah_key} style={{ fontSize: 13, color: textSecondary }}>
+                            <a
+                              href={`/quran/${a.surah_number}/${a.ayah_number}`}
+                              style={{ color: '#6FB3B3', textDecoration: 'none', fontWeight: 600 }}
+                            >
+                              Surah {a.surah_name || a.surah_number} ({a.ayah_key})
+                            </a>
+                            {a.text_en ? ` — ${a.text_en.slice(0, 120)}…` : ''}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
+                  {canonicalExtras.related_media.length > 0 && (
+                    <section style={{ borderRadius: 12, backgroundColor: surfaceBg, border: `1px solid ${border}`, padding: '12px 16px' }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: textPrimary, marginBottom: 8 }}>Explained in Bayans</div>
+                      <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {canonicalExtras.related_media.map((m, i) => (
+                          <li key={`${m.track_id}-${i}`} style={{ fontSize: 13, color: textSecondary }}>
+                            <a
+                              href={`/track/${encodeURIComponent(m.track_id)}${m.start_sec ? `?t=${m.start_sec}` : ''}`}
+                              style={{ color: '#6FB3B3', textDecoration: 'none', fontWeight: 600 }}
+                            >
+                              {m.chapter_title || m.track_title || 'Scholar Bayan'}
+                            </a>
+                            {m.speaker_name ? ` — ${m.speaker_name}` : ''}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
+                  {canonicalExtras.topics.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      {canonicalExtras.topics.map((t) => (
+                        <a
+                          key={t.slug}
+                          href={`/topics/${encodeURIComponent(t.slug)}`}
+                          style={{
+                            padding: '6px 12px',
+                            borderRadius: 9999,
+                            border: `1px solid ${border}`,
+                            backgroundColor: surfaceBg,
+                            color: '#6FB3B3',
+                            fontSize: 12.5,
+                            fontWeight: 600,
+                            textDecoration: 'none',
+                          }}
+                        >
+                          {t.title_en}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div
                 style={{

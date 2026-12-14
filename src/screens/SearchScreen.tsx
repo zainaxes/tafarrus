@@ -47,7 +47,24 @@ interface SearchScreenProps {
   onOpenMenu: (track: Track, coords?: { x: number; y: number }) => void;
 }
 
-type SearchFilter = 'all' | 'tracks' | 'scholars' | 'books';
+type SearchFilter = 'all' | 'knowledge' | 'tracks' | 'scholars' | 'books';
+
+interface UnifiedKnowledgeResults {
+  topics: Array<{ id: number; slug: string; title_en: string; title_ur?: string | null; aeo_answer_en?: string | null }>;
+  quran: Array<{ id: string; surah_number: number; ayah_number: number; surah_name?: string | null; text_uthmani: string; text_en: string; text_ur?: string | null }>;
+  hadiths: Array<{ id: string; book_slug: string; hadith_number: string; narrative_title_en?: string | null; matn_ar?: string | null; text_arabic: string; text_english?: string | null; classical_grade?: string | null }>;
+  media: Array<{ track_id: string; media_type: string; track_title: string; speaker_name?: string | null; start_sec: number; chapter_title?: string | null; snippet?: string | null }>;
+}
+
+const EMPTY_KNOWLEDGE: UnifiedKnowledgeResults = { topics: [], quran: [], hadiths: [], media: [] };
+
+function truncateWordBoundary(raw: string, maxLen = 140): string {
+  const s = String(raw || '').trim();
+  if (s.length <= maxLen) return s;
+  const cut = s.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 40 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
 
 const FALLBACK_BROWSE_TILES = [
   { slug: 'quran', name: 'Quran Tilawat' },
@@ -73,6 +90,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
 
   const [filter, setFilter] = useState<SearchFilter>('all');
   const [tracks, setTracks] = useState<Track[]>([]);
+  const [knowledge, setKnowledge] = useState<UnifiedKnowledgeResults>(EMPTY_KNOWLEDGE);
   const [trendingTopics, setTrendingTopics] = useState<{
     top_searches: Array<{ term: string; velocity_score: number; source: string }>;
     recommended_for_you: Array<{ track_id: string; term: string; reason: string }>;
@@ -212,13 +230,14 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     setFilter('all');
   }, [trimmed]);
 
-  // Unified local + remote search so tab counts (Tracks, Scholars, Books) settle atomically
+  // Unified local + remote search so tab counts (Tracks, Scholars, Books, Knowledge) settle atomically
   useEffect(() => {
     if (!trimmed) {
       setTracks([]);
       setTracksHasMore(false);
       setRemoteBooks([]);
       setBooksHasMore(false);
+      setKnowledge(EMPTY_KNOWLEDGE);
       setLoading(false);
       return;
     }
@@ -229,6 +248,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     // Clear stale results from the previous query immediately while searching
     setTracks([]);
     setRemoteBooks([]);
+    setKnowledge(EMPTY_KNOWLEDGE);
     setTracksHasMore(false);
     setBooksHasMore(false);
 
@@ -278,9 +298,26 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
           books: localBooks.slice(0, 24),
           hasMore: localBooks.length > 24,
         })),
+        Platform.OS === 'web'
+          ? fetch('/api/tadabbur/search/unified', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ query: trimmed, limit: 8 }),
+            })
+              .then((r) => (r.ok ? r.json() : EMPTY_KNOWLEDGE))
+              .catch(() => EMPTY_KNOWLEDGE)
+          : Promise.resolve(EMPTY_KNOWLEDGE),
       ])
-        .then(([trackRes, bookRes]) => {
+        .then(([trackRes, bookRes, unifiedRes]) => {
           if (cancelled) return;
+          if (unifiedRes && typeof unifiedRes === 'object') {
+            setKnowledge({
+              topics: Array.isArray((unifiedRes as UnifiedKnowledgeResults).topics) ? (unifiedRes as UnifiedKnowledgeResults).topics : [],
+              quran: Array.isArray((unifiedRes as UnifiedKnowledgeResults).quran) ? (unifiedRes as UnifiedKnowledgeResults).quran : [],
+              hadiths: Array.isArray((unifiedRes as UnifiedKnowledgeResults).hadiths) ? (unifiedRes as UnifiedKnowledgeResults).hadiths : [],
+              media: Array.isArray((unifiedRes as UnifiedKnowledgeResults).media) ? (unifiedRes as UnifiedKnowledgeResults).media : [],
+            });
+          }
           const qariMushafMatches = searchQariMushafCatalog(
             trimmed,
             activeSnap?.reciters || [],
@@ -555,7 +592,9 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     return null;
   }, [trimmed, matchedReciters, tracks, matchedBooks]);
 
-  const totalResults = tracks.length + matchedReciters.length + matchedBooks.length;
+  const knowledgeCount =
+    knowledge.topics.length + knowledge.quran.length + knowledge.hadiths.length + knowledge.media.length;
+  const totalResults = tracks.length + matchedReciters.length + matchedBooks.length + knowledgeCount;
 
   // Persist Recent Searches ONLY after confirming the query produced real results
   useEffect(() => {
@@ -1028,6 +1067,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               {(
                 [
                   { key: 'all', label: 'All' },
+                  { key: 'knowledge', label: `Quran, Hadith & Topics (${knowledgeCount})` },
                   { key: 'tracks', label: `Tracks (${tracks.length})` },
                   { key: 'scholars', label: `Scholars (${matchedReciters.length})` },
                   { key: 'books', label: `Books (${matchedBooks.length})` },
@@ -1349,6 +1389,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
             {/* Empty Tab Guard (if a user clicks a 0-count tab manually) */}
             {filter !== 'all' &&
             ((filter === 'tracks' && tracks.length === 0) ||
+              (filter === 'knowledge' && knowledgeCount === 0) ||
               (filter === 'scholars' && matchedReciters.length === 0) ||
               (filter === 'books' && matchedBooks.length === 0)) ? (
               <div
@@ -1389,6 +1430,147 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   View all results
                 </button>
               </div>
+            ) : null}
+
+            {/* Knowledge Graph Results (Topics, Quran Ayahs, Canonical Hadiths & Timestamped Segments) */}
+            {(filter === 'all' || filter === 'knowledge') && knowledgeCount > 0 ? (
+              <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                  <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: 700 }}>
+                    Quran, Hadith &amp; Topics
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/verify`)}
+                    style={{
+                      backgroundColor: 'rgba(52,136,136,0.16)',
+                      border: '1px solid rgba(52,136,136,0.45)',
+                      color: '#64C2C2',
+                      borderRadius: 9999,
+                      padding: '5px 12px',
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Verify this quote on /verify →
+                  </button>
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: isDesktop ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+                    gap: 12,
+                  }}
+                >
+                  {knowledge.topics.slice(0, filter === 'knowledge' ? 8 : 2).map((t) => (
+                    <a
+                      key={`topic-${t.id}`}
+                      href={`/topics/${encodeURIComponent(t.slug)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/topics/${encodeURIComponent(t.slug)}`);
+                      }}
+                      style={{
+                        textDecoration: 'none',
+                        backgroundColor: '#1C2E2E',
+                        border: '1px solid rgba(52,136,136,0.3)',
+                        borderRadius: 10,
+                        padding: 14,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 6,
+                      }}
+                    >
+                      <span style={{ color: '#64C2C2', fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase' }}>Topic Hub</span>
+                      <span style={{ color: '#F0F5F5', fontSize: 15, fontWeight: 700 }}>{t.title_en}</span>
+                      {t.aeo_answer_en ? (
+                        <span style={{ color: '#B3BABA', fontSize: 12.5, lineHeight: 1.4 }}>{truncateWordBoundary(t.aeo_answer_en, 140)}</span>
+                      ) : null}
+                    </a>
+                  ))}
+                  {knowledge.quran.slice(0, filter === 'knowledge' ? 8 : 3).map((q) => (
+                    <a
+                      key={`quran-${q.id}`}
+                      href={`/quran/${q.surah_number}/${q.ayah_number}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/quran/${q.surah_number}/${q.ayah_number}`);
+                      }}
+                      style={{
+                        textDecoration: 'none',
+                        backgroundColor: '#1C2E2E',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        borderRadius: 10,
+                        padding: 14,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 6,
+                      }}
+                    >
+                      <span style={{ color: '#64C2C2', fontSize: 11.5, fontWeight: 700 }}>
+                        Quran {q.surah_name ? `${q.surah_name} ` : ''}({q.id})
+                      </span>
+                      <span dir="rtl" style={{ color: '#F0F5F5', fontSize: 16, lineHeight: 1.7 }}>{q.text_uthmani}</span>
+                      <span style={{ color: '#B3BABA', fontSize: 12.5 }}>{q.text_en}</span>
+                    </a>
+                  ))}
+                  {knowledge.hadiths.slice(0, filter === 'knowledge' ? 8 : 3).map((h) => (
+                    <a
+                      key={`hadith-${h.id}`}
+                      href={`/hadith/${encodeURIComponent(h.book_slug)}/${encodeURIComponent(h.hadith_number)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/hadith/${encodeURIComponent(h.book_slug)}/${encodeURIComponent(h.hadith_number)}`);
+                      }}
+                      style={{
+                        textDecoration: 'none',
+                        backgroundColor: '#1C2E2E',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        borderRadius: 10,
+                        padding: 14,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 6,
+                      }}
+                    >
+                      <span style={{ color: '#64C2C2', fontSize: 11.5, fontWeight: 700 }}>
+                        {h.book_slug} #{h.hadith_number}{h.classical_grade ? ` · ${h.classical_grade}` : ''}
+                      </span>
+                      <span style={{ color: '#F0F5F5', fontSize: 14, fontWeight: 600 }}>
+                        {h.narrative_title_en || truncateWordBoundary(h.text_english || '', 140)}
+                      </span>
+                      <span dir="rtl" style={{ color: '#B3BABA', fontSize: 14 }}>{truncateWordBoundary(h.matn_ar || h.text_arabic, 140)}</span>
+                    </a>
+                  ))}
+                  {knowledge.media.slice(0, filter === 'knowledge' ? 8 : 2).map((m) => (
+                    <a
+                      key={`seg-${m.track_id}-${m.start_sec}`}
+                      href={`/track/${encodeURIComponent(m.track_id)}?t=${m.start_sec}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/track/${encodeURIComponent(m.track_id)}?t=${m.start_sec}`);
+                      }}
+                      style={{
+                        textDecoration: 'none',
+                        backgroundColor: '#1C2E2E',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        borderRadius: 10,
+                        padding: 14,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 6,
+                      }}
+                    >
+                      <span style={{ color: '#64C2C2', fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase' }}>
+                        {m.media_type} @ {Math.floor(m.start_sec / 60)}:{String(m.start_sec % 60).padStart(2, '0')}
+                      </span>
+                      <span style={{ color: '#F0F5F5', fontSize: 14, fontWeight: 700 }}>{m.track_title}</span>
+                      {m.snippet ? <span style={{ color: '#B3BABA', fontSize: 12.5 }}>{m.snippet}</span> : null}
+                    </a>
+                  ))}
+                </div>
+              </section>
             ) : null}
 
             {/* Scholars Carousel (All tab) / Responsive Grid (Scholars tab) */}

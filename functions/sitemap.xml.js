@@ -117,7 +117,30 @@ export async function onRequestGet(context) {
   const sitemapUrls = [
     `${origin}/sitemaps/static.xml`,
     `${origin}/sitemaps/scholars.xml`,
+    `${origin}/sitemaps/quran-surahs.xml`,
+    `${origin}/sitemaps/quran-ayahs.xml`,
+    `${origin}/sitemaps/topics.xml`,
   ];
+  if (env?.TADABBUR_DB) {
+    try {
+      const hadithCounts = await env.TADABBUR_DB.prepare(
+        `SELECT he.book_slug, count(*) AS cnt
+         FROM hadith_entries he
+         JOIN hadith_families hf ON hf.primary_hadith_id = he.id
+         WHERE he.canonical_role = 'primary' AND hf.seo_tier = 1 AND he.verification_status = 'published'
+         GROUP BY he.book_slug
+         ORDER BY he.book_slug ASC`
+      ).all();
+      for (const row of hadithCounts?.results || []) {
+        const shards = Math.max(1, Math.ceil(Number(row.cnt || 0) / SITEMAP_SHARD_SIZE));
+        for (let s = 1; s <= shards; s += 1) {
+          sitemapUrls.push(`${origin}/sitemaps/hadith-${encodeURIComponent(row.book_slug)}-${s}.xml`);
+        }
+      }
+    } catch {
+      // Non-fatal if D1 is not bound in static tests
+    }
+  }
   for (let i = 1; i <= trackShards; i += 1) {
     sitemapUrls.push(`${origin}/sitemaps/tracks-${i}.xml`);
   }

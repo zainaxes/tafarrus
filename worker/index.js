@@ -51,6 +51,8 @@ import { handleExploreAndMixRoutes, recomputeCharts } from './src/explore.ts';
 import { handleCategoryFeedApi } from './routes/categoryFeed.js';
 import { handleLlmsTxtRoute } from './routes/llmsTxt.js';
 import { handlePodcastRssRoute } from './routes/podcastRss.js';
+import { flushIndexNowQueue, handleIndexNowKeyFile } from './routes/indexnowWorker.js';
+import { onRequestGet as handleRobotsTxtGet } from '../functions/robots.txt.js';
 import {
   handleWorkerSitemapIndex,
   handleWorkerSitemapIndexHead,
@@ -1208,69 +1210,9 @@ async function handleSitemaps(pathname, env, hostname = '') {
   }
 
   if (pathname === '/robots.txt') {
-    const body = isCreatorHost
-      ? [
-          'User-agent: *',
-          'Allow: /',
-          'Allow: /marketing/',
-          'Allow: /get-started',
-          'Allow: /access',
-          'Allow: /publishing',
-          'Allow: /guide',
-          'Allow: /support',
-          'Disallow: /dashboard',
-          'Disallow: /admin',
-          'Disallow: /login',
-          'Disallow: /onboarding',
-          'Disallow: /upload',
-          'Disallow: /content',
-          'Disallow: /profile',
-          'Disallow: /api/',
-          '',
-          'Sitemap: https://creator.taffarus.com/sitemap.xml',
-          '',
-        ].join('\n')
-      : [
-        'User-agent: *',
-        'Allow: /',
-        'Allow: /explore',
-        'Allow: /clips',
-        'Allow: /books',
-        'Allow: /book/',
-        'Allow: /scholars',
-        'Allow: /scholar/',
-        'Allow: /quran',
-        'Allow: /naats',
-        'Allow: /bayans',
-        'Allow: /azkar',
-        'Allow: /nasheeds',
-        'Allow: /radios',
-        'Allow: /track/',
-        'Allow: /about',
-        'Allow: /privacy',
-        'Allow: /terms',
-        'Allow: /dmca',
-        'Allow: /contact',
-        'Disallow: /library',
-        'Disallow: /liked',
-        'Disallow: /offline',
-        'Disallow: /settings',
-        'Disallow: /search',
-        'Disallow: /collection/tracks',
-        'Disallow: /collection/playlists',
-        'Disallow: /collection/books',
-        'Disallow: /api/',
-        '',
-        `Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
-        '',
-      ].join('\n');
-    return new Response(body, {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600',
-        ...SECURITY_HEADERS,
-      },
+    return handleRobotsTxtGet({
+      request: new Request(`https://${hostname || 'taffarus.com'}/robots.txt`),
+      env,
     });
   }
 
@@ -2137,7 +2079,9 @@ export default {
         request.method === 'POST' &&
         (pathname === '/api/tadabbur/masail/search' ||
           pathname === '/api/tadabbur/hadith/search' ||
-          pathname === '/api/tadabbur/hadith/translations/search')
+          pathname === '/api/tadabbur/hadith/translations/search' ||
+          pathname === '/api/tadabbur/verify' ||
+          pathname === '/api/tadabbur/search/unified')
       ) {
         const rl = checkRateLimit(request, { bucket: 'tadabbur_search', maxRequests: 60, windowMs: 60_000 });
         if (rl && !rl.allowed) {
@@ -2256,6 +2200,7 @@ export default {
       ctx.waitUntil(runTrendAndMaintenanceCron(env, cron));
       ctx.waitUntil(recomputeCharts(env));
       ctx.waitUntil(runEmbeddingBackfillBatch(env, 120));
+      ctx.waitUntil(flushIndexNowQueue(env));
     }
     // Nightly (03:00 UTC) off-policy clipped SNIPS + 95% CRM LCB ranking weight tuner
     if (cron === '0 3 * * *') {
@@ -2360,6 +2305,11 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
     if (pathname === '/llms.txt' && !hostname.startsWith('creator.')) {
       return handleLlmsTxtRoute();
+    }
+
+    const indexNowRes = handleIndexNowKeyFile(request, env);
+    if (indexNowRes) {
+      return indexNowRes;
     }
 
     if (pathname === '/rss/podcast.xml' && !hostname.startsWith('creator.')) {

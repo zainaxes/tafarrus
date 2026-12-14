@@ -213,3 +213,56 @@ export interface HadithTranslationDto {
   audit_pass: string;
 }
 
+export type VerifyVerdictCategory =
+  | 'exact_reference_match'
+  | 'strong_textual_match'
+  | 'possible_paraphrase'
+  | 'related_narration'
+  | 'multiple_possible_matches'
+  | 'no_reliable_match_found'
+  | 'requires_scholarly_review';
+
+export interface VerifyMatchItem {
+  entity_type: 'quran_ayah' | 'hadith_entry';
+  canonical_id: string;
+  canonical_url: string;
+  reference_label: string;
+  narrative_title?: string | null;
+  text_arabic: string;
+  text_english?: string | null;
+  text_urdu?: string | null;
+  classical_grade?: 'Sahih' | 'Hasan' | 'Daif' | null;
+  classical_grader?: string | null;
+  similarity_score: number;
+  is_primary_family_lead?: boolean;
+  canonical_family_url?: string | null;
+}
+
+export interface VerifyResponseDto {
+  ok: true;
+  verdict: VerifyVerdictCategory;
+  confidence_label: string;
+  summary: string;
+  limitations_note: string;
+  cleaned_query: string;
+  matches: VerifyMatchItem[];
+  whatsapp_reply?: string;
+}
+
+export interface TopicHubDto {
+  id: number;
+  slug: string;
+  category_group: string;
+  intent_type: string;
+  title_en: string;
+  title_ur: string | null;
+  title_ar: string | null;
+  aliases: string[];
+  aeo_answer_en: string | null;
+  aeo_answer_ur: string | null;
+  editorial_status: 'draft' | 'reviewed' | 'approved';
+  is_indexable: boolean;
+  last_meaningful_at: number;
+}
+
+

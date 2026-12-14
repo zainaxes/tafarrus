@@ -3,8 +3,15 @@
  *
  * Serves rich, unique, crawler-readable semantic HTML inside <div id="root"> before React mounts,
  * eliminates thin/duplicate boilerplate across /track/:id, /book/:id, /scholar/:slug, category hubs,
- * utility/legal pages, and creator portal guides, and emits connected Schema.org JSON-LD.
+ * utility/legal pages, Quran Surahs/Ayahs, Canonical Hadiths, Topic Hubs, /verify, and creator docs,
+ * and emits connected Schema.org JSON-LD.
  */
+
+import {
+  buildKnowledgeRouteSeo,
+  fetchTrackEnrichmentFromD1,
+  getHomepageKnowledgeLinksHtml,
+} from './seoKnowledgeSsr.js';
 
 const SITE_URL = 'https://taffarus.com';
 const CREATOR_URL = 'https://creator.taffarus.com';
@@ -250,7 +257,7 @@ export function buildConnectedEntityGraph(env) {
 }
 
 function renderSsrHeaderNav() {
-  return `<header><nav aria-label="Primary"><a href="/">Taffarus</a> · <a href="/quran">Quran</a> · <a href="/bayans">Bayans</a> · <a href="/naats">Naats</a> · <a href="/nasheeds">Nasheeds</a> · <a href="/radios">Radios</a> · <a href="/books">Books</a> · <a href="/scholars">Scholars</a></nav></header>`;
+  return `<header><nav aria-label="Primary"><a href="/">Taffarus</a> · <a href="/quran">Quran</a> · <a href="/hadith">Hadith</a> · <a href="/topics">Topics</a> · <a href="/verify">Verify</a> · <a href="/bayans">Bayans</a> · <a href="/naats">Naats</a> · <a href="/books">Books</a> · <a href="/scholars">Scholars</a></nav></header>`;
 }
 
 function renderSsrFooterNav() {
@@ -417,6 +424,20 @@ const CATEGORY_SSR_INFO = {
       'Direct access to full Surah recitations, lecture series, and downloadable PDFs',
     ],
     isScholars: true,
+  },
+  '/hadith': {
+    title: 'Sihah Sitta Hadith Collections — Arabic, Urdu & English · Taffarus',
+    description:
+      'Browse authentic Ahl-us-Sunnah Hadith collections including Sahih al-Bukhari, Sahih Muslim, Abu Dawud, Tirmidhi, Nasa’i, and Ibn Majah free on Taffarus.',
+    h1: 'Authentic Hadith Collections (Sihah Sitta)',
+    intro:
+      'Explore verified Hadith narrations with full Arabic Matn, collapsible narrator chains (Isnad), English and Urdu translations, classical Sunni Muhaddith grading, and thematic Topic Hubs.',
+    highlights: [
+      'Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami at-Tirmidhi, Sunan an-Nasa’i, and Sunan Ibn Majah',
+      'Strict classical Ahl-us-Sunnah Muhaddith grading with zero modern sectarian edits',
+      'Direct citation lookup, WhatsApp Hadith Verifier, and cross-linked Quran references',
+    ],
+    isHadithHub: true,
   },
 };
 
@@ -853,6 +874,8 @@ export async function buildRouteSeo(url, env, ctx = null) {
       )
       .join('');
 
+    const knowledgeLinksHtml = await getHomepageKnowledgeLinksHtml(env);
+
     return {
       status: 200,
       title: 'Taffarus — The Unified Islamic Knowledge and Media Platform',
@@ -866,6 +889,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
   ${navHtml}
   <h1>Taffarus — Ad-Free Islamic Audio, Quran &amp; Books</h1>
   <p>${escapeHtml(CANONICAL_DESCRIPTION)}</p>
+  ${knowledgeLinksHtml}
   <section><h2>Top Verified Audio Recordings</h2><ul>${trackLinks}</ul></section>
   <section><h2>Featured Verified Scholars &amp; Qaris</h2><ul>${scholarLinks}</ul></section>
   ${bookLinks ? `<section><h2>Featured Classical Islamic Books</h2><ul>${bookLinks}</ul></section>` : ''}
@@ -1437,6 +1461,40 @@ export async function buildRouteSeo(url, env, ctx = null) {
       ...(hasCleanCreator ? { url: `${SITE_URL}/scholar/${encodeURIComponent(creatorSlug)}` } : {}),
     };
 
+    const trackEnrich = await fetchTrackEnrichmentFromD1(env, track.id);
+    const clipParts = (trackEnrich.segments || [])
+      .filter((s) => Number(s.end_sec) > Number(s.start_sec))
+      .map((s) => ({
+        '@type': 'Clip',
+        name: s.chapter_title || `Segment at ${s.start_sec}s`,
+        startOffset: Number(s.start_sec),
+        endOffset: Number(s.end_sec),
+        url: `${canonical}?t=${Number(s.start_sec)}`,
+      }));
+    const chaptersHtml = (trackEnrich.segments || [])
+      .map(
+        (s) =>
+          `<li><a href="/track/${encodeURIComponent(track.id)}?t=${Number(s.start_sec)}">${Math.floor(
+            Number(s.start_sec) / 60
+          )}:${String(Number(s.start_sec) % 60).padStart(2, '0')} — ${escapeHtml(
+            s.chapter_title || 'Chapter'
+          )}</a>${s.snippet ? ` — ${escapeHtml(s.snippet)}` : ''}</li>`
+      )
+      .join('');
+    const citationLinksHtml = (trackEnrich.citations || [])
+      .map((c) => {
+        if (c.target_type === 'ayah') {
+          const [s, a] = String(c.target_id).split(':');
+          return s && a ? `<li><a href="/quran/${s}/${a}">Quran ${s}:${a}</a></li>` : '';
+        }
+        return '';
+      })
+      .filter(Boolean)
+      .join('');
+    const trackTopicsHtml = (trackEnrich.topics || [])
+      .map((t) => `<li><a href="/topics/${encodeURIComponent(t.slug)}">${escapeHtml(t.title_en)}</a></li>`)
+      .join('');
+
     return {
       status: 200,
       title: `${trackTitle} — ${creatorName} · Taffarus`,
@@ -1460,6 +1518,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
             publisher: { '@id': `${SITE_URL}/#organization` },
             ...(isoDuration ? { duration: isoDuration } : {}),
             ...(albumName ? { isPartOf: { '@type': 'MusicAlbum', name: albumName } } : {}),
+            ...(clipParts.length > 0 ? { hasPart: clipParts } : {}),
             genre: catName,
             isAccessibleForFree: true,
           },
@@ -1488,6 +1547,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
       ${detailsRows}
       </dl>
     </section>
+    ${chaptersHtml ? `<section><h2>Chapters &amp; Timestamped Highlights</h2><ul>${chaptersHtml}</ul></section>` : ''}
+    ${citationLinksHtml ? `<section><h2>Referenced Quran &amp; Hadith Citations</h2><ul>${citationLinksHtml}</ul></section>` : ''}
+    ${trackTopicsHtml ? `<section><h2>Related Islamic Topics</h2><ul>${trackTopicsHtml}</ul></section>` : ''}
     ${
       transcriptSnippet
         ? `<section><h2>Kalam, Transcript &amp; Translation</h2><p>${escapeHtml(transcriptSnippet)}</p></section>`
@@ -2034,6 +2096,22 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const payload = await getCachedPayload(
       `cat-ssr-v4-${pathname.slice(1)}`,
       async () => {
+        if (catInfo.isHadithHub) {
+          return {
+            items: [
+              { id: 'sahih-bukhari', title: 'Sahih al-Bukhari' },
+              { id: 'sahih-muslim', title: 'Sahih Muslim' },
+              { id: 'sunan-abi-dawud', title: 'Sunan Abi Dawud' },
+              { id: 'jami-tirmidhi', title: 'Jami at-Tirmidhi' },
+              { id: 'sunan-nasai', title: "Sunan an-Nasa'i" },
+              { id: 'sunan-ibn-majah', title: 'Sunan Ibn Majah' },
+            ],
+            creators: [],
+          };
+        }
+        if (catInfo.isHadithHub) {
+          return `<li><a href="/hadith/${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></li>`;
+        }
         if (catInfo.isBooks) {
           const r = await fetchSupabase(
             env,
@@ -2092,6 +2170,22 @@ export async function buildRouteSeo(url, env, ctx = null) {
 
     const listHtml = (payload?.items || [])
       .map((item) => {
+        if (catInfo.isHadithHub) {
+          return {
+            items: [
+              { id: 'sahih-bukhari', title: 'Sahih al-Bukhari' },
+              { id: 'sahih-muslim', title: 'Sahih Muslim' },
+              { id: 'sunan-abi-dawud', title: 'Sunan Abi Dawud' },
+              { id: 'jami-tirmidhi', title: 'Jami at-Tirmidhi' },
+              { id: 'sunan-nasai', title: "Sunan an-Nasa'i" },
+              { id: 'sunan-ibn-majah', title: 'Sunan Ibn Majah' },
+            ],
+            creators: [],
+          };
+        }
+        if (catInfo.isHadithHub) {
+          return `<li><a href="/hadith/${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></li>`;
+        }
         if (catInfo.isBooks) {
           return `<li><a href="/book/${encodeURIComponent(item.id)}">${escapeHtml(formatReadableTitle(item.title))}</a>${
             item.author_name ? ` — ${escapeHtml(item.author_name)}` : ''
@@ -2156,6 +2250,10 @@ export async function buildRouteSeo(url, env, ctx = null) {
 </main>`,
     };
   }
+
+  // 8) KNOWLEDGE GRAPH ROUTES (/quran/:s/:a, /hadith/:book/:num, /topics/:slug, /verify)
+  const knowledgeSeo = await buildKnowledgeRouteSeo(url, env);
+  if (knowledgeSeo) return knowledgeSeo;
 
   return null;
 }

@@ -188,6 +188,12 @@ const CreatorLandingScreen = lazyWithRetry(() =>
 const LawaihTadabburRoute = lazyWithRetry(() =>
   import('../adapters/LawaihTadabburRoute').then((m) => ({ default: m.LawaihTadabburRoute }))
 );
+const VerifyScreen = lazyWithRetry(() =>
+  import('../modules/tadabbur/verify/VerifyScreen').then((m) => ({ default: m.VerifyScreen }))
+);
+const TopicHubScreen = lazyWithRetry(() =>
+  import('../modules/tadabbur/topics/TopicHubScreen').then((m) => ({ default: m.TopicHubScreen }))
+);
 import { isTadabburEnabled } from '../modules/tadabbur/bridge';
 import { App as CapApp } from '@capacitor/app';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -1014,6 +1020,8 @@ export const AppShell: React.FC = () => {
         ? Boolean(activeTrack)
         : route.name === 'scholar'
         ? Boolean(activeScholar)
+        : route.name === 'topic_hub' || route.name === 'tadabbur'
+        ? false
         : true;
 
     const dirtyScholar = route.name === 'scholar' && !isCleanClientScholarSlug(route.slug);
@@ -1230,6 +1238,12 @@ export const AppShell: React.FC = () => {
       }[route.page];
       title = legalMeta.title;
       desc = legalMeta.desc;
+    } else if (route.name === 'verify') {
+      title = 'Verify a Hadith or Quran Quote — Reference Checker · Taffarus';
+      desc = 'Paste any forwarded Islamic quote, Arabic snippet, Urdu/Roman Urdu text, or reference (e.g. Bukhari 6116, Quran 2:255) to verify sources on Taffarus.';
+    } else if (route.name === 'topics') {
+      title = 'Islamic Topics — Quran Verses, Graded Hadiths & Bayans · Taffarus';
+      desc = 'Explore curated Islamic topic hubs uniting exact Quran Ayahs, graded Ahl-us-Sunnah Hadiths, and scholar Bayans.';
     }
 
     if (playback.isPlaying && playback.currentTrack) {
@@ -1488,6 +1502,12 @@ export const AppShell: React.FC = () => {
         return <DownloadPage onNavigate={router.navigate} />;
       case 'admin_mlops':
         return <AdminMLOpsDashboard onNavigate={router.navigate} />;
+      case 'verify':
+        return <VerifyScreen onNavigate={router.navigate} />;
+      case 'topics':
+        return <TopicHubScreen onNavigate={router.navigate} />;
+      case 'topic_hub':
+        return <TopicHubScreen slug={route.slug} onNavigate={router.navigate} />;
       case 'tadabbur':
         if (!isTadabburEnabled()) {
           return (
@@ -1500,6 +1520,7 @@ export const AppShell: React.FC = () => {
         return (
           <LawaihTadabburRoute
             subPath={route.subPath}
+            routeBase={route.routeBase}
             onNavigate={router.navigate}
             onGoBack={router.goBack}
           />

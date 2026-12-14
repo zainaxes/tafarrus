@@ -149,6 +149,9 @@ export async function onRequestGet(context) {
     const staticPaths = [
       { path: '/', priority: '1.0', changefreq: 'daily' },
       { path: '/quran', priority: '0.95', changefreq: 'weekly' },
+      { path: '/hadith', priority: '0.95', changefreq: 'weekly' },
+      { path: '/topics', priority: '0.9', changefreq: 'weekly' },
+      { path: '/verify', priority: '0.9', changefreq: 'weekly' },
       { path: '/bayans', priority: '0.9', changefreq: 'weekly' },
       { path: '/naats', priority: '0.9', changefreq: 'weekly' },
       { path: '/books', priority: '0.95', changefreq: 'weekly' },
@@ -224,6 +227,55 @@ export async function onRequestGet(context) {
       changefreq: 'monthly',
       priority: '0.65',
     }));
+  } else if (rawPart === 'quran-surahs') {
+    for (let s = 1; s <= 114; s += 1) {
+      urls.push({ loc: `${CANONICAL_ORIGIN}/quran/${s}`, lastmod: today });
+    }
+  } else if (rawPart === 'quran-ayahs') {
+    if (env?.TADABBUR_DB) {
+      const qRows = await env.TADABBUR_DB.prepare(
+        `SELECT surah_number, ayah_number, updated_at FROM quran_ayahs_index WHERE seo_tier = 1 ORDER BY surah_number ASC, ayah_number ASC`
+      ).all().catch(() => ({ results: [] }));
+      urls = (qRows?.results || []).map((a) => ({
+        loc: `${CANONICAL_ORIGIN}/quran/${a.surah_number}/${a.ayah_number}`,
+        lastmod: a.updated_at ? new Date(Number(a.updated_at) * 1000).toISOString().slice(0, 10) : today,
+      }));
+    }
+  } else if (rawPart === 'topics') {
+    if (env?.TADABBUR_DB) {
+      const tRows = await env.TADABBUR_DB.prepare(
+        `SELECT slug, last_meaningful_at FROM topic_hubs WHERE is_indexable = 1 ORDER BY id ASC`
+      ).all().catch(() => ({ results: [] }));
+      urls = (tRows?.results || []).map((t) => ({
+        loc: `${CANONICAL_ORIGIN}/topics/${encodeURIComponent(t.slug)}`,
+        lastmod: t.last_meaningful_at ? new Date(Number(t.last_meaningful_at) * 1000).toISOString().slice(0, 10) : today,
+      }));
+    }
+  } else if (/^hadith-([a-z0-9-]+)-(\d+)$/.test(rawPart)) {
+    const m = rawPart.match(/^hadith-([a-z0-9-]+)-(\d+)$/);
+    const bookSlug = m[1];
+    const shard = Math.max(1, Number.parseInt(m[2], 10));
+    const offset = (shard - 1) * SHARD_SIZE;
+    if (env?.TADABBUR_DB) {
+      const hRows = await env.TADABBUR_DB.prepare(
+        `SELECT he.book_slug, he.hadith_number, hf.updated_at
+         FROM hadith_entries he
+         JOIN hadith_families hf ON hf.primary_hadith_id = he.id
+         WHERE he.book_slug = ? AND he.canonical_role = 'primary' AND hf.seo_tier = 1 AND he.verification_status = 'published'
+         ORDER BY he.hadith_number_int ASC
+         LIMIT ? OFFSET ?`
+      )
+        .bind(bookSlug, SHARD_SIZE, offset)
+        .all()
+        .catch(() => ({ results: [] }));
+      if ((!hRows?.results || hRows.results.length === 0) && shard > 1) {
+        return notFoundXml();
+      }
+      urls = (hRows?.results || []).map((h) => ({
+        loc: `${CANONICAL_ORIGIN}/hadith/${encodeURIComponent(h.book_slug)}/${encodeURIComponent(h.hadith_number)}`,
+        lastmod: h.updated_at ? new Date(Number(h.updated_at) * 1000).toISOString().slice(0, 10) : today,
+      }));
+    }
   } else {
     return notFoundXml();
   }
@@ -259,11 +311,18 @@ export async function onRequestHead(context) {
   }
 
   const rawPart = String(params?.part || '').replace(/\.xml$/i, '').toLowerCase();
-  const isStaticOrScholars = rawPart === 'static' || rawPart === 'core' || rawPart === 'scholars';
+  const isStaticOrScholars =
+    rawPart === 'static' ||
+    rawPart === 'core' ||
+    rawPart === 'scholars' ||
+    rawPart === 'quran-surahs' ||
+    rawPart === 'quran-ayahs' ||
+    rawPart === 'topics';
   const booksMatch = rawPart.match(/^books-(\d+)$/);
   const tracksMatch = rawPart.match(/^tracks-(\d+)$/);
+  const hadithMatch = rawPart.match(/^hadith-([a-z0-9-]+)-(\d+)$/);
 
-  if (!isStaticOrScholars && !booksMatch && !tracksMatch) {
+  if (!isStaticOrScholars && !booksMatch && !tracksMatch && !hadithMatch) {
     return new Response(null, {
       status: 404,
       headers: {

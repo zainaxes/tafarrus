@@ -45,7 +45,10 @@ export type ParsedRoute =
   | { name: 'import' }
   | { name: 'settings' }
   | { name: 'creators'; subPath: string }
-  | { name: 'tadabbur'; subPath: string }
+  | { name: 'tadabbur'; subPath: string; routeBase?: string }
+  | { name: 'topics' }
+  | { name: 'topic_hub'; slug: string }
+  | { name: 'verify' }
   | { name: 'notfound'; path: string };
 
 const KNOWN_CATEGORY_SLUGS = new Set([
@@ -218,6 +221,49 @@ export function parseAppPath(rawPath: string): ParsedRoute {
   }
   if (normalized === '/masail' || normalized.startsWith('/masail/')) {
     return { name: 'tadabbur', subPath: normalized };
+  }
+  if (normalized === '/verify') {
+    return { name: 'verify' };
+  }
+  if (normalized === '/topics') {
+    return { name: 'topics' };
+  }
+  if (normalized.startsWith('/topics/')) {
+    const slug = decodeURIComponent(normalized.slice('/topics/'.length)).trim();
+    if (slug) return { name: 'topic_hub', slug };
+  }
+  // Clean root Quran Surah/Ayah routes: /quran/2 and /quran/2/255
+  const quranRootMatch = normalized.match(/^\/quran\/(\d{1,3})(?:\/(\d{1,3}))?$/);
+  if (quranRootMatch) {
+    return { name: 'tadabbur', subPath: normalized, routeBase: '/' };
+  }
+  // Clean root Hadith collection & single-hadith routes: /hadith/sahih-bukhari and /hadith/bukhari/6116
+  const hadithRootMatch = normalized.match(/^\/hadith\/([^/]+)(?:\/([^/]+))?$/);
+  if (hadithRootMatch) {
+    const rawBook = decodeURIComponent(hadithRootMatch[1]).trim().toLowerCase();
+    const aliasMap: Record<string, string> = {
+      bukhari: 'sahih-bukhari',
+      muslim: 'sahih-muslim',
+      abudawud: 'sunan-abi-dawud',
+      'abu-dawud': 'sunan-abi-dawud',
+      'abi-dawud': 'sunan-abi-dawud',
+      tirmidhi: 'jami-tirmidhi',
+      nasai: 'sunan-nasai',
+      ibnmajah: 'sunan-ibn-majah',
+      'ibn-majah': 'sunan-ibn-majah',
+    };
+    const bookSlug = aliasMap[rawBook] || rawBook;
+    if (hadithRootMatch[2]) {
+      const hNum = decodeURIComponent(hadithRootMatch[2]).trim();
+      return { name: 'tadabbur', subPath: `/hadith/${bookSlug}/${hNum}`, routeBase: '/' };
+    }
+    if (rawBook === 'book') {
+      return { name: 'tadabbur', subPath: normalized, routeBase: '/' };
+    }
+    return { name: 'tadabbur', subPath: `/hadith/book/${bookSlug}`, routeBase: '/' };
+  }
+  if (normalized.startsWith('/hadith/book/')) {
+    return { name: 'tadabbur', subPath: normalized, routeBase: '/' };
   }
   if (normalized === '/download') return { name: 'download' };
   if (normalized === '/import') return { name: 'import' };

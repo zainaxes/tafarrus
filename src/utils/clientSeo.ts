@@ -88,6 +88,12 @@ export function normalizeCanonicalPath(rawPathname: string): string {
     const id = norm.slice('/t/'.length);
     return id ? `/track/${id}` : '/';
   }
+  if (lower.startsWith('/tadabbur/quran/')) {
+    return norm.slice('/tadabbur'.length);
+  }
+  if (lower.startsWith('/tadabbur/hadith/')) {
+    return norm.slice('/tadabbur'.length);
+  }
   if (lower.startsWith('/category/')) {
     const slug = lower.slice('/category/'.length);
     if (VALID_CATEGORY_HUBS.has(slug)) return `/${slug}`;
@@ -120,7 +126,7 @@ export function isNoIndexRouteName(routeName: string, rawPathname = ''): boolean
 }
 
 export function shouldDeferClientHeadUpdate(routeName: string, hasEntityData: boolean): boolean {
-  if (routeName === 'book' || routeName === 'track' || routeName === 'scholar') {
+  if (routeName === 'book' || routeName === 'track' || routeName === 'scholar' || routeName === 'topic_hub' || routeName === 'tadabbur') {
     return !hasEntityData;
   }
   return false;

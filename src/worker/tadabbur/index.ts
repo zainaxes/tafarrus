@@ -1,4 +1,9 @@
-import { handleAdminCorpusBump } from './adminRoutes';
+import {
+  handleAdminCorpusBump,
+  handleAdminHadithEdgeReview,
+  handleAdminSeoReviewQueue,
+  handleAdminTopicHubUpdate,
+} from './adminRoutes';
 import { handleTadabburPreflight, tadabburError } from './cors';
 import {
   handleHadithCanonicalById,
@@ -21,6 +26,13 @@ import {
   handleMasailSearch,
 } from './masailRoutes';
 import { handleQuranWbwTranslate } from './quranWbwRoute';
+import {
+  handleHadithCanonicalPage,
+  handleTopicHubDetail,
+  handleTopicsList,
+  handleUnifiedSearch,
+  handleVerifyQuote,
+} from './verifyRoutes';
 import type { TadabburWorkerEnv } from './types';
 
 function safeDecodeSegment(raw: string): string | null {
@@ -208,6 +220,78 @@ export async function handleTadabburWorkerRequest(
         return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use POST for this endpoint.');
       }
       return await handleAdminCorpusBump(request, env);
+    }
+
+    if (pathname === '/api/tadabbur/admin/seo/review-queue') {
+      if (method !== 'GET') {
+        return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use GET for this endpoint.');
+      }
+      return await handleAdminSeoReviewQueue(request, env);
+    }
+
+    if (pathname === '/api/tadabbur/admin/seo/hadith-edge') {
+      if (method !== 'POST') {
+        return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use POST for this endpoint.');
+      }
+      return await handleAdminHadithEdgeReview(request, env);
+    }
+
+    if (pathname === '/api/tadabbur/admin/seo/topic-hub') {
+      if (method !== 'POST') {
+        return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use POST for this endpoint.');
+      }
+      return await handleAdminTopicHubUpdate(request, env);
+    }
+
+    // -------------------------------------------------------------------------
+    // D. Verifier, Unified Multilingual Search, Topic Hubs & Canonical Hadith
+    // -------------------------------------------------------------------------
+    if (pathname === '/api/tadabbur/verify') {
+      if (method !== 'POST') {
+        return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use POST for this endpoint.');
+      }
+      return await handleVerifyQuote(request, env);
+    }
+
+    if (pathname === '/api/tadabbur/search/unified') {
+      if (method !== 'POST') {
+        return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use POST for this endpoint.');
+      }
+      return await handleUnifiedSearch(request, env);
+    }
+
+    if (pathname === '/api/tadabbur/topics') {
+      if (method !== 'GET') {
+        return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use GET for this endpoint.');
+      }
+      return await handleTopicsList(request, env, url);
+    }
+
+    const topicDetailMatch = pathname.match(/^\/api\/tadabbur\/topics\/([^/]+)$/);
+    if (topicDetailMatch) {
+      if (method !== 'GET') {
+        return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use GET for this endpoint.');
+      }
+      const slug = safeDecodeSegment(topicDetailMatch[1]);
+      if (!slug) {
+        return tadabburError(request, env, 400, 'INVALID_ENCODING', 'Invalid topic slug encoding.');
+      }
+      return await handleTopicHubDetail(request, env, slug);
+    }
+
+    const hadithCanonicalPageMatch = pathname.match(
+      /^\/api\/tadabbur\/hadith\/canonical-page\/([^/]+)\/([^/]+)$/
+    );
+    if (hadithCanonicalPageMatch) {
+      if (method !== 'GET') {
+        return tadabburError(request, env, 405, 'METHOD_NOT_ALLOWED', 'Use GET for this endpoint.');
+      }
+      const book = safeDecodeSegment(hadithCanonicalPageMatch[1]);
+      const num = safeDecodeSegment(hadithCanonicalPageMatch[2]);
+      if (!book || !num) {
+        return tadabburError(request, env, 400, 'INVALID_ENCODING', 'Invalid hadith route params.');
+      }
+      return await handleHadithCanonicalPage(request, env, book, num);
     }
 
     return tadabburError(request, env, 404, 'NOT_FOUND', 'Unknown Tadabbur API endpoint.');
