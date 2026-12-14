@@ -88,7 +88,7 @@ export function buildMasailRelativeSearchUrl(params: {
   if (params.cat) sp.set('cat', params.cat);
   if (params.sub) sp.set('sub', params.sub);
   const qs = sp.toString();
-  return qs ? `/masail?${qs}` : '/masail';
+  return qs ? `/fiqh?${qs}` : '/fiqh';
 }
 
 function syncQueryParamsToBrowserUrl(q: string, cat: string | null, sub: string | null): void {

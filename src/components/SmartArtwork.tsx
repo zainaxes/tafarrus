@@ -39,6 +39,7 @@ interface SmartArtworkProps {
   fill?: boolean;
   borderRadius?: number;
   isPortrait?: boolean;
+  suppressFallbackText?: boolean;
   style?: StyleProp<ViewStyle>;
   imageStyle?: StyleProp<ImageStyle>;
 }
@@ -114,6 +115,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
   fill = false,
   borderRadius = 6,
   isPortrait = false,
+  suppressFallbackText = false,
   style,
   imageStyle,
 }) => {
@@ -549,6 +551,43 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
       'linear-gradient(155deg, #172323 0%, #141416 100%)',
     ];
     const surfaceBg = tonalGradients[Math.abs(hash) % tonalGradients.length];
+
+    if (suppressFallbackText) {
+      return (
+        <div
+          aria-hidden="true"
+          style={{
+            width: webWidth,
+            height: webHeight,
+            borderRadius,
+            overflow: 'hidden',
+            position: 'relative',
+            flexShrink: 0,
+            background: surfaceBg,
+            border: '1px solid rgba(229, 229, 231, 0.08)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxSizing: 'border-box',
+          }}
+        >
+          <div
+            style={{
+              width: Math.max(36, Math.min(56, Math.round(size * 0.34))),
+              height: Math.max(36, Math.min(56, Math.round(size * 0.34))),
+              borderRadius: '50%',
+              backgroundColor: 'rgba(52, 136, 136, 0.14)',
+              border: '1px solid rgba(111, 179, 179, 0.22)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons name={iconName} size={Math.max(18, Math.min(28, Math.round(size * 0.17)))} color="#6FB3B3" />
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div

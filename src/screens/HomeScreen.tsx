@@ -41,6 +41,7 @@ import {
 } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { Z_INDEX } from '../theme/zIndex';
+import { HOME_TADABBUR_MODULES } from '../utils/phase1ShellLogic';
 
 const ObservedShelfSlot: React.FC<{
   track: Track;
@@ -1122,6 +1123,158 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   })}
                 </HorizontalShelf>
               ) : null}
+
+              {/* 11. Tadabbur Quick-Access Modules (All 6 Knowledge Modules) */}
+              <section
+                aria-label="Tadabbur Modules"
+                data-testid="home-tadabbur-modules"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 14,
+                  minWidth: 0,
+                  width: '100%',
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                  }}
+                >
+                  <h2
+                    style={{
+                      margin: 0,
+                      color: LAWAIH_TOKENS.textHeading,
+                      fontSize: isDesktop ? 22 : 20,
+                      fontWeight: 700,
+                      letterSpacing: '-0.02em',
+                      lineHeight: 1.25,
+                    }}
+                  >
+                    Tadabbur
+                  </h2>
+                  <button
+                    type="button"
+                    className="encore-show-all"
+                    onClick={() => onNavigate('/tadabbur')}
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      padding: 0,
+                      color: LAWAIH_TOKENS.textSubdued,
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Open Tadabbur
+                  </button>
+                </div>
+
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns:
+                      width >= 1280
+                        ? 'repeat(6, minmax(0, 1fr))'
+                        : width >= 768
+                        ? 'repeat(3, minmax(0, 1fr))'
+                        : 'repeat(2, minmax(0, 1fr))',
+                    gap: isDesktop ? 12 : 10,
+                    width: '100%',
+                    boxSizing: 'border-box',
+                  }}
+                >
+                  {HOME_TADABBUR_MODULES.map((mod) => (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      data-testid={`home-tadabbur-card-${mod.id}`}
+                      onClick={() => onNavigate(mod.path)}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'flex-start',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        minHeight: isDesktop ? 98 : 88,
+                        padding: isDesktop ? '14px 16px' : '12px 13px',
+                        borderRadius: 10,
+                        backgroundColor: LAWAIH_TOKENS.bgSurface,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                        minWidth: 0,
+                        width: '100%',
+                        boxSizing: 'border-box',
+                        transition: 'background-color 140ms ease, border-color 140ms ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurfaceHover;
+                        e.currentTarget.style.borderColor = LAWAIH_TOKENS.borderHover;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurface;
+                        e.currentTarget.style.borderColor = LAWAIH_TOKENS.borderSubtle;
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: 8,
+                          backgroundColor: 'rgba(52, 136, 136, 0.14)',
+                          border: '1px solid rgba(52, 136, 136, 0.3)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Ionicons name={mod.icon} size={18} color="#6FB3B3" />
+                      </div>
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 3,
+                          width: '100%',
+                          minWidth: 0,
+                        }}
+                      >
+                        <span
+                          style={{
+                            color: '#F4F4F5',
+                            fontSize: 14.5,
+                            fontWeight: 700,
+                            letterSpacing: '-0.015em',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {mod.title}
+                        </span>
+                        <span
+                          style={{
+                            color: LAWAIH_TOKENS.textSubdued,
+                            fontSize: 12,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {mod.subtitle}
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
             </>
           ) : activePill === 'quran' || activePill === 'bayans' || activePill === 'naats' ? (
             <CategoryBrowseView
@@ -1224,6 +1377,42 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           ))}
         </HorizontalShelf>
       ) : null}
+
+      <View style={{ gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: '700' }}>
+            Tadabbur
+          </Text>
+          <TouchableOpacity onPress={() => onNavigate('/tadabbur')}>
+            <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13, fontWeight: '600' }}>
+              Open Tadabbur
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {HOME_TADABBUR_MODULES.map((mod) => (
+            <TouchableOpacity
+              key={mod.id}
+              onPress={() => onNavigate(mod.path)}
+              style={{
+                width: '48%',
+                padding: 12,
+                borderRadius: 10,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                borderWidth: 1,
+                borderColor: LAWAIH_TOKENS.borderSubtle,
+                gap: 8,
+              }}
+            >
+              <Ionicons name={mod.icon} size={18} color="#6FB3B3" />
+              <Text style={{ color: '#F4F4F5', fontSize: 14, fontWeight: '700' }}>{mod.title}</Text>
+              <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 12 }} numberOfLines={1}>
+                {mod.subtitle}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
     </ScrollView>
   );
 };

@@ -217,7 +217,8 @@ export function parseAppPath(rawPath: string): ParsedRoute {
     return { name: 'tadabbur', subPath: sub };
   }
   if (normalized === '/masail' || normalized.startsWith('/masail/')) {
-    return { name: 'tadabbur', subPath: normalized };
+    const suffix = normalized.slice('/masail'.length);
+    return { name: 'tadabbur', subPath: `/fiqh${suffix}` };
   }
   if (normalized === '/download') return { name: 'download' };
   if (normalized === '/import') return { name: 'import' };

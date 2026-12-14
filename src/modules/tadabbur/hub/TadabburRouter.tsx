@@ -19,6 +19,10 @@
  */
 
 import React, { useCallback, useMemo, useState } from 'react';
+import {
+  TadabburDirScope,
+  useTadabburLanguage,
+} from '../../../context/TadabburLanguageContext';
 import { TADABBUR_PALETTE, type TadabburColorScheme } from '../tadabburState';
 import { useSavedAyahs } from '../vaults/useTadabburVaults';
 import { TadabburHubScreen } from './TadabburHubScreen';
@@ -48,6 +52,7 @@ export interface TadabburRouterProps {
   theme: TadabburColorScheme;
   onToggleTheme: () => void;
   onNavigateApp?: (path: string) => void;
+  onOpenCompanionTools?: (initialTab?: 'salah' | 'tasbih' | 'hijri') => void;
   onExitToHost: () => void;
   onPauseHostAudio?: () => Promise<void> | void;
   onPlayExternalTrack?: (trackId: string, startSec: number) => Promise<void> | void;
@@ -64,12 +69,14 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
   theme,
   onToggleTheme,
   onNavigateApp,
+  onOpenCompanionTools,
   onExitToHost,
   onPauseHostAudio,
   onPlayExternalTrack,
   requestWakeLock,
 }) => {
   const palette = TADABBUR_PALETTE[theme];
+  const { dict, isRtl, formatNumber } = useTadabburLanguage();
   const savedAyahs = useSavedAyahs();
   const isEmbedded = basePath !== '/' && Boolean(basePath);
   const [identifyOpen, setIdentifyOpen] = useState<boolean>(false);
@@ -115,17 +122,15 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
 
   const handleBackToExplore = useCallback(() => {
     if (onNavigateApp && isEmbedded) {
-      onNavigateApp('/explore');
+      onNavigateApp('/');
     } else {
       onExitToHost();
     }
   }, [onNavigateApp, isEmbedded, onExitToHost]);
 
   return (
-    <div
-      data-testid="tadabbur-shell"
-      data-theme={theme}
-      data-route-kind={route.kind}
+    <TadabburDirScope
+      testId="tadabbur-shell"
       style={{
         height: isEmbedded ? '100%' : '100dvh',
         flex: 1,
@@ -140,12 +145,26 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
         transition: 'background-color 180ms ease, color 180ms ease',
       }}
     >
+      <div
+        data-theme={theme}
+        data-route-kind={route.kind}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+        }}
+      >
       {route.kind === 'hub' ? (
         <TadabburHubScreen
           theme={theme}
           isEmbedded={isEmbedded}
           onBackToExplore={handleBackToExplore}
           onNavigateRelative={navigateRelative}
+          onNavigateApp={onNavigateApp}
+          onOpenCompanionTools={onOpenCompanionTools}
           onToggleTheme={onToggleTheme}
           onOpenIdentify={handleOpenIdentify}
         />
@@ -270,14 +289,14 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              <span aria-hidden="true">←</span>
-              <span>Tadabbur</span>
+              <span aria-hidden="true">{isRtl ? '→' : '←'}</span>
+              <span>{dict.tadabbur}</span>
             </button>
 
             <button
               type="button"
               data-testid="tadabbur-theme-toggle"
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? dict.light : dict.dark}
               onClick={onToggleTheme}
               style={{
                 height: 30,
@@ -295,7 +314,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              <span>{theme === 'dark' ? dict.light : dict.dark}</span>
             </button>
           </header>
 
@@ -354,14 +373,14 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              <span aria-hidden="true">←</span>
-              <span>Tadabbur</span>
+              <span aria-hidden="true">{isRtl ? '→' : '←'}</span>
+              <span>{dict.tadabbur}</span>
             </button>
 
             <button
               type="button"
               data-testid="tadabbur-theme-toggle"
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? dict.light : dict.dark}
               onClick={onToggleTheme}
               style={{
                 height: 30,
@@ -379,7 +398,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              <span>{theme === 'dark' ? dict.light : dict.dark}</span>
             </button>
           </header>
 
@@ -423,8 +442,8 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              <span aria-hidden="true">←</span>
-              <span>Tadabbur</span>
+              <span aria-hidden="true">{isRtl ? '→' : '←'}</span>
+              <span>{dict.tadabbur}</span>
             </button>
 
             <span
@@ -436,7 +455,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              Quran
+              {dict.quran}
             </span>
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -459,13 +478,13 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
                   whiteSpace: 'nowrap',
                 }}
               >
-                Saved ({savedAyahs.count})
+                Saved ({formatNumber(savedAyahs.count)})
               </button>
 
               <button
                 type="button"
                 data-testid="tadabbur-theme-toggle"
-                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-label={theme === 'dark' ? dict.light : dict.dark}
                 onClick={onToggleTheme}
                 style={{
                   height: 30,
@@ -493,7 +512,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
                     backgroundColor: theme === 'dark' ? 'transparent' : palette.text,
                   }}
                 />
-                <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+                <span>{theme === 'dark' ? dict.light : dict.dark}</span>
               </button>
             </div>
           </header>
@@ -539,7 +558,8 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
         onNavigateToAyah={handleIdentifyMatchNavigate}
         onPlayExternalTrack={onPlayExternalTrack}
       />
-    </div>
+      </div>
+    </TadabburDirScope>
   );
 };
 

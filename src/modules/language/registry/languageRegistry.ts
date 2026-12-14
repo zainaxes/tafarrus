@@ -63,7 +63,7 @@ export const CONTENT_LANGUAGES: Readonly<
     scriptProfile: 'latin_ui',
     isEnabled: true,
     bcp47: 'en',
-    samplePreview: 'Verified English translations, Hadith, Masail & guides',
+    samplePreview: 'Verified English translations, Hadith, Fiqh & guides',
   }),
   ar: Object.freeze({
     code: 'ar',

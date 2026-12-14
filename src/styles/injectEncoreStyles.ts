@@ -64,6 +64,28 @@ export function injectEncoreStyles(): void {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
+    @keyframes taffarusShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .taffarus-shimmer,
+    .encore-skeleton {
+      background: linear-gradient(
+        90deg,
+        #1C1D20 0%,
+        #242528 50%,
+        #1C1D20 100%
+      );
+      background-size: 200% 100%;
+      animation: taffarusShimmer 1.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .taffarus-shimmer,
+      .encore-skeleton {
+        animation: none;
+        background: #1C1D20;
+      }
+    }
   `;
   document.head.appendChild(style);
 }

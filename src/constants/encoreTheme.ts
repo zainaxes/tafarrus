@@ -4,7 +4,7 @@ import {
   formatPosition,
 } from '../utils/formatDuration';
 import { LAWAIH_TOKENS, BIDI_TEXT_STYLE, TABULAR_NUMS_STYLE } from '../theme/tokens';
-import { Z_INDEX } from '../theme/zIndex';
+import { Z_INDEX, Z_LAYERS } from '../theme/zIndex';
 
 export {
   formatCollectionDuration,
@@ -14,6 +14,7 @@ export {
   BIDI_TEXT_STYLE,
   TABULAR_NUMS_STYLE,
   Z_INDEX,
+  Z_LAYERS,
 };
 
 /**
@@ -109,6 +110,25 @@ export const BROWSE_TILE_COLORS = [
 export function isRtlText(value?: string | null): boolean {
   if (!value) return false;
   return /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(value);
+}
+
+/**
+ * Returns true only when the active application UI itself is in an RTL locale (ar/ur).
+ * Track/card text alignment MUST follow the app UI direction, not per-string Arabic substrings.
+ */
+export function isAppUiRtl(): boolean {
+  if (typeof document === 'undefined') return false;
+  const htmlEl = document.documentElement;
+  if (htmlEl.dir === 'rtl') return true;
+  return /^(ar|ur)\b/i.test(htmlEl.lang || '');
+}
+
+export function getUiTextDir(): 'ltr' | 'rtl' {
+  return isAppUiRtl() ? 'rtl' : 'ltr';
+}
+
+export function getUiTextAlign(): 'left' | 'right' {
+  return isAppUiRtl() ? 'right' : 'left';
 }
 
 export function formatTrackDuration(

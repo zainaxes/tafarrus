@@ -395,7 +395,9 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
 
   const handleBack = useCallback(() => {
     const safeReturn =
-      returnTo && returnTo.startsWith('/masail') ? returnTo : '/masail';
+      returnTo && (returnTo.startsWith('/fiqh') || returnTo.startsWith('/masail'))
+        ? returnTo
+        : '/fiqh';
     onNavigateRelative(safeReturn);
   }, [onNavigateRelative, returnTo]);
 
@@ -407,7 +409,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
       shortAnswer: cachedMasla?.short_answer_en || '',
       rulingTag: cachedMasla?.ruling_tag || undefined,
       categorySlug: cachedMasla?.category_slug || 'masail',
-      categoryLabel: cachedMasla?.category_slug || 'Masail',
+      categoryLabel: cachedMasla?.category_slug || 'Fiqh',
       subcategorySlug: cachedMasla?.subcategory_slug || 'general',
       subcategoryLabel: cachedMasla?.subcategory_slug || 'General',
       citationLabel:
@@ -493,7 +495,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
         <button
           type="button"
           data-testid="masail-pdf-back-btn"
-          aria-label="Back to Masail search results"
+          aria-label="Back to Fiqh search results"
           onClick={handleBack}
           style={{
             minHeight: 36,
@@ -512,7 +514,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           }}
         >
           <span aria-hidden="true">←</span>
-          <span>Masail</span>
+          <span>Fiqh</span>
         </button>
 
         <div

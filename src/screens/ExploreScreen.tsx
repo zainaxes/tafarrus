@@ -3,7 +3,10 @@ import { Platform, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   TABULAR_NUMS_STYLE,
+  Z_LAYERS,
   formatDuration,
+  getUiTextAlign,
+  getUiTextDir,
   slugifyLabel,
 } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
@@ -33,7 +36,7 @@ import {
   resolveScholarRole,
 } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../theme/tokens';
-import { isTadabburEnabled } from '../modules/tadabbur/bridge';
+import { SkeletonBlock } from '../components/ui/SkeletonBlock';
 
 export type ExploreMode = 'home' | 'new-releases' | 'charts' | 'moods' | 'mood-detail';
 
@@ -258,6 +261,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     <button
       key={rel.id || rel.slug}
       type="button"
+      data-testid="explore-release-card"
       className="lawaih-borderless-card"
       onClick={() => onNavigate(`/release/${encodeURIComponent(rel.slug)}`)}
       style={{
@@ -266,7 +270,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         backgroundColor: 'transparent',
         border: 'none',
         padding: 0,
-        textAlign: 'left',
+        textAlign: getUiTextAlign(),
         cursor: 'pointer',
         minWidth: 0,
       }}
@@ -296,6 +300,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           size={180}
           fill
           borderRadius={8}
+          suppressFallbackText
         />
         <div
           className="lawaih-art-scrim"
@@ -309,54 +314,59 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           }}
         />
         <div
-          className="encore-card-fab"
+          className="encore-card-fab play-btn"
           style={{
             position: 'absolute',
-            right: 10,
-            bottom: 10,
-            width: 36,
-            height: 36,
+            right: 12,
+            bottom: 12,
+            width: 40,
+            height: 40,
             borderRadius: '50%',
             backgroundColor: LAWAIH_TOKENS.accentPrimary,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             boxShadow: '0 8px 20px rgba(0, 0, 0, 0.45)',
+            zIndex: Z_LAYERS.cardOverlay,
           }}
         >
           <Ionicons name="play" size={16} color="#FFFFFF" style={{ marginLeft: 2 }} />
         </div>
       </div>
       <div
-        dir="auto"
+        dir={getUiTextDir()}
         style={{
           color: LAWAIH_TOKENS.textHeading,
           fontSize: 13.5,
           fontWeight: 700,
           lineHeight: 1.3,
-          unicodeBidi: 'plaintext',
+          textAlign: getUiTextAlign(),
           display: '-webkit-box',
           WebkitLineClamp: 2,
           WebkitBoxOrient: 'vertical',
           overflow: 'hidden',
+          width: '100%',
         }}
       >
-        {rel.title}
+        <bdi style={{ unicodeBidi: 'isolate' }}>{rel.title}</bdi>
       </div>
       <div
-        dir="auto"
+        dir={getUiTextDir()}
         style={{
           color: LAWAIH_TOKENS.textSubdued,
           fontSize: 12,
           marginTop: 4,
-          unicodeBidi: 'plaintext',
+          textAlign: getUiTextAlign(),
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
+          width: '100%',
         }}
       >
-        {RELEASE_TYPE_LABELS[rel.release_type] || 'Release'}
-        {rel.creator?.name ? ` · ${rel.creator.name}` : ''}
+        <bdi style={{ unicodeBidi: 'isolate' }}>
+          {RELEASE_TYPE_LABELS[rel.release_type] || 'Release'}
+          {rel.creator?.name ? ` · ${rel.creator.name}` : ''}
+        </bdi>
       </div>
     </button>
   );
@@ -385,28 +395,22 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             Explore
           </h1>
 
-          {/* Clean Unboxed Top Entry Cards */}
+          {/* Clean Unboxed Top Entry Cards (4 discovery shortcuts — Tadabbur lives in Sidebar) */}
           <div
+            data-testid="explore-shortcut-grid"
             style={{
               display: 'grid',
-              gridTemplateColumns: isDesktop
-                ? `repeat(${isTadabburEnabled() ? 5 : 4}, minmax(0, 1fr))`
-                : '1fr',
+              gridTemplateColumns:
+                width >= 1024
+                  ? 'repeat(4, minmax(0, 1fr))'
+                  : width >= 640
+                  ? 'repeat(2, minmax(0, 1fr))'
+                  : '1fr',
               gap: 14,
               marginBottom: 32,
             }}
           >
             {[
-              ...(isTadabburEnabled()
-                ? [
-                    {
-                      icon: 'book-outline' as const,
-                      title: 'Tadabbur & Guide',
-                      path: '/tadabbur',
-                      soon: false,
-                    },
-                  ]
-                : []),
               {
                 icon: 'disc-outline' as const,
                 title: 'New releases',
@@ -435,18 +439,24 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               <button
                 key={card.path}
                 type="button"
+                data-testid="explore-shortcut-card"
                 onClick={() => onNavigate(card.path)}
                 style={{
                   display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  gap: 12,
-                  padding: '18px 20px',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  minHeight: 56,
+                  height: '100%',
+                  padding: '14px 16px',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   borderRadius: 10,
                   cursor: 'pointer',
                   textAlign: 'left',
+                  minWidth: 0,
+                  boxSizing: 'border-box',
                   transition: 'background-color 140ms ease, border-color 140ms ease',
                 }}
                 onMouseEnter={(e) => {
@@ -458,27 +468,47 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   e.currentTarget.style.borderColor = LAWAIH_TOKENS.borderSubtle;
                 }}
               >
-                <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Ionicons name={card.icon} size={22} color={LAWAIH_TOKENS.textPrimary} />
-                  {card.soon ? (
-                    <span
-                      style={{
-                        padding: '2px 8px',
-                        borderRadius: 9999,
-                        backgroundColor: 'rgba(52, 136, 136, 0.2)',
-                        border: '1px solid rgba(52, 136, 136, 0.45)',
-                        color: '#6FB3B3',
-                        fontSize: 10.5,
-                        fontWeight: 700,
-                      }}
-                    >
-                      Soon
-                    </span>
-                  ) : null}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    minWidth: 0,
+                    flex: 1,
+                  }}
+                >
+                  <Ionicons name={card.icon} size={20} color={LAWAIH_TOKENS.textPrimary} style={{ flexShrink: 0 }} />
+                  <span
+                    style={{
+                      color: '#F4F4F5',
+                      fontSize: 15,
+                      fontWeight: 700,
+                      letterSpacing: '-0.015em',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      minWidth: 0,
+                    }}
+                  >
+                    {card.title}
+                  </span>
                 </div>
-                <div style={{ color: '#F4F4F5', fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em' }}>
-                  {card.title}
-                </div>
+                {card.soon ? (
+                  <span
+                    style={{
+                      padding: '2px 8px',
+                      borderRadius: 9999,
+                      backgroundColor: 'rgba(52, 136, 136, 0.2)',
+                      border: '1px solid rgba(52, 136, 136, 0.45)',
+                      color: '#6FB3B3',
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      flexShrink: 0,
+                    }}
+                  >
+                    Soon
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
@@ -724,31 +754,33 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       />
                     </div>
                     <div
-                      dir="auto"
+                      dir={getUiTextDir()}
                       style={{
                         color: LAWAIH_TOKENS.textHeading,
                         fontSize: 13.5,
                         fontWeight: 700,
                         lineHeight: 1.35,
-                        unicodeBidi: 'plaintext',
+                        textAlign: getUiTextAlign(),
                         display: '-webkit-box',
                         WebkitLineClamp: 2,
                         WebkitBoxOrient: 'vertical',
                         overflow: 'hidden',
                       }}
                     >
-                      {b.title}
+                      <bdi style={{ unicodeBidi: 'isolate' }}>{b.title}</bdi>
                     </div>
                     <div
-                      dir="auto"
+                      dir={getUiTextDir()}
                       style={{
                         color: LAWAIH_TOKENS.textSubdued,
                         fontSize: 12,
                         marginTop: 4,
-                        unicodeBidi: 'plaintext',
+                        textAlign: getUiTextAlign(),
                       }}
                     >
-                      {b.language || 'Urdu'} · {b.author?.name || 'Classical Library'}
+                      <bdi style={{ unicodeBidi: 'isolate' }}>
+                        {b.language || 'Urdu'} · {b.author?.name || 'Classical Library'}
+                      </bdi>
                     </div>
                   </button>
                 ))}
@@ -809,8 +841,25 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           </div>
 
           {releasesLoading ? (
-            <div style={{ padding: 40, textAlign: 'center', color: LAWAIH_TOKENS.textSubdued }}>
-              Loading latest releases...
+            <div
+              data-testid="explore-releases-skeleton"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: isWide
+                  ? 'repeat(6, minmax(0, 1fr))'
+                  : isDesktop
+                  ? 'repeat(4, minmax(0, 1fr))'
+                  : 'repeat(2, minmax(0, 1fr))',
+                gap: 14,
+              }}
+            >
+              {Array.from({ length: isDesktop ? 8 : 4 }).map((_, idx) => (
+                <div key={idx} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <SkeletonBlock width="100%" height={180} borderRadius={8} />
+                  <SkeletonBlock width="80%" height={14} borderRadius={4} />
+                  <SkeletonBlock width="55%" height={12} borderRadius={4} />
+                </div>
+              ))}
             </div>
           ) : (
             <>
@@ -931,30 +980,32 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           />
                         </div>
                         <div
-                          dir="auto"
+                          dir={getUiTextDir()}
                           style={{
                             color: LAWAIH_TOKENS.textHeading,
                             fontSize: 13.5,
                             fontWeight: 700,
-                            unicodeBidi: 'plaintext',
+                            textAlign: getUiTextAlign(),
                             display: '-webkit-box',
                             WebkitLineClamp: 2,
                             WebkitBoxOrient: 'vertical',
                             overflow: 'hidden',
                           }}
                         >
-                          {b.title}
+                          <bdi style={{ unicodeBidi: 'isolate' }}>{b.title}</bdi>
                         </div>
                         <div
-                          dir="auto"
+                          dir={getUiTextDir()}
                           style={{
                             color: LAWAIH_TOKENS.textSubdued,
                             fontSize: 12,
                             marginTop: 4,
-                            unicodeBidi: 'plaintext',
+                            textAlign: getUiTextAlign(),
                           }}
                         >
-                          {b.language || 'Urdu'} · {b.author?.name || 'Classical Library'}
+                          <bdi style={{ unicodeBidi: 'isolate' }}>
+                            {b.language || 'Urdu'} · {b.author?.name || 'Classical Library'}
+                          </bdi>
                         </div>
                       </button>
                     ))}
@@ -1156,8 +1207,20 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             }}
           >
             {chartsLoading ? (
-              <div style={{ padding: 40, textAlign: 'center', color: LAWAIH_TOKENS.textSubdued, fontSize: 13 }}>
-                Loading {chartPeriod} charts...
+              <div
+                data-testid="explore-charts-skeleton"
+                style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}
+              >
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <SkeletonBlock width={32} height={18} borderRadius={4} />
+                    <SkeletonBlock width={44} height={44} borderRadius={6} />
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <SkeletonBlock width="62%" height={14} borderRadius={4} />
+                      <SkeletonBlock width="38%" height={11} borderRadius={4} />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : chartType === 'tracks' ? (
               chartTrackItems.length === 0 ? (
@@ -1233,19 +1296,18 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       {/* Track Title & Creator */}
                       <div style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
                         <div
-                          dir="auto"
+                          dir={getUiTextDir()}
                           style={{
                             color: isActive ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
                             fontSize: 14,
                             fontWeight: 600,
-                            textAlign: 'left',
-                            unicodeBidi: 'plaintext',
+                            textAlign: getUiTextAlign(),
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                           }}
                         >
-                          {t.title}
+                          <bdi style={{ unicodeBidi: 'isolate' }}>{t.title}</bdi>
                         </div>
                         <div
                           style={{

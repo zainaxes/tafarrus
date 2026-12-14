@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLawaih } from '../context/LawaihContext';
 import { LAWAIH_TOKENS } from '../theme/tokens';
-import { Z_INDEX } from '../theme/zIndex';
+import { Z_INDEX, Z_LAYERS } from '../theme/zIndex';
 import { LawaihMarkSvg } from './encore/GlobalTopBar';
 
 interface SidebarProps {
@@ -125,8 +125,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
     currentPath.startsWith('/collection/profiles') ||
     currentPath.startsWith('/collection/saved') ||
     currentPath === '/library';
-  const isUploadActive = currentPath === '/upload';
   const isLikedActive = currentPath === '/liked';
+  const isTadabburActive =
+    currentPath === '/tadabbur' ||
+    currentPath.startsWith('/tadabbur/') ||
+    currentPath === '/fiqh' ||
+    currentPath.startsWith('/fiqh/') ||
+    currentPath === '/masail' ||
+    currentPath.startsWith('/masail/');
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,6 +204,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
         minHeight: 0,
         userSelect: 'none',
         position: 'relative',
+        zIndex: Z_LAYERS.sidebar,
         transition: 'width 180ms ease',
       }}
     >
@@ -277,15 +284,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
       {/* 2. Primary Navigation Stack */}
       <nav aria-label="Main navigation" style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 10px' }}>
         {renderPrimaryItem('Home', '/', 'home-outline', 'home', isHomeActive)}
-        {renderPrimaryItem('Clips', '/clips', 'play-circle-outline', 'play-circle', isClipsActive)}
         {renderPrimaryItem('Explore', '/explore', 'compass-outline', 'compass', isExploreActive)}
-        {renderPrimaryItem(
-          'Tadabbur',
-          '/tadabbur',
-          'book-outline',
-          'book',
-          currentPath === '/tadabbur' || currentPath.startsWith('/tadabbur/') || currentPath.startsWith('/masail')
-        )}
+        {renderPrimaryItem('Clips', '/clips', 'play-circle-outline', 'play-circle', isClipsActive)}
+        {renderPrimaryItem('Tadabbur', '/tadabbur', 'book-outline', 'book', isTadabburActive)}
 
         {/* Collection > Trigger + Floating Flyout */}
         <div
@@ -474,8 +475,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
             </div>
           ) : null}
         </div>
-
-        {renderPrimaryItem('Upload', '/upload', 'arrow-up-outline', 'arrow-up', isUploadActive)}
       </nav>
 
       {/* Subtle 1px Divider */}

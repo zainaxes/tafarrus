@@ -1,7 +1,7 @@
 import React from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ENCORE, isRtlText } from '../../constants/encoreTheme';
+import { ENCORE, Z_LAYERS, getUiTextAlign, getUiTextDir, isRtlText } from '../../constants/encoreTheme';
 import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../../theme/tokens';
 import { ArtworkVariant, SmartArtwork } from '../SmartArtwork';
 import { bilingualClampStyle, splitBilingualTitle } from '../../utils/catalogHygiene';
@@ -57,6 +57,8 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
       : 'track');
   const rtlTitle = isRtlText(title);
   const bilingualTitle = splitBilingualTitle(title);
+  const uiDir = getUiTextDir();
+  const uiAlign = getUiTextAlign();
 
   if (Platform.OS === 'web') {
     return (
@@ -116,6 +118,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
             height={artHeight}
             borderRadius={artRadius}
             isPortrait={shape === 'circle'}
+            suppressFallbackText={resolvedVariant !== 'book' && shape !== 'circle'}
           />
           {isLive ? (
             <div
@@ -157,15 +160,15 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
             <button
               type="button"
               aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
-              className={`encore-card-fab${isPlaying ? ' is-playing' : ''}`}
+              className={`encore-card-fab play-btn${isPlaying ? ' is-playing' : ''}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onPlayPress();
               }}
               style={{
                 position: 'absolute',
-                right: 8,
-                bottom: 8,
+                right: 12,
+                bottom: 12,
                 width: 40,
                 height: 40,
                 borderRadius: '50%',
@@ -177,6 +180,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
                 cursor: 'pointer',
                 boxShadow: '0 8px 20px rgba(0, 0, 0, 0.45)',
                 padding: 0,
+                zIndex: Z_LAYERS.cardOverlay,
               }}
             >
               <Ionicons
@@ -216,16 +220,14 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
               {bilingualTitle.latin}
             </bdi>
             <bdi
-              dir="rtl"
               style={{
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 14,
                 fontWeight: 600,
                 lineHeight: 1.6,
-                textAlign: 'right',
+                textAlign: uiAlign,
                 unicodeBidi: 'isolate',
                 fontFamily: "'Noto Naskh Arabic', 'Noto Nastaliq Urdu', sans-serif",
-                paddingRight: 2,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -236,7 +238,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
           </div>
         ) : (
           <div
-            dir="auto"
+            dir={uiDir}
             className="bidi-text"
             title={title}
             style={{
@@ -245,13 +247,11 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
               fontSize: 14.5,
               fontWeight: 600,
               lineHeight: rtlTitle ? 1.55 : 1.32,
-              textAlign: rtlTitle ? 'right' : 'left',
-              unicodeBidi: 'plaintext',
-              paddingRight: rtlTitle ? 2 : 0,
+              textAlign: uiAlign,
               ...bilingualClampStyle(2),
             }}
           >
-            {title}
+            <bdi style={{ unicodeBidi: 'isolate' }}>{title}</bdi>
           </div>
         )}
 

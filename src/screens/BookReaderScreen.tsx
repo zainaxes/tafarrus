@@ -21,6 +21,7 @@ import { ShareCardModal } from '../components/ShareCardModal';
 import { NativePdfView } from '../components/NativePdfView';
 import { normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { saveUnifiedReadingPosition } from '../modules/tadabbur/progress/unifiedReadingProgress';
 
 interface BookReaderScreenProps {
   book: Book;
@@ -104,13 +105,23 @@ export const BookReaderScreen: React.FC<BookReaderScreenProps> = ({
   }, [book.id, book.pdf_url, book.page_count]);
 
   const persistProgress = (page: number, total: number | null, marks: number[]) => {
+    const now = Date.now();
     saveBookProgress({
       bookId: book.id,
       lastPage: page,
       totalPages: total || 0,
       bookmarks: marks,
-      updatedAt: Date.now(),
+      updatedAt: now,
     }).catch(() => {});
+    saveUnifiedReadingPosition({
+      module: 'books',
+      title: displayTitle,
+      subtitle: total ? `Page ${page} / ${total}` : `Page ${page}`,
+      route: `/book/${encodeURIComponent(book.id)}`,
+      pageNumber: page,
+      itemId: book.id,
+      updatedAt: now,
+    });
   };
 
   const goToPage = (nextPage: number) => {

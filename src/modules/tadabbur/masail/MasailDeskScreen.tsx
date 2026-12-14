@@ -221,15 +221,15 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
             whiteSpace: 'nowrap',
           }}
         >
-          Masail
+          Fiqh
         </h1>
 
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
           <button
             type="button"
             data-testid="masail-header-saved-link"
-            aria-label={`Open Saved Masail (${savedMasail.count} saved)`}
-            onClick={() => onNavigateRelative('/saved/masail')}
+            aria-label={`Open Saved Fiqh (${savedMasail.count} saved)`}
+            onClick={() => onNavigateRelative('/saved/fiqh')}
             style={{
               height: 32,
               padding: '0 10px',
@@ -339,9 +339,9 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
               }}
             >
               <span>
-                Offline preview mode: showing bundled Hanafi Masail sample rulings (
+                Offline preview mode: showing bundled Hanafi Fiqh sample rulings (
                 {search.results.length} shown).{' '}
-                {search.degradedReason || 'Live Masail library could not be reached.'}
+                {search.degradedReason || 'Live Fiqh library could not be reached.'}
               </span>
               <button
                 type="button"
@@ -497,10 +497,10 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
               }}
             >
               {isDefaultLanding
-                ? 'Most Essential Everyday Masail'
+                ? 'Most Essential Everyday Fiqh'
                 : search.debouncedQuery
                 ? `Results for “${search.debouncedQuery}”`
-                : search.activeSubcategory?.label_en || search.activeCategory?.label_en || 'Filtered Masail'}
+                : search.activeSubcategory?.label_en || search.activeCategory?.label_en || 'Filtered Fiqh'}
             </h2>
 
             {!search.loading && search.results.length > 0 && search.matchConfidence === 'RELATED' && (

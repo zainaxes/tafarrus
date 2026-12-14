@@ -90,7 +90,8 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
   const head = (parts[0] || '').toLowerCase();
 
   if (head === 'saved') {
-    const candidate = (parts[1] || 'quran').toLowerCase() as VaultType;
+    const rawVault = (parts[1] || 'quran').toLowerCase();
+    const candidate = (rawVault === 'fiqh' ? 'masail' : rawVault) as VaultType;
     return {
       kind: 'saved',
       vaultType: VALID_VAULTS.has(candidate) ? candidate : 'quran',
@@ -112,7 +113,7 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
     return rest ? { kind: 'halal_scanner', subPath: rest } : { kind: 'halal_scanner' };
   }
 
-  if (head === 'hadith') {
+  if (head === 'hadith' || head === 'ahadith') {
     if ((parts[1] || '').toLowerCase() === 'book' && parts[2]) {
       const bookSlug = decodeURIComponent(parts[2]);
       if ((parts[3] || '').toLowerCase() === 'chapter' && parts[4]) {
@@ -138,7 +139,7 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
     return base;
   }
 
-  if (head === 'masail') {
+  if (head === 'fiqh' || head === 'masail') {
     if ((parts[1] || '').toLowerCase() === 'book' && parts[2]) {
       const rawEndPage = params?.get('endPage');
       const parsedEndPage = rawEndPage ? Number.parseInt(rawEndPage, 10) : undefined;

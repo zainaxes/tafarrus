@@ -168,7 +168,7 @@ export const TadabburMasailSpace: React.FC<TadabburMasailSpaceProps> = ({
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {items.length === 0 ? (
             <div style={{ padding: '40px 0', color: palette.textMuted, fontSize: 14 }}>
-              No matching Masail entry found.
+              No matching Fiqh entry found.
             </div>
           ) : (
             items.map((item: VerifiedMasalaItem) => (

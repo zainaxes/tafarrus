@@ -5,6 +5,7 @@ import {
   TADABBUR_PALETTE,
   loadTadabburTheme,
 } from '../modules/tadabbur/tadabburState';
+import { Z_LAYERS } from '../theme/zIndex';
 
 const LAWAIH_AI_GUIDE_ENABLED = false;
 
@@ -96,7 +97,7 @@ export const FloatingGuideChat: React.FC<FloatingGuideChatProps> = ({
         position: 'fixed',
         right: rightOffset,
         bottom: bottomOffset,
-        zIndex: 92,
+        zIndex: Z_LAYERS.popover,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'flex-end',
@@ -209,7 +210,7 @@ export const FloatingGuideChat: React.FC<FloatingGuideChatProps> = ({
                   lineHeight: 1.6,
                 }}
               >
-                Ask about Quran, Hadith, or Masail in English, Urdu, or Roman Urdu.
+                Ask about Quran, Hadith, or Fiqh in English, Urdu, or Roman Urdu.
               </div>
             ) : (
               messages.map((m) => {

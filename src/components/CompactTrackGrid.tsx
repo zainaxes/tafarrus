@@ -1,10 +1,10 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Track } from '../types/catalog';
 import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../theme/tokens';
 import { formatDuration } from '../utils/formatDuration';
-import { isRtlText } from '../constants/encoreTheme';
+import { getUiTextAlign, getUiTextDir } from '../constants/encoreTheme';
 import { SmartArtwork } from './SmartArtwork';
 import { EqualizerBars } from './encore/EqualizerBars';
 
@@ -41,6 +41,37 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
 }) => {
   const { width } = useWindowDimensions();
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollHoriz, setCanScrollHoriz] = useState(false);
+
+  const visibleRowCount = Math.max(1, Math.min(4, tracks.length));
+  const uiDir = getUiTextDir();
+  const uiAlign = getUiTextAlign();
+
+  const updateScrollOverflow = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) {
+      setCanScrollHoriz(false);
+      return;
+    }
+    setCanScrollHoriz(el.scrollWidth > el.clientWidth + 2);
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const rafId = requestAnimationFrame(updateScrollOverflow);
+    const el = scrollRef.current;
+    let observer: ResizeObserver | null = null;
+    if (el && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateScrollOverflow);
+      observer.observe(el);
+    }
+    window.addEventListener('resize', updateScrollOverflow);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener('resize', updateScrollOverflow);
+    };
+  }, [tracks.length, width, loading, updateScrollOverflow]);
 
   if (Platform.OS !== 'web') {
     return <View />;
@@ -65,7 +96,10 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
   };
 
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+    <section
+      data-testid="compact-track-grid"
+      style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}
+    >
       {/* Header Bar */}
       <div
         style={{
@@ -111,46 +145,48 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
               <span>Play all</span>
             </button>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <button
-                type="button"
-                aria-label={`Scroll ${title} left`}
-                onClick={() => handleScrollBy(-1)}
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: '50%',
-                  border: '1px solid rgba(229, 229, 231, 0.12)',
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  color: LAWAIH_TOKENS.textPrimary,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <Ionicons name="chevron-back" size={15} color="currentColor" />
-              </button>
-              <button
-                type="button"
-                aria-label={`Scroll ${title} right`}
-                onClick={() => handleScrollBy(1)}
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: '50%',
-                  border: '1px solid rgba(229, 229, 231, 0.12)',
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  color: LAWAIH_TOKENS.textPrimary,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                }}
-              >
-                <Ionicons name="chevron-forward" size={15} color="currentColor" />
-              </button>
-            </div>
+            {canScrollHoriz ? (
+              <div data-testid="compact-track-grid-arrows" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <button
+                  type="button"
+                  aria-label={`Scroll ${title} left`}
+                  onClick={() => handleScrollBy(-1)}
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: '50%',
+                    border: '1px solid rgba(229, 229, 231, 0.12)',
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    color: LAWAIH_TOKENS.textPrimary,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Ionicons name="chevron-back" size={15} color="currentColor" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Scroll ${title} right`}
+                  onClick={() => handleScrollBy(1)}
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: '50%',
+                    border: '1px solid rgba(229, 229, 231, 0.12)',
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    color: LAWAIH_TOKENS.textPrimary,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Ionicons name="chevron-forward" size={15} color="currentColor" />
+                </button>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -208,11 +244,13 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
       ) : (
         <div
           ref={scrollRef}
+          data-testid="compact-track-grid-rows"
+          onScroll={updateScrollOverflow}
           className="encore-no-scrollbar"
           style={{
             display: 'grid',
             gridAutoFlow: 'column',
-            gridTemplateRows: 'repeat(4, 64px)',
+            gridTemplateRows: `repeat(${visibleRowCount}, 64px)`,
             gridAutoColumns: columnWidth,
             gap: '8px 16px',
             overflowX: 'auto',
@@ -232,7 +270,6 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                 ? `Surah ${track.surah_number}`
                 : null;
             const metaLine = [surahPart, creatorName, playsOrDur].filter(Boolean).join(' · ');
-            const rtl = isRtlText(track.title);
 
             return (
               <div
@@ -283,6 +320,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
 
                 {/* 48x48 Artwork + Hover/Active Play Overlay */}
                 <div
+                  data-testid="track-row-thumb"
                   style={{
                     position: 'relative',
                     width: 48,
@@ -339,21 +377,23 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                 {/* Single-line Title & Metadata */}
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <div
-                    dir="auto"
+                    data-testid="track-row-title"
+                    dir={uiDir}
                     style={{
                       color: isActive ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
                       fontSize: 14,
                       fontWeight: 500,
-                      lineHeight: 1.3,
+                      lineHeight: 1.35,
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
-                      textAlign: rtl ? 'right' : 'left',
+                      textAlign: uiAlign,
                     }}
                   >
-                    {track.title}
+                    <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
                   </div>
                   <div
+                    dir={uiDir}
                     style={{
                       ...TABULAR_NUMS_STYLE,
                       color: LAWAIH_TOKENS.textSubdued,
@@ -363,9 +403,10 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
+                      textAlign: uiAlign,
                     }}
                   >
-                    {metaLine}
+                    <bdi style={{ unicodeBidi: 'isolate' }}>{metaLine}</bdi>
                   </div>
                 </div>
 

@@ -265,7 +265,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: Z_INDEX.POPOVER_MENU + 5,
+        zIndex: Z_INDEX.POPOVER_MENU,
         backgroundColor: isDesktop ? 'transparent' : 'rgba(0, 0, 0, 0.65)',
         display: isDesktop ? 'block' : 'flex',
         alignItems: isDesktop ? undefined : 'flex-end',

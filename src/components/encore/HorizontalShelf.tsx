@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ENCORE, Z_INDEX } from '../../constants/encoreTheme';
+import { ENCORE, Z_LAYERS } from '../../constants/encoreTheme';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 
 interface HorizontalShelfProps {
@@ -120,7 +120,7 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   top: 0,
                   bottom: 0,
                   width: 48,
-                  zIndex: Z_INDEX.BASE + 4,
+                  zIndex: Z_LAYERS.cardOverlay,
                   pointerEvents: 'none',
                   background: 'linear-gradient(to right, #141416, transparent)',
                 }}
@@ -134,7 +134,7 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   position: 'absolute',
                   left: 4,
                   top: '38%',
-                  zIndex: Z_INDEX.BASE + 5,
+                  zIndex: Z_LAYERS.cardOverlay,
                   width: 36,
                   height: 36,
                   borderRadius: '50%',
@@ -182,7 +182,7 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   top: 0,
                   bottom: 0,
                   width: 48,
-                  zIndex: Z_INDEX.BASE + 4,
+                  zIndex: Z_LAYERS.cardOverlay,
                   pointerEvents: 'none',
                   background: 'linear-gradient(to left, #141416, transparent)',
                 }}
@@ -196,7 +196,7 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   position: 'absolute',
                   right: 4,
                   top: '38%',
-                  zIndex: Z_INDEX.BASE + 5,
+                  zIndex: Z_LAYERS.cardOverlay,
                   width: 36,
                   height: 36,
                   borderRadius: '50%',

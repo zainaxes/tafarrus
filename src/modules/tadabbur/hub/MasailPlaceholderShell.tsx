@@ -86,14 +86,14 @@ export const MasailPlaceholderShell: React.FC<MasailPlaceholderShellProps> = ({
               <span>Tadabbur</span>
             </button>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: heading }}>
-              Masail
+              Fiqh
             </h1>
           </div>
 
           <button
             type="button"
             data-testid="masail-shell-open-saved"
-            onClick={() => onNavigateRelative('/saved/masail')}
+            onClick={() => onNavigateRelative('/saved/fiqh')}
             style={{
               height: 34,
               padding: '0 12px',
