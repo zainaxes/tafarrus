@@ -285,6 +285,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             cMapUrl: '/pdfjs/6.5.438/cmaps/',
             cMapPacked: true,
             standardFontDataUrl: '/pdfjs/6.5.438/standard_fonts/',
+            wasmUrl: '/pdfjs/6.5.438/wasm/',
             disableAutoFetch: true,
             disableStream: false,
             disableRange: false,
@@ -372,6 +373,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             cMapUrl: '/pdfjs/6.5.438/cmaps/',
             cMapPacked: true,
             standardFontDataUrl: '/pdfjs/6.5.438/standard_fonts/',
+            wasmUrl: '/pdfjs/6.5.438/wasm/',
             disableAutoFetch: false,
             disableStream: true,
           });
@@ -527,7 +529,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
       ]);
 
       // Verify canvas actually painted ink or visible page content rather than staying empty
-      if (!hasNonBlankCanvasPixels(ctx, pixelW, pixelH) && pageNum === 1 && doc.numPages === 1) {
+      if (!hasNonBlankCanvasPixels(ctx, pixelW, pixelH) && pageNum === 1) {
         throw new Error('Unable to render page');
       }
     },
