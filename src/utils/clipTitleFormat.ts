@@ -158,7 +158,6 @@ export function formatShortClipTitle(
  */
 export function buildShortClipFilename(
   rawTitle?: string | null,
-  ext: 'mp4' | 'webm' = 'mp4',
   reciterName?: string | null,
   maxSlugLen = 24
 ): string {
@@ -181,7 +180,7 @@ export function buildShortClipFilename(
   }
 
   const finalSlug = slug || 'clip';
-  return `taffarus-${finalSlug}.${ext}`;
+  return `taffarus-${finalSlug}.mp4`;
 }
 
 /**

@@ -347,12 +347,16 @@ public class LawaihNativePlugins {
             }
             try {
                 byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                if (!filename.endsWith(".mp4") || bytes.length < 16 ||
+                        bytes[4] != 'f' || bytes[5] != 't' || bytes[6] != 'y' || bytes[7] != 'p') {
+                    call.reject("Invalid MP4 clip");
+                    return;
+                }
                 String savedUri = "Movies/Taffarus/" + filename;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     android.content.ContentValues values = new android.content.ContentValues();
                     values.put(android.provider.MediaStore.Video.Media.DISPLAY_NAME, filename);
-                    values.put(android.provider.MediaStore.Video.Media.MIME_TYPE,
-                            filename.endsWith(".webm") ? "video/webm" : "video/mp4");
+                    values.put(android.provider.MediaStore.Video.Media.MIME_TYPE, "video/mp4");
                     values.put(
                         android.provider.MediaStore.Video.Media.RELATIVE_PATH,
                         android.os.Environment.DIRECTORY_MOVIES + "/Taffarus"
@@ -414,7 +418,7 @@ public class LawaihNativePlugins {
                     );
                 }
                 Intent intent = new Intent(Intent.ACTION_SEND);
-                intent.setType(call.getString("mimeType", "video/mp4"));
+                intent.setType("video/mp4");
                 intent.putExtra(Intent.EXTRA_STREAM, shareUri);
                 if (title != null && !title.isEmpty()) {
                     intent.putExtra(Intent.EXTRA_SUBJECT, title);

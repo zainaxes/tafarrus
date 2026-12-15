@@ -24,13 +24,28 @@ export type NativeShareOutcome = 'shared' | 'aborted' | 'unsupported';
  * Strips `;codecs=...` parameters so Android Web Share API, intent resolvers,
  * Gallery, WhatsApp, and Instagram always receive a bare standard MIME type.
  */
-export function normalizeShareMimeType(mime?: string | null): 'video/mp4' | 'video/webm' {
+export function normalizeShareMimeType(mime?: string | null): 'video/mp4' {
   const base = String(mime || '')
     .split(';')[0]
     .trim()
     .toLowerCase();
-  if (base === 'video/webm' || base === 'video/mp4') return base;
+  if (base === 'video/mp4') return base;
   throw new Error('Unsupported clip video format');
+}
+
+// Verify the ISO base media file type box before any browser or native save.
+export async function validateMp4Clip(blob: Blob, filename: string): Promise<void> {
+  normalizeShareMimeType(blob.type);
+  const header = new DataView(await blob.slice(0, 12).arrayBuffer());
+  if (
+    !filename.endsWith('.mp4') ||
+    header.byteLength < 12 ||
+    header.getUint32(4) !== 0x66747970 || // ftyp
+    header.getUint32(0) < 16 ||
+    header.getUint32(0) > blob.size
+  ) {
+    throw new Error('Invalid MP4 clip. Nothing was saved.');
+  }
 }
 
 export function createUnlockedAudioContext(): AudioContext | null {
@@ -57,8 +72,7 @@ export function triggerVideoDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(cleanBlob);
   const a = document.createElement('a');
   a.href = url;
-  a.download =
-    filename || (cleanMime === 'video/webm' ? 'taffarus-clip.webm' : 'taffarus-clip.mp4');
+  a.download = filename || 'taffarus-clip.mp4';
   a.style.display = 'none';
   document.body.appendChild(a);
   a.click();
@@ -166,13 +180,10 @@ export async function exportLamhatClipVideo(
       'video/mp4;codecs=avc1.42E01F,mp4a.40.2',
       'video/mp4;codecs=avc1,mp4a.40.2',
       'video/mp4;codecs=avc1,opus',
-      'video/webm;codecs=vp8,opus',
-      'video/webm;codecs=vp9,opus',
-      'video/webm',
       'video/mp4',
     ].find((m) => MediaRecorder.isTypeSupported(m));
   if (!format || typeof document === 'undefined') {
-    throw new Error('Video export is unavailable in this browser. Try another browser.');
+    throw new Error('MP4 export is unavailable on this device. Try a browser with MP4 encoding.');
   }
 
   const canvas = document.createElement('canvas');
@@ -180,12 +191,15 @@ export async function exportLamhatClipVideo(
   const H = (canvas.height = 1280);
   const ctx = canvas.getContext('2d');
   if (!ctx || !canvas.captureStream) throw new Error('Video capture unavailable');
-  const audio = new Audio();
-  audio.crossOrigin = 'anonymous';
-  audio.preload = 'auto';
+  const sourceVideo = opts.clip.clip_source === 'native_clip';
   const video = document.createElement('video');
   video.crossOrigin = 'anonymous';
-  video.muted = video.loop = video.playsInline = true;
+  video.playsInline = true;
+  video.muted = video.loop = !sourceVideo;
+  // Use one playback clock for an uploaded video's picture and its audio.
+  const audio = sourceVideo ? video : new Audio();
+  audio.crossOrigin = 'anonymous';
+  audio.preload = 'auto';
   const start = Math.max(0, Number(opts.clip.clip_start_sec) || 0);
   const end = Number(opts.clip.clip_end_sec) || start + 15;
   const duration = Math.max(3, Math.min(57, end - start));
@@ -197,7 +211,7 @@ export async function exportLamhatClipVideo(
     if (!audioCtx) throw new Error('Audio capture unavailable');
     audio.src = toSameOriginOrCorsUrl(opts.audioUrl);
     const loadBackdrop = async () => {
-      if (!opts.backdropVideoUrl) return;
+      if (sourceVideo || !opts.backdropVideoUrl) return;
       video.src = toSameOriginOrCorsUrl(opts.backdropVideoUrl);
       await waitForMedia(video, 'canplay', signal).catch(() => {});
     };
@@ -221,7 +235,7 @@ export async function exportLamhatClipVideo(
     const draw = (progress: number) =>
       drawClipFrame({ ctx, W, H, progress, backdropVideo: video, backdropPosterImg, logoImg });
     draw(0);
-    if (video.readyState >= 2) void video.play().catch(() => {});
+    if (!sourceVideo && video.readyState >= 2) void video.play().catch(() => {});
     const chunks: Blob[] = [];
     capture.ondataavailable = ({ data }) => {
       if (data.size) chunks.push(data);
@@ -266,15 +280,14 @@ export async function exportLamhatClipVideo(
     });
     if (!chunks.length) throw new Error('Video recording was empty');
     const mimeType = normalizeShareMimeType(chunks[0].type || capture.mimeType || format);
-    const ext = mimeType === 'video/webm' ? 'webm' : 'mp4';
     return {
       blob: new Blob(chunks, { type: mimeType }),
-      filename: buildShortClipFilename(opts.clip.title, ext, opts.clip.reciter_name),
+      filename: buildShortClipFilename(opts.clip.title, opts.clip.reciter_name),
       mimeType,
     };
   } finally {
     if (recorder && recorder.state !== 'inactive') recorder.stop();
-    for (const el of [audio, video]) {
+    for (const el of new Set([audio, video])) {
       el.pause();
       el.removeAttribute('src');
       el.load();

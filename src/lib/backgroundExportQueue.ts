@@ -141,7 +141,6 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
             }) => Promise<{ uri?: string }>;
             shareVideo?: (o: {
               uri: string;
-              mimeType: string;
               title?: string;
               text?: string;
             }) => Promise<void>;
@@ -180,7 +179,8 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
       : await record();
 
     updateJob({ status: 'saving', progress: 0.98 });
-    const cleanMime = legacyMod.normalizeShareMimeType(result.mimeType);
+    await legacyMod.validateMp4Clip(result.blob, result.filename);
+    const cleanMime = 'video/mp4';
     const cleanBlob = result.blob;
 
     // Platform-specific background save guarantees
@@ -203,7 +203,6 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
       if (opts.mode === 'share' && capPlugins.LawaihExport.shareVideo && saved?.uri) {
         await capPlugins.LawaihExport.shareVideo({
           uri: saved.uri,
-          mimeType: cleanMime,
           title: shareTitle,
           text: shareText,
         }).catch(() => {});

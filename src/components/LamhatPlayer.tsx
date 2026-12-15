@@ -3288,13 +3288,16 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     [activeIndex, clips, onClose, onHandoffToFullTrack, playTrack]
   );
 
-  // Lazy-imported 9:16 video exporter (0 KB until user clicks Share/Download)
-  const runVirtualClipExport = useCallback(
+  // Lazy-imported 9:16 MP4 exporter (0 KB until user clicks Share/Download)
+  const runClipExport = useCallback(
     async (clip: LamhatClip, mode: 'share' | 'download') => {
       if (exportState) return;
-      const srcUrl = clip.track_id
+      const sourceVideo = clip.clip_source === 'native_clip' && clip.video_url
+        ? resolveClipAudioUrl(clip.video_url)
+        : null;
+      const srcUrl = sourceVideo || (clip.track_id
         ? `${getApiOrigin()}/api/stream/${encodeURIComponent(clip.track_id)}`
-        : clip.r2_audio_url || clip.audio_url;
+        : clip.r2_audio_url || clip.audio_url);
       if (!srcUrl) {
         showToast('No audio source available for export');
         return;
@@ -3306,7 +3309,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
 
       const slideIdx = clips.findIndex((c) => (c.clip_id || c.track_id) === (clip.clip_id || clip.track_id));
       const bd = slideIdx >= 0 ? resolvedBackdrops[slideIdx] : undefined;
-      showToast(mode === 'share' ? 'Preparing 9:16 video to share…' : 'Preparing 9:16 video…');
+      showToast(mode === 'share' ? 'Preparing 9:16 MP4 to share…' : 'Preparing 9:16 MP4…');
       enqueueBackgroundClipExport({
         clip: {
           ...clip,
@@ -3314,7 +3317,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           clip_end_sec: activeClipWindow.endSec,
         },
         audioUrl: srcUrl,
-        backdropVideoUrl: bd?.item?.url || null,
+        backdropVideoUrl: sourceVideo || bd?.item?.url || null,
         backdropPosterUrl: bd?.item?.posterUrl || null,
         audioCtx: unlockedAudioCtx,
         mode,
@@ -3922,7 +3925,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       } else if (outcome === 'unsupported') {
                         // Never silently trigger a download when Share is tapped
                         showToast(
-                          'Direct video share unavailable. Tap Save video.'
+                          'Direct video share unavailable. Tap Save MP4.'
                         );
                       }
                     }}
@@ -3938,7 +3941,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    Share video
+                    Share MP4
                   </button>
                   <button
                     type="button"
@@ -3959,7 +3962,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    Save video
+                    Save MP4
                   </button>
                 </>
               ) : null}
@@ -4005,7 +4008,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           ) : (
             <>
               <span style={TABULAR_NUMS_STYLE}>
-                Preparing 9:16 video · {Math.round(Math.max(0, Math.min(1, activeExportJob.progress)) * 100)}%
+                Preparing 9:16 MP4 · {Math.round(Math.max(0, Math.min(1, activeExportJob.progress)) * 100)}%
               </span>
               <button
                 type="button"
@@ -4315,7 +4318,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                           onClick={() => {
                             const c = shareSheetClip;
                             setShareSheetClip(null);
-                            void runVirtualClipExport(c, 'share');
+                            void runClipExport(c, 'share');
                           }}
                           style={{
                             height: 40,
@@ -4338,7 +4341,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                             color={LAWAIH_TOKENS.accentOnPrimary}
                             aria-hidden={true}
                           />
-                          <span>Share 9:16 video</span>
+                          <span>Share 9:16 MP4</span>
                         </button>
                       ) : null}
                       <button
@@ -4346,7 +4349,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                         onClick={() => {
                           const c = shareSheetClip;
                           setShareSheetClip(null);
-                          void runVirtualClipExport(c, 'download');
+                          void runClipExport(c, 'download');
                         }}
                         style={{
                           height: 40,
@@ -4377,14 +4380,17 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                           }
                           aria-hidden={true}
                         />
-                        <span>Download 9:16 video</span>
+                        <span>Download 9:16 MP4</span>
                       </button>
                     </>
                   ) : shareSheetClip.video_url ? (
-                    <a
-                      href={resolveClipAudioUrl(shareSheetClip.video_url)}
-                      download
-                      onClick={() => setShareSheetClip(null)}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clip = shareSheetClip;
+                        setShareSheetClip(null);
+                        void runClipExport(clip, 'download');
+                      }}
                       style={{
                         height: 40,
                         borderRadius: 8,
@@ -4405,8 +4411,8 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                         color={LAWAIH_TOKENS.accentOnPrimary}
                         aria-hidden={true}
                       />
-                      <span>Download video</span>
-                    </a>
+                      <span>Download MP4</span>
+                    </button>
                   ) : null}
 
                   {[
@@ -4532,11 +4538,11 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       label:
                         exportState?.trackId === moreMenuClip.track_id
                           ? `Preparing (${Math.round((exportState.progress || 0) * 100)}%)`
-                          : 'Share 9:16 video',
+                          : 'Share 9:16 MP4',
                       onPress: () => {
                         const c = moreMenuClip;
                         setMoreMenuClip(null);
-                        void runVirtualClipExport(c, 'share');
+                        void runClipExport(c, 'share');
                       },
                     },
                     {
@@ -4544,11 +4550,11 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       label:
                         exportState?.trackId === moreMenuClip.track_id
                           ? `Preparing (${Math.round((exportState.progress || 0) * 100)}%)`
-                          : 'Download 9:16 video',
+                          : 'Download 9:16 MP4',
                       onPress: () => {
                         const c = moreMenuClip;
                         setMoreMenuClip(null);
-                        void runVirtualClipExport(c, 'download');
+                        void runClipExport(c, 'download');
                       },
                     },
                     {

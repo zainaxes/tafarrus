@@ -65,12 +65,8 @@ async function selectSupportedVideoConfig(
   throw new Error('WebCodecs H.264 encoder is unsupported on this device');
 }
 
-/**
- * Strictly selects AAC-LC (`mp4a.40.2`) for mobile-universal MP4 output.
- * NEVER muxes Opus into `.mp4` because Android Gallery, WhatsApp, Instagram, and TikTok reject MP4+Opus.
- * Tests the source sample rate first, then 48 kHz and 44.1 kHz (resampling via OfflineAudioContext if needed).
- */
-async function selectSupportedAacAudioConfig(
+// Prefer AAC. On WebCodecs-only devices without AAC, mux Opus directly into MP4.
+async function selectMp4AudioConfig(
   channels: number,
   sourceSampleRate: number
 ): Promise<{ config: AudioEncoderConfig; targetSampleRate: number }> {
@@ -94,7 +90,14 @@ async function selectSupportedAacAudioConfig(
       // try next sample rate
     }
   }
-  throw new Error('WebCodecs AAC (mp4a.40.2) encoding is unsupported on this device');
+  // Prefer the streaming MP4 recorder for long audio when the platform has one.
+  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported('video/mp4')) {
+    const opus = await AudioEncoder.isConfigSupported({
+      codec: 'opus', sampleRate: 48000, numberOfChannels: channels, bitrate: 128000,
+    });
+    if (opus.supported && opus.config) return { config: opus.config, targetSampleRate: 48000 };
+  }
+  throw new Error('WebCodecs MP4 audio encoding unavailable');
 }
 
 async function extractAndResampleSlice(
@@ -525,7 +528,7 @@ async function fetchImageBitmap(rawUrl: string | null | undefined, signal?: Abor
 
 /**
  * Hardware-accelerated offline WebCodecs + mp4-muxer 9:16 MP4 export (~1.5-3s).
- * Strictly outputs H.264 (Baseline/Main preferred) + AAC-LC (`mp4a.40.2`) in bare `video/mp4`.
+ * Outputs H.264 with AAC or Opus in bare `video/mp4`.
  */
 export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
   blob: Blob;
@@ -556,7 +559,7 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
   // Check both encoders before fetching or decoding a potentially hour-long track.
   const [videoConfig] = await Promise.all([
     selectSupportedVideoConfig(W, H, FPS, 3_000_000),
-    selectSupportedAacAudioConfig(2, 48_000),
+    selectMp4AudioConfig(2, 48_000),
   ]);
   const [audioResult, bgPosterBitmap, logoBitmap] = await Promise.all([
     decodeClipAudioSlice({
@@ -585,8 +588,7 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
     Math.floor(durationSec * srcRate)
   );
 
-  // Strictly enforce AAC-LC (`mp4a.40.2`), resampling if hardware AAC only supports 48 kHz / 44.1 kHz
-  const { config: audioConfig, targetSampleRate } = await selectSupportedAacAudioConfig(
+  const { config: audioConfig, targetSampleRate } = await selectMp4AudioConfig(
     channels,
     srcRate
   );
@@ -624,11 +626,19 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
     });
   }
 
+  if (clip.clip_source === 'native_clip' && !bgVideoEl) {
+    throw new Error('Unable to decode source video');
+  }
+
   const { ArrayBufferTarget, Muxer } = await import('mp4-muxer');
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
     video: { codec: 'avc', width: W, height: H },
-    audio: { codec: 'aac', numberOfChannels: channels, sampleRate: encodeSampleRate },
+    audio: {
+      codec: audioConfig.codec === 'opus' ? 'opus' : 'aac',
+      numberOfChannels: channels,
+      sampleRate: encodeSampleRate,
+    },
     fastStart: 'in-memory',
   });
 
@@ -751,7 +761,7 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
   onProgress?.(1);
   return {
     blob: new Blob([buffer], { type: 'video/mp4' }),
-    filename: buildShortClipFilename(clip.title, 'mp4', clip.reciter_name),
+    filename: buildShortClipFilename(clip.title, clip.reciter_name),
     mimeType: 'video/mp4',
   };
 }

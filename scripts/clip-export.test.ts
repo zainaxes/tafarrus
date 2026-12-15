@@ -1,22 +1,31 @@
 import { expect, test } from 'bun:test';
 import { drawClipFrame, toSameOriginOrCorsUrl } from '../src/lib/clipFrameRenderer';
-import { normalizeShareMimeType, exportLamhatClipVideo } from '../src/utils/lamhatVideoExporter';
+import { normalizeShareMimeType, exportLamhatClipVideo, validateMp4Clip } from '../src/utils/lamhatVideoExporter';
 import { buildShortClipFilename } from '../src/utils/clipTitleFormat';
 import type { LamhatClip } from '../src/services/phase2Service';
 
-test('video formats keep their own MIME and filename, and reject image downloads', () => {
-  for (const ext of ['mp4', 'webm'] as const) {
-    expect(normalizeShareMimeType(`video/${ext};codecs=example`)).toBe(`video/${ext}`);
-    expect(buildShortClipFilename('Example', ext)).toEndWith(`.${ext}`);
-  }
+test('clip downloads only accept MP4', () => {
+  expect(normalizeShareMimeType('video/mp4;codecs=avc1')).toBe('video/mp4');
+  expect(buildShortClipFilename('Example')).toEndWith('.mp4');
+  expect(() => normalizeShareMimeType('video/webm;codecs=vp8,opus')).toThrow();
   expect(() => normalizeShareMimeType('image/png')).toThrow();
+});
+
+test('reject a renamed WebM, an empty recording and a wrong extension before saving', async () => {
+  const type = 'video/mp4';
+  const header = new Blob(['\x00\x00\x00\x10ftypisom0000'], { type });
+  await validateMp4Clip(header, 'example.mp4');
+  await expect(validateMp4Clip(header, 'example.webm')).rejects.toThrow();
+  await expect(validateMp4Clip(new Blob([], { type }), 'empty.mp4')).rejects.toThrow();
+  const webm = new Blob([new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]), 'webm00000000'], { type });
+  await expect(validateMp4Clip(webm, 'fake.mp4')).rejects.toThrow();
 });
 
 test('no video recorder produces an explicit error instead of a quote card', async () => {
   await expect(exportLamhatClipVideo({
     clip: { title: 'Example' } as LamhatClip,
     audioUrl: '/audio',
-  })).rejects.toThrow('Video export is unavailable');
+  })).rejects.toThrow('MP4 export is unavailable');
 });
 
 test('native stream URLs do not get wrapped in a second media proxy', () => {
