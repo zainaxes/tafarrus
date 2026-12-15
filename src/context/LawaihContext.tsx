@@ -25,6 +25,7 @@ import {
 import {
   CatalogSnapshot,
   deduplicateBooksList,
+  invalidateCatalogCache,
   loadCatalogSWR,
   sanitizeBook,
   sanitizeTrack,
@@ -745,6 +746,7 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     const nextSeed = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     setFeedSeed(nextSeed);
     clearCategoryFeedCache();
+    await invalidateCatalogCache();
     await Promise.all([
       refreshCatalog(),
       refreshHomeRecFeed(undefined, nextSeed),
@@ -1573,6 +1575,10 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     </LawaihContext.Provider>
   );
 };
+
+export function useOptionalLawaih(): LawaihContextValue | null {
+  return useContext(LawaihContext) ?? null;
+}
 
 export function useLawaih(): LawaihContextValue {
   const ctx = useContext(LawaihContext);

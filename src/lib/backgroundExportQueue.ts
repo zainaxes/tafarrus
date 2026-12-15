@@ -159,9 +159,12 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
     const fastMod = await import('./clipExporter');
     const legacyMod = await import('../utils/lamhatVideoExporter');
 
+    let maxProgress = 0.02;
     const onProgress = (ratio: number) => {
-      const pct = Math.round(ratio * 100);
-      updateJob({ status: 'rendering', progress: ratio });
+      const clamped = Math.max(maxProgress, Math.min(0.99, ratio));
+      maxProgress = clamped;
+      const pct = Math.round(clamped * 100);
+      updateJob({ status: clamped < 0.36 ? 'fetching' : 'rendering', progress: clamped });
       if (isCapacitorNative() && capPlugins?.LawaihExport?.updateProgress) {
         capPlugins.LawaihExport.updateProgress({ title: shortTitle, progress: pct }).catch(
           () => {}
@@ -171,12 +174,32 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
 
     const input = { ...opts, onProgress, signal: ctrl.signal };
     const record = () => legacyMod.exportLamhatClipVideo(input);
-    const result = fastMod.supportsWebCodecsMp4()
-      ? await fastMod.exportFastWebCodecsMp4(input).catch((err) => {
-          if (ctrl.signal.aborted) throw err;
-          return record();
-        })
-      : await record();
+    const encodeFallback = () =>
+      fastMod.supportsWebCodecsMp4()
+        ? fastMod.exportFastWebCodecsMp4(input).catch((err) => {
+            if (ctrl.signal.aborted) throw err;
+            return record();
+          })
+        : record();
+
+    const directMp4Url =
+      opts.clip.clip_source === 'native_clip'
+        ? opts.clip.video_url || opts.backdropVideoUrl || opts.audioUrl
+        : null;
+
+    const result = directMp4Url
+      ? await fastMod
+          .downloadDirectMp4Clip({
+            clip: opts.clip,
+            videoUrl: directMp4Url,
+            onProgress,
+            signal: ctrl.signal,
+          })
+          .catch((err) => {
+            if (ctrl.signal.aborted) throw err;
+            return encodeFallback();
+          })
+      : await encodeFallback();
 
     updateJob({ status: 'saving', progress: 0.98 });
     await legacyMod.validateMp4Clip(result.blob, result.filename);
@@ -242,12 +265,11 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
       mimeType: cleanMime,
     });
 
-    // On Web: download mode can trigger <a download> immediately;
-    // share mode intentionally waits for a fresh synchronous tap in the Ready pill
-    // to avoid navigator.share() NotAllowedError after async video encoding.
+    // On Web: trigger MP4 download immediately, and keep the Ready pill visible briefly
+    // so iOS Safari / mobile browsers that block async auto-download give an instant 1-tap Save/Share.
     if (opts.mode === 'download' && opts.autoTriggerIfOnClips?.()) {
       legacyMod.triggerVideoDownload(cleanBlob, result.filename);
-      window.setTimeout(() => dismissExportJob(clipId), 4000);
+      window.setTimeout(() => dismissExportJob(clipId), 20_000);
     }
   } catch (err: any) {
     if (ctrl.signal.aborted) {

@@ -593,7 +593,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   // Single cross-shelf deduplication pass (renderedTrackIds + renderedTitleKeys)
   // seeded with Trending Now tracks so zero tracks repeat across shelves.
-  const { primaryRecShelf, pickedForYouTracks, recentTracks, bayanAndTrending } = useMemo(() => {
+  const { primaryRecShelf, pickedForYouTracks, recentTracks, bayanAndTrending, latestReleases } = useMemo(() => {
     const renderedTrackIds = new Set<string>();
     const renderedTitleKeys = new Set<string>();
 
@@ -724,11 +724,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       renderedTitleKeys
     );
 
+    const latestReleases = allTracks
+      .filter(
+        (t) =>
+          !t.is_live_stream &&
+          !renderedTrackIds.has(t.id) &&
+          !renderedTitleKeys.has(normalizeTrackDedupeKey(t))
+      )
+      .sort(
+        (a, b) =>
+          (b.created_at ? Date.parse(b.created_at) || 0 : 0) -
+          (a.created_at ? Date.parse(a.created_at) || 0 : 0)
+      );
+    const resolvedLatestReleases = dedupeShelfTracks(
+      latestReleases,
+      10,
+      renderedTrackIds,
+      renderedTitleKeys
+    );
+
     return {
       primaryRecShelf: resolvedPrimary,
       pickedForYouTracks: resolvedPicked,
       recentTracks: resolvedRecent,
       bayanAndTrending: resolvedBayans,
+      latestReleases: resolvedLatestReleases,
     };
   }, [
     allTracks,
@@ -1568,6 +1588,36 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       }
                       onPress={() => onNavigate(`/track/${encodeURIComponent(track.id)}`)}
                       onPlayPress={() => handleTrackPlay(track, bayanAndTrending)}
+                      onContextMenu={(e) =>
+                        onOpenMenu(track, { x: e.clientX, y: e.clientY })
+                      }
+                    />
+                  ))}
+                </HorizontalShelf>
+              ) : null}
+
+              {/* 6b. New Releases (ensures fresh uploads appear immediately on Home) */}
+              {latestReleases.length >= minShelfItems ? (
+                <HorizontalShelf
+                  title="New releases"
+                  onShowAll={() => onNavigate('/explore')}
+                >
+                  {latestReleases.map((track) => (
+                    <EncoreCard
+                      key={`latest-${track.id}`}
+                      seedId={track.id}
+                      variant="track"
+                      title={track.title}
+                      subtitle={track.reciter?.name || track.category?.name || track.album_or_collection}
+                      imageUri={track.cover_url}
+                      scholarAvatarUri={track.reciter?.avatar_url}
+                      categoryHint={track.category?.slug || 'bayans'}
+                      compact={!isDesktop}
+                      isPlaying={
+                        playback.currentTrack?.id === track.id && playback.isPlaying
+                      }
+                      onPress={() => onNavigate(`/track/${encodeURIComponent(track.id)}`)}
+                      onPlayPress={() => handleTrackPlay(track, latestReleases)}
                       onContextMenu={(e) =>
                         onOpenMenu(track, { x: e.clientX, y: e.clientY })
                       }

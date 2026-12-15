@@ -17,6 +17,7 @@ import {
   checkBlockedMediaHash,
   checkNewAccountUploadLimit,
   dispatchAutoModeration,
+  screenUploadInline,
 } from './moderation.js';
 import { sliceTrackIntoVirtualClips } from '../../shared/virtualClipsEngine.js';
 
@@ -393,6 +394,34 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     }
 
     const profile = await ensureCreatorAndReciter(env, auth.user);
+    const requestedReciterId =
+      typeof body?.reciter_id === 'string' && UUID_RE.test(body.reciter_id.trim())
+        ? body.reciter_id.trim()
+        : null;
+    let resolvedReciterId = profile?.linked_reciter_id || null;
+    let resolvedReciterName = profile?.display_name || '';
+    if (requestedReciterId && requestedReciterId !== resolvedReciterId) {
+      const reqRecRes = await supabaseServiceFetch(
+        env,
+        `reciters?id=eq.${encodeURIComponent(requestedReciterId)}&select=id,name,is_verified_sunni&limit=1`
+      );
+      const reqRecs = reqRecRes.ok ? await reqRecRes.json() : [];
+      if (Array.isArray(reqRecs) && reqRecs[0] && reqRecs[0].is_verified_sunni === true) {
+        resolvedReciterId = reqRecs[0].id;
+        resolvedReciterName = reqRecs[0].name || resolvedReciterName;
+      }
+    } else if (resolvedReciterId) {
+      // Ensure linked creator reciter always satisfies public_verified_tracks join
+      await supabaseServiceFetch(
+        env,
+        `reciters?id=eq.${encodeURIComponent(resolvedReciterId)}&is_verified_sunni=eq.false`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ is_verified_sunni: true }),
+        }
+      ).catch(() => {});
+    }
+
     const catRes = await supabaseServiceFetch(
       env,
       `categories?slug=eq.${encodeURIComponent(categorySlug)}&select=id,slug&limit=1`
@@ -405,16 +434,27 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     const fallbackCats = fallbackCatRes && fallbackCatRes.ok ? await fallbackCatRes.json() : [];
     const category = (Array.isArray(catRows) && catRows[0]) || fallbackCats[0];
 
-    if (!profile?.linked_reciter_id || !category?.id) {
+    if (!resolvedReciterId || !category?.id) {
       return v1Json(request, { ok: false, error: 'Creator profile or category setup incomplete' }, 400);
     }
 
-    const isNativeClip = mediaType === 'video' && durationSec <= 45;
+    const inlineVerdict = await screenUploadInline(env, {
+      title,
+      categorySlug: category.slug,
+      reciterName: resolvedReciterName,
+    });
+    const isPublishedNow = inlineVerdict.moderation_status === 'published';
+    const isRejectedNow = inlineVerdict.moderation_status === 'rejected';
+    const isNativeClip = mediaType === 'video' && (durationSec <= 45 || body?.upload_as_clip === true);
     const mediaPublicUrl = `https://taffarus.com/r2/${r2Key}`;
+    const videoPosterUrl =
+      typeof body?.video_poster_url === 'string' && body.video_poster_url.trim()
+        ? body.video_poster_url.trim()
+        : coverUrl || profile.avatar_url || null;
 
     const insertPayload = {
       title,
-      reciter_id: profile.linked_reciter_id,
+      reciter_id: resolvedReciterId,
       category_id: category.id,
       category_slug: category.slug,
       cover_url: coverUrl || profile.avatar_url || null,
@@ -422,6 +462,7 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       audio_64k_url: mediaType === 'audio' ? mediaPublicUrl : null,
       video_url: mediaType === 'video' ? mediaPublicUrl : null,
       video_480p_url: mediaType === 'video' ? mediaPublicUrl : null,
+      video_poster_url: mediaType === 'video' ? videoPosterUrl : null,
       duration_sec: durationSec,
       media_type: mediaType,
       clip_source: isNativeClip ? 'native_clip' : 'virtual_extract',
@@ -432,9 +473,11 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       storage_provider: 'r2',
       uploaded_by: auth.user.id,
       uploader_user_id: auth.user.id,
-      status: 'live',
-      is_verified_sunni: true,
-      moderation_status: 'scanning',
+      status: isRejectedNow ? 'rejected' : 'live',
+      is_verified_sunni: !isRejectedNow,
+      moderation_status: inlineVerdict.moderation_status,
+      moderation_reason: inlineVerdict.reason || null,
+      published_at: isPublishedNow ? new Date().toISOString() : null,
     };
 
     const insRes = await supabaseServiceFetch(env, 'tracks', {
@@ -514,8 +557,17 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
         }
       }
       if (body?.resubmit === true) {
-        patch.moderation_status = 'scanning';
-        patch.moderation_reason = null;
+        const resubmitScreen = await screenUploadInline(env, {
+          title: patch.title || '',
+          categorySlug: patch.category_slug || '',
+        });
+        patch.moderation_status = resubmitScreen.moderation_status;
+        patch.moderation_reason = resubmitScreen.reason || null;
+        if (resubmitScreen.moderation_status === 'published') {
+          patch.status = 'live';
+          patch.is_verified_sunni = true;
+          patch.published_at = new Date().toISOString();
+        }
       }
       const updRes = await supabaseServiceFetch(
         env,

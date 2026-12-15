@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { creatorSupabase } from '../services/creatorService';
+import { invalidateCatalogCache } from '../services/catalogService';
+import { useOptionalLawaih } from '../context/LawaihContext';
 import { signInWithGooglePlatform } from '../platform/authAdapter';
 import { getApiOrigin } from '../platform/detect';
 import { LAWAIH_TOKENS } from '../theme/tokens';
@@ -98,6 +100,7 @@ async function probeMediaDuration(file: File, isVideo: boolean): Promise<number>
 }
 
 export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
+  const lawaih = useOptionalLawaih();
   const initialDraft = readUploadDraft();
   const [session, setSession] = useState<Session | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -307,6 +310,9 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
       setCommittedTrack(commitJson.data.track);
       writeUploadDraft(null);
       setDraftNotice(null);
+      void invalidateCatalogCache()
+        .then(() => lawaih?.refreshCatalog?.())
+        .catch(() => {});
     } catch (err: any) {
       setErrorMsg(err?.message || 'Upload failed. Your form draft is saved.');
     } finally {
@@ -649,13 +655,39 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                   padding: 16,
                   fontSize: 14,
                   color: LAWAIH_TOKENS.textPrimary,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  flexWrap: 'wrap',
                 }}
               >
-                {committedTrack.moderation_status === 'published'
-                  ? 'Live on Taffarus'
-                  : committedTrack.moderation_status === 'rejected'
-                  ? `Rejected: ${committedTrack.moderation_reason || 'Policy check failed'}`
-                  : 'Submitted for moderation review…'}
+                <span>
+                  {committedTrack.moderation_status === 'published'
+                    ? 'Live on Taffarus'
+                    : committedTrack.moderation_status === 'rejected'
+                    ? `Rejected: ${committedTrack.moderation_reason || 'Policy check failed'}`
+                    : 'Submitted for moderation review…'}
+                </span>
+                {committedTrack.moderation_status === 'published' && committedTrack.id ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/track/${encodeURIComponent(committedTrack.id)}`)}
+                    style={{
+                      height: 34,
+                      padding: '0 14px',
+                      borderRadius: 9999,
+                      border: 'none',
+                      backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                      color: LAWAIH_TOKENS.accentOnPrimary,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Listen now
+                  </button>
+                ) : null}
               </div>
             ) : null}
 

@@ -529,7 +529,10 @@ export async function handleCreatorUpload(request, env) {
         video_url: isVideo ? `https://archive.org/download/${iaIdentifier}/${safeFilename}` : null,
         video_poster_url: isVideo ? videoPosterUrl : null,
         ...(durationSec > 0 ? { duration_sec: durationSec } : {}),
-        moderation_status: 'processing',
+        status: 'live',
+        is_verified_sunni: true,
+        moderation_status: 'published',
+        published_at: new Date().toISOString(),
         uploader_user_id: auth.user.id,
       };
 

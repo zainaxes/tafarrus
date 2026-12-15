@@ -155,27 +155,89 @@ withServer(async (base) => {
   try {
     const errors = [];
     // Desktop 1366px: S13 track detail + S14 Player Bar companion text + S15 ContextMenu
-    const ctx = await browser.newContext({ viewport: { width: 1366, height: 840 } });
+    const ctx = await browser.newContext({
+      viewport: { width: 1366, height: 840 },
+      acceptDownloads: true,
+    });
     let failClipsFeed = true;
+    const sampleMp4 = Buffer.from([
+      0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70,
+      0x6d, 0x70, 0x34, 0x32, 0x00, 0x00, 0x00, 0x00,
+      0x6d, 0x70, 0x34, 0x32, 0x69, 0x73, 0x6f, 0x6d,
+      ...Array(1024).fill(0x2a),
+    ]);
     await ctx.routeWebSocket('**/*', () => {});
     await ctx.route('**/*', async (r) => {
       const req = r.request();
       const u = new URL(req.url());
       if (u.origin === base) {
-        if (u.pathname === '/sample.wav') {
+        if (u.pathname === '/sample.wav' || u.pathname.startsWith('/api/stream/')) {
           const start = Number(req.headers().range?.match(/bytes=(\d+)/)?.[1] || 0);
           return r.fulfill({
-            status: 206,
+            status: req.headers().range ? 206 : 200,
             headers: {
               'Accept-Ranges': 'bytes',
-              'Content-Range': `bytes ${start}-${wav.length - 1}/${wav.length}`,
+              'Content-Length': String(wav.length - start),
+              ...(req.headers().range
+                ? { 'Content-Range': `bytes ${start}-${wav.length - 1}/${wav.length}` }
+                : {}),
             },
             contentType: 'audio/wav',
             body: wav.subarray(start),
           });
         }
-        if (u.pathname.startsWith('/api/clips/feed') && failClipsFeed) {
-          return r.abort();
+        if (u.pathname === '/sample-clip.mp4') {
+          return r.fulfill({
+            status: 200,
+            headers: {
+              'Content-Type': 'video/mp4',
+              'Content-Length': String(sampleMp4.length),
+              'Accept-Ranges': 'bytes',
+            },
+            body: sampleMp4,
+          });
+        }
+        if (u.pathname.startsWith('/api/clips/feed')) {
+          if (failClipsFeed) return r.abort();
+          return r.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              clips: [
+                {
+                  clip_id: 'clip-native-1',
+                  track_id: 'bayan-1',
+                  title: 'Morning Nasiha Clip',
+                  reciter_name: 'Mufti Bilal',
+                  reciter_slug: 'mufti-bilal',
+                  category_slug: 'bayans',
+                  category_name: 'Bayans & Lectures',
+                  clip_source: 'native_clip',
+                  video_url: `${base}/sample-clip.mp4`,
+                  audio_url: `${base}/sample.wav`,
+                  duration_sec: 15,
+                  clip_start_sec: 0,
+                  clip_end_sec: 15,
+                },
+                {
+                  clip_id: 'clip-virtual-2',
+                  track_id: 'bayan-2',
+                  title: 'Morning Dhikr Reflection',
+                  reciter_name: 'Mufti Bilal',
+                  reciter_slug: 'mufti-bilal',
+                  category_slug: 'bayans',
+                  category_name: 'Bayans & Lectures',
+                  clip_source: 'virtual_extract',
+                  audio_url: `${base}/sample.wav`,
+                  duration_sec: 6,
+                  clip_start_sec: 0,
+                  clip_end_sec: 4,
+                },
+              ],
+              next_cursor: null,
+              has_more: false,
+            }),
+          });
         }
         const file = path.resolve(dist, req.isNavigationRequest() || !path.extname(u.pathname) ? 'index.html' : '.' + u.pathname);
         if (u.pathname === '/sw.js') {
@@ -234,10 +296,61 @@ withServer(async (base) => {
     if (shots) await p.screenshot({ path: path.join(shots, 'clips-error-390.png') });
     console.log('PASS S16 Clips Recovery');
 
-    // Restore catalog snapshot before S17 Embed tests
+    // Restore catalog snapshot before S16b Clips Download & S17 Embed tests
+    failClipsFeed = false;
     await p.evaluate((snap) => {
       localStorage.setItem('lawaih_remote_catalog_v16', JSON.stringify(snap));
     }, patched);
+
+    // S16b Clips Download: 1-tap Download button, real-time progress pill, strict MP4 output, clean labels
+    await p.goto(base + '/clips');
+    const clipDlBtn = p.getByTestId('clip-download-button').first();
+    await clipDlBtn.waitFor({ timeout: 10000 });
+    assert.equal(await clipDlBtn.getAttribute('aria-label'), 'Download');
+
+    const [firstDl] = await Promise.all([
+      p.waitForEvent('download', { timeout: 15000 }),
+      clipDlBtn.click(),
+    ]);
+    assert.ok(firstDl.suggestedFilename().endsWith('.mp4'), 'Native clip download must be .mp4');
+    const firstDlPath = await firstDl.path();
+    const firstBytes = fs.readFileSync(firstDlPath);
+    assert.equal(firstBytes.subarray(4, 8).toString('ascii'), 'ftyp', 'Native clip must have MP4 ftyp header');
+    const readyPill = p.getByTestId('clip-download-status-pill');
+    await readyPill.waitFor({ timeout: 5000 });
+    const pillText = await readyPill.innerText();
+    assert.ok(!/9:16/i.test(pillText) && !/Save MP4/i.test(pillText), `Unexpected pill label: ${pillText}`);
+
+    // Re-tapping Download while Ready pill is shown must work cleanly instead of doing nothing
+    const [secondDl] = await Promise.all([
+      p.waitForEvent('download', { timeout: 15000 }),
+      clipDlBtn.click(),
+    ]);
+    assert.ok(secondDl.suggestedFilename().endsWith('.mp4'));
+
+    // Also test virtual_extract WebCodecs + mp4-muxer offline MP4 export & live percentage pill
+    const virtualSlideBtn = p.locator('section').filter({ hasText: 'Morning Dhikr Reflection' }).getByTestId('clip-download-button').first();
+    await virtualSlideBtn.scrollIntoViewIfNeeded();
+    const [virtualDl] = await Promise.all([
+      p.waitForEvent('download', { timeout: 25000 }),
+      virtualSlideBtn.click(),
+    ]);
+    assert.ok(virtualDl.suggestedFilename().endsWith('.mp4'), 'Virtual clip export must produce .mp4');
+    const virtualBytes = fs.readFileSync(await virtualDl.path());
+    assert.equal(virtualBytes.subarray(4, 8).toString('ascii'), 'ftyp', 'Virtual clip export must have MP4 ftyp header');
+    assert.ok(virtualBytes.length > 500, 'Exported virtual clip MP4 must be non-empty');
+
+    // Test Share Sheet clean "Download" label (no "9:16" / "Download MP4" clutter) on Desktop
+    await p.setViewportSize({ width: 1366, height: 840 });
+    await p.getByRole('button', { name: 'Share clip' }).first().click();
+    const shareDialog = p.getByRole('dialog', { name: 'Share clip' });
+    await shareDialog.waitFor({ timeout: 5000 });
+    const sheetDownloadBtn = shareDialog.getByRole('button', { name: 'Download', exact: true });
+    await sheetDownloadBtn.waitFor({ timeout: 5000 });
+    const shareSheetText = await shareDialog.innerText();
+    assert.ok(!/Download 9:16|Download MP4/i.test(shareSheetText), `Found extra wording in Share Sheet: ${shareSheetText}`);
+    await p.getByRole('button', { name: 'Close share sheet' }).click();
+    console.log('PASS S16b Clips MP4 Download & Clean Labels');
 
     // S17 Embed at 280px, 360px, 600px + Urdu title + ?t=3 + autoplay blocked notice
     for (const w of [280, 360, 600]) {

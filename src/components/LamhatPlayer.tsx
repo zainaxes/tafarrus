@@ -57,6 +57,11 @@ import {
   subscribeExportJobs,
   type ExportJob,
 } from '../lib/backgroundExportQueue';
+import {
+  createUnlockedAudioContext,
+  triggerVideoDownload,
+  tryNativeVideoShareDetailed,
+} from '../utils/lamhatVideoExporter';
 import { buildShortShareMeta, formatShortClipTitle } from '../utils/clipTitleFormat';
 import { useSmartClipBuffering, type SmartBufferSnapshot } from '../hooks/useSmartClipBuffering';
 import {
@@ -793,6 +798,9 @@ interface ClipSlideProps {
   onToggleSave: (clip: LamhatClip) => void;
   onToggleMute: () => void;
   onShare: (clip: LamhatClip) => void;
+  onDownload: (clip: LamhatClip) => void;
+  isDownloading?: boolean;
+  downloadProgress?: number;
   onOpenBackdropMenu: () => void;
   onOpenTranslateMenu: () => void;
   onOpenMoreMenu: (clip: LamhatClip) => void;
@@ -839,6 +847,9 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
     onToggleSave,
     onToggleMute,
     onShare,
+    onDownload,
+    isDownloading,
+    downloadProgress,
     onListenFullTrack,
     onScrub,
     bufferState,
@@ -1653,6 +1664,35 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 }}
               >
                 <Ionicons name="share-social-outline" size={23} color="#FFFFFF" aria-hidden={true} />
+              </button>
+
+              <button
+                type="button"
+                aria-label="Download"
+                data-testid="clip-download-button"
+                onClick={() => onDownload(clip)}
+                style={{
+                  minWidth: 44,
+                  minHeight: 44,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 2,
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  cursor: 'pointer',
+                  padding: 0,
+                  filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
+                }}
+              >
+                <Ionicons name="download-outline" size={23} color="#FFFFFF" aria-hidden={true} />
+                {isDownloading ? (
+                  <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 10, fontWeight: 700 }}>
+                    {Math.round(Math.max(0, Math.min(1, downloadProgress || 0)) * 100)}%
+                  </span>
+                ) : null}
               </button>
 
               <button
@@ -3297,10 +3337,18 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     [activeIndex, clips, onClose, onHandoffToFullTrack, playTrack]
   );
 
-  // Lazy-imported 9:16 MP4 exporter (0 KB until user clicks Share/Download)
+  // Strictly MP4 video download/share with synchronous gesture unlock + real-time progress
   const runClipExport = useCallback(
-    async (clip: LamhatClip, mode: 'share' | 'download') => {
-      if (exportState) return;
+    (clip: LamhatClip, mode: 'share' | 'download') => {
+      if (exportState) {
+        const pct = Math.round(Math.max(0, Math.min(1, exportState.progress || 0)) * 100);
+        showToast(`Downloading · ${pct}%`);
+        return;
+      }
+      if (activeExportJob && (activeExportJob.status === 'ready' || activeExportJob.status === 'error')) {
+        dismissExportJob(activeExportJob.clipId);
+      }
+
       const sourceVideo = clip.clip_source === 'native_clip' && clip.video_url
         ? resolveClipAudioUrl(clip.video_url)
         : null;
@@ -3308,17 +3356,16 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         ? `${getApiOrigin()}/api/stream/${encodeURIComponent(clip.track_id)}`
         : clip.r2_audio_url || clip.audio_url);
       if (!srcUrl) {
-        showToast('No audio source available for export');
+        showToast('No audio source available for download');
         return;
       }
 
-      const expMod = await import('../utils/lamhatVideoExporter');
-      // Create and unlock AudioContext synchronously inside user tap so MediaRecorder fallback never starts suspended
-      const unlockedAudioCtx = expMod.createUnlockedAudioContext();
+      // Unlock AudioContext synchronously inside user tap before any async work
+      const unlockedAudioCtx = createUnlockedAudioContext();
 
       const slideIdx = clips.findIndex((c) => (c.clip_id || c.track_id) === (clip.clip_id || clip.track_id));
       const bd = slideIdx >= 0 ? resolvedBackdrops[slideIdx] : undefined;
-      showToast(mode === 'share' ? 'Preparing 9:16 MP4 to share…' : 'Preparing 9:16 MP4…');
+      showToast(mode === 'share' ? 'Preparing clip to share…' : 'Downloading clip…');
       enqueueBackgroundClipExport({
         clip: {
           ...clip,
@@ -3333,17 +3380,25 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         autoTriggerIfOnClips: () =>
           typeof window !== 'undefined' && window.location.pathname.startsWith('/clips'),
       }).catch((err: any) => {
-        showToast(err?.message || 'Clip export failed');
+        showToast(err?.message || 'Clip download failed');
       });
     },
     [
       activeClipWindow.endSec,
       activeClipWindow.startSec,
+      activeExportJob,
       clips,
       exportState,
       resolvedBackdrops,
       showToast,
     ]
+  );
+
+  const handleDownloadClip = useCallback(
+    (clip: LamhatClip) => {
+      runClipExport(clip, 'download');
+    },
+    [runClipExport]
   );
 
   const handleShareClip = useCallback(async (clip: LamhatClip) => {
@@ -3918,6 +3973,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 onToggleSave={handleToggleSave}
                 onToggleMute={handleToggleMute}
                 onShare={handleShareClip}
+                onDownload={handleDownloadClip}
+                isDownloading={Boolean(
+                  exportState &&
+                    (exportState.trackId === (clip.clip_id || clip.track_id) ||
+                      exportState.trackId === clip.track_id)
+                )}
+                downloadProgress={exportState?.progress ?? 0}
                 onOpenBackdropMenu={handleOpenBackdropMenu}
                 onOpenTranslateMenu={handleOpenTranslateMenu}
                 onOpenMoreMenu={handleOpenMoreMenu}
@@ -3942,19 +4004,20 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         </div>
       )}
 
-      {/* Non-Blocking Client-Side 9:16 Export Progress / Ready / Error Pill */}
+      {/* Non-Blocking MP4 Download Progress / Ready / Error Pill */}
       {activeExportJob ? (
         <div
           role="status"
           aria-live="polite"
+          data-testid="clip-download-status-pill"
           style={{
             position: 'fixed',
-            bottom: isDesktop ? 24 : 'calc(24px + env(safe-area-inset-bottom, 0px))',
+            bottom: isDesktop ? 24 : 'calc(34px + env(safe-area-inset-bottom, 0px))',
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: Z_INDEX.TOAST,
             padding: '8px 16px',
-            borderRadius: 9999,
+            borderRadius: 14,
             backgroundColor: LAWAIH_TOKENS.bgFlyout,
             backdropFilter: 'blur(12px)',
             border:
@@ -3965,26 +4028,27 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             fontSize: 13,
             fontWeight: 600,
             display: 'flex',
-            alignItems: 'center',
-            gap: 12,
+            flexDirection: 'column',
+            gap: 6,
             maxWidth: 'calc(100vw - 24px)',
+            minWidth: isDesktop ? 220 : 200,
             boxShadow: LAWAIH_TOKENS.shadowMd,
           }}
         >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           {activeExportJob.status === 'ready' ? (
             <>
               <span style={{ whiteSpace: 'nowrap' }}>
                 {activeExportJob.savedNativePath
                   ? `Saved · ${activeExportJob.savedNativePath}`
-                  : 'Clip ready'}
+                  : 'Download ready'}
               </span>
               {activeExportJob.blob && activeExportJob.filename ? (
                 <>
                   <button
                     type="button"
                     onClick={async () => {
-                      const expMod = await import('../utils/lamhatVideoExporter');
-                      const outcome = await expMod.tryNativeVideoShareDetailed({
+                      const outcome = await tryNativeVideoShareDetailed({
                         blob: activeExportJob.blob!,
                         filename: activeExportJob.filename!,
                         title: activeExportJob.shareTitle || activeExportJob.title,
@@ -3994,7 +4058,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       } else if (outcome === 'unsupported') {
                         // Never silently trigger a download when Share is tapped
                         showToast(
-                          'Direct video share unavailable. Tap Save MP4.'
+                          'Direct share unavailable. Tap Download.'
                         );
                       }
                     }}
@@ -4010,13 +4074,12 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    Share MP4
+                    Share
                   </button>
                   <button
                     type="button"
-                    onClick={async () => {
-                      const expMod = await import('../utils/lamhatVideoExporter');
-                      expMod.triggerVideoDownload(activeExportJob.blob!, activeExportJob.filename!);
+                    onClick={() => {
+                      triggerVideoDownload(activeExportJob.blob!, activeExportJob.filename!);
                       dismissExportJob(activeExportJob.clipId);
                     }}
                     style={{
@@ -4031,13 +4094,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    Save MP4
+                    Download
                   </button>
                 </>
               ) : null}
               <button
                 type="button"
-                aria-label="Dismiss export notification"
+                aria-label="Dismiss download notification"
                 onClick={() => dismissExportJob(activeExportJob.clipId)}
                 style={{
                   background: 'transparent',
@@ -4055,7 +4118,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           ) : activeExportJob.status === 'error' ? (
             <>
               <span style={{ color: LAWAIH_TOKENS.stateDanger }}>
-                {activeExportJob.error || 'Clip export failed'}
+                {activeExportJob.error || 'Clip download failed'}
               </span>
               <button
                 type="button"
@@ -4077,7 +4140,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           ) : (
             <>
               <span style={TABULAR_NUMS_STYLE}>
-                Preparing 9:16 MP4 · {Math.round(Math.max(0, Math.min(1, activeExportJob.progress)) * 100)}%
+                Downloading · {Math.round(Math.max(0, Math.min(1, activeExportJob.progress)) * 100)}%
               </span>
               <button
                 type="button"
@@ -4097,6 +4160,27 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               </button>
             </>
           )}
+          </div>
+          {activeExportJob.status !== 'ready' && activeExportJob.status !== 'error' ? (
+            <div
+              style={{
+                width: '100%',
+                height: 3,
+                borderRadius: 9999,
+                backgroundColor: LAWAIH_TOKENS.borderSubtle,
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  height: '100%',
+                  width: `${Math.round(Math.max(0, Math.min(1, activeExportJob.progress)) * 100)}%`,
+                  backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                  transition: 'width 120ms linear',
+                }}
+              />
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -4116,6 +4200,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Backdrop scene"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: '100%',
@@ -4200,6 +4287,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Translation language"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: '100%',
@@ -4333,6 +4423,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Share clip"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: '100%',
@@ -4410,7 +4503,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                             color={LAWAIH_TOKENS.accentOnPrimary}
                             aria-hidden={true}
                           />
-                          <span>Share 9:16 MP4</span>
+                            <span>Share</span>
                         </button>
                       ) : null}
                       <button
@@ -4418,7 +4511,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                         onClick={() => {
                           const c = shareSheetClip;
                           setShareSheetClip(null);
-                          void runClipExport(c, 'download');
+                          runClipExport(c, 'download');
                         }}
                         style={{
                           height: 40,
@@ -4449,7 +4542,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                           }
                           aria-hidden={true}
                         />
-                        <span>Download 9:16 MP4</span>
+                        <span>Download</span>
                       </button>
                     </>
                   ) : shareSheetClip.video_url ? (
@@ -4458,7 +4551,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       onClick={() => {
                         const clip = shareSheetClip;
                         setShareSheetClip(null);
-                        void runClipExport(clip, 'download');
+                        runClipExport(clip, 'download');
                       }}
                       style={{
                         height: 40,
@@ -4480,7 +4573,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                         color={LAWAIH_TOKENS.accentOnPrimary}
                         aria-hidden={true}
                       />
-                      <span>Download MP4</span>
+                      <span>Download</span>
                     </button>
                   ) : null}
 
@@ -4605,25 +4698,15 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     {
                       icon: 'share-social-outline' as const,
                       label:
-                        exportState?.trackId === moreMenuClip.track_id
-                          ? `Preparing (${Math.round((exportState.progress || 0) * 100)}%)`
-                          : 'Share 9:16 MP4',
+                        exportState &&
+                        (exportState.trackId === (moreMenuClip.clip_id || moreMenuClip.track_id) ||
+                          exportState.trackId === moreMenuClip.track_id)
+                          ? `Preparing · ${Math.round((exportState.progress || 0) * 100)}%`
+                          : 'Share',
                       onPress: () => {
                         const c = moreMenuClip;
                         setMoreMenuClip(null);
-                        void runClipExport(c, 'share');
-                      },
-                    },
-                    {
-                      icon: 'download-outline' as const,
-                      label:
-                        exportState?.trackId === moreMenuClip.track_id
-                          ? `Preparing (${Math.round((exportState.progress || 0) * 100)}%)`
-                          : 'Download 9:16 MP4',
-                      onPress: () => {
-                        const c = moreMenuClip;
-                        setMoreMenuClip(null);
-                        void runClipExport(c, 'download');
+                        runClipExport(c, 'share');
                       },
                     },
                     {
@@ -4637,6 +4720,20 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     },
                   ]
                 : []),
+              {
+                icon: 'download-outline' as const,
+                label:
+                  exportState &&
+                  (exportState.trackId === (moreMenuClip.clip_id || moreMenuClip.track_id) ||
+                    exportState.trackId === moreMenuClip.track_id)
+                    ? `Downloading · ${Math.round((exportState.progress || 0) * 100)}%`
+                    : 'Download',
+                onPress: () => {
+                  const c = moreMenuClip;
+                  setMoreMenuClip(null);
+                  runClipExport(c, 'download');
+                },
+              },
               {
                 icon: 'link-outline' as const,
                 label: 'Copy link',
@@ -4768,6 +4865,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           }}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Add to playlist"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: '100%',

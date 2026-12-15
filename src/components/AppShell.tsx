@@ -2379,8 +2379,8 @@ const AppShellInner: React.FC = () => {
                         ? `Saved to ${job.savedNativePath}`
                         : 'Clip ready'
                       : job.status === 'error'
-                      ? `Export error: ${job.error || 'failed'}`
-                      : `Preparing clip (${Math.round(job.progress * 100)}%)…`}
+                      ? `Download error: ${job.error || 'failed'}`
+                      : `Downloading (${Math.round(job.progress * 100)}%)…`}
                   </span>
                   {job.status === 'ready' ? (
                     <div style={{ display: 'flex', gap: 8 }}>
@@ -2404,7 +2404,7 @@ const AppShellInner: React.FC = () => {
                             transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                           }}
                         >
-                          Save
+                          Download
                         </button>
                       ) : null}
                       <button

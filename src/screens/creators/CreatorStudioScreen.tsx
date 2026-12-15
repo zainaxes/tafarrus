@@ -5,6 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 import { ENCORE, Z_INDEX } from '../../constants/encoreTheme';
 import { LawaihMarkSvg } from '../../components/encore/GlobalTopBar';
 import { useLawaih } from '../../context/LawaihContext';
+import { invalidateCatalogCache } from '../../services/catalogService';
 import {
   CREATOR_TYPES,
   CreatorProfile,
@@ -59,7 +60,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
 }) => {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
-  const { catalog } = useLawaih();
+  const { catalog, refreshCatalog } = useLawaih();
 
   const [tracks, setTracks] = useState<CreatorUploadedTrack[]>([]);
   const [books, setBooks] = useState<CreatorUploadedBook[]>([]);
@@ -371,6 +372,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
     setCoverUrl('');
     setRightsConfirmed(false);
     loadUploads();
+    void invalidateCatalogCache().then(() => refreshCatalog()).catch(() => {});
   };
 
   // ==================== CONTENT MANAGEMENT STATE ====================

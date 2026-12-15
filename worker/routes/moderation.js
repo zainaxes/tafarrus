@@ -68,13 +68,62 @@ export async function checkNewAccountUploadLimit(env, user, creatorProfile) {
 }
 
 /**
+ * Immediate inline policy + moderation_rules screen so valid uploads go live without
+ * getting stranded in `'scanning'` when background AI dispatch is unavailable.
+ */
+export async function screenUploadInline(env, { title, categorySlug, reciterName } = {}) {
+  const cleanTitle = String(title || '').trim().toLowerCase();
+  const cleanCat = String(categorySlug || '').trim().toLowerCase();
+  const cleanReciter = String(reciterName || '').trim().toLowerCase();
+
+  try {
+    const rulesRes = await supabaseServiceFetch(
+      env,
+      'moderation_rules?is_active=eq.true&select=rule_type,pattern&limit=200'
+    );
+    if (rulesRes.ok) {
+      const rules = await rulesRes.json();
+      if (Array.isArray(rules)) {
+        for (const rule of rules) {
+          const pattern = String(rule?.pattern || '').trim().toLowerCase();
+          if (!pattern) continue;
+          const ruleType = String(rule?.rule_type || '').toUpperCase();
+          if (ruleType === 'BLOCK_SPEAKER' && cleanReciter.includes(pattern)) {
+            return {
+              moderation_status: 'under_review',
+              reason: 'Held for editorial speaker verification.',
+            };
+          }
+          if (
+            cleanCat !== 'quran' &&
+            (ruleType === 'BLOCK_KEYWORD' ||
+              ruleType === 'BLOCK_SPEAKER' ||
+              ruleType === 'BLOCK_SOURCE_TAG') &&
+            (cleanTitle.includes(pattern) || cleanReciter.includes(pattern))
+          ) {
+            return {
+              moderation_status: 'under_review',
+              reason: 'Held for policy keyword review.',
+            };
+          }
+        }
+      }
+    }
+  } catch {
+    // Do not block valid creator uploads on transient rule query failures
+  }
+
+  return { moderation_status: 'published', reason: null };
+}
+
+/**
  * Fires GitHub `repository_dispatch` (`event_type: "moderate-upload"`) for free-tier AI scanning.
  */
 export async function dispatchAutoModeration(env, trackId) {
   const token = String(env?.GITHUB_DISPATCH_TOKEN || '').trim();
   if (!token || !trackId) return { dispatched: false, reason: 'missing_token' };
 
-  const repo = String(env?.GITHUB_REPO || 'zainaxes/tafarrus').trim();
+  const repo = String(env?.GITHUB_REPO || 'zainaxes/lawaih').trim();
   const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
     method: 'POST',
     headers: {

@@ -753,6 +753,14 @@ export function sanitizeBook(raw: any, authorsById: Map<string, Author>): Book {
   };
 }
 
+export async function invalidateCatalogCache(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(CACHE_KEY);
+  } catch {
+    // non-fatal
+  }
+}
+
 export async function getCachedCatalog(): Promise<CatalogSnapshot | null> {
   try {
     const raw = await AsyncStorage.getItem(CACHE_KEY);
@@ -767,7 +775,8 @@ export async function fetchRemoteCatalog(): Promise<CatalogSnapshot> {
   const [
     catRes,
     recRes,
-    trackRes,
+    recentTrackRes,
+    featuredTrackRes,
     secRes,
     rulesRes,
     cfgRes,
@@ -788,9 +797,14 @@ export async function fetchRemoteCatalog(): Promise<CatalogSnapshot> {
     supabase
       .from('public_verified_tracks')
       .select('*')
-      .order('is_featured', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(200),
+    supabase
+      .from('public_verified_tracks')
+      .select('*')
+      .eq('is_featured', true)
+      .order('created_at', { ascending: false })
+      .limit(250),
     supabase
       .from('home_sections')
       .select('id, title, subtitle, section_type, filter_query, sort_order, is_active')
@@ -824,8 +838,19 @@ export async function fetchRemoteCatalog(): Promise<CatalogSnapshot> {
 
   if (catRes.error) throw catRes.error;
   if (recRes.error) throw recRes.error;
-  if (trackRes.error) throw trackRes.error;
+  if (recentTrackRes.error && featuredTrackRes.error) throw recentTrackRes.error;
   if (secRes.error) throw secRes.error;
+
+  const mergedRawTracksMap = new Map<string, any>();
+  for (const row of (recentTrackRes.data || []) as any[]) {
+    if (row?.id) mergedRawTracksMap.set(String(row.id), row);
+  }
+  for (const row of (featuredTrackRes.data || []) as any[]) {
+    if (row?.id && !mergedRawTracksMap.has(String(row.id))) {
+      mergedRawTracksMap.set(String(row.id), row);
+    }
+  }
+  const mergedRawTracks = Array.from(mergedRawTracksMap.values());
 
   const seenCatKeys = new Set<string>();
   const categories: Category[] = [];
@@ -860,7 +885,7 @@ export async function fetchRemoteCatalog(): Promise<CatalogSnapshot> {
   const recitersById = new Map(dedupedReciters.map((r) => [r.id, r]));
   const authorsById = new Map(authors.map((a) => [a.id, a]));
 
-  const remoteTracks: Track[] = (trackRes.data || [])
+  const remoteTracks: Track[] = mergedRawTracks
     .map((t: any) => sanitizeTrack(t, recitersById, categoriesById))
     .filter((t) => passesModerationRules(t, moderationRules) && !isGarbageTrack(t));
 

@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import { drawClipFrame, toSameOriginOrCorsUrl } from '../src/lib/clipFrameRenderer';
+import { downloadDirectMp4Clip } from '../src/lib/clipExporter';
 import { normalizeShareMimeType, exportLamhatClipVideo, validateMp4Clip } from '../src/utils/lamhatVideoExporter';
 import { buildShortClipFilename } from '../src/utils/clipTitleFormat';
+import { screenUploadInline } from '../worker/routes/moderation.js';
 import type { LamhatClip } from '../src/services/phase2Service';
 
 test('clip downloads only accept MP4', () => {
@@ -51,4 +53,86 @@ test('a failed backdrop uses the poster and draws only the Taffarus watermark', 
   });
   expect(images).toEqual([poster]);
   expect(text).toEqual(['Taffarus']);
+});
+
+test('downloadDirectMp4Clip streams MP4 bytes with incremental real-time progress and rejects non-MP4', async () => {
+  const mp4Header = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x70, 0x34, 0x32]);
+  const chunk2 = new Uint8Array(64).fill(1);
+  const origFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () => {
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(mp4Header);
+          controller.enqueue(chunk2);
+          controller.close();
+        },
+      });
+      return new Response(stream, {
+        status: 200,
+        headers: {
+          'Content-Type': 'video/mp4',
+          'Content-Length': String(mp4Header.length + chunk2.length),
+        },
+      });
+    }) as unknown as typeof fetch;
+
+    const progressValues: number[] = [];
+    const res = await downloadDirectMp4Clip({
+      clip: { title: 'Short Clip', reciter_name: 'Qari' } as LamhatClip,
+      videoUrl: 'https://taffarus.com/r2/clip.mp4',
+      onProgress: (r) => progressValues.push(r),
+    });
+    expect(res.mimeType).toBe('video/mp4');
+    expect(res.filename).toEndWith('.mp4');
+    expect(res.blob.size).toBe(mp4Header.length + chunk2.length);
+    expect(progressValues.length).toBeGreaterThanOrEqual(3);
+    expect(progressValues[progressValues.length - 1]).toBe(1);
+
+    // Reject non-MP4 payload cleanly
+    globalThis.fetch = (async () =>
+      new Response(new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0, 0, 0, 0, 0]), {
+        status: 200,
+        headers: { 'Content-Type': 'video/webm' },
+      })) as unknown as typeof fetch;
+    await expect(
+      downloadDirectMp4Clip({
+        clip: { title: 'Fake Clip' } as LamhatClip,
+        videoUrl: 'https://taffarus.com/r2/fake.webm',
+      })
+    ).rejects.toThrow('MP4');
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+});
+
+test('screenUploadInline publishes clean uploads immediately and holds rule-blocked uploads', async () => {
+  const origFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = (async () =>
+      new Response(
+        JSON.stringify([{ rule_type: 'BLOCK_KEYWORD', pattern: 'forbidden_song_term' }]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      )) as unknown as typeof fetch;
+
+    const fakeEnv = {
+      SUPABASE_URL: 'https://example.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'service-key',
+    };
+    const clean = await screenUploadInline(fakeEnv, {
+      title: 'One Boundary Behind Intervals and Tests',
+      categorySlug: 'bayans',
+      reciterName: 'Notes',
+    });
+    expect(clean.moderation_status).toBe('published');
+
+    const flagged = await screenUploadInline(fakeEnv, {
+      title: 'Track with forbidden_song_term inside',
+      categorySlug: 'naats',
+      reciterName: 'Notes',
+    });
+    expect(flagged.moderation_status).toBe('under_review');
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });

@@ -27,25 +27,27 @@ export function supportsWebCodecsMp4(): boolean {
   );
 }
 
-// Prefer Baseline / Main profiles first for maximum Android Gallery, WhatsApp, Instagram, and TikTok compatibility.
-const VIDEO_CODEC_CANDIDATES = [
-  'avc1.42E01F', // H.264 Baseline Level 3.1
-  'avc1.4D001F', // H.264 Main Level 3.1
-  'avc1.4D0028', // H.264 Main Level 4.0
-  'avc1.640028', // H.264 High Level 4.0
-] as const;
+// Prefer H.264 Baseline / Main for broad compatibility, then VP9 / AV1 in MP4 so all WebCodecs devices succeed.
+const VIDEO_CODEC_CANDIDATES: Array<{ codec: string; muxCodec: 'avc' | 'vp9' | 'av1' }> = [
+  { codec: 'avc1.42E01F', muxCodec: 'avc' }, // H.264 Baseline Level 3.1
+  { codec: 'avc1.4D001F', muxCodec: 'avc' }, // H.264 Main Level 3.1
+  { codec: 'avc1.4D0028', muxCodec: 'avc' }, // H.264 Main Level 4.0
+  { codec: 'avc1.640028', muxCodec: 'avc' }, // H.264 High Level 4.0
+  { codec: 'vp09.00.31.08', muxCodec: 'vp9' }, // VP9 Profile 0 Level 3.1 in MP4
+  { codec: 'av01.0.04M.08', muxCodec: 'av1' }, // AV1 Main Profile in MP4
+];
 
 async function selectSupportedVideoConfig(
   width: number,
   height: number,
   framerate: number,
   bitrate: number
-): Promise<VideoEncoderConfig> {
+): Promise<{ config: VideoEncoderConfig; muxCodec: 'avc' | 'vp9' | 'av1' }> {
   const hwModes: HardwareAcceleration[] = ['prefer-hardware', 'no-preference'];
   for (const hardwareAcceleration of hwModes) {
-    for (const codec of VIDEO_CODEC_CANDIDATES) {
+    for (const entry of VIDEO_CODEC_CANDIDATES) {
       const candidate: VideoEncoderConfig = {
-        codec,
+        codec: entry.codec,
         width,
         height,
         bitrate,
@@ -55,17 +57,17 @@ async function selectSupportedVideoConfig(
       try {
         const res = await VideoEncoder.isConfigSupported(candidate);
         if (res.supported && res.config) {
-          return res.config;
+          return { config: res.config, muxCodec: entry.muxCodec };
         }
       } catch {
         // try next candidate
       }
     }
   }
-  throw new Error('WebCodecs H.264 encoder is unsupported on this device');
+  throw new Error('WebCodecs MP4 video encoder is unsupported on this device');
 }
 
-// Prefer AAC. On WebCodecs-only devices without AAC, mux Opus directly into MP4.
+// Prefer AAC (`mp4a.40.2`); fall back to Opus-in-MP4 whenever AAC is unavailable (Chrome/Linux/Android/Firefox).
 async function selectMp4AudioConfig(
   channels: number,
   sourceSampleRate: number
@@ -90,12 +92,19 @@ async function selectMp4AudioConfig(
       // try next sample rate
     }
   }
-  // Prefer the streaming MP4 recorder for long audio when the platform has one.
-  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported('video/mp4')) {
+
+  try {
     const opus = await AudioEncoder.isConfigSupported({
-      codec: 'opus', sampleRate: 48000, numberOfChannels: channels, bitrate: 128000,
+      codec: 'opus',
+      sampleRate: 48_000,
+      numberOfChannels: channels,
+      bitrate: 128_000,
     });
-    if (opus.supported && opus.config) return { config: opus.config, targetSampleRate: 48000 };
+    if (opus.supported && opus.config) {
+      return { config: opus.config, targetSampleRate: opus.config.sampleRate || 48_000 };
+    }
+  } catch {
+    // ignore
   }
   throw new Error('WebCodecs MP4 audio encoding unavailable');
 }
@@ -421,15 +430,120 @@ function byteOffsetToSec(idx: Mp3SeekIndex, absByte: number): number {
   return idx.durationSec;
 }
 
+async function readResponseWithProgress(
+  res: Response,
+  expectedBytes: number,
+  onProgress?: (fraction: number) => void,
+  maxBytes?: number
+): Promise<Uint8Array> {
+  if (!res.body || typeof res.body.getReader !== 'function') {
+    const buf = new Uint8Array(await res.arrayBuffer());
+    onProgress?.(1);
+    return buf;
+  }
+
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let loaded = 0;
+  let lastEmit = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value && value.byteLength > 0) {
+      loaded += value.byteLength;
+      if (maxBytes && loaded > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error('Media payload exceeds safe memory limit');
+      }
+      chunks.push(value);
+      const now = Date.now();
+      if (now - lastEmit >= 80) {
+        lastEmit = now;
+        const frac =
+          expectedBytes > 0
+            ? Math.min(0.98, loaded / expectedBytes)
+            : Math.min(0.92, 1 - Math.exp(-loaded / (2 * 1024 * 1024)));
+        onProgress?.(frac);
+      }
+    }
+  }
+
+  const out = new Uint8Array(new ArrayBuffer(loaded));
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  onProgress?.(1);
+  return out;
+}
+
+/**
+ * Direct fast streaming download when a clip is already an MP4 (`native_clip`).
+ * Emits smooth real-time progress without slow frame-by-frame re-encoding.
+ */
+export async function downloadDirectMp4Clip(opts: {
+  clip: LamhatClip;
+  videoUrl: string;
+  onProgress?: (ratio: number) => void;
+  signal?: AbortSignal;
+}): Promise<{ blob: Blob; filename: string; mimeType: string }> {
+  const { clip, videoUrl, onProgress, signal } = opts;
+  const resolvedUrl = toSameOriginOrCorsUrl(videoUrl);
+  onProgress?.(0.04);
+
+  const res = await fetch(resolvedUrl, { signal });
+  if (!res.ok) {
+    throw new Error(`MP4 download failed (${res.status})`);
+  }
+  const contentLen = Number(res.headers.get('content-length') || 0) || 0;
+  const bytes = await readResponseWithProgress(
+    res,
+    contentLen,
+    (frac) => onProgress?.(0.05 + frac * 0.91),
+    90 * 1024 * 1024
+  );
+
+  // Verify ISO BMFF 'ftyp' box so we never deliver HTML/WebM masquerading as MP4
+  const hasFtyp =
+    bytes.length >= 12 &&
+    bytes[4] === 0x66 &&
+    bytes[5] === 0x74 &&
+    bytes[6] === 0x79 &&
+    bytes[7] === 0x70;
+  if (!hasFtyp) {
+    throw new Error('Source video is not a valid MP4 container');
+  }
+
+  onProgress?.(0.98);
+  const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'video/mp4' });
+  onProgress?.(1);
+  return {
+    blob,
+    filename: buildShortClipFilename(clip.title, clip.reciter_name),
+    mimeType: 'video/mp4',
+  };
+}
+
 async function decodeClipAudioSlice(opts: {
   audioUrl: string;
   clipStart: number;
   durationSec: number;
   trackDurationSec?: number | null;
   providedAudioCtx?: AudioContext | null;
+  onFetchProgress?: (fraction: number) => void;
   signal?: AbortSignal;
 }): Promise<{ decoded: AudioBuffer; relativeStartSec: number }> {
-  const { audioUrl, clipStart, durationSec, trackDurationSec, providedAudioCtx, signal } = opts;
+  const {
+    audioUrl,
+    clipStart,
+    durationSec,
+    trackDurationSec,
+    providedAudioCtx,
+    onFetchProgress,
+    signal,
+  } = opts;
   const proxiedUrl = toSameOriginOrCorsUrl(audioUrl);
 
   const AudioCtx =
@@ -474,7 +588,8 @@ async function decodeClipAudioSlice(opts: {
               signal,
             });
             if (rangeRes.status === 206) {
-              const partialBytes = new Uint8Array(await rangeRes.arrayBuffer());
+              const rangeTotal = Number(rangeRes.headers.get('content-length') || rawEndByte - rawStartByte + 1) || 0;
+              const partialBytes = await readResponseWithProgress(rangeRes, rangeTotal, onFetchProgress);
               const firstSync = findVerifiedMp3SyncOffset(partialBytes, 0);
               const syncOffset = firstSync ? firstSync.offset : 0;
               const alignedBuf = partialBytes.slice(syncOffset).buffer;
@@ -498,15 +613,17 @@ async function decodeClipAudioSlice(opts: {
 
     const audioRes = await fetch(proxiedUrl, { signal });
     if (!audioRes.ok) throw new Error(`Audio fetch failed (${audioRes.status})`);
-    const contentLen = Number(audioRes.headers.get('content-length') || 0) || 0;
+    const contentLen = Number(audioRes.headers.get('content-length') || totalBytes || 0) || 0;
     if (contentLen > MAX_FULL_AUDIO_BYTES) {
       throw new Error('Audio track exceeds safe memory limit; falling back to streaming exporter');
     }
-    const audioBuf = await audioRes.arrayBuffer();
-    if (audioBuf.byteLength > MAX_FULL_AUDIO_BYTES) {
-      throw new Error('Audio payload exceeds safe memory limit');
-    }
-    const decoded = await decodeCtx.decodeAudioData(audioBuf.slice(0));
+    const audioBytes = await readResponseWithProgress(
+      audioRes,
+      contentLen,
+      onFetchProgress,
+      MAX_FULL_AUDIO_BYTES
+    );
+    const decoded = await decodeCtx.decodeAudioData(audioBytes.slice().buffer);
     return { decoded, relativeStartSec: clipStart };
   } finally {
     if (ownsCtx) {
@@ -554,13 +671,14 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
   const durationSec = Math.min(57, Math.max(3, rawEnd - clipStart));
   const totalFrames = Math.round(durationSec * FPS);
 
-  onProgress?.(0.05);
+  onProgress?.(0.03);
 
   // Check both encoders before fetching or decoding a potentially hour-long track.
-  const [videoConfig] = await Promise.all([
+  const [videoChoice] = await Promise.all([
     selectSupportedVideoConfig(W, H, FPS, 3_000_000),
     selectMp4AudioConfig(2, 48_000),
   ]);
+  onProgress?.(0.05);
   const [audioResult, bgPosterBitmap, logoBitmap] = await Promise.all([
     decodeClipAudioSlice({
       audioUrl,
@@ -568,11 +686,13 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
       durationSec,
       trackDurationSec: clip.duration_sec,
       providedAudioCtx,
+      onFetchProgress: (frac) => onProgress?.(0.05 + frac * 0.30),
       signal,
     }),
     fetchImageBitmap(backdropPosterUrl, signal),
     fetchImageBitmap('/logo-mark.png', signal),
   ]);
+  onProgress?.(0.38);
 
   if (signal?.aborted) throw new Error('Export cancelled');
 
@@ -633,7 +753,7 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
   const { ArrayBufferTarget, Muxer } = await import('mp4-muxer');
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
-    video: { codec: 'avc', width: W, height: H },
+    video: { codec: videoChoice.muxCodec, width: W, height: H },
     audio: {
       codec: audioConfig.codec === 'opus' ? 'opus' : 'aac',
       numberOfChannels: channels,
@@ -641,6 +761,7 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
     },
     fastStart: 'in-memory',
   });
+  onProgress?.(0.42);
 
   let encoderError: Error | null = null;
   const videoEncoder = new VideoEncoder({
@@ -649,7 +770,7 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
       encoderError = err instanceof Error ? err : new Error(String(err));
     },
   });
-  videoEncoder.configure(videoConfig);
+  videoEncoder.configure(videoChoice.config);
 
   const audioEncoder = new AudioEncoder({
     output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
@@ -727,17 +848,21 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
       videoEncoder.encode(vf, { keyFrame: f % 60 === 0 });
       vf.close();
 
-      if (f % 15 === 0) {
-        onProgress?.(0.15 + 0.8 * (f / totalFrames));
+      if (f % 4 === 0) {
+        onProgress?.(0.42 + 0.53 * (f / totalFrames));
+      }
+      if (f % 10 === 0) {
         await new Promise((r) => setTimeout(r, 0));
       }
     }
 
+    onProgress?.(0.96);
     if (encoderError) throw encoderError;
     await videoEncoder.flush();
     await audioEncoder.flush();
     if (encoderError) throw encoderError;
     muxer.finalize();
+    onProgress?.(0.99);
   } finally {
     try {
       if (videoEncoder.state !== 'closed') videoEncoder.close();

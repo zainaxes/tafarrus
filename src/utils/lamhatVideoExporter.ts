@@ -73,13 +73,14 @@ export function triggerVideoDownload(blob: Blob, filename: string): void {
   const a = document.createElement('a');
   a.href = url;
   a.download = filename || 'taffarus-clip.mp4';
+  a.rel = 'noopener';
   a.style.display = 'none';
   document.body.appendChild(a);
   a.click();
   setTimeout(() => {
     a.remove();
     URL.revokeObjectURL(url);
-  }, 1500);
+  }, 60_000);
 }
 
 export async function tryNativeVideoShareDetailed(opts: {
@@ -209,6 +210,7 @@ export async function exportLamhatClipVideo(
   let recorder: MediaRecorder | undefined;
   try {
     if (!audioCtx) throw new Error('Audio capture unavailable');
+    opts.onProgress?.(0.06);
     audio.src = toSameOriginOrCorsUrl(opts.audioUrl);
     const loadBackdrop = async () => {
       if (sourceVideo || !opts.backdropVideoUrl) return;
@@ -221,11 +223,13 @@ export async function exportLamhatClipVideo(
       waitForMedia(audio, 'loadedmetadata', signal),
       loadBackdrop(),
     ]);
+    opts.onProgress?.(0.14);
     if (start >= audio.duration) throw new Error('Clip starts beyond the audio track');
     if (start > 0) {
       audio.currentTime = start;
       await waitForMedia(audio, 'seeked', signal);
     }
+    opts.onProgress?.(0.18);
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
     if (audioCtx.state !== 'running') throw new Error('Audio capture paused. Tap download again.');
     const dest = audioCtx.createMediaStreamDestination();
@@ -261,9 +265,9 @@ export async function exportLamhatClipVideo(
           capture.stop();
           return;
         }
-        const progress = Math.max(0, elapsed / duration);
+        const progress = Math.max(0, Math.min(1, elapsed / duration));
         draw(progress);
-        opts.onProgress?.(progress);
+        opts.onProgress?.(0.18 + progress * 0.78);
         raf = requestAnimationFrame(tick);
       };
       signal?.addEventListener('abort', abort, { once: true });
