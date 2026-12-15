@@ -181,7 +181,7 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
                   className="hs-link-inline"
                   dir="ltr"
                 >
-                  <span>Proof Source · {src.label}</span>
+                  <span>Proof source · {src.label}</span>
                   <ExternalLink size={12} aria-hidden="true" />
                 </a>
               ))}
@@ -213,10 +213,12 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={
             isUrdu
-              ? 'برانڈ تلاش کریں: Nestle, Lays, Unilever, Apple...'
-              : 'Search Nestle, Lays, Unilever, Apple...'
+              ? 'برانڈ تلاش کریں: Nestle, Lays, Unilever, Apple…'
+              : 'Search Nestle, Lays, Unilever, Apple…'
           }
           aria-label="Search brands and parent companies"
+          autoComplete="off"
+          spellCheck={false}
           data-testid="brands-search-input"
           dir="ltr"
         />
@@ -265,7 +267,7 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
       {matches.length === 0 ? (
         <div className="hs-empty-box" data-testid="brands-not-listed-state">
           <div className="hs-empty-title" dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-            {isUrdu ? 'ڈیٹابیس میں شامل نہیں' : 'Not Listed in Database'}
+            {isUrdu ? 'ڈیٹابیس میں شامل نہیں' : 'Not listed in database'}
           </div>
           <p className="hs-empty-sub" dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
             {isUrdu

@@ -13,6 +13,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   ClassicalBookShell,
@@ -63,7 +64,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
   onOpenPdfViewer,
 }) => {
   const { language, dir, isRtl, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const fontScale = useReaderFontScale();
   const localized = useLocalizedTadabburData('fiqh', language);
   const savedMasail = useSavedMasail();
@@ -181,8 +182,8 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
         <article
           data-testid={`fiqh-ruling-block-${masla.id}`}
           style={{
-            paddingBottom: 14,
-            marginBottom: 14,
+            paddingBottom: 16,
+            marginBottom: 16,
             borderBottom: '1px solid var(--paper-border-secondary)',
           }}
         >
@@ -192,7 +193,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                 display: 'flex',
                 alignItems: 'baseline',
                 justifyContent: 'space-between',
-                gap: 10,
+                gap: 8,
                 marginBottom: 8,
               }}
             >
@@ -200,12 +201,12 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                 style={{
                   margin: 0,
                   fontSize: Math.max(15, Math.round(fontScale.metrics.translationPx * 1.08)),
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: 'var(--paper-ink)',
                   lineHeight: 1.4,
                 }}
               >
-                <span style={{ color: 'var(--paper-accent)', marginInlineEnd: 6 }}>
+                <span style={{ color: 'var(--paper-accent)', marginInlineEnd: 8, fontVariantNumeric: 'tabular-nums' }}>
                   {formatNumber(index)}.
                 </span>
                 {resolved.title}
@@ -248,8 +249,8 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
             <blockquote
               dir="rtl"
               style={{
-                margin: '6px 0 8px 0',
-                padding: '6px 10px',
+                margin: '8px 0 8px 0',
+                padding: '8px 12px',
                 borderInlineStart: '2px solid var(--paper-accent)',
                 backgroundColor: 'var(--paper-surface)',
                 fontFamily: ARABIC_BOOK_FONT,
@@ -277,11 +278,11 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
           ) : null}
 
           {isFirstSegment && masla.conditions && masla.conditions.length > 0 ? (
-            <div style={{ margin: '6px 0 8px 0' }}>
+            <div style={{ margin: '8px 0 8px 0' }}>
               <div
                 style={{
                   fontSize: 11,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: 'var(--paper-ink-muted)',
                   marginBottom: 4,
                 }}
@@ -291,7 +292,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
               <ul
                 style={{
                   margin: 0,
-                  paddingInlineStart: 18,
+                  paddingInlineStart: 16,
                   fontSize: Math.max(12, fontScale.metrics.translationPx - 1.5),
                   lineHeight: 1.55,
                   color: 'var(--paper-ink-muted)',
@@ -312,8 +313,8 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: 8,
-                marginTop: 6,
-                fontSize: 11.5,
+                marginTop: 8,
+                fontSize: 12,
                 color: 'var(--paper-ink-muted)',
               }}
             >
@@ -335,14 +336,14 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                     border: 'none',
                     background: 'transparent',
                     color: 'var(--paper-accent)',
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: 600,
                     cursor: 'pointer',
                     padding: 0,
                     fontFamily: 'inherit',
                   }}
                 >
-                  {dict.openSourcePdf} →
+                  {dict.openSourcePdf}
                 </button>
               ) : null}
             </footer>
@@ -463,20 +464,20 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
         style={{
           height: 34,
           maxWidth: '100%',
-          paddingInline: 10,
+          paddingInline: 12,
           borderRadius: 6,
           border: topicMenuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: 600,
           fontFamily: 'inherit',
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -485,7 +486,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {activeTopicTitle}
         </span>
-        <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.75, flexShrink: 0 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75, flexShrink: 0 }}>
           ▾
         </span>
       </button>
@@ -503,11 +504,12 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
             maxWidth: 'min(280px, 85vw)',
             maxHeight: 360,
             overflowY: 'auto',
-            padding: 6,
+            overscrollBehavior: 'contain',
+            padding: 8,
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.28)',
+            boxShadow: ENCORE.shadowMd,
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -530,15 +532,15 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                 }}
                 style={{
                   width: '100%',
-                  padding: '7px 10px',
+                  padding: '8px 12px',
                   borderRadius: 6,
                   border: selected
                     ? '1px solid var(--paper-accent)'
                     : '1px solid transparent',
                   backgroundColor: selected ? 'var(--paper-highlight)' : 'transparent',
                   color: selected ? 'var(--paper-accent)' : 'var(--paper-ink)',
-                  fontSize: 12.5,
-                  fontWeight: selected ? 700 : 500,
+                  fontSize: 13,
+                  fontWeight: selected ? 600 : 500,
                   cursor: 'pointer',
                   textAlign: 'start',
                   fontFamily: 'inherit',
@@ -547,7 +549,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                   gap: 8,
                 }}
               >
-                <span style={{ opacity: 0.65, fontSize: 11 }}>{formatNumber(idx + 1)}.</span>
+                <span style={{ opacity: 0.65, fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>{formatNumber(idx + 1)}.</span>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {localized.resolveFiqhCategory(cat)}
                 </span>

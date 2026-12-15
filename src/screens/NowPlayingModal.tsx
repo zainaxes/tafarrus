@@ -210,32 +210,21 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 cursor: 'pointer',
               }}
             >
-              <Ionicons name="chevron-down" size={26} color="#FFFFFF" />
+              <Ionicons name="chevron-down" size={26} color={ENCORE.textPrimary} />
             </button>
 
             <div style={{ textAlign: 'center', minWidth: 0, flex: 1 }}>
               <div
                 style={{
-                  color: 'rgba(255,255,255,0.75)',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: 0.8,
-                  textTransform: 'uppercase',
-                }}
-              >
-                Playing from Taffarus
-              </div>
-              <div
-                style={{
                   color: ENCORE.textPrimary,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                 }}
               >
-                {track.category?.name || track.album_or_collection || 'Verified Audio'}
+                {track.category?.name || track.album_or_collection || 'Audio'}
               </div>
             </div>
 
@@ -259,7 +248,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 <Ionicons
                   name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
                   size={22}
-                  color={isDownloaded ? ENCORE.accentGreen : '#FFFFFF'}
+                  color={isDownloaded ? ENCORE.accentGreen : ENCORE.textSecondary}
                 />
               </button>
             ) : (
@@ -274,7 +263,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               height: 'min(86vw, 340px)',
               margin: '4px auto',
               borderRadius: 8,
-              boxShadow: '0 16px 40px rgba(0, 0, 0, 0.55)',
+              boxShadow: LAWAIH_TOKENS.shadowMd,
               overflow: 'hidden',
             }}
           >
@@ -304,8 +293,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 dir="auto"
                 style={{
                   color: ENCORE.textPrimary,
-                  fontSize: 22,
-                  fontWeight: 800,
+                  fontSize: 24,
+                  fontWeight: 600,
                   lineHeight: isRtlText(track.title) ? 1.5 : 1.25,
                 }}
               >
@@ -319,8 +308,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   }
                 }}
                 style={{
-                  color: 'rgba(255,255,255,0.75)',
-                  fontSize: 15,
+                  color: ENCORE.textSecondary,
+                  fontSize: 16,
                   marginTop: 4,
                   cursor: track.reciter?.slug ? 'pointer' : 'default',
                 }}
@@ -347,7 +336,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               <Ionicons
                 name={isLiked ? 'heart' : 'heart-outline'}
                 size={26}
-                color={isLiked ? ENCORE.accentGreen : '#FFFFFF'}
+                color={isLiked ? ENCORE.accentGreen : ENCORE.textSecondary}
               />
             </button>
           </div>
@@ -364,8 +353,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   backgroundColor: ENCORE.accentLive,
                 }}
               />
-              <span style={{ color: ENCORE.accentLive, fontSize: 12, fontWeight: 700 }}>
-                LIVE BROADCAST
+              <span style={{ color: ENCORE.accentLive, fontSize: 12, fontWeight: 600 }}>
+                Live broadcast
               </span>
             </div>
           ) : (
@@ -433,8 +422,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 <div
                   style={{
                     height: 4,
-                    borderRadius: 2,
-                    backgroundColor: 'rgba(255,255,255,0.24)',
+                    borderRadius: 4,
+                    backgroundColor: LAWAIH_TOKENS.borderStrong,
                     position: 'relative',
                   }}
                 >
@@ -442,8 +431,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                     style={{
                       height: '100%',
                       width: `${Math.round(displayRatio * 1000) / 10}%`,
-                      borderRadius: 2,
-                      backgroundColor: scrubPreviewRatio !== null ? ENCORE.accentGreen : '#FFFFFF',
+                      borderRadius: 4,
+                      backgroundColor: scrubPreviewRatio !== null ? ENCORE.accentGreen : ENCORE.textPrimary,
                       position: 'relative',
                     }}
                   >
@@ -455,7 +444,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                         width: 12,
                         height: 12,
                         borderRadius: '50%',
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: ENCORE.textPrimary,
                       }}
                     />
                   </div>
@@ -465,7 +454,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  color: 'rgba(255,255,255,0.72)',
+                  color: ENCORE.textSecondary,
                   fontSize: 12,
                   fontVariantNumeric: 'tabular-nums',
                 }}
@@ -506,7 +495,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               <Ionicons
                 name="shuffle"
                 size={22}
-                color={playback.isShuffle ? ENCORE.accentGreen : '#FFFFFF'}
+                color={playback.isShuffle ? ENCORE.accentGreen : ENCORE.textSecondary}
               />
             </button>
 
@@ -527,7 +516,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 opacity: isLive ? 0.35 : 1,
               }}
             >
-              <Ionicons name="play-skip-back" size={28} color="#FFFFFF" />
+              <Ionicons name="play-skip-back" size={28} color={ENCORE.textPrimary} />
             </button>
 
             <button
@@ -538,7 +527,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 width: 64,
                 height: 64,
                 borderRadius: '50%',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: ENCORE.textPrimary,
                 border: 'none',
                 display: 'flex',
                 alignItems: 'center',
@@ -553,7 +542,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   name={playback.isPlaying ? 'pause' : 'play'}
                   size={28}
                   color={LAWAIH_TOKENS.bgVoid}
-                  style={playback.isPlaying ? undefined : { marginLeft: 3 }}
+                  style={playback.isPlaying ? undefined : { marginLeft: 4 }}
                 />
               )}
             </button>
@@ -575,7 +564,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 opacity: isLive ? 0.35 : 1,
               }}
             >
-              <Ionicons name="play-skip-forward" size={28} color="#FFFFFF" />
+              <Ionicons name="play-skip-forward" size={28} color={ENCORE.textPrimary} />
             </button>
 
             <button
@@ -598,7 +587,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               <Ionicons
                 name="repeat"
                 size={22}
-                color={playback.repeatMode !== 'off' ? ENCORE.accentGreen : '#FFFFFF'}
+                color={playback.repeatMode !== 'off' ? ENCORE.accentGreen : ENCORE.textSecondary}
               />
             </button>
           </div>
@@ -610,8 +599,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               alignItems: 'center',
               justifyContent: 'space-around',
               padding: '8px 0',
-              borderTop: '1px solid rgba(255,255,255,0.1)',
-              borderBottom: '1px solid rgba(255,255,255,0.1)',
+              borderTop: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+              borderBottom: `1px solid ${LAWAIH_TOKENS.borderHover}`,
               gap: 4,
             }}
           >
@@ -629,12 +618,12 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 4,
-                  fontSize: 12.5,
-                  fontWeight: 700,
+                  fontSize: 13,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="document-text-outline" size={16} color="currentColor" />
+                <Ionicons aria-hidden={true} name="document-text-outline" size={16} color="currentColor" />
                 <span>Lyrics</span>
               </button>
             ) : null}
@@ -649,7 +638,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 color:
                   playback.playbackRate !== 1 ? ENCORE.accentGreen : ENCORE.textSecondary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -670,12 +659,12 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              <Ionicons name="moon-outline" size={16} color="currentColor" />
+              <Ionicons aria-hidden={true} name="moon-outline" size={16} color="currentColor" />
               <span>Sleep</span>
             </button>
             <button
@@ -690,8 +679,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   playback.abLoop.aMillis !== null
                     ? ENCORE.accentGreen
                     : ENCORE.textSecondary,
-                fontSize: 12.5,
-                fontWeight: 700,
+                fontSize: 13,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -709,12 +698,12 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              <Ionicons name="share-outline" size={17} color="currentColor" />
+              <Ionicons aria-hidden={true} name="share-outline" size={17} color="currentColor" />
               <span>Share</span>
             </button>
           </div>
@@ -739,11 +728,11 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  marginBottom: 10,
+                  marginBottom: 12,
                 }}
               >
-                <span style={{ color: ENCORE.textPrimary, fontSize: 15, fontWeight: 700 }}>
-                  Up Next ({upcomingQueue.length})
+                <span style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 600 }}>
+                  Up next ({upcomingQueue.length})
                 </span>
                 <button
                   type="button"
@@ -752,8 +741,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                     background: 'transparent',
                     border: 'none',
                     color: ENCORE.textSecondary,
-                    fontSize: 12.5,
-                    fontWeight: 700,
+                    fontSize: 13,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     padding: '4px 6px',
                   }}
@@ -761,7 +750,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   Clear queue
                 </button>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {upcomingQueue.slice(0, 12).map(({ item, idx }) => (
                   <div
                     key={`${item.id}-${idx}`}
@@ -769,8 +758,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 10,
-                      padding: 6,
+                      gap: 12,
+                      padding: 8,
                       borderRadius: 6,
                       backgroundColor: ENCORE.bgElevated,
                       cursor: 'pointer',
@@ -791,7 +780,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                         dir="auto"
                         style={{
                           color: ENCORE.textPrimary,
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: 600,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -844,18 +833,18 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               style={{
                 backgroundColor: ENCORE.bgCardSolid,
                 borderRadius: 12,
-                padding: 18,
+                padding: 20,
               }}
             >
               <div
                 style={{
                   color: ENCORE.textPrimary,
-                  fontSize: 15,
-                  fontWeight: 700,
+                  fontSize: 16,
+                  fontWeight: 600,
                   marginBottom: 12,
                 }}
               >
-                About the Scholar
+                About the scholar
               </div>
               <div
                 style={{
@@ -865,7 +854,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   gap: 12,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                   <SmartArtwork
                     uri={track.reciter.avatar_url}
                     title={track.reciter.name}
@@ -877,8 +866,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                     <div
                       style={{
                         color: ENCORE.textPrimary,
-                        fontSize: 15,
-                        fontWeight: 700,
+                        fontSize: 16,
+                        fontWeight: 600,
                       }}
                     >
                       {track.reciter.name}
@@ -897,11 +886,11 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                     height: 32,
                     padding: '0 14px',
                     borderRadius: 9999,
-                    border: '1px solid rgba(255,255,255,0.4)',
+                    border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
                     background: 'transparent',
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -913,7 +902,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   style={{
                     margin: '12px 0 0',
                     color: ENCORE.textSecondary,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     lineHeight: 1.55,
                   }}
                 >
@@ -939,7 +928,12 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
         style={[styles.nativeRoot, { backgroundColor: accent.hex }]}
         contentContainerStyle={styles.nativeContent}
       >
-        <TouchableOpacity onPress={onClose} style={styles.nativeClose}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Close player"
+          onPress={onClose}
+          style={styles.nativeClose}
+        >
           <Ionicons name="chevron-down" size={28} color="#FFF" />
         </TouchableOpacity>
         <View style={{ alignItems: 'center', marginVertical: 16 }}>
@@ -957,17 +951,30 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
         <Text style={styles.nativeTitle}>{track.title}</Text>
         <Text style={styles.nativeSub}>{track.reciter?.name || 'Taffarus'}</Text>
         <View style={styles.nativeControls}>
-          <TouchableOpacity onPress={playPrevious}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Previous track"
+            onPress={playPrevious}
+          >
             <Ionicons name="play-skip-back" size={28} color="#FFF" />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.nativePlayCircle} onPress={togglePlayPause}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={playback.isPlaying ? 'Pause' : 'Play'}
+            style={styles.nativePlayCircle}
+            onPress={togglePlayPause}
+          >
             <Ionicons
               name={playback.isPlaying ? 'pause' : 'play'}
               size={28}
               color="#000"
             />
           </TouchableOpacity>
-          <TouchableOpacity onPress={playNext}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Next track"
+            onPress={playNext}
+          >
             <Ionicons name="play-skip-forward" size={28} color="#FFF" />
           </TouchableOpacity>
         </View>
@@ -993,12 +1000,12 @@ const styles = StyleSheet.create({
   },
   nativeTitle: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 24,
+    fontWeight: '600',
   },
   nativeSub: {
     color: 'rgba(255,255,255,0.75)',
-    fontSize: 15,
+    fontSize: 16,
   },
   nativeControls: {
     flexDirection: 'row',

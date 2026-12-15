@@ -8,6 +8,7 @@
  */
 
 import React from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import type { TadabburLanguageCode, TadabburTextDirection } from '../language/tadabburLanguageRegistry';
 
 export type TadabburBookId =
@@ -105,7 +106,7 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
       <span
         className="tadabbur-book-volume"
         style={{
-          borderRadius: isRtl ? '3px 9px 9px 3px' : '9px 3px 3px 9px',
+          borderRadius: isRtl ? '4px 8px 8px 4px' : '8px 4px 4px 8px',
         }}
       >
         {/* Layered warm off-white paper-edge strip on opening edge */}
@@ -115,7 +116,7 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
           style={{
             left: isRtl ? 0 : 'auto',
             right: isRtl ? 'auto' : 0,
-            borderRadius: isRtl ? '2px 0 0 2px' : '0 2px 2px 0',
+            borderRadius: isRtl ? '4px 0 0 4px' : '0 4px 4px 0',
             boxShadow: isRtl
               ? 'inset 1px 0 0 rgba(0,0,0,0.16)'
               : 'inset -1px 0 0 rgba(0,0,0,0.16)',
@@ -126,10 +127,10 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
         <span
           className="tadabbur-book-face"
           style={{
-            background: coverImage ? '#162424' : FALLBACK_BOOKS_SPEC.baseBg,
+            background: coverImage ? ENCORE.bgCharcoal : FALLBACK_BOOKS_SPEC.baseBg,
             left: isRtl ? 4 : 0,
             right: isRtl ? 0 : 4,
-            borderRadius: isRtl ? '2px 8px 8px 2px' : '8px 2px 2px 8px',
+            borderRadius: isRtl ? '4px 8px 8px 4px' : '8px 4px 4px 8px',
           }}
         >
           {coverImage ? (
@@ -199,8 +200,8 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
               <span
                 className="tadabbur-book-plate"
                 style={{
-                  paddingRight: isRtl ? 22 : 12,
-                  paddingLeft: isRtl ? 12 : 22,
+                  paddingRight: isRtl ? 20 : 12,
+                  paddingLeft: isRtl ? 12 : 20,
                 }}
               >
                 <span
@@ -213,8 +214,8 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
                     fontSize: isUrdu
                       ? 'clamp(16px, 2vw, 20px)'
                       : isArabic
-                      ? 'clamp(17px, 2vw, 21px)'
-                      : 'clamp(15px, 1.7vw, 18px)',
+                      ? 'clamp(18px, 2vw, 20px)'
+                      : 'clamp(16px, 1.7vw, 18px)',
                     lineHeight: isUrdu ? 1.55 : 1.24,
                   }}
                 >
@@ -228,7 +229,7 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
                         width: 30,
                         height: 1,
                         backgroundColor: FALLBACK_BOOKS_SPEC.borderTint,
-                        margin: '3px 0',
+                        margin: '4px 0',
                       }}
                     />
                     <span

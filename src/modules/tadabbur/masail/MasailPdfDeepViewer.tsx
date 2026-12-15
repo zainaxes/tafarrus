@@ -20,6 +20,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getResolvedPalette, RADIUS } from '../../../theme/tokens';
 import type { TadabburColorScheme } from '../tadabburState';
 import { useSavedMasail } from '../vaults/useTadabburVaults';
 import { findFallbackMasailById } from './masailFallbackCatalog';
@@ -158,15 +159,15 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
   const highlightBoxRef = useRef<HTMLDivElement | null>(null);
   const hasAutoCenteredRef = useRef<boolean>(false);
 
-  const isLight = theme === 'light';
-  const canvasBg = isLight ? '#F3F2EE' : '#0B0C0D';
-  const chromeBg = isLight ? '#FAF9F6' : '#121316';
-  const surfaceBg = isLight ? '#FFFFFF' : '#18181B';
-  const border = isLight ? 'rgba(17,18,18,0.1)' : 'rgba(255,255,255,0.09)';
-  const textPrimary = isLight ? '#111212' : '#F4F4F5';
-  const textSecondary = isLight ? '#4E5252' : '#A4A8A8';
-  const textMuted = isLight ? '#727676' : '#7B8185';
-  const accent = '#14B8A6';
+  const palette = getResolvedPalette(theme === 'light' ? 'light' : 'dark');
+  const canvasBg = palette.bgSurface;
+  const chromeBg = palette.bgCanvas;
+  const surfaceBg = palette.bgElevated;
+  const border = palette.borderSubtle;
+  const textPrimary = palette.textPrimary;
+  const textSecondary = palette.textSecondary;
+  const textMuted = palette.textSubdued;
+  const accent = palette.accentPrimary;
 
   const activeBbox: NormalizedBBox | null = useMemo(() => {
     if (currentPage === safeTargetPage) return primaryBbox;
@@ -239,7 +240,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
         const doc: any = await withTimeout<any>(
           loadingTask.promise,
           PDF_LOAD_TIMEOUT_MS,
-          'Book PDF is currently unreachable or not uploaded to R2 yet.'
+          'Book PDF could not be loaded.'
         );
 
         if (cancelled) {
@@ -255,7 +256,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
       } catch (err: any) {
         if (cancelled) return;
         setErrorMessage(
-          err?.message || 'Unable to stream this book page right now. Showing verified verbatim text.'
+          err?.message || 'Unable to load this book page. Showing exact book text.'
         );
         setStatus('error');
       }
@@ -442,16 +443,10 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
   const rulingTone = cachedMasla?.ruling_tag ? classifyRulingTone(cachedMasla.ruling_tag) : null;
   const toneColor =
     rulingTone === 'rose'
-      ? isLight
-        ? '#BE123C'
-        : '#FDA4AF'
+      ? palette.stateDanger
       : rulingTone === 'amber'
-      ? isLight
-        ? '#B45309'
-        : '#FCD34D'
-      : isLight
-      ? '#047857'
-      : '#6EE7B7';
+      ? palette.stateWarning
+      : palette.stateSuccess;
 
   return (
     <div
@@ -475,6 +470,11 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           50% { box-shadow: 0 0 0 8px rgba(217, 169, 78, 0.08); background-color: rgba(217, 169, 78, 0.24); }
           100% { box-shadow: 0 0 0 0 rgba(217, 169, 78, 0); background-color: rgba(217, 169, 78, 0.24); }
         }
+        @media (prefers-reduced-motion: reduce) {
+          [data-testid="masail-pdf-highlight-box"] {
+            animation: none !important;
+          }
+        }
       `}</style>
 
       {/* Top Sticky Toolbar */}
@@ -488,7 +488,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 12,
           boxSizing: 'border-box',
         }}
       >
@@ -500,16 +500,16 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           style={{
             minHeight: 36,
             padding: '0 8px',
-            borderRadius: 8,
+            borderRadius: RADIUS.md,
             border: 'none',
             background: 'transparent',
             color: textSecondary,
-            fontSize: 13.5,
+            fontSize: 14,
             fontWeight: 500,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
+            gap: 8,
             flexShrink: 0,
           }}
         >
@@ -531,7 +531,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           <div
             data-testid="masail-pdf-book-title"
             style={{
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: 600,
               color: textPrimary,
               maxWidth: '100%',
@@ -545,7 +545,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           <div
             data-testid="masail-pdf-page-indicator"
             style={{
-              fontSize: 11.5,
+              fontSize: 12,
               color: textMuted,
               fontVariantNumeric: 'tabular-nums',
               whiteSpace: 'nowrap',
@@ -564,22 +564,18 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
             style={{
               minHeight: 34,
               padding: '0 12px',
-              borderRadius: 8,
+              borderRadius: RADIUS.md,
               border: `1px solid ${isSaved ? accent : border}`,
-              backgroundColor: isSaved
-                ? isLight
-                  ? 'rgba(20, 184, 166, 0.12)'
-                  : 'rgba(20, 184, 166, 0.18)'
-                : surfaceBg,
-              color: isSaved ? (isLight ? '#0F766E' : '#5EEAD4') : textPrimary,
-              fontSize: 12.5,
+              backgroundColor: isSaved ? accent : surfaceBg,
+              color: isSaved ? palette.accentOnPrimary : textPrimary,
+              fontSize: 13,
               fontWeight: 600,
               cursor: 'pointer',
               flexShrink: 0,
               whiteSpace: 'nowrap',
             }}
           >
-            {isSaved ? 'Saved' : 'Save Masla'}
+            {isSaved ? 'Saved' : 'Save masla'}
           </button>
         ) : (
           <div style={{ width: 64, flexShrink: 0 }} />
@@ -594,7 +590,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           flex: 1,
           minHeight: 0,
           overflow: 'auto',
-          padding: '16px 14px 92px',
+          padding: '16px 16px 92px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -608,21 +604,18 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
               width: '100%',
               maxWidth: 680,
               padding: '48px 20px',
-              borderRadius: 12,
+              borderRadius: RADIUS.lg,
               backgroundColor: surfaceBg,
               border: `1px solid ${border}`,
               textAlign: 'center',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 10,
+              gap: 12,
             }}
           >
-            <div style={{ fontSize: 14.5, fontWeight: 600, color: textPrimary }}>
-              Streaming exact book page…
-            </div>
-            <div style={{ fontSize: 12.5, color: textMuted }}>
-              Loading only byte-range chunks for {pageIndicator}
+            <div style={{ fontSize: 14, fontWeight: 600, color: textPrimary }}>
+              Loading book page…
             </div>
           </div>
         )}
@@ -635,8 +628,8 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
               width: pageCssSize?.width || 'auto',
               height: pageCssSize?.height || 'auto',
               backgroundColor: '#FFFFFF',
-              borderRadius: 6,
-              boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
+              borderRadius: RADIUS.sm,
+              boxShadow: palette.shadowLg,
               overflow: 'hidden',
               flexShrink: 0,
             }}
@@ -662,7 +655,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                   height: `${(activeBbox[3] - activeBbox[1]) * 100}%`,
                   backgroundColor: 'rgba(217, 169, 78, 0.24)',
                   border: '1.5px solid rgba(217, 169, 78, 0.75)',
-                  borderRadius: 4,
+                  borderRadius: RADIUS.xs,
                   pointerEvents: 'none',
                   boxSizing: 'border-box',
                   animation: pulseActive ? 'masailHighlightPulse 2.5s ease-out 1' : 'none',
@@ -678,13 +671,13 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
             style={{
               width: '100%',
               maxWidth: 720,
-              borderRadius: 12,
+              borderRadius: RADIUS.lg,
               backgroundColor: surfaceBg,
               border: `1px solid ${border}`,
               padding: '20px clamp(16px, 3vw, 24px)',
               display: 'flex',
               flexDirection: 'column',
-              gap: 14,
+              gap: 16,
               boxSizing: 'border-box',
             }}
           >
@@ -693,7 +686,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 10,
+                gap: 12,
                 flexWrap: 'wrap',
               }}
             >
@@ -701,10 +694,10 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                 style={{
                   fontSize: 12,
                   fontWeight: 600,
-                  color: isLight ? '#B45309' : '#FCD34D',
+                  color: palette.stateWarning,
                 }}
               >
-                PDF stream offline — showing verified verbatim text
+                PDF unavailable. Showing exact book text.
               </span>
               <button
                 type="button"
@@ -713,13 +706,11 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                 style={{
                   minHeight: 34,
                   padding: '0 12px',
-                  borderRadius: 8,
+                  borderRadius: RADIUS.md,
                   border: `1px solid ${accent}`,
-                  backgroundColor: isLight
-                    ? 'rgba(20, 184, 166, 0.1)'
-                    : 'rgba(20, 184, 166, 0.16)',
-                  color: isLight ? '#0F766E' : '#5EEAD4',
-                  fontSize: 12.5,
+                  backgroundColor: accent,
+                  color: palette.accentOnPrimary,
+                  fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -730,12 +721,12 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
 
             {cachedMasla ? (
               <>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {cachedMasla.ruling_tag && (
                     <span
                       style={{
                         alignSelf: 'flex-start',
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: 600,
                         color: toneColor,
                       }}
@@ -746,8 +737,8 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                   <h2
                     style={{
                       margin: 0,
-                      fontSize: 17,
-                      fontWeight: 650,
+                      fontSize: 18,
+                      fontWeight: 600,
                       color: textPrimary,
                       lineHeight: 1.4,
                     }}
@@ -785,7 +776,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                   <p
                     style={{
                       margin: 0,
-                      fontSize: 14.5,
+                      fontSize: 14,
                       lineHeight: 1.65,
                       color: textPrimary,
                     }}
@@ -808,16 +799,16 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                       lang={isAr ? 'ar' : isUr ? 'ur' : 'en'}
                       data-testid="masail-pdf-fallback-verbatim"
                       style={{
-                        padding: '14px 16px',
-                        borderRadius: 10,
-                        backgroundColor: isLight ? 'rgba(17,18,18,0.03)' : 'rgba(255,255,255,0.03)',
+                        padding: 16,
+                        borderRadius: RADIUS.md,
+                        backgroundColor: palette.bgSurface,
                         border: `1px solid ${border}`,
                         fontFamily: isAr ? MASAIL_ARABIC_FONT : isUr ? MASAIL_URDU_FONT : 'inherit',
                         fontWeight: 400,
                         letterSpacing: 0,
                         wordSpacing: isUr && !isAr ? '0.06em' : undefined,
                         fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
-                        fontSize: isAr ? 18 : isUr ? 17.5 : 13.5,
+                        fontSize: isAr ? 18 : isUr ? 17.5 : 14,
                         lineHeight: isAr ? 2.2 : isUr ? 2.45 : 1.75,
                         textAlign: isAr || isUr ? 'right' : 'left',
                         color: textSecondary,
@@ -830,12 +821,12 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                   );
                 })()}
 
-                <div style={{ fontSize: 12.5, color: textMuted }}>
+                <div style={{ fontSize: 13, color: textMuted }}>
                   Source: {cachedMasla.citationLabel} ({pageIndicator})
                 </div>
               </>
             ) : (
-              <div style={{ fontSize: 13.5, color: textSecondary, lineHeight: 1.6 }}>
+              <div style={{ fontSize: 14, color: textSecondary, lineHeight: 1.6 }}>
                 {errorMessage || 'Could not load the book PDF right now.'}
                 <div style={{ marginTop: 8, fontSize: 12, color: textMuted }}>
                   Reference: {displayBookTitle} ({pageIndicator})
@@ -857,12 +848,12 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           zIndex: 30,
           display: 'flex',
           alignItems: 'center',
-          gap: 6,
-          padding: '6px 8px',
-          borderRadius: 12,
-          backgroundColor: isLight ? 'rgba(255,255,255,0.96)' : 'rgba(24,24,27,0.95)',
+          gap: 8,
+          padding: 8,
+          borderRadius: RADIUS.lg,
+          backgroundColor: palette.bgFlyout,
           border: `1px solid ${border}`,
-          boxShadow: '0 8px 28px rgba(0,0,0,0.38)',
+          boxShadow: palette.shadowMd,
           maxWidth: 'calc(100% - 20px)',
           overflowX: 'auto',
         }}
@@ -874,15 +865,15 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
           style={{
             minHeight: 34,
-            padding: '0 10px',
-            borderRadius: 7,
+            padding: '0 12px',
+            borderRadius: RADIUS.sm,
             border: `1px solid ${border}`,
             backgroundColor: 'transparent',
             color: textPrimary,
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: 500,
-            cursor: status === 'ready' && currentPage > 1 ? 'pointer' : 'default',
-            opacity: status === 'ready' && currentPage > 1 ? 1 : 0.4,
+            cursor: status === 'ready' && currentPage > 1 ? 'pointer' : 'not-allowed',
+            opacity: status === 'ready' && currentPage > 1 ? 1 : 0.45,
             whiteSpace: 'nowrap',
           }}
         >
@@ -898,18 +889,18 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           }
           style={{
             minHeight: 34,
-            padding: '0 10px',
-            borderRadius: 7,
+            padding: '0 12px',
+            borderRadius: RADIUS.sm,
             border: `1px solid ${border}`,
             backgroundColor: 'transparent',
             color: textPrimary,
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: 500,
             cursor:
               status === 'ready' && (!totalPages || currentPage < totalPages)
                 ? 'pointer'
-                : 'default',
-            opacity: status === 'ready' && (!totalPages || currentPage < totalPages) ? 1 : 0.4,
+                : 'not-allowed',
+            opacity: status === 'ready' && (!totalPages || currentPage < totalPages) ? 1 : 0.45,
             whiteSpace: 'nowrap',
           }}
         >
@@ -930,13 +921,13 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           style={{
             minWidth: 34,
             minHeight: 34,
-            borderRadius: 7,
+            borderRadius: RADIUS.sm,
             border: `1px solid ${border}`,
             backgroundColor: 'transparent',
             color: textPrimary,
-            fontSize: 15,
-            cursor: status === 'ready' ? 'pointer' : 'default',
-            opacity: status === 'ready' ? 1 : 0.4,
+            fontSize: 16,
+            cursor: status === 'ready' ? 'pointer' : 'not-allowed',
+            opacity: status === 'ready' ? 1 : 0.45,
           }}
         >
           −
@@ -952,19 +943,19 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           }}
           style={{
             minHeight: 34,
-            padding: '0 10px',
-            borderRadius: 7,
+            padding: '0 12px',
+            borderRadius: RADIUS.sm,
             border: `1px solid ${zoomMode === 'fit' ? accent : border}`,
-            backgroundColor: 'transparent',
-            color: zoomMode === 'fit' ? (isLight ? '#0F766E' : '#5EEAD4') : textPrimary,
+            backgroundColor: zoomMode === 'fit' ? palette.bgSurface : 'transparent',
+            color: textPrimary,
             fontSize: 12,
             fontWeight: 500,
-            cursor: status === 'ready' ? 'pointer' : 'default',
-            opacity: status === 'ready' ? 1 : 0.4,
+            cursor: status === 'ready' ? 'pointer' : 'not-allowed',
+            opacity: status === 'ready' ? 1 : 0.45,
             whiteSpace: 'nowrap',
           }}
         >
-          Fit Width
+          Fit width
         </button>
 
         <button
@@ -979,13 +970,13 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           style={{
             minWidth: 34,
             minHeight: 34,
-            borderRadius: 7,
+            borderRadius: RADIUS.sm,
             border: `1px solid ${border}`,
             backgroundColor: 'transparent',
             color: textPrimary,
-            fontSize: 15,
-            cursor: status === 'ready' ? 'pointer' : 'default',
-            opacity: status === 'ready' ? 1 : 0.4,
+            fontSize: 16,
+            cursor: status === 'ready' ? 'pointer' : 'not-allowed',
+            opacity: status === 'ready' ? 1 : 0.45,
           }}
         >
           +
@@ -1001,17 +992,17 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
               style={{
                 minHeight: 34,
                 padding: '0 12px',
-                borderRadius: 7,
-                border: '1px solid rgba(217, 169, 78, 0.7)',
-                backgroundColor: 'rgba(217, 169, 78, 0.18)',
-                color: isLight ? '#92400E' : '#FDE68A',
-                fontSize: 12.5,
+                borderRadius: RADIUS.sm,
+                border: `1px solid ${palette.stateWarning}`,
+                backgroundColor: palette.stateWarningSurface,
+                color: palette.stateWarning,
+                fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
               }}
             >
-              Jump Back to Ruling
+              Jump back to ruling
             </button>
           </>
         )}

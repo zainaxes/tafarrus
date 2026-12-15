@@ -110,12 +110,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={isSignup ? 'Create Account' : 'Sign In'}
+      aria-label={isSignup ? 'Create account' : 'Sign in'}
       onClick={onClose}
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.78)',
+        backgroundColor: ENCORE.bgOverlay,
         zIndex: Z_INDEX.MODAL_CONTENT,
         display: 'flex',
         alignItems: 'center',
@@ -129,27 +129,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           width: '100%',
           maxWidth: 420,
           backgroundColor: ENCORE.bgBase,
-          borderRadius: 14,
+          borderRadius: 16,
           border: `1px solid ${ENCORE.borderSubtle}`,
           padding: 24,
-          boxShadow: '0 24px 48px rgba(0, 0, 0, 0.65)',
+          boxShadow: ENCORE.shadowLg,
           display: 'flex',
           flexDirection: 'column',
           gap: 16,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <LawaihMarkSvg size={28} />
             <div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: ENCORE.textPrimary }}>
-                {isSignup ? 'Create Account' : 'Sign In'}
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: ENCORE.textPrimary }}>
+                {isSignup ? 'Create account' : 'Sign in'}
               </h2>
-              <div style={{ fontSize: 12, color: ENCORE.textSecondary }}>
-                {isSignup
-                  ? 'Save likes, playlists, and reading progress across devices'
-                  : 'Welcome back to Taffarus'}
-              </div>
+              {isSignup ? (
+                <div style={{ fontSize: 12, color: ENCORE.textSecondary }}>
+                  Save likes, playlists, and reading progress across devices
+                </div>
+              ) : null}
             </div>
           </div>
           <button
@@ -161,7 +161,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               height: 32,
               borderRadius: '50%',
               border: 'none',
-              backgroundColor: 'rgba(229,229,231,0.1)',
+              backgroundColor: ENCORE.bgSurface,
               color: ENCORE.textPrimary,
               display: 'flex',
               alignItems: 'center',
@@ -169,7 +169,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               cursor: 'pointer',
             }}
           >
-            <Ionicons name="close" size={18} color="currentColor" />
+            <Ionicons name="close" size={18} color="currentColor" aria-hidden={true} />
           </button>
         </div>
 
@@ -181,24 +181,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             height: 42,
             borderRadius: 9999,
             border: `1px solid ${ENCORE.borderSubtle}`,
-            backgroundColor: '#FFFFFF',
-            color: '#111111',
-            fontSize: 13.5,
-            fontWeight: 700,
-            cursor: googleLoading ? 'wait' : 'pointer',
+            backgroundColor: ENCORE.bgElevated,
+            color: ENCORE.textPrimary,
+            fontSize: 14,
+            fontWeight: 600,
+            opacity: googleLoading ? 0.5 : 1,
+            cursor: googleLoading ? 'not-allowed' : 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
           }}
         >
-          <Ionicons name="logo-google" size={17} color="#111111" />
+          <Ionicons name="logo-google" size={17} color={ENCORE.textPrimary} aria-hidden={true} />
           <span>{googleLoading ? 'Redirecting…' : 'Continue with Google'}</span>
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1, height: 1, backgroundColor: ENCORE.borderSubtle }} />
-          <span style={{ fontSize: 11.5, color: ENCORE.textSubdued, fontWeight: 600 }}>OR EMAIL CODE</span>
+          <span style={{ fontSize: 12, color: ENCORE.textSubdued, fontWeight: 600 }}>Or email code</span>
           <div style={{ flex: 1, height: 1, backgroundColor: ENCORE.borderSubtle }} />
         </div>
 
@@ -206,12 +207,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div
             role="alert"
             style={{
-              padding: '10px 12px',
+              padding: '12px',
               borderRadius: 8,
-              backgroundColor: 'rgba(248, 113, 113, 0.14)',
-              border: '1px solid rgba(248, 113, 113, 0.35)',
-              color: '#FCA5A5',
-              fontSize: 12.5,
+              backgroundColor: ENCORE.stateDangerSurface,
+              border: `1px solid ${ENCORE.stateDanger}`,
+              color: ENCORE.stateDanger,
+              fontSize: 13,
               lineHeight: 1.4,
             }}
           >
@@ -221,13 +222,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {info ? (
           <div
+            role="status"
+            aria-live="polite"
             style={{
-              padding: '10px 12px',
+              padding: '12px',
               borderRadius: 8,
-              backgroundColor: 'rgba(52, 136, 136, 0.14)',
-              border: '1px solid rgba(52, 136, 136, 0.35)',
-              color: '#8CD1D1',
-              fontSize: 12.5,
+              backgroundColor: ENCORE.bgSurface,
+              border: `1px solid ${ENCORE.borderStrong}`,
+              color: ENCORE.textPrimary,
+              fontSize: 13,
               lineHeight: 1.4,
             }}
           >
@@ -237,10 +240,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {step === 'email' ? (
           <form onSubmit={handleSendOtp} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: ENCORE.textSecondary }}>Email address</span>
               <input
                 type="email"
+                name="email"
+                autoComplete="email"
+                spellCheck={false}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -253,7 +259,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: ENCORE.textPrimary,
                   padding: '0 12px',
-                  fontSize: 13.5,
+                  fontSize: 14,
                 }}
               />
             </label>
@@ -265,22 +271,26 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 borderRadius: 9999,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                color: '#FFFFFF',
-                fontSize: 13.5,
-                fontWeight: 700,
-                cursor: loading ? 'wait' : 'pointer',
+                color: LAWAIH_TOKENS.accentOnPrimary,
+                fontSize: 14,
+                fontWeight: 600,
+                opacity: loading ? 0.5 : 1,
+                cursor: loading ? 'not-allowed' : 'pointer',
               }}
             >
-              {loading ? 'Sending code…' : isSignup ? 'Create Account with Email' : 'Continue with Email'}
+              {loading ? 'Sending code…' : isSignup ? 'Create account with email' : 'Continue with email'}
             </button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <span style={{ fontSize: 12, fontWeight: 600, color: ENCORE.textSecondary }}>Verification code</span>
               <input
                 type="text"
+                name="otp"
                 inputMode="numeric"
+                autoComplete="one-time-code"
+                spellCheck={false}
                 required
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
@@ -293,7 +303,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: ENCORE.textPrimary,
                   padding: '0 12px',
-                  fontSize: 15,
+                  fontSize: 16,
                   letterSpacing: 3,
                 }}
               />
@@ -306,13 +316,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 borderRadius: 9999,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                color: '#FFFFFF',
-                fontSize: 13.5,
-                fontWeight: 700,
-                cursor: loading ? 'wait' : 'pointer',
+                color: LAWAIH_TOKENS.accentOnPrimary,
+                fontSize: 14,
+                fontWeight: 600,
+                opacity: loading ? 0.5 : 1,
+                cursor: loading ? 'not-allowed' : 'pointer',
               }}
             >
-              {loading ? 'Verifying…' : 'Verify & Continue'}
+              {loading ? 'Verifying…' : 'Verify & continue'}
             </button>
             <button
               type="button"
@@ -326,7 +337,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 background: 'transparent',
                 border: 'none',
                 color: ENCORE.textSecondary,
-                fontSize: 12.5,
+                fontSize: 13,
                 cursor: 'pointer',
                 textAlign: 'center',
               }}
@@ -336,7 +347,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </form>
         )}
 
-        <div style={{ textAlign: 'center', fontSize: 12.5, color: ENCORE.textSecondary }}>
+        <div style={{ textAlign: 'center', fontSize: 13, color: ENCORE.textSecondary }}>
           {isSignup ? 'Already have an account? ' : 'New to Taffarus? '}
           <button
             type="button"
@@ -348,13 +359,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               background: 'transparent',
               border: 'none',
               color: LAWAIH_TOKENS.accentPrimaryHover,
-              fontWeight: 700,
-              fontSize: 12.5,
+              fontWeight: 600,
+              fontSize: 13,
               cursor: 'pointer',
               padding: 0,
             }}
           >
-            {isSignup ? 'Sign In' : 'Create Account'}
+            {isSignup ? 'Sign in' : 'Create account'}
           </button>
         </div>
       </div>

@@ -38,8 +38,8 @@ export interface DualResultSheetProps {
 
 const HALAL_LABEL: Record<HalalVerdict, { en: string; ur: string; tone: string }> = {
   HALAL: { en: 'HALAL', ur: 'حلال', tone: 'halal' },
-  MASHBOOH: { en: 'MASHBOOH (VERIFY)', ur: 'مشکوک — تصدیق کریں', tone: 'mashbooh' },
-  HARAM: { en: 'HARAM (AVOID)', ur: 'حرام — اجتناب کریں', tone: 'haram' },
+  MASHBOOH: { en: 'MASHBOOH (VERIFY)', ur: 'مشکوک (تصدیق کریں)', tone: 'mashbooh' },
+  HARAM: { en: 'HARAM (AVOID)', ur: 'حرام (اجتناب کریں)', tone: 'haram' },
   INSUFFICIENT_DATA: {
     en: 'INGREDIENTS NEEDED',
     ur: 'اجزاء درکار ہیں',
@@ -92,7 +92,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
           aria-label="Scan another product"
         >
           <RotateCcw size={16} aria-hidden="true" />
-          <span>{isUrdu ? 'نیا اسکین' : 'Scan Next'}</span>
+          <span>{isUrdu ? 'نیا اسکین' : 'Scan next'}</span>
         </button>
       </div>
 
@@ -119,7 +119,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
           data-testid="mode-tab-boycott"
         >
           <span className={`hs-dot hs-dot-${boycottMeta.tone}`} aria-hidden="true" />
-          <span>{isUrdu ? 'بائیکاٹ چیک' : 'Boycott Check'}</span>
+          <span>{isUrdu ? 'بائیکاٹ چیک' : 'Boycott check'}</span>
         </button>
       </div>
 
@@ -132,17 +132,12 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
               {halal.verdict === 'HARAM' && <XCircle size={20} />}
               {halal.verdict === 'INSUFFICIENT_DATA' && <HelpCircle size={20} />}
             </div>
-            <div className="hs-verdict-copy">
-              <div className="hs-verdict-eyebrow">
-                {isUrdu ? 'فقہ حنفی (سنی) حکم' : 'Hanafi Shariah Verdict'}
-              </div>
-              <div
-                className="hs-verdict-title"
-                dir={isUrdu ? 'rtl' : 'ltr'}
-                lang={lang}
-              >
-                {halalMeta[lang]}
-              </div>
+            <div
+              className="hs-verdict-title"
+              dir={isUrdu ? 'rtl' : 'ltr'}
+              lang={lang}
+            >
+              {halalMeta[lang]}
             </div>
           </div>
 
@@ -157,7 +152,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
           {halal.flaggedIngredients.length > 0 && (
             <div className="hs-flagged-section">
               <div className="hs-section-label">
-                {isUrdu ? 'نشان زد اجزاء' : 'Detected Additives & Ingredients'}
+                {isUrdu ? 'نشان زد اجزاء' : 'Detected additives & ingredients'}
               </div>
               <div className="hs-flagged-list">
                 {halal.flaggedIngredients.map((item) => {
@@ -255,23 +250,18 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
                 <ShieldAlert size={20} />
               )}
             </div>
-            <div className="hs-verdict-copy">
-              <div className="hs-verdict-eyebrow">
-                {isUrdu ? 'کارپوریٹ بائیکاٹ اسٹیٹس' : 'Corporate Boycott Status'}
-              </div>
-              <div
-                className="hs-verdict-title"
-                dir={isUrdu ? 'rtl' : 'ltr'}
-                lang={lang}
-              >
-                {boycottMeta[lang]}
-              </div>
+            <div
+              className="hs-verdict-title"
+              dir={isUrdu ? 'rtl' : 'ltr'}
+              lang={lang}
+            >
+              {boycottMeta[lang]}
             </div>
           </div>
 
           {boycott.parentCompany && (
             <div className="hs-parent-row" dir="ltr">
-              <span className="hs-parent-label">Parent Company</span>
+              <span className="hs-parent-label">Parent company</span>
               <span className="hs-parent-value">{boycott.parentCompany}</span>
               {boycott.tieType && (
                 <span className="hs-tie-badge">{boycott.tieType}</span>

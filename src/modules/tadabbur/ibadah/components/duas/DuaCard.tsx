@@ -246,7 +246,7 @@ export const DuaCard: React.FC<DuaCardProps> = ({
             className="ibadah-arabic-fallback"
             aria-busy="true"
           >
-            Loading Mushaf passage...
+            Loading Mushaf passage…
           </div>
         ) : hasPointers && hydrationState === 'unavailable' ? (
           <div

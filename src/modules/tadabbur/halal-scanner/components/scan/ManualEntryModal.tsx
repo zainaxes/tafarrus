@@ -93,8 +93,8 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
       } else {
         setBarcodePhotoError(
           isUrdu
-            ? 'تصویر میں واضح بارکوڈ نہیں ملا — براہ کرم نمبر دستی درج کریں۔'
-            : 'No readable barcode found in photo — try clearer lighting or enter the digits manually.'
+            ? 'تصویر میں واضح بارکوڈ نہیں ملا۔ براہ کرم نمبر دستی درج کریں۔'
+            : 'No readable barcode found in photo. Try clearer lighting or enter the digits manually.'
         );
       }
     } finally {
@@ -107,7 +107,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
       <div className="hs-modal-card">
         <div className="hs-modal-header">
           <h3 className="hs-modal-title">
-            {isUrdu ? 'دستی بارکوڈ یا اجزاء چیک کریں' : 'Manual Barcode or Ingredients'}
+            {isUrdu ? 'دستی بارکوڈ یا اجزاء چیک کریں' : 'Manual barcode or ingredients'}
           </h3>
           <button
             type="button"
@@ -181,19 +181,21 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
                       : 'Reading barcode photo…'
                     : isUrdu
                       ? 'بارکوڈ کی تصویر سے اسکین کریں'
-                      : 'Scan Barcode from Photo'}
+                      : 'Scan barcode from photo'}
                 </span>
               </button>
               {barcodePhotoError && <p className="hs-error-text">{barcodePhotoError}</p>}
             </div>
 
             <label className="hs-field-label" htmlFor="hs-barcode-input">
-              {isUrdu ? 'EAN-13 / UPC بارکوڈ درج کریں' : 'Enter EAN-13 / UPC Barcode'}
+              {isUrdu ? 'EAN-13 / UPC بارکوڈ درج کریں' : 'EAN-13 / UPC barcode'}
             </label>
             <input
               id="hs-barcode-input"
               type="text"
               inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
               dir="ltr"
               className="hs-input hs-mono"
               placeholder="e.g. 7290000123456 or 5449000000996"
@@ -206,7 +208,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
               className="hs-btn-primary hs-tap-target"
               disabled={!barcode.trim()}
             >
-              {isUrdu ? 'بارکوڈ چیک کریں' : 'Check Barcode'}
+              {isUrdu ? 'بارکوڈ چیک کریں' : 'Check barcode'}
             </button>
           </form>
         ) : (
@@ -245,7 +247,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
                     ? `Reading label (${ocrProgress}%)…`
                     : isUrdu
                       ? 'لیبل کی تصویر سے اجزاء پڑھیں (OCR)'
-                      : 'Scan Label Photo (OCR)'}
+                      : 'Scan label photo (OCR)'}
                 </span>
               </button>
               {ocrError && <p className="hs-error-text">{ocrError}</p>}
@@ -254,11 +256,12 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
             <div className="hs-two-col">
               <div>
                 <label className="hs-field-label" htmlFor="hs-brand-input">
-                  {isUrdu ? 'برانڈ (اختیاری)' : 'Brand (Optional)'}
+                  {isUrdu ? 'برانڈ (اختیاری)' : 'Brand (optional)'}
                 </label>
                 <input
                   id="hs-brand-input"
                   type="text"
+                  autoComplete="off"
                   className="hs-input"
                   placeholder="e.g. Lays, Nestle, Kolson"
                   value={brand}
@@ -267,11 +270,12 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
               </div>
               <div>
                 <label className="hs-field-label" htmlFor="hs-product-input">
-                  {isUrdu ? 'پروڈکٹ نام (اختیاری)' : 'Product Name'}
+                  {isUrdu ? 'پروڈکٹ نام (اختیاری)' : 'Product name'}
                 </label>
                 <input
                   id="hs-product-input"
                   type="text"
+                  autoComplete="off"
                   className="hs-input"
                   placeholder="e.g. Chocolate Biscuits"
                   value={productName}
@@ -281,14 +285,14 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
             </div>
 
             <label className="hs-field-label" htmlFor="hs-ingredients-input">
-              {isUrdu ? 'اجزاء کی فہرست پیسٹ کریں' : 'Paste Ingredients List'}
+              {isUrdu ? 'اجزاء کی فہرست پیسٹ کریں' : 'Ingredients list'}
             </label>
             <textarea
               id="hs-ingredients-input"
               rows={4}
               dir="ltr"
               className="hs-textarea"
-              placeholder="Sugar, wheat flour, emulsifier (E471), carmine (E120), gelatin..."
+              placeholder="Sugar, wheat flour, emulsifier (E471), carmine (E120), gelatin…"
               value={ingredientsText}
               onChange={(e) => setIngredientsText(e.target.value)}
             />
@@ -298,7 +302,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
               className="hs-btn-primary hs-tap-target"
               disabled={!ingredientsText.trim() && !brand.trim()}
             >
-              {isUrdu ? 'فقہ حنفی و بائیکاٹ چیک کریں' : 'Analyze Ingredients'}
+              {isUrdu ? 'فقہ حنفی و بائیکاٹ چیک کریں' : 'Analyze ingredients'}
             </button>
           </form>
         )}

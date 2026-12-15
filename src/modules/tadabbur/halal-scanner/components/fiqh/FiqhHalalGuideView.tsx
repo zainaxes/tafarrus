@@ -74,26 +74,21 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
               className="hs-guide-card"
               data-testid={`fiqh-guide-card-${card.id}`}
             >
-              <div className="hs-guide-head">
-                <span className="hs-guide-index" dir="ltr">
-                  0{card.orderIndex}
-                </span>
-                <div className="hs-guide-titles">
-                  <h3
-                    className="hs-guide-title"
-                    dir={isUrdu ? 'rtl' : 'ltr'}
-                    lang={lang}
-                  >
-                    {card.title[lang]}
-                  </h3>
-                  <p
-                    className="hs-guide-subtitle"
-                    dir={isUrdu ? 'rtl' : 'ltr'}
-                    lang={lang}
-                  >
-                    {card.subtitle[lang]}
-                  </p>
-                </div>
+              <div className="hs-guide-titles">
+                <h3
+                  className="hs-guide-title"
+                  dir={isUrdu ? 'rtl' : 'ltr'}
+                  lang={lang}
+                >
+                  {card.title[lang]}
+                </h3>
+                <p
+                  className="hs-guide-subtitle"
+                  dir={isUrdu ? 'rtl' : 'ltr'}
+                  lang={lang}
+                >
+                  {card.subtitle[lang]}
+                </p>
               </div>
 
               <p
@@ -133,7 +128,7 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
                     <>
                       <ChevronUp size={15} aria-hidden="true" />
                       <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-                        {isUrdu ? 'فہرست مختصر کریں' : 'Show Fewer Parts'}
+                        {isUrdu ? 'فہرست مختصر کریں' : 'Show fewer parts'}
                       </span>
                     </>
                   ) : (
@@ -142,7 +137,7 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
                       <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
                         {isUrdu
                           ? `تمام ${card.bullets.length} حرام اجزاء دیکھیں`
-                          : `Show All ${card.bullets.length} Forbidden Parts`}
+                          : `Show all ${card.bullets.length} forbidden parts`}
                       </span>
                     </>
                   )}

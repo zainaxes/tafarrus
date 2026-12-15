@@ -4,6 +4,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
+import { LAWAIH_TOKENS } from '../../theme/tokens';
 import type { TadabburThemeTokens } from '../tadabbur/tadabburState';
 import { getScriptTextStyle } from './scriptTokens';
 import {
@@ -25,7 +26,7 @@ export interface TranslationPickerModalProps {
   onClose: () => void;
 }
 
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+const SANS_FONT = LAWAIH_TOKENS.fontSans;
 
 export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
   open,
@@ -127,12 +128,12 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.45)',
+          boxShadow: LAWAIH_TOKENS.shadowLg,
         }}
       >
         <div
           style={{
-            padding: '14px 18px',
+            padding: '16px 16px',
             borderBottom: `1px solid ${palette.border}`,
             display: 'flex',
             alignItems: 'center',
@@ -141,11 +142,11 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 15, fontWeight: 600, color: palette.text }}>
-              Quran Translations · 13 Verified Languages
+            <span style={{ fontSize: 16, fontWeight: 600, color: palette.text }}>
+              Quran translations
             </span>
             <span style={{ fontSize: 12, color: palette.textMuted }}>
-              100% Ahl-us-Sunnah wal-Jama&apos;ah editions served directly from Taffarus R2
+              Ahl-us-Sunnah wal-Jama&apos;ah editions
             </span>
           </div>
           <button
@@ -159,7 +160,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
               color: palette.textSecondary,
               fontSize: 20,
               lineHeight: 1,
-              padding: '4px 6px',
+              padding: '4px 8px',
               cursor: 'pointer',
             }}
           >
@@ -169,13 +170,13 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
 
         <div
           style={{
-            padding: '10px 18px',
+            padding: '12px 16px',
             borderBottom: `1px solid ${palette.border}`,
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 10,
+            gap: 8,
             backgroundColor: palette.surfaceSubtle,
           }}
         >
@@ -184,7 +185,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               gap: 4,
-              padding: 3,
+              padding: 4,
               borderRadius: 8,
               border: `1px solid ${palette.border}`,
               backgroundColor: palette.surface,
@@ -197,7 +198,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
               onClick={() => setSlot('primary')}
               style={{
                 height: 28,
-                padding: '0 10px',
+                padding: '0 12px',
                 border: 'none',
                 borderRadius: 6,
                 backgroundColor: slot === 'primary' ? palette.accentSoft : 'transparent',
@@ -207,7 +208,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                 cursor: 'pointer',
               }}
             >
-              Primary Language
+              Primary language
             </button>
             <button
               type="button"
@@ -216,7 +217,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
               onClick={() => setSlot('secondary')}
               style={{
                 height: 28,
-                padding: '0 10px',
+                padding: '0 12px',
                 border: 'none',
                 borderRadius: 6,
                 backgroundColor: slot === 'secondary' ? palette.accentSoft : 'transparent',
@@ -226,7 +227,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                 cursor: 'pointer',
               }}
             >
-              Secondary Comparison{secondaryEditionId ? ' · On' : ''}
+              Secondary comparison{secondaryEditionId ? ' · On' : ''}
             </button>
           </div>
 
@@ -238,17 +239,17 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                 onClick={() => onSelectSecondary(null)}
                 style={{
                   height: 28,
-                  padding: '0 9px',
+                  padding: '0 8px',
                   borderRadius: 6,
                   border: `1px solid ${palette.border}`,
                   backgroundColor: palette.surface,
                   color: palette.textSecondary,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 500,
                   cursor: 'pointer',
                 }}
               >
-                Clear Secondary
+                Clear secondary
               </button>
             ) : null}
             {onOpenOfflineManager ? (
@@ -261,29 +262,30 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                 }}
                 style={{
                   height: 28,
-                  padding: '0 10px',
+                  padding: '0 12px',
                   borderRadius: 6,
                   border: `1px solid ${palette.accent}`,
                   backgroundColor: palette.accentSoft,
                   color: palette.accentText,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Offline Packs
+                Offline packs
               </button>
             ) : null}
           </div>
         </div>
 
-        <div style={{ padding: '10px 18px', borderBottom: `1px solid ${palette.border}` }}>
+        <div style={{ padding: '12px 16px', borderBottom: `1px solid ${palette.border}` }}>
           <input
             type="search"
             data-testid="translation-picker-search"
+            aria-label="Search language, scholar, or translation"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search language, scholar, or translation (e.g. Turkish, Urdu, Dhivehi, Russian)..."
+            placeholder="Search language, scholar, or translation…"
             style={{
               width: '100%',
               height: 36,
@@ -294,7 +296,6 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
               color: palette.text,
               fontSize: 13,
               fontFamily: SANS_FONT,
-              outline: 'none',
               boxSizing: 'border-box',
             }}
           />
@@ -302,7 +303,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
 
         <div
           style={{
-            padding: '14px 18px 20px',
+            padding: '16px 16px 20px',
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
@@ -311,11 +312,11 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
         >
           {!manifest ? (
             <div style={{ padding: '24px 0', textAlign: 'center', color: palette.textMuted, fontSize: 13 }}>
-              Loading verified 13-language R2 catalog...
+              Loading translation catalog…
             </div>
           ) : groupedLanguages.length === 0 ? (
             <div style={{ padding: '24px 0', textAlign: 'center', color: palette.textMuted, fontSize: 13 }}>
-              No verified Ahl-us-Sunnah translation matched &ldquo;{query}&rdquo;.
+              No verified Ahl-us-Sunnah translation matched &ldquo;{query}&rdquo;. Try another language or scholar.
             </div>
           ) : (
             groupedLanguages.map((group) => {
@@ -326,45 +327,26 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                   data-testid={`translation-lang-group-${group.code}`}
                   style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'baseline',
-                      justifyContent: 'space-between',
-                      gap: 10,
-                    }}
-                  >
-                    <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8 }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: palette.text, letterSpacing: '0.02em' }}>
-                        {group.name}
-                      </span>
-                      <span
-                        dir={group.dir}
-                        style={{
-                          ...nativeStyle,
-                          fontSize: group.code === 'ur' ? 16 : 13,
-                          lineHeight: group.code === 'ur' ? 2.0 : 1.4,
-                          color: palette.textSecondary,
-                          paddingTop: 0,
-                          paddingBottom: 0,
-                        }}
-                      >
-                        {group.nativeName}
-                      </span>
-                    </div>
+                  <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8 }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: palette.text, letterSpacing: '0.02em' }}>
+                      {group.name}
+                    </span>
                     <span
+                      dir={group.dir}
                       style={{
-                        fontSize: 10.5,
-                        color: palette.textMuted,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.04em',
+                        ...nativeStyle,
+                        fontSize: group.code === 'ur' ? 16 : 13,
+                        lineHeight: group.code === 'ur' ? 2.0 : 1.4,
+                        color: palette.textSecondary,
+                        paddingTop: 0,
+                        paddingBottom: 0,
                       }}
                     >
-                      {group.dir.toUpperCase()} · {group.script}
+                      {group.nativeName}
                     </span>
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {group.editions.map((ed) => {
                       const isSelected = activeSelectionId === ed.id;
                       const isPrimary = primaryEditionId === ed.id;
@@ -380,7 +362,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                           style={{
                             width: '100%',
                             textAlign: 'left',
-                            padding: '10px 12px',
+                            padding: '12px 12px',
                             borderRadius: 8,
                             border: `1px solid ${isSelected ? palette.accent : palette.border}`,
                             backgroundColor: isSelected ? palette.accentSoft : palette.surfaceSubtle,
@@ -391,12 +373,12 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                             gap: 12,
                           }}
                         >
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                               <span
                                 dir={ed.dir}
                                 style={{
-                                  fontSize: ed.lang === 'ur' ? 16 : 13.5,
+                                  fontSize: ed.lang === 'ur' ? 16 : 14,
                                   lineHeight: ed.lang === 'ur' ? 2.0 : 1.35,
                                   fontWeight: 600,
                                   color: palette.text,
@@ -408,9 +390,9 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                               {isPrimary ? (
                                 <span
                                   style={{
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     fontWeight: 600,
-                                    padding: '2px 6px',
+                                    padding: '2px 8px',
                                     borderRadius: 4,
                                     backgroundColor: palette.accentSoft,
                                     color: palette.accentText,
@@ -423,9 +405,9 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                               {isSecondary ? (
                                 <span
                                   style={{
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     fontWeight: 600,
-                                    padding: '2px 6px',
+                                    padding: '2px 8px',
                                     borderRadius: 4,
                                     backgroundColor: palette.surface,
                                     color: palette.textSecondary,
@@ -438,27 +420,33 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                               {isOffline ? (
                                 <span
                                   style={{
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     fontWeight: 600,
-                                    padding: '2px 6px',
+                                    padding: '2px 8px',
                                     borderRadius: 4,
                                     backgroundColor: palette.surface,
                                     color: palette.accentText,
                                     border: `1px solid ${palette.border}`,
                                   }}
                                 >
-                                  Offline Ready
+                                  Offline ready
                                 </span>
                               ) : null}
                             </div>
-                            <span style={{ fontSize: 11.5, color: palette.textMuted }}>
-                              {ed.scholar} · {ed.school} · {kb} KB gzipped
+                            <span
+                              style={{
+                                fontSize: 12,
+                                color: palette.textMuted,
+                                fontVariantNumeric: 'tabular-nums',
+                              }}
+                            >
+                              {ed.scholar} · {ed.school} · {kb} KB
                             </span>
                           </div>
 
                           <span
                             style={{
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: 600,
                               color: isSelected ? palette.accentText : palette.textSecondary,
                               whiteSpace: 'nowrap',

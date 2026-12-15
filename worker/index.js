@@ -77,6 +77,7 @@ import { handleIdentifyAudioApi } from './src/identify/route.ts';
 import { onRequest as handleReleasesLatest } from '../functions/releases/latest.json.js';
 import { onRequest as handleSbProxy } from '../functions/api/sb/[[path]].js';
 import { onRequest as handleAdminProxy } from '../functions/api/admin/[[path]].js';
+import { buildTypoRedirectResponse } from '../shared/domains.js';
 export { HalqahRoomDO } from './halqahRoomDO.js';
 export { UserConnectDO } from './userConnectDO.js';
 
@@ -2247,7 +2248,16 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       });
     }
 
-    // Redirect legacy creators.taffarus.com -> creator.taffarus.com
+    // Redirect typo domains (tafarrus.com -> taffarus.com) when enabled
+    if (!pathname.startsWith('/api/') && (request.method === 'GET' || request.method === 'HEAD')) {
+      const typoRedirect = buildTypoRedirectResponse(request, env);
+      if (typoRedirect) return typoRedirect;
+    }
+
+    // Redirect www.taffarus.com -> taffarus.com and legacy creators.taffarus.com -> creator.taffarus.com
+    if (hostname === 'www.taffarus.com' && !pathname.startsWith('/api/')) {
+      return Response.redirect(`${SITE_ORIGIN}${pathname}${url.search}`, 301);
+    }
     if (hostname === 'creators.taffarus.com' && !pathname.startsWith('/api/')) {
       return Response.redirect(`https://creator.taffarus.com${pathname}${url.search}`, 301);
     }
@@ -3241,9 +3251,13 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         if (allowFrameEmbed) {
           headers.delete('X-Frame-Options');
         }
+        const isWorkerPreviewHost = hostname.endsWith('.workers.dev');
         headers.set('Cache-Control', seo.status === 404 ? 'no-store' : 'public, max-age=0, must-revalidate');
-        if (seo.noindex || seo.status === 404) {
-          headers.set('X-Robots-Tag', 'noindex, follow');
+        if (seo.noindex || seo.status === 404 || isWorkerPreviewHost) {
+          headers.set('X-Robots-Tag', isWorkerPreviewHost ? 'noindex, nofollow' : 'noindex, follow');
+          if (isWorkerPreviewHost) {
+            seo = { ...seo, noindex: true, canonical: null };
+          }
         } else {
           headers.delete('X-Robots-Tag');
         }

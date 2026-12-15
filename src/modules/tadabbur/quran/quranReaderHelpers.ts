@@ -19,7 +19,7 @@ export interface TadabburQuranReaderProps {
 
 export const ARABIC_FONT = "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
 export const URDU_FONT = "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif";
-export const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+export const SANS_FONT = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 
 export const LONG_PRESS_MS = 350;
 export const TOUCH_MOVE_SLOP_PX = 8;

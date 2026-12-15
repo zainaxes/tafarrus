@@ -11,7 +11,7 @@
  */
 
 import React from 'react';
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { LAWAIH_TOKENS } from '../../../../theme/tokens';
 import {
   NAMES_DB_NAME,
   NAMES_DB_VERSION,
@@ -157,13 +157,10 @@ export class NamesErrorBoundary extends React.Component<
         data-testid="names-error-boundary"
       >
         <style>{NAMES_BOUNDARY_STYLES}</style>
-        <div className="nm-boundary-icon" aria-hidden="true">
-          <AlertTriangle size={22} />
-        </div>
-        <h2 className="nm-boundary-title">Names Library Recovery</h2>
+        <h2 className="nm-boundary-title">Names library recovery</h2>
         <p className="nm-boundary-copy">
           {this.state.errorMessage ||
-            'A display or offline cache issue occurred. Resetting restores the verified names cache while keeping your saved Shortlist intact.'}
+            'A display or offline cache issue occurred. Resetting restores the names cache and keeps your saved shortlist.'}
         </p>
         <button
           type="button"
@@ -172,9 +169,8 @@ export class NamesErrorBoundary extends React.Component<
           onClick={() => void this.handleResetCacheAndReload()}
           data-testid="names-error-reset-btn"
         >
-          <RotateCcw size={15} aria-hidden="true" />
           <span>
-            {this.state.isResetting ? 'Resetting…' : 'Reset Names Cache & Reload'}
+            {this.state.isResetting ? 'Resetting…' : 'Reset names cache and reload'}
           </span>
         </button>
       </section>
@@ -187,27 +183,15 @@ const NAMES_BOUNDARY_STYLES = `
   max-width: 440px;
   margin: 32px auto;
   padding: 24px 20px;
-  border-radius: 14px;
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-  background: var(--bg-elevated, #141515);
-  color: var(--text-primary, #F4F4F5);
+  border-radius: 12px;
+  border: 1px solid ${LAWAIH_TOKENS.borderSubtle};
+  background: ${LAWAIH_TOKENS.bgElevated};
+  color: ${LAWAIH_TOKENS.textPrimary};
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 12px;
-}
-
-.nm-boundary-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--bg-surface, #0D0E0E);
-  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-  color: var(--brand-accent, #14B8A6);
 }
 
 .nm-boundary-title {
@@ -221,7 +205,7 @@ const NAMES_BOUNDARY_STYLES = `
   margin: 0;
   font-size: 13px;
   line-height: 1.55;
-  color: var(--text-secondary, #9A9EA4);
+  color: ${LAWAIH_TOKENS.textSecondary};
   max-width: 38ch;
 }
 
@@ -233,13 +217,14 @@ const NAMES_BOUNDARY_STYLES = `
   min-height: 44px;
   padding: 0 16px;
   margin-top: 4px;
-  border-radius: 10px;
-  border: 1px solid var(--brand-accent, #14B8A6);
-  background: var(--bg-surface, #0D0E0E);
-  color: var(--text-primary, #F4F4F5);
+  border-radius: 8px;
+  border: 1px solid ${LAWAIH_TOKENS.borderStrong};
+  background: ${LAWAIH_TOKENS.bgSurface};
+  color: ${LAWAIH_TOKENS.textPrimary};
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .nm-boundary-btn:disabled {

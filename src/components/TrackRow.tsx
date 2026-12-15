@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../constants';
+import { ENCORE, TABULAR_NUMS_STYLE } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
 import { Track } from '../types/catalog';
 import { SmartArtwork } from './SmartArtwork';
@@ -97,8 +97,8 @@ export const TrackRow: React.FC<TrackRowProps> = ({
               <Ionicons
                 name="arrow-down-circle"
                 size={14}
-                color={colors.brandPrimary}
-                style={{ marginEnd: 5 }}
+                color={ENCORE.stateSuccess}
+                style={{ marginEnd: 4 }}
               />
             ) : null}
             {hasVideo ? (
@@ -118,11 +118,13 @@ export const TrackRow: React.FC<TrackRowProps> = ({
             onPress={() => toggleLike(track.id)}
             style={styles.iconBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={isLiked ? 'Remove from liked' : 'Like track'}
           >
             <Ionicons
               name={isLiked ? 'heart' : 'heart-outline'}
               size={20}
-              color={isLiked ? colors.brandPrimary : colors.greyInactive}
+              color={isLiked ? ENCORE.accentPrimary : ENCORE.textSubdued}
             />
           </TouchableOpacity>
 
@@ -131,16 +133,18 @@ export const TrackRow: React.FC<TrackRowProps> = ({
               onPress={() => openDownloadSheet(track)}
               style={styles.iconBtn}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={isDownloaded ? 'Manage offline download' : 'Download track'}
             >
               {typeof progress === 'number' ? (
-                <ActivityIndicator size="small" color={colors.brandPrimary} />
+                <ActivityIndicator size="small" color={ENCORE.accentPrimary} />
               ) : (
                 <Ionicons
                   name={
                     isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'
                   }
                   size={21}
-                  color={isDownloaded ? colors.brandPrimary : colors.greyInactive}
+                  color={isDownloaded ? ENCORE.stateSuccess : ENCORE.textSubdued}
                 />
               )}
             </TouchableOpacity>
@@ -150,11 +154,13 @@ export const TrackRow: React.FC<TrackRowProps> = ({
             onPress={() => setMenuOpen(true)}
             style={styles.iconBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel="More track options"
           >
             <Ionicons
               name="ellipsis-vertical"
               size={18}
-              color={colors.greyInactive}
+              color={ENCORE.textSubdued}
             />
           </TouchableOpacity>
         </View>
@@ -188,8 +194,8 @@ export const TrackRow: React.FC<TrackRowProps> = ({
                 setMenuOpen(false);
               }}
             >
-              <Ionicons name="list-outline" size={20} color={colors.white} />
-              <Text style={styles.menuItemText}>Add to Queue</Text>
+              <Ionicons name="list-outline" size={20} color={ENCORE.textPrimary} />
+              <Text style={styles.menuItemText}>Add to queue</Text>
             </TouchableOpacity>
 
             {canDownloadTrack(track) ? (
@@ -203,9 +209,9 @@ export const TrackRow: React.FC<TrackRowProps> = ({
                 <Ionicons
                   name="arrow-down-circle-outline"
                   size={20}
-                  color={colors.brandPrimary}
+                  color={ENCORE.textPrimary}
                 />
-                <Text style={styles.menuItemText}>Download / Quality</Text>
+                <Text style={styles.menuItemText}>Download / quality</Text>
               </TouchableOpacity>
             ) : null}
 
@@ -221,7 +227,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
                 <Ionicons
                   name="add-circle-outline"
                   size={20}
-                  color={colors.white}
+                  color={ENCORE.textPrimary}
                 />
                 <Text style={styles.menuItemText}>
                   Add to "{pl.name}"
@@ -239,10 +245,10 @@ export const TrackRow: React.FC<TrackRowProps> = ({
               <Ionicons
                 name="albums-outline"
                 size={20}
-                color={colors.brandPrimary}
+                color={ENCORE.textPrimary}
               />
               <Text style={styles.menuItemText}>
-                Save to New Playlist
+                Save to new playlist
               </Text>
             </TouchableOpacity>
 
@@ -256,10 +262,10 @@ export const TrackRow: React.FC<TrackRowProps> = ({
               <Ionicons
                 name="flag-outline"
                 size={20}
-                color={colors.goldAccent}
+                color={ENCORE.textSecondary}
               />
               <Text style={styles.menuItemText}>
-                Report / Rights Takedown
+                Report / rights takedown
               </Text>
             </TouchableOpacity>
           </Pressable>
@@ -273,53 +279,54 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: 8,
   },
   rowActive: {
-    backgroundColor: 'rgba(52, 136, 136, 0.12)',
+    backgroundColor: ENCORE.bgSurface,
   },
   indexText: {
     width: 24,
-    color: colors.greyInactive,
+    color: ENCORE.textSubdued,
     fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
     marginEnd: 8,
+    ...TABULAR_NUMS_STYLE,
   },
   meta: {
     flex: 1,
     justifyContent: 'center',
   },
   title: {
-    color: colors.white,
-    fontSize: 15,
+    color: ENCORE.textPrimary,
+    fontSize: 16,
     fontWeight: '600',
   },
   activeText: {
-    color: colors.brandPrimary,
+    color: ENCORE.accentPrimary,
   },
   subRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 3,
+    marginTop: 4,
   },
   videoPill: {
-    backgroundColor: '#2b2b2b',
-    borderRadius: 3,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    marginEnd: 6,
+    backgroundColor: ENCORE.bgCharcoal,
+    borderRadius: 4,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    marginEnd: 8,
   },
   videoPillText: {
-    color: colors.greyLight,
-    fontSize: 9,
-    fontWeight: '700',
+    color: ENCORE.textSecondary,
+    fontSize: 11,
+    fontWeight: '600',
     letterSpacing: 0.5,
   },
   artist: {
-    color: colors.greyInactive,
+    color: ENCORE.textSecondary,
     fontSize: 13,
     flex: 1,
   },
@@ -330,41 +337,43 @@ const styles = StyleSheet.create({
     marginStart: 8,
   },
   iconBtn: {
-    padding: 6,
+    padding: 8,
   },
   menuBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
+    backgroundColor: ENCORE.bgOverlay,
     justifyContent: 'center',
     padding: 20,
   },
   menuCard: {
-    backgroundColor: LAWAIH_TOKENS.bgElevated,
-    borderRadius: 14,
-    padding: 18,
+    backgroundColor: LAWAIH_TOKENS.bgFlyout,
+    borderRadius: 12,
+    padding: 16,
     maxWidth: 400,
     width: '100%',
     alignSelf: 'center',
+    borderWidth: 1,
+    borderColor: ENCORE.borderSubtle,
   },
   menuTitle: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   menuSub: {
-    color: colors.greyInactive,
+    color: ENCORE.textSecondary,
     fontSize: 13,
     marginTop: 2,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 11,
+    paddingVertical: 12,
   },
   menuItemText: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
     fontSize: 14,
     fontWeight: '600',
   },

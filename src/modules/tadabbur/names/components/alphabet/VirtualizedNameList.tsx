@@ -244,7 +244,7 @@ export const VirtualizedNameList: React.FC<VirtualizedNameListProps> = ({
             onClick={onEndReached}
             data-testid="virtual-load-more-btn"
           >
-            {isLoadingMore ? 'Loading more...' : 'Load More'}
+            {isLoadingMore ? 'Loading more…' : 'Load more'}
           </button>
         </div>
       )}

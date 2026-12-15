@@ -204,12 +204,12 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
         display: 'flex',
         alignItems: 'center',
         gap: 12,
-        padding: '9px 12px',
+        padding: '8px 12px',
         borderRadius: 6,
         border: 'none',
         backgroundColor: 'transparent',
         color: options?.accent ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: 500,
         cursor: 'pointer',
         textAlign: 'left',
@@ -225,6 +225,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
         name={icon}
         size={17}
         color={options?.active || options?.accent ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSecondary}
+        aria-hidden={true}
       />
       <span
         style={{
@@ -241,10 +242,10 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           style={{
             ...TABULAR_NUMS_STYLE,
             fontSize: 11,
-            fontWeight: 700,
+            fontWeight: 600,
             color: LAWAIH_TOKENS.accentPrimaryHover,
-            backgroundColor: 'rgba(52, 136, 136, 0.16)',
-            padding: '2px 7px',
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            padding: '2px 8px',
             borderRadius: 9999,
           }}
         >
@@ -258,7 +259,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
     <div
       style={{
         height: 1,
-        backgroundColor: 'rgba(229, 229, 231, 0.08)',
+        backgroundColor: LAWAIH_TOKENS.borderSubtle,
         margin: '4px 8px',
       }}
     />
@@ -272,7 +273,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: Z_INDEX.POPOVER_MENU,
-        backgroundColor: isDesktop ? 'transparent' : 'rgba(0, 0, 0, 0.65)',
+        backgroundColor: isDesktop ? 'transparent' : LAWAIH_TOKENS.bgOverlay,
         display: isDesktop ? 'block' : 'flex',
         alignItems: isDesktop ? undefined : 'flex-end',
       }}
@@ -289,11 +290,11 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           width: isDesktop ? menuW : '100%',
           maxHeight: isDesktop ? 'min(80vh, 600px)' : '82vh',
           overflowY: 'auto',
-          backgroundColor: '#1C1D20',
-          border: '1px solid rgba(229, 229, 231, 0.08)',
-          borderRadius: isDesktop ? 10 : '16px 16px 0 0',
-          boxShadow: '0 20px 48px rgba(0, 0, 0, 0.72)',
-          padding: isDesktop ? 6 : '10px 10px 24px',
+          backgroundColor: LAWAIH_TOKENS.bgFlyout,
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+          borderRadius: isDesktop ? 12 : '16px 16px 0 0',
+          boxShadow: LAWAIH_TOKENS.shadowLg,
+          padding: isDesktop ? 8 : '12px 12px 24px',
         }}
       >
         {/* Track Mini Header */}
@@ -301,9 +302,9 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
-            padding: '8px 10px 10px',
-            borderBottom: '1px solid rgba(229, 229, 231, 0.08)',
+            gap: 8,
+            padding: '8px 12px 12px',
+            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             marginBottom: 4,
           }}
         >
@@ -323,7 +324,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
               style={{
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -334,7 +335,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
             <div
               style={{
                 color: LAWAIH_TOKENS.textSubdued,
-                fontSize: 11.5,
+                fontSize: 12,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -346,20 +347,20 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
         </div>
 
         {/* Radio & Queue Actions */}
-        {renderRow('radio-outline', 'Start Mix', () => {
+        {renderRow('radio-outline', 'Start mix', () => {
           onClose();
           startTrackMix(track);
         }, { accent: true })}
-        {renderRow('play-skip-forward-outline', 'Play Next', () => {
+        {renderRow('play-skip-forward-outline', 'Play next', () => {
           playNextInQueue(track);
           onClose();
         })}
-        {renderRow('list-outline', 'Add to Queue', () => {
+        {renderRow('list-outline', 'Add to queue', () => {
           addToQueue(track);
           onClose();
         })}
         {isInUpcomingQueue
-          ? renderRow('remove-circle-outline', 'Remove from Queue', () => {
+          ? renderRow('remove-circle-outline', 'Remove from queue', () => {
               removeTrackFromQueueById(track.id);
               onClose();
             })
@@ -382,8 +383,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
             ? 'bookmark'
             : 'bookmark-outline',
           isCollectionItemSaved('save_for_later', 'track', track.id)
-            ? 'Saved for Later'
-            : 'Save for Later',
+            ? 'Saved for later'
+            : 'Save for later',
           () => {
             toggleSaveCollectionItem('save_for_later', 'track', track.id, {
               title: track.title,
@@ -394,7 +395,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           },
           { active: isCollectionItemSaved('save_for_later', 'track', track.id) }
         )}
-        {renderRow('add-circle-outline', 'Save to Playlist', () => {
+        {renderRow('add-circle-outline', 'Save to playlist', () => {
           onClose();
           openSaveToPlaylist(track);
         })}
@@ -432,8 +433,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                 style={{
                   display: 'flex',
                   flexWrap: 'wrap',
-                  gap: 6,
-                  padding: '6px 12px 10px',
+                  gap: 8,
+                  padding: '8px 12px 12px',
                 }}
               >
                 {SLEEP_OPTIONS.map((opt) => {
@@ -456,12 +457,12 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                         setSleepExpanded(false);
                       }}
                       style={{
-                        padding: '4px 10px',
+                        padding: '4px 12px',
                         borderRadius: 9999,
-                        border: `1px solid ${isSelected ? LAWAIH_TOKENS.accentPrimary : 'rgba(229,229,231,0.12)'}`,
-                        backgroundColor: isSelected ? 'rgba(52,136,136,0.22)' : '#141416',
-                        color: isSelected ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSecondary,
-                        fontSize: 11.5,
+                        border: `1px solid ${isSelected ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderSubtle}`,
+                        backgroundColor: isSelected ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
+                        color: isSelected ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textSecondary,
+                        fontSize: 12,
                         fontWeight: 600,
                         cursor: 'pointer',
                       }}
@@ -477,7 +478,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
               <>
                 {renderRow(
                   'repeat-outline',
-                  'A–B Loop (Memorization)',
+                  'A–B loop',
                   () => setAbExpanded((v) => !v),
                   {
                     active: hasActiveAB,
@@ -493,8 +494,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 6,
-                      padding: '6px 12px 10px',
+                      gap: 8,
+                      padding: '8px 12px 12px',
                     }}
                   >
                     <button
@@ -505,13 +506,13 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       }}
                       style={{
                         flex: 1,
-                        padding: '5px 8px',
+                        padding: '4px 8px',
                         borderRadius: 6,
-                        border: '1px solid rgba(229,229,231,0.12)',
-                        backgroundColor: playback.abLoop.aMillis !== null ? 'rgba(52,136,136,0.22)' : '#141416',
-                        color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 11.5,
-                        fontWeight: 700,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        backgroundColor: playback.abLoop.aMillis !== null ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
+                        color: playback.abLoop.aMillis !== null ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                        fontSize: 12,
+                        fontWeight: 600,
                         cursor: 'pointer',
                       }}
                     >
@@ -525,13 +526,13 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       }}
                       style={{
                         flex: 1,
-                        padding: '5px 8px',
+                        padding: '4px 8px',
                         borderRadius: 6,
-                        border: '1px solid rgba(229,229,231,0.12)',
-                        backgroundColor: playback.abLoop.bMillis !== null ? 'rgba(52,136,136,0.22)' : '#141416',
-                        color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 11.5,
-                        fontWeight: 700,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        backgroundColor: playback.abLoop.bMillis !== null ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
+                        color: playback.abLoop.bMillis !== null ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                        fontSize: 12,
+                        fontWeight: 600,
                         cursor: 'pointer',
                       }}
                     >
@@ -541,15 +542,15 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       type="button"
                       onClick={() => {
                         clearABLoop();
-                        showToast('A–B Loop cleared');
+                        showToast('A–B loop cleared');
                       }}
                       style={{
-                        padding: '5px 10px',
+                        padding: '4px 12px',
                         borderRadius: 6,
-                        border: '1px solid rgba(229,229,231,0.08)',
-                        backgroundColor: '#141416',
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        backgroundColor: LAWAIH_TOKENS.bgSurface,
                         color: LAWAIH_TOKENS.textSubdued,
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: 600,
                         cursor: 'pointer',
                       }}
@@ -589,8 +590,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
-                    padding: '6px 14px',
+                    gap: 8,
+                    padding: '8px 12px',
                   }}
                 >
                   <button
@@ -609,7 +610,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       flexShrink: 0,
                     }}
                   >
-                    <Ionicons name={volIcon} size={17} color="currentColor" />
+                    <Ionicons name={volIcon} size={17} color="currentColor" aria-hidden={true} />
                   </button>
                   <input
                     type="range"
@@ -632,7 +633,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       minWidth: 32,
                       textAlign: 'right',
                       color: LAWAIH_TOKENS.textSubdued,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       fontWeight: 600,
                     }}
                   >
@@ -643,19 +644,19 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
             })() : null}
 
             {onOpenFullPlayer
-              ? renderRow('expand-outline', 'Expand Full Player', () => {
+              ? renderRow('expand-outline', 'Expand full player', () => {
                   onClose();
                   onOpenFullPlayer();
                 })
               : null}
             {onOpenCarMode
-              ? renderRow('car-outline', 'Car Mode', () => {
+              ? renderRow('car-outline', 'Car mode', () => {
                   onClose();
                   onOpenCarMode();
                 })
               : null}
             {onOpenConnect
-              ? renderRow('hardware-chip-outline', 'Taffarus Connect & Quality', () => {
+              ? renderRow('hardware-chip-outline', 'Taffarus Connect & quality', () => {
                   onClose();
                   onOpenConnect();
                 })
@@ -677,7 +678,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           ? renderRow(
               'albums-outline',
               `Go to ${
-                (track.category?.slug || track.category_slug) === 'bayans' ? 'Series' : 'Album'
+                (track.category?.slug || track.category_slug) === 'bayans' ? 'series' : 'album'
               }`,
               () => {
                 const relSlug = slugifyLabel(
@@ -701,9 +702,9 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                padding: '4px 14px 8px 40px',
+                padding: '4px 12px 8px 40px',
                 color: LAWAIH_TOKENS.textSubdued,
-                fontSize: 11.5,
+                fontSize: 12,
                 cursor: 'pointer',
                 userSelect: 'none',
               }}
@@ -720,7 +721,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
             </label>
           ) : null}
         </div>
-        {renderRow('analytics-outline', 'Stats for Nerds', () => {
+        {renderRow('analytics-outline', 'Stats for nerds', () => {
           const target = track;
           onClose();
           if (onOpenStatsForNerds) {

@@ -212,10 +212,10 @@ export const ShortlistSheet: React.FC<ShortlistSheetProps> = ({
             <Share2 size={16} aria-hidden="true" />
             <span>
               {shareFeedback === 'copied'
-                ? 'Shortlist Copied'
+                ? 'Shortlist copied'
                 : shareFeedback === 'shared'
-                  ? 'Shortlist Shared'
-                  : 'Share Shortlist'}
+                  ? 'Shortlist shared'
+                  : 'Share shortlist'}
             </span>
           </button>
         </footer>

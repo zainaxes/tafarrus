@@ -186,7 +186,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 14,
+            gap: 16,
           }}
         >
           <div>
@@ -195,7 +195,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                 margin: 0,
                 color: ENCORE.textPrimary,
                 fontSize: isDesktop ? 32 : 24,
-                fontWeight: 800,
+                fontWeight: 600,
                 letterSpacing: -0.6,
               }}
             >
@@ -205,7 +205,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               style={{
                 margin: '4px 0 0',
                 color: ENCORE.textSecondary,
-                fontSize: 13.5,
+                fontSize: 14,
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
@@ -220,7 +220,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               gap: 8,
               backgroundColor: ENCORE.bgElevated,
               borderRadius: 9999,
-              padding: '0 14px',
+              padding: '0 16px',
               height: 40,
               flex: isDesktop ? '1 1 280px' : '1 1 100%',
               minWidth: isDesktop ? 280 : '100%',
@@ -229,20 +229,21 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               border: `1px solid ${ENCORE.borderSubtle}`,
             }}
           >
-            <Ionicons name="search" size={16} color={ENCORE.textSecondary} style={{ flexShrink: 0 }} />
+            <Ionicons name="search" size={16} color={ENCORE.textSecondary} style={{ flexShrink: 0 }} aria-hidden={true} />
             <input
               data-testid="scholars-search-input"
-              type="text"
+              type="search"
+              name="scholars-search"
+              autoComplete="off"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search scholars, Qaris, Naat Khwans"
+              placeholder="Search scholars, Qaris, Naat Khwans…"
               aria-label="Search scholars, Qaris, Naat Khwans"
               style={{
                 flex: 1,
                 minWidth: 0,
                 background: 'transparent',
                 border: 'none',
-                outline: 'none',
                 color: ENCORE.textPrimary,
                 fontSize: 14,
               }}
@@ -260,7 +261,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                   display: 'flex',
                 }}
               >
-                <Ionicons name="close" size={16} color={ENCORE.textSecondary} />
+                <Ionicons name="close" size={16} color={ENCORE.textSecondary} aria-hidden={true} />
               </button>
             ) : null}
           </div>
@@ -283,14 +284,14 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                 onClick={() => setFilter(pill.id)}
                 style={{
                   height: 32,
-                  padding: '0 14px',
+                  padding: '0 16px',
                   borderRadius: 9999,
                   border: 'none',
                   cursor: 'pointer',
                   fontSize: 13,
                   fontWeight: 600,
-                  backgroundColor: active ? '#FFFFFF' : ENCORE.bgChip,
-                  color: active ? LAWAIH_TOKENS.bgVoid : ENCORE.textPrimary,
+                  backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgChip,
+                  color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
@@ -304,7 +305,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
           <div
             style={{
               padding: '56px 24px',
-              borderRadius: 10,
+              borderRadius: 12,
               backgroundColor: ENCORE.bgCardSolid,
               border: `1px solid ${ENCORE.borderSubtle}`,
               display: 'flex',
@@ -314,13 +315,13 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               gap: 12,
             }}
           >
-            <Ionicons name="search-outline" size={32} color={ENCORE.textSecondary} />
-            <div style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 700 }}>
+            <Ionicons name="search-outline" size={32} color={ENCORE.textSecondary} aria-hidden={true} />
+            <div style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 600 }}>
               {query.trim()
                 ? `No creators match "${query.trim()}"`
                 : 'No creators found in this category'}
             </div>
-            <div style={{ color: ENCORE.textSecondary, fontSize: 13.5, maxWidth: 420 }}>
+            <div style={{ color: ENCORE.textSecondary, fontSize: 14, maxWidth: 420 }}>
               Try another spelling or reset your role filter to browse all verified Ahl-us-Sunnah scholars, Qaris, and Naat Khwans.
             </div>
             <button
@@ -329,13 +330,13 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               style={{
                 marginTop: 4,
                 height: 36,
-                padding: '0 18px',
+                padding: '0 16px',
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: ENCORE.accentGreen,
-                color: '#FFFFFF',
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -350,7 +351,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                 gridTemplateColumns: isDesktop
                   ? 'repeat(auto-fill, minmax(172px, 1fr))'
                   : 'repeat(2, minmax(0, 1fr))',
-                gap: isDesktop ? 18 : 12,
+                gap: isDesktop ? 16 : 12,
               }}
             >
               {paginatedScholars.map((rec) => {
@@ -366,13 +367,13 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                       backgroundColor: ENCORE.bgCardSolid,
                       border: 'none',
                       borderRadius: 8,
-                      padding: 14,
+                      padding: 16,
                       cursor: 'pointer',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
                       textAlign: 'center',
-                      gap: 10,
+                      gap: 12,
                     }}
                   >
                     <SmartArtwork
@@ -389,8 +390,8 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                       <div
                         style={{
                           color: ENCORE.textPrimary,
-                          fontSize: 14.5,
-                          fontWeight: 700,
+                          fontSize: 14,
+                          fontWeight: 600,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -401,7 +402,8 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                       <div
                         style={{
                           color: ENCORE.textSecondary,
-                          fontSize: 12.5,
+                          fontSize: 13,
+                          fontVariantNumeric: 'tabular-nums',
                           marginTop: 2,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -430,8 +432,8 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                     border: `1px solid ${ENCORE.borderSubtle}`,
                     backgroundColor: ENCORE.bgElevated,
                     color: ENCORE.textPrimary,
-                    fontSize: 13.5,
-                    fontWeight: 700,
+                    fontSize: 14,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     fontVariantNumeric: 'tabular-nums',
                   }}
@@ -455,25 +457,25 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="Filter scholars, Qaris, or Naat Khwans..."
+        placeholder="Filter scholars, Qaris, or Naat Khwans…"
         placeholderTextColor={ENCORE.textSecondary}
         style={styles.nativeInput}
       />
       {scholars.length === 0 ? (
-        <View style={{ paddingVertical: 32, alignItems: 'center', gap: 10 }}>
-          <Text style={{ color: ENCORE.textPrimary, fontSize: 15, fontWeight: '700' }}>
+        <View style={{ paddingVertical: 32, alignItems: 'center', gap: 12 }}>
+          <Text style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: '600' }}>
             {query.trim() ? `No creators match "${query.trim()}"` : 'No creators found'}
           </Text>
           <TouchableOpacity
             onPress={handleClearFilters}
             style={{
-              backgroundColor: ENCORE.accentGreen,
-              paddingHorizontal: 18,
+              backgroundColor: ENCORE.accentPrimary,
+              paddingHorizontal: 16,
               paddingVertical: 8,
               borderRadius: 9999,
             }}
           >
-            <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 13 }}>Clear filter</Text>
+            <Text style={{ color: ENCORE.accentOnPrimary, fontWeight: '600', fontSize: 13 }}>Clear filter</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -512,14 +514,14 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               onPress={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
               style={{
                 alignSelf: 'center',
-                marginTop: 18,
-                paddingHorizontal: 22,
-                paddingVertical: 10,
+                marginTop: 16,
+                paddingHorizontal: 20,
+                paddingVertical: 12,
                 borderRadius: 9999,
                 backgroundColor: ENCORE.bgElevated,
               }}
             >
-              <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: '700', fontSize: 13 }}>
+              <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: '600', fontSize: 13 }}>
                 Load more ({remainingCount} remaining)
               </Text>
             </TouchableOpacity>
@@ -542,14 +544,14 @@ const styles = StyleSheet.create({
   nativeTitle: {
     color: ENCORE.textPrimary,
     fontSize: 24,
-    fontWeight: '800',
+    fontWeight: '700',
     marginBottom: 12,
   },
   nativeInput: {
     backgroundColor: ENCORE.bgElevated,
     color: ENCORE.textPrimary,
     borderRadius: 9999,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     height: 40,
     marginBottom: 16,
   },
@@ -567,8 +569,8 @@ const styles = StyleSheet.create({
   },
   nativeName: {
     color: ENCORE.textPrimary,
-    fontSize: 13.5,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '600',
     marginTop: 8,
   },
   nativeSub: {

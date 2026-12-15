@@ -67,8 +67,8 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
               style={{
                 margin: 0,
                 color: LAWAIH_TOKENS.textHeading,
-                fontSize: 22,
-                fontWeight: 700,
+                fontSize: 20,
+                fontWeight: 600,
                 letterSpacing: '-0.02em',
                 lineHeight: 1.25,
               }}
@@ -122,7 +122,7 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   width: 48,
                   zIndex: Z_LAYERS.cardOverlay,
                   pointerEvents: 'none',
-                  background: 'linear-gradient(to right, #141416, transparent)',
+                  background: `linear-gradient(to right, ${LAWAIH_TOKENS.bgCanvas}, transparent)`,
                 }}
               />
               <button
@@ -138,17 +138,17 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   width: 36,
                   height: 36,
                   borderRadius: '50%',
-                  border: '1px solid rgba(229, 229, 231, 0.10)',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+                  boxShadow: ENCORE.shadowMd,
                 }}
               >
-                <Ionicons name="chevron-back" size={20} color="#FFFFFF" />
+                <Ionicons name="chevron-back" size={20} color={ENCORE.textPrimary} aria-hidden={true} />
               </button>
             </>
           ) : null}
@@ -184,7 +184,7 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   width: 48,
                   zIndex: Z_LAYERS.cardOverlay,
                   pointerEvents: 'none',
-                  background: 'linear-gradient(to left, #141416, transparent)',
+                  background: `linear-gradient(to left, ${LAWAIH_TOKENS.bgCanvas}, transparent)`,
                 }}
               />
               <button
@@ -200,17 +200,17 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   width: 36,
                   height: 36,
                   borderRadius: '50%',
-                  border: '1px solid rgba(229, 229, 231, 0.10)',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+                  boxShadow: ENCORE.shadowMd,
                 }}
               >
-                <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
+                <Ionicons name="chevron-forward" size={20} color={ENCORE.textPrimary} aria-hidden={true} />
               </button>
             </>
           ) : null}
@@ -252,12 +252,12 @@ const styles = StyleSheet.create({
   nativeTitle: {
     color: ENCORE.textPrimary,
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   nativeShowAll: {
     color: ENCORE.textSecondary,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   nativeRow: {
     gap: 8,

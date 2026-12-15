@@ -11,6 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import { generateQuoteShareCard } from '../../../services/shareCardGenerator';
 import type { TadabburColorScheme } from '../tadabburState';
 import {
@@ -96,7 +97,6 @@ export const HadithCard: React.FC<HadithCardProps> = ({
         subtitle: entry.narrator_en || entry.book_title_en || entry.book_slug,
         surahOrReference: `${formatHadithCitation(entry)}${entry.classical_grade ? ` · ${entry.classical_grade}` : ''}`,
         aspect: 'story',
-        accentOverride: '#348888',
       });
       if (blob && typeof navigator !== 'undefined' && navigator.canShare) {
         const file = new File([blob], `taffarus-${entry.book_slug}-${entry.hadith_number}.png`, { type: 'image/png' });
@@ -122,14 +122,14 @@ export const HadithCard: React.FC<HadithCardProps> = ({
     }
   }, [entry, sharingCard]);
 
-  const isLight = theme === 'light';
-  const cardBg = isLight ? '#FFFFFF' : '#18181B';
-  const subtleBg = isLight ? 'rgba(17,18,18,0.035)' : 'rgba(255,255,255,0.035)';
-  const border = isLight ? 'rgba(17,18,18,0.08)' : 'rgba(255,255,255,0.08)';
-  const textPrimary = isLight ? '#111212' : '#F4F4F5';
-  const textSecondary = isLight ? '#4E5252' : '#B3BABA';
-  const textMuted = isLight ? '#727676' : '#858B90';
-  const accent = '#14B8A6';
+  void theme;
+  const cardBg = ENCORE.bgElevated;
+  const subtleBg = ENCORE.bgSurface;
+  const border = ENCORE.borderSubtle;
+  const textPrimary = ENCORE.textPrimary;
+  const textSecondary = ENCORE.textSecondary;
+  const textMuted = ENCORE.textSubdued;
+  const accent = ENCORE.accentPrimary;
 
   const citationLabel = formatHadithCitation(entry);
   const gradingLabel = formatClassicalGradingLabel(entry);
@@ -146,10 +146,10 @@ export const HadithCard: React.FC<HadithCardProps> = ({
         borderRadius: 12,
         backgroundColor: cardBg,
         border: `1px solid ${border}`,
-        padding: compact ? '14px 16px' : '18px clamp(14px, 2.5vw, 20px)',
+        padding: compact ? 16 : '16px clamp(14px, 2.5vw, 20px)',
         display: 'flex',
         flexDirection: 'column',
-        gap: compact ? 10 : 14,
+        gap: compact ? 12 : 16,
         boxSizing: 'border-box',
       }}
     >
@@ -159,7 +159,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 8,
           flexWrap: 'wrap',
         }}
       >
@@ -170,12 +170,12 @@ export const HadithCard: React.FC<HadithCardProps> = ({
             onClick={() => onOpenHadith?.(entry)}
             style={{
               minHeight: 28,
-              padding: '3px 10px',
-              borderRadius: 7,
+              padding: '4px 12px',
+              borderRadius: 6,
               border: `1px solid ${border}`,
               backgroundColor: subtleBg,
               color: textPrimary,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 600,
               cursor: onOpenHadith ? 'pointer' : 'default',
               fontVariantNumeric: 'tabular-nums',
@@ -189,15 +189,13 @@ export const HadithCard: React.FC<HadithCardProps> = ({
             <span
               data-testid={`hadith-grade-badge-${entry.id}`}
               style={{
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: 600,
-                padding: '3px 9px',
+                padding: '4px 8px',
                 borderRadius: 6,
-                color: isLight ? '#047857' : '#6EE7B7',
-                backgroundColor: isLight ? 'rgba(16, 185, 129, 0.09)' : 'rgba(16, 185, 129, 0.14)',
-                border: `1px solid ${
-                  isLight ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.28)'
-                }`,
+                color: ENCORE.stateSuccess,
+                backgroundColor: ENCORE.stateSuccessSurface,
+                border: `1px solid ${border}`,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -213,7 +211,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
               aria-label="Hadith script view"
               style={{
                 display: 'inline-flex',
-                borderRadius: 7,
+                borderRadius: 6,
                 border: `1px solid ${border}`,
                 overflow: 'hidden',
                 backgroundColor: subtleBg,
@@ -238,13 +236,9 @@ export const HadithCard: React.FC<HadithCardProps> = ({
                       height: 28,
                       padding: '0 8px',
                       border: 'none',
-                      backgroundColor: active
-                        ? isLight
-                          ? 'rgba(20,184,166,0.14)'
-                          : 'rgba(20,184,166,0.22)'
-                        : 'transparent',
-                      color: active ? (isLight ? '#0F766E' : '#5EEAD4') : textMuted,
-                      fontSize: 11.5,
+                      backgroundColor: active ? ENCORE.bgSurfaceHover : 'transparent',
+                      color: active ? textPrimary : textMuted,
+                      fontSize: 12,
                       fontWeight: active ? 600 : 500,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
@@ -265,21 +259,17 @@ export const HadithCard: React.FC<HadithCardProps> = ({
             onClick={() => onToggleSave(entry)}
             style={{
               minHeight: 30,
-              padding: '0 11px',
-              borderRadius: 7,
+              padding: '0 12px',
+              borderRadius: 6,
               border: `1px solid ${isSaved ? accent : border}`,
-              backgroundColor: isSaved
-                ? isLight
-                  ? 'rgba(20, 184, 166, 0.12)'
-                  : 'rgba(20, 184, 166, 0.18)'
-                : 'transparent',
-              color: isSaved ? (isLight ? '#0F766E' : '#5EEAD4') : textSecondary,
+              backgroundColor: isSaved ? ENCORE.bgSurfaceHover : 'transparent',
+              color: isSaved ? textPrimary : textSecondary,
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 5,
+              gap: 4,
               whiteSpace: 'nowrap',
             }}
           >
@@ -303,7 +293,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
 
       {/* Narrative Title (when curated) */}
       {entry.narrative_title_en && (
-        <div style={{ fontSize: compact ? 15 : 17, fontWeight: 700, color: textPrimary, lineHeight: 1.35 }}>
+        <div style={{ fontSize: compact ? 16 : 18, fontWeight: 600, color: textPrimary, lineHeight: 1.35 }}>
           {entry.narrative_title_en}
         </div>
       )}
@@ -312,7 +302,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
       {entry.narrator_en && (
         <div
           style={{
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: 500,
             color: textMuted,
             lineHeight: 1.45,
@@ -342,8 +332,8 @@ export const HadithCard: React.FC<HadithCardProps> = ({
       {/* Zero-JS Collapsible Arabic Isnad (when split) */}
       {entry.isnad_ar && !compact && (
         <details style={{ borderTop: `1px solid ${border}`, paddingTop: 8 }}>
-          <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 600, color: '#6FB3B3', userSelect: 'none' }}>
-            Show Arabic Isnad (Narrator Chain)
+          <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 600, color: textPrimary, userSelect: 'none' }}>
+            Arabic isnad (narrator chain)
           </summary>
           <div
             dir="rtl"
@@ -369,7 +359,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
           data-testid={`hadith-english-${entry.id}`}
           style={{
             margin: 0,
-            fontSize: compact ? 13.5 : 14.5,
+            fontSize: 14,
             lineHeight: 1.68,
             color: textSecondary,
           }}
@@ -403,12 +393,12 @@ export const HadithCard: React.FC<HadithCardProps> = ({
       {/* Footer: Chapter Breadcrumb + Copy Citation */}
       <div
         style={{
-          paddingTop: 10,
+          paddingTop: 12,
           borderTop: `1px solid ${border}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 8,
           flexWrap: 'wrap',
         }}
       >
@@ -439,7 +429,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
           <span style={{ fontSize: 12, color: textMuted }}>{entry.book_title_en || entry.book_slug}</span>
         )}
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           {compact && onOpenHadith && (
             <button
               type="button"
@@ -449,13 +439,13 @@ export const HadithCard: React.FC<HadithCardProps> = ({
                 border: 'none',
                 background: 'transparent',
                 padding: '2px 4px',
-                color: isLight ? '#0F766E' : '#5EEAD4',
+                color: textPrimary,
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              Read full →
+              Read full Hadith
             </button>
           )}
           {!compact && (
@@ -468,10 +458,10 @@ export const HadithCard: React.FC<HadithCardProps> = ({
                   padding: '0 12px',
                   borderRadius: 8,
                   border: 'none',
-                  backgroundColor: '#348888',
-                  color: '#0B1212',
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -487,13 +477,14 @@ export const HadithCard: React.FC<HadithCardProps> = ({
                   borderRadius: 8,
                   border: `1px solid ${border}`,
                   backgroundColor: subtleBg,
-                  color: isLight ? '#0F766E' : '#6FB3B3',
+                  color: textPrimary,
                   fontSize: 12,
                   fontWeight: 600,
-                  cursor: 'pointer',
+                  opacity: sharingCard ? 0.5 : 1,
+                  cursor: sharingCard ? 'not-allowed' : 'pointer',
                 }}
               >
-                {sharingCard ? 'Rendering…' : 'Share Card'}
+                {sharingCard ? 'Rendering…' : 'Share card'}
               </button>
             </>
           )}
@@ -505,15 +496,15 @@ export const HadithCard: React.FC<HadithCardProps> = ({
               minHeight: 40,
               border: 'none',
               background: 'transparent',
-              padding: '2px 6px',
-              color: copied ? (isLight ? '#0F766E' : '#5EEAD4') : textMuted,
+              padding: '2px 8px',
+              color: copied ? ENCORE.stateSuccess : textMuted,
               fontSize: 12,
               fontWeight: 500,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
             }}
           >
-            {copied ? 'Copied ✓' : 'Copy Citation'}
+            {copied ? 'Copied ✓' : 'Copy citation'}
           </button>
         </div>
       </div>

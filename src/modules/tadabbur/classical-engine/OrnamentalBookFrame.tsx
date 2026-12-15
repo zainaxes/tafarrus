@@ -301,8 +301,8 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
   const isShortLandscape = viewportHeight < 460;
   const cornerSize = isCompact || isShortLandscape ? 26 : isMobile ? 30 : 38;
   const stripThickness = isCompact || isShortLandscape ? 13 : isMobile ? 15 : 18;
-  const safePadX = isCompact ? 10 : isMobile ? 13 : 24;
-  const safePadY = isShortLandscape ? 6 : isCompact ? 8 : isMobile ? 11 : 18;
+  const safePadX = isCompact ? 12 : isMobile ? 12 : 24;
+  const safePadY = isShortLandscape ? 8 : isCompact ? 8 : isMobile ? 12 : 16;
 
   const hashiyaLayout = resolveHashiyaLayoutMode(viewportWidth);
   const showSideHashiya = showHashiya && hashiyaLayout === 'side-margin';
@@ -328,13 +328,13 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
               flex: '0 0 32%',
               width: '32%',
               height: '100%',
-              padding: '12px 14px',
+              padding: '12px 16px',
             }
           : {
               flex: '0 0 45%',
               height: '45%',
               width: '100%',
-              padding: '8px 12px 10px',
+              padding: '8px 12px 12px',
             }),
       }}
     >
@@ -346,7 +346,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 8,
-          paddingBottom: 6,
+          paddingBottom: 8,
           marginBottom: 8,
           borderBottom: '1px solid var(--paper-highlight)',
         }}
@@ -356,7 +356,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
             fontSize: 12,
             fontWeight: 600,
             color: 'var(--paper-accent)',
-            letterSpacing: '0.03em',
+            letterSpacing: dir === 'rtl' ? 0 : '0.03em',
           }}
         >
           {hashiyaTitle || dict.hashiya}
@@ -371,7 +371,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
             style={{
               minWidth: 28,
               height: 28,
-              paddingInline: 6,
+              paddingInline: 8,
               borderRadius: 4,
               border: '1px solid var(--paper-border-secondary)',
               backgroundColor: 'transparent',
@@ -431,16 +431,16 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 10,
-            paddingBottom: isCompact ? 5 : 7,
-            marginBottom: isCompact ? 6 : 10,
+            gap: 8,
+            paddingBottom: isCompact ? 4 : 8,
+            marginBottom: isCompact ? 8 : 12,
             borderBottom: '1px solid var(--paper-highlight)',
             position: 'relative',
           }}
         >
           <div
             style={{
-              fontSize: isCompact ? 11.5 : 12.5,
+              fontSize: isCompact ? 12 : 13,
               fontWeight: 600,
               color: 'var(--paper-ink)',
               minWidth: 0,
@@ -520,7 +520,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
-        transition: 'max-width 180ms ease, background-color 180ms ease',
+        transition: 'max-width 180ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms cubic-bezier(0.2, 0, 0, 1)',
       }}
     >
       {/* Top Edge Strip */}
@@ -704,7 +704,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
                 height: '55%',
                 minHeight: 0,
                 width: '100%',
-                padding: `${safePadY}px ${safePadX}px ${Math.max(6, safePadY - 2)}px`,
+                padding: `${safePadY}px ${safePadX}px ${Math.max(4, safePadY - 4)}px`,
                 boxSizing: 'border-box',
                 overflow: 'hidden',
                 display: 'flex',
@@ -733,7 +733,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
                 style={{
                   width: 28,
                   height: 2,
-                  borderRadius: 1,
+                  borderRadius: 9999,
                   backgroundColor: 'var(--paper-border-primary)',
                   opacity: 0.75,
                 }}

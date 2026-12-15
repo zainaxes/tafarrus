@@ -47,7 +47,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
   const artWidth = shape === 'portrait' ? (compact ? 128 : 152) : cardWidth - 24;
   const artHeight = shape === 'portrait' ? (compact ? 192 : 228) : artWidth;
   const artRadius =
-    shape === 'circle' ? artWidth / 2 : 6;
+    shape === 'circle' ? artWidth / 2 : shape === 'portrait' ? 4 : 6;
   const resolvedVariant: ArtworkVariant =
     variant ||
     (shape === 'circle'
@@ -86,7 +86,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
           borderRadius: 8,
           backgroundColor: 'transparent',
           border: 'none',
-          transition: 'opacity 160ms ease',
+          transition: `opacity ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}`,
           cursor: 'pointer',
           display: 'flex',
           flexDirection: 'column',
@@ -100,8 +100,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
             width: artWidth,
             height: artHeight,
             borderRadius: artRadius,
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
-            marginBottom: 10,
+            marginBottom: 8,
             overflow: 'visible',
           }}
         >
@@ -128,10 +127,10 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
                 left: 8,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 5,
+                gap: 4,
                 backgroundColor: 'rgba(0, 0, 0, 0.78)',
                 borderRadius: 4,
-                padding: '3px 7px',
+                padding: '4px 8px',
               }}
             >
               <span
@@ -146,8 +145,8 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
               <span
                 style={{
                   color: '#FFFFFF',
-                  fontSize: 10,
-                  fontWeight: 700,
+                  fontSize: 11,
+                  fontWeight: 600,
                   letterSpacing: 0.6,
                 }}
               >
@@ -178,7 +177,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: '0 8px 20px rgba(0, 0, 0, 0.45)',
+                boxShadow: ENCORE.shadowMd,
                 padding: 0,
                 zIndex: Z_LAYERS.cardOverlay,
               }}
@@ -186,7 +185,8 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
               <Ionicons
                 name={isPlaying ? 'pause' : 'play'}
                 size={18}
-                color="#FFFFFF"
+                color={LAWAIH_TOKENS.accentOnPrimary}
+                aria-hidden={true}
                 style={isPlaying ? undefined : { marginLeft: 2 }}
               />
             </button>
@@ -244,7 +244,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
             style={{
               width: '100%',
               color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 14.5,
+              fontSize: 14,
               fontWeight: 600,
               lineHeight: rtlTitle ? 1.55 : 1.32,
               textAlign: uiAlign,
@@ -263,7 +263,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
               ...TABULAR_NUMS_STYLE,
               width: '100%',
               color: LAWAIH_TOKENS.textSubdued,
-              fontSize: 12.5,
+              fontSize: 12,
               fontWeight: 400,
               lineHeight: 1.4,
               marginTop: 4,
@@ -304,12 +304,13 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
         {onPlayPress && isPlaying ? (
           <TouchableOpacity
             style={styles.nativeFab}
+            accessibilityLabel={`Pause ${title}`}
             onPress={(e) => {
               e.stopPropagation();
               onPlayPress();
             }}
           >
-            <Ionicons name="pause" size={20} color="#FFFFFF" />
+            <Ionicons name="pause" size={20} color={ENCORE.accentOnPrimary} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -331,7 +332,7 @@ const styles = StyleSheet.create({
     borderRadius: ENCORE.radiusCard,
   },
   nativeArtWrap: {
-    marginBottom: 10,
+    marginBottom: 8,
     position: 'relative',
   },
   nativeFab: {
@@ -340,14 +341,14 @@ const styles = StyleSheet.create({
     bottom: 8,
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: ENCORE.accentGreen,
+    borderRadius: 9999,
+    backgroundColor: ENCORE.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nativeTitle: {
     color: ENCORE.textPrimary,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
   },
   nativeSub: {

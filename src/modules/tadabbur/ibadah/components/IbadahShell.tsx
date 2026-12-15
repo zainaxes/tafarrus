@@ -12,7 +12,8 @@
  */
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { getResolvedPalette } from '../../../../theme/tokens';
 import type {
   DuaCategoryId,
   DuaItem,
@@ -88,9 +89,8 @@ export const GuidesTabPlaceholder: React.FC = () => {
       data-testid="ibadah-guides-placeholder"
       className="ibadah-guides-placeholder"
     >
-      <BookOpen size={24} strokeWidth={1.5} aria-hidden="true" className="ibadah-placeholder-icon" />
-      <h2 className="ibadah-placeholder-title">Ibadah Guides</h2>
-      <p className="ibadah-placeholder-meta">17 Hanafi Worship Guides</p>
+      <h2 className="ibadah-placeholder-title">Ibadah guides</h2>
+      <p className="ibadah-placeholder-meta">17 Hanafi worship guides</p>
     </section>
   );
 };
@@ -218,27 +218,16 @@ const IbadahShellContent: React.FC<IbadahShellProps> = ({
   }, []);
 
   const themeVars = useMemo<React.CSSProperties>(() => {
-    if (theme === 'light') {
-      return {
-        '--bg-surface': '#FAF9F6',
-        '--bg-elevated': '#FFFFFF',
-        '--bg-elevated-hover': '#F3F1EC',
-        '--text-primary': '#1A1C1C',
-        '--text-secondary': '#575B5E',
-        '--brand-accent': '#155C59',
-        '--brand-accent-muted': 'rgba(21, 92, 89, 0.10)',
-        '--border-subtle': 'rgba(17, 18, 18, 0.10)',
-      } as React.CSSProperties;
-    }
+    const palette = getResolvedPalette(theme);
     return {
-      '--bg-surface': '#0A0B0C',
-      '--bg-elevated': '#141416',
-      '--bg-elevated-hover': '#1C1D20',
-      '--text-primary': '#E5E5E7',
-      '--text-secondary': '#9A9FA6',
-      '--brand-accent': '#348888',
-      '--brand-accent-muted': 'rgba(52, 136, 136, 0.16)',
-      '--border-subtle': 'rgba(255, 255, 255, 0.08)',
+      '--bg-surface': palette.bgCanvas,
+      '--bg-elevated': palette.bgElevated,
+      '--bg-elevated-hover': palette.bgSurfaceHover,
+      '--text-primary': palette.textPrimary,
+      '--text-secondary': palette.textSecondary,
+      '--brand-accent': palette.accentPrimary,
+      '--brand-accent-muted': palette.bgSurface,
+      '--border-subtle': palette.borderSubtle,
     } as React.CSSProperties;
   }, [theme]);
 
@@ -264,7 +253,7 @@ const IbadahShellContent: React.FC<IbadahShellProps> = ({
     if (subRoute.view === 'saved') {
       return {
         mode: 'saved' as const,
-        title: 'Saved Duas',
+        title: 'Saved duas',
         urduTitle: 'محفوظ دعائیں',
         duas: store.savedDuas,
       };
@@ -354,7 +343,7 @@ const IbadahShellContent: React.FC<IbadahShellProps> = ({
                     : 'ibadah-seg-btn'
                 }
               >
-                Ibadah Guides
+                Ibadah guides
               </button>
             </div>
 
@@ -464,7 +453,7 @@ const IbadahShellContent: React.FC<IbadahShellProps> = ({
                         data-testid="ibadah-search-empty"
                         className="ibadah-empty-state"
                       >
-                        No matching duas.
+                        No matching duas. Try another word or clear the search.
                       </div>
                     ) : (
                       matchedDuas.map((dua) => (

@@ -16,6 +16,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LAWAIH_TOKENS } from '../../../theme/tokens';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { NativePdfView } from '../../../components/NativePdfView';
 import {
@@ -65,7 +66,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
   onBack,
 }) => {
   const { dir, isRtl, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
 
   const displayTitle = normalizeBookTitle(book.title, 'Sunni Manuscript');
   const displayAuthor = normalizeAuthorName(book.author?.name, 'Verified Sunni Scholar');
@@ -227,20 +228,20 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
         style={{
           height: 34,
           maxWidth: '100%',
-          paddingInline: 10,
+          paddingInline: 12,
           borderRadius: 6,
           border: tocMenuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: 600,
           fontFamily: 'inherit',
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -249,7 +250,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {displayTitle}
         </span>
-        <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.75, flexShrink: 0 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75, flexShrink: 0 }}>
           ▾
         </span>
       </button>
@@ -271,15 +272,15 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.28)',
+            boxShadow: LAWAIH_TOKENS.shadowMd,
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
           }}
         >
-          <div style={{ paddingBottom: 6, borderBottom: '1px solid var(--paper-border-secondary)' }}>
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--paper-ink)' }}>
+          <div style={{ paddingBottom: 8, borderBottom: '1px solid var(--paper-border-secondary)' }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--paper-ink)' }}>
               {displayTitle}
             </div>
             <div style={{ fontSize: 11, color: 'var(--paper-ink-muted)', marginTop: 2 }}>
@@ -288,7 +289,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
           </div>
 
           <div>
-            <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
               {dict.tableOfContents}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -303,14 +304,14 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
                   }}
                   style={{
                     width: '100%',
-                    padding: '6px 8px',
-                    borderRadius: 5,
+                    padding: '8px 8px',
+                    borderRadius: 6,
                     border: 'none',
                     backgroundColor:
                       t.page === currentPage ? 'var(--paper-highlight)' : 'transparent',
                     color: t.page === currentPage ? 'var(--paper-accent)' : 'var(--paper-ink)',
                     fontSize: 12,
-                    fontWeight: t.page === currentPage ? 700 : 500,
+                    fontWeight: t.page === currentPage ? 600 : 500,
                     textAlign: 'start',
                     cursor: 'pointer',
                     fontFamily: 'inherit',
@@ -323,11 +324,11 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
           </div>
 
           <div>
-            <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
               {dict.bookmarks} ({formatNumber(bookmarks.length)})
             </div>
             {bookmarks.length === 0 ? (
-              <div style={{ fontSize: 11.5, color: 'var(--paper-ink-muted)', padding: '4px 6px' }}>
+              <div style={{ fontSize: 12, color: 'var(--paper-ink-muted)', padding: '4px 8px' }}>
                 —
               </div>
             ) : (
@@ -343,8 +344,8 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
                     }}
                     style={{
                       width: '100%',
-                      padding: '6px 8px',
-                      borderRadius: 5,
+                      padding: '8px 8px',
+                      borderRadius: 6,
                       border: 'none',
                       backgroundColor:
                         p === currentPage ? 'var(--paper-highlight)' : 'transparent',
@@ -356,7 +357,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
                       fontFamily: 'inherit',
                     }}
                   >
-                    ★ {dict.page} {formatNumber(p)}
+                    {dict.page} {formatNumber(p)}
                   </button>
                 ))}
               </div>
@@ -452,10 +453,10 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
                   color: 'var(--paper-ink-muted)',
                 }}
               >
-                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--paper-ink)' }}>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--paper-ink)' }}>
                   {displayTitle}
                 </div>
-                <div style={{ fontSize: 12.5 }}>{displayAuthor}</div>
+                <div style={{ fontSize: 13 }}>{displayAuthor}</div>
                 {book.description ? (
                   <p style={{ maxWidth: 520, fontSize: 13, lineHeight: 1.6, margin: 0 }}>
                     {book.description}

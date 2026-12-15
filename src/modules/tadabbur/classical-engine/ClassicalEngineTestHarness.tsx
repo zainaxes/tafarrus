@@ -196,7 +196,7 @@ const SAMPLE_VERSES: readonly SampleVerseData[] = [
       'There shall be no compulsion in acceptance of the religion. The right course has become clear from the wrong. So whoever disbelieves in false deities and believes in Allah has grasped the most trustworthy handhold with no break in it. And Allah is Hearing and Knowing.',
     hashiyaTitle: 'Al-Baqarah 2:256',
     hashiyaText:
-      'Al-Urwah al-Wuthqa ("the firmest handhold") is explained by Ibn Abbas and Mujahid as sincere faith and the testimony of Tawhid—an unbreakable bond anchored in clarity rather than coercion.',
+      'Al-Urwah al-Wuthqa ("the firmest handhold") is explained by Ibn Abbas and Mujahid as sincere faith and the testimony of Tawhid, an unbreakable bond anchored in clarity rather than coercion.',
     rootNote: 'الْعُرْوَةِ الْوُثْقَىٰ (w-th-q): A firm, unseverable covenant and secure refuge.',
   },
   {
@@ -370,7 +370,7 @@ export const ClassicalEngineTestHarness: React.FC<
           data-anchor-id={entry.item.anchorId}
           style={{
             paddingInline: 4,
-            paddingBottom: 10,
+            paddingBottom: 12,
             borderBottom: '1px solid var(--paper-highlight)',
             boxSizing: 'border-box',
           }}
@@ -408,7 +408,7 @@ export const ClassicalEngineTestHarness: React.FC<
               <span
                 style={{
                   display: 'inline-block',
-                  marginInlineStart: 6,
+                  marginInlineStart: 8,
                   color: 'var(--paper-ink-muted)',
                   fontSize: '0.62em',
                 }}
@@ -423,7 +423,7 @@ export const ClassicalEngineTestHarness: React.FC<
             <p
               dir={dir}
               style={{
-                margin: '6px 0 0',
+                margin: '8px 0 0',
                 fontSize: 'var(--reader-translation-size, 14px)',
                 lineHeight: 'var(--reader-translation-line-height, 1.56)',
                 color: 'var(--paper-ink-muted)',
@@ -431,9 +431,9 @@ export const ClassicalEngineTestHarness: React.FC<
               }}
             >
               {isContinuation && entry.segmentIndex === 0
-                ? `${formatNumber(verse.surah)}:${formatNumber(verse.ayah)} — `
+                ? `${formatNumber(verse.surah)}:${formatNumber(verse.ayah)}: `
                 : !isContinuation
-                ? `${formatNumber(verse.surah)}:${formatNumber(verse.ayah)} — `
+                ? `${formatNumber(verse.surah)}:${formatNumber(verse.ayah)}: `
                 : ''}
               {translationText}
             </p>
@@ -447,7 +447,7 @@ export const ClassicalEngineTestHarness: React.FC<
   const readerPagination = useDynamicReaderPagination({
     items: readerItems,
     renderItem: renderReaderItem,
-    itemGapPx: 10,
+    itemGapPx: 12,
     dir,
     layoutKey: `${fontStep}:${showTranslation}:${showHashiya}:${language}:${viewMode}`,
   });
@@ -505,8 +505,8 @@ export const ClassicalEngineTestHarness: React.FC<
         }}
         style={{
           height: 32,
-          paddingInline: 6,
-          borderRadius: 5,
+          paddingInline: 8,
+          borderRadius: 6,
           border: '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
@@ -525,7 +525,7 @@ export const ClassicalEngineTestHarness: React.FC<
 
   const filterSlot = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         {(['all', 'makki', 'madani'] as const).map((kind) => {
           const active = revelationFilter === kind;
           return (
@@ -536,8 +536,8 @@ export const ClassicalEngineTestHarness: React.FC<
               onClick={() => setRevelationFilter(kind)}
               style={{
                 height: 30,
-                paddingInline: 10,
-                borderRadius: 5,
+                paddingInline: 12,
+                borderRadius: 6,
                 border: active
                   ? '1px solid var(--paper-accent)'
                   : '1px solid var(--paper-border-secondary)',
@@ -555,7 +555,7 @@ export const ClassicalEngineTestHarness: React.FC<
       </div>
 
       {/* Quick RTL / LTR verification switch */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {(['en', 'ar', 'ur'] as const).map((code) => {
           const active = language === code;
           return (
@@ -566,14 +566,14 @@ export const ClassicalEngineTestHarness: React.FC<
               onClick={() => selectLanguage(code)}
               style={{
                 height: 28,
-                paddingInline: 9,
-                borderRadius: 5,
+                paddingInline: 8,
+                borderRadius: 6,
                 border: active
                   ? '1px solid var(--paper-accent)'
                   : '1px solid var(--paper-border-secondary)',
                 backgroundColor: active ? 'var(--paper-highlight)' : 'transparent',
                 color: 'var(--paper-ink)',
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: active ? 600 : 500,
                 cursor: 'pointer',
               }}
@@ -593,7 +593,7 @@ export const ClassicalEngineTestHarness: React.FC<
         selectorSlot={modeAndLangControls}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        searchPlaceholder={`${dict.search} ${dict.quran}...`}
+        searchPlaceholder={`${dict.search} ${dict.quran}…`}
         filterSlot={filterSlot}
         hasActiveFilter={revelationFilter !== 'all'}
         paperTheme={theme}
@@ -622,8 +622,8 @@ export const ClassicalEngineTestHarness: React.FC<
             style={{
               height: 32,
               maxWidth: '100%',
-              paddingInline: 6,
-              borderRadius: 5,
+              paddingInline: 8,
+              borderRadius: 6,
               border: '1px solid var(--paper-border-secondary)',
               backgroundColor: 'var(--paper-surface)',
               color: 'var(--paper-ink)',
@@ -638,7 +638,7 @@ export const ClassicalEngineTestHarness: React.FC<
             <option value={2}>
               {formatNumber(2)}. {currentSurahMeta[1]}
             </option>
-            <option value="mode:index">↳ {dict.allBooks} (Index)</option>
+            <option value="mode:index">{dict.allBooks} (Index)</option>
             <option value="lang:en">Lang: EN (LTR)</option>
             <option value="lang:ar">Lang: العربية (RTL)</option>
             <option value="lang:ur">Lang: اردو (RTL)</option>
@@ -675,7 +675,7 @@ export const ClassicalEngineTestHarness: React.FC<
             key={item.anchorId}
             data-testid={`hashiya-note-${item.anchorId}`}
             style={{
-              paddingBottom: 10,
+              paddingBottom: 12,
               borderBottom: '1px solid var(--paper-highlight)',
             }}
           >
@@ -755,7 +755,7 @@ export const ClassicalEngineTestHarness: React.FC<
                   textAlign: 'center',
                 }}
               >
-                <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--paper-ink)' }}>
+                <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--paper-ink)' }}>
                   {dict.noResults}
                 </span>
                 {searchQuery ? (
@@ -765,11 +765,11 @@ export const ClassicalEngineTestHarness: React.FC<
                     style={{
                       height: 32,
                       paddingInline: 12,
-                      borderRadius: 5,
+                      borderRadius: 6,
                       border: '1px solid var(--paper-accent)',
                       backgroundColor: 'transparent',
                       color: 'var(--paper-accent)',
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
@@ -811,7 +811,7 @@ export const ClassicalEngineTestHarness: React.FC<
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: 10,
+                      gap: 8,
                       cursor: 'pointer',
                       textAlign: 'start',
                       fontFamily: 'inherit',
@@ -822,7 +822,7 @@ export const ClassicalEngineTestHarness: React.FC<
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 10,
+                        gap: 8,
                         minWidth: 0,
                       }}
                     >
@@ -830,7 +830,7 @@ export const ClassicalEngineTestHarness: React.FC<
                         style={{
                           minWidth: 28,
                           height: 28,
-                          borderRadius: 5,
+                          borderRadius: 6,
                           border: '1px solid var(--paper-border-secondary)',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -865,7 +865,7 @@ export const ClassicalEngineTestHarness: React.FC<
                         </span>
                         <span
                           style={{
-                            fontSize: 11.5,
+                            fontSize: 12,
                             color: 'var(--paper-ink-muted)',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -901,7 +901,7 @@ export const ClassicalEngineTestHarness: React.FC<
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 10,
+                gap: 12,
                 width: '100%',
                 boxSizing: 'border-box',
               }}

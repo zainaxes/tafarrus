@@ -48,10 +48,10 @@ interface ExploreScreenProps {
 }
 
 const RELEASE_TYPE_LABELS: Record<string, string> = {
-  mushaf: 'Complete Mushaf',
-  series: 'Lecture Series',
+  mushaf: 'Complete mushaf',
+  series: 'Lecture series',
   album: 'Album',
-  kitab_audio: 'Audio Kitab',
+  kitab_audio: 'Audio kitab',
 };
 
 export const ExploreScreen: React.FC<ExploreScreenProps> = ({
@@ -182,14 +182,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   const pagePadding = isDesktop ? '24px 28px 64px' : '18px 16px 120px';
 
   const renderBreadcrumb = (currentLabel: string) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
       <button
         type="button"
         onClick={() => onNavigate('/explore')}
         style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 6,
           background: 'transparent',
           border: 'none',
           padding: 0,
@@ -199,10 +196,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           cursor: 'pointer',
         }}
       >
-        <Ionicons name="compass-outline" size={15} color={LAWAIH_TOKENS.accentPrimaryHover} />
-        <span>Explore</span>
+        Explore
       </button>
-      <Ionicons name="chevron-forward" size={14} color="#5E6666" />
+      <Ionicons aria-hidden={true} name="chevron-forward" size={14} color={LAWAIH_TOKENS.textSecondary} />
       <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13, fontWeight: 600 }}>{currentLabel}</span>
     </div>
   );
@@ -216,36 +212,28 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         display: 'flex',
         alignItems: 'center',
         height: 48,
-        backgroundColor: '#1C1D20',
-        border: '1px solid rgba(229, 229, 231, 0.08)',
+        backgroundColor: LAWAIH_TOKENS.bgSurface,
+        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
         borderRadius: 8,
         overflow: 'hidden',
         padding: 0,
         cursor: 'pointer',
         textAlign: 'left',
-        transition: 'background-color 140ms ease',
+        transition: 'background-color 120ms ease',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgCharcoal;
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = '#1C1D20';
+        e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurface;
       }}
     >
-      <div
-        style={{
-          width: 4,
-          height: '100%',
-          backgroundColor: tag.accent_hex || LAWAIH_TOKENS.accentPrimary,
-          flexShrink: 0,
-        }}
-      />
       <span
         dir="auto"
         style={{
           padding: '0 12px',
           color: LAWAIH_TOKENS.textPrimary,
-          fontSize: 13.5,
+          fontSize: 14,
           fontWeight: 600,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
@@ -282,7 +270,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           aspectRatio: '1 / 1',
           borderRadius: 8,
           overflow: 'hidden',
-          marginBottom: 10,
+          marginBottom: 12,
           backgroundColor: LAWAIH_TOKENS.bgSurface,
         }}
       >
@@ -307,9 +295,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: 'rgba(10, 11, 12, 0.36)',
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
             opacity: 0,
-            transition: 'opacity 160ms ease',
+            transition: 'opacity 180ms ease',
             pointerEvents: 'none',
           }}
         />
@@ -326,19 +314,19 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.45)',
+            boxShadow: LAWAIH_TOKENS.shadowMd,
             zIndex: Z_LAYERS.cardOverlay,
           }}
         >
-          <Ionicons name="play" size={16} color="#FFFFFF" style={{ marginLeft: 2 }} />
+          <Ionicons name="play" size={16} color={LAWAIH_TOKENS.accentOnPrimary} style={{ marginLeft: 2 }} />
         </div>
       </div>
       <div
         dir={getUiTextDir()}
         style={{
           color: LAWAIH_TOKENS.textHeading,
-          fontSize: 13.5,
-          fontWeight: 700,
+          fontSize: 14,
+          fontWeight: 600,
           lineHeight: 1.3,
           textAlign: getUiTextAlign(),
           display: '-webkit-box',
@@ -387,8 +375,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             style={{
               margin: '0 0 20px',
               color: LAWAIH_TOKENS.textHeading,
-              fontSize: isDesktop ? 30 : 24,
-              fontWeight: 800,
+              fontSize: isDesktop ? 32 : 24,
+              fontWeight: 600,
               letterSpacing: -0.5,
             }}
           >
@@ -406,31 +394,27 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   : width >= 640
                   ? 'repeat(2, minmax(0, 1fr))'
                   : '1fr',
-              gap: 14,
+              gap: 16,
               marginBottom: 32,
             }}
           >
             {[
               {
-                icon: 'disc-outline' as const,
                 title: 'New releases',
                 path: '/explore/new-releases',
                 soon: false,
               },
               {
-                icon: 'trending-up-outline' as const,
                 title: 'Charts',
                 path: '/explore/charts',
                 soon: false,
               },
               {
-                icon: 'compass-outline' as const,
                 title: 'Moods & genres',
                 path: '/explore/moods',
                 soon: false,
               },
               {
-                icon: 'school-outline' as const,
                 title: 'Courses',
                 path: '/courses',
                 soon: true,
@@ -446,18 +430,18 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 10,
+                  gap: 12,
                   minHeight: 56,
                   height: '100%',
                   padding: '14px 16px',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   cursor: 'pointer',
                   textAlign: 'left',
                   minWidth: 0,
                   boxSizing: 'border-box',
-                  transition: 'background-color 140ms ease, border-color 140ms ease',
+                  transition: 'background-color 120ms ease, border-color 120ms ease',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurfaceHover;
@@ -468,41 +452,31 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   e.currentTarget.style.borderColor = LAWAIH_TOKENS.borderSubtle;
                 }}
               >
-                <div
+                <span
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
+                    color: LAWAIH_TOKENS.textPrimary,
+                    fontSize: 16,
+                    fontWeight: 600,
+                    letterSpacing: '-0.015em',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
                     minWidth: 0,
                     flex: 1,
                   }}
                 >
-                  <Ionicons name={card.icon} size={20} color={LAWAIH_TOKENS.textPrimary} style={{ flexShrink: 0 }} />
-                  <span
-                    style={{
-                      color: '#F4F4F5',
-                      fontSize: 15,
-                      fontWeight: 700,
-                      letterSpacing: '-0.015em',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      minWidth: 0,
-                    }}
-                  >
-                    {card.title}
-                  </span>
-                </div>
+                  {card.title}
+                </span>
                 {card.soon ? (
                   <span
                     style={{
                       padding: '2px 8px',
                       borderRadius: 9999,
-                      backgroundColor: 'rgba(52, 136, 136, 0.2)',
-                      border: '1px solid rgba(52, 136, 136, 0.45)',
-                      color: '#6FB3B3',
-                      fontSize: 10.5,
-                      fontWeight: 700,
+                      backgroundColor: LAWAIH_TOKENS.bgSurface,
+                      border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                      color: LAWAIH_TOKENS.accentPrimary,
+                      fontSize: 11,
+                      fontWeight: 600,
                       flexShrink: 0,
                     }}
                   >
@@ -514,16 +488,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           </div>
 
           {/* Section: New Albums, Mushafs & Lecture Series */}
-          <section style={{ marginBottom: 34 }}>
+          <section style={{ marginBottom: 32 }}>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: 14,
+                marginBottom: 16,
               }}
             >
-              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 800 }}>
+              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600 }}>
                 New releases
               </h2>
               <button
@@ -531,16 +505,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 onClick={() => onNavigate('/explore/new-releases')}
                 style={{
                   background: 'transparent',
-                  border: '1px solid rgba(229, 229, 231, 0.14)',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   borderRadius: 9999,
                   padding: '5px 14px',
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                More
+                All releases
               </button>
             </div>
             <div
@@ -551,7 +525,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   : isDesktop
                   ? 'repeat(4, minmax(0, 1fr))'
                   : 'repeat(2, minmax(0, 1fr))',
-                gap: 14,
+                gap: 16,
               }}
             >
               {releases.slice(0, isWide ? 6 : 4).map(renderReleaseCard)}
@@ -559,16 +533,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           </section>
 
           {/* Section: Moods & Occasions */}
-          <section style={{ marginBottom: 34 }}>
+          <section style={{ marginBottom: 32 }}>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: 14,
+                marginBottom: 16,
               }}
             >
-              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 800 }}>
+              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600 }}>
                 Moods & occasions
               </h2>
               <button
@@ -576,11 +550,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 onClick={() => onNavigate('/explore/moods')}
                 style={{
                   background: 'transparent',
-                  border: '1px solid rgba(229, 229, 231, 0.14)',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   borderRadius: 9999,
                   padding: '5px 14px',
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -596,7 +570,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   : isDesktop
                   ? 'repeat(3, minmax(0, 1fr))'
                   : 'repeat(2, minmax(0, 1fr))',
-                gap: 10,
+                gap: 12,
               }}
             >
               {quickMoods.map(renderMoodTile)}
@@ -604,16 +578,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           </section>
 
           {/* Section: Trending Worldwide */}
-          <section style={{ marginBottom: 34 }}>
+          <section style={{ marginBottom: 32 }}>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: 14,
+                marginBottom: 16,
               }}
             >
-              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 800 }}>
+              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600 }}>
                 Trending on Taffarus
               </h2>
               <button
@@ -621,11 +595,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 onClick={() => onNavigate('/explore/charts')}
                 style={{
                   background: 'transparent',
-                  border: '1px solid rgba(229, 229, 231, 0.14)',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   borderRadius: 9999,
                   padding: '5px 14px',
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -635,9 +609,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </div>
             <div
               style={{
-                backgroundColor: '#141416',
-                border: '1px solid rgba(229, 229, 231, 0.08)',
-                borderRadius: 10,
+                backgroundColor: LAWAIH_TOKENS.bgElevated,
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                borderRadius: 12,
                 padding: '6px 8px',
               }}
             >
@@ -656,7 +630,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               ))}
               {homeLoading && trending.length === 0 ? (
                 <div style={{ padding: 24, textAlign: 'center', color: LAWAIH_TOKENS.textSubdued, fontSize: 13 }}>
-                  Loading verified trending recordings...
+                  Loading trending recordings...
                 </div>
               ) : null}
             </div>
@@ -670,10 +644,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  marginBottom: 14,
+                  marginBottom: 16,
                 }}
               >
-                <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: 800 }}>
+                <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: 600 }}>
                   Books highlights
                 </h2>
                 <button
@@ -681,11 +655,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   onClick={() => onNavigate('/books')}
                   style={{
                     background: 'transparent',
-                    border: '1px solid rgba(229, 229, 231, 0.14)',
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                     borderRadius: 9999,
                     padding: '5px 14px',
                     color: LAWAIH_TOKENS.textPrimary,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -727,7 +701,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                         aspectRatio: '3 / 4',
                         borderRadius: 8,
                         overflow: 'hidden',
-                        marginBottom: 10,
+                        marginBottom: 12,
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                       }}
                     >
@@ -746,9 +720,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                         style={{
                           position: 'absolute',
                           inset: 0,
-                          backgroundColor: 'rgba(10, 11, 12, 0.36)',
+                          backgroundColor: LAWAIH_TOKENS.bgSurface,
                           opacity: 0,
-                          transition: 'opacity 160ms ease',
+                          transition: 'opacity 180ms ease',
                           pointerEvents: 'none',
                         }}
                       />
@@ -757,8 +731,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       dir={getUiTextDir()}
                       style={{
                         color: LAWAIH_TOKENS.textHeading,
-                        fontSize: 13.5,
-                        fontWeight: 700,
+                        fontSize: 14,
+                        fontWeight: 600,
                         lineHeight: 1.35,
                         textAlign: getUiTextAlign(),
                         display: '-webkit-box',
@@ -799,7 +773,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     const filters: { id: typeof releaseFilter; label: string }[] = [
       { id: 'all', label: 'All' },
       { id: 'mushaf', label: 'Mushafs' },
-      { id: 'series', label: 'Lecture Series' },
+      { id: 'series', label: 'Lecture series' },
       { id: 'album', label: 'Albums' },
       { id: 'single', label: 'Singles' },
       { id: 'book', label: 'Books' },
@@ -809,7 +783,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       <div style={{ minHeight: '100%', backgroundColor: LAWAIH_TOKENS.bgCanvas, padding: pagePadding }}>
         <div style={{ maxWidth: 1280, margin: '0 auto' }}>
           {renderBreadcrumb('New releases')}
-          <h1 style={{ margin: '0 0 16px', color: LAWAIH_TOKENS.textPrimary, fontSize: 28, fontWeight: 800 }}>
+          <h1 style={{ margin: '0 0 16px', color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 600 }}>
             New releases
           </h1>
 
@@ -825,9 +799,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   style={{
                     padding: '7px 14px',
                     borderRadius: 9999,
-                    border: `1px solid ${active ? LAWAIH_TOKENS.accentPrimary : 'rgba(229, 229, 231, 0.1)'}`,
-                    backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : '#1C1D20',
-                    color: active ? '#FFFFFF' : LAWAIH_TOKENS.textPrimary,
+                    border: `1px solid ${active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderSubtle}`,
+                    backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
+                    color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -850,11 +824,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   : isDesktop
                   ? 'repeat(4, minmax(0, 1fr))'
                   : 'repeat(2, minmax(0, 1fr))',
-                gap: 14,
+                gap: 16,
               }}
             >
               {Array.from({ length: isDesktop ? 8 : 4 }).map((_, idx) => (
-                <div key={idx} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div key={idx} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <SkeletonBlock width="100%" height={180} borderRadius={8} />
                   <SkeletonBlock width="80%" height={14} borderRadius={4} />
                   <SkeletonBlock width="55%" height={12} borderRadius={4} />
@@ -865,8 +839,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             <>
               {newReleasesData.releases.length > 0 ? (
                 <section style={{ marginBottom: 32 }}>
-                  <h2 style={{ margin: '0 0 14px', color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: 700 }}>
-                    Albums, Mushafs & Series
+                  <h2 style={{ margin: '0 0 14px', color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: 600 }}>
+                    Albums, mushafs & series
                   </h2>
                   <div
                     style={{
@@ -876,7 +850,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                         : isDesktop
                         ? 'repeat(4, minmax(0, 1fr))'
                         : 'repeat(2, minmax(0, 1fr))',
-                      gap: 14,
+                      gap: 16,
                     }}
                   >
                     {newReleasesData.releases.map(renderReleaseCard)}
@@ -886,14 +860,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
               {newReleasesData.singles.length > 0 ? (
                 <section style={{ marginBottom: 32 }}>
-                  <h2 style={{ margin: '0 0 14px', color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: 700 }}>
-                    Recent Recordings
+                  <h2 style={{ margin: '0 0 14px', color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: 600 }}>
+                    Recent recordings
                   </h2>
                   <div
                     style={{
-                      backgroundColor: '#141416',
-                      border: '1px solid rgba(229, 229, 231, 0.08)',
-                      borderRadius: 10,
+                      backgroundColor: LAWAIH_TOKENS.bgElevated,
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      borderRadius: 12,
                       padding: '6px 8px',
                     }}
                   >
@@ -916,8 +890,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
               {newReleasesData.books.length > 0 ? (
                 <section>
-                  <h2 style={{ margin: '0 0 14px', color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 700 }}>
-                    Newly Added Books
+                  <h2 style={{ margin: '0 0 14px', color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
+                    Newly added books
                   </h2>
                   <div
                     style={{
@@ -953,7 +927,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                             aspectRatio: '3 / 4',
                             borderRadius: 8,
                             overflow: 'hidden',
-                            marginBottom: 10,
+                            marginBottom: 12,
                             backgroundColor: LAWAIH_TOKENS.bgSurface,
                           }}
                         >
@@ -972,9 +946,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                             style={{
                               position: 'absolute',
                               inset: 0,
-                              backgroundColor: 'rgba(10, 11, 12, 0.36)',
+                              backgroundColor: LAWAIH_TOKENS.bgSurface,
                               opacity: 0,
-                              transition: 'opacity 160ms ease',
+                              transition: 'opacity 180ms ease',
                               pointerEvents: 'none',
                             }}
                           />
@@ -983,8 +957,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           dir={getUiTextDir()}
                           style={{
                             color: LAWAIH_TOKENS.textHeading,
-                            fontSize: 13.5,
-                            fontWeight: 700,
+                            fontSize: 14,
+                            fontWeight: 600,
                             textAlign: getUiTextAlign(),
                             display: '-webkit-box',
                             WebkitLineClamp: 2,
@@ -1044,34 +1018,29 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               marginBottom: 20,
             }}
           >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <h1 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 28, fontWeight: 800 }}>
-                  Charts
-                </h1>
-                {chartCountry !== 'GLOBAL' && chartIsGlobalFallback ? (
-                  <span
-                    style={{
-                      padding: '3px 10px',
-                      borderRadius: 9999,
-                      border: '1px solid rgba(111, 179, 179, 0.28)',
-                      backgroundColor: 'rgba(52, 136, 136, 0.14)',
-                      color: LAWAIH_TOKENS.accentPrimaryHover,
-                      fontSize: 11.5,
-                      fontWeight: 700,
-                    }}
-                  >
-                    Showing Global fallback
-                  </span>
-                ) : null}
-              </div>
-              <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13, marginTop: 4 }}>
-                Automated Ahl-us-Sunnah listening rankings updated every 6 hours
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <h1 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 600 }}>
+                Charts
+              </h1>
+              {chartCountry !== 'GLOBAL' && chartIsGlobalFallback ? (
+                <span
+                  style={{
+                    padding: '3px 10px',
+                    borderRadius: 9999,
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    color: LAWAIH_TOKENS.accentPrimaryHover,
+                    fontSize: 12,
+                    fontWeight: 600,
+                  }}
+                >
+                  Showing global fallback
+                </span>
+              ) : null}
             </div>
 
             {/* Country Selector + Play Top Chart */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <select
                 aria-label="Select chart region"
                 value={chartCountry}
@@ -1080,17 +1049,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   height: 36,
                   padding: '0 14px',
                   borderRadius: 9999,
-                  border: '1px solid rgba(229, 229, 231, 0.14)',
-                  backgroundColor: '#1C1D20',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  outline: 'none',
                 }}
               >
                 {chartCountries.map((c) => (
-                  <option key={c.code} value={c.code} style={{ backgroundColor: '#1C1D20', color: LAWAIH_TOKENS.textPrimary }}>
+                  <option key={c.code} value={c.code} style={{ backgroundColor: LAWAIH_TOKENS.bgSurface, color: LAWAIH_TOKENS.textPrimary }}>
                     {c.label}
                   </option>
                 ))}
@@ -1106,16 +1074,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     borderRadius: 9999,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                    color: '#FFFFFF',
+                    color: LAWAIH_TOKENS.accentOnPrimary,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 6,
+                    gap: 8,
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name="play" size={14} color="#FFFFFF" />
+                  <Ionicons aria-hidden={true} name="play" size={14} color={LAWAIH_TOKENS.accentOnPrimary} />
                   <span>Play chart</span>
                 </button>
               ) : null}
@@ -1136,10 +1104,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             <div
               style={{
                 display: 'inline-flex',
-                backgroundColor: '#1C1D20',
-                border: '1px solid rgba(229, 229, 231, 0.08)',
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 borderRadius: 9999,
-                padding: 3,
+                padding: 4,
                 gap: 2,
               }}
             >
@@ -1155,9 +1123,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       borderRadius: 9999,
                       border: 'none',
                       backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : 'transparent',
-                      color: active ? '#FFFFFF' : LAWAIH_TOKENS.textSecondary,
-                      fontSize: 12.5,
-                      fontWeight: 700,
+                      color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textSecondary,
+                      fontSize: 13,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       textTransform: 'capitalize',
                     }}
@@ -1170,8 +1138,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
             <div style={{ display: 'inline-flex', gap: 8 }}>
               {[
-                { id: 'tracks' as const, label: 'Top 100 Tracks' },
-                { id: 'creators' as const, label: 'Top Creators' },
+                { id: 'tracks' as const, label: 'Top 100 tracks' },
+                { id: 'creators' as const, label: 'Top creators' },
               ].map((t) => {
                 const active = chartType === t.id;
                 return (
@@ -1182,11 +1150,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     style={{
                       padding: '6px 14px',
                       borderRadius: 9999,
-                      border: `1px solid ${active ? LAWAIH_TOKENS.accentPrimaryHover : 'rgba(229, 229, 231, 0.1)'}`,
-                      backgroundColor: active ? 'rgba(52, 136, 136, 0.2)' : '#1C1D20',
+                      border: `1px solid ${active ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.borderSubtle}`,
+                      backgroundColor: active ? LAWAIH_TOKENS.bgSurfaceHover : LAWAIH_TOKENS.bgSurface,
                       color: active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
-                      fontSize: 12.5,
-                      fontWeight: 700,
+                      fontSize: 13,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -1200,8 +1168,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           {/* Chart Body */}
           <div
             style={{
-              backgroundColor: '#141416',
-              border: '1px solid rgba(229, 229, 231, 0.08)',
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               borderRadius: 12,
               overflow: 'hidden',
             }}
@@ -1209,13 +1177,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             {chartsLoading ? (
               <div
                 data-testid="explore-charts-skeleton"
-                style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}
+                style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}
               >
                 {Array.from({ length: 8 }).map((_, idx) => (
                   <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <SkeletonBlock width={32} height={18} borderRadius={4} />
                     <SkeletonBlock width={44} height={44} borderRadius={6} />
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <SkeletonBlock width="62%" height={14} borderRadius={4} />
                       <SkeletonBlock width="38%" height={11} borderRadius={4} />
                     </div>
@@ -1224,7 +1192,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </div>
             ) : chartType === 'tracks' ? (
               chartTrackItems.length === 0 ? (
-                <div style={{ padding: 48, textAlign: 'center', color: LAWAIH_TOKENS.textSubdued, fontSize: 13.5 }}>
+                <div style={{ padding: 48, textAlign: 'center', color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
                   No ranked tracks available for this window yet. Try switching region to Global.
                 </div>
               ) : (
@@ -1232,7 +1200,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   const t = entry.track;
                   const isActive = playback.currentTrack?.id === t.id;
                   const deltaColor =
-                    entry.rank_delta > 0 ? LAWAIH_TOKENS.accentPrimaryHover : entry.rank_delta < 0 ? LAWAIH_TOKENS.textSubdued : '#5E6666';
+                    entry.rank_delta > 0 ? LAWAIH_TOKENS.accentPrimaryHover : entry.rank_delta < 0 ? LAWAIH_TOKENS.textSubdued : LAWAIH_TOKENS.textSecondary;
                   const deltaGlyph =
                     entry.rank_delta > 0 ? `▲ ${entry.rank_delta}` : entry.rank_delta < 0 ? `▼ ${Math.abs(entry.rank_delta)}` : '•';
 
@@ -1245,12 +1213,12 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                         alignItems: 'center',
                         gap: 12,
                         padding: '10px 14px',
-                        borderBottom: '1px solid rgba(229, 229, 231, 0.06)',
-                        backgroundColor: isActive ? 'rgba(52, 136, 136, 0.12)' : 'transparent',
+                        borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        backgroundColor: isActive ? LAWAIH_TOKENS.bgSurface : 'transparent',
                         cursor: 'pointer',
                       }}
                       onMouseEnter={(e) => {
-                        if (!isActive) e.currentTarget.style.backgroundColor = '#1C1D20';
+                        if (!isActive) e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurface;
                       }}
                       onMouseLeave={(e) => {
                         if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
@@ -1271,12 +1239,12 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           style={{
                             color: isActive ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
                             fontSize: 14,
-                            fontWeight: 800,
+                            fontWeight: 600,
                           }}
                         >
                           {entry.rank}
                         </span>
-                        <span style={{ color: deltaColor, fontSize: 10.5, fontWeight: 700 }}>
+                        <span style={{ color: deltaColor, fontSize: 11, fontWeight: 600 }}>
                           {deltaGlyph}
                         </span>
                       </div>
@@ -1331,7 +1299,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           style={{
                             ...TABULAR_NUMS_STYLE,
                             color: LAWAIH_TOKENS.textSubdued,
-                            fontSize: 12.5,
+                            fontSize: 13,
                             flexShrink: 0,
                           }}
                         >
@@ -1369,7 +1337,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 })
               )
             ) : chartCreatorItems.length === 0 ? (
-              <div style={{ padding: 48, textAlign: 'center', color: LAWAIH_TOKENS.textSubdued, fontSize: 13.5 }}>
+              <div style={{ padding: 48, textAlign: 'center', color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
                 No ranked scholars available for this region yet. Try switching region to Global.
               </div>
             ) : (
@@ -1386,16 +1354,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       width: '100%',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 14,
+                      gap: 16,
                       padding: '12px 16px',
                       border: 'none',
-                      borderBottom: '1px solid rgba(229, 229, 231, 0.06)',
+                      borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                       backgroundColor: 'transparent',
                       cursor: 'pointer',
                       textAlign: 'left',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = '#1C1D20';
+                      e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurface;
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = 'transparent';
@@ -1408,7 +1376,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                         textAlign: 'center',
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
-                        fontWeight: 800,
+                        fontWeight: 600,
                         flexShrink: 0,
                       }}
                     >
@@ -1429,8 +1397,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       <div
                         style={{
                           color: LAWAIH_TOKENS.textPrimary,
-                          fontSize: 14.5,
-                          fontWeight: 700,
+                          fontSize: 14,
+                          fontWeight: 600,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -1443,7 +1411,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                         {c.monthly_listeners_display ? ` · ${c.monthly_listeners_display}` : ''}
                       </div>
                     </div>
-                    <Ionicons name="chevron-forward" size={17} color={LAWAIH_TOKENS.textSubdued} />
+                    <Ionicons aria-hidden={true} name="chevron-forward" size={17} color={LAWAIH_TOKENS.textSubdued} />
                   </button>
                 );
               })
@@ -1459,9 +1427,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   // ==========================================================================
   if (mode === 'moods') {
     const groups: { title: string; items: ExploreTag[] }[] = [
-      { title: 'Moods & Spiritual States', items: groupedTags.mood },
-      { title: 'Islamic Occasions', items: groupedTags.occasion },
-      { title: 'Genres & Categories', items: groupedTags.genre },
+      { title: 'Moods & spiritual states', items: groupedTags.mood },
+      { title: 'Islamic occasions', items: groupedTags.occasion },
+      { title: 'Genres & categories', items: groupedTags.genre },
       { title: 'Languages', items: groupedTags.language },
     ];
 
@@ -1469,13 +1437,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       <div style={{ minHeight: '100%', backgroundColor: LAWAIH_TOKENS.bgCanvas, padding: pagePadding }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           {renderBreadcrumb('Moods & genres')}
-          <h1 style={{ margin: '0 0 24px', color: LAWAIH_TOKENS.textPrimary, fontSize: 28, fontWeight: 800 }}>
+          <h1 style={{ margin: '0 0 24px', color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 600 }}>
             Moods & genres
           </h1>
 
           {groups.map((grp) => (
             <section key={grp.title} style={{ marginBottom: 28 }}>
-              <h2 style={{ margin: '0 0 12px', color: LAWAIH_TOKENS.textPrimary, fontSize: 17, fontWeight: 700 }}>
+              <h2 style={{ margin: '0 0 12px', color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: 600 }}>
                 {grp.title}
               </h2>
               <div
@@ -1486,7 +1454,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     : isDesktop
                     ? 'repeat(3, minmax(0, 1fr))'
                     : 'repeat(2, minmax(0, 1fr))',
-                  gap: 10,
+                  gap: 12,
                 }}
               >
                 {grp.items.map(renderMoodTile)}
@@ -1518,26 +1486,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             justifyContent: 'space-between',
             gap: 16,
             padding: '20px 22px',
-            backgroundColor: '#141416',
-            border: '1px solid rgba(229, 229, 231, 0.08)',
-            borderLeft: `4px solid ${tag?.accent_hex || LAWAIH_TOKENS.accentPrimary}`,
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             borderRadius: 12,
-            marginBottom: 22,
+            marginBottom: 24,
           }}
         >
           <div>
-            <div
-              style={{
-                color: LAWAIH_TOKENS.accentPrimaryHover,
-                fontSize: 11.5,
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: 0.9,
-              }}
-            >
-              {tag?.group_type || 'Curated'}
-            </div>
-            <h1 style={{ margin: '4px 0 4px', color: LAWAIH_TOKENS.textPrimary, fontSize: 26, fontWeight: 800 }}>
+            <h1 style={{ margin: '0 0 4px', color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 600 }}>
               {tag?.label || moodSlug}
             </h1>
             <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13 }}>
@@ -1545,7 +1501,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <button
               type="button"
               disabled={moodTracks.length === 0}
@@ -1556,16 +1512,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 borderRadius: 9999,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                color: '#FFFFFF',
-                fontSize: 13.5,
-                fontWeight: 700,
+                color: LAWAIH_TOKENS.accentOnPrimary,
+                fontSize: 14,
+                fontWeight: 600,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 7,
+                gap: 8,
                 cursor: moodTracks.length > 0 ? 'pointer' : 'default',
               }}
             >
-              <Ionicons name="play" size={15} color="#FFFFFF" />
+              <Ionicons aria-hidden={true} name="play" size={15} color={LAWAIH_TOKENS.accentOnPrimary} />
               <span>Play all</span>
             </button>
             <button
@@ -1576,18 +1532,18 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 height: 38,
                 padding: '0 16px',
                 borderRadius: 9999,
-                border: '1px solid rgba(229, 229, 231, 0.14)',
-                backgroundColor: '#1C1D20',
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
                 fontWeight: 600,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 7,
+                gap: 8,
                 cursor: moodTracks.length > 0 ? 'pointer' : 'default',
               }}
             >
-              <Ionicons name="radio-outline" size={15} color={LAWAIH_TOKENS.accentPrimaryHover} />
+              <Ionicons aria-hidden={true} name="radio-outline" size={15} color={LAWAIH_TOKENS.accentPrimaryHover} />
               <span>Start mix</span>
             </button>
           </div>
@@ -1595,15 +1551,15 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
         <div
           style={{
-            backgroundColor: '#141416',
-            border: '1px solid rgba(229, 229, 231, 0.08)',
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             borderRadius: 12,
             padding: '6px 8px',
           }}
         >
           {moodLoading ? (
             <div style={{ padding: 36, textAlign: 'center', color: LAWAIH_TOKENS.textSubdued, fontSize: 13 }}>
-              Loading curated tracks...
+              Loading tracks…
             </div>
           ) : moodTracks.length === 0 ? (
             <div style={{ padding: 36, textAlign: 'center', color: LAWAIH_TOKENS.textSubdued, fontSize: 13 }}>

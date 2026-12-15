@@ -117,8 +117,8 @@ export const LazyOfficialVideoPlayer: React.FC<LazyOfficialVideoPlayerProps> = (
           <WifiOff size={14} aria-hidden="true" />
           <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
             {isUrdu
-              ? 'آف لائن — ویڈیو کے لیے انٹرنیٹ درکار ہے'
-              : 'Offline — Video requires internet'}
+              ? 'آف لائن، ویڈیو کے لیے انٹرنیٹ درکار ہے'
+              : 'Offline. Video requires internet.'}
           </span>
         </button>
       </div>
@@ -138,7 +138,7 @@ export const LazyOfficialVideoPlayer: React.FC<LazyOfficialVideoPlayerProps> = (
           <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
             {isUrdu
               ? `مستند شرعی ویڈیو دیکھیں · ${clipLabel || scholarName}`
-              : `Watch Official Ruling · ${clipLabel ? `${clipLabel} · ${scholarName}` : scholarName}`}
+              : `Watch official ruling · ${clipLabel ? `${clipLabel} · ${scholarName}` : scholarName}`}
           </span>
         </button>
       ) : (

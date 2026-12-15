@@ -3,11 +3,12 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { ENCORE } from '../../constants/encoreTheme';
 
 export const EqualizerBars: React.FC<{ color?: string }> = ({
-  color = ENCORE.accentGreen,
+  color = ENCORE.accentPrimary,
 }) => {
   if (Platform.OS === 'web') {
     return (
       <div
+        role="img"
         aria-label="Playing"
         style={{
           display: 'inline-flex',

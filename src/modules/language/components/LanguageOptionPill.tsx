@@ -13,6 +13,7 @@
  */
 
 import React from 'react';
+import { LAWAIH_TOKENS, MOTION } from '../../../theme/tokens';
 import type {
   AppLanguageCode,
   ContentLanguageCode,
@@ -63,20 +64,22 @@ export function LanguageOptionPill<
         flex: '1 1 0',
         minWidth: 132,
         minHeight: 48,
-        padding: '10px 14px',
-        borderRadius: 10,
-        border: selected ? '1.5px solid #348888' : '1px solid #242528',
-        backgroundColor: selected ? '#162424' : '#1C1D20',
-        color: '#E5E5E7',
+        padding: '12px 16px',
+        borderRadius: 8,
+        border: selected
+          ? `1.5px solid ${LAWAIH_TOKENS.accentPrimary}`
+          : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+        backgroundColor: selected ? LAWAIH_TOKENS.bgCharcoal : LAWAIH_TOKENS.bgSurface,
+        color: LAWAIH_TOKENS.textPrimary,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: 10,
+        gap: 8,
         cursor: 'pointer',
         overflow: 'visible',
         letterSpacing: isUrdu ? 0 : undefined,
         textAlign: 'start',
-        transition: 'background-color 150ms ease, border-color 150ms ease',
+        transition: `background-color ${MOTION.base}ms ${MOTION.easing}, border-color ${MOTION.base}ms ${MOTION.easing}`,
         boxSizing: 'border-box',
       }}
     >
@@ -97,8 +100,8 @@ export function LanguageOptionPill<
           as="span"
           className={isUrdu ? 'lawaih-script-urdu' : 'lawaih-script-latin'}
           style={{
-            color: '#E5E5E7',
-            fontWeight: selected ? 700 : 500,
+            color: LAWAIH_TOKENS.textPrimary,
+            fontWeight: selected ? 600 : 500,
             paddingTop: isUrdu ? 4 : 0,
             paddingBottom: isUrdu ? 4 : 0,
             minHeight: isUrdu ? 32 : undefined,
@@ -113,10 +116,10 @@ export function LanguageOptionPill<
           <span
             dir="ltr"
             style={{
-              fontSize: 11.5,
+              fontSize: 12,
               lineHeight: 1.3,
-              color: '#8E9696',
-              fontFamily: 'var(--lawaih-font-ui, system-ui, -apple-system, sans-serif)',
+              color: LAWAIH_TOKENS.textSecondary,
+              fontFamily: LAWAIH_TOKENS.fontSans,
               unicodeBidi: 'isolate',
             }}
           >
@@ -130,10 +133,12 @@ export function LanguageOptionPill<
         style={{
           width: 18,
           height: 18,
-          borderRadius: 999,
+          borderRadius: 9999,
           flexShrink: 0,
-          border: selected ? '1.5px solid #348888' : '1.5px solid #3A3D42',
-          backgroundColor: selected ? '#348888' : 'transparent',
+          border: selected
+            ? `1.5px solid ${LAWAIH_TOKENS.accentPrimary}`
+            : `1.5px solid ${LAWAIH_TOKENS.borderStrong}`,
+          backgroundColor: selected ? LAWAIH_TOKENS.accentPrimary : 'transparent',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -145,8 +150,8 @@ export function LanguageOptionPill<
             style={{
               width: 6,
               height: 6,
-              borderRadius: 999,
-              backgroundColor: '#0A0B0C',
+              borderRadius: 9999,
+              backgroundColor: LAWAIH_TOKENS.accentOnPrimary,
             }}
           />
         ) : null}

@@ -177,15 +177,15 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 14,
+          gap: 12,
           marginBottom: 20,
         }}
       >
-        <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 28, fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>
+        <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 700, margin: 0, letterSpacing: '-0.02em' }}>
           Creator Studio
         </h1>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <select
             aria-label="Select Profile"
             value={selectedScholarId}
@@ -216,11 +216,11 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               height: 36,
               padding: '0 16px',
               borderRadius: 9999,
-              border: 'none',
-              backgroundColor: creatorAccessToken ? 'rgba(52, 136, 136,0.14)' : '#FFFFFF',
-              color: creatorAccessToken ? ENCORE.accentGreen : LAWAIH_TOKENS.bgVoid,
+              border: creatorAccessToken ? `1px solid ${ENCORE.borderSubtle}` : 'none',
+              backgroundColor: creatorAccessToken ? ENCORE.bgSurface : ENCORE.accentPrimary,
+              color: creatorAccessToken ? ENCORE.textPrimary : ENCORE.accentOnPrimary,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -230,7 +230,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 22 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 24 }}>
         {(
           [
             { key: 'analytics', label: 'Overview' },
@@ -248,10 +248,10 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                 padding: '0 16px',
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: active ? '#FFFFFF' : LAWAIH_TOKENS.bgCharcoal,
-                color: active ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
+                backgroundColor: active ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
+                color: active ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -274,27 +274,13 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-            <h2 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: 700, margin: 0 }}>
-              Earnings &amp; Patronage
+            <h2 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: 600, margin: 0 }}>
+              Earnings &amp; patronage
             </h2>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
-                color: ENCORE.textSecondary,
-                backgroundColor: 'rgba(255,255,255,0.06)',
-                padding: '4px 10px',
-                borderRadius: 9999,
-              }}
-            >
-              Plus Payouts Coming Soon
-            </span>
           </div>
 
           {!creatorAccessToken ? (
-            <div style={{ padding: 16, borderRadius: 8, backgroundColor: LAWAIH_TOKENS.bgBase, color: ENCORE.textSecondary, fontSize: 13.5 }}>
+            <div style={{ padding: 16, borderRadius: 8, backgroundColor: LAWAIH_TOKENS.bgBase, color: ENCORE.textSecondary, fontSize: 14 }}>
               Sign in via the Creator Portal to view your monthly statement.
             </div>
           ) : payoutLoading ? (
@@ -302,28 +288,28 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
           ) : (
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
-                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 14 }}>
-                  <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>Total Payout</div>
-                  <div style={{ color: ENCORE.accentGreen, fontSize: 22, fontWeight: 800, marginTop: 4 }}>
+                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 16 }}>
+                  <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>Total payout</div>
+                  <div style={{ color: ENCORE.accentPrimary, fontSize: 20, fontWeight: 600, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
                     ${((payoutData?.lifetime_payout_cents || 0) / 100).toFixed(2)}
                   </div>
                 </div>
-                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 14 }}>
+                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 16 }}>
                   <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>Patronage</div>
-                  <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 22, fontWeight: 800, marginTop: 4 }}>
+                  <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
                     ${((payoutData?.lifetime_patronage_cents || 0) / 100).toFixed(2)}
                   </div>
                 </div>
-                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 14 }}>
+                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 16 }}>
                   <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>Periods</div>
-                  <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 22, fontWeight: 800, marginTop: 4 }}>
+                  <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
                     {payoutData?.ledger?.length || 0}
                   </div>
                 </div>
               </div>
 
               {!payoutData?.ledger?.length ? (
-                <div style={{ padding: 14, borderRadius: 8, backgroundColor: LAWAIH_TOKENS.bgBase, color: ENCORE.textSecondary, fontSize: 13 }}>
+                <div style={{ padding: 16, borderRadius: 8, backgroundColor: LAWAIH_TOKENS.bgBase, color: ENCORE.textSecondary, fontSize: 13 }}>
                   No monthly payouts settled yet.
                 </div>
               ) : (
@@ -332,7 +318,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                     <div
                       key={row.period_month}
                       style={{
-                        padding: '12px 14px',
+                        padding: '12px 16px',
                         borderRadius: 8,
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         display: 'flex',
@@ -343,16 +329,16 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                       }}
                     >
                       <div>
-                        <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 700 }}>{row.period_month}</div>
-                        <div style={{ color: ENCORE.textSecondary, fontSize: 12, marginTop: 2 }}>
+                        <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}>{row.period_month}</div>
+                        <div style={{ color: ENCORE.textSecondary, fontSize: 12, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                           {Math.round(row.verified_organic_sec / 60)} min listened
                         </div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ color: ENCORE.accentGreen, fontSize: 15, fontWeight: 800 }}>
+                        <div style={{ color: ENCORE.accentPrimary, fontSize: 16, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                           ${(row.total_payout_cents / 100).toFixed(2)}
                         </div>
-                        <div style={{ color: ENCORE.textSecondary, fontSize: 11.5 }}>
+                        <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>
                           {row.payout_status}
                         </div>
                       </div>
@@ -368,26 +354,26 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
       {studioTab === 'analytics' ? (
         <>
           {/* Reach + 4 Metric Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 18 }}>
-            <div style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 10, padding: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
+            <div style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 12, padding: 16 }}>
               <div style={{ color: ENCORE.textSecondary, fontSize: 12, fontWeight: 600 }}>Plays</div>
-              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 28, fontWeight: 800, marginTop: 6 }}>
+              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 700, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
                 {loading ? '—' : (diagnostics?.summary?.total_plays || 0).toLocaleString()}
               </div>
-              <div style={{ color: ENCORE.accentGreen, fontSize: 12, fontWeight: 600, marginTop: 4 }}>
-                {REACH_LEVELS.find((l) => l.tier === currentTier)?.title || 'Catalog'} Reach
+              <div style={{ color: ENCORE.accentPrimary, fontSize: 12, fontWeight: 600, marginTop: 4 }}>
+                {REACH_LEVELS.find((l) => l.tier === currentTier)?.title || 'Catalog'} reach
               </div>
             </div>
 
             {[
-              { label: 'Save Rate', value: pct(diagnostics?.summary?.avg_save_rate), color: LAWAIH_TOKENS.accentPrimary },
+              { label: 'Save rate', value: pct(diagnostics?.summary?.avg_save_rate), color: LAWAIH_TOKENS.accentPrimary },
               { label: 'Completion', value: pct(diagnostics?.summary?.avg_completion_rate), color: LAWAIH_TOKENS.textPrimary },
-              { label: 'Early Skips', value: pct(diagnostics?.summary?.avg_early_skip_rate), color: LAWAIH_TOKENS.textPrimary },
-              { label: 'Clip Joins', value: pct(diagnostics?.summary?.avg_lamhat_conversion_rate), color: LAWAIH_TOKENS.textPrimary },
+              { label: 'Early skips', value: pct(diagnostics?.summary?.avg_early_skip_rate), color: LAWAIH_TOKENS.textPrimary },
+              { label: 'Clip joins', value: pct(diagnostics?.summary?.avg_lamhat_conversion_rate), color: LAWAIH_TOKENS.textPrimary },
             ].map((card) => (
-              <div key={card.label} style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 10, padding: 16 }}>
+              <div key={card.label} style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 12, padding: 16 }}>
                 <div style={{ color: ENCORE.textSecondary, fontSize: 12, fontWeight: 600 }}>{card.label}</div>
-                <div style={{ color: card.color, fontSize: 28, fontWeight: 800, marginTop: 6 }}>
+                <div style={{ color: card.color, fontSize: 24, fontWeight: 700, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
                   {loading ? '—' : card.value}
                 </div>
               </div>
@@ -396,8 +382,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
 
           {/* Tracks & Clip Publisher */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-            <div style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 12, padding: 18 }}>
-              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 15, fontWeight: 700, marginBottom: 12 }}>
+            <div style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 12, padding: 20 }}>
+              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 600, marginBottom: 12 }}>
                 Releases ({diagnostics?.tracks?.length || 0})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 400, overflowY: 'auto' }}>
@@ -411,8 +397,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 10,
-                        padding: '8px 10px',
+                        gap: 8,
+                        padding: '8px 12px',
                         borderRadius: 8,
                         border: 'none',
                         backgroundColor: active ? LAWAIH_TOKENS.bgCharcoal : 'transparent',
@@ -429,10 +415,10 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                         borderRadius={6}
                       />
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <div style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {tr.title}
                         </div>
-                        <div style={{ fontSize: 12, color: ENCORE.textSecondary }}>
+                        <div style={{ fontSize: 12, color: ENCORE.textSecondary, fontVariantNumeric: 'tabular-nums' }}>
                           {tr.total_plays} plays · {pct(tr.completion_rate)} completed
                         </div>
                       </div>
@@ -449,17 +435,17 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 borderRadius: 12,
-                padding: 18,
+                padding: 20,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 16,
               }}
             >
               <div>
-                <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 15, fontWeight: 700, marginBottom: 2 }}>
-                  Most Replayed &amp; Clip Publisher
+                <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 600, marginBottom: 2 }}>
+                  Most replayed &amp; clip publisher
                 </div>
-                <div style={{ color: ENCORE.textSecondary, fontSize: 12.5 }}>
+                <div style={{ color: ENCORE.textSecondary, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
                   {selectedTrack
                     ? `${selectedTrack.title} · Peak ${formatSec(selectedTrack.top_hook_sec)}`
                     : 'Select a track'}
@@ -471,7 +457,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                   height: 108,
                   backgroundColor: LAWAIH_TOKENS.bgBase,
                   borderRadius: 8,
-                  padding: '12px 10px 8px',
+                  padding: '12px 12px 8px',
                   display: 'flex',
                   alignItems: 'flex-end',
                   gap: 4,
@@ -490,14 +476,15 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                     <button
                       key={bucket.bucket_sec}
                       type="button"
+                      aria-label={`Set clip start to ${formatSec(bucket.bucket_sec)}`}
                       title={`${formatSec(bucket.bucket_sec)}`}
                       onClick={() => setClipStartSec(bucket.bucket_sec)}
                       style={{
                         flex: 1,
                         height: `${heightPct}%`,
-                        borderRadius: '3px 3px 0 0',
+                        borderRadius: '4px 4px 0 0',
                         border: 'none',
-                        backgroundColor: isPeak ? ENCORE.accentGreen : 'rgba(255,255,255,0.22)',
+                        backgroundColor: isPeak ? ENCORE.accentPrimary : ENCORE.borderStrong,
                         cursor: 'pointer',
                         padding: 0,
                       }}
@@ -506,8 +493,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                 })}
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', gap: 12 }}>
                   <label style={{ flex: 1, color: ENCORE.textSecondary, fontSize: 12 }}>
                     Start ({formatSec(clipStartSec)})
                     <input
@@ -521,7 +508,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                         width: '100%',
                         height: 36,
                         marginTop: 4,
-                        padding: '0 10px',
+                        padding: '0 12px',
                         borderRadius: 6,
                         border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
@@ -546,7 +533,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                         width: '100%',
                         height: 36,
                         marginTop: 4,
-                        padding: '0 10px',
+                        padding: '0 12px',
                         borderRadius: 6,
                         border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
@@ -559,6 +546,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
 
                 <input
                   type="text"
+                  aria-label="Optional caption"
                   value={captionPreview}
                   onChange={(e) => setCaptionPreview(e.target.value)}
                   placeholder="Optional caption"
@@ -585,16 +573,17 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                     height: 40,
                     borderRadius: 9999,
                     border: 'none',
-                    backgroundColor: ENCORE.accentGreen,
-                    color: LAWAIH_TOKENS.bgVoid,
-                    fontSize: 13.5,
-                    fontWeight: 700,
-                    cursor: 'pointer',
+                    backgroundColor: ENCORE.accentPrimary,
+                    color: ENCORE.accentOnPrimary,
+                    fontSize: 14,
+                    fontWeight: 600,
+                    opacity: !selectedTrack || publishing ? 0.5 : 1,
+                    cursor: !selectedTrack || publishing ? 'not-allowed' : 'pointer',
                   }}
                 >
                   {publishing
                     ? 'Publishing…'
-                    : `Publish ${clipDurationSec}s Clip (${formatSec(clipStartSec)}–${formatSec(clipStartSec + clipDurationSec)})`}
+                    : `Publish ${clipDurationSec}s clip (${formatSec(clipStartSec)}–${formatSec(clipStartSec + clipDurationSec)})`}
                 </button>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { LAWAIH_TOKENS, MOTION } from '../../theme/tokens';
 import {
   Check,
   Crosshair,
@@ -29,15 +30,15 @@ import {
 } from './salahEngine';
 
 const COLORS = {
-  base: '#0A0B0C',
-  surface: '#141416',
-  surfaceElevated: '#1C1D20',
-  border: 'rgba(255,255,255,0.07)',
-  borderStrong: 'rgba(255,255,255,0.14)',
-  textPrimary: '#E5E5E7',
-  textMuted: '#8E9696',
-  accent: '#348888',
-  accentSurface: '#162424',
+  base: LAWAIH_TOKENS.bgCanvas,
+  surface: LAWAIH_TOKENS.bgElevated,
+  surfaceElevated: LAWAIH_TOKENS.bgSurface,
+  border: LAWAIH_TOKENS.borderSubtle,
+  borderStrong: LAWAIH_TOKENS.borderStrong,
+  textPrimary: LAWAIH_TOKENS.textPrimary,
+  textMuted: LAWAIH_TOKENS.textSecondary,
+  accent: LAWAIH_TOKENS.accentPrimary,
+  accentSurface: LAWAIH_TOKENS.bgCharcoal,
 };
 
 /* ============================================================================
@@ -79,7 +80,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 950,
-        backgroundColor: 'rgba(0, 0, 0, 0.72)',
+        backgroundColor: LAWAIH_TOKENS.bgOverlay,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -95,6 +96,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
           backgroundColor: COLORS.surface,
           border: `1px solid ${COLORS.borderStrong}`,
           borderRadius: 12,
+          boxShadow: LAWAIH_TOKENS.shadowLg,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -105,14 +107,14 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '14px 16px',
+            padding: '16px 16px',
             borderBottom: `1px solid ${COLORS.border}`,
           }}
         >
           <span
             style={{
               color: COLORS.textPrimary,
-              fontSize: 15,
+              fontSize: 16,
               fontWeight: 600,
               letterSpacing: '-0.01em',
             }}
@@ -136,11 +138,11 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
               cursor: 'pointer',
             }}
           >
-            <X size={16} strokeWidth={1.5} />
+            <X size={16} strokeWidth={1.5} aria-hidden={true} />
           </button>
         </div>
 
-        <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', gap: 8 }}>
             <div
               style={{
@@ -154,26 +156,26 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
                 size={15}
                 strokeWidth={1.5}
                 color={COLORS.textMuted}
-                style={{ position: 'absolute', left: 11, pointerEvents: 'none' }}
+                aria-hidden={true}
+                style={{ position: 'absolute', left: 12, pointerEvents: 'none' }}
               />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search city or tehsil (e.g. Layyah, Multan)"
+                placeholder="Search city or tehsil…"
                 aria-label="Search city"
                 autoFocus
                 style={{
                   width: '100%',
                   height: 38,
-                  paddingLeft: 34,
-                  paddingRight: 10,
+                  paddingLeft: 36,
+                  paddingRight: 12,
                   borderRadius: 8,
                   border: `1px solid ${COLORS.borderStrong}`,
                   backgroundColor: COLORS.base,
                   color: COLORS.textPrimary,
-                  fontSize: 13.5,
-                  outline: 'none',
+                  fontSize: 14,
                 }}
               />
             </div>
@@ -190,23 +192,24 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
                 border: `1px solid ${COLORS.accent}`,
                 backgroundColor: COLORS.accentSurface,
                 color: COLORS.textPrimary,
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: 600,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 cursor: detectingGps ? 'wait' : 'pointer',
+                opacity: detectingGps ? 0.6 : 1,
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
               }}
             >
-              <Crosshair size={14} strokeWidth={1.5} color={COLORS.accent} />
-              <span>{detectingGps ? 'Locating' : 'GPS'}</span>
+              <Crosshair size={14} strokeWidth={1.5} color={COLORS.accent} aria-hidden={true} />
+              <span>{detectingGps ? 'Locating…' : 'GPS'}</span>
             </button>
           </div>
 
           {gpsError ? (
-            <div style={{ fontSize: 12, color: COLORS.textMuted }}>{gpsError}</div>
+            <div style={{ fontSize: 12, color: LAWAIH_TOKENS.stateDanger }}>{gpsError}</div>
           ) : null}
         </div>
 
@@ -226,7 +229,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
                 fontSize: 13,
               }}
             >
-              No matching city found
+              No matching city found. Try another name or use GPS.
             </div>
           ) : (
             results.map((city) => {
@@ -242,14 +245,14 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
                   style={{
                     width: '100%',
                     minHeight: 44,
-                    padding: '10px 16px',
+                    padding: '12px 16px',
                     border: 'none',
                     borderBottom: `1px solid ${COLORS.border}`,
                     backgroundColor: selected ? COLORS.accentSurface : 'transparent',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: 10,
+                    gap: 8,
                     textAlign: 'left',
                     cursor: 'pointer',
                   }}
@@ -258,7 +261,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
                     <div
                       style={{
                         color: COLORS.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: selected ? 600 : 500,
                       }}
                     >
@@ -269,12 +272,12 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
                     </div>
                   </div>
                   {selected ? (
-                    <Check size={15} strokeWidth={1.75} color={COLORS.accent} />
+                    <Check size={15} strokeWidth={1.75} color={COLORS.accent} aria-hidden={true} />
                   ) : (
                     <span
                       style={{
                         color: COLORS.textMuted,
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -336,7 +339,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 950,
-        backgroundColor: 'rgba(0, 0, 0, 0.72)',
+        backgroundColor: LAWAIH_TOKENS.bgOverlay,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -352,6 +355,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
           backgroundColor: COLORS.surface,
           border: `1px solid ${COLORS.borderStrong}`,
           borderRadius: 12,
+          boxShadow: LAWAIH_TOKENS.shadowLg,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -362,12 +366,12 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '14px 16px',
+            padding: '16px 16px',
             borderBottom: `1px solid ${COLORS.border}`,
           }}
         >
-          <span style={{ color: COLORS.textPrimary, fontSize: 15, fontWeight: 600 }}>
-            Calculation Settings
+          <span style={{ color: COLORS.textPrimary, fontSize: 16, fontWeight: 600 }}>
+            Calculation settings
           </span>
           <button
             type="button"
@@ -386,7 +390,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
               cursor: 'pointer',
             }}
           >
-            <X size={16} strokeWidth={1.5} />
+            <X size={16} strokeWidth={1.5} aria-hidden={true} />
           </button>
         </div>
 
@@ -396,29 +400,29 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
             padding: 16,
             display: 'flex',
             flexDirection: 'column',
-            gap: 18,
+            gap: 16,
           }}
         >
           {/* Juristic School / Madhab */}
           <div>
             <div style={{ color: COLORS.textMuted, fontSize: 12, marginBottom: 8 }}>
-              Asr Juristic Method
+              Asr juristic method
             </div>
             <div
               style={{
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
-                gap: 6,
-                padding: 3,
-                borderRadius: 9,
+                gap: 4,
+                padding: 4,
+                borderRadius: 8,
                 backgroundColor: COLORS.base,
                 border: `1px solid ${COLORS.border}`,
               }}
             >
               {(
                 [
-                  { id: 'hanafi', label: 'Hanafi (2x Shadow)' },
-                  { id: 'shafii', label: "Shafi'i (1x Shadow)" },
+                  { id: 'hanafi', label: 'Hanafi (2x shadow)' },
+                  { id: 'shafii', label: "Shafi'i (1x shadow)" },
                 ] as const
               ).map((opt) => {
                 const active = madhab === opt.id;
@@ -429,11 +433,11 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                     onClick={() => onSelectMadhab(opt.id)}
                     style={{
                       height: 36,
-                      borderRadius: 7,
+                      borderRadius: 6,
                       border: active ? `1px solid ${COLORS.accent}` : '1px solid transparent',
                       backgroundColor: active ? COLORS.accentSurface : 'transparent',
                       color: active ? COLORS.textPrimary : COLORS.textMuted,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: active ? 600 : 500,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
@@ -449,9 +453,9 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
           {/* Calculation Method */}
           <div>
             <div style={{ color: COLORS.textMuted, fontSize: 12, marginBottom: 8 }}>
-              Calculation Authority
+              Calculation authority
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {CALCULATION_PRESETS.map((item) => {
                 const active = preset === item.id;
                 return (
@@ -461,8 +465,8 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                     onClick={() => onSelectPreset(item.id)}
                     style={{
                       width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: 9,
+                      padding: '12px 12px',
+                      borderRadius: 8,
                       border: `1px solid ${active ? COLORS.accent : COLORS.border}`,
                       backgroundColor: active ? COLORS.accentSurface : COLORS.base,
                       display: 'flex',
@@ -482,9 +486,9 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                       >
                         {item.label}
                       </div>
-                      <div style={{ color: COLORS.textMuted, fontSize: 11.5 }}>{item.angles}</div>
+                      <div style={{ color: COLORS.textMuted, fontSize: 12 }}>{item.angles}</div>
                     </div>
-                    {active ? <Check size={15} strokeWidth={1.75} color={COLORS.accent} /> : null}
+                    {active ? <Check size={15} strokeWidth={1.75} color={COLORS.accent} aria-hidden={true} /> : null}
                   </button>
                 );
               })}
@@ -502,7 +506,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
               }}
             >
               <span style={{ color: COLORS.textMuted, fontSize: 12 }}>
-                Fine-Tune Offsets (±{MAX_OFFSET_MIN} min)
+                Fine-tune offsets (±{MAX_OFFSET_MIN} min)
               </span>
               {hasNonZeroOffset ? (
                 <button
@@ -520,7 +524,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  <RotateCcw size={12} strokeWidth={1.5} />
+                  <RotateCcw size={12} strokeWidth={1.5} aria-hidden={true} />
                   <span>Reset</span>
                 </button>
               ) : null}
@@ -528,7 +532,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
 
             <div
               style={{
-                borderRadius: 9,
+                borderRadius: 8,
                 border: `1px solid ${COLORS.border}`,
                 backgroundColor: COLORS.base,
                 overflow: 'hidden',
@@ -570,17 +574,17 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                           alignItems: 'center',
                           justifyContent: 'center',
                           cursor: val <= -MAX_OFFSET_MIN ? 'not-allowed' : 'pointer',
-                          opacity: val <= -MAX_OFFSET_MIN ? 0.4 : 1,
+                          opacity: val <= -MAX_OFFSET_MIN ? 0.45 : 1,
                         }}
                       >
-                        <Minus size={13} strokeWidth={1.5} />
+                        <Minus size={13} strokeWidth={1.5} aria-hidden={true} />
                       </button>
                       <span
                         style={{
                           width: 44,
                           textAlign: 'center',
                           color: val === 0 ? COLORS.textMuted : COLORS.textPrimary,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: 600,
                           fontVariantNumeric: 'tabular-nums',
                         }}
@@ -603,10 +607,10 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                           alignItems: 'center',
                           justifyContent: 'center',
                           cursor: val >= MAX_OFFSET_MIN ? 'not-allowed' : 'pointer',
-                          opacity: val >= MAX_OFFSET_MIN ? 0.4 : 1,
+                          opacity: val >= MAX_OFFSET_MIN ? 0.45 : 1,
                         }}
                       >
-                        <Plus size={13} strokeWidth={1.5} />
+                        <Plus size={13} strokeWidth={1.5} aria-hidden={true} />
                       </button>
                     </div>
                   </div>
@@ -621,8 +625,8 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '10px 12px',
-              borderRadius: 9,
+              padding: '12px 12px',
+              borderRadius: 8,
               border: `1px solid ${COLORS.border}`,
               backgroundColor: COLORS.base,
             }}
@@ -639,7 +643,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
               style={{
                 width: 40,
                 height: 22,
-                borderRadius: 999,
+                borderRadius: 9999,
                 border: 'none',
                 padding: 2,
                 backgroundColor: autoPauseOnAdhan ? COLORS.accent : COLORS.surfaceElevated,
@@ -647,7 +651,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                 alignItems: 'center',
                 justifyContent: autoPauseOnAdhan ? 'flex-end' : 'flex-start',
                 cursor: 'pointer',
-                transition: 'background-color 150ms ease',
+                transition: `background-color ${MOTION.base}ms ${MOTION.easing}`,
               }}
             >
               <span
@@ -655,7 +659,9 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                   width: 18,
                   height: 18,
                   borderRadius: '50%',
-                  backgroundColor: '#E5E5E7',
+                  backgroundColor: autoPauseOnAdhan
+                    ? LAWAIH_TOKENS.accentOnPrimary
+                    : COLORS.textPrimary,
                 }}
               />
             </button>
@@ -733,7 +739,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 950,
-        backgroundColor: 'rgba(0, 0, 0, 0.72)',
+        backgroundColor: LAWAIH_TOKENS.bgOverlay,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -748,6 +754,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
           backgroundColor: COLORS.surface,
           border: `1px solid ${COLORS.borderStrong}`,
           borderRadius: 12,
+          boxShadow: LAWAIH_TOKENS.shadowLg,
           overflow: 'hidden',
         }}
       >
@@ -756,12 +763,12 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '14px 16px',
+            padding: '16px 16px',
             borderBottom: `1px solid ${COLORS.border}`,
           }}
         >
           <div>
-            <div style={{ color: COLORS.textPrimary, fontSize: 15, fontWeight: 600 }}>
+            <div style={{ color: COLORS.textPrimary, fontSize: 16, fontWeight: 600 }}>
               {PRAYER_LABELS[prayerId]} Jama&apos;at
             </div>
             <div
@@ -791,26 +798,26 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
               cursor: 'pointer',
             }}
           >
-            <X size={16} strokeWidth={1.5} />
+            <X size={16} strokeWidth={1.5} aria-hidden={true} />
           </button>
         </div>
 
-        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           {/* Fixed Time vs Offset */}
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
-              gap: 6,
-              padding: 3,
-              borderRadius: 9,
+              gap: 4,
+              padding: 4,
+              borderRadius: 8,
               backgroundColor: COLORS.base,
               border: `1px solid ${COLORS.border}`,
             }}
           >
             {(
               [
-                { key: 'fixed', label: 'Fixed Time' },
+                { key: 'fixed', label: 'Fixed time' },
                 { key: 'offset', label: 'After Azan' },
               ] as const
             ).map((opt) => {
@@ -822,11 +829,11 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                   onClick={() => setMode(opt.key)}
                   style={{
                     height: 34,
-                    borderRadius: 7,
+                    borderRadius: 6,
                     border: active ? `1px solid ${COLORS.accent}` : '1px solid transparent',
                     backgroundColor: active ? COLORS.accentSurface : 'transparent',
                     color: active ? COLORS.textPrimary : COLORS.textMuted,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: active ? 600 : 500,
                     cursor: 'pointer',
                   }}
@@ -838,8 +845,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
           </div>
 
           {mode === 'fixed' ? (
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ color: COLORS.textMuted, fontSize: 12 }}>Jama&apos;at Time</span>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span style={{ color: COLORS.textMuted, fontSize: 12 }}>Jama&apos;at time</span>
               <input
                 type="time"
                 aria-label="Jama'at fixed time"
@@ -852,10 +859,9 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                   border: `1px solid ${COLORS.borderStrong}`,
                   backgroundColor: COLORS.base,
                   color: COLORS.textPrimary,
-                  fontSize: 15,
+                  fontSize: 16,
                   fontWeight: 600,
                   fontVariantNumeric: 'tabular-nums',
-                  colorScheme: 'dark',
                 }}
               />
             </label>
@@ -880,7 +886,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                   +{offsetMin} min ({formatClockTime(previewJamaat, utcOffsetMinutes)})
                 </span>
               </div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {[5, 10, 15, 20, 25, 30, 45, 60].map((m) => {
                   const active = offsetMin === m;
                   return (
@@ -890,8 +896,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                       onClick={() => setOffsetMin(m)}
                       style={{
                         height: 32,
-                        padding: '0 10px',
-                        borderRadius: 7,
+                        padding: '0 12px',
+                        borderRadius: 6,
                         border: `1px solid ${active ? COLORS.accent : COLORS.border}`,
                         backgroundColor: active ? COLORS.accentSurface : COLORS.base,
                         color: active ? COLORS.textPrimary : COLORS.textMuted,
@@ -911,10 +917,10 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
 
           {/* Prayer Duration */}
           <div>
-            <div style={{ color: COLORS.textMuted, fontSize: 12, marginBottom: 6 }}>
-              Prayer Duration
+            <div style={{ color: COLORS.textMuted, fontSize: 12, marginBottom: 8 }}>
+              Prayer duration
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
               {[10, 15, 20, 25].map((dur) => {
                 const active = durationMin === dur;
                 return (
@@ -924,11 +930,11 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                     onClick={() => setDurationMin(dur)}
                     style={{
                       height: 34,
-                      borderRadius: 7,
+                      borderRadius: 6,
                       border: `1px solid ${active ? COLORS.accent : COLORS.border}`,
                       backgroundColor: active ? COLORS.accentSurface : COLORS.base,
                       color: active ? COLORS.textPrimary : COLORS.textMuted,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: 600,
                       fontVariantNumeric: 'tabular-nums',
                       cursor: 'pointer',
@@ -943,10 +949,10 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
 
           {/* Silent Scope */}
           <div>
-            <div style={{ color: COLORS.textMuted, fontSize: 12, marginBottom: 6 }}>
-              Auto-Silent Window (±{SILENT_BUFFER_MIN}m)
+            <div style={{ color: COLORS.textMuted, fontSize: 12, marginBottom: 8 }}>
+              Auto-silent window (±{SILENT_BUFFER_MIN}m)
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               {(
                 [
                   { key: 'jamaat_only', label: "Jama'at only" },
@@ -961,7 +967,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                     onClick={() => setSilentMode(opt.key)}
                     style={{
                       height: 34,
-                      borderRadius: 7,
+                      borderRadius: 6,
                       border: `1px solid ${active ? COLORS.accent : COLORS.border}`,
                       backgroundColor: active ? COLORS.accentSurface : COLORS.base,
                       color: active ? COLORS.textPrimary : COLORS.textMuted,
@@ -993,7 +999,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
               onClick={onClose}
               style={{
                 height: 36,
-                padding: '0 14px',
+                padding: '0 16px',
                 borderRadius: 8,
                 border: `1px solid ${COLORS.border}`,
                 backgroundColor: 'transparent',
@@ -1014,9 +1020,9 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                 borderRadius: 8,
                 border: `1px solid ${COLORS.accent}`,
                 backgroundColor: COLORS.accent,
-                color: '#0A0B0C',
+                color: LAWAIH_TOKENS.accentOnPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >

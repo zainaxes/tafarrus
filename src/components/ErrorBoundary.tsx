@@ -67,7 +67,7 @@ export class ErrorBoundary extends React.Component<
     return (
       <View style={styles.root}>
         <View style={styles.card}>
-          <View style={{ marginBottom: 14 }}>
+          <View style={{ marginBottom: 16 }}>
             <LawaihMarkSvg size={48} />
           </View>
           <Text style={styles.title}>Something interrupted playback</Text>
@@ -80,11 +80,19 @@ export class ErrorBoundary extends React.Component<
             </Text>
           ) : null}
           <View style={styles.actions}>
-            <TouchableOpacity style={styles.primaryBtn} onPress={this.handleReload}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={styles.primaryBtn}
+              onPress={this.handleReload}
+            >
               <Text style={styles.primaryBtnText}>Reload Taffarus</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryBtn} onPress={this.handleResetCache}>
-              <Text style={styles.secondaryBtnText}>Reset Cache</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={styles.secondaryBtn}
+              onPress={this.handleResetCache}
+            >
+              <Text style={styles.secondaryBtnText}>Reset cache</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -113,40 +121,40 @@ const styles = StyleSheet.create({
   title: {
     color: ENCORE.textPrimary,
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   body: {
     color: ENCORE.textSecondary,
     fontSize: 14,
-    lineHeight: 21,
-    marginTop: 10,
+    lineHeight: 20,
+    marginTop: 12,
   },
   detail: {
     color: ENCORE.textSubdued,
     fontSize: 12,
-    marginTop: 10,
+    marginTop: 12,
   },
   actions: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 12,
     marginTop: 20,
   },
   primaryBtn: {
-    backgroundColor: ENCORE.accentGreen,
+    backgroundColor: ENCORE.accentPrimary,
     borderRadius: 9999,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
   },
   primaryBtnText: {
-    color: ENCORE.bgBlack,
+    color: ENCORE.accentOnPrimary,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   secondaryBtn: {
     backgroundColor: ENCORE.bgChip,
     borderRadius: 9999,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
   secondaryBtnText: {
     color: ENCORE.textPrimary,

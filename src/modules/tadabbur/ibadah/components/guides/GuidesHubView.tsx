@@ -3,26 +3,6 @@
  */
 
 import React, { useMemo } from 'react';
-import {
-  BookOpen,
-  ChevronRight,
-  CircleDot,
-  Clock,
-  Compass,
-  Droplets,
-  HeartHandshake,
-  Landmark,
-  MapPin,
-  Moon,
-  MoonStar,
-  Scale,
-  Star,
-  Sun,
-  Users,
-  Waves,
-  Wind,
-  type LucideIcon,
-} from 'lucide-react';
 import { CANONICAL_GUIDE_REGISTRY } from '../../data/canonicalGuideRegistry';
 import type {
   GuideGroupId,
@@ -43,26 +23,6 @@ export const GUIDE_GROUPS: readonly GuideGroupDescriptor[] = [
   { id: 'special_salah', titleEn: 'Special Salah', titleUr: 'خصوصی نمازیں' },
   { id: 'haramain', titleEn: 'Haramain', titleUr: 'حرمین و مناسک' },
 ] as const;
-
-const GUIDE_ICON_MAP: Record<string, LucideIcon> = {
-  wudu: Droplets,
-  ghusl: Waves,
-  tayammum: Wind,
-  namaz: Compass,
-  witr: Moon,
-  sajdah_sahw: Scale,
-  qaza_salah: Clock,
-  jamaat_sunnah: Users,
-  janazah: HeartHandshake,
-  eidain: Sun,
-  tarawih: MoonStar,
-  tahajjud: Star,
-  istikhara: BookOpen,
-  salat_ut_tasbih: CircleDot,
-  eclipse_salah: CircleDot,
-  umrah: Landmark,
-  hajj_5_days: MapPin,
-};
 
 export function buildMergedGuideCatalog(
   loadedGuides: readonly GuideRecord[]
@@ -134,7 +94,7 @@ export function formatSummaryMeta(guide: GuideRecord): string {
   if (typeof wajib === 'number' && wajib > 0) parts.push(`${wajib} Wajib`);
   if (typeof sunnah === 'number' && sunnah > 0) parts.push(`${sunnah} Sunnah`);
   if (payload.steps.length > 0) {
-    parts.push(`${payload.steps.length} Steps`);
+    parts.push(`${payload.steps.length} steps`);
   }
   return parts.join(' · ');
 }
@@ -178,13 +138,12 @@ export const GuidesHubView: React.FC<GuidesHubViewProps> = ({
 
           <div className="ibadah-guide-grid">
             {items.map((guide) => {
-              const Icon = GUIDE_ICON_MAP[guide.id] ?? BookOpen;
               const summaryLine = formatSummaryMeta(guide);
               const variantHint =
                 guide.variantType === 'gender'
                   ? 'Men · Women'
                   : guide.variantType === 'janazah_deceased'
-                    ? '4 Variants'
+                    ? '4 variants'
                     : null;
 
               return (
@@ -196,23 +155,9 @@ export const GuidesHubView: React.FC<GuidesHubViewProps> = ({
                   onClick={() => onSelectGuide(guide)}
                   className="ibadah-guide-card"
                 >
-                  <div className="ibadah-guide-card-top">
-                    <span className="ibadah-guide-card-icon" aria-hidden="true">
-                      <Icon size={18} strokeWidth={1.5} />
-                    </span>
-
-                    <div className="ibadah-guide-card-top-right">
-                      {variantHint ? (
-                        <span className="ibadah-guide-variant-tag">{variantHint}</span>
-                      ) : null}
-                      <ChevronRight
-                        size={16}
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                        className="ibadah-guide-chevron"
-                      />
-                    </div>
-                  </div>
+                  {variantHint ? (
+                    <span className="ibadah-guide-variant-tag">{variantHint}</span>
+                  ) : null}
 
                   <div className="ibadah-guide-card-body">
                     <span className="ibadah-guide-card-title-en">{guide.title.en}</span>

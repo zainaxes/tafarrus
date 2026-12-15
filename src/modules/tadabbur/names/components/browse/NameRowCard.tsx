@@ -28,7 +28,7 @@ export interface NameRowCardProps {
 
 const TIER_SHORT_LABELS: Record<NameHistoricalTier, string> = {
   anbiya: 'Anbiya',
-  righteous_pre_islam: 'Righteous Pre-Islam',
+  righteous_pre_islam: 'Righteous pre-Islam',
   ashab: 'Ashab',
   awliya: 'Awliya',
   general_dictionary: 'Dictionary',

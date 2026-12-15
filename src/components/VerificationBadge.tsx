@@ -20,25 +20,6 @@ const DEFAULT_VERIFIED_TIER: BadgeTier = {
   tooltip_text: 'Verified creator or scholar account',
 };
 
-const BRAND_BADGE_COLORS = new Set(['#348888', '#162424', '#6FB3B3', '#E5E5E7']);
-
-function resolveBrandBadgeHex(raw?: string | null): string {
-  const upper = String(raw || '').trim().toUpperCase();
-  if (BRAND_BADGE_COLORS.has(upper)) return upper;
-  return '#348888';
-}
-
-function getCheckStrokeColor(hex: string): string {
-  const clean = String(hex || '').replace('#', '');
-  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return '#E5E5E7';
-  const r = parseInt(clean.slice(0, 2), 16) / 255;
-  const g = parseInt(clean.slice(2, 4), 16) / 255;
-  const b = parseInt(clean.slice(4, 6), 16) / 255;
-  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-  const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-  return luminance > 0.48 ? '#0A0B0C' : '#E5E5E7';
-}
-
 export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
   tier,
   fallbackVerified = false,
@@ -51,8 +32,8 @@ export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
   if (!effectiveTier) return null;
 
   const px = size === 'sm' ? 14 : size === 'lg' ? 20 : 16;
-  const fillHex = resolveBrandBadgeHex(effectiveTier.color_hex);
-  const checkHex = getCheckStrokeColor(fillHex);
+  const fillColor = LAWAIH_TOKENS.accentVerified;
+  const checkColor = LAWAIH_TOKENS.accentOnPrimary;
 
   if (Platform.OS !== 'web') {
     return null;
@@ -64,7 +45,7 @@ export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
         position: 'relative',
         display: 'inline-flex',
         alignItems: 'center',
-        gap: 6,
+        gap: 4,
         flexShrink: 0,
       }}
       onMouseEnter={() => setTooltipOpen(true)}
@@ -72,8 +53,11 @@ export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
     >
       <span
         role="img"
+        tabIndex={0}
         aria-label={effectiveTier.tooltip_text || effectiveTier.name}
         title={effectiveTier.tooltip_text || effectiveTier.name}
+        onFocus={() => setTooltipOpen(true)}
+        onBlur={() => setTooltipOpen(false)}
         onClick={(e) => {
           e.stopPropagation();
           setTooltipOpen((v) => !v);
@@ -87,12 +71,12 @@ export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
       >
         <svg width={px} height={px} viewBox="0 0 24 24" aria-hidden="true">
           <path
-            fill={fillHex}
+            fill={fillColor}
             d="M12 2l2.39 1.72 2.94-.32 1.18 2.71 2.71 1.18-.32 2.94L22 12l-1.1 1.77.32 2.94-2.71 1.18-1.18 2.71-2.94-.32L12 22l-2.39-1.72-2.94.32-1.18-2.71-2.71-1.18.32-2.94L2 12l1.1-1.77-.32-2.94 2.71-1.18 1.18-2.71 2.94.32L12 2z"
           />
           <path
             fill="none"
-            stroke={checkHex}
+            stroke={checkColor}
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -106,13 +90,13 @@ export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            padding: size === 'sm' ? '1px 6px' : '2px 8px',
+            padding: '2px 8px',
             borderRadius: 9999,
-            backgroundColor: `${fillHex}24`,
-            border: `1px solid ${fillHex}66`,
-            color: fillHex,
-            fontSize: size === 'sm' ? 10.5 : 11.5,
-            fontWeight: 700,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+            color: LAWAIH_TOKENS.textPrimary,
+            fontSize: size === 'sm' ? 11 : 12,
+            fontWeight: 600,
             letterSpacing: '0.02em',
             lineHeight: 1.4,
           }}
@@ -131,14 +115,14 @@ export const VerificationBadge: React.FC<VerificationBadgeProps> = ({
             transform: 'translateX(-50%)',
             zIndex: Z_INDEX.POPOVER_MENU,
             whiteSpace: 'nowrap',
-            padding: '5px 9px',
+            padding: '4px 8px',
             borderRadius: LAWAIH_TOKENS.radiusCard,
             backgroundColor: LAWAIH_TOKENS.bgCharcoal,
             border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
             color: LAWAIH_TOKENS.textPrimary,
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: 600,
-            boxShadow: '0 8px 20px rgba(0,0,0,0.55)',
+            boxShadow: LAWAIH_TOKENS.shadowMd,
             pointerEvents: 'none',
           }}
         >

@@ -1,3 +1,4 @@
+import { LAWAIH_TOKENS } from '../../../theme/tokens';
 /**
  * Taffarus Tadabbur — Classical Printed Mushaf Quran Reader (Phase 4)
  *
@@ -138,7 +139,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
   onPauseHostAudio,
 }) => {
   const { language, dir, isRtl, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const fontScale = useReaderFontScale();
   const savedAyahs = useSavedAyahs();
 
@@ -638,7 +639,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 style={{
                   fontFamily: ARABIC_QURAN_FONT,
                   fontSize: 'clamp(19px, 3vw, 24px)',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: 'var(--paper-ink)',
                   lineHeight: 1.35,
                 }}
@@ -666,7 +667,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   fontSize: 'var(--reader-arabic-size, 25px)',
                   lineHeight: 1.75,
                   color: 'var(--paper-ink)',
-                  marginTop: 6,
+                  marginTop: 8,
                   textAlign: 'center',
                 }}
               >
@@ -795,7 +796,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   }
                   style={{
                     cursor: isMeasure ? 'default' : 'pointer',
-                    borderRadius: 3,
+                    borderRadius: 4,
                     paddingInline: 1,
                     transition: 'background-color 120ms ease',
                   }}
@@ -831,7 +832,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   color: 'var(--paper-accent)',
                   fontFamily: ARABIC_QURAN_FONT,
                   fontSize: '0.84em',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   padding: '0 3px',
                   lineHeight: 1,
@@ -859,8 +860,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               dir={dir}
               data-testid={isMeasure ? undefined : `quran-interlinear-${ayah.key}-p${entry.segmentIndex}`}
               style={{
-                marginTop: 5,
-                paddingTop: 5,
+                marginTop: 4,
+                paddingTop: 4,
                 borderTop: '0.5px solid var(--paper-highlight)',
                 fontSize: 'var(--reader-translation-size, 15px)',
                 lineHeight: 'var(--reader-translation-line-height, 1.62)',
@@ -871,7 +872,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               <span
                 style={{
                   color: 'var(--paper-accent)',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   marginInlineEnd: 6,
                   fontVariantNumeric: 'tabular-nums',
                   fontSize: '0.88em',
@@ -1152,13 +1153,13 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             : '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: 600,
           fontFamily: 'inherit',
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 5,
+          gap: 4,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -1167,7 +1168,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {pack?.name_en || currentSurahMeta?.name_en || `${dict.surah} ${formatNumber(surahNum)}`}
         </span>
-        <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.75, flexShrink: 0 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75, flexShrink: 0 }}>
           ▾
         </span>
       </button>
@@ -1186,7 +1187,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.28)',
+            boxShadow: LAWAIH_TOKENS.shadowMd,
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -1212,14 +1213,13 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 width: '100%',
                 height: 32,
                 paddingInline: 8,
-                borderRadius: 5,
+                borderRadius: 6,
                 border: '1px solid var(--paper-border-secondary)',
                 backgroundColor: 'var(--paper-surface)',
                 color: 'var(--paper-ink)',
-                fontSize: 12.5,
+                fontSize: 13,
                 fontFamily: 'inherit',
                 boxSizing: 'border-box',
-                outline: 'none',
               }}
             />
           </div>
@@ -1237,7 +1237,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   style={{
                     width: '100%',
                     padding: '7px 8px',
-                    borderRadius: 5,
+                    borderRadius: 6,
                     border: 'none',
                     backgroundColor: active ? 'var(--paper-highlight)' : 'transparent',
                     color: active ? 'var(--paper-accent)' : 'var(--paper-ink)',
@@ -1247,7 +1247,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                     justifyContent: 'space-between',
                     gap: 8,
                     fontFamily: 'inherit',
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: active ? 700 : 500,
                     textAlign: 'start',
                   }}
@@ -1303,7 +1303,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             width: 30,
             height: 30,
-            borderRadius: 5,
+            borderRadius: 6,
             border: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink)',
@@ -1323,13 +1323,13 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             height: 30,
             minWidth: 34,
             paddingInline: 8,
-            borderRadius: 5,
+            borderRadius: 6,
             border: '1px solid var(--paper-accent)',
             backgroundColor: 'var(--paper-highlight)',
             color: 'var(--paper-accent)',
             cursor: 'pointer',
-            fontSize: 12.5,
-            fontWeight: 700,
+            fontSize: 13,
+            fontWeight: 600,
             fontFamily: 'inherit',
           }}
         >
@@ -1348,7 +1348,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             width: 30,
             height: 30,
-            borderRadius: 5,
+            borderRadius: 6,
             border: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink)',
@@ -1362,7 +1362,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         <span
           data-testid="recite-active-ayah-label"
           style={{
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: 600,
             color: 'var(--paper-ink)',
             whiteSpace: 'nowrap',
@@ -1380,7 +1380,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         style={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           minWidth: 0,
           flexShrink: 1,
         }}
@@ -1394,11 +1394,11 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             height: 28,
             maxWidth: 'clamp(96px, 24vw, 190px)',
             paddingInline: 6,
-            borderRadius: 5,
+            borderRadius: 6,
             border: '1px solid var(--paper-border-secondary)',
             backgroundColor: 'var(--paper-bg)',
             color: 'var(--paper-ink)',
-            fontSize: 11.5,
+            fontSize: 12,
             fontFamily: 'inherit',
           }}
         >
@@ -1417,7 +1417,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             height: 28,
             paddingInline: 6,
-            borderRadius: 5,
+            borderRadius: 6,
             border: '1px solid var(--paper-border-secondary)',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink)',
@@ -1441,7 +1441,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             height: 28,
             minWidth: 28,
             paddingInline: 5,
-            borderRadius: 5,
+            borderRadius: 6,
             border: recitation.state.repeatAyah
               ? '1px solid var(--paper-accent)'
               : '1px solid var(--paper-border-secondary)',
@@ -1467,7 +1467,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             width: 28,
             height: 28,
-            borderRadius: 5,
+            borderRadius: 6,
             border: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink-muted)',
@@ -1530,9 +1530,9 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         hashiyaTitle={`${dict.tafseer} · ${dict.hashiya}`}
         onCloseHashiya={toggleTafseer}
         hashiyaContent={
-          <div data-testid="quran-hashiya-list" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div data-testid="quran-hashiya-list" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {hashiyaEntries.length === 0 ? (
-              <div style={{ color: 'var(--paper-ink-muted)', fontSize: 12.5 }}>
+              <div style={{ color: 'var(--paper-ink-muted)', fontSize: 13 }}>
                 {dict.loading}
               </div>
             ) : (
@@ -1548,7 +1548,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   <span
                     style={{
                       color: 'var(--paper-accent)',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       marginInlineEnd: 6,
                       fontVariantNumeric: 'tabular-nums',
                     }}
@@ -1648,13 +1648,13 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         }
       >
         {popover?.kind === 'word' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div
               dir="rtl"
               lang="ar"
               style={{
                 fontFamily: ARABIC_QURAN_FONT,
-                fontSize: 26,
+                fontSize: 24,
                 lineHeight: 1.5,
                 color: 'var(--paper-ink)',
                 textAlign: 'center',
@@ -1677,7 +1677,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             <div
               data-testid="quran-word-popover-meaning"
               style={{
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: 600,
                 color: 'var(--paper-ink)',
                 textAlign: 'center',
@@ -1700,9 +1700,9 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               role="tablist"
               style={{
                 display: 'flex',
-                gap: 6,
+                gap: 8,
                 borderBottom: '1px solid var(--paper-highlight)',
-                paddingBottom: 6,
+                paddingBottom: 8,
               }}
             >
               <button
@@ -1720,7 +1720,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 style={{
                   flex: 1,
                   height: 28,
-                  borderRadius: 5,
+                  borderRadius: 6,
                   border:
                     popover.activeTab === 'translation'
                       ? '1px solid var(--paper-accent)'
@@ -1753,7 +1753,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 style={{
                   flex: 1,
                   height: 28,
-                  borderRadius: 5,
+                  borderRadius: 6,
                   border:
                     popover.activeTab === 'tafseer'
                       ? '1px solid var(--paper-accent)'
@@ -1794,8 +1794,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 6,
-                paddingTop: 6,
+                gap: 8,
+                paddingTop: 8,
                 borderTop: '1px solid var(--paper-highlight)',
               }}
             >
@@ -1810,18 +1810,18 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   flex: 1,
                   height: 30,
                   paddingInline: 8,
-                  borderRadius: 5,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-accent)',
                   backgroundColor: 'var(--paper-highlight)',
                   color: 'var(--paper-accent)',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   fontFamily: 'inherit',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                 }}
               >
-                ▶ {dict.reciteFromHere}
+                {dict.reciteFromHere}
               </button>
 
               <button
@@ -1841,13 +1841,13 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 style={{
                   height: 30,
                   paddingInline: 8,
-                  borderRadius: 5,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: savedAyahs.isSaved(popover.ayah.key)
                     ? 'var(--paper-highlight)'
                     : 'transparent',
                   color: 'var(--paper-ink)',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   fontFamily: 'inherit',
                   cursor: 'pointer',
@@ -1869,11 +1869,11 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 style={{
                   height: 30,
                   paddingInline: 8,
-                  borderRadius: 5,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: 'transparent',
                   color: 'var(--paper-ink)',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   fontFamily: 'inherit',
                   cursor: 'pointer',

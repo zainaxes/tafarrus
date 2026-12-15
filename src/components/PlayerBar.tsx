@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import Slider from '@react-native-community/slider';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../constants';
+import { ENCORE, TABULAR_NUMS_STYLE } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
 import { usePlaybackProgress } from '../store/playbackProgressStore';
 import { formatDuration } from './TrackRow';
@@ -70,7 +70,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
             scholarAvatarUri={track.reciter?.avatar_url}
             size={40}
             borderRadius={4}
-            style={{ marginRight: 10 }}
+            style={{ marginRight: 12 }}
           />
           <View style={styles.mobileMeta}>
             <Text style={styles.mobileTitle} numberOfLines={1}>
@@ -81,7 +81,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
                 <Ionicons
                   name="cloud-offline-outline"
                   size={12}
-                  color={colors.brandPrimary}
+                  color={ENCORE.textSecondary}
                   style={{ marginRight: 4 }}
                 />
               ) : null}
@@ -94,19 +94,26 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
           <TouchableOpacity
             onPress={() => toggleLike(track.id)}
             style={styles.mobileBtn}
+            accessibilityRole="button"
+            accessibilityLabel={isLiked ? 'Remove from liked' : 'Like track'}
           >
             <Ionicons
               name={isLiked ? 'heart' : 'heart-outline'}
               size={22}
-              color={isLiked ? colors.brandPrimary : colors.white}
+              color={isLiked ? ENCORE.accentPrimary : ENCORE.textPrimary}
             />
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={togglePlayPause} style={styles.mobileBtn}>
+          <TouchableOpacity
+            onPress={togglePlayPause}
+            style={styles.mobileBtn}
+            accessibilityRole="button"
+            accessibilityLabel={playback.isPlaying ? 'Pause' : 'Play'}
+          >
             <Ionicons
               name={playback.isPlaying ? 'pause' : 'play'}
               size={24}
-              color={colors.white}
+              color={ENCORE.textPrimary}
             />
           </TouchableOpacity>
         </View>
@@ -151,22 +158,26 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
         <TouchableOpacity
           onPress={() => toggleLike(track.id)}
           style={styles.smallIconBtn}
+          accessibilityRole="button"
+          accessibilityLabel={isLiked ? 'Remove from liked' : 'Like track'}
         >
           <Ionicons
             name={isLiked ? 'heart' : 'heart-outline'}
             size={18}
-            color={isLiked ? colors.brandPrimary : colors.greyInactive}
+            color={isLiked ? ENCORE.accentPrimary : ENCORE.textSubdued}
           />
         </TouchableOpacity>
         {canDownloadTrack(track) ? (
           <TouchableOpacity
             onPress={() => openDownloadSheet(track)}
             style={styles.smallIconBtn}
+            accessibilityRole="button"
+            accessibilityLabel={isDownloaded ? 'Manage offline download' : 'Download track'}
           >
             <Ionicons
               name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
               size={19}
-              color={isDownloaded ? colors.brandPrimary : colors.greyInactive}
+              color={isDownloaded ? ENCORE.stateSuccess : ENCORE.textSubdued}
             />
           </TouchableOpacity>
         ) : null}
@@ -174,34 +185,59 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
 
       <View style={styles.desktopCenter}>
         <View style={styles.controlsRow}>
-          <TouchableOpacity onPress={toggleShuffle} style={styles.ctrlBtn}>
+          <TouchableOpacity
+            onPress={toggleShuffle}
+            style={styles.ctrlBtn}
+            accessibilityRole="button"
+            accessibilityLabel={playback.isShuffle ? 'Disable shuffle' : 'Enable shuffle'}
+          >
             <Ionicons
               name="shuffle"
               size={18}
-              color={playback.isShuffle ? colors.brandPrimary : colors.greyInactive}
+              color={playback.isShuffle ? ENCORE.accentPrimary : ENCORE.textSubdued}
             />
           </TouchableOpacity>
-          <TouchableOpacity onPress={playPrevious} style={styles.ctrlBtn}>
-            <Ionicons name="play-skip-back" size={20} color={colors.white} />
+          <TouchableOpacity
+            onPress={playPrevious}
+            style={styles.ctrlBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Previous track"
+          >
+            <Ionicons name="play-skip-back" size={20} color={ENCORE.textPrimary} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={togglePlayPause} style={styles.playCircle}>
+          <TouchableOpacity
+            onPress={togglePlayPause}
+            style={styles.playCircle}
+            accessibilityRole="button"
+            accessibilityLabel={playback.isPlaying ? 'Pause' : 'Play'}
+          >
             <Ionicons
               name={playback.isPlaying ? 'pause' : 'play'}
               size={19}
-              color="#000"
+              color={ENCORE.accentOnPrimary}
             />
           </TouchableOpacity>
-          <TouchableOpacity onPress={playNext} style={styles.ctrlBtn}>
-            <Ionicons name="play-skip-forward" size={20} color={colors.white} />
+          <TouchableOpacity
+            onPress={playNext}
+            style={styles.ctrlBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Next track"
+          >
+            <Ionicons name="play-skip-forward" size={20} color={ENCORE.textPrimary} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={cycleRepeatMode} style={styles.ctrlBtn}>
+          <TouchableOpacity
+            onPress={cycleRepeatMode}
+            style={styles.ctrlBtn}
+            accessibilityRole="button"
+            accessibilityLabel={`Repeat mode: ${playback.repeatMode}`}
+          >
             <Ionicons
               name="repeat"
               size={18}
               color={
                 playback.repeatMode !== 'off'
-                  ? colors.brandPrimary
-                  : colors.greyInactive
+                  ? ENCORE.accentPrimary
+                  : ENCORE.textSubdued
               }
             />
           </TouchableOpacity>
@@ -218,24 +254,29 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
               maximumValue={Math.max(1, effectiveDurationMs)}
               value={progress.positionMillis}
               onSlidingComplete={seekTo}
-              minimumTrackTintColor={colors.brandPrimary}
-              maximumTrackTintColor="#4d4d4d"
-              thumbTintColor={colors.white}
+              minimumTrackTintColor={ENCORE.accentPrimary}
+              maximumTrackTintColor={ENCORE.borderStrong}
+              thumbTintColor={ENCORE.accentPrimary}
             />
             <Text style={styles.timeText}>
               {formatDuration(effectiveDurationMs / 1000)}
             </Text>
           </View>
         ) : (
-          <Text style={{ color: '#D9383A', fontSize: 11, fontWeight: '800', marginTop: 2 }}>
-            ● 24/7 LIVE SUNNI STREAM
+          <Text style={{ color: ENCORE.accentLive, fontSize: 11, fontWeight: '600', marginTop: 2 }}>
+            Live stream
           </Text>
         )}
       </View>
 
       <View style={styles.desktopRight}>
         {playback.playbackRate !== 1 ? (
-          <TouchableOpacity onPress={onOpenFullPlayer} style={styles.speedPill}>
+          <TouchableOpacity
+            onPress={onOpenFullPlayer}
+            style={styles.speedPill}
+            accessibilityRole="button"
+            accessibilityLabel={`Playback speed ${playback.playbackRate}x`}
+          >
             <Text style={styles.speedPillText}>{playback.playbackRate}x</Text>
           </TouchableOpacity>
         ) : null}
@@ -254,21 +295,26 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({ onOpenFullPlayer }) => {
             <Ionicons
               name={playback.mode === 'video' ? 'musical-notes' : 'videocam'}
               size={14}
-              color={playback.mode === 'video' ? '#000' : colors.white}
+              color={playback.mode === 'video' ? ENCORE.accentOnPrimary : ENCORE.textPrimary}
             />
             <Text
               style={[
                 styles.modePillText,
-                playback.mode === 'video' && { color: '#000' },
+                playback.mode === 'video' && { color: ENCORE.accentOnPrimary },
               ]}
             >
-              {playback.mode === 'video' ? 'Audio Only' : 'Switch to Video'}
+              {playback.mode === 'video' ? 'Audio only' : 'Switch to video'}
             </Text>
           </TouchableOpacity>
         ) : null}
 
-        <TouchableOpacity onPress={onOpenFullPlayer} style={styles.smallIconBtn}>
-          <Ionicons name="expand-outline" size={18} color={colors.greyInactive} />
+        <TouchableOpacity
+          onPress={onOpenFullPlayer}
+          style={styles.smallIconBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Open full player"
+        >
+          <Ionicons name="expand-outline" size={18} color={ENCORE.textSubdued} />
         </TouchableOpacity>
       </View>
     </View>
@@ -287,16 +333,16 @@ const styles = StyleSheet.create({
   mobileContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   mobileMeta: {
     flex: 1,
   },
   mobileTitle: {
-    color: colors.white,
-    fontSize: 13.5,
-    fontWeight: '700',
+    color: ENCORE.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
   },
   mobileSubRow: {
     flexDirection: 'row',
@@ -304,7 +350,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   mobileArtist: {
-    color: colors.greyInactive,
+    color: ENCORE.textSecondary,
     fontSize: 12,
   },
   mobileBtn: {
@@ -312,11 +358,11 @@ const styles = StyleSheet.create({
   },
   mobileProgressTrack: {
     height: 2,
-    backgroundColor: '#404040',
+    backgroundColor: ENCORE.borderStrong,
   },
   mobileProgressFill: {
     height: 2,
-    backgroundColor: colors.brandPrimary,
+    backgroundColor: ENCORE.accentPrimary,
   },
   desktopBar: {
     height: 84,
@@ -326,7 +372,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
   },
   desktopLeft: {
     flexDirection: 'row',
@@ -339,17 +385,17 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   desktopTitle: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
   desktopArtist: {
-    color: colors.greyInactive,
+    color: ENCORE.textSecondary,
     fontSize: 12,
     marginTop: 2,
   },
   smallIconBtn: {
-    padding: 6,
+    padding: 8,
   },
   desktopCenter: {
     flex: 1,
@@ -360,7 +406,7 @@ const styles = StyleSheet.create({
   controlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 18,
+    gap: 16,
     marginBottom: 4,
   },
   ctrlBtn: {
@@ -369,8 +415,8 @@ const styles = StyleSheet.create({
   playCircle: {
     width: 34,
     height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.white,
+    borderRadius: 9999,
+    backgroundColor: ENCORE.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -385,10 +431,11 @@ const styles = StyleSheet.create({
     height: 20,
   },
   timeText: {
-    color: colors.greyInactive,
+    color: ENCORE.textSecondary,
     fontSize: 11,
     minWidth: 34,
     fontVariant: ['tabular-nums'],
+    ...TABULAR_NUMS_STYLE,
     textAlign: 'center',
   },
   desktopRight: {
@@ -396,36 +443,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: 10,
+    gap: 8,
   },
   speedPill: {
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 9999,
   },
   speedPillText: {
-    color: colors.brandPrimary,
-    fontSize: 11.5,
-    fontWeight: '700',
+    color: ENCORE.textPrimary,
+    fontSize: 12,
+    fontWeight: '600',
+    ...TABULAR_NUMS_STYLE,
   },
   modePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    paddingVertical: 4,
+    borderRadius: 9999,
     borderWidth: 1,
-    borderColor: '#3a3a3a',
+    borderColor: ENCORE.borderStrong,
   },
   modePillActive: {
-    backgroundColor: colors.brandPrimary,
-    borderColor: colors.brandPrimary,
+    backgroundColor: ENCORE.accentPrimary,
+    borderColor: ENCORE.accentPrimary,
   },
   modePillText: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
     fontSize: 12,
     fontWeight: '600',
   },

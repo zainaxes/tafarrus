@@ -412,6 +412,7 @@ export const DuaListView: React.FC<DuaListViewProps> = ({
               <span
                 data-testid="ibadah-sequence-progress"
                 className="ibadah-list-fraction"
+                style={{ fontVariantNumeric: 'tabular-nums' }}
               >
                 {progress.completed}/{progress.total}
               </span>
@@ -421,12 +422,12 @@ export const DuaListView: React.FC<DuaListViewProps> = ({
               <button
                 type="button"
                 data-testid="ibadah-reset-pack-progress"
-                aria-label="Reset Today's Progress"
+                aria-label="Reset today's progress"
                 onClick={() => onResetPackProgress(duas)}
                 className="ibadah-reset-pack-btn"
               >
                 <RotateCcw size={14} strokeWidth={1.5} aria-hidden="true" />
-                <span>Reset Today&apos;s Progress</span>
+                <span>Reset today&apos;s progress</span>
               </button>
             ) : null}
           </div>
@@ -447,7 +448,9 @@ export const DuaListView: React.FC<DuaListViewProps> = ({
           data-testid="ibadah-list-empty"
           className="ibadah-empty-state"
         >
-          {mode === 'saved' ? 'No saved duas yet.' : 'No duas in this list.'}
+          {mode === 'saved'
+            ? 'No saved duas yet. Tap Save on any dua to see it here.'
+            : 'No duas in this list. Go back to pick another category.'}
         </div>
       ) : (
         <div

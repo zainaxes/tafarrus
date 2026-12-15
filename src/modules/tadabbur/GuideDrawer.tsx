@@ -75,7 +75,7 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
     const clean = textToAsk.trim();
     if (!clean) return;
     if (!localOnly && !externalConsentGranted) {
-      setNotice('Please confirm external processing consent before sending queries online, or keep Local-Only mode on.');
+      setNotice('Please confirm external processing consent before sending queries online, or keep local-only mode on.');
       return;
     }
 
@@ -127,12 +127,7 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
       }}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <View>
-          <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>Taffarus Guide (Closed-Book)</Text>
-          <Text style={{ color: palette.muted, fontSize: 12 }}>
-            {localOnly ? 'Local 114-Surah lookup' : 'Online verified lookup'} · {incognito ? 'Incognito' : 'Session memory'}
-          </Text>
-        </View>
+        <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>Taffarus Guide</Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close Taffarus Guide"
@@ -152,27 +147,27 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
       </View>
 
       {/* Permanent visible Mufti disclaimer */}
-      <View style={{ padding: 10, borderRadius: 6, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }}>
+      <View style={{ padding: 12, borderRadius: 6, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }}>
         <Text style={{ color: palette.muted, fontSize: 12, lineHeight: 18 }}>
           Verified Quran, Kanzul Iman &amp; Classical Sunni Tafsir only. For personal rulings (fatwa), always consult a qualified Sunni Hanafi Mufti.
         </Text>
       </View>
 
       {/* Privacy controls */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Pressable
           accessibilityRole="button"
           onPress={() => setLocalOnly((v) => !v)}
-          style={{ minHeight: 40, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}
+          style={{ minHeight: 40, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}
         >
           <Text style={{ color: palette.text, fontSize: 12 }}>
-            {localOnly ? 'Mode: Local-Only' : 'Mode: Online'}
+            {localOnly ? 'Mode: Local only' : 'Mode: Online'}
           </Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
           onPress={() => setIncognito((v) => !v)}
-          style={{ minHeight: 40, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}
+          style={{ minHeight: 40, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}
         >
           <Text style={{ color: palette.text, fontSize: 12 }}>
             {incognito ? 'Incognito: On' : 'Incognito: Off'}
@@ -181,14 +176,14 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
         <Pressable
           accessibilityRole="button"
           onPress={() => setHistory([])}
-          style={{ minHeight: 40, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}
+          style={{ minHeight: 40, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}
         >
-          <Text style={{ color: palette.muted, fontSize: 12 }}>Clear Chat</Text>
+          <Text style={{ color: palette.muted, fontSize: 12 }}>Clear chat</Text>
         </Pressable>
       </View>
 
       {!localOnly && !externalConsentGranted ? (
-        <View style={{ padding: 10, borderRadius: 6, backgroundColor: palette.selection, borderWidth: 1, borderColor: palette.accent, gap: 8 }}>
+        <View style={{ padding: 12, borderRadius: 6, backgroundColor: palette.selection, borderWidth: 1, borderColor: palette.accent, gap: 8 }}>
           <Text style={{ color: palette.text, fontSize: 12 }}>
             Online mode fetches classical Sunni Tafsir for queried ayahs. Private notes and account history are never sent, and raw prompts are not logged.
           </Text>
@@ -197,7 +192,7 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
             onPress={() => setExternalConsentGranted(true)}
             style={{ minHeight: 40, alignSelf: 'flex-start', paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.accent }}
           >
-            <Text style={{ color: palette.text, fontSize: 12, fontWeight: '600' }}>I Understand — Enable Online Lookup</Text>
+            <Text style={{ color: palette.text, fontSize: 12, fontWeight: '600' }}>Enable online lookup</Text>
           </Pressable>
         </View>
       ) : null}
@@ -206,9 +201,9 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
 
       {/* Starter questions */}
       {history.length === 0 ? (
-        <View style={{ gap: 6 }}>
-          <Text style={{ color: palette.muted, fontSize: 12 }}>Quick Quran lookups (all 114 Surahs / 6,236 Ayahs):</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <View style={{ gap: 8 }}>
+          <Text style={{ color: palette.muted, fontSize: 12 }}>Quick Quran lookups</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {STARTER_QUESTIONS[locale].map((q) => (
               <Pressable
                 key={q}
@@ -226,14 +221,11 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
       {/* Response cards */}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 12 }}>
         {searching ? (
-          <Text style={{ color: palette.muted, fontSize: 13 }}>Searching verified 114-Surah corpus...</Text>
+          <Text style={{ color: palette.muted, fontSize: 13 }}>Searching verified corpus…</Text>
         ) : null}
         {history.map((item) => (
-          <View key={item.id} style={{ gap: 8, padding: 10, borderRadius: 6, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }}>
+          <View key={item.id} style={{ gap: 8, padding: 12, borderRadius: 6, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }}>
             <Text style={{ color: palette.accent, fontSize: 12 }}>You: {item.query}</Text>
-            <Text style={{ color: palette.muted, fontSize: 11 }}>
-              Mode: {item.response.mode} · {item.response.corpus_version}
-            </Text>
 
             {item.response.referral_notice ? (
               <Text style={{ color: palette.text, fontSize: 13, lineHeight: 20 }}>{item.response.referral_notice}</Text>
@@ -244,18 +236,18 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
             ) : null}
 
             {item.response.unavailable_reason ? (
-              <View style={{ gap: 6 }}>
+              <View style={{ gap: 8 }}>
                 <Text style={{ color: palette.muted, fontSize: 13 }}>
-                  Not found in active verified coverage ({item.response.unavailable_reason}).
+                  Not found in verified sources ({item.response.unavailable_reason}).
                   {item.response.queued_status === 'queued' ? ' This topic is queued for scholarly review.' : ''}
                 </Text>
                 {onRequestPriority ? (
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => void onRequestPriority('masail:fasting')}
-                    style={{ minHeight: 40, alignSelf: 'flex-start', paddingHorizontal: 10, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                    style={{ minHeight: 40, alignSelf: 'flex-start', paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
                   >
-                    <Text style={{ color: palette.accent, fontSize: 12 }}>Request Topic Priority</Text>
+                    <Text style={{ color: palette.accent, fontSize: 12 }}>Request topic priority</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -265,18 +257,19 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
               const isAr = card.language === 'ar';
               const isUr = card.language === 'ur';
               return (
-                <View key={`${card.revision_id}_${idx}`} style={{ padding: 10, borderRadius: 6, borderWidth: 1, borderColor: palette.border, gap: 6 }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                <View key={`${card.revision_id}_${idx}`} style={{ padding: 12, borderRadius: 6, borderWidth: 1, borderColor: palette.border, gap: 8 }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <Text style={{ color: palette.accent, fontSize: 11, fontWeight: '600', flex: 1 }}>
                       {card.label} · {card.edition_label} ({card.locator})
                     </Text>
                     {onOpenLocator && /^\d+:\d+$/.test(card.locator) ? (
                       <Pressable
                         accessibilityRole="button"
+                        accessibilityLabel={`Open ${card.locator}`}
                         onPress={() => onOpenLocator(card.locator)}
                         style={{ minHeight: 36, paddingHorizontal: 8, justifyContent: 'center' }}
                       >
-                        <Text style={{ color: palette.accent, fontSize: 11, fontWeight: '600' }}>Open →</Text>
+                        <Text style={{ color: palette.accent, fontSize: 11, fontWeight: '600' }}>Open</Text>
                       </Pressable>
                     ) : null}
                   </View>
@@ -301,9 +294,10 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
 
       {/* Voice editable confirmation step */}
       {voiceDraft !== null ? (
-        <View style={{ gap: 6, padding: 8, borderRadius: 6, borderWidth: 1, borderColor: palette.accent }}>
-          <Text style={{ color: palette.muted, fontSize: 11 }}>Review & edit transcript before submitting:</Text>
+        <View style={{ gap: 8, padding: 8, borderRadius: 6, borderWidth: 1, borderColor: palette.accent }}>
+          <Text style={{ color: palette.muted, fontSize: 11 }}>Edit transcript:</Text>
           <TextInput
+            accessibilityLabel="Edit transcript"
             value={voiceDraft}
             onChangeText={setVoiceDraft}
             style={{ minHeight: 44, paddingHorizontal: 8, borderWidth: 1, borderColor: palette.border, color: palette.text }}
@@ -313,7 +307,7 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
             onPress={() => void submitQuery(voiceDraft)}
             style={{ minHeight: 40, alignSelf: 'flex-start', paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, backgroundColor: palette.selection }}
           >
-            <Text style={{ color: palette.text, fontSize: 12 }}>Confirm & Ask</Text>
+            <Text style={{ color: palette.text, fontSize: 12 }}>Confirm and ask</Text>
           </Pressable>
         </View>
       ) : null}
@@ -325,12 +319,12 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
           value={query}
           onChangeText={setQuery}
           onSubmitEditing={() => void submitQuery(query)}
-          placeholder="Ayah (e.g. 2:255) or keyword (EN / Urdu / Arabic)..."
+          placeholder="Ayah (e.g. 2:255) or keyword (EN / Urdu / Arabic)…"
           placeholderTextColor={palette.muted}
           style={{
             flex: 1,
             minHeight: 44,
-            paddingHorizontal: 10,
+            paddingHorizontal: 12,
             borderRadius: 6,
             borderWidth: 1,
             borderColor: palette.border,
@@ -345,13 +339,13 @@ export const GuideDrawer: React.FC<GuideDrawerProps> = ({
           onPress={() => void submitQuery(query)}
           style={{
             minHeight: 44,
-            paddingHorizontal: 14,
+            paddingHorizontal: 16,
             justifyContent: 'center',
             borderRadius: 6,
             backgroundColor: palette.selection,
             borderWidth: 1,
             borderColor: palette.accent,
-            opacity: searching ? 0.6 : 1,
+            opacity: searching ? 0.5 : 1,
           }}
         >
           <Text style={{ color: palette.text, fontSize: 14, fontWeight: '600' }}>Ask</Text>

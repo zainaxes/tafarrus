@@ -4,6 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LAWAIH_TOKENS, MOTION } from '../../theme/tokens';
 import type { TadabburThemeTokens } from '../tadabbur/tadabburState';
 import {
   globalQuranLoader,
@@ -25,7 +26,7 @@ export interface OfflinePacksModalProps {
   onClose: () => void;
 }
 
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+const SANS_FONT = LAWAIH_TOKENS.fontSans;
 
 function formatBytes(bytes: number): string {
   if (!bytes || bytes <= 0) return '0 KB';
@@ -176,12 +177,12 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.45)',
+          boxShadow: LAWAIH_TOKENS.shadowLg,
         }}
       >
         <div
           style={{
-            padding: '14px 18px',
+            padding: '16px 16px',
             borderBottom: `1px solid ${palette.border}`,
             display: 'flex',
             alignItems: 'center',
@@ -189,14 +190,9 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
             gap: 12,
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 15, fontWeight: 600, color: palette.text }}>
-              Offline Quran Language Packs
-            </span>
-            <span style={{ fontSize: 12, color: palette.textMuted }}>
-              Download complete 114-Surah packs to IndexedDB for Airplane-Mode reading
-            </span>
-          </div>
+          <span style={{ fontSize: 16, fontWeight: 600, color: palette.text }}>
+            Offline Quran language packs
+          </span>
           <button
             type="button"
             data-testid="offline-packs-close"
@@ -208,7 +204,7 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
               color: palette.textSecondary,
               fontSize: 20,
               lineHeight: 1,
-              padding: '4px 6px',
+              padding: '4px 8px',
               cursor: 'pointer',
             }}
           >
@@ -218,17 +214,17 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
 
         <div
           style={{
-            padding: '10px 18px',
+            padding: '12px 16px',
             borderBottom: `1px solid ${palette.border}`,
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 10,
+            gap: 8,
             backgroundColor: palette.surfaceSubtle,
           }}
         >
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             {(
               [
                 ['translations', `Translations (${rowsByCategory.translations.length})`],
@@ -245,7 +241,7 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                   onClick={() => setCategory(cat)}
                   style={{
                     height: 28,
-                    padding: '0 10px',
+                    padding: '0 12px',
                     borderRadius: 6,
                     border: `1px solid ${active ? palette.accent : palette.border}`,
                     backgroundColor: active ? palette.accentSoft : palette.surface,
@@ -264,26 +260,30 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
           <span
             data-testid="offline-storage-estimate"
             className="tabular-nums"
-            style={{ fontSize: 11.5, color: palette.textMuted }}
+            style={{
+              fontSize: 12,
+              color: palette.textMuted,
+              fontVariantNumeric: 'tabular-nums',
+            }}
           >
             {storageInfo?.supported
               ? `Storage: ${formatBytes(storageInfo.usageBytes)} used / ${formatBytes(storageInfo.quotaBytes)} available`
-              : 'IndexedDB Offline Cache Active'}
+              : 'Offline cache active'}
           </span>
         </div>
 
         <div
           style={{
-            padding: '14px 18px 20px',
+            padding: '16px 16px 20px',
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
-            gap: 10,
+            gap: 8,
           }}
         >
           {!manifest ? (
             <div style={{ padding: '24px 0', textAlign: 'center', color: palette.textMuted, fontSize: 13 }}>
-              Loading R2 manifest...
+              Loading offline packs…
             </div>
           ) : (
             activeRows.map((row) => {
@@ -301,8 +301,8 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                   key={row.edition.id}
                   data-testid={`offline-pack-row-${row.edition.id}`}
                   style={{
-                    padding: '12px 14px',
-                    borderRadius: 9,
+                    padding: '12px 16px',
+                    borderRadius: 8,
                     border: `1px solid ${isReady ? palette.accent : palette.border}`,
                     backgroundColor: palette.surfaceSubtle,
                     display: 'flex',
@@ -320,10 +320,16 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                     }}
                   >
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-                      <span style={{ fontSize: 13.5, fontWeight: 600, color: palette.text }}>
+                      <span style={{ fontSize: 14, fontWeight: 600, color: palette.text }}>
                         {langName} · {row.edition.title}
                       </span>
-                      <span style={{ fontSize: 11.5, color: palette.textMuted }}>
+                      <span
+                        style={{
+                          fontSize: 12,
+                          color: palette.textMuted,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
                         {row.edition.scholar} · {row.edition.school} · {formatBytes(row.edition.totalBytesGz)} ({row.edition.surahsAvailable} Surahs)
                       </span>
                     </div>
@@ -333,9 +339,9 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                         <>
                           <span
                             data-testid={`offline-status-${row.edition.id}`}
-                            style={{ fontSize: 11.5, fontWeight: 600, color: palette.accentText }}
+                            style={{ fontSize: 12, fontWeight: 600, color: palette.accentText }}
                           >
-                            Offline Ready
+                            Offline ready
                           </span>
                           <button
                             type="button"
@@ -343,12 +349,12 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                             onClick={() => void handleDelete(row)}
                             style={{
                               height: 28,
-                              padding: '0 10px',
+                              padding: '0 12px',
                               borderRadius: 6,
                               border: `1px solid ${palette.border}`,
                               backgroundColor: palette.surface,
                               color: palette.textSecondary,
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: 500,
                               cursor: 'pointer',
                             }}
@@ -361,7 +367,12 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                           <span
                             data-testid={`offline-status-${row.edition.id}`}
                             className="tabular-nums"
-                            style={{ fontSize: 11.5, fontWeight: 600, color: palette.accentText }}
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 600,
+                              color: palette.accentText,
+                              fontVariantNumeric: 'tabular-nums',
+                            }}
                           >
                             {downloaded}/{total}
                           </span>
@@ -371,12 +382,12 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                             onClick={() => handleCancel(row.edition.id)}
                             style={{
                               height: 28,
-                              padding: '0 10px',
+                              padding: '0 12px',
                               borderRadius: 6,
                               border: `1px solid ${palette.border}`,
                               backgroundColor: palette.surface,
                               color: palette.textSecondary,
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: 500,
                               cursor: 'pointer',
                             }}
@@ -389,9 +400,13 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                           <span
                             data-testid={`offline-status-${row.edition.id}`}
                             className="tabular-nums"
-                            style={{ fontSize: 11.5, color: palette.textMuted }}
+                            style={{
+                              fontSize: 12,
+                              color: palette.textMuted,
+                              fontVariantNumeric: 'tabular-nums',
+                            }}
                           >
-                            {isPartial ? `Paused ${downloaded}/${total}` : 'Not Downloaded'}
+                            {isPartial ? `Paused ${downloaded}/${total}` : 'Not downloaded'}
                           </span>
                           <button
                             type="button"
@@ -399,17 +414,17 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                             onClick={() => void handleDownload(row)}
                             style={{
                               height: 28,
-                              padding: '0 11px',
+                              padding: '0 12px',
                               borderRadius: 6,
                               border: `1px solid ${palette.accent}`,
                               backgroundColor: palette.accentSoft,
                               color: palette.accentText,
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: 600,
                               cursor: 'pointer',
                             }}
                           >
-                            {isPartial ? 'Resume' : `Download All ${total} Surahs`}
+                            {isPartial ? 'Resume' : `Download all ${total} Surahs`}
                           </button>
                         </>
                       )}
@@ -421,7 +436,7 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                       style={{
                         width: '100%',
                         height: 4,
-                        borderRadius: 99,
+                        borderRadius: 9999,
                         backgroundColor: palette.border,
                         overflow: 'hidden',
                       }}
@@ -431,14 +446,14 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                           width: `${pct}%`,
                           height: '100%',
                           backgroundColor: palette.accent,
-                          transition: 'width 140ms ease',
+                          transition: `width ${MOTION.fast}ms ${MOTION.easing}`,
                         }}
                       />
                     </div>
                   ) : null}
 
                   {st?.status === 'error' && st.errorMessage ? (
-                    <span style={{ fontSize: 11.5, color: '#ef4444' }}>
+                    <span style={{ fontSize: 12, color: LAWAIH_TOKENS.stateDanger }}>
                       {st.errorMessage}
                     </span>
                   ) : null}

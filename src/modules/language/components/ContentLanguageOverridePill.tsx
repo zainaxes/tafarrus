@@ -12,6 +12,7 @@
  */
 
 import React from 'react';
+import { LAWAIH_TOKENS, MOTION } from '../../../theme/tokens';
 import { getEnabledContentLanguages } from '../registry/languageRegistry';
 import type {
   ContentLanguageCode,
@@ -69,14 +70,16 @@ export const ContentLanguageOverridePill: React.FC<ContentLanguageOverridePillPr
         display: 'inline-flex',
         alignItems: 'center',
         gap: 4,
-        padding: '3px 4px',
+        padding: 4,
         minHeight: 32,
-        borderRadius: 10,
-        backgroundColor: '#1C1D20',
-        border: isOverridden ? '1px solid #348888' : '1px solid #242528',
+        borderRadius: 8,
+        backgroundColor: LAWAIH_TOKENS.bgSurface,
+        border: isOverridden
+          ? `1px solid ${LAWAIH_TOKENS.borderStrong}`
+          : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
         overflow: 'visible',
         boxSizing: 'border-box',
-        transition: 'border-color 150ms ease',
+        transition: `border-color ${MOTION.base}ms ${MOTION.easing}`,
         ...style,
       }}
     >
@@ -96,15 +99,15 @@ export const ContentLanguageOverridePill: React.FC<ContentLanguageOverridePillPr
             className={isUrdu ? 'lawaih-script-urdu' : undefined}
             style={{
               minHeight: 32,
-              padding: isUrdu ? '2px 10px' : '4px 10px',
-              borderRadius: 7,
+              padding: isUrdu ? '2px 12px' : '4px 12px',
+              borderRadius: 6,
               border: 'none',
               backgroundColor: isActive
                 ? isOverridden
-                  ? '#162424'
-                  : '#242528'
+                  ? LAWAIH_TOKENS.bgCharcoal
+                  : LAWAIH_TOKENS.bgSurfaceHover
                 : 'transparent',
-              color: isActive ? '#E5E5E7' : '#8E9696',
+              color: isActive ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSecondary,
               cursor: isActive ? 'default' : 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -112,7 +115,7 @@ export const ContentLanguageOverridePill: React.FC<ContentLanguageOverridePillPr
               overflow: 'visible',
               letterSpacing: 0,
               boxSizing: 'border-box',
-              transition: 'background-color 140ms ease, color 140ms ease',
+              transition: `background-color ${MOTION.fast}ms ${MOTION.easing}, color ${MOTION.fast}ms ${MOTION.easing}`,
             }}
           >
             <LocalizedText
@@ -122,7 +125,7 @@ export const ContentLanguageOverridePill: React.FC<ContentLanguageOverridePillPr
               as="span"
               className={isUrdu ? 'lawaih-script-urdu' : 'lawaih-script-latin'}
               style={{
-                color: isActive ? '#E5E5E7' : '#8E9696',
+                color: isActive ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSecondary,
                 fontWeight: isActive ? 600 : 500,
                 overflow: 'visible',
                 letterSpacing: 0,
@@ -146,12 +149,12 @@ export const ContentLanguageOverridePill: React.FC<ContentLanguageOverridePillPr
           style={{
             minHeight: 32,
             minWidth: 28,
-            padding: '2px 7px',
-            borderRadius: 7,
+            padding: '2px 8px',
+            borderRadius: 6,
             border: 'none',
-            borderInlineStart: '1px solid #242528',
+            borderInlineStart: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             backgroundColor: 'transparent',
-            color: '#348888',
+            color: LAWAIH_TOKENS.textPrimary,
             fontSize: 12,
             fontWeight: 600,
             cursor: 'pointer',

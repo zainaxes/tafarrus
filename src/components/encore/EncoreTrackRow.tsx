@@ -107,8 +107,8 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
           alignItems: 'center',
           columnGap: 12,
           cursor: 'pointer',
-          backgroundColor: isActive ? 'rgba(255,255,255,0.06)' : 'transparent',
-          transition: 'background-color 140ms ease',
+          backgroundColor: isActive ? ENCORE.bgSurfaceHover : 'transparent',
+          transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
           minWidth: 0,
         }}
       >
@@ -127,7 +127,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               ) : (
                 <span
                   style={{
-                    color: isActive ? ENCORE.accentGreen : ENCORE.textSecondary,
+                    color: isActive ? ENCORE.textPrimary : ENCORE.textSecondary,
                     fontSize: 14,
                     fontVariantNumeric: 'tabular-nums',
                   }}
@@ -140,7 +140,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               <Ionicons
                 name={isPlayingThis ? 'pause' : 'play'}
                 size={16}
-                color="#FFFFFF"
+                color={ENCORE.textPrimary}
               />
             </div>
           </div>
@@ -176,8 +176,8 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               className="bidi-text"
               title={track.title}
               style={{
-                color: isActive ? ENCORE.accentGreen : ENCORE.textPrimary,
-                fontSize: 15,
+                color: isActive ? ENCORE.accentPrimary : ENCORE.textPrimary,
+                fontSize: 14,
                 fontWeight: 500,
                 lineHeight: hasRtl ? 1.5 : 1.3,
                 textAlign: uiAlign,
@@ -192,7 +192,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 4,
                 marginTop: 2,
                 minWidth: 0,
               }}
@@ -201,7 +201,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
                 <Ionicons
                   name="arrow-down-circle"
                   size={13}
-                  color={ENCORE.accentGreen}
+                  color={ENCORE.accentPrimary}
                 />
               ) : null}
               <bdi
@@ -251,7 +251,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-end',
-            gap: compact ? 6 : 10,
+            gap: compact ? 4 : 8,
             flexShrink: 0,
             whiteSpace: 'nowrap',
           }}
@@ -272,13 +272,13 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: isLiked ? ENCORE.accentGreen : ENCORE.textSecondary,
+              color: isLiked ? ENCORE.accentPrimary : ENCORE.textSecondary,
             }}
           >
             <Ionicons
               name={isLiked ? 'heart' : 'heart-outline'}
               size={16}
-              color={isLiked ? ENCORE.accentGreen : ENCORE.textSecondary}
+              color={isLiked ? ENCORE.accentPrimary : ENCORE.textSecondary}
             />
           </button>
 
@@ -302,12 +302,12 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               }}
             >
               {typeof dlProgress === 'number' ? (
-                <ActivityIndicator size="small" color={ENCORE.accentGreen} />
+                <ActivityIndicator size="small" color={ENCORE.accentPrimary} />
               ) : (
                 <Ionicons
                   name={isDownloaded ? 'checkmark-circle' : 'arrow-down-circle-outline'}
                   size={16}
-                  color={isDownloaded ? ENCORE.accentGreen : ENCORE.textSecondary}
+                  color={isDownloaded ? ENCORE.accentPrimary : ENCORE.textSecondary}
                 />
               )}
             </button>
@@ -324,7 +324,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               fontVariantNumeric: 'tabular-nums',
               minWidth: 42,
               textAlign: 'right',
-              fontWeight: track.is_live_stream ? 700 : 400,
+              fontWeight: track.is_live_stream ? 600 : 400,
               whiteSpace: 'nowrap',
             }}
           >
@@ -370,7 +370,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
           {isPlayingThis ? (
             <EqualizerBars />
           ) : (
-            <Text style={[styles.nativeIdxText, isActive && { color: ENCORE.accentGreen }]}>
+            <Text style={[styles.nativeIdxText, isActive && { color: ENCORE.accentPrimary }]}>
               {index + 1}
             </Text>
           )}
@@ -385,7 +385,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
       />
       <View style={styles.nativeMeta}>
         <Text
-          style={[styles.nativeTitle, isActive && { color: ENCORE.accentGreen }]}
+          style={[styles.nativeTitle, isActive && { color: ENCORE.accentPrimary }]}
           numberOfLines={1}
         >
           {track.title}
@@ -396,17 +396,21 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
       </View>
       <TouchableOpacity
         style={styles.nativeBtn}
+        accessibilityLabel={isLiked ? 'Remove from Liked' : 'Save to Liked'}
+        accessibilityRole="button"
         onPress={() => toggleLike(track.id)}
       >
         <Ionicons
           name={isLiked ? 'heart' : 'heart-outline'}
           size={20}
-          color={isLiked ? ENCORE.accentGreen : ENCORE.textSecondary}
+          color={isLiked ? ENCORE.accentPrimary : ENCORE.textSecondary}
         />
       </TouchableOpacity>
       {onOpenMenu ? (
         <TouchableOpacity
           style={styles.nativeBtn}
+          accessibilityLabel={`More options for ${track.title}`}
+          accessibilityRole="button"
           onPress={() => onOpenMenu(track)}
         >
           <Ionicons name="ellipsis-vertical" size={18} color={ENCORE.textSecondary} />
@@ -426,7 +430,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   nativeRowActive: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: ENCORE.bgSurfaceHover,
   },
   nativeIdx: {
     width: 24,
@@ -442,7 +446,7 @@ const styles = StyleSheet.create({
   },
   nativeTitle: {
     color: ENCORE.textPrimary,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '500',
   },
   nativeSub: {

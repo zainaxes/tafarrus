@@ -12,7 +12,6 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE } from '../constants/encoreTheme';
 import { creatorSupabase } from '../services/creatorService';
 import { useLawaih } from '../context/LawaihContext';
@@ -93,7 +92,7 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
           void loadOverview(tok);
         } else {
           setLoading(false);
-          setError('Sign in with an Admin account to view MLOps & A/B controls.');
+          setError('Sign in with an admin account to view MLOps & A/B controls.');
         }
       })
       .catch(() => {
@@ -187,14 +186,11 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
   if (Platform.OS !== 'web') return null;
 
   return (
-    <div style={{ padding: '24px 28px 64px', maxWidth: 1120, margin: '0 auto', color: ENCORE.textPrimary }}>
+    <div style={{ padding: '24px 32px 64px', maxWidth: 1120, margin: '0 auto', color: ENCORE.textPrimary }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         <div>
-          <div style={{ color: ENCORE.accentGreen, fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-            Phase 6 · Taffarus MLOps Control Plane
-          </div>
-          <h1 style={{ margin: '4px 0 0', fontSize: 28, fontWeight: 800 }}>
-            SNIPS Auto-Tuner, A/B Kill-Switch &amp; Payouts
+          <h1 style={{ margin: '0', fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em' }}>
+            SNIPS auto-tuner, A/B kill-switch &amp; payouts
           </h1>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -204,17 +200,18 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
             onClick={() => handleTuneNow(true)}
             style={{
               height: 36,
-              padding: '0 14px',
+              padding: '0 16px',
               borderRadius: 9999,
-              border: 'none',
-              backgroundColor: 'rgba(255,255,255,0.08)',
+              border: `1px solid ${ENCORE.borderSubtle}`,
+              backgroundColor: ENCORE.bgSurface,
               color: ENCORE.textPrimary,
               fontSize: 13,
               fontWeight: 600,
-              cursor: 'pointer',
+              opacity: !token || Boolean(busyAction) ? 0.5 : 1,
+              cursor: !token || Boolean(busyAction) ? 'not-allowed' : 'pointer',
             }}
           >
-            {busyAction === 'dry-run' ? 'Running SNIPS...' : 'Dry-Run SNIPS Tuner'}
+            {busyAction === 'dry-run' ? 'Running SNIPS…' : 'Dry-run SNIPS tuner'}
           </button>
           <button
             type="button"
@@ -225,25 +222,26 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
               padding: '0 16px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: ENCORE.accentGreen,
-              color: '#000',
+              backgroundColor: ENCORE.accentPrimary,
+              color: ENCORE.accentOnPrimary,
               fontSize: 13,
-              fontWeight: 700,
-              cursor: 'pointer',
+              fontWeight: 600,
+              opacity: !token || Boolean(busyAction) ? 0.5 : 1,
+              cursor: !token || Boolean(busyAction) ? 'not-allowed' : 'pointer',
             }}
           >
-            {busyAction === 'payouts' ? 'Computing...' : 'Compute Monthly Payouts'}
+            {busyAction === 'payouts' ? 'Computing…' : 'Compute monthly payouts'}
           </button>
         </div>
       </div>
 
       {loading ? (
         <div style={{ padding: 24, backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, color: ENCORE.textSecondary }}>
-          Loading MLOps overview...
+          Loading MLOps overview…
         </div>
       ) : error ? (
         <div style={{ padding: 24, backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ color: '#F87171', fontSize: 14, fontWeight: 600 }}>{error}</div>
+          <div style={{ color: ENCORE.stateDanger, fontSize: 14, fontWeight: 600 }}>{error}</div>
           <div>
             <button
               type="button"
@@ -253,32 +251,33 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                 padding: '0 16px',
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: '#FFFFFF',
-                color: LAWAIH_TOKENS.bgVoid,
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              Sign in via Creator / Admin Portal
+              Sign in via Creator Portal
             </button>
           </div>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Model Config Versions */}
-          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, padding: 18 }}>
-            <h2 style={{ margin: '0 0 12px', fontSize: 17, fontWeight: 700 }}>
-              Ranking Weight Versions (Clipped SNIPS + 95% CRM LCB)
+          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, padding: 20 }}>
+            <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 600 }}>
+              Ranking weight versions
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {configs.map((cfg) => (
                 <div
                   key={cfg.version}
                   style={{
-                    padding: '12px 14px',
+                    padding: '12px 16px',
                     borderRadius: 6,
-                    backgroundColor: cfg.is_active ? 'rgba(52, 136, 136,0.12)' : LAWAIH_TOKENS.bgElevated,
+                    backgroundColor: cfg.is_active ? ENCORE.bgSurfaceHover : LAWAIH_TOKENS.bgElevated,
+                    border: `1px solid ${cfg.is_active ? ENCORE.borderStrong : ENCORE.borderSubtle}`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -287,15 +286,15 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                   }}
                 >
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>
+                    <div style={{ fontWeight: 600, fontSize: 14 }}>
                       {cfg.version}{' '}
                       {cfg.is_active ? (
-                        <span style={{ color: ENCORE.accentGreen, fontSize: 12, marginLeft: 6 }}>
+                        <span style={{ color: ENCORE.stateSuccess, fontSize: 12, marginLeft: 8 }}>
                           ● ACTIVE
                         </span>
                       ) : null}
                     </div>
-                    <div style={{ color: ENCORE.textSecondary, fontSize: 12, marginTop: 2 }}>
+                    <div style={{ color: ENCORE.textSecondary, fontSize: 12, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                       SNIPS: {cfg.snips_score ?? 0} · 95% CRM LCB: {cfg.crm_lcb_95 ?? 0} · N={cfg.sample_size}
                       {cfg.notes ? ` · ${cfg.notes}` : ''}
                     </div>
@@ -309,12 +308,13 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                         height: 30,
                         padding: '0 12px',
                         borderRadius: 9999,
-                        border: 'none',
-                        backgroundColor: 'rgba(255,255,255,0.12)',
+                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        backgroundColor: ENCORE.bgSurface,
                         color: ENCORE.textPrimary,
                         fontSize: 12,
                         fontWeight: 600,
-                        cursor: 'pointer',
+                        opacity: Boolean(busyAction) ? 0.5 : 1,
+                        cursor: Boolean(busyAction) ? 'not-allowed' : 'pointer',
                       }}
                     >
                       Rollback
@@ -326,9 +326,9 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
           </section>
 
           {/* Live A/B Experiments */}
-          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, padding: 18 }}>
-            <h2 style={{ margin: '0 0 12px', fontSize: 17, fontWeight: 700 }}>
-              Live A/B Experiments &amp; Auto-Killswitch
+          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, padding: 20 }}>
+            <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 600 }}>
+              A/B experiments &amp; auto-killswitch
             </h2>
             {experiments.length === 0 ? (
               <div style={{ color: ENCORE.textSecondary, fontSize: 13 }}>
@@ -340,7 +340,7 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                   <div
                     key={exp.key}
                     style={{
-                      padding: '12px 14px',
+                      padding: '12px 16px',
                       borderRadius: 6,
                       backgroundColor: LAWAIH_TOKENS.bgElevated,
                       display: 'flex',
@@ -350,11 +350,11 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: 14 }}>
+                      <div style={{ fontWeight: 600, fontSize: 14 }}>
                         {exp.name} <span style={{ color: ENCORE.textSecondary, fontWeight: 500 }}>({exp.key})</span>
                       </div>
-                      <div style={{ color: ENCORE.textSecondary, fontSize: 12, marginTop: 2 }}>
-                        Status: <strong style={{ color: exp.status === 'auto_killed' ? '#F87171' : ENCORE.accentGreen }}>{exp.status}</strong> · Traffic: {exp.traffic_pct}%
+                      <div style={{ color: ENCORE.textSecondary, fontSize: 12, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                        Status: <strong style={{ color: exp.status === 'auto_killed' ? ENCORE.stateDanger : ENCORE.stateSuccess }}>{exp.status}</strong> · Traffic: {exp.traffic_pct}%
                         {exp.killswitch_reason ? ` · ${exp.killswitch_reason}` : ''}
                       </div>
                     </div>
@@ -367,12 +367,13 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                           height: 30,
                           padding: '0 12px',
                           borderRadius: 9999,
-                          border: 'none',
-                          backgroundColor: '#E91429',
-                          color: '#FFFFFF',
+                          border: `1px solid ${ENCORE.stateDanger}`,
+                          backgroundColor: ENCORE.stateDangerSurface,
+                          color: ENCORE.stateDanger,
                           fontSize: 12,
-                          fontWeight: 700,
-                          cursor: 'pointer',
+                          fontWeight: 600,
+                          opacity: Boolean(busyAction) ? 0.5 : 1,
+                          cursor: Boolean(busyAction) ? 'not-allowed' : 'pointer',
                         }}
                       >
                         Kill / Pause
@@ -385,36 +386,36 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
           </section>
 
           {/* System Alerts */}
-          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, padding: 18 }}>
-            <h2 style={{ margin: '0 0 12px', fontSize: 17, fontWeight: 700 }}>
-              System Alerts
+          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, padding: 20 }}>
+            <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 600 }}>
+              System alerts
             </h2>
             {alerts.length === 0 ? (
               <div style={{ color: ENCORE.textSecondary, fontSize: 13 }}>
-                <Ionicons name="checkmark-circle" size={14} color={ENCORE.accentGreen} /> All MLOps guardrails healthy.
+                No system alerts.
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {alerts.map((al) => (
                   <div
                     key={al.id}
                     style={{
-                      padding: '10px 12px',
+                      padding: '12px',
                       borderRadius: 6,
                       backgroundColor: LAWAIH_TOKENS.bgElevated,
                       fontSize: 13,
                       display: 'flex',
                       justifyContent: 'space-between',
-                      gap: 10,
+                      gap: 12,
                     }}
                   >
                     <span>
-                      <strong style={{ color: al.severity === 'critical' ? '#F87171' : ENCORE.accentGreen }}>
+                      <strong style={{ color: al.severity === 'critical' ? ENCORE.stateDanger : ENCORE.stateWarning }}>
                         [{al.severity.toUpperCase()}]
                       </strong>{' '}
                       {al.title}
                     </span>
-                    <span style={{ color: ENCORE.textSecondary, fontSize: 11.5 }}>
+                    <span style={{ color: ENCORE.textSecondary, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
                       {new Date(al.created_at).toLocaleString()}
                     </span>
                   </div>

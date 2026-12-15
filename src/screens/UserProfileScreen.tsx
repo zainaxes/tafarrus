@@ -84,12 +84,12 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
           alignItems: 'center',
         }}
       >
-        <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: '700' }}>
+        <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: '600' }}>
           @{handle.replace(/^@+/, '')}
         </Text>
         <TouchableOpacity onPress={() => onNavigate('/collection/profiles')} style={{ marginTop: 12 }}>
           <Text style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 14 }}>
-            Open Profiles
+            Open profiles
           </Text>
         </TouchableOpacity>
       </View>
@@ -113,7 +113,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
     >
       {loading ? (
         <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
-          Loading listener profile...
+          Loading listener profile…
         </div>
       ) : !profile ? (
         <div
@@ -129,7 +129,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
             maxWidth: 460,
           }}
         >
-          <h1 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 22, fontWeight: 700 }}>
+          <h1 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 24, fontWeight: 700 }}>
             Profile not found
           </h1>
           <p style={{ margin: 0, color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
@@ -144,13 +144,13 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
               borderRadius: 9999,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
-              color: '#FFFFFF',
+              color: LAWAIH_TOKENS.accentOnPrimary,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            Back to Profiles
+            Back to profiles
           </button>
         </div>
       ) : (
@@ -178,7 +178,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                   justifyContent: 'center',
                   color: LAWAIH_TOKENS.accentPrimaryHover,
                   fontSize: 32,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   overflow: 'hidden',
                   flexShrink: 0,
                 }}
@@ -204,7 +204,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                     margin: 0,
                     color: LAWAIH_TOKENS.textHeading,
                     fontSize: isDesktop ? 32 : 24,
-                    fontWeight: 800,
+                    fontWeight: 600,
                     unicodeBidi: 'plaintext',
                   }}
                 >
@@ -226,9 +226,9 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                 ) : null}
                 <div
                   style={{
-                    marginTop: 6,
+                    marginTop: 8,
                     color: LAWAIH_TOKENS.textSubdued,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
@@ -245,7 +245,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                 onClick={() => onNavigate('/collection/profiles')}
                 style={{
                   height: 38,
-                  padding: '0 18px',
+                  padding: '0 16px',
                   borderRadius: 9999,
                   border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
@@ -255,7 +255,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                Edit Profile
+                Edit profile
               </button>
             ) : (
               <button
@@ -263,25 +263,26 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                 onClick={handleToggleFollow}
                 style={{
                   height: 38,
-                  padding: '0 22px',
+                  padding: '0 20px',
                   borderRadius: 9999,
                   border: profile.is_following ? `1px solid ${LAWAIH_TOKENS.borderSubtle}` : 'none',
                   backgroundColor: profile.is_following
                     ? 'transparent'
                     : LAWAIH_TOKENS.accentPrimary,
-                  color: profile.is_following ? LAWAIH_TOKENS.textPrimary : '#FFFFFF',
-                  fontSize: 13.5,
-                  fontWeight: 700,
+                  color: profile.is_following ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.accentOnPrimary,
+                  fontSize: 14,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
                 <Ionicons
                   name={profile.is_following ? 'checkmark' : 'person-add-outline'}
                   size={15}
-                  color={profile.is_following ? LAWAIH_TOKENS.textPrimary : '#FFFFFF'}
+                  color={profile.is_following ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.accentOnPrimary}
+                  aria-hidden={true}
                 />
                 <span>{profile.is_following ? 'Following' : 'Follow'}</span>
               </button>
@@ -294,16 +295,16 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                 margin: 0,
                 color: LAWAIH_TOKENS.textHeading,
                 fontSize: 20,
-                fontWeight: 700,
+                fontWeight: 600,
               }}
             >
-              Public Playlists
+              Public playlists
             </h2>
             {playlists.length === 0 ? (
               <div
                 style={{
                   padding: 24,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textSubdued,
                   fontSize: 14,
@@ -324,9 +325,17 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                 {playlists.map((pl) => (
                   <div
                     key={pl.id}
+                    role="button"
+                    tabIndex={0}
                     className="lawaih-borderless-card"
                     style={{ display: 'flex', flexDirection: 'column', gap: 8, cursor: 'pointer' }}
                     onClick={() => onNavigate(`/playlist/${encodeURIComponent(pl.id)}`)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onNavigate(`/playlist/${encodeURIComponent(pl.id)}`);
+                      }
+                    }}
                   >
                     <SmartArtwork
                       uri={pl.cover_url}

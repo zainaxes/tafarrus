@@ -33,10 +33,10 @@ interface DevicePickerPopoverProps {
 }
 
 const QUALITY_OPTIONS: Array<{ id: StreamQualityPreference; label: string; sub: string }> = [
-  { id: 'auto', label: 'Auto', sub: 'Network-aware zero-buffer' },
-  { id: 'low', label: 'Data Saver', sub: '48–64 kbps · ~0.4 MB/min' },
-  { id: 'medium', label: 'Standard', sub: '128 kbps · Balanced' },
-  { id: 'high', label: 'High', sub: '256–320 kbps · Wi-Fi master' },
+  { id: 'auto', label: 'Auto', sub: 'Adapts to connection' },
+  { id: 'low', label: 'Data saver', sub: '48–64 kbps · ~0.4 MB/min' },
+  { id: 'medium', label: 'Standard', sub: '128 kbps' },
+  { id: 'high', label: 'High', sub: '256–320 kbps' },
 ];
 
 export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
@@ -93,7 +93,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: Z_INDEX.POPOVER_MENU,
-        backgroundColor: 'rgba(15, 17, 18, 0.35)',
+        backgroundColor: ENCORE.bgOverlay,
       }}
     >
       <div
@@ -108,20 +108,20 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
           border: `1px solid ${ENCORE.borderSubtle}`,
           borderRadius: 12,
           padding: 16,
-          boxShadow: '0 20px 48px rgba(0, 0, 0, 0.65)',
+          boxShadow: ENCORE.shadowLg,
           display: 'flex',
           flexDirection: 'column',
-          gap: 14,
+          gap: 12,
         }}
       >
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 15, fontWeight: 800 }}>
+            <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 600 }}>
               Taffarus Connect
             </div>
             <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>
-              {connected ? 'Live cross-device sync ready' : 'Local playback mode'}
+              {connected ? 'Synced across devices' : 'Local playback'}
             </div>
           </div>
           <button
@@ -141,12 +141,12 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="close" size={18} color={ENCORE.textSecondary} />
+            <Ionicons name="close" size={18} color={ENCORE.textSecondary} aria-hidden={true} />
           </button>
         </div>
 
         {/* Connected Devices List */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {deviceList.map((dev) => {
             const active = dev.id === (snapshot.active_device_id || thisDevice.id);
             const isSelf = dev.id === thisDevice.id;
@@ -157,24 +157,26 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 10,
-                  padding: '10px 12px',
+                  gap: 8,
+                  padding: '8px 12px',
                   borderRadius: 8,
-                  backgroundColor: active ? 'rgba(52, 136, 136,0.14)' : 'rgba(255,255,255,0.05)',
+                  backgroundColor: active ? ENCORE.bgSurfaceHover : ENCORE.bgSurface,
+                  border: `1px solid ${active ? ENCORE.borderStrong : ENCORE.borderSubtle}`,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                   <Ionicons
                     name={iconForType(dev.type)}
                     size={20}
-                    color={active ? ENCORE.accentGreen : '#FFFFFF'}
+                    color={active ? ENCORE.accentPrimary : ENCORE.textPrimary}
+                    aria-hidden={true}
                   />
                   <div style={{ minWidth: 0 }}>
                     <div
                       style={{
-                        color: active ? ENCORE.accentGreen : '#FFFFFF',
-                        fontSize: 13.5,
-                        fontWeight: 700,
+                        color: active ? ENCORE.accentPrimary : ENCORE.textPrimary,
+                        fontSize: 14,
+                        fontWeight: 600,
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -182,8 +184,8 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                     >
                       {dev.name} {isSelf ? '(This device)' : ''}
                     </div>
-                    <div style={{ color: ENCORE.textSecondary, fontSize: 11.5 }}>
-                      {active ? 'Active playback' : 'Available for handoff'}
+                    <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>
+                      {active ? 'Active playback' : 'Available'}
                     </div>
                   </div>
                 </div>
@@ -200,18 +202,18 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                     }}
                     style={{
                       height: 30,
-                      padding: '0 10px',
+                      padding: '0 12px',
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: ENCORE.accentGreen,
-                      color: LAWAIH_TOKENS.bgVoid,
-                      fontSize: 11.5,
-                      fontWeight: 800,
+                      backgroundColor: ENCORE.accentPrimary,
+                      color: ENCORE.accentOnPrimary,
+                      fontSize: 12,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {isSelf ? 'Listen Here' : 'Transfer'}
+                    {isSelf ? 'Listen here' : 'Transfer'}
                   </button>
                 ) : null}
               </div>
@@ -226,22 +228,22 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '8px 10px',
+              padding: '8px 12px',
               borderRadius: 8,
-              backgroundColor: 'rgba(255,255,255,0.06)',
+              backgroundColor: ENCORE.bgSurface,
             }}
           >
             <span style={{ color: ENCORE.textSecondary, fontSize: 12, fontWeight: 600 }}>
-              Control Remotely
+              Control remotely
             </span>
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', gap: 8 }}>
               <button
                 type="button"
                 aria-label="Remote previous"
                 onClick={() => connectService.sendRemoteCommand('prev')}
                 style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', backgroundColor: LAWAIH_TOKENS.bgEditorial, color: LAWAIH_TOKENS.textPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
-                <Ionicons name="play-skip-back" size={14} color="#FFF" />
+                <Ionicons name="play-skip-back" size={14} color={ENCORE.textPrimary} aria-hidden={true} />
               </button>
               <button
                 type="button"
@@ -249,9 +251,9 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                 onClick={() =>
                   connectService.sendRemoteCommand(snapshot.is_playing ? 'pause' : 'play')
                 }
-                style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', backgroundColor: '#FFF', color: '#000', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', backgroundColor: ENCORE.accentPrimary, color: ENCORE.accentOnPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
-                <Ionicons name={snapshot.is_playing ? 'pause' : 'play'} size={14} color="#000" />
+                <Ionicons name={snapshot.is_playing ? 'pause' : 'play'} size={14} color={ENCORE.accentOnPrimary} aria-hidden={true} />
               </button>
               <button
                 type="button"
@@ -259,23 +261,23 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                 onClick={() => connectService.sendRemoteCommand('next')}
                 style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', backgroundColor: LAWAIH_TOKENS.bgEditorial, color: LAWAIH_TOKENS.textPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
-                <Ionicons name="play-skip-forward" size={14} color="#FFF" />
+                <Ionicons name="play-skip-forward" size={14} color={ENCORE.textPrimary} aria-hidden={true} />
               </button>
             </div>
           </div>
         ) : null}
 
         {/* Adaptive Stream Quality Selector */}
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 12 }}>
+        <div style={{ borderTop: `1px solid ${ENCORE.borderSubtle}`, paddingTop: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-            <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 12.5, fontWeight: 700 }}>
-              Stream Quality
+            <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13, fontWeight: 600 }}>
+              Stream quality
             </span>
-            <span style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 11.5, fontWeight: 700 }}>
+            <span style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 12, fontWeight: 600 }}>
               {formatQualityBadge(qualityPref, activeTier)}
             </span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {QUALITY_OPTIONS.map((opt) => {
               const selected = qualityPref === opt.id;
               return (
@@ -287,20 +289,21 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                     onShowToast?.(`Audio quality set to ${opt.label}`);
                   }}
                   style={{
-                    padding: '8px 10px',
+                    padding: '8px 12px',
                     borderRadius: 8,
                     border: 'none',
-                    backgroundColor: selected ? '#FFFFFF' : 'rgba(255,255,255,0.07)',
-                    color: selected ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
+                    backgroundColor: selected ? ENCORE.accentPrimary : ENCORE.bgSurface,
+                    color: selected ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                     textAlign: 'left',
                     cursor: 'pointer',
                   }}
                 >
-                  <div style={{ fontSize: 12.5, fontWeight: 700 }}>{opt.label}</div>
+                  <div style={{ fontSize: 13, fontWeight: 600 }}>{opt.label}</div>
                   <div
                     style={{
-                      fontSize: 10.5,
-                      color: selected ? 'rgba(0,0,0,0.65)' : ENCORE.textSecondary,
+                      fontSize: 11,
+                      color: selected ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
+                      opacity: selected ? 0.8 : 1,
                       marginTop: 2,
                     }}
                   >
@@ -323,10 +326,10 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
             height: 40,
             borderRadius: 9999,
             border: 'none',
-            backgroundColor: 'rgba(255,255,255,0.1)',
+            backgroundColor: ENCORE.bgSurfaceHover,
             color: LAWAIH_TOKENS.textPrimary,
             fontSize: 13,
-            fontWeight: 700,
+            fontWeight: 600,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -334,8 +337,8 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
             gap: 8,
           }}
         >
-          <Ionicons name="car-outline" size={18} color={ENCORE.accentGreen} />
-          Open Car / Drive Mode
+          <Ionicons name="car-outline" size={18} color={ENCORE.accentPrimary} aria-hidden={true} />
+          Car mode
         </button>
       </div>
     </div>

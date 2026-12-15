@@ -93,7 +93,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
         }}
         style={{
           height: 60,
-          padding: '6px 8px',
+          padding: '4px 8px',
           borderRadius: 6,
           display: 'flex',
           alignItems: 'center',
@@ -101,7 +101,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
           boxSizing: 'border-box',
           minWidth: 0,
           backgroundColor: isActive ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
-          transition: 'background-color 140ms ease',
+          transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1)',
         }}
       >
         <div
@@ -136,17 +136,17 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               opacity: isActive ? 1 : 0,
-              transition: 'opacity 140ms ease',
+              transition: 'opacity 120ms cubic-bezier(0.2, 0, 0, 1)',
               zIndex: 2,
             }}
           >
             {isActivePlaying ? (
-              <EqualizerBars color={LAWAIH_TOKENS.accentPrimaryHover} />
+              <EqualizerBars color="#FFFFFF" />
             ) : (
               <Ionicons
                 name="play"
                 size={20}
-                color={LAWAIH_TOKENS.accentPrimary}
+                color="#FFFFFF"
                 style={{ marginLeft: 2 }}
               />
             )}
@@ -162,7 +162,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
               fontSize: 14,
               fontWeight: 600,
               lineHeight: rtl ? 1.4 : 1.25,
-              color: isActive ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
+              color: isActive ? LAWAIH_TOKENS.textEmphasis : LAWAIH_TOKENS.textPrimary,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -175,7 +175,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             dir={uiDir}
             style={{
               ...TABULAR_NUMS_STYLE,
-              fontSize: 12.5,
+              fontSize: 13,
               lineHeight: 1.35,
               color: LAWAIH_TOKENS.textSubdued,
               whiteSpace: 'nowrap',
@@ -212,7 +212,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             flexShrink: 0,
             marginLeft: 4,
             opacity: 0,
-            transition: 'opacity 140ms ease, color 140ms ease',
+            transition: 'opacity 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
           }}
         >
           <Ionicons name="ellipsis-vertical" size={16} color="currentColor" />
@@ -225,7 +225,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
     if (!loading && tracks.length === 0) return null;
 
     return (
-      <section aria-label="Trending Now" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <section aria-label="Trending now" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div
           style={{
             display: 'flex',
@@ -234,29 +234,19 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             gap: 12,
           }}
         >
-          <div style={{ minWidth: 0 }}>
-            <h2
-              style={{
-                margin: 0,
-                fontSize: 22,
-                fontWeight: 700,
-                letterSpacing: '-0.02em',
-                lineHeight: 1.25,
-                color: LAWAIH_TOKENS.textHeading,
-              }}
-            >
-              Trending Now
-            </h2>
-            <div
-              style={{
-                fontSize: 13,
-                color: LAWAIH_TOKENS.textSubdued,
-                marginTop: 2,
-              }}
-            >
-              Most played &amp; searched across Taffarus
-            </div>
-          </div>
+          <h2
+            style={{
+              margin: 0,
+              minWidth: 0,
+              fontSize: 20,
+              fontWeight: 600,
+              letterSpacing: '-0.02em',
+              lineHeight: 1.25,
+              color: LAWAIH_TOKENS.textHeading,
+            }}
+          >
+            Trending now
+          </h2>
 
           {tracks.length > 0 ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
@@ -265,30 +255,30 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                 className="lawaih-play-all-btn"
                 onClick={() => {
                   onPlayTrack(tracks[0], tracks);
-                  showToast(`Playing Trending Mix · ${tracks.length} tracks queued`);
+                  showToast(`Playing trending mix · ${tracks.length} tracks queued`);
                 }}
                 style={{
                   height: 32,
-                  padding: '0 14px',
+                  padding: '0 16px',
                   borderRadius: 9999,
                   background: 'transparent',
-                  border: '1px solid rgba(229, 229, 231, 0.18)',
+                  border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
                   whiteSpace: 'nowrap',
                   cursor: 'pointer',
-                  transition: 'background-color 150ms ease',
+                  transition: 'background-color 180ms cubic-bezier(0.2, 0, 0, 1)',
                 }}
               >
                 Play all
               </button>
 
               {!isMobile && totalPages > 1 ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <button
                     type="button"
-                    aria-label="Previous Trending Now page"
+                    aria-label="Previous trending page"
                     disabled={page <= 0}
                     onClick={() => setPage((p) => Math.max(0, p - 1))}
                     style={{
@@ -296,19 +286,20 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                       height: 32,
                       borderRadius: '50%',
                       backgroundColor: LAWAIH_TOKENS.bgSurface,
-                      border: '1px solid rgba(229, 229, 231, 0.08)',
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                       color: LAWAIH_TOKENS.textPrimary,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      cursor: page <= 0 ? 'default' : 'pointer',
+                      cursor: page <= 0 ? 'not-allowed' : 'pointer',
+                      opacity: page <= 0 ? 0.45 : 1,
                     }}
                   >
                     <Ionicons name="chevron-back" size={16} color="currentColor" />
                   </button>
                   <button
                     type="button"
-                    aria-label="Next Trending Now page"
+                    aria-label="Next trending page"
                     disabled={page >= totalPages - 1}
                     onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                     style={{
@@ -316,12 +307,13 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                       height: 32,
                       borderRadius: '50%',
                       backgroundColor: LAWAIH_TOKENS.bgSurface,
-                      border: '1px solid rgba(229, 229, 231, 0.08)',
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                       color: LAWAIH_TOKENS.textPrimary,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      cursor: page >= totalPages - 1 ? 'default' : 'pointer',
+                      cursor: page >= totalPages - 1 ? 'not-allowed' : 'pointer',
+                      opacity: page >= totalPages - 1 ? 0.45 : 1,
                     }}
                   >
                     <Ionicons name="chevron-forward" size={16} color="currentColor" />
@@ -398,7 +390,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
   if (tracks.length === 0) return null;
   return (
     <View style={nativeStyles.section}>
-      <Text style={nativeStyles.heading}>Trending Now</Text>
+      <Text style={nativeStyles.heading}>Trending now</Text>
       {tracks.slice(0, 6).map((track) => (
         <TouchableOpacity
           key={track.id}
@@ -430,7 +422,7 @@ const nativeStyles = StyleSheet.create({
   heading: {
     color: LAWAIH_TOKENS.textHeading,
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   row: {
     height: 60,
@@ -446,6 +438,6 @@ const nativeStyles = StyleSheet.create({
   },
   sub: {
     color: LAWAIH_TOKENS.textSubdued,
-    fontSize: 12.5,
+    fontSize: 13,
   },
 });

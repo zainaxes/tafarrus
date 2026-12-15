@@ -11,15 +11,13 @@ interface CreatorGuidelinesScreenProps {
 const CREATOR_STUDIO_URL = 'https://creator.taffarus.com/dashboard';
 
 interface GuidelineSection {
-  icon: keyof typeof Ionicons.glyphMap;
   title: string;
   items: string[];
 }
 
 const GUIDELINE_SECTIONS: GuidelineSection[] = [
   {
-    icon: 'musical-notes-outline',
-    title: 'Accepted Audio Formats & Mastering',
+    title: 'Accepted audio formats & mastering',
     items: [
       'Supported formats: MP3, M4A (AAC), WAV, and FLAC.',
       'Recommended loudness target: -14 LUFS integrated with true peak at or below -1 dBTP for consistent listening.',
@@ -28,27 +26,24 @@ const GUIDELINE_SECTIONS: GuidelineSection[] = [
     ],
   },
   {
-    icon: 'book-outline',
-    title: 'Accepted Books & PDF Manuscripts',
+    title: 'Accepted books & PDF manuscripts',
     items: [
       'PDF format with clear, legible pages and complete chapter ordering (clean digital PDFs or high-contrast OCR/scanned editions).',
       'Provide exact book title, classical/contemporary author name, language (Arabic, Urdu, or English), and subject classification (Tafsir, Hadith, Fiqh, Aqeedah, Seerah, Tasawwuf).',
-      'Ensure large multi-volume editions include clear volume labels in the title so editions remain properly grouped.',
+      'Ensure large multi-volume editions include clear volume labels in the title so editions stay grouped.',
     ],
   },
   {
-    icon: 'shield-checkmark-outline',
-    title: 'Ahl-us-Sunnah Verification & Moderation',
+    title: 'Ahl-us-Sunnah verification & moderation',
     items: [
       'All submissions must align with verified Ahl-us-Sunnah wal-Jama’ah scholarship, authentic Quran Tilawat, and respectful devotional traditions.',
-      'Scholar and reciter profiles are verified for authentic attribution—do not impersonate a scholar, institution, or Qari.',
+      'Scholar and reciter profiles are verified for authentic attribution. Do not impersonate a scholar, institution, or Qari.',
       'No hate speech, sectarian abuse, takfir, extremism, or misleading political campaigning.',
       'Moderation review typically completes before public catalog indexing; flagged uploads remain private until resolved.',
     ],
   },
   {
-    icon: 'pricetag-outline',
-    title: 'Metadata, Titles & Cover Artwork',
+    title: 'Metadata, titles & cover artwork',
     items: [
       'Use clean titles without clickbait, excessive punctuation, channel URLs, or numeric prefixes when avoidable.',
       'Arabic and Urdu titles should use standard script spelling alongside accurate transliteration for cross-script search.',
@@ -56,12 +51,11 @@ const GUIDELINE_SECTIONS: GuidelineSection[] = [
     ],
   },
   {
-    icon: 'document-text-outline',
-    title: 'Copyright, Licensing & Content Removal',
+    title: 'Copyright, licensing & content removal',
     items: [
       'Only upload recordings, lectures, or manuscripts you created, own rights to, or are explicitly authorized to distribute freely on Taffarus.',
-      'Taffarus is 100% free and ad-free; uploaded works are distributed strictly without monetization or intrusive advertising.',
-      'Rights-holder copyright notices and content removal requests are handled promptly at report@zainaxes.com (see full DMCA & Licensing details at /dmca).',
+      'Taffarus is 100% free and ad-free; uploaded works carry no ads or monetization.',
+      'Send copyright notices and content removal requests to report@zainaxes.com (see DMCA & licensing details at /dmca).',
     ],
   },
 ];
@@ -78,8 +72,8 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
         style={{ flex: 1, backgroundColor: LAWAIH_TOKENS.bgCanvas }}
         contentContainerStyle={{ padding: 20, paddingBottom: 140, gap: 16 }}
       >
-        <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 24, fontWeight: '800' }}>
-          Creator & Submission Guidelines
+        <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 24, fontWeight: '700' }}>
+          Creator & submission guidelines
         </Text>
         <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14, lineHeight: 20 }}>
           Standards for submitting Quran recitations, Naat Sharif, scholarly Bayans, and classical PDF books to Taffarus.
@@ -96,42 +90,42 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
               gap: 8,
             }}
           >
-            <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: '700' }}>
+            <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: '600' }}>
               {sec.title}
             </Text>
             {sec.items.map((item) => (
-              <Text key={item} style={{ color: ENCORE.textPrimary, fontSize: 13.5, lineHeight: 19 }}>
+              <Text key={item} style={{ color: ENCORE.textPrimary, fontSize: 14, lineHeight: 20 }}>
                 • {item}
               </Text>
             ))}
           </View>
         ))}
-        <View style={{ flexDirection: 'row', gap: 10, flexWrap: 'wrap' }}>
+        <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap' }}>
           <TouchableOpacity
             onPress={() => Linking.openURL(CREATOR_STUDIO_URL).catch(() => {})}
             style={{
-              paddingHorizontal: 18,
-              paddingVertical: 11,
+              paddingHorizontal: 20,
+              paddingVertical: 12,
               borderRadius: 9999,
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
             }}
           >
-            <Text style={{ color: '#FFFFFF', fontSize: 13.5, fontWeight: '700' }}>
+            <Text style={{ color: LAWAIH_TOKENS.accentOnPrimary, fontSize: 14, fontWeight: '600' }}>
               Open Creator Studio
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => onNavigate('/upload')}
             style={{
-              paddingHorizontal: 18,
-              paddingVertical: 11,
+              paddingHorizontal: 20,
+              paddingVertical: 12,
               borderRadius: 9999,
               borderWidth: 1,
               borderColor: LAWAIH_TOKENS.borderSubtle,
             }}
           >
-            <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13.5, fontWeight: '600' }}>
-              Back to Upload
+            <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }}>
+              Back to upload
             </Text>
           </TouchableOpacity>
         </View>
@@ -158,7 +152,7 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
           gap: 24,
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <button
             type="button"
             onClick={() => onNavigate('/upload')}
@@ -166,7 +160,7 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
               alignSelf: 'flex-start',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
+              gap: 8,
               background: 'transparent',
               border: 'none',
               color: ENCORE.textSecondary,
@@ -176,26 +170,26 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
               padding: 0,
             }}
           >
-            <Ionicons name="arrow-back" size={16} color="currentColor" />
-            <span>Back to Upload</span>
+            <Ionicons name="arrow-back" size={16} color="currentColor" aria-hidden={true} />
+            <span>Back to upload</span>
           </button>
 
           <h1
             style={{
               margin: 0,
               color: LAWAIH_TOKENS.textHeading,
-              fontSize: isDesktop ? 36 : 26,
-              fontWeight: 800,
+              fontSize: isDesktop ? 32 : 24,
+              fontWeight: 600,
               letterSpacing: -0.7,
             }}
           >
-            Creator & Submission Guidelines
+            Creator & submission guidelines
           </h1>
           <p
             style={{
               margin: 0,
               color: LAWAIH_TOKENS.textSubdued,
-              fontSize: 15,
+              fontSize: 16,
               lineHeight: 1.6,
               maxWidth: 680,
             }}
@@ -205,37 +199,30 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
           </p>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {GUIDELINE_SECTIONS.map((sec) => (
             <section
               key={sec.title}
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                borderRadius: 14,
-                padding: isDesktop ? '22px 24px' : '18px 16px',
+                borderRadius: 12,
+                padding: isDesktop ? '24px 24px' : '16px 16px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Ionicons
-                  name={sec.icon}
-                  size={20}
-                  color={LAWAIH_TOKENS.accentPrimaryHover}
-                />
-                <h2
-                  style={{
-                    margin: 0,
-                    color: LAWAIH_TOKENS.textHeading,
-                    fontSize: 17,
-                    fontWeight: 700,
-                  }}
-                >
-                  {sec.title}
-                </h2>
-              </div>
+              <h2
+                style={{
+                  margin: 0,
+                  color: LAWAIH_TOKENS.textHeading,
+                  fontSize: 18,
+                  fontWeight: 600,
+                }}
+              >
+                {sec.title}
+              </h2>
               <ul
                 style={{
                   margin: 0,
@@ -271,12 +258,12 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             rel="noopener noreferrer"
             style={{
               height: 42,
-              padding: '0 22px',
+              padding: '0 24px',
               borderRadius: 9999,
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
-              color: '#FFFFFF',
-              fontSize: 13.5,
-              fontWeight: 700,
+              color: LAWAIH_TOKENS.accentOnPrimary,
+              fontSize: 14,
+              fontWeight: 600,
               textDecoration: 'none',
               display: 'inline-flex',
               alignItems: 'center',
@@ -284,7 +271,7 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             }}
           >
             <span>Open Creator Studio</span>
-            <Ionicons name="open-outline" size={15} color="#FFFFFF" />
+            <Ionicons name="open-outline" size={15} color="currentColor" aria-hidden={true} />
           </a>
 
           <button
@@ -292,17 +279,17 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             onClick={() => onNavigate('/dmca')}
             style={{
               height: 42,
-              padding: '0 18px',
+              padding: '0 20px',
               borderRadius: 9999,
               border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               backgroundColor: 'transparent',
               color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            View Copyright & DMCA Policy
+            Copyright & DMCA policy
           </button>
 
           <button
@@ -310,17 +297,17 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             onClick={() => onNavigate('/upload')}
             style={{
               height: 42,
-              padding: '0 18px',
+              padding: '0 20px',
               borderRadius: 9999,
               border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               backgroundColor: 'transparent',
               color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            Back to Upload
+            Back to upload
           </button>
         </div>
       </div>

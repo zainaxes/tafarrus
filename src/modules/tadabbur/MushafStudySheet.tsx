@@ -14,6 +14,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { ENCORE, RADIUS } from '../../constants/encoreTheme';
 import type { SurahPackContent } from './types';
 import type { TadabburThemeTokens } from './tadabburState';
 import {
@@ -41,7 +42,7 @@ import {
 
 const ARABIC_FONT = "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
 const URDU_FONT = "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif";
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+const SANS_FONT = ENCORE.fontSans;
 
 function SpeakerWaveIcon({ color }: { color: string }) {
   return (
@@ -146,11 +147,11 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
         display: 'inline-flex',
         alignItems: 'center',
         gap: 2,
-        padding: '4px 5px',
-        borderRadius: 8,
+        padding: 4,
+        borderRadius: RADIUS.md,
         backgroundColor: palette.floatingBg,
         border: `1px solid ${palette.floatingBorder}`,
-        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.28)',
+        boxShadow: ENCORE.shadowMd,
         whiteSpace: 'nowrap',
         maxWidth: 'calc(100% - 20px)',
         overflowX: 'auto',
@@ -165,9 +166,9 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
         onClick={isPlayingScopedClip ? onStopScopedClip : onPlayScopedClip}
         style={{
           height: 30,
-          padding: '0 10px',
+          padding: '0 12px',
           border: 'none',
-          borderRadius: 5,
+          borderRadius: RADIUS.sm,
           backgroundColor: isPlayingScopedClip ? palette.accentSoft : 'transparent',
           color: isPlayingScopedClip ? palette.accentText : palette.floatingText,
           fontSize: 12,
@@ -175,7 +176,7 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           flexShrink: 0,
         }}
       >
@@ -205,7 +206,7 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
             onClick={() => onOpenTab(tab)}
             style={{
               height: 30,
-              padding: '0 10px',
+              padding: '0 12px',
               border: 'none',
               borderLeft: `1px solid ${palette.border}`,
               background: 'transparent',
@@ -230,25 +231,25 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
           onClick={onToggleMarkStop}
           style={{
             height: 30,
-            padding: '0 10px',
+            padding: '0 12px',
             border: 'none',
             borderLeft: `1px solid ${palette.border}`,
             background: 'transparent',
-            color: isMarkedAsStop ? '#D9A541' : palette.floatingText,
+            color: isMarkedAsStop ? palette.accentText : palette.floatingText,
             fontSize: 12,
             fontWeight: isMarkedAsStop ? 600 : 500,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 5,
+            gap: 4,
             flexShrink: 0,
           }}
         >
           <BookmarkRibbonIcon
-            color={isMarkedAsStop ? '#D9A541' : palette.textSecondary}
+            color={isMarkedAsStop ? palette.accentText : palette.textSecondary}
             filled={isMarkedAsStop}
           />
-          <span>{isMarkedAsStop ? 'Marked Stop' : 'Mark Stop'}</span>
+          <span>{isMarkedAsStop ? 'Marked stop' : 'Mark stop'}</span>
         </button>
       ) : null}
 
@@ -261,7 +262,7 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
           onClick={onToggleSaveAyah}
           style={{
             height: 30,
-            padding: '0 10px',
+            padding: '0 12px',
             border: 'none',
             borderLeft: `1px solid ${palette.border}`,
             background: 'transparent',
@@ -271,7 +272,7 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 5,
+            gap: 4,
             flexShrink: 0,
           }}
         >
@@ -419,7 +420,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
       .catch((err) => {
         if (active) {
           setR2TafsirMap(null);
-          setR2TafsirError(err instanceof Error ? err.message : 'Unable to load R2 Tafseer pack.');
+          setR2TafsirError(err instanceof Error ? err.message : 'Unable to load Tafseer pack.');
           setR2TafsirLoading(false);
         }
       });
@@ -508,17 +509,17 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
           maxHeight: '82vh',
           backgroundColor: palette.surface,
           border: `1px solid ${palette.borderStrong}`,
-          borderRadius: 12,
+          borderRadius: RADIUS.lg,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.42)',
+          boxShadow: ENCORE.shadowLg,
         }}
       >
         {/* Header with Scope-Gated Tabs */}
         <div
           style={{
-            padding: '12px 18px',
+            padding: '12px 20px',
             borderBottom: `1px solid ${palette.border}`,
             display: 'flex',
             alignItems: 'center',
@@ -532,9 +533,9 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
               const label =
                 tab === 'translation'
                   ? isSingleWord
-                    ? 'Word Meaning'
+                    ? 'Word meaning'
                     : isPartialMulti
-                      ? 'Phrase Translation'
+                      ? 'Phrase translation'
                       : primaryEditionMeta &&
                           primaryEditionMeta.id !== 'ur.kanzuliman' &&
                           primaryEditionMeta.id !== 'en.ahmedraza'
@@ -581,7 +582,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
             })}
             <span
               className="tabular-nums"
-              style={{ fontSize: 11.5, color: palette.textMuted, whiteSpace: 'nowrap' }}
+              style={{ fontSize: 12, color: palette.textMuted, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}
             >
               {refLabel}
             </span>
@@ -598,7 +599,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
               color: palette.textSecondary,
               fontSize: 18,
               lineHeight: 1,
-              padding: '4px 6px',
+              padding: '4px 8px',
               cursor: 'pointer',
               flexShrink: 0,
             }}
@@ -610,11 +611,12 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
         {/* Body */}
         <div
           style={{
-            padding: '20px 22px',
+            padding: '20px 24px',
             overflowY: 'auto',
+            overscrollBehavior: 'contain',
             display: 'flex',
             flexDirection: 'column',
-            gap: 18,
+            gap: 16,
           }}
         >
           {/* Selected Arabic Text */}
@@ -627,7 +629,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
               lineHeight: 2.1,
               color: palette.text,
               textAlign: 'right',
-              paddingBottom: 14,
+              paddingBottom: 16,
               borderBottom: `1px solid ${palette.border}`,
             }}
           >
@@ -636,9 +638,9 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
 
           {/* 1. SINGLE_WORD — Strictly word meaning in user's selected translation language (NEVER leaks EN/UR or full Ayah) */}
           {effectiveTab === 'translation' && isSingleWord && phraseData ? (
-            <div data-testid="mushaf-single-word-meaning" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div data-testid="mushaf-single-word-meaning" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {phraseData.wordChips[0]?.transliteration ? (
-                <div style={{ fontSize: 12.5, color: palette.accentText, fontWeight: 500 }}>
+                <div style={{ fontSize: 13, color: palette.accentText, fontWeight: 500 }}>
                   {phraseData.wordChips[0].transliteration}
                 </div>
               ) : null}
@@ -673,10 +675,10 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
               ) : null}
 
               {!phraseData.wordChips[0]?.primary ? (
-                <div style={{ fontSize: 13.5, color: palette.textMuted, lineHeight: 1.6 }}>
+                <div style={{ fontSize: 14, color: palette.textMuted, lineHeight: 1.6 }}>
                   {enrichingSurah
                     ? `Loading ${activeReadingLang.toUpperCase()} word-by-word glossary…`
-                    : `Word-level lexical gloss in ${activeReadingLang.toUpperCase()} is currently unavailable offline for this token.`}
+                    : `Word meaning in ${activeReadingLang.toUpperCase()} is unavailable offline for this word.`}
                 </div>
               ) : null}
             </div>
@@ -714,10 +716,10 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                   ) : null}
                 </div>
               ) : (
-                <div style={{ fontSize: 13.5, color: palette.textMuted }}>
+                <div style={{ fontSize: 14, color: palette.textMuted }}>
                   {enrichingSurah
                     ? `Loading ${activeReadingLang.toUpperCase()} word-by-word glossary…`
-                    : `Word-level glosses in ${activeReadingLang.toUpperCase()} are currently unavailable offline for this phrase.`}
+                    : `Word meanings in ${activeReadingLang.toUpperCase()} are unavailable offline for this phrase.`}
                 </div>
               )}
 
@@ -740,14 +742,14 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                     <div
                       key={chip.id}
                       style={{
-                        padding: '8px 11px',
-                        borderRadius: 8,
+                        padding: '8px 12px',
+                        borderRadius: RADIUS.md,
                         backgroundColor: palette.surfaceSubtle,
                         border: `1px solid ${palette.border}`,
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
-                        gap: 3,
+                        gap: 4,
                         minWidth: 74,
                       }}
                     >
@@ -766,7 +768,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         lang={chipContainer.lang}
                         style={{
                           fontFamily: chipStyle.fontFamily,
-                          fontSize: activeReadingLang === 'ur' ? 14 : 11.5,
+                          fontSize: activeReadingLang === 'ur' ? 14 : 12,
                           lineHeight: activeReadingLang === 'ur' ? 1.95 : 1.35,
                           color: palette.textSecondary,
                           textAlign: 'center',
@@ -783,7 +785,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
 
           {/* 3. COMPLETE_AYAH / COMPLETE_MULTI_AYAH — Full Verified Translation(s) */}
           {effectiveTab === 'translation' && isCompleteScope ? (
-            <div data-testid="mushaf-full-ayah-translation" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div data-testid="mushaf-full-ayah-translation" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {selection.selectedAyahs.map((ayah, idx) => {
                 const primaryR2Text = primaryTranslationMap?.[ayah.ayah];
                 const secondaryR2Text = secondaryTranslationMap?.[ayah.ayah];
@@ -791,7 +793,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                   <div
                     key={ayah.key}
                     style={{
-                      paddingTop: idx > 0 ? 14 : 0,
+                      paddingTop: idx > 0 ? 16 : 0,
                       borderTop: idx > 0 ? `1px solid ${palette.border}` : 'none',
                       display: 'flex',
                       flexDirection: 'column',
@@ -799,13 +801,13 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                     }}
                   >
                     {selection.selectedAyahs.length > 1 ? (
-                      <div className="tabular-nums" style={{ fontSize: 11.5, color: palette.accentText, fontWeight: 600 }}>
+                      <div className="tabular-nums" style={{ fontSize: 12, color: palette.accentText, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                         Ayah {ayah.key}
                       </div>
                     ) : null}
 
                     {primaryEditionMeta && primaryR2Text ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                         <div style={{ fontSize: 11, color: palette.textMuted, letterSpacing: '0.03em' }}>
                           {primaryEditionMeta.title} · {primaryEditionMeta.scholar} ({primaryEditionMeta.school})
                         </div>
@@ -826,8 +828,8 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         style={{
                           display: 'flex',
                           flexDirection: 'column',
-                          gap: 5,
-                          paddingTop: 10,
+                          gap: 4,
+                          paddingTop: 12,
                           borderTop: `1px solid ${palette.border}`,
                         }}
                       >
@@ -853,13 +855,13 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                           );
                           if (!matchedTr) {
                             return (
-                              <div style={{ fontSize: 13.5, color: palette.textMuted }}>
+                              <div style={{ fontSize: 14, color: palette.textMuted }}>
                                 Loading verified {activeReadingLang.toUpperCase()} translation…
                               </div>
                             );
                           }
                           return (
-                            <div key={matchedTr.edition_id} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                            <div key={matchedTr.edition_id} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                               <div style={{ fontSize: 11, color: palette.textMuted, letterSpacing: '0.03em' }}>
                                 {matchedTr.edition_label} · {matchedTr.translator}
                               </div>
@@ -889,8 +891,8 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                 <div
                   data-testid="tafseer-honest-fallback-banner"
                   style={{
-                    padding: '10px 12px',
-                    borderRadius: 8,
+                    padding: 12,
+                    borderRadius: RADIUS.md,
                     backgroundColor: palette.surfaceSubtle,
                     border: `1px solid ${palette.borderStrong}`,
                     display: 'flex',
@@ -901,7 +903,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                   <div style={{ fontSize: 12, fontWeight: 600, color: palette.text }}>
                     {HONEST_TAFSIR_FALLBACK_MESSAGE}
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {FALLBACK_QUICK_TAFSIR_CHIPS.map((chip) => {
                       const available = tafsirOptions.some((o) => o.id === chip.editionId);
                       const active = activeTafsirMeta?.id === chip.editionId;
@@ -914,15 +916,15 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                           onClick={() => handleChooseTafsir(chip.editionId)}
                           style={{
                             height: 26,
-                            padding: '0 9px',
-                            borderRadius: 6,
+                            padding: '0 8px',
+                            borderRadius: RADIUS.sm,
                             border: `1px solid ${active ? palette.accent : palette.border}`,
                             backgroundColor: active ? palette.accentSoft : palette.surface,
                             color: active ? palette.accentText : palette.textSecondary,
                             fontSize: 11,
                             fontWeight: active ? 600 : 500,
-                            cursor: 'pointer',
-                            opacity: !available && tafsirOptions.length > 0 ? 0.55 : 1,
+                            cursor: !available && tafsirOptions.length > 0 ? 'not-allowed' : 'pointer',
+                            opacity: !available && tafsirOptions.length > 0 ? 0.5 : 1,
                           }}
                         >
                           {chip.label}
@@ -936,7 +938,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
               {tafsirOptions.length > 0 ? (
                 <div
                   data-testid="tafseer-edition-selector"
-                  style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}
+                  style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}
                 >
                   {tafsirOptions.map((opt) => {
                     const active = activeTafsirMeta?.id === opt.id;
@@ -948,8 +950,8 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         onClick={() => handleChooseTafsir(opt.id)}
                         style={{
                           height: 26,
-                          padding: '0 9px',
-                          borderRadius: 6,
+                          padding: '0 8px',
+                          borderRadius: RADIUS.sm,
                           border: `1px solid ${active ? palette.accent : palette.border}`,
                           backgroundColor: active ? palette.accentSoft : palette.surfaceSubtle,
                           color: active ? palette.accentText : palette.textSecondary,
@@ -976,25 +978,25 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                       borderTop: aIdx > 0 ? `1px solid ${palette.border}` : 'none',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: 14,
+                      gap: 16,
                     }}
                   >
                     {selection.selectedAyahs.length > 1 ? (
-                      <div className="tabular-nums" style={{ fontSize: 11.5, color: palette.accentText, fontWeight: 600 }}>
+                      <div className="tabular-nums" style={{ fontSize: 12, color: palette.accentText, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                         Ayah {ayah.key}
                       </div>
                     ) : null}
 
                     {r2TafsirLoading ? (
                       <div style={{ fontSize: 13, color: palette.textMuted }}>
-                        Loading verified R2 Tafseer…
+                        Loading verified Tafseer…
                       </div>
                     ) : r2TafsirText && activeTafsirMeta ? (
                       <div
                         data-testid={`r2-tafseer-text-${activeTafsirMeta.id}`}
-                        style={{ display: 'flex', flexDirection: 'column', gap: 6 }}
+                        style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
                       >
-                        <div style={{ fontSize: 11.5, color: palette.accentText, fontWeight: 600 }}>
+                        <div style={{ fontSize: 12, color: palette.accentText, fontWeight: 600 }}>
                           {activeTafsirMeta.title} · {activeTafsirMeta.scholar} ({activeTafsirMeta.school})
                         </div>
                         <div
@@ -1009,7 +1011,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         </div>
                       </div>
                     ) : r2TafsirError ? (
-                      <div style={{ fontSize: 12.5, color: palette.textMuted }}>
+                      <div style={{ fontSize: 13, color: palette.textMuted }}>
                         {r2TafsirError}
                       </div>
                     ) : null}
@@ -1019,12 +1021,12 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         style={{
                           display: 'flex',
                           flexDirection: 'column',
-                          gap: 10,
+                          gap: 12,
                           paddingTop: r2TafsirText ? 12 : 0,
                           borderTop: r2TafsirText ? `1px solid ${palette.border}` : 'none',
                         }}
                       >
-                        <div style={{ fontSize: 11.5, color: palette.accentText, fontWeight: 600 }}>
+                        <div style={{ fontSize: 12, color: palette.accentText, fontWeight: 600 }}>
                           {khazain.source}
                         </div>
                         {(activeTafsirMeta?.lang === 'ur' || (activeReadingLang === 'ur' && activeTafsirMeta?.lang !== 'en')) ? (
@@ -1038,7 +1040,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                             {khazain.ur}
                           </div>
                         ) : (
-                          <div style={{ fontSize: 14.5, lineHeight: 1.75, color: palette.text }}>
+                          <div style={{ fontSize: 14, lineHeight: 1.75, color: palette.text }}>
                             {khazain.en}
                           </div>
                         )}
@@ -1046,8 +1048,8 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                     ) : null}
 
                     {!r2TafsirText && !r2TafsirLoading && !khazain && ayah.commentaries.length === 0 ? (
-                      <div style={{ fontSize: 13.5, color: palette.textSecondary, lineHeight: 1.7 }}>
-                        Classical Tafseer for {pack.name_en} {ayah.key} is currently unavailable offline. Download the pack from Offline Packs for Airplane-Mode reading.
+                      <div style={{ fontSize: 14, color: palette.textSecondary, lineHeight: 1.7 }}>
+                        Classical Tafseer for {pack.name_en} {ayah.key} is unavailable offline. Download the pack from Offline Packs for offline reading.
                       </div>
                     ) : null}
                   </div>
@@ -1058,9 +1060,9 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
 
           {/* 5. SHAN-E-NUZUL (Imam al-Wahidi AR/EN + Dignified Empty State) */}
           {effectiveTab === 'shan_e_nuzul' && isCompleteScope ? (
-            <div data-testid="mushaf-shan-panel" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div data-testid="mushaf-shan-panel" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {asbabOptions.length > 0 ? (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {asbabOptions.map((opt) => {
                     const active = activeAsbabMeta?.id === opt.id;
                     return (
@@ -1071,8 +1073,8 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         onClick={() => handleChooseAsbab(opt.id)}
                         style={{
                           height: 26,
-                          padding: '0 9px',
-                          borderRadius: 6,
+                          padding: '0 8px',
+                          borderRadius: RADIUS.sm,
                           border: `1px solid ${active ? palette.accent : palette.border}`,
                           backgroundColor: active ? palette.accentSoft : palette.surfaceSubtle,
                           color: active ? palette.accentText : palette.textSecondary,
@@ -1107,11 +1109,11 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         key={ayah.key}
                         data-testid={`asbab-empty-${ayah.key}`}
                         style={{
-                          padding: '14px 16px',
-                          borderRadius: 8,
+                          padding: 16,
+                          borderRadius: RADIUS.md,
                           backgroundColor: palette.surfaceSubtle,
                           border: `1px solid ${palette.border}`,
-                          fontSize: 13.5,
+                          fontSize: 14,
                           lineHeight: 1.7,
                           color: palette.textSecondary,
                         }}
@@ -1125,9 +1127,9 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                     <div
                       key={ayah.key}
                       data-testid={`asbab-record-${ayah.key}`}
-                      style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+                      style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
                     >
-                      <div style={{ fontSize: 11.5, color: palette.accentText, fontWeight: 600 }}>
+                      <div style={{ fontSize: 12, color: palette.accentText, fontWeight: 600 }}>
                         {r2AsbabText && activeAsbabMeta
                           ? `${activeAsbabMeta.title} · ${activeAsbabMeta.scholar}`
                           : note
@@ -1157,7 +1159,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                           {note.ur}
                         </div>
                       ) : (
-                        <div style={{ fontSize: 14.5, lineHeight: 1.75, color: palette.text }}>
+                        <div style={{ fontSize: 14, lineHeight: 1.75, color: palette.text }}>
                           {note ? note.en : packShan?.text}
                         </div>
                       )}

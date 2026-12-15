@@ -11,7 +11,6 @@ import {
   View,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../constants';
 import { ENCORE } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
 import { submitContentReport } from '../services/catalogService';
@@ -101,9 +100,14 @@ export const ReportModal: React.FC = () => {
       <Pressable style={styles.backdrop} onPress={handleClose}>
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <View style={styles.headerRow}>
-            <Text style={styles.title}>Report or Rights Removal</Text>
-            <TouchableOpacity onPress={handleClose}>
-              <Ionicons name="close" size={22} color={colors.greyInactive} />
+            <Text style={styles.title}>Report or rights removal</Text>
+            <TouchableOpacity
+              onPress={handleClose}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Close report dialog"
+            >
+              <Ionicons name="close" size={22} color={ENCORE.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -118,11 +122,11 @@ export const ReportModal: React.FC = () => {
               <Ionicons
                 name="checkmark-circle"
                 size={40}
-                color={colors.brandPrimary}
+                color={ENCORE.stateSuccess}
               />
-              <Text style={styles.successTitle}>Report Submitted</Text>
+              <Text style={styles.successTitle}>Report submitted</Text>
               <Text style={styles.successText}>
-                Report submitted. A community member will contact you soon.
+                A community member will contact you soon.
               </Text>
               <TouchableOpacity style={styles.doneBtn} onPress={handleClose}>
                 <Text style={styles.doneBtnText}>Close</Text>
@@ -130,7 +134,7 @@ export const ReportModal: React.FC = () => {
             </View>
           ) : (
             <>
-              <Text style={styles.label}>REASON</Text>
+              <Text style={styles.label}>Reason</Text>
               {REASONS.map((r) => (
                 <TouchableOpacity
                   key={r}
@@ -141,30 +145,34 @@ export const ReportModal: React.FC = () => {
                     name={reason === r ? 'radio-button-on' : 'radio-button-off'}
                     size={18}
                     color={
-                      reason === r ? colors.brandPrimary : colors.greyInactive
+                      reason === r ? ENCORE.accentPrimary : ENCORE.textSubdued
                     }
                   />
                   <Text style={styles.reasonText}>{r}</Text>
                 </TouchableOpacity>
               ))}
 
-              <Text style={styles.label}>DETAILS (OPTIONAL)</Text>
+              <Text style={styles.label}>Details (optional)</Text>
               <TextInput
                 style={styles.textarea}
-                placeholder="Describe timestamp, speaker, or rights claim..."
+                placeholder="Describe timestamp, speaker, or rights claim…"
                 placeholderTextColor={ENCORE.textSubdued}
+                accessibilityLabel="Details"
                 multiline
                 value={details}
                 onChangeText={setDetails}
               />
 
-              <Text style={styles.label}>CONTACT EMAIL (FOR RIGHTS HOLDERS)</Text>
+              <Text style={styles.label}>Contact email (for rights holders)</Text>
               <TextInput
                 style={styles.input}
                 placeholder="you@example.com"
                 placeholderTextColor={ENCORE.textSubdued}
+                accessibilityLabel="Contact email"
                 keyboardType="email-address"
+                autoComplete="email"
                 autoCapitalize="none"
+                spellCheck={false}
                 value={email}
                 onChangeText={setEmail}
               />
@@ -172,14 +180,14 @@ export const ReportModal: React.FC = () => {
               {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
 
               <TouchableOpacity
-                style={styles.submitBtn}
+                style={[styles.submitBtn, submitting && { opacity: 0.5 }]}
                 onPress={handleSubmit}
                 disabled={submitting}
               >
                 {submitting ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={ENCORE.accentOnPrimary} />
                 ) : (
-                  <Text style={styles.submitText}>Submit Report</Text>
+                  <Text style={styles.submitText}>Submit report</Text>
                 )}
               </TouchableOpacity>
             </>
@@ -193,33 +201,33 @@ export const ReportModal: React.FC = () => {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.75)',
+    backgroundColor: ENCORE.bgOverlay,
     justifyContent: 'center',
-    padding: 18,
+    padding: 16,
   },
   card: {
-    backgroundColor: '#1C1D20',
+    backgroundColor: ENCORE.bgFlyout,
     borderRadius: 12,
     padding: 20,
     maxWidth: 480,
     width: '100%',
     alignSelf: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(229,229,231,0.08)',
+    borderColor: ENCORE.borderSubtle,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   title: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   trackLabel: {
-    color: LAWAIH_TOKENS.accentPrimaryHover,
+    color: ENCORE.textSecondary,
     fontSize: 13,
     fontWeight: '600',
     marginBottom: 12,
@@ -227,98 +235,99 @@ const styles = StyleSheet.create({
   label: {
     color: LAWAIH_TOKENS.textSubdued,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 0.8,
-    marginTop: 10,
-    marginBottom: 6,
+    marginTop: 12,
+    marginBottom: 4,
   },
   reasonRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     borderRadius: 8,
-    backgroundColor: '#141416',
-    marginBottom: 6,
+    backgroundColor: ENCORE.bgSurface,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    marginBottom: 8,
   },
   reasonActive: {
-    borderWidth: 1,
     borderColor: LAWAIH_TOKENS.accentPrimary,
   },
   reasonText: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 13.5,
+    fontSize: 14,
   },
   textarea: {
-    backgroundColor: '#141416',
+    backgroundColor: ENCORE.bgSurface,
     color: LAWAIH_TOKENS.textPrimary,
     borderRadius: 8,
-    padding: 10,
+    padding: 12,
     minHeight: 72,
     textAlignVertical: 'top',
-    fontSize: 13.5,
+    fontSize: 14,
     borderWidth: 1,
-    borderColor: 'rgba(229,229,231,0.08)',
+    borderColor: ENCORE.borderSubtle,
   },
   input: {
-    backgroundColor: '#141416',
+    backgroundColor: ENCORE.bgSurface,
     color: LAWAIH_TOKENS.textPrimary,
     borderRadius: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     height: 42,
-    fontSize: 13.5,
+    fontSize: 14,
     borderWidth: 1,
-    borderColor: 'rgba(229,229,231,0.08)',
+    borderColor: ENCORE.borderSubtle,
   },
   errorText: {
-    color: colors.danger,
-    fontSize: 12.5,
+    color: ENCORE.stateDanger,
+    fontSize: 12,
     marginTop: 8,
   },
   submitBtn: {
-    backgroundColor: colors.brandPrimary,
-    borderRadius: 24,
+    backgroundColor: ENCORE.accentPrimary,
+    borderRadius: 9999,
     paddingVertical: 12,
     alignItems: 'center',
     marginTop: 16,
   },
   submitText: {
-    color: '#FFFFFF',
+    color: ENCORE.accentOnPrimary,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   successBox: {
     alignItems: 'center',
-    paddingVertical: 18,
-    gap: 10,
+    paddingVertical: 16,
+    gap: 12,
   },
   successTitle: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   successText: {
-    color: colors.greyLight,
-    fontSize: 13.5,
+    color: ENCORE.textSecondary,
+    fontSize: 14,
     textAlign: 'center',
     lineHeight: 20,
   },
   doneBtn: {
-    backgroundColor: colors.brandPrimary,
-    paddingHorizontal: 26,
-    paddingVertical: 10,
-    borderRadius: 20,
+    backgroundColor: ENCORE.accentPrimary,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 9999,
     marginTop: 8,
   },
   doneBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: ENCORE.accentOnPrimary,
+    fontWeight: '600',
   },
   directEmailNote: {
-    color: colors.greyInactive,
+    color: ENCORE.textSubdued,
     fontSize: 12,
     textAlign: 'center',
-    marginTop: 10,
+    marginTop: 12,
   },
 });

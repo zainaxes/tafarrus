@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Z_INDEX } from '../constants/encoreTheme';
+import { TABULAR_NUMS_STYLE, Z_INDEX } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
 import { PlaylistVisibility } from '../types/catalog';
 import { SmartArtwork } from './SmartArtwork';
@@ -74,7 +74,7 @@ export const SaveToPlaylistModal: React.FC = () => {
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.72)',
+        backgroundColor: LAWAIH_TOKENS.bgOverlay,
         backdropFilter: 'blur(4px)',
         WebkitBackdropFilter: 'blur(4px)',
         display: 'flex',
@@ -82,6 +82,7 @@ export const SaveToPlaylistModal: React.FC = () => {
         justifyContent: 'center',
         padding: isDesktop ? 24 : 0,
         zIndex: Z_INDEX.MODAL_CONTENT,
+        overscrollBehavior: 'contain',
       }}
     >
       <div
@@ -89,10 +90,10 @@ export const SaveToPlaylistModal: React.FC = () => {
         style={{
           width: isDesktop ? 420 : '100%',
           maxHeight: isDesktop ? '78vh' : '82vh',
-          backgroundColor: '#1C1D20',
-          border: '1px solid rgba(229, 229, 231, 0.08)',
+          backgroundColor: LAWAIH_TOKENS.bgFlyout,
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
           borderRadius: isDesktop ? 12 : '16px 16px 0 0',
-          boxShadow: '0 24px 56px rgba(0, 0, 0, 0.7)',
+          boxShadow: LAWAIH_TOKENS.shadowLg,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -104,15 +105,15 @@ export const SaveToPlaylistModal: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '16px 18px 12px',
-            borderBottom: '1px solid rgba(229, 229, 231, 0.08)',
+            padding: '16px 16px 12px',
+            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
           }}
         >
           <span
             style={{
               color: LAWAIH_TOKENS.textPrimary,
               fontSize: 16,
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: -0.2,
             }}
           >
@@ -125,7 +126,7 @@ export const SaveToPlaylistModal: React.FC = () => {
             style={{
               width: 30,
               height: 30,
-              borderRadius: '50%',
+              borderRadius: 9999,
               border: 'none',
               background: 'transparent',
               color: LAWAIH_TOKENS.textSubdued,
@@ -135,7 +136,7 @@ export const SaveToPlaylistModal: React.FC = () => {
               cursor: 'pointer',
             }}
           >
-            <Ionicons name="close" size={20} color="currentColor" />
+            <Ionicons name="close" size={20} color="currentColor" aria-hidden={true} />
           </button>
         </div>
 
@@ -144,10 +145,10 @@ export const SaveToPlaylistModal: React.FC = () => {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
-            padding: '10px 18px',
-            backgroundColor: '#141416',
-            borderBottom: '1px solid rgba(229, 229, 231, 0.06)',
+            gap: 12,
+            padding: '12px 16px',
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
           }}
         >
           <div style={{ width: 38, height: 38, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
@@ -165,7 +166,7 @@ export const SaveToPlaylistModal: React.FC = () => {
               dir="auto"
               style={{
                 color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: 600,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
@@ -193,7 +194,7 @@ export const SaveToPlaylistModal: React.FC = () => {
           style={{
             flex: 1,
             overflowY: 'auto',
-            padding: '8px 10px',
+            padding: '8px 12px',
           }}
         >
           {playlists.length === 0 ? (
@@ -215,13 +216,14 @@ export const SaveToPlaylistModal: React.FC = () => {
                 <button
                   key={pl.id}
                   type="button"
+                  aria-pressed={isIncluded}
                   onClick={() => handleTogglePlaylist(pl.id, isIncluded)}
                   style={{
                     width: '100%',
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
-                    padding: '10px 10px',
+                    padding: '12px 12px',
                     borderRadius: 8,
                     border: 'none',
                     background: 'transparent',
@@ -254,7 +256,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                       <Ionicons
                         name="checkmark"
                         size={14}
-                        color="#FFFFFF"
+                        color={LAWAIH_TOKENS.accentOnPrimary}
                         accessible={false}
                         importantForAccessibility="no"
                       />
@@ -274,9 +276,8 @@ export const SaveToPlaylistModal: React.FC = () => {
                     >
                       {pl.name}
                     </div>
-                    <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 12, marginTop: 1 }}>
+                    <div style={{ ...TABULAR_NUMS_STYLE, color: LAWAIH_TOKENS.textSubdued, fontSize: 12, marginTop: 2 }}>
                       {pl.trackIds.length} {pl.trackIds.length === 1 ? 'track' : 'tracks'} · {visLabel}
-                      {isIncluded ? ' · Remove from playlist' : ''}
                     </div>
                   </div>
                   <span aria-hidden="true" style={{ display: 'inline-flex' }}>
@@ -298,8 +299,8 @@ export const SaveToPlaylistModal: React.FC = () => {
         <div
           style={{
             padding: '12px 16px 16px',
-            borderTop: '1px solid rgba(229, 229, 231, 0.08)',
-            backgroundColor: '#141416',
+            borderTop: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
           }}
         >
           {!creatingNew ? (
@@ -310,11 +311,11 @@ export const SaveToPlaylistModal: React.FC = () => {
                 width: '100%',
                 height: 40,
                 borderRadius: 9999,
-                border: '1px solid rgba(229, 229, 231, 0.14)',
+                border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
                 backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                 color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 13.5,
-                fontWeight: 700,
+                fontSize: 14,
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -322,14 +323,16 @@ export const SaveToPlaylistModal: React.FC = () => {
                 cursor: 'pointer',
               }}
             >
-              <Ionicons name="add" size={18} color={LAWAIH_TOKENS.accentPrimaryHover} />
+              <Ionicons name="add" size={18} color={LAWAIH_TOKENS.textPrimary} aria-hidden={true} />
               <span>New playlist</span>
             </button>
           ) : (
-            <form onSubmit={handleCreateAndSave} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <form onSubmit={handleCreateAndSave} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <input
                 type="text"
                 autoFocus
+                aria-label="Playlist title"
+                autoComplete="off"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Playlist title (e.g. Tahajjud Tilawat)"
@@ -339,26 +342,25 @@ export const SaveToPlaylistModal: React.FC = () => {
                   height: 38,
                   padding: '0 12px',
                   borderRadius: 8,
-                  border: '1px solid rgba(111, 179, 179, 0.35)',
-                  backgroundColor: '#1C1D20',
+                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 13.5,
-                  outline: 'none',
+                  fontSize: 14,
                   boxSizing: 'border-box',
                 }}
               />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div style={{ display: 'flex', gap: 8 }}>
                   {(['private', 'public'] as PlaylistVisibility[]).map((vis) => (
                     <button
                       key={vis}
                       type="button"
                       onClick={() => setVisibility(vis)}
                       style={{
-                        padding: '5px 11px',
+                        padding: '4px 12px',
                         borderRadius: 9999,
-                        border: `1px solid ${visibility === vis ? LAWAIH_TOKENS.accentPrimary : 'rgba(229, 229, 231, 0.1)'}`,
-                        backgroundColor: visibility === vis ? 'rgba(52, 136, 136, 0.2)' : '#1C1D20',
+                        border: `1px solid ${visibility === vis ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderSubtle}`,
+                        backgroundColor: visibility === vis ? LAWAIH_TOKENS.bgSurfaceHover : LAWAIH_TOKENS.bgElevated,
                         color: visibility === vis ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
                         fontSize: 12,
                         fontWeight: 600,
@@ -375,12 +377,12 @@ export const SaveToPlaylistModal: React.FC = () => {
                     type="button"
                     onClick={() => setCreatingNew(false)}
                     style={{
-                      padding: '6px 12px',
+                      padding: '8px 12px',
                       borderRadius: 9999,
                       border: 'none',
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textSubdued,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
@@ -391,17 +393,18 @@ export const SaveToPlaylistModal: React.FC = () => {
                     type="submit"
                     disabled={!newTitle.trim() || submitting}
                     style={{
-                      padding: '6px 16px',
+                      padding: '8px 16px',
                       borderRadius: 9999,
                       border: 'none',
                       backgroundColor: newTitle.trim() ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
-                      color: newTitle.trim() ? '#FFFFFF' : LAWAIH_TOKENS.textSubdued,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      cursor: newTitle.trim() ? 'pointer' : 'not-allowed',
+                      color: newTitle.trim() ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textSubdued,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      opacity: !newTitle.trim() || submitting ? 0.5 : 1,
+                      cursor: newTitle.trim() && !submitting ? 'pointer' : 'not-allowed',
                     }}
                   >
-                    {submitting ? 'Saving...' : 'Create & Save'}
+                    {submitting ? 'Saving…' : 'Create & save'}
                   </button>
                 </div>
               </div>

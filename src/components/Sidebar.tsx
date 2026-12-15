@@ -18,13 +18,13 @@ interface FlyoutItem {
 }
 
 const COLLECTION_FLYOUT_ITEMS: FlyoutItem[] = [
-  { label: 'Mixes & Radio', path: '/collection/mixes', icon: 'radio-outline' },
+  { label: 'Mixes & radio', path: '/collection/mixes', icon: 'radio-outline' },
   { label: 'Playlists', path: '/collection/playlists', icon: 'musical-notes-outline' },
   { label: 'Albums', path: '/collection/albums', icon: 'disc-outline' },
   { label: 'Tracks', path: '/collection/tracks', icon: 'list-outline' },
   { label: 'Books', path: '/collection/books', icon: 'book-outline' },
   { label: 'Profiles', path: '/collection/profiles', icon: 'person-outline' },
-  { label: 'Save for Later', path: '/collection/saved', icon: 'bookmark-outline' },
+  { label: 'Save for later', path: '/collection/saved', icon: 'bookmark-outline' },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => {
@@ -152,10 +152,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
     activeIcon: keyof typeof Ionicons.glyphMap,
     active: boolean
   ) => (
-    <button
+    <a
       key={path}
-      type="button"
-      onClick={() => onNavigate(path)}
+      href={path}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onNavigate(path);
+      }}
       className="lawaih-sidebar-item"
       aria-current={active ? 'page' : undefined}
       title={label}
@@ -163,32 +167,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
         width: '100%',
         height: 40,
         padding: collapsed ? 0 : '0 12px',
+        boxSizing: 'border-box',
         borderRadius: 8,
-        border: 'none',
+        textDecoration: 'none',
         backgroundColor: active ? LAWAIH_TOKENS.bgFlyout : 'transparent',
         color: active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
         display: 'flex',
         alignItems: 'center',
         justifyContent: collapsed ? 'center' : 'flex-start',
         gap: collapsed ? 0 : 12,
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: active ? 600 : 500,
         cursor: 'pointer',
         textAlign: 'start',
-        transition: 'background-color 140ms ease, color 140ms ease',
+        transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
       }}
     >
       <Ionicons
         name={active ? activeIcon : icon}
         size={18}
-        color={active ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSubdued}
+        color={active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued}
+        aria-hidden={true}
       />
       {!collapsed ? (
         <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {label}
         </span>
       ) : null}
-    </button>
+    </a>
   );
 
   return (
@@ -198,26 +204,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
         width: collapsed ? 68 : 220,
         flexShrink: 0,
         backgroundColor: LAWAIH_TOKENS.bgSidebar,
-        borderInlineEnd: '1px solid rgba(229, 229, 231, 0.06)',
+        borderInlineEnd: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
         display: 'flex',
         flexDirection: 'column',
         minHeight: 0,
         userSelect: 'none',
         position: 'relative',
         zIndex: Z_LAYERS.sidebar,
-        transition: 'width 180ms ease',
+        transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
       }}
     >
       {/* 1. Top Brand Mark + Collapse/Expand Toggle */}
       <div
         style={{
-          padding: collapsed ? '16px 8px 12px' : '18px 12px 14px 16px',
+          padding: collapsed ? '16px 8px 12px' : '16px 12px 12px 16px',
           flexShrink: 0,
           display: 'flex',
           flexDirection: collapsed ? 'column' : 'row',
           alignItems: 'center',
           justifyContent: collapsed ? 'center' : 'space-between',
-          gap: collapsed ? 10 : 8,
+          gap: collapsed ? 12 : 8,
         }}
       >
         <a
@@ -231,7 +237,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 9,
+            gap: 8,
             textDecoration: 'none',
             color: LAWAIH_TOKENS.textPrimary,
             minWidth: 0,
@@ -241,8 +247,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
           {!collapsed ? (
             <span
               style={{
-                fontSize: 15,
-                fontWeight: 700,
+                fontSize: 16,
+                fontWeight: 600,
                 letterSpacing: '-0.02em',
                 color: LAWAIH_TOKENS.textPrimary,
               }}
@@ -262,7 +268,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
             width: 28,
             height: 28,
             borderRadius: 6,
-            border: '1px solid rgba(229, 229, 231, 0.08)',
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             backgroundColor: 'transparent',
             color: LAWAIH_TOKENS.textSubdued,
             display: 'flex',
@@ -270,19 +276,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
             justifyContent: 'center',
             cursor: 'pointer',
             flexShrink: 0,
-            transition: 'background-color 140ms ease, color 140ms ease',
+            transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
           }}
         >
           <Ionicons
             name={collapsed ? 'chevron-forward' : 'chevron-back'}
             size={15}
             color="currentColor"
+            aria-hidden={true}
           />
         </button>
       </div>
 
       {/* 2. Primary Navigation Stack */}
-      <nav aria-label="Main navigation" style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 10px' }}>
+      <nav aria-label="Main navigation" style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '0 8px' }}>
         {renderPrimaryItem('Home', '/', 'home-outline', 'home', isHomeActive)}
         {renderPrimaryItem('Explore', '/explore', 'compass-outline', 'compass', isExploreActive)}
         {renderPrimaryItem('Clips', '/clips', 'play-circle-outline', 'play-circle', isClipsActive)}
@@ -318,11 +325,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
               display: 'flex',
               alignItems: 'center',
               justifyContent: collapsed ? 'center' : 'space-between',
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: isCollectionActive || flyoutOpen ? 600 : 500,
               cursor: 'pointer',
               textAlign: 'start',
-              transition: 'background-color 140ms ease, color 140ms ease',
+              transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: collapsed ? 0 : 12, minWidth: 0 }}>
@@ -331,9 +338,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                 size={18}
                 color={
                   isCollectionActive || flyoutOpen
-                    ? LAWAIH_TOKENS.accentPrimaryHover
+                    ? LAWAIH_TOKENS.textPrimary
                     : LAWAIH_TOKENS.textSubdued
                 }
+                aria-hidden={true}
               />
               {!collapsed ? <span>Collection</span> : null}
             </span>
@@ -342,6 +350,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                 name="chevron-forward"
                 size={14}
                 color={LAWAIH_TOKENS.textSubdued}
+                aria-hidden={true}
               />
             ) : null}
           </button>
@@ -365,10 +374,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                 style={{
                   width: 216,
                   backgroundColor: LAWAIH_TOKENS.bgFlyout,
-                  border: '1px solid rgba(229, 229, 231, 0.08)',
-                  borderRadius: 10,
-                  boxShadow: '0 16px 40px rgba(0, 0, 0, 0.60)',
-                  padding: 6,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  borderRadius: 12,
+                  boxShadow: LAWAIH_TOKENS.shadowLg,
+                  padding: 8,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 2,
@@ -389,21 +398,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                       style={{
                         width: '100%',
                         height: 38,
-                        padding: '0 10px',
-                        borderRadius: 7,
+                        padding: '0 12px',
+                        borderRadius: 8,
                         border: 'none',
-                        backgroundColor: itemActive ? 'rgba(52, 136, 136, 0.16)' : 'transparent',
-                        color: itemActive
-                          ? LAWAIH_TOKENS.accentPrimaryHover
-                          : LAWAIH_TOKENS.textPrimary,
+                        backgroundColor: itemActive ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
+                        color: LAWAIH_TOKENS.textPrimary,
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 10,
-                        fontSize: 13.5,
+                        gap: 12,
+                        fontSize: 14,
                         fontWeight: itemActive ? 600 : 500,
                         cursor: 'pointer',
                         textAlign: 'start',
-                        transition: 'background-color 120ms ease, color 120ms ease',
+                        transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
                       }}
                     >
                       <Ionicons
@@ -411,9 +418,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                         size={17}
                         color={
                           itemActive
-                            ? LAWAIH_TOKENS.accentPrimaryHover
+                            ? LAWAIH_TOKENS.textPrimary
                             : LAWAIH_TOKENS.textSubdued
                         }
+                        aria-hidden={true}
                       />
                       <span>{item.label}</span>
                     </button>
@@ -430,19 +438,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                   style={{
                     width: '100%',
                     height: 38,
-                    padding: '0 10px',
-                    borderRadius: 7,
+                    padding: '0 12px',
+                    borderRadius: 8,
                     border: 'none',
                     backgroundColor:
-                      currentPath === '/courses' ? 'rgba(52, 136, 136, 0.16)' : 'transparent',
-                    color:
-                      currentPath === '/courses'
-                        ? LAWAIH_TOKENS.accentPrimaryHover
-                        : LAWAIH_TOKENS.textPrimary,
+                      currentPath === '/courses' ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
+                    color: LAWAIH_TOKENS.textPrimary,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
-                    fontSize: 13.5,
+                    gap: 12,
+                    fontSize: 14,
                     fontWeight: currentPath === '/courses' ? 600 : 500,
                     cursor: 'pointer',
                     textAlign: 'start',
@@ -453,19 +458,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                     size={17}
                     color={
                       currentPath === '/courses'
-                        ? LAWAIH_TOKENS.accentPrimaryHover
+                        ? LAWAIH_TOKENS.textPrimary
                         : LAWAIH_TOKENS.textSubdued
                     }
+                    aria-hidden={true}
                   />
                   <span style={{ flex: 1 }}>Courses</span>
                   <span
                     style={{
-                      padding: '2px 7px',
+                      padding: '2px 8px',
                       borderRadius: 9999,
-                      backgroundColor: 'rgba(52, 136, 136, 0.2)',
-                      color: '#6FB3B3',
-                      fontSize: 10,
-                      fontWeight: 700,
+                      backgroundColor: LAWAIH_TOKENS.bgCharcoal,
+                      color: LAWAIH_TOKENS.textSecondary,
+                      fontSize: 11,
+                      fontWeight: 600,
                     }}
                   >
                     Soon
@@ -481,14 +487,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
       <div
         style={{
           height: 1,
-          backgroundColor: 'rgba(229, 229, 231, 0.06)',
-          margin: '12px 14px',
+          backgroundColor: LAWAIH_TOKENS.borderSubtle,
+          margin: '12px 16px',
           flexShrink: 0,
         }}
       />
 
       {/* 3. Minimal Single-Row Liked */}
-      <div style={{ padding: '0 10px', flexShrink: 0 }}>
+      <div style={{ padding: '0 8px', flexShrink: 0 }}>
         <button
           type="button"
           className="lawaih-sidebar-item"
@@ -498,7 +504,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
           style={{
             width: '100%',
             height: 36,
-            padding: collapsed ? 0 : '0 10px',
+            padding: collapsed ? 0 : '0 12px',
             borderRadius: 8,
             border: 'none',
             backgroundColor: isLikedActive ? LAWAIH_TOKENS.bgFlyout : 'transparent',
@@ -506,18 +512,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
             display: 'flex',
             alignItems: 'center',
             justifyContent: collapsed ? 'center' : 'flex-start',
-            gap: collapsed ? 0 : 11,
-            fontSize: 13.5,
+            gap: collapsed ? 0 : 12,
+            fontSize: 14,
             fontWeight: isLikedActive ? 600 : 500,
             cursor: 'pointer',
             textAlign: 'start',
-            transition: 'background-color 140ms ease, color 140ms ease',
+            transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
           }}
         >
           <Ionicons
             name={isLikedActive ? 'heart' : 'heart-outline'}
             size={16}
-            color={isLikedActive ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSubdued}
+            color={isLikedActive ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued}
+            aria-hidden={true}
           />
           {!collapsed ? <span>Liked</span> : null}
         </button>
@@ -525,7 +532,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
 
       {/* 4. Playlists Header (+ Create & Sort) + Compact Text-Only List */}
       {collapsed ? (
-        <div style={{ padding: '12px 10px', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+        <div style={{ padding: '12px 8px', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
           <button
             type="button"
             aria-label="Create playlist"
@@ -548,14 +555,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
               cursor: 'pointer',
             }}
           >
-            <Ionicons name="add" size={18} color="currentColor" />
+            <Ionicons name="add" size={18} color="currentColor" aria-hidden={true} />
           </button>
         </div>
       ) : (
         <>
           <div
             style={{
-              padding: '14px 16px 6px 20px',
+              padding: '16px 16px 8px 20px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -590,7 +597,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="add" size={16} color="currentColor" />
+                <Ionicons name="add" size={16} color="currentColor" aria-hidden={true} />
               </button>
               <button
                 type="button"
@@ -610,15 +617,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="swap-vertical-outline" size={14} color="currentColor" />
+                <Ionicons name="swap-vertical-outline" size={14} color="currentColor" aria-hidden={true} />
               </button>
             </div>
           </div>
 
           {creatingPlaylist ? (
-            <form onSubmit={handleCreateSubmit} style={{ padding: '4px 14px 8px', flexShrink: 0 }}>
+            <form onSubmit={handleCreateSubmit} style={{ padding: '4px 12px 8px', flexShrink: 0 }}>
               <input
                 type="text"
+                autoComplete="off"
                 value={newPlaylistName}
                 onChange={(e) => setNewPlaylistName(e.target.value)}
                 onKeyDown={(e) => {
@@ -627,20 +635,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                     setNewPlaylistName('');
                   }
                 }}
-                placeholder="Playlist name..."
+                placeholder="Playlist name…"
                 aria-label="New playlist name"
                 autoFocus
                 style={{
                   width: '100%',
                   boxSizing: 'border-box',
                   height: 30,
-                  padding: '0 10px',
+                  padding: '0 12px',
                   borderRadius: 6,
-                  border: '1px solid rgba(111, 179, 179, 0.35)',
+                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
                   backgroundColor: LAWAIH_TOKENS.bgFlyout,
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 12.5,
-                  outline: 'none',
+                  fontSize: 13,
                 }}
               />
             </form>
@@ -652,7 +659,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
               flex: 1,
               minHeight: 0,
               overflowY: 'auto',
-              padding: '2px 10px 14px',
+              padding: '2px 8px 16px',
               display: 'flex',
               flexDirection: 'column',
               gap: 2,
@@ -671,7 +678,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                   style={{
                     width: '100%',
                     height: 32,
-                    padding: '0 10px',
+                    padding: '0 12px',
                     borderRadius: 6,
                     border: 'none',
                     backgroundColor: active ? LAWAIH_TOKENS.bgFlyout : 'transparent',
@@ -684,7 +691,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     flexShrink: 0,
-                    transition: 'background-color 140ms ease, color 140ms ease',
+                    transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
                   }}
                 >
                   {pl.name}

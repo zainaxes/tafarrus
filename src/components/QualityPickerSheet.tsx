@@ -9,8 +9,7 @@ import {
   View,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../constants';
-import { ENCORE } from '../constants/encoreTheme';
+import { ENCORE, TABULAR_NUMS_STYLE } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
 import { getAvailableQualities, formatBytes } from '../services/offlineStorage';
 import { DownloadQuality } from '../types/catalog';
@@ -45,12 +44,12 @@ export const QualityPickerSheet: React.FC = () => {
   const handleSelect = async (quality: DownloadQuality) => {
     const target = downloadSheetTrack;
     closeDownloadSheet();
-    showToast(`Saving "${target.title}" offline...`);
+    showToast(`Saving "${target.title}" offline…`);
     try {
       await startDownload(target, quality);
       showToast('Saved for offline listening');
     } catch {
-      showToast('Download failed — stream may be unavailable right now');
+      showToast('Download failed. Stream may be unavailable right now.');
     }
   };
 
@@ -85,15 +84,21 @@ export const QualityPickerSheet: React.FC = () => {
                 {downloadSheetTrack.title}
               </Text>
               <Text style={styles.subtitle} numberOfLines={1}>
-                {downloadSheetTrack.reciter?.name || 'Taffarus'} · Save for Offline
+                {downloadSheetTrack.reciter?.name || 'Taffarus'} · Save for offline
               </Text>
             </View>
-            <TouchableOpacity onPress={closeDownloadSheet} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color={colors.greyInactive} />
+            <TouchableOpacity
+              onPress={closeDownloadSheet}
+              style={styles.closeBtn}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Close download options"
+            >
+              <Ionicons name="close" size={22} color={ENCORE.textSecondary} />
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.sectionLabel}>CHOOSE DOWNLOAD QUALITY</Text>
+          <Text style={styles.sectionLabel}>Download quality</Text>
 
           {options.map((opt) => {
             const isCurrent = existing?.quality === opt.quality;
@@ -108,7 +113,7 @@ export const QualityPickerSheet: React.FC = () => {
                   <Ionicons
                     name={opt.isVideo ? 'videocam-outline' : 'musical-notes-outline'}
                     size={20}
-                    color={isCurrent ? colors.brandPrimary : colors.white}
+                    color={isCurrent ? ENCORE.accentPrimary : ENCORE.textPrimary}
                   />
                 </View>
                 <View style={styles.optionText}>
@@ -120,7 +125,7 @@ export const QualityPickerSheet: React.FC = () => {
                     <Ionicons
                       name="checkmark-circle"
                       size={18}
-                      color={colors.brandPrimary}
+                      color={ENCORE.stateSuccess}
                     />
                     <Text style={styles.badgeText}>
                       {formatBytes(existing.fileSizeBytes)}
@@ -130,7 +135,7 @@ export const QualityPickerSheet: React.FC = () => {
                   <Ionicons
                     name="arrow-down-circle-outline"
                     size={22}
-                    color={colors.greyInactive}
+                    color={ENCORE.textSecondary}
                   />
                 )}
               </TouchableOpacity>
@@ -159,18 +164,18 @@ export const QualityPickerSheet: React.FC = () => {
                 a.click();
                 document.body.removeChild(a);
                 closeDownloadSheet();
-                showToast(`Downloading "${downloadSheetTrack.title}.mp3"...`);
+                showToast(`Downloading "${downloadSheetTrack.title}.mp3"…`);
               }}
               activeOpacity={0.75}
             >
               <View style={styles.optionIcon}>
-                <Ionicons name="download-outline" size={20} color={ENCORE.accentGreen} />
+                <Ionicons name="download-outline" size={20} color={ENCORE.accentPrimary} />
               </View>
               <View style={styles.optionText}>
-                <Text style={styles.optionTitle}>Save MP3 to Device</Text>
-                <Text style={styles.optionSub}>Direct MP3 file download for external players</Text>
+                <Text style={styles.optionTitle}>Save MP3 to device</Text>
+                <Text style={styles.optionSub}>Download MP3 for external players</Text>
               </View>
-              <Ionicons name="open-outline" size={20} color={colors.greyInactive} />
+              <Ionicons name="open-outline" size={20} color={ENCORE.textSecondary} />
             </TouchableOpacity>
           ) : null}
 
@@ -180,8 +185,8 @@ export const QualityPickerSheet: React.FC = () => {
               onPress={handleRemove}
               activeOpacity={0.75}
             >
-              <Ionicons name="trash-outline" size={18} color={colors.danger} />
-              <Text style={styles.removeText}>Remove Offline Download</Text>
+              <Ionicons name="trash-outline" size={18} color={ENCORE.stateDanger} />
+              <Text style={styles.removeText}>Remove offline download</Text>
             </TouchableOpacity>
           ) : null}
         </Pressable>
@@ -193,11 +198,11 @@ export const QualityPickerSheet: React.FC = () => {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
+    backgroundColor: ENCORE.bgOverlay,
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: ENCORE.bgCardSolid,
+    backgroundColor: ENCORE.bgFlyout,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingHorizontal: 20,
@@ -207,20 +212,20 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: ENCORE.borderSubtle,
   },
   handle: {
     width: 40,
     height: 4,
-    borderRadius: 2,
-    backgroundColor: '#555',
+    borderRadius: 9999,
+    backgroundColor: ENCORE.borderStrong,
     alignSelf: 'center',
     marginBottom: 16,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 16,
   },
   cover: {
     width: 48,
@@ -233,43 +238,43 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   subtitle: {
-    color: colors.greyInactive,
+    color: ENCORE.textSecondary,
     fontSize: 13,
     marginTop: 2,
   },
   closeBtn: {
-    padding: 6,
+    padding: 8,
   },
   sectionLabel: {
-    color: colors.greyInactive,
+    color: ENCORE.textSubdued,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 1,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: ENCORE.bgElevated,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: 8,
-    marginBottom: 10,
+    marginBottom: 8,
   },
   optionRowActive: {
     borderWidth: 1,
-    borderColor: ENCORE.accentGreen,
+    borderColor: ENCORE.accentPrimary,
   },
   optionIcon: {
     width: 34,
     height: 34,
-    borderRadius: 17,
-    backgroundColor: '#333',
+    borderRadius: 9999,
+    backgroundColor: ENCORE.bgSurface,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -278,24 +283,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   optionTitle: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
   optionSub: {
-    color: colors.greyInactive,
+    color: ENCORE.textSecondary,
     fontSize: 12,
     marginTop: 2,
   },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 4,
   },
   badgeText: {
-    color: colors.brandPrimary,
+    color: ENCORE.stateSuccess,
     fontSize: 12,
     fontWeight: '600',
+    ...TABULAR_NUMS_STYLE,
   },
   removeBtn: {
     flexDirection: 'row',
@@ -306,7 +312,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   removeText: {
-    color: colors.danger,
+    color: ENCORE.stateDanger,
     fontSize: 14,
     fontWeight: '600',
   },

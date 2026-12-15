@@ -9,6 +9,7 @@
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { computeClampedPopoverPosition } from './engineLogic';
 import type {
@@ -146,16 +147,17 @@ export const ClassicalContextPopover: React.FC<ClassicalContextPopoverProps> = (
         top: position ? position.top : -9999,
         maxWidth: `min(${maxWidth}px, calc(100vw - 24px))`,
         minWidth: 200,
-        padding: '10px 12px',
+        padding: 12,
         borderRadius: 8,
         backgroundColor: 'var(--paper-surface-elevated)',
         color: 'var(--paper-ink)',
         border: '1px solid var(--paper-accent)',
-        boxShadow: '0 10px 28px rgba(0, 0, 0, 0.24)',
+        boxShadow: ENCORE.shadowMd,
         zIndex: 95,
         boxSizing: 'border-box',
+        overscrollBehavior: 'contain',
         opacity: position ? 1 : 0,
-        transition: 'opacity 140ms ease',
+        transition: 'opacity 120ms cubic-bezier(0.2, 0, 0, 1)',
       }}
     >
       {/* Inner hairline framing detail */}
@@ -164,7 +166,7 @@ export const ClassicalContextPopover: React.FC<ClassicalContextPopoverProps> = (
         style={{
           position: 'absolute',
           inset: 3,
-          borderRadius: 5,
+          borderRadius: 6,
           border: '0.5px solid var(--paper-border-secondary)',
           opacity: 0.45,
           pointerEvents: 'none',
@@ -178,15 +180,15 @@ export const ClassicalContextPopover: React.FC<ClassicalContextPopoverProps> = (
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
-          paddingBottom: 6,
-          marginBottom: 6,
+          gap: 8,
+          paddingBottom: 8,
+          marginBottom: 8,
           borderBottom: '1px solid var(--paper-highlight)',
         }}
       >
         <div
           style={{
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: 600,
             color: 'var(--paper-accent)',
             minWidth: 0,
@@ -210,7 +212,7 @@ export const ClassicalContextPopover: React.FC<ClassicalContextPopoverProps> = (
             border: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink-muted)',
-            fontSize: 15,
+            fontSize: 16,
             lineHeight: 1,
             cursor: 'pointer',
             display: 'inline-flex',

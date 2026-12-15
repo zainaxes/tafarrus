@@ -16,10 +16,10 @@ interface CreatorCarouselProps {
 
 function resolveCreatorsHeading(category: string): string {
   const c = category.toLowerCase();
-  if (c === 'quran') return 'Renowned Qaris';
+  if (c === 'quran') return 'Qaris';
   if (c === 'naats' || c === 'nasheeds' || c === 'naat') return 'Naat Khawans & Munshids';
-  if (c === 'bayans' || c === 'bayan') return 'Scholars & Speakers';
-  return 'Featured Creators';
+  if (c === 'bayans' || c === 'bayan') return 'Scholars & speakers';
+  return 'Featured creators';
 }
 
 export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
@@ -43,14 +43,14 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
   const avatarSize = isDesktop ? 128 : 104;
 
   return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <h2
           style={{
             margin: 0,
             color: LAWAIH_TOKENS.textPrimary,
-            fontSize: isDesktop ? 22 : 18,
-            fontWeight: 700,
+            fontSize: isDesktop ? 20 : 18,
+            fontWeight: 600,
             letterSpacing: -0.4,
           }}
         >
@@ -76,7 +76,7 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
       {loading ? (
         <div
           className="encore-no-scrollbar"
-          style={{ display: 'flex', gap: isDesktop ? 18 : 14, overflowX: 'auto', paddingBottom: 4 }}
+          style={{ display: 'flex', gap: isDesktop ? 16 : 12, overflowX: 'auto', paddingBottom: 4 }}
         >
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
@@ -87,7 +87,7 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 10,
+                gap: 8,
               }}
             >
               <div
@@ -111,10 +111,10 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
           className="encore-no-scrollbar"
           style={{
             display: 'flex',
-            gap: isDesktop ? 18 : 14,
+            gap: isDesktop ? 16 : 12,
             overflowX: 'auto',
             scrollSnapType: 'x mandatory',
-            paddingBottom: 6,
+            paddingBottom: 8,
           }}
         >
           {creators.map((creator) => {
@@ -139,8 +139,8 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
                   scrollSnapAlign: 'start',
                   background: 'transparent',
                   border: 'none',
-                  padding: '6px 4px',
-                  borderRadius: 10,
+                  padding: '8px 4px',
+                  borderRadius: 12,
                   cursor: 'pointer',
                   display: 'flex',
                   flexDirection: 'column',
@@ -156,7 +156,7 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
                     borderRadius: '50%',
                     overflow: 'hidden',
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   }}
                 >
                   <SmartArtwork
@@ -173,7 +173,7 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
                   <div
                     style={{
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: 600,
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
@@ -192,6 +192,7 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
                         name="checkmark-circle"
                         size={13}
                         color={LAWAIH_TOKENS.accentPrimaryHover}
+                        aria-hidden={true}
                         style={{ flexShrink: 0 }}
                       />
                     ) : null}

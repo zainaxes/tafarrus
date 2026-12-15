@@ -24,7 +24,8 @@
     <meta name="twitter:title" content="Taffarus — Ahl-us-Sunnah Audio, Quran &amp; Books" />
     <meta name="twitter:description" content="Free, zero-ads Ahl-us-Sunnah wal-Jama'ah Islamic Audio, Quran Tilawat, Bayans, Naats, and Islamic Books streaming platform." />
     <meta name="twitter:image" content="https://taffarus.com/og-image.png" />
-    <meta name="theme-color" content="#162424" />
+    <meta name="theme-color" content="#F4F4F2" />
+    <meta name="theme-color" content="#0F0F10" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -35,6 +36,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
     <script type="application/ld+json" id="lawaih-base-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"Taffarus","url":"https://taffarus.com/","applicationCategory":"EducationApplication","operatingSystem":"Web, Android, iOS","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free, zero-ads Ahl-us-Sunnah wal-Jama'ah Islamic Audio, Quran Tilawat, Bayans, Naats, and Islamic Books streaming platform."}</script>
     <link rel="preload" as="font" type="font/ttf" href="/fonts/Ionicons.ttf" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter/inter-latin-wght-normal.woff2" crossorigin />
     <link rel="stylesheet" href="/fonts/lawaih-fonts.css" />
     <script src="/sw-register.js"></script>
     <style>
@@ -53,31 +55,31 @@
         font-display: swap;
       }
       :root {
-        --bg-void: #0F1112;
-        --bg-sidebar: #0A0B0C;
-        --bg-base: #121212;
-        --bg-canvas: #141416;
-        --bg-flyout: #1B1C20;
-        --bg-surface: #1C1D20;
-        --bg-surface-hover: #242528;
-        --bg-editorial: #162424;
-        --bg-elevated: #1F3333;
-        --bg-charcoal: #242528;
-        --accent-primary: #348888;
-        --accent-primary-hover: #6FB3B3;
-        --accent-warm: #C8A97E;
-        --accent-live: #E91429;
-        --accent-verified: #348888;
-        --text-primary: #E5E5E7;
-        --text-heading: #F4F4F5;
-        --text-secondary: #B3BABA;
-        --text-subdued: #8E9696;
-        --border-subtle: rgba(229, 229, 231, 0.08);
-        --border-hover: rgba(229, 229, 231, 0.16);
-        --border-strong: rgba(111, 179, 179, 0.24);
+        --bg-void: #F4F4F2;
+        --bg-sidebar: #ECECE8;
+        --bg-base: #F4F4F2;
+        --bg-canvas: #F4F4F2;
+        --bg-flyout: #FFFFFF;
+        --bg-surface: #ECECE8;
+        --bg-surface-hover: #E4E4DF;
+        --bg-editorial: #ECECE8;
+        --bg-elevated: #FFFFFF;
+        --bg-charcoal: #E4E4DF;
+        --accent-primary: #111111;
+        --accent-primary-hover: #2B2B2E;
+        --accent-warm: #4A4A4D;
+        --accent-live: #B91C1C;
+        --accent-verified: #111111;
+        --text-primary: #111111;
+        --text-heading: #111111;
+        --text-secondary: #4A4A4D;
+        --text-subdued: #5E5E63;
+        --border-subtle: rgba(0, 0, 0, 0.08);
+        --border-hover: rgba(0, 0, 0, 0.16);
+        --border-strong: rgba(0, 0, 0, 0.24);
         --radius-thumb-sm: 4px;
-        --radius-card: 8px;
-        --radius-panel: 12px;
+        --radius-card: 6px;
+        --radius-panel: 8px;
         --radius-pill: 9999px;
         --space-1: 4px;
         --space-2: 8px;
@@ -90,7 +92,7 @@
         --player-bar-height: 88px;
         --sat: env(safe-area-inset-top, 0px);
         --sab: env(safe-area-inset-bottom, 0px);
-        --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', sans-serif;
+        --font-sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         --font-arabic: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
         --font-urdu: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
       }
@@ -111,7 +113,7 @@
         flex-direction: column;
       }
       :focus-visible {
-        outline: 2px solid var(--accent-primary-hover);
+        outline: 2px solid var(--taffarus-border-focus, rgba(17, 17, 17, 0.45));
         outline-offset: 2px;
         border-radius: 4px;
       }
@@ -163,21 +165,21 @@
         font-synthesis: none;
       }
       .lawaih-script-latin {
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         direction: ltr;
         text-align: left;
         letter-spacing: -0.015em;
         line-height: 1.5;
       }
       .lawaih-script-devanagari {
-        font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
         direction: ltr;
         text-align: left;
         letter-spacing: 0;
         line-height: 1.8;
       }
       .lawaih-script-bengali {
-        font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+        font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
         direction: ltr;
         text-align: left;
         letter-spacing: 0;
@@ -202,8 +204,8 @@
         transition: color 85ms linear, text-shadow 120ms ease;
       }
       .lawaih-word[data-state="active"] {
-        color: #6FB3B3 !important;
-        text-shadow: 0 0 18px rgba(52, 136, 136, 0.42);
+        color: #FFFFFF !important;
+        text-shadow: none;
       }
       .lawaih-word[data-state="past"] {
         color: #FFFFFF !important;

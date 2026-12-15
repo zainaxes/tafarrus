@@ -145,7 +145,7 @@ export const WindowedBackdropVideo: React.FC<{
         height: '100%',
         objectFit: 'cover',
         opacity: fadingIn ? 0.55 : 1,
-        transition: 'opacity 220ms ease',
+        transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
         pointerEvents: 'none',
       }}
     />
@@ -231,7 +231,6 @@ export const NativeClipVideo: React.FC<{
             height: 'calc(100% + 48px)',
             objectFit: 'cover',
             filter: 'blur(24px) brightness(0.42)',
-            transform: 'scale(1.08)',
             pointerEvents: 'none',
           }}
         />
@@ -282,7 +281,7 @@ export const MinimalWaveformPulse: React.FC<{ isPlaying: boolean; isActive: bool
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 3.5,
+          gap: 4,
           height: 28,
         }}
       >
@@ -291,7 +290,7 @@ export const MinimalWaveformPulse: React.FC<{ isPlaying: boolean; isActive: bool
             key={i}
             className="lawaih-waveform-bar"
             style={{
-              backgroundColor: i % 3 === 0 ? '#348888' : 'rgba(229, 229, 231, 0.72)',
+              backgroundColor: i % 3 === 0 ? '#FFFFFF' : 'rgba(255, 255, 255, 0.56)',
               animationDelay: `${-((i % 7) * 0.14).toFixed(2)}s`,
               animationPlayState: running ? 'running' : 'paused',
             }}

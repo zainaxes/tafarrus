@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ENCORE, isRtlText } from '../constants/encoreTheme';
-import { LAWAIH_TOKENS } from '../theme/tokens';
+import { isRtlText } from '../constants/encoreTheme';
+import { getResolvedPalette, LAWAIH_TOKENS } from '../theme/tokens';
 
 interface NativePdfViewProps {
   uri: string;
@@ -355,7 +355,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             if (contentLength > 120 * 1024 * 1024) {
               abortCtrl.abort();
               throw new Error(
-                `This volume (${Math.round(contentLength / (1024 * 1024))} MB) is too large for in-browser full buffering. Use "Open Direct PDF" or "Download".`
+                `This volume (${Math.round(contentLength / (1024 * 1024))} MB) is too large for in-browser full buffering. Use "Open PDF directly" or "Download".`
               );
             }
             const buf = await resp.arrayBuffer();
@@ -690,10 +690,13 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
     return <View style={styles.wrap} />;
   }
 
-  const fg = theme === 'dark' ? '#FFFFFF' : LAWAIH_TOKENS.bgBase;
-  const muted = theme === 'dark' ? ENCORE.textSecondary : '#555555';
-  const panelBg = theme === 'dark' ? LAWAIH_TOKENS.bgEditorial : theme === 'sepia' ? '#EDE2C7' : '#EFEFEF';
-  const borderCol = theme === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.12)';
+  const readerPal = getResolvedPalette(theme === 'dark' ? 'dark' : 'light');
+  const fg = readerPal.textPrimary;
+  const muted = readerPal.textSecondary;
+  const panelBg = theme === 'sepia' ? '#EDE2C7' : readerPal.bgSurface;
+  const borderCol = readerPal.borderSubtle;
+  const activeBg = readerPal.accentPrimary;
+  const activeFg = readerPal.accentOnPrimary;
   const showSpread = spreadMode === 'spread' && page + 1 <= numPages;
 
   return (
@@ -716,7 +719,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 8,
-          padding: '6px 10px',
+          padding: '8px 12px',
           marginBottom: 8,
           borderRadius: 6,
           backgroundColor: panelBg,
@@ -724,30 +727,31 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           flexShrink: 0,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => setDrawerMode((m) => (m === 'outline' ? 'none' : 'outline'))}
             aria-expanded={drawerMode === 'outline'}
             style={{
               height: 30,
-              padding: '0 10px',
+              padding: '0 12px',
               borderRadius: 6,
               border: `1px solid ${borderCol}`,
-              backgroundColor: drawerMode === 'outline' ? ENCORE.accentGreen : 'transparent',
-              color: drawerMode === 'outline' ? LAWAIH_TOKENS.bgVoid : fg,
+              backgroundColor: drawerMode === 'outline' ? activeBg : 'transparent',
+              color: drawerMode === 'outline' ? activeFg : fg,
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 5,
+              gap: 4,
             }}
           >
             <Ionicons
               name="list-outline"
               size={14}
-              color={drawerMode === 'outline' ? LAWAIH_TOKENS.bgVoid : fg}
+              color={drawerMode === 'outline' ? activeFg : fg}
+              aria-hidden={true}
             />
             <span>Contents{outline.length > 0 ? ` (${outline.length})` : ''}</span>
           </button>
@@ -758,23 +762,24 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             aria-expanded={drawerMode === 'thumbs'}
             style={{
               height: 30,
-              padding: '0 10px',
+              padding: '0 12px',
               borderRadius: 6,
               border: `1px solid ${borderCol}`,
-              backgroundColor: drawerMode === 'thumbs' ? ENCORE.accentGreen : 'transparent',
-              color: drawerMode === 'thumbs' ? LAWAIH_TOKENS.bgVoid : fg,
+              backgroundColor: drawerMode === 'thumbs' ? activeBg : 'transparent',
+              color: drawerMode === 'thumbs' ? activeFg : fg,
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 5,
+              gap: 4,
             }}
           >
             <Ionicons
               name="grid-outline"
               size={14}
-              color={drawerMode === 'thumbs' ? LAWAIH_TOKENS.bgVoid : fg}
+              color={drawerMode === 'thumbs' ? activeFg : fg}
+              aria-hidden={true}
             />
             <span>Pages</span>
           </button>
@@ -785,35 +790,36 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             aria-expanded={drawerMode === 'search'}
             style={{
               height: 30,
-              padding: '0 10px',
+              padding: '0 12px',
               borderRadius: 6,
               border: `1px solid ${borderCol}`,
-              backgroundColor: drawerMode === 'search' ? ENCORE.accentGreen : 'transparent',
-              color: drawerMode === 'search' ? LAWAIH_TOKENS.bgVoid : fg,
+              backgroundColor: drawerMode === 'search' ? activeBg : 'transparent',
+              color: drawerMode === 'search' ? activeFg : fg,
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 5,
+              gap: 4,
             }}
           >
             <Ionicons
               name="search-outline"
               size={14}
-              color={drawerMode === 'search' ? LAWAIH_TOKENS.bgVoid : fg}
+              color={drawerMode === 'search' ? activeFg : fg}
+              aria-hidden={true}
             />
             <span>Find</span>
           </button>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => setFitMode((m) => (m === 'width' ? 'page' : 'width'))}
             style={{
               height: 30,
-              padding: '0 10px',
+              padding: '0 12px',
               borderRadius: 6,
               border: `1px solid ${borderCol}`,
               backgroundColor: 'transparent',
@@ -823,7 +829,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               cursor: 'pointer',
             }}
           >
-            {fitMode === 'width' ? 'Fit Width' : 'Fit Page'}
+            {fitMode === 'width' ? 'Fit width' : 'Fit page'}
           </button>
 
           <button
@@ -831,17 +837,17 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             onClick={() => setSpreadMode((s) => (s === 'single' ? 'spread' : 'single'))}
             style={{
               height: 30,
-              padding: '0 10px',
+              padding: '0 12px',
               borderRadius: 6,
               border: `1px solid ${borderCol}`,
-              backgroundColor: spreadMode === 'spread' ? ENCORE.accentGreen : 'transparent',
-              color: spreadMode === 'spread' ? LAWAIH_TOKENS.bgVoid : fg,
+              backgroundColor: spreadMode === 'spread' ? activeBg : 'transparent',
+              color: spreadMode === 'spread' ? activeFg : fg,
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            {spreadMode === 'spread' ? '2-Page Spread' : 'Single Page'}
+            {spreadMode === 'spread' ? '2-page spread' : 'Single page'}
           </button>
 
           {spreadMode === 'spread' ? (
@@ -851,7 +857,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               title="Toggle Arabic/Urdu right-to-left spread order"
               style={{
                 height: 30,
-                padding: '0 10px',
+                padding: '0 12px',
                 borderRadius: 6,
                 border: `1px solid ${borderCol}`,
                 backgroundColor: 'transparent',
@@ -861,7 +867,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 cursor: 'pointer',
               }}
             >
-              {rtlOrder ? 'RTL Spread' : 'LTR Spread'}
+              {rtlOrder ? 'RTL spread' : 'LTR spread'}
             </button>
           ) : null}
 
@@ -870,11 +876,11 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               href={proxiedPdfUrl}
               download={`${title.replace(/[^a-z0-9-_ ]/gi, '').trim() || 'taffarus-book'}.pdf`}
               style={{
-                color: ENCORE.accentGreen,
+                color: fg,
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 textDecoration: 'none',
-                padding: '0 6px',
+                padding: '0 8px',
               }}
             >
               Download PDF
@@ -907,18 +913,18 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               flexShrink: 0,
               display: 'flex',
               flexDirection: 'column',
-              gap: 10,
+              gap: 12,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: fg, fontSize: 13, fontWeight: 700 }}>
+              <span style={{ color: fg, fontSize: 13, fontWeight: 600 }}>
                 {drawerMode === 'outline'
-                  ? 'Table of Contents'
+                  ? 'Table of contents'
                   : drawerMode === 'thumbs'
                   ? numPages > 0
                     ? `Pages (${numPages})`
                     : 'Pages'
-                  : 'Search in Book'}
+                  : 'Search in book'}
               </span>
               <button
                 type="button"
@@ -932,13 +938,13 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   display: 'flex',
                 }}
               >
-                <Ionicons name="close" size={16} color={muted} />
+                <Ionicons name="close" size={16} color={muted} aria-hidden={true} />
               </button>
             </div>
 
             {drawerMode === 'outline' ? (
               outline.length === 0 ? (
-                <div style={{ color: muted, fontSize: 12.5, lineHeight: 1.6 }}>
+                <div style={{ color: muted, fontSize: 13, lineHeight: 1.6 }}>
                   This manuscript does not contain an embedded PDF outline. Use Pages or Page Jump to navigate.
                 </div>
               ) : (
@@ -958,11 +964,12 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                         textAlign: 'left',
                         background: 'transparent',
                         border: 'none',
-                        padding: '6px 8px',
+                        padding: '8px 8px',
                         borderRadius: 4,
                         color: fg,
-                        fontSize: 12.5,
-                        cursor: item.pageNumber ? 'pointer' : 'default',
+                        fontSize: 13,
+                        opacity: item.pageNumber ? 1 : 0.45,
+                        cursor: item.pageNumber ? 'pointer' : 'not-allowed',
                         display: 'flex',
                         justifyContent: 'space-between',
                         gap: 8,
@@ -987,7 +994,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 style={{
                   display: 'grid',
                   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
                 {Array.from({ length: Math.min(numPages, 300) }, (_, idx) => idx + 1).map((p) => {
@@ -1000,11 +1007,11 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       style={{
                         height: 36,
                         borderRadius: 4,
-                        border: `1px solid ${active ? ENCORE.accentGreen : borderCol}`,
-                        backgroundColor: active ? ENCORE.accentGreen : 'transparent',
-                        color: active ? LAWAIH_TOKENS.bgVoid : fg,
+                        border: `1px solid ${active ? activeBg : borderCol}`,
+                        backgroundColor: active ? activeBg : 'transparent',
+                        color: active ? activeFg : fg,
                         fontSize: 12,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         fontVariantNumeric: 'tabular-nums',
                         cursor: 'pointer',
                       }}
@@ -1017,16 +1024,18 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             ) : null}
 
             {drawerMode === 'search' ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
                     runInBookSearch();
                   }}
-                  style={{ display: 'flex', gap: 6 }}
+                  style={{ display: 'flex', gap: 8 }}
                 >
                   <input
                     type="text"
+                    aria-label="Search in book"
+                    autoComplete="off"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search Arabic, Urdu, or English"
@@ -1037,10 +1046,10 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       height: 34,
                       borderRadius: 6,
                       border: `1px solid ${borderCol}`,
-                      backgroundColor: theme === 'dark' ? LAWAIH_TOKENS.bgBase : '#FFFFFF',
+                      backgroundColor: readerPal.bgElevated,
                       color: fg,
-                      fontSize: 12.5,
-                      padding: '0 10px',
+                      fontSize: 13,
+                      padding: '0 12px',
                     }}
                   />
                   <button
@@ -1051,23 +1060,23 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       padding: '0 12px',
                       borderRadius: 6,
                       border: 'none',
-                      backgroundColor: ENCORE.accentGreen,
-                      color: LAWAIH_TOKENS.bgVoid,
+                      backgroundColor: activeBg,
+                      color: activeFg,
                       fontSize: 12,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: searching || !pdfDoc ? 'not-allowed' : 'pointer',
-                      opacity: !pdfDoc ? 0.55 : 1,
+                      opacity: searching || !pdfDoc ? 0.5 : 1,
                       flexShrink: 0,
                     }}
                   >
-                    {searching ? '...' : 'Go'}
+                    {searching ? '…' : 'Go'}
                   </button>
                 </form>
 
                 {scannedBookDetected ? (
                   <div
                     style={{
-                      padding: 10,
+                      padding: 12,
                       borderRadius: 6,
                       border: `1px solid ${borderCol}`,
                       color: muted,
@@ -1075,10 +1084,10 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       lineHeight: 1.55,
                     }}
                   >
-                    Scanned manuscript — text search unavailable for image-only pages.
+                    Scanned manuscript. Text search is unavailable for image-only pages.
                   </div>
                 ) : searchResults.length > 0 ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {searchResults.map((hit, i) => (
                       <button
                         key={`${hit.page}-${i}`}
@@ -1094,10 +1103,10 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                           cursor: 'pointer',
                         }}
                       >
-                        <div style={{ fontSize: 11.5, fontWeight: 700, color: ENCORE.accentGreen }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: fg, fontVariantNumeric: 'tabular-nums' }}>
                           Page {hit.page}
                         </div>
-                        <div dir="auto" style={{ fontSize: 12, color: muted, marginTop: 3 }}>
+                        <div dir="auto" style={{ fontSize: 12, color: muted, marginTop: 4 }}>
                           {hit.snippet}
                         </div>
                       </button>
@@ -1133,10 +1142,10 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 14,
+                gap: 16,
               }}
             >
-              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div
                   role="progressbar"
                   aria-valuemin={0}
@@ -1156,8 +1165,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       width: `${loadProgressPct ?? 12}%`,
                       height: '100%',
                       borderRadius: 9999,
-                      backgroundColor: ENCORE.accentGreen,
-                      transition: 'width 180ms ease',
+                      backgroundColor: activeBg,
+                      transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
                     }}
                   />
                 </div>
@@ -1166,11 +1175,11 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 className="encore-skeleton"
                 style={{ width: '100%', height: 420, borderRadius: 6 }}
               />
-              <div style={{ color: muted, fontSize: 13, fontWeight: 600, textAlign: 'center' }}>
+              <div style={{ color: muted, fontSize: 13, fontWeight: 600, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
                 {loadingStatus}
               </div>
               {showSlowFallbackBar ? (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', marginTop: 4 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginTop: 4 }}>
                   <button
                     type="button"
                     onClick={() => setReloadAttempt((n) => n + 1)}
@@ -1181,8 +1190,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       border: `1px solid ${borderCol}`,
                       backgroundColor: panelBg,
                       color: fg,
-                      fontSize: 12.5,
-                      fontWeight: 700,
+                      fontSize: 13,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -1205,15 +1214,15 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                         height: 34,
                         padding: '0 16px',
                         borderRadius: 9999,
-                        border: `1px solid ${ENCORE.accentGreen}`,
+                        border: `1px solid ${activeBg}`,
                         backgroundColor: 'transparent',
-                        color: ENCORE.accentGreen,
-                        fontSize: 12.5,
-                        fontWeight: 700,
+                        color: fg,
+                        fontSize: 13,
+                        fontWeight: 600,
                         cursor: 'pointer',
                       }}
                     >
-                      Fast Page Mode
+                      Fast page mode
                     </button>
                   ) : null}
                   <a
@@ -1224,16 +1233,16 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       height: 34,
                       padding: '0 16px',
                       borderRadius: 9999,
-                      backgroundColor: ENCORE.accentGreen,
-                      color: LAWAIH_TOKENS.bgVoid,
-                      fontSize: 12.5,
-                      fontWeight: 700,
+                      backgroundColor: activeBg,
+                      color: activeFg,
+                      fontSize: 13,
+                      fontWeight: 600,
                       textDecoration: 'none',
                       display: 'inline-flex',
                       alignItems: 'center',
                     }}
                   >
-                    Open Direct PDF
+                    Open direct PDF
                   </a>
                 </div>
               ) : null}
@@ -1249,16 +1258,16 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 border: `1px solid ${borderCol}`,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 14,
+                gap: 16,
               }}
             >
-              <div style={{ color: fg, fontSize: 16, fontWeight: 700 }}>
+              <div style={{ color: fg, fontSize: 16, fontWeight: 600 }}>
                 {pageRenderError ? 'Unable to render page' : 'Could not load PDF in reader'}
               </div>
-              <div style={{ color: muted, fontSize: 13.5, lineHeight: 1.6 }}>
+              <div style={{ color: muted, fontSize: 14, lineHeight: 1.6 }}>
                 {pageRenderError || loadError}
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -1271,13 +1280,13 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   }}
                   style={{
                     height: 36,
-                    padding: '0 18px',
+                    padding: '0 16px',
                     borderRadius: 9999,
                     border: 'none',
-                    backgroundColor: ENCORE.accentGreen,
-                    color: LAWAIH_TOKENS.bgVoid,
+                    backgroundColor: activeBg,
+                    color: activeFg,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -1295,7 +1304,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                     backgroundColor: 'transparent',
                     color: fg,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     textDecoration: 'none',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -1308,11 +1317,11 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   download={`${title.replace(/[^a-z0-9-_ ]/gi, '').trim() || 'taffarus-book'}.pdf`}
                   style={{
                     height: 36,
-                    padding: '0 14px',
+                    padding: '0 16px',
                     borderRadius: 9999,
-                    color: ENCORE.accentGreen,
+                    color: fg,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     textDecoration: 'none',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -1329,9 +1338,9 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 flexDirection: showSpread && rtlOrder ? 'row-reverse' : 'row',
                 alignItems: 'flex-start',
                 justifyContent: 'center',
-                gap: 14,
+                gap: 16,
                 opacity: renderingPage ? 0.72 : 1,
-                transition: 'opacity 120ms ease',
+                transition: 'opacity 120ms cubic-bezier(0.2, 0, 0, 1)',
               }}
             >
               <canvas
@@ -1340,7 +1349,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 style={{
                   display: 'block',
                   borderRadius: 4,
-                  boxShadow: '0 8px 28px rgba(0,0,0,0.38)',
+                  boxShadow: LAWAIH_TOKENS.shadowMd,
                   backgroundColor: '#FFFFFF',
                   filter:
                     theme === 'dark'
@@ -1357,7 +1366,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   style={{
                     display: 'block',
                     borderRadius: 4,
-                    boxShadow: '0 8px 28px rgba(0,0,0,0.38)',
+                    boxShadow: LAWAIH_TOKENS.shadowMd,
                     backgroundColor: '#FFFFFF',
                     filter:
                       theme === 'dark'

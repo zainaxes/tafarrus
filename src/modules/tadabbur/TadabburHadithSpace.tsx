@@ -1,10 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, ScrollView, Text, View } from 'react-native';
 import { loadHadithBook, type LoadedHadithBook } from './realCorpusService';
-import {
-  TADABBUR_PALETTE,
-  type TadabburColorScheme,
-} from './tadabburState';
+import { type TadabburColorScheme } from './tadabburState';
+import { getResolvedPalette, LAWAIH_TOKENS } from '../../theme/tokens';
 import {
   CURATED_SAHIHAYN_HADITHS,
   searchHadithEntries,
@@ -15,14 +13,15 @@ export interface TadabburHadithSpaceProps {
   theme: TadabburColorScheme;
 }
 
-const ARABIC_FONT = "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+const ARABIC_FONT = LAWAIH_TOKENS.fontArabic;
+const SANS_FONT = LAWAIH_TOKENS.fontSans;
 const PAGE_BATCH = 30;
+const TAB_TRANSITION = 'color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1)';
 
 export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
   theme,
 }) => {
-  const palette = TADABBUR_PALETTE[theme];
+  const palette = getResolvedPalette(theme);
   const [collection, setCollection] = useState<'bukhari' | 'muslim'>('bukhari');
   const [query, setQuery] = useState('');
   const [loadedBook, setLoadedBook] = useState<LoadedHadithBook | null>(null);
@@ -84,10 +83,10 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
 
   if (Platform.OS !== 'web') {
     return (
-      <ScrollView style={{ flex: 1, backgroundColor: palette.bg, padding: 20 }}>
+      <ScrollView style={{ flex: 1, backgroundColor: palette.bgCanvas, padding: 20 }}>
         {visible.slice(0, 10).map((item) => (
           <View key={item.id} style={{ paddingVertical: 16 }}>
-            <Text style={{ color: palette.text, fontSize: 18, textAlign: 'right' }}>{item.arabic}</Text>
+            <Text style={{ color: palette.textPrimary, fontSize: 18, textAlign: 'right' }}>{item.arabic}</Text>
             <Text style={{ color: palette.textSecondary, fontSize: 14, marginTop: 8 }}>{item.english}</Text>
           </View>
         ))}
@@ -102,8 +101,8 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
         flex: 1,
         height: '100%',
         overflowY: 'auto',
-        backgroundColor: palette.bg,
-        color: palette.text,
+        backgroundColor: palette.bgCanvas,
+        color: palette.textPrimary,
         fontFamily: SANS_FONT,
       }}
     >
@@ -124,9 +123,9 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: 14,
-            borderBottom: `1px solid ${palette.border}`,
-            paddingBottom: 14,
+            gap: 16,
+            borderBottom: `1px solid ${palette.borderSubtle}`,
+            paddingBottom: 16,
           }}
         >
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 20 }}>
@@ -141,18 +140,20 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
                 <button
                   key={item.slug}
                   type="button"
+                  aria-pressed={active}
                   data-testid={`hadith-collection-${item.slug}`}
                   onClick={() => setCollection(item.slug)}
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    borderBottom: active ? `2px solid ${palette.accent}` : '2px solid transparent',
-                    padding: '6px 0',
-                    marginBottom: -15,
-                    color: active ? palette.text : palette.textMuted,
-                    fontSize: 13.5,
+                    borderBottom: active ? `2px solid ${palette.accentPrimary}` : '2px solid transparent',
+                    padding: '8px 0',
+                    marginBottom: -17,
+                    color: active ? palette.textPrimary : palette.textSubdued,
+                    fontSize: 14,
                     fontWeight: active ? 600 : 500,
                     cursor: 'pointer',
+                    transition: TAB_TRANSITION,
                   }}
                 >
                   {item.label}
@@ -164,6 +165,8 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
           <input
             type="search"
             data-testid="hadith-search-input"
+            aria-label="Search Hadith"
+            autoComplete="off"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -175,11 +178,10 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
               height: 34,
               padding: '0 12px',
               borderRadius: 6,
-              border: `1px solid ${palette.border}`,
-              backgroundColor: palette.surface,
-              color: palette.text,
+              border: `1px solid ${palette.borderSubtle}`,
+              backgroundColor: palette.bgSurface,
+              color: palette.textPrimary,
               fontSize: 13,
-              outline: 'none',
             }}
           />
         </div>
@@ -189,13 +191,14 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
           className="tabular-nums"
           style={{
             fontSize: 12,
-            color: palette.textMuted,
+            color: palette.textSubdued,
             display: 'flex',
             justifyContent: 'space-between',
+            fontVariantNumeric: 'tabular-nums',
           }}
         >
           <span>
-            {filtered.length.toLocaleString()} narrations · Classical Sunni Sahihayn
+            {filtered.length.toLocaleString()} narrations
           </span>
           {loadingFull ? <span>Syncing full collection…</span> : null}
         </div>
@@ -203,8 +206,8 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
         {/* Unboxed Editorial Hadith Stream */}
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {visible.length === 0 ? (
-            <div style={{ padding: '40px 0', color: palette.textMuted, fontSize: 14 }}>
-              No matching Hadith found.
+            <div style={{ padding: '40px 0', color: palette.textSubdued, fontSize: 14 }}>
+              No matching Hadith found. Try another keyword or clear your search.
             </div>
           ) : (
             visible.map((h) => (
@@ -212,10 +215,10 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
                 key={h.id}
                 style={{
                   padding: '24px 0',
-                  borderBottom: `1px solid ${palette.border}`,
+                  borderBottom: `1px solid ${palette.borderSubtle}`,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 14,
+                  gap: 16,
                 }}
               >
                 {/* Metadata Line (Zero pills, quiet inline text) */}
@@ -227,17 +230,17 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
                     flexWrap: 'wrap',
                     gap: 8,
                     fontSize: 12,
-                    color: palette.textMuted,
+                    color: palette.textSubdued,
                   }}
                 >
-                  <span className="tabular-nums">
-                    <span style={{ color: palette.text, fontWeight: 600 }}>
+                  <span className="tabular-nums" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ color: palette.textPrimary, fontWeight: 600 }}>
                       {h.collectionLabel} #{h.hadithNumber}
                     </span>
                     {' · '}
                     {h.bookName}
                     {' · '}
-                    <span style={{ color: palette.accentText }}>{h.grade}</span>
+                    <span style={{ color: palette.textSecondary, fontWeight: 500 }}>{h.grade}</span>
                   </span>
                 </div>
 
@@ -246,11 +249,11 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
                   dir="rtl"
                   style={{
                     fontFamily: ARABIC_FONT,
-                    fontSize: 23,
+                    fontSize: 24,
                     lineHeight: 2.15,
                     letterSpacing: 0,
                     textAlign: 'right',
-                    color: palette.text,
+                    color: palette.textPrimary,
                   }}
                 >
                   {h.arabic}
@@ -260,12 +263,12 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
                 {h.narrator || h.english ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {h.narrator ? (
-                      <div style={{ fontSize: 12.5, color: palette.textMuted, fontWeight: 500 }}>
+                      <div style={{ fontSize: 13, color: palette.textSubdued, fontWeight: 500 }}>
                         {h.narrator}
                       </div>
                     ) : null}
                     {h.english ? (
-                      <div style={{ fontSize: 14.5, lineHeight: 1.75, color: palette.textSecondary }}>
+                      <div style={{ fontSize: 14, lineHeight: 1.75, color: palette.textSecondary }}>
                         {h.english}
                       </div>
                     ) : null}
@@ -283,14 +286,16 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
             style={{
               alignSelf: 'center',
               height: 36,
-              padding: '0 18px',
+              padding: '0 16px',
               borderRadius: 6,
               border: `1px solid ${palette.borderStrong}`,
               backgroundColor: 'transparent',
-              color: palette.text,
+              color: palette.textPrimary,
               fontSize: 13,
               fontWeight: 500,
               cursor: 'pointer',
+              fontVariantNumeric: 'tabular-nums',
+              transition: TAB_TRANSITION,
             }}
           >
             Load more ({filtered.length - visibleCount} remaining)

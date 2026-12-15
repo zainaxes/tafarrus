@@ -12,9 +12,11 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .encore-card:hover {
-    transform: translateY(-2px);
-    transition: transform 140ms ease, background-color 140ms ease;
+  @media (hover: hover) and (pointer: fine) {
+    .encore-card:hover {
+      opacity: 0.92;
+      transition: opacity 150ms ease-out;
+    }
   }
 
   header {

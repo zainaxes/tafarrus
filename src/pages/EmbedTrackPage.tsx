@@ -77,11 +77,11 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
         minHeight: '100dvh',
         backgroundColor: LAWAIH_TOKENS.bgVoid,
         color: LAWAIH_TOKENS.textPrimary,
-        fontFamily: "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif",
+        fontFamily: LAWAIH_TOKENS.fontSans,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 10,
+        padding: 12,
         boxSizing: 'border-box',
       }}
     >
@@ -90,18 +90,18 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
           width: '100%',
           maxWidth: 640,
           backgroundColor: LAWAIH_TOKENS.bgCanvas,
-          border: '1px solid rgba(52, 136, 136, 0.3)',
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
           borderRadius: 12,
-          padding: 14,
+          padding: 16,
           display: 'flex',
           flexDirection: 'column',
-          gap: 10,
+          gap: 12,
           boxSizing: 'border-box',
         }}
       >
         {loading && !track ? (
           <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSubdued }}>
-            Loading recording from Taffarus...
+            Loading recording from Taffarus…
           </div>
         ) : loadError && !track ? (
           <InlineErrorRetry
@@ -139,8 +139,8 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div
                   style={{
-                    fontSize: 14.5,
-                    fontWeight: 700,
+                    fontSize: 14,
+                    fontWeight: 600,
                     color: LAWAIH_TOKENS.textHeading,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -151,7 +151,7 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
                 </div>
                 <div
                   style={{
-                    fontSize: 12.5,
+                    fontSize: 12,
                     color: LAWAIH_TOKENS.textSubdued,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -173,7 +173,7 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
                   borderRadius: '50%',
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: '#FFFFFF',
+                  color: LAWAIH_TOKENS.accentOnPrimary,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -184,14 +184,14 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
                 <Ionicons
                   name={playing ? 'pause' : 'play'}
                   size={18}
-                  color="#FFFFFF"
+                  color={LAWAIH_TOKENS.accentOnPrimary}
                   style={playing ? undefined : { marginLeft: 2 }}
                 />
               </button>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11.5, color: LAWAIH_TOKENS.textSubdued }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 12, color: LAWAIH_TOKENS.textSubdued }}>
                 {formatDuration(currentTime, false)}
               </span>
               <input
@@ -211,11 +211,11 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
                   flex: 1,
                   accentColor: LAWAIH_TOKENS.accentPrimaryHover,
                   cursor: 'pointer',
-                  background: `linear-gradient(to right, ${LAWAIH_TOKENS.accentPrimary} ${pct}%, rgba(255,255,255,0.16) ${pct}%)`,
+                  background: `linear-gradient(to right, ${LAWAIH_TOKENS.accentPrimary} ${pct}%, ${LAWAIH_TOKENS.borderHover} ${pct}%)`,
                   height: 4,
                 }}
               />
-              <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11.5, color: LAWAIH_TOKENS.textSubdued }}>
+              <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 12, color: LAWAIH_TOKENS.textSubdued }}>
                 {formatDuration(effectiveDur, false)}
               </span>
             </div>
@@ -225,7 +225,7 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                fontSize: 11.5,
+                fontSize: 12,
                 color: LAWAIH_TOKENS.textSubdued,
               }}
             >

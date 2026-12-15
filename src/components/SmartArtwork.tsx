@@ -66,7 +66,7 @@ const EDITORIAL_TRACK_PALETTES: Array<{ bg: [string, string]; accent: string }> 
 
 // 12 classical Islamic hardcover bookbinding palettes (unique deterministic pick per book.id)
 const BOOKBINDING_PALETTES: Array<{ spine: string; cover: [string, string]; foil: string }> = [
-  { spine: LAWAIH_TOKENS.bgVoid, cover: [LAWAIH_TOKENS.bgElevated, LAWAIH_TOKENS.bgEditorial], foil: LAWAIH_TOKENS.accentWarm },
+  { spine: '#111615', cover: ['#1D2725', '#0D1211'], foil: '#D9C082' },
   { spine: '#340F17', cover: ['#581B28', '#2A0B12'], foil: '#E2C275' },
   { spine: '#0E1F38', cover: ['#183661', '#0B1A30'], foil: '#D9B96B' },
   { spine: '#2D1C0E', cover: ['#4E3219', '#23150A'], foil: '#E5C37A' },
@@ -245,7 +245,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
           overflow: 'hidden',
           flexShrink: 0,
           background: `linear-gradient(145deg, ${pal.cover[0]} 0%, ${pal.cover[1]} 100%)`,
-          border: '1px solid rgba(111, 179, 179, 0.18)',
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -303,8 +303,8 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
             <div
               style={{
                 color: pal.foil,
-                fontSize: 9.5,
-                fontWeight: 800,
+                fontSize: 11,
+                fontWeight: 600,
                 letterSpacing: 1,
                 textTransform: 'uppercase',
                 whiteSpace: 'nowrap',
@@ -316,17 +316,17 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
             </div>
 
             {bilingualParts ? (
-              <div style={{ marginTop: 6, marginBottom: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ marginTop: 8, marginBottom: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <bdi
                   dir="ltr"
                   style={{
-                    color: LAWAIH_TOKENS.textPrimary,
+                    color: '#FFFFFF',
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     lineHeight: 1.25,
                     textAlign: 'left',
                     unicodeBidi: 'isolate',
-                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    fontFamily: LAWAIH_TOKENS.fontSans,
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',
@@ -339,7 +339,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
                   dir="rtl"
                   style={{
                     color: pal.foil,
-                    fontSize: 14.5,
+                    fontSize: 14,
                     fontWeight: 600,
                     lineHeight: 1.6,
                     textAlign: 'right',
@@ -358,21 +358,21 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
               <div
                 dir="auto"
                 style={{
-                  color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: rtl ? 15 : 13.5,
-                  fontWeight: 800,
+                  color: '#FFFFFF',
+                  fontSize: rtl ? 16 : 14,
+                  fontWeight: 600,
                   lineHeight: rtl ? 1.55 : 1.28,
                   textAlign: rtl ? 'right' : 'left',
                   unicodeBidi: 'plaintext',
                   fontFamily: rtl
                     ? "'Noto Naskh Arabic', 'Noto Nastaliq Urdu', sans-serif"
-                    : "'Plus Jakarta Sans', sans-serif",
+                    : LAWAIH_TOKENS.fontSans,
                   display: '-webkit-box',
                   WebkitLineClamp: 4,
                   WebkitBoxOrient: 'vertical',
                   overflow: 'hidden',
-                  marginTop: 6,
-                  marginBottom: 6,
+                  marginTop: 8,
+                  marginBottom: 8,
                 }}
               >
                 {cleanBookTitle}
@@ -383,9 +383,9 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
               dir="auto"
               style={{
                 borderTop: `1px solid ${pal.foil}44`,
-                paddingTop: 6,
+                paddingTop: 8,
                 color: 'rgba(255,255,255,0.78)',
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: 600,
                 unicodeBidi: 'plaintext',
                 whiteSpace: 'nowrap',
@@ -429,11 +429,11 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
                 justifyContent: 'center',
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: monoSize,
-                fontWeight: 700,
+                fontWeight: 600,
                 letterSpacing: 0.5,
                 userSelect: 'none',
                 borderRadius,
-                border: '1px solid rgba(52, 136, 136, 0.28)',
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 boxSizing: 'border-box',
               }}
             >
@@ -462,7 +462,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
               display: 'block',
               borderRadius,
               opacity: fadeUntilLoaded ? (loaded ? 1 : 0) : 1,
-              transition: fadeUntilLoaded ? 'opacity 200ms ease' : undefined,
+              transition: fadeUntilLoaded ? 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)' : undefined,
             }}
           />
         </div>
@@ -502,7 +502,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
   const iconName = getFallbackIconName(isCircle, seed);
   const iconSize = Math.max(20, Math.min(44, Math.round(size * 0.36)));
 
-  // Crisp 2-letter monogram avatar for scholars without a portrait photo (calm dark ceramic teal)
+  // Crisp 2-letter monogram avatar for scholars without a portrait photo
   if (Platform.OS === 'web' && isCircle) {
     const initials = getScholarInitials(title);
     const fontSize = Math.max(13, Math.min(44, Math.round(size * 0.36)));
@@ -515,13 +515,13 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
           overflow: 'hidden',
           flexShrink: 0,
           backgroundColor: LAWAIH_TOKENS.bgElevated,
-          border: '1px solid rgba(52, 136, 136, 0.35)',
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           color: LAWAIH_TOKENS.textPrimary,
           fontSize,
-          fontWeight: 700,
+          fontWeight: 600,
           letterSpacing: 0.5,
           userSelect: 'none',
           boxSizing: 'border-box',
@@ -544,13 +544,13 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
       .join('')
       .toUpperCase() || 'L';
     const eyebrow = (subtitle || categoryHint || '').trim();
-    const tonalGradients = [
-      'linear-gradient(155deg, #1B292A 0%, #16181B 100%)',
-      'linear-gradient(155deg, #1F242B 0%, #141416 100%)',
-      'linear-gradient(155deg, #24211C 0%, #161514 100%)',
-      'linear-gradient(155deg, #172323 0%, #141416 100%)',
+    const tonalSurfaces = [
+      LAWAIH_TOKENS.bgSurface,
+      LAWAIH_TOKENS.bgElevated,
+      LAWAIH_TOKENS.bgCharcoal,
+      LAWAIH_TOKENS.bgEditorial,
     ];
-    const surfaceBg = tonalGradients[Math.abs(hash) % tonalGradients.length];
+    const surfaceBg = tonalSurfaces[Math.abs(hash) % tonalSurfaces.length];
 
     if (suppressFallbackText) {
       return (
@@ -563,8 +563,8 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
             overflow: 'hidden',
             position: 'relative',
             flexShrink: 0,
-            background: surfaceBg,
-            border: '1px solid rgba(229, 229, 231, 0.08)',
+            backgroundColor: surfaceBg,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -575,15 +575,15 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
             style={{
               width: Math.max(36, Math.min(56, Math.round(size * 0.34))),
               height: Math.max(36, Math.min(56, Math.round(size * 0.34))),
-              borderRadius: '50%',
-              backgroundColor: 'rgba(52, 136, 136, 0.14)',
-              border: '1px solid rgba(111, 179, 179, 0.22)',
+              borderRadius: 9999,
+              backgroundColor: LAWAIH_TOKENS.bgSurfaceHover,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Ionicons name={iconName} size={Math.max(18, Math.min(28, Math.round(size * 0.17)))} color="#6FB3B3" />
+            <Ionicons name={iconName} size={Math.max(18, Math.min(28, Math.round(size * 0.17)))} color={LAWAIH_TOKENS.textSecondary} aria-hidden={true} />
           </div>
         </div>
       );
@@ -598,8 +598,8 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
           overflow: 'hidden',
           position: 'relative',
           flexShrink: 0,
-          background: surfaceBg,
-          border: '1px solid rgba(229, 229, 231, 0.08)',
+          backgroundColor: surfaceBg,
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
           display: 'flex',
           flexDirection: 'column',
           alignItems: isTiny ? 'center' : 'flex-start',
@@ -614,7 +614,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
             style={{
               color: LAWAIH_TOKENS.textSecondary,
               fontSize: Math.max(11, Math.round(size * 0.34)),
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: '0.02em',
               unicodeBidi: 'plaintext',
               userSelect: 'none',
@@ -628,9 +628,9 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
               <div
                 dir="auto"
                 style={{
-                  color: LAWAIH_TOKENS.accentPrimaryHover,
-                  fontSize: 9.5,
-                  fontWeight: 700,
+                  color: LAWAIH_TOKENS.textSecondary,
+                  fontSize: 11,
+                  fontWeight: 600,
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
                   display: '-webkit-box',
@@ -648,8 +648,8 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
               dir="auto"
               style={{
                 color: LAWAIH_TOKENS.textHeading,
-                fontSize: Math.max(12.5, Math.min(16, Math.round(size * 0.085))),
-                fontWeight: 700,
+                fontSize: Math.max(13, Math.min(16, Math.round(size * 0.085))),
+                fontWeight: 600,
                 lineHeight: 1.25,
                 letterSpacing: '-0.015em',
                 unicodeBidi: 'plaintext',
@@ -683,7 +683,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
         style,
       ]}
     >
-      <Ionicons name={iconName} size={iconSize} color="#5CA6A6" />
+      <Ionicons name={iconName} size={iconSize} color={LAWAIH_TOKENS.textSecondary} />
     </LinearGradient>
   );
 };
@@ -698,6 +698,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: LAWAIH_TOKENS.borderSubtle,
   },
 });

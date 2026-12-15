@@ -3,7 +3,7 @@
  */
 
 import React, { useMemo } from 'react';
-import { ArrowLeft, BookOpen, Play } from 'lucide-react';
+import { ArrowLeft, Play } from 'lucide-react';
 import type { IbadahReaderPrefs } from '../../storage/ibadahDb';
 import type {
   GuideRecord,
@@ -63,7 +63,7 @@ export const QuickDecisionMatrix: React.FC<QuickDecisionMatrixProps> = ({
     >
       <div className="ibadah-matrix-header">
         <span className="ibadah-matrix-col-label">Condition</span>
-        <span className="ibadah-matrix-col-label">Hanafi Ruling</span>
+        <span className="ibadah-matrix-col-label">Hanafi ruling</span>
       </div>
 
       <div className="ibadah-matrix-rows">
@@ -277,17 +277,17 @@ export const GuideDetailView: React.FC<GuideDetailViewProps> = ({
         <div className="ibadah-summary-counts">
           {typeof fard === 'number' && fard > 0 ? (
             <span className="ibadah-summary-item ibadah-summary-fard">
-              <strong className="ibadah-summary-num">{fard}</strong> Fard
+              <strong className="ibadah-summary-num" style={{ fontVariantNumeric: 'tabular-nums' }}>{fard}</strong> Fard
             </span>
           ) : null}
           {typeof wajib === 'number' && wajib > 0 ? (
             <span className="ibadah-summary-item">
-              <strong className="ibadah-summary-num">{wajib}</strong> Wajib
+              <strong className="ibadah-summary-num" style={{ fontVariantNumeric: 'tabular-nums' }}>{wajib}</strong> Wajib
             </span>
           ) : null}
           {typeof sunnah === 'number' && sunnah > 0 ? (
             <span className="ibadah-summary-item">
-              <strong className="ibadah-summary-num">{sunnah}</strong> Sunnah
+              <strong className="ibadah-summary-num" style={{ fontVariantNumeric: 'tabular-nums' }}>{sunnah}</strong> Sunnah
             </span>
           ) : null}
         </div>
@@ -310,7 +310,7 @@ export const GuideDetailView: React.FC<GuideDetailViewProps> = ({
               <Play size={13} strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {engine.isOnline
-                  ? `Watch Full · ${formatSeconds(variantPayload.video.durationSec)}`
+                  ? `Watch full · ${formatSeconds(variantPayload.video.durationSec)}`
                   : 'Offline'}
               </span>
             </button>
@@ -367,13 +367,12 @@ export const GuideDetailView: React.FC<GuideDetailViewProps> = ({
           data-testid="ibadah-guide-pending-pack"
           className="ibadah-guide-pending-card"
         >
-          <BookOpen size={20} strokeWidth={1.5} aria-hidden="true" className="ibadah-placeholder-icon" />
           <p className="ibadah-guide-pending-title">
-            Official demonstration ready ({formatSeconds(variantPayload.video.durationSec)})
+            Video demonstration ({formatSeconds(variantPayload.video.durationSec)})
           </p>
           <p className="ibadah-guide-pending-meta">
-            {variantPayload.video.scholar} · {variantPayload.video.channel} — timestamped step
-            cards sync automatically with the full offline Ibadah pack.
+            {variantPayload.video.scholar}, {variantPayload.video.channel}. Step cards are not in
+            this pack yet. Play the full video above.
           </p>
         </div>
       )}

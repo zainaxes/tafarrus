@@ -100,9 +100,9 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
       {/* Collection selector — Six Authentic Sunni Books (Sihah Sittah) */}
       <View style={{ gap: 8 }}>
         <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>
-          Sihah Sittah — Authentic Sunni Hadith Collections (Pinned Arabic Source v1.2.0)
+          Sihah Sittah collections
         </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {SIHAH_SITTAH_BOOKS.map((item) => {
             const active = selectedSlug === item.slug;
             return (
@@ -114,7 +114,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                 style={{
                   minHeight: 44,
                   paddingHorizontal: 12,
-                  paddingVertical: 6,
+                  paddingVertical: 8,
                   justifyContent: 'center',
                   borderRadius: 6,
                   borderWidth: 1,
@@ -143,17 +143,17 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
         }}
       >
         <Text style={{ color: palette.text, fontSize: 14, fontWeight: '600' }}>
-          {book ? `${book.meta.title_en} · ${book.meta.title_ar}` : 'Loading Collection...'}
+          {book ? `${book.meta.title_en} · ${book.meta.title_ar}` : 'Loading collection…'}
         </Text>
         <Text style={{ color: palette.muted, fontSize: 12, lineHeight: 18 }}>
           {book
             ? `${book.meta.author_en} · ${book.totalHadiths.toLocaleString()} narrations (${book.meta.tier}). Primary Arabic text is displayed verbatim; unverified third-party grading labels are excluded.`
-            : 'Fetching pinned Arabic collection from verified v1.2.0 repository...'}
+            : 'Loading Arabic collection…'}
         </Text>
       </View>
 
       {/* Search & Chapter filter */}
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <TextInput
           accessibilityLabel="Search Hadith by number, Arabic, or English keyword"
           value={searchQuery}
@@ -161,7 +161,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
             setSearchQuery(txt);
             setVisibleCount(PAGE_SIZE);
           }}
-          placeholder="Search by Hadith number (e.g. 1), Arabic, or keyword..."
+          placeholder="Search by Hadith number (e.g. 1), Arabic, or keyword…"
           placeholderTextColor={palette.muted}
           style={{
             minHeight: 44,
@@ -176,7 +176,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
         />
 
         {book && book.chapters.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             <Pressable
               accessibilityRole="button"
               onPress={() => {
@@ -185,7 +185,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
               }}
               style={{
                 minHeight: 40,
-                paddingHorizontal: 10,
+                paddingHorizontal: 12,
                 justifyContent: 'center',
                 borderRadius: 6,
                 borderWidth: 1,
@@ -193,7 +193,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                 backgroundColor: selectedChapterId === null ? palette.selection : palette.elevated,
               }}
             >
-              <Text style={{ color: palette.text, fontSize: 12 }}>All Books ({book.chapters.length})</Text>
+              <Text style={{ color: palette.text, fontSize: 12 }}>All books ({book.chapters.length})</Text>
             </Pressable>
             {book.chapters.slice(0, 40).map((ch) => {
               const active = selectedChapterId === ch.id;
@@ -207,7 +207,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                   }}
                   style={{
                     minHeight: 40,
-                    paddingHorizontal: 10,
+                    paddingHorizontal: 12,
                     justifyContent: 'center',
                     borderRadius: 6,
                     borderWidth: 1,
@@ -227,7 +227,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
 
       {loading ? (
         <View style={{ padding: 24, alignItems: 'center' }}>
-          <Text style={{ color: palette.muted, fontSize: 14 }}>Loading authentic Arabic Hadith records...</Text>
+          <Text style={{ color: palette.muted, fontSize: 14 }}>Loading Hadith records…</Text>
         </View>
       ) : error ? (
         <View
@@ -242,8 +242,8 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
           <Text style={{ color: palette.dangerText, fontSize: 14 }}>{error}</Text>
         </View>
       ) : (
-        <View style={{ gap: 14 }}>
-          <Text style={{ color: palette.muted, fontSize: 12 }}>
+        <View style={{ gap: 16 }}>
+          <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>
             Showing {displayedHadiths.length} of {filteredHadiths.length.toLocaleString()} matching narrations
           </Text>
 
@@ -258,11 +258,11 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                   backgroundColor: palette.elevated,
                   borderWidth: 1,
                   borderColor: palette.border,
-                  gap: 10,
+                  gap: 12,
                 }}
               >
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
-                  <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                  <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
                     {book?.meta.title_en} #{h.idInBook}
                   </Text>
                   {ch ? (
@@ -286,7 +286,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                 </Text>
 
                 {h.englishNarrator || h.englishText ? (
-                  <View style={{ gap: 4, borderTopWidth: 1, borderTopColor: palette.border, paddingTop: 10 }}>
+                  <View style={{ gap: 4, borderTopWidth: 1, borderTopColor: palette.border, paddingTop: 12 }}>
                     {h.englishNarrator ? (
                       <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>
                         {h.englishNarrator}
@@ -319,7 +319,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
               }}
             >
               <Text style={{ color: palette.text, fontSize: 14, fontWeight: '600' }}>
-                Load More ({filteredHadiths.length - visibleCount} remaining)
+                Load more ({filteredHadiths.length - visibleCount} remaining)
               </Text>
             </Pressable>
           ) : null}

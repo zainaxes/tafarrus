@@ -12,8 +12,7 @@ import {
   View,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../constants';
-import { ENCORE } from '../constants/encoreTheme';
+import { ENCORE, TABULAR_NUMS_STYLE } from '../constants/encoreTheme';
 import { Z_INDEX } from '../theme/zIndex';
 import { useLawaih } from '../context/LawaihContext';
 import { useTadabburLanguage } from '../context/TadabburLanguageContext';
@@ -203,6 +202,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <TouchableOpacity
                   onPress={() => setSubView('main')}
                   style={styles.closeBtn}
+                  hitSlop={8}
+                  accessibilityRole="button"
                   accessibilityLabel="Back to Settings"
                 >
                   <Ionicons name="arrow-back" size={18} color={LAWAIH_TOKENS.textPrimary} />
@@ -218,13 +219,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 {subView === 'feed_preferences'
                   ? 'Feed preferences'
                   : subView === 'reading_language'
-                  ? 'Reading Language'
+                  ? 'Reading language'
                   : 'Settings'}
               </Text>
             </View>
             <TouchableOpacity
               onPress={handleClose}
               style={styles.closeBtn}
+              hitSlop={8}
+              accessibilityRole="button"
               accessibilityLabel="Close Settings"
             >
               <Ionicons name="close" size={20} color={LAWAIH_TOKENS.textPrimary} />
@@ -238,7 +241,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {subView === 'feed_preferences' ? (
               <View style={{ gap: 16 }}>
                 <Text style={{ color: ENCORE.textSecondary, fontSize: 13, lineHeight: 19 }}>
-                  Choose your preferred languages and topics to personalize recommendations across Home and Explore.
+                  Personalizes recommendations across Home and Explore.
                 </Text>
 
                 <View>
@@ -259,7 +262,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             )
                           }
                           style={{
-                            paddingHorizontal: 14,
+                            paddingHorizontal: 16,
                             paddingVertical: 8,
                             borderRadius: 9999,
                             backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
@@ -267,7 +270,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             borderColor: active ? ENCORE.accentPrimary : ENCORE.borderSubtle,
                           }}
                         >
-                          <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>
+                          <Text style={{ color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary, fontSize: 13, fontWeight: '600' }}>
                             {lang}
                           </Text>
                         </TouchableOpacity>
@@ -277,7 +280,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </View>
 
                 <View>
-                  <Text style={styles.sectionLabel}>Topics &amp; Categories</Text>
+                  <Text style={styles.sectionLabel}>Topics &amp; categories</Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                     {['Quran Tilawat', 'Bayans', 'Naats', 'Azkar', 'Tafsir & Dars', 'Sunni Kutub'].map((topic) => {
                       const active = prefIntents.includes(topic);
@@ -292,7 +295,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             )
                           }
                           style={{
-                            paddingHorizontal: 14,
+                            paddingHorizontal: 16,
                             paddingVertical: 8,
                             borderRadius: 9999,
                             backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
@@ -300,7 +303,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             borderColor: active ? ENCORE.accentPrimary : ENCORE.borderSubtle,
                           }}
                         >
-                          <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '600' }}>
+                          <Text style={{ color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary, fontSize: 13, fontWeight: '600' }}>
                             {topic}
                           </Text>
                         </TouchableOpacity>
@@ -310,7 +313,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </View>
 
                 <TouchableOpacity
-                  style={[styles.updatePrimaryBtn, { marginTop: 8 }]}
+                  style={[styles.updatePrimaryBtn, { marginTop: 8 }, savingPrefs && { opacity: 0.5 }]}
                   disabled={savingPrefs}
                   onPress={async () => {
                     setSavingPrefs(true);
@@ -328,7 +331,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     }
                   }}
                 >
-                  <Ionicons name="checkmark-circle-outline" size={16} color="#FFFFFF" />
+                  <Ionicons name="checkmark-circle-outline" size={16} color={ENCORE.accentOnPrimary} />
                   <Text style={styles.updatePrimaryBtnText}>
                     {savingPrefs ? 'Saving…' : 'Save preferences'}
                   </Text>
@@ -337,7 +340,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             ) : subView === 'reading_language' ? (
               <View style={{ gap: 12 }}>
                 <Text style={{ color: ENCORE.textSecondary, fontSize: 13, lineHeight: 19 }}>
-                  Choose your primary reading language for Tadabbur (Quran, Ahadith, Fiqh, Ibadah, Names &amp; Books).
+                  Applies to Quran, Ahadith, Fiqh, Ibadah, Names, and Books in Tadabbur.
                 </Text>
                 <View style={styles.group}>
                   {tadabburLanguages.map((item, idx) => {
@@ -350,7 +353,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         style={[
                           styles.row,
                           isLast ? styles.rowLast : null,
-                          active ? { backgroundColor: 'rgba(52, 136, 136, 0.16)' } : null,
+                          active ? { backgroundColor: ENCORE.bgSurfaceHover } : null,
                         ]}
                         onPress={() => {
                           selectTadabburLanguage(item.code);
@@ -359,13 +362,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }}
                       >
                         <View style={{ flex: 1 }}>
-                          <Text style={[styles.rowTitle, { fontWeight: active ? '700' : '600' }]}>
+                          <Text style={[styles.rowTitle, { fontWeight: active ? '600' : '500' }]}>
                             {item.nativeName}
                           </Text>
                           <Text style={styles.updateSubText}>{item.englishName}</Text>
                         </View>
                         {active ? (
-                          <Ionicons name="checkmark-circle" size={18} color="#348888" />
+                          <Ionicons name="checkmark-circle" size={18} color={ENCORE.accentPrimary} />
                         ) : (
                           <Ionicons name="chevron-forward" size={15} color={ENCORE.textSubdued} />
                         )}
@@ -431,8 +434,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 style={styles.row}
                 onPress={() => setSubView('reading_language')}
               >
-                <Ionicons name="globe-outline" size={18} color="#348888" />
-                <Text style={styles.rowTitle}>Reading Language</Text>
+                <Ionicons name="globe-outline" size={18} color={ENCORE.textSecondary} />
+                <Text style={styles.rowTitle}>Reading language</Text>
                 <Text style={styles.rowMeta}>{tadabburLanguageMeta.nativeName}</Text>
                 <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
               </TouchableOpacity>
@@ -493,11 +496,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <View style={styles.updateActionsRow}>
                 {updateSnap.readyToApply ? (
                   <TouchableOpacity
-                    style={styles.updatePrimaryBtn}
+                    style={[styles.updatePrimaryBtn, applyingUpdate && { opacity: 0.5 }]}
                     onPress={handleApplyOrForceSync}
                     disabled={applyingUpdate}
                   >
-                    <Ionicons name="refresh-circle-outline" size={16} color="#FFFFFF" />
+                    <Ionicons name="refresh-circle-outline" size={16} color={ENCORE.accentOnPrimary} />
                     <Text style={styles.updatePrimaryBtnText}>
                       {applyingUpdate
                         ? 'Applying…'
@@ -508,7 +511,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </TouchableOpacity>
                 ) : (
                   <TouchableOpacity
-                    style={styles.updateSecondaryBtn}
+                    style={[
+                      styles.updateSecondaryBtn,
+                      (applyingUpdate || updateSnap.status === 'checking' || updateSnap.status === 'downloading') && { opacity: 0.5 },
+                    ]}
                     onPress={handleApplyOrForceSync}
                     disabled={applyingUpdate || updateSnap.status === 'checking' || updateSnap.status === 'downloading'}
                   >
@@ -560,7 +566,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   { label: 'Download native app', path: '/download', icon: 'laptop-outline' as const },
                   { label: 'About', path: '/about', icon: 'information-circle-outline' as const },
                   { label: 'Privacy', path: '/privacy', icon: 'shield-checkmark-outline' as const },
-                  { label: 'Terms & Copyright', path: '/terms', icon: 'document-text-outline' as const },
+                  { label: 'Terms & copyright', path: '/terms', icon: 'document-text-outline' as const },
                   { label: 'Contact', path: '/contact', icon: 'mail-outline' as const },
                 ] as const
               ).map((item, idx, arr) => (
@@ -589,7 +595,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.78)',
+    backgroundColor: ENCORE.bgOverlay,
     justifyContent: 'center',
     padding: 16,
   },
@@ -609,7 +615,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 16,
     backgroundColor: ENCORE.bgEditorial,
     borderBottomWidth: 1,
     borderBottomColor: ENCORE.borderSubtle,
@@ -618,12 +624,12 @@ const styles = StyleSheet.create({
   scrollBody: {
     paddingHorizontal: 20,
     paddingTop: 16,
-    paddingBottom: 22,
+    paddingBottom: 24,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   logo: {
     width: 30,
@@ -631,14 +637,14 @@ const styles = StyleSheet.create({
   },
   title: {
     color: ENCORE.textPrimary,
-    fontSize: 19,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '600',
   },
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(229,229,231,0.1)',
+    borderRadius: 9999,
+    backgroundColor: ENCORE.bgSurfaceHover,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -655,20 +661,21 @@ const styles = StyleSheet.create({
   },
   statVal: {
     color: ENCORE.textPrimary,
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '600',
     fontVariant: ['tabular-nums'],
+    ...TABULAR_NUMS_STYLE,
   },
   statLabel: {
     color: ENCORE.textSecondary,
-    fontSize: 11.5,
+    fontSize: 12,
     marginTop: 2,
   },
   sectionLabel: {
     color: ENCORE.textSecondary,
     fontSize: 12,
-    fontWeight: '700',
-    marginTop: 6,
+    fontWeight: '600',
+    marginTop: 8,
     marginBottom: 8,
   },
   group: {
@@ -681,8 +688,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 13,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: ENCORE.borderSubtle,
   },
@@ -697,8 +704,9 @@ const styles = StyleSheet.create({
   },
   rowMeta: {
     color: ENCORE.textSecondary,
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '500',
+    ...TABULAR_NUMS_STYLE,
   },
   updateTextCol: {
     flex: 1,
@@ -706,18 +714,18 @@ const styles = StyleSheet.create({
   },
   updateSubText: {
     color: ENCORE.textSecondary,
-    fontSize: 11.5,
+    fontSize: 12,
   },
   progressTrack: {
     height: 4,
-    borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderRadius: 9999,
+    backgroundColor: ENCORE.borderSubtle,
     overflow: 'hidden',
-    marginTop: 5,
+    marginTop: 4,
   },
   progressFill: {
     height: 4,
-    borderRadius: 2,
+    borderRadius: 9999,
     backgroundColor: ENCORE.accentPrimary,
   },
   updateActionsRow: {
@@ -728,32 +736,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
+    gap: 8,
     backgroundColor: ENCORE.accentPrimary,
     borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
   },
   updatePrimaryBtnText: {
-    color: '#FFFFFF',
+    color: ENCORE.accentOnPrimary,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   updateSecondaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
+    gap: 8,
     backgroundColor: ENCORE.bgCharcoal,
     borderWidth: 1,
     borderColor: ENCORE.borderSubtle,
     borderRadius: 8,
-    paddingVertical: 9,
-    paddingHorizontal: 14,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
   },
   updateSecondaryBtnText: {
     color: ENCORE.textPrimary,
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '600',
   },
   importBox: {
@@ -766,32 +774,32 @@ const styles = StyleSheet.create({
     color: ENCORE.textPrimary,
     backgroundColor: ENCORE.bgBase,
     borderRadius: 8,
-    padding: 10,
+    padding: 12,
     minHeight: 84,
     textAlignVertical: 'top',
-    fontSize: 12.5,
+    fontSize: 13,
   },
   restoreBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: ENCORE.accentPrimary,
     borderRadius: 9999,
-    paddingVertical: 9,
+    paddingVertical: 8,
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: 12,
   },
   restoreBtnText: {
-    color: ENCORE.bgVoid,
-    fontWeight: '700',
+    color: ENCORE.accentOnPrimary,
+    fontWeight: '600',
     fontSize: 13,
   },
   statusText: {
-    color: '#6FB3B3',
-    fontSize: 12.5,
+    color: ENCORE.stateSuccess,
+    fontSize: 13,
     fontWeight: '600',
     marginBottom: 8,
   },
   statusErrorText: {
-    color: '#F87171',
-    fontSize: 12.5,
+    color: ENCORE.stateDanger,
+    fontSize: 13,
     fontWeight: '600',
     marginBottom: 8,
   },

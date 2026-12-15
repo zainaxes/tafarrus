@@ -62,7 +62,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
   onOpenCategory,
 }) => {
   const { language, dir, isRtl, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const localized = useLocalizedTadabburData('names', language);
   const dataset = useClassicalNamesDataset();
 
@@ -171,10 +171,10 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
     >
       {/* Gender */}
       <div>
-        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--paper-ink-muted)', marginBottom: 5 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
           {dict.gender}
         </div>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {(['all', 'boy', 'girl'] as Array<'all' | NameGender>).map((g) => {
             const active = filters.gender === g;
             const label = g === 'all' ? dict.all : g === 'boy' ? dict.boy : dict.girl;
@@ -195,7 +195,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   backgroundColor: active ? 'var(--paper-highlight)' : 'var(--paper-surface)',
                   color: active ? 'var(--paper-accent)' : 'var(--paper-ink)',
                   fontSize: 12,
-                  fontWeight: active ? 700 : 500,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   fontFamily: 'inherit',
                 }}
@@ -209,10 +209,10 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
 
       {/* Origin */}
       <div>
-        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--paper-ink-muted)', marginBottom: 5 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
           {dict.origin}
         </div>
-        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           <button
             type="button"
             data-testid="names-filter-origin-all"
@@ -220,7 +220,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
             onClick={() => setFilters((prev) => ({ ...prev, origin: 'all' }))}
             style={{
               height: 28,
-              paddingInline: 10,
+              paddingInline: 12,
               borderRadius: 6,
               border:
                 filters.origin === 'all'
@@ -229,8 +229,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
               backgroundColor:
                 filters.origin === 'all' ? 'var(--paper-highlight)' : 'var(--paper-surface)',
               color: filters.origin === 'all' ? 'var(--paper-accent)' : 'var(--paper-ink)',
-              fontSize: 11.5,
-              fontWeight: filters.origin === 'all' ? 700 : 500,
+              fontSize: 12,
+              fontWeight: filters.origin === 'all' ? 600 : 500,
               cursor: 'pointer',
               fontFamily: 'inherit',
             }}
@@ -248,15 +248,15 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 onClick={() => setFilters((prev) => ({ ...prev, origin: orig }))}
                 style={{
                   height: 28,
-                  paddingInline: 10,
+                  paddingInline: 12,
                   borderRadius: 6,
                   border: active
                     ? '1px solid var(--paper-accent)'
                     : '1px solid var(--paper-border-secondary)',
                   backgroundColor: active ? 'var(--paper-highlight)' : 'var(--paper-surface)',
                   color: active ? 'var(--paper-accent)' : 'var(--paper-ink)',
-                  fontSize: 11.5,
-                  fontWeight: active ? 700 : 500,
+                  fontSize: 12,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   fontFamily: 'inherit',
                 }}
@@ -270,7 +270,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
 
       {/* Category */}
       <div>
-        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--paper-ink-muted)', marginBottom: 5 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
           {dict.allCategories}
         </div>
         <select
@@ -286,7 +286,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
           style={{
             width: '100%',
             height: 32,
-            paddingInline: 10,
+            paddingInline: 12,
             borderRadius: 6,
             border: '1px solid var(--paper-border-secondary)',
             backgroundColor: 'var(--paper-surface)',
@@ -307,7 +307,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
 
       {/* Starting Letter */}
       <div>
-        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--paper-ink-muted)', marginBottom: 5 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
           {dict.startingLetter}
         </div>
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', maxHeight: 88, overflowY: 'auto' }}>
@@ -319,7 +319,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
             style={{
               minWidth: 30,
               height: 26,
-              paddingInline: 6,
+              paddingInline: 8,
               borderRadius: 4,
               border:
                 filters.startingLetter === ''
@@ -359,8 +359,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                     : '1px solid var(--paper-border-secondary)',
                   backgroundColor: active ? 'var(--paper-highlight)' : 'var(--paper-surface)',
                   color: active ? 'var(--paper-accent)' : 'var(--paper-ink)',
-                  fontSize: 11.5,
-                  fontWeight: active ? 700 : 500,
+                  fontSize: 12,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   fontFamily: 'inherit',
                 }}
@@ -399,20 +399,20 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 height: 36,
-                paddingInline: 10,
+                paddingInline: 12,
                 borderRadius: 6,
                 border: '1px solid var(--paper-border-secondary)',
                 backgroundColor: 'var(--paper-surface)',
                 color: 'var(--paper-ink)',
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 whiteSpace: 'nowrap',
               }}
             >
               <span>{dict.names}</span>
-              <span style={{ fontSize: 11, color: 'var(--paper-ink-muted)', fontWeight: 500 }}>
+              <span style={{ fontSize: 11, color: 'var(--paper-ink-muted)', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
                 ({formatNumber(dataset.entries.length)})
               </span>
             </span>
@@ -454,12 +454,12 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 borderRadius: 6,
                 padding: '2px 8px',
                 fontSize: 11,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 fontFamily: 'inherit',
               }}
             >
-              {dict.allNames} →
+              {dict.allNames}
             </button>
           ) : (
             `${formatNumber(categories.length)} ${dict.allCategories}`
@@ -475,7 +475,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 10,
+              gap: 12,
               color: 'var(--paper-ink-muted)',
               fontSize: 14,
             }}
@@ -490,7 +490,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   backgroundColor: 'var(--paper-surface)',
                   color: 'var(--paper-accent)',
                   borderRadius: 6,
-                  padding: '5px 12px',
+                  padding: '4px 12px',
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -513,8 +513,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   display: 'grid',
                   gridTemplateColumns:
                     pagination.columns === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
-                  columnGap: 18,
-                  rowGap: 6,
+                  columnGap: 16,
+                  rowGap: 8,
                   alignContent: 'start',
                 }}
               >
@@ -530,7 +530,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                         style={{
                           width: '100%',
                           minHeight: 54,
-                          padding: '8px 10px',
+                          padding: '8px 12px',
                           borderRadius: 6,
                           border: 'none',
                           borderBottom: '1px solid var(--paper-border-secondary)',
@@ -543,12 +543,12 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          gap: 10,
+                          gap: 12,
                           textAlign: 'start',
                           fontFamily: 'inherit',
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                           <span
                             style={{
                               width: 28,
@@ -558,7 +558,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                               backgroundColor: 'var(--paper-surface)',
                               color: 'var(--paper-accent)',
                               fontSize: 12,
-                              fontWeight: 700,
+                              fontWeight: 600,
+                              fontVariantNumeric: 'tabular-nums',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -570,7 +571,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                           <span
                             style={{
                               fontSize: 14,
-                              fontWeight: row.category.slug === 'all' ? 700 : 600,
+                              fontWeight: 600,
                               color:
                                 row.category.slug === 'all'
                                   ? 'var(--paper-accent)'
@@ -585,8 +586,9 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                         </div>
                         <span
                           style={{
-                            fontSize: 11.5,
+                            fontSize: 12,
                             color: 'var(--paper-ink-muted)',
+                            fontVariantNumeric: 'tabular-nums',
                             flexShrink: 0,
                           }}
                         >
@@ -620,7 +622,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                       style={{
                         width: '100%',
                         minHeight: 62,
-                        padding: '8px 10px',
+                        padding: '8px 12px',
                         borderRadius: 6,
                         border: 'none',
                         borderBottom: '1px solid var(--paper-border-secondary)',
@@ -630,14 +632,14 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: 10,
+                        gap: 12,
                         textAlign: 'start',
                         fontFamily: 'inherit',
                       }}
                     >
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                          <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--paper-ink)' }}>
+                          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--paper-ink)' }}>
                             {localized.resolveNameDisplay(nameEntry)}
                           </span>
                           {language !== 'ar' ? (
@@ -655,7 +657,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                         </div>
                         <div
                           style={{
-                            fontSize: 11.5,
+                            fontSize: 12,
                             color: 'var(--paper-ink-muted)',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
@@ -692,7 +694,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
         testId="names-index-detail-popover"
       >
         {selectedPopover ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12.5 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
             <div
               dir="rtl"
               style={{
@@ -712,9 +714,10 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
             <div>
               <strong>{dict.origin}:</strong> {localized.resolveNameOrigin(selectedPopover.entry.origin)}
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, paddingTop: 4 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 4 }}>
               <button
                 type="button"
+                aria-label={copiedFlag ? dict.copied : dict.copy}
                 onClick={() => {
                   const e = selectedPopover.entry;
                   navigator.clipboard
@@ -724,12 +727,12 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 }}
                 style={{
                   height: 28,
-                  paddingInline: 10,
-                  borderRadius: 5,
+                  paddingInline: 12,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: 'var(--paper-surface)',
                   color: 'var(--paper-ink)',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontFamily: 'inherit',
@@ -739,17 +742,21 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
               </button>
               <button
                 type="button"
+                aria-label={
+                  dataset.isShortlisted(selectedPopover.entry) ? dict.bookmarked : dict.bookmark
+                }
+                aria-pressed={dataset.isShortlisted(selectedPopover.entry)}
                 onClick={() => {
                   dataset.toggleShortlist(selectedPopover.entry).catch(() => {});
                 }}
                 style={{
                   height: 28,
-                  paddingInline: 10,
-                  borderRadius: 5,
+                  paddingInline: 12,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-accent)',
                   backgroundColor: 'var(--paper-highlight)',
                   color: 'var(--paper-accent)',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontFamily: 'inherit',

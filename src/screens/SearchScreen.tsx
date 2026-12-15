@@ -689,7 +689,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                 margin: 0,
                 color: ENCORE.textPrimary,
                 fontSize: 24,
-                fontWeight: 800,
+                fontWeight: 600,
               }}
             >
               Search
@@ -698,15 +698,15 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               style={{
                 height: 44,
                 borderRadius: 6,
-                backgroundColor: '#FFFFFF',
+                backgroundColor: LAWAIH_TOKENS.bgElevated,
                 padding: '0 12px',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 10,
+                gap: 12,
               }}
             >
-              <Ionicons name="search" size={20} color={LAWAIH_TOKENS.bgBase} />
-              <input
+              <Ionicons name="search" size={20} color={LAWAIH_TOKENS.textPrimary} />
+              <input aria-label="Search"
                 ref={mobileInputRef}
                 type="text"
                 value={query}
@@ -716,9 +716,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   flex: 1,
                   minWidth: 0,
                   border: 'none',
-                  outline: 'none',
                   background: 'transparent',
-                  color: LAWAIH_TOKENS.bgBase,
+                  color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 16,
                   fontWeight: 500,
                 }}
@@ -736,7 +735,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name="close" size={20} color={LAWAIH_TOKENS.bgBase} />
+                  <Ionicons name="close" size={20} color={LAWAIH_TOKENS.textPrimary} />
                 </button>
               ) : null}
               <button
@@ -751,7 +750,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   height: 34,
                   borderRadius: '50%',
                   border: 'none',
-                  backgroundColor: voice.listening ? '#E11D48' : 'rgba(20, 20, 22, 0.08)',
+                  backgroundColor: voice.listening ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.bgSurfaceHover,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -762,19 +761,19 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                 <Ionicons
                   name={voice.listening ? 'stop' : voice.processing ? 'hourglass-outline' : 'mic'}
                   size={18}
-                  color={voice.listening ? '#FFFFFF' : LAWAIH_TOKENS.bgBase}
+                  color={voice.listening ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary}
                 />
               </button>
             </div>
             {voice.listening || voice.processing || voice.error ? (
               <div
                 style={{
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 600,
-                  color: voice.error ? '#FCA5A5' : '#5EC7C7',
+                  color: voice.error ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.accentPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
                 <span>
@@ -796,8 +795,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {trendingTopics.top_searches.length > 0 ? (
                   <div>
-                    <h2 style={{ margin: '0 0 10px', color: ENCORE.textPrimary, fontSize: 18, fontWeight: 700 }}>
-                      Popular Searches
+                    <h2 style={{ margin: '0 0 10px', color: ENCORE.textPrimary, fontSize: 18, fontWeight: 600 }}>
+                      Popular searches
                     </h2>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                       {trendingTopics.top_searches.map((t) => (
@@ -809,19 +808,15 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                             height: 34,
                             padding: '0 14px',
                             borderRadius: 9999,
-                            border: '1px solid rgba(52, 136, 136, 0.28)',
+                            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                             backgroundColor: LAWAIH_TOKENS.bgEditorial,
                             color: LAWAIH_TOKENS.textPrimary,
                             fontSize: 13,
                             fontWeight: 600,
                             cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 6,
                           }}
                         >
-                          <Ionicons name="trending-up" size={14} color={LAWAIH_TOKENS.accentPrimary} />
-                          <span>{t.term}</span>
+                          {t.term}
                         </button>
                       ))}
                     </div>
@@ -830,8 +825,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
 
                 {trendingTopics.recommended_for_you.length > 0 ? (
                   <div>
-                    <h2 style={{ margin: '0 0 10px', color: ENCORE.textPrimary, fontSize: 18, fontWeight: 700 }}>
-                      Recommended For You
+                    <h2 style={{ margin: '0 0 10px', color: ENCORE.textPrimary, fontSize: 18, fontWeight: 600 }}>
+                      Recommended for you
                     </h2>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                       {trendingTopics.recommended_for_you.map((r) => (
@@ -843,7 +838,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                             height: 34,
                             padding: '0 14px',
                             borderRadius: 9999,
-                            border: '1px solid rgba(52, 136, 136, 0.28)',
+                            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                             backgroundColor: LAWAIH_TOKENS.bgVoid,
                             color: LAWAIH_TOKENS.accentPrimaryHover,
                             fontSize: 13,
@@ -874,7 +869,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       margin: 0,
                       color: ENCORE.textPrimary,
                       fontSize: 20,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       letterSpacing: -0.3,
                     }}
                   >
@@ -908,7 +903,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                         alignItems: 'center',
                         paddingInlineStart: 14,
                         paddingInlineEnd: 6,
-                        gap: 6,
+                        gap: 8,
                       }}
                     >
                       <button
@@ -989,7 +984,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     textAlign: 'start',
                     display: 'flex',
                     alignItems: 'flex-start',
-                    boxShadow: '0 4px 14px rgba(0, 0, 0, 0.28)',
+                    boxShadow: LAWAIH_TOKENS.shadowMd,
                   }}
                 >
                   {/* Subtle tonal gradient sheen for high contrast */}
@@ -1006,8 +1001,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   <span
                     style={{
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: isDesktop ? 17.5 : 14.5,
-                      fontWeight: 800,
+                      fontSize: isDesktop ? 18 : 14,
+                      fontWeight: 600,
                       lineHeight: 1.22,
                       maxWidth: '64%',
                       zIndex: 2,
@@ -1024,7 +1019,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       width: isDesktop ? 84 : 72,
                       height: isDesktop ? 84 : 72,
                       transform: 'rotate(22deg)',
-                      boxShadow: '0 6px 18px rgba(0, 0, 0, 0.45)',
+                      boxShadow: LAWAIH_TOKENS.shadowMd,
                       borderRadius: 6,
                       overflow: 'hidden',
                       zIndex: 1,
@@ -1047,7 +1042,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
           </>
         ) : loading ? (
           /* Loading State: 6 pulsing #242424 skeleton rows — NEVER "0 Results" */
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
@@ -1098,7 +1093,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               {(
                 [
                   { key: 'all', label: 'All' },
-                  { key: 'knowledge', label: `Quran, Hadith & Topics (${knowledgeCount})` },
+                  { key: 'knowledge', label: `Quran, Hadith & topics (${knowledgeCount})` },
                   { key: 'tracks', label: `Tracks (${tracks.length})` },
                   { key: 'scholars', label: `Scholars (${matchedReciters.length})` },
                   { key: 'books', label: `Books (${matchedBooks.length})` },
@@ -1149,7 +1144,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     style={{
                       margin: '0 0 12px',
                       color: ENCORE.textPrimary,
-                      fontSize: 22,
+                      fontSize: 24,
                       fontWeight: 700,
                     }}
                   >
@@ -1233,8 +1228,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                         dir="auto"
                         style={{
                           color: ENCORE.textPrimary,
-                          fontSize: 26,
-                          fontWeight: 800,
+                          fontSize: 24,
+                          fontWeight: 600,
                           lineHeight: isRtlText(
                             topResult.kind === 'reciter'
                               ? topResult.item.name
@@ -1260,7 +1255,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                           alignItems: 'center',
                           flexWrap: 'wrap',
                           gap: 8,
-                          marginTop: 6,
+                          marginTop: 8,
                           color: ENCORE.textSecondary,
                           fontSize: 13,
                         }}
@@ -1319,7 +1314,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                           alignItems: 'center',
                           justifyContent: 'center',
                           cursor: 'pointer',
-                          boxShadow: '0 8px 16px rgba(0, 0, 0, 0.35)',
+                          boxShadow: LAWAIH_TOKENS.shadowMd,
                         }}
                       >
                         <Ionicons
@@ -1339,7 +1334,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     style={{
                       margin: '0 0 12px',
                       color: ENCORE.textPrimary,
-                      fontSize: 22,
+                      fontSize: 24,
                       fontWeight: 700,
                     }}
                   >
@@ -1393,7 +1388,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   />
                 ))}
                 {tracksHasMore ? (
-                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
+                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: 20 }}>
                     <button
                       type="button"
                       onClick={handleLoadMoreTracks}
@@ -1406,7 +1401,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                         backgroundColor: ENCORE.bgChip,
                         color: ENCORE.textPrimary,
                         fontSize: 13,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         cursor: loadingMoreTracks ? 'default' : 'pointer',
                       }}
                     >
@@ -1433,14 +1428,14 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 12,
                 }}
               >
-                <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 17, fontWeight: 700 }}>
+                <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
                   No {filter} match &ldquo;{trimmed}&rdquo;
                 </div>
-                <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13.5 }}>
-                  Try checking the All results tab or refining your query.
+                <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
+                  Try the All tab or a different search.
                 </div>
                 <button
                   type="button"
@@ -1452,9 +1447,9 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     borderRadius: 9999,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                    color: '#FFFFFF',
+                    color: LAWAIH_TOKENS.accentOnPrimary,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -1467,24 +1462,24 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
             {(filter === 'all' || filter === 'knowledge') && knowledgeCount > 0 ? (
               <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: 700 }}>
-                    Quran, Hadith &amp; Topics
+                  <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: 600 }}>
+                    Quran, Hadith &amp; topics
                   </h2>
                   <button
                     type="button"
                     onClick={() => onNavigate(`/verify`)}
                     style={{
-                      backgroundColor: 'rgba(52,136,136,0.16)',
-                      border: '1px solid rgba(52,136,136,0.45)',
-                      color: '#64C2C2',
+                      backgroundColor: LAWAIH_TOKENS.bgSurfaceHover,
+                      border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                      color: LAWAIH_TOKENS.accentPrimary,
                       borderRadius: 9999,
                       padding: '5px 12px',
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
-                    Verify this quote on /verify →
+                    Verify a quote
                   </button>
                 </div>
                 <div
@@ -1504,19 +1499,19 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       }}
                       style={{
                         textDecoration: 'none',
-                        backgroundColor: '#1C2E2E',
-                        border: '1px solid rgba(52,136,136,0.3)',
-                        borderRadius: 10,
-                        padding: 14,
+                        backgroundColor: LAWAIH_TOKENS.bgSurface,
+                        border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                        borderRadius: 12,
+                        padding: 16,
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 6,
+                        gap: 8,
                       }}
                     >
-                      <span style={{ color: '#64C2C2', fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase' }}>Topic Hub</span>
-                      <span style={{ color: '#F0F5F5', fontSize: 15, fontWeight: 700 }}>{t.title_en}</span>
+                      <span style={{ color: LAWAIH_TOKENS.accentPrimary, fontSize: 12, fontWeight: 600, textTransform: 'uppercase' }}>Topic</span>
+                      <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 600 }}>{t.title_en}</span>
                       {t.aeo_answer_en ? (
-                        <span style={{ color: '#B3BABA', fontSize: 12.5, lineHeight: 1.4 }}>{truncateWordBoundary(t.aeo_answer_en, 140)}</span>
+                        <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13, lineHeight: 1.4 }}>{truncateWordBoundary(t.aeo_answer_en, 140)}</span>
                       ) : null}
                     </a>
                   ))}
@@ -1530,20 +1525,20 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       }}
                       style={{
                         textDecoration: 'none',
-                        backgroundColor: '#1C2E2E',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        borderRadius: 10,
-                        padding: 14,
+                        backgroundColor: LAWAIH_TOKENS.bgSurface,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 12,
+                        padding: 16,
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 6,
+                        gap: 8,
                       }}
                     >
-                      <span style={{ color: '#64C2C2', fontSize: 11.5, fontWeight: 700 }}>
+                      <span style={{ color: LAWAIH_TOKENS.accentPrimary, fontSize: 12, fontWeight: 600 }}>
                         Quran {q.surah_name ? `${q.surah_name} ` : ''}({q.id})
                       </span>
-                      <span dir="rtl" style={{ color: '#F0F5F5', fontSize: 16, lineHeight: 1.7 }}>{q.text_uthmani}</span>
-                      <span style={{ color: '#B3BABA', fontSize: 12.5 }}>{q.text_en}</span>
+                      <span dir="rtl" style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, lineHeight: 1.7 }}>{q.text_uthmani}</span>
+                      <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>{q.text_en}</span>
                     </a>
                   ))}
                   {knowledge.hadiths.slice(0, filter === 'knowledge' ? 8 : 3).map((h) => (
@@ -1556,22 +1551,22 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       }}
                       style={{
                         textDecoration: 'none',
-                        backgroundColor: '#1C2E2E',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        borderRadius: 10,
-                        padding: 14,
+                        backgroundColor: LAWAIH_TOKENS.bgSurface,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 12,
+                        padding: 16,
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 6,
+                        gap: 8,
                       }}
                     >
-                      <span style={{ color: '#64C2C2', fontSize: 11.5, fontWeight: 700 }}>
+                      <span style={{ color: LAWAIH_TOKENS.accentPrimary, fontSize: 12, fontWeight: 600 }}>
                         {h.book_slug} #{h.hadith_number}{h.classical_grade ? ` · ${h.classical_grade}` : ''}
                       </span>
-                      <span style={{ color: '#F0F5F5', fontSize: 14, fontWeight: 600 }}>
+                      <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}>
                         {h.narrative_title_en || truncateWordBoundary(h.text_english || '', 140)}
                       </span>
-                      <span dir="rtl" style={{ color: '#B3BABA', fontSize: 14 }}>{truncateWordBoundary(h.matn_ar || h.text_arabic, 140)}</span>
+                      <span dir="rtl" style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14 }}>{truncateWordBoundary(h.matn_ar || h.text_arabic, 140)}</span>
                     </a>
                   ))}
                   {knowledge.media.slice(0, filter === 'knowledge' ? 8 : 2).map((m) => (
@@ -1584,20 +1579,20 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       }}
                       style={{
                         textDecoration: 'none',
-                        backgroundColor: '#1C2E2E',
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        borderRadius: 10,
-                        padding: 14,
+                        backgroundColor: LAWAIH_TOKENS.bgSurface,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 12,
+                        padding: 16,
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 6,
+                        gap: 8,
                       }}
                     >
-                      <span style={{ color: '#64C2C2', fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase' }}>
+                      <span style={{ color: LAWAIH_TOKENS.accentPrimary, fontSize: 12, fontWeight: 600, textTransform: 'uppercase' }}>
                         {m.media_type} @ {Math.floor(m.start_sec / 60)}:{String(m.start_sec % 60).padStart(2, '0')}
                       </span>
-                      <span style={{ color: '#F0F5F5', fontSize: 14, fontWeight: 700 }}>{m.track_title}</span>
-                      {m.snippet ? <span style={{ color: '#B3BABA', fontSize: 12.5 }}>{m.snippet}</span> : null}
+                      <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}>{m.track_title}</span>
+                      {m.snippet ? <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>{m.snippet}</span> : null}
                     </a>
                   ))}
                 </div>
@@ -1614,7 +1609,6 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     variant="scholar"
                     shape="circle"
                     title={rec.name}
-                    subtitle="Scholar"
                     imageUri={getCanonicalScholarAvatar(rec)}
                     compact={!isDesktop}
                     onPress={() =>
@@ -1627,7 +1621,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
 
             {filter === 'scholars' && matchedReciters.length > 0 ? (
               <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: 700 }}>
+                <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: 600 }}>
                   Scholars &amp; Qaris
                 </h2>
                 <div
@@ -1646,7 +1640,6 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       variant="scholar"
                       shape="circle"
                       title={rec.name}
-                      subtitle="Scholar"
                       imageUri={getCanonicalScholarAvatar(rec)}
                       compact={!isDesktop}
                       onPress={() =>
@@ -1688,7 +1681,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     gridTemplateColumns: isDesktop
                       ? 'repeat(auto-fill, minmax(176px, 1fr))'
                       : 'repeat(2, minmax(0, 1fr))',
-                    gap: 14,
+                    gap: 16,
                   }}
                 >
                   {matchedBooks.map((book) => (
@@ -1709,7 +1702,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   ))}
                 </div>
                 {booksHasMore ? (
-                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
+                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: 20 }}>
                     <button
                       type="button"
                       onClick={handleLoadMoreBooks}
@@ -1722,7 +1715,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                         backgroundColor: ENCORE.bgChip,
                         color: ENCORE.textPrimary,
                         fontSize: 13,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         cursor: loadingMoreBooks ? 'default' : 'pointer',
                       }}
                     >
@@ -1746,13 +1739,13 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     >
       <Text style={styles.nativeHeading}>Search</Text>
       <View style={styles.nativeInputWrap}>
-        <Ionicons name="search" size={18} color={LAWAIH_TOKENS.bgBase} />
+        <Ionicons name="search" size={18} color={LAWAIH_TOKENS.textPrimary} />
         <TextInput
           style={styles.nativeInput}
           value={query}
           onChangeText={onQueryChange}
           placeholder="What do you want to listen to?"
-          placeholderTextColor="#555"
+          accessibilityLabel="Search" placeholderTextColor={LAWAIH_TOKENS.textSecondary}
         />
       </View>
       {!trimmed ? (
@@ -1790,12 +1783,12 @@ const styles = StyleSheet.create({
   nativeHeading: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 24,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   nativeInputWrap: {
     height: 44,
     borderRadius: 6,
-    backgroundColor: '#FFF',
+    backgroundColor: LAWAIH_TOKENS.bgElevated,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
@@ -1803,13 +1796,13 @@ const styles = StyleSheet.create({
   },
   nativeInput: {
     flex: 1,
-    color: LAWAIH_TOKENS.bgBase,
+    color: LAWAIH_TOKENS.textPrimary,
     fontSize: 16,
   },
   nativeBrowseGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 12,
   },
   nativeTile: {
     width: '48%',
@@ -1819,7 +1812,7 @@ const styles = StyleSheet.create({
   },
   nativeTileText: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

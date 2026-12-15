@@ -1,3 +1,4 @@
+import { LAWAIH_TOKENS } from '../../../../theme/tokens';
 /**
  * Taffarus Tadabbur — Feature #4: Islamic Names Shell (`NamesShell.tsx`)
  *
@@ -13,7 +14,7 @@
  */
 
 import React, { useState } from 'react';
-import { BookOpen, Bookmark, Compass, ListOrdered } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import type { AlphabetScript } from '../constants/alphabets';
 import {
   useNamesStore,
@@ -60,11 +61,10 @@ const SHELL_TABS: ReadonlyArray<{
   id: NamesShellTab;
   labelEn: string;
   labelUr: string;
-  Icon: React.FC<{ size?: number; 'aria-hidden'?: boolean }>;
 }> = [
-  { id: 'browse', labelEn: 'Browse', labelUr: 'تلاش و درجات', Icon: Compass },
-  { id: 'alphabet', labelEn: 'A–Z / ا–ی', labelUr: 'حروفِ تہجی', Icon: ListOrdered },
-  { id: 'ahkam', labelEn: 'Ahkam & Aqiqah', labelUr: 'احکام و عقیقہ', Icon: BookOpen },
+  { id: 'browse', labelEn: 'Browse', labelUr: 'تلاش و درجات' },
+  { id: 'alphabet', labelEn: 'A–Z / ا–ی', labelUr: 'حروفِ تہجی' },
+  { id: 'ahkam', labelEn: 'Ahkam & Aqiqah', labelUr: 'احکام و عقیقہ' },
 ];
 
 export const NamesShellInner: React.FC<NamesShellProps> = ({
@@ -100,7 +100,7 @@ export const NamesShellInner: React.FC<NamesShellProps> = ({
       {/* Compact Top Header: Title + EN|اردو Toggle + Shortlist Vault Button */}
       <header className="nm-header">
         <h1 className="nm-header-title" dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-          {isUrdu ? 'اسلامی نام' : 'Islamic Names'}
+          {isUrdu ? 'اسلامی نام' : 'Islamic names'}
         </h1>
 
         <div className="nm-header-actions">
@@ -159,7 +159,7 @@ export const NamesShellInner: React.FC<NamesShellProps> = ({
         aria-label="Islamic Names sections"
         data-testid="names-nav-tabs"
       >
-        {SHELL_TABS.map(({ id, labelEn, labelUr, Icon }) => {
+        {SHELL_TABS.map(({ id, labelEn, labelUr }) => {
           const isActive = activeTab === id;
           return (
             <button
@@ -171,7 +171,6 @@ export const NamesShellInner: React.FC<NamesShellProps> = ({
               onClick={() => switchTab(id)}
               data-testid={`names-tab-${id}`}
             >
-              <Icon size={15} aria-hidden={true} />
               <span dir={isUrdu && id !== 'alphabet' ? 'rtl' : 'ltr'} lang={isUrdu ? 'ur' : 'en'}>
                 {id === 'alphabet' ? labelEn : isUrdu ? labelUr : labelEn}
               </span>
@@ -188,21 +187,21 @@ export const NamesShellInner: React.FC<NamesShellProps> = ({
           style={{
             margin: '10px 16px 0',
             padding: '10px 14px',
-            borderRadius: 10,
-            border: '1px solid rgba(245, 158, 11, 0.35)',
-            backgroundColor: 'rgba(245, 158, 11, 0.12)',
-            color: '#FDE68A',
+            borderRadius: 12,
+            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+            backgroundColor: LAWAIH_TOKENS.stateWarningSurface,
+            color: LAWAIH_TOKENS.stateWarning,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 12,
             flexWrap: 'wrap',
-            fontSize: 12.5,
+            fontSize: 13,
           }}
         >
           <span>
-            {store.degradedMessage} — Showing {store.coreEntries.length.toLocaleString()} cached{' '}
-            {store.corePackSource === 'r2_synced' ? 'R2 core' : 'offline preview'} names.
+            {store.degradedMessage?.replace(/\.+$/, '')}. Showing{' '}
+            {store.coreEntries.length.toLocaleString()} cached names.
           </span>
           <button
             type="button"
@@ -211,8 +210,8 @@ export const NamesShellInner: React.FC<NamesShellProps> = ({
             style={{
               height: 30,
               padding: '0 12px',
-              borderRadius: 7,
-              border: '1px solid rgba(253, 230, 138, 0.45)',
+              borderRadius: 8,
+              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
               backgroundColor: 'transparent',
               color: 'inherit',
               fontSize: 12,
@@ -331,12 +330,12 @@ export const NamesShell: React.FC<NamesShellProps> = (props) => (
 
 const NAMES_SHELL_STYLES = `
 .nm-shell {
-  --nm-bg: var(--bg-surface, #0D0E0E);
-  --nm-elevated: var(--bg-elevated, #141515);
-  --nm-text: var(--text-primary, #F4F4F5);
-  --nm-muted: var(--text-secondary, #9A9EA4);
-  --nm-accent: var(--brand-accent, #14B8A6);
-  --nm-border: var(--border-subtle, rgba(255, 255, 255, 0.08));
+  --nm-bg: var(--taffarus-bg-surface);
+  --nm-elevated: var(--taffarus-bg-elevated);
+  --nm-text: var(--taffarus-text-primary);
+  --nm-muted: var(--taffarus-text-secondary);
+  --nm-accent: var(--taffarus-accent-primary);
+  --nm-border: var(--taffarus-border-subtle);
   background: var(--nm-bg);
   color: var(--nm-text);
   min-height: 100%;
@@ -377,7 +376,7 @@ const NAMES_SHELL_STYLES = `
 
 .nm-header-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.015em;
   white-space: nowrap;
@@ -410,19 +409,19 @@ const NAMES_SHELL_STYLES = `
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 150ms ease, background 150ms ease;
+  transition: color 180ms ease, background 180ms ease;
 }
 
 .nm-lang-btn.is-active {
   color: var(--nm-text);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--taffarus-bg-surface-hover);
   box-shadow: inset 0 -2px 0 var(--nm-accent);
 }
 
 .nm-shortlist-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 40px;
   padding: 0 12px;
   border-radius: 8px;
@@ -433,11 +432,11 @@ const NAMES_SHELL_STYLES = `
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 150ms ease, color 150ms ease;
+  transition: border-color 180ms ease, color 180ms ease;
 }
 
 .nm-shortlist-trigger.has-saved {
-  border-color: rgba(20, 184, 166, 0.45);
+  border-color: var(--taffarus-border-focus);
 }
 
 .nm-shortlist-trigger.has-saved svg {
@@ -466,7 +465,7 @@ const NAMES_SHELL_STYLES = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 42px;
   padding: 8px 10px;
   border: none;
@@ -477,7 +476,7 @@ const NAMES_SHELL_STYLES = `
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 150ms ease, border-color 150ms ease;
+  transition: color 180ms ease, border-color 180ms ease;
 }
 
 .nm-nav-tab.is-active {
@@ -509,7 +508,7 @@ const NAMES_SHELL_STYLES = `
   gap: 8px;
   background: var(--nm-elevated);
   border: 1px solid var(--nm-border);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 0 8px 0 12px;
   min-height: 46px;
 }
@@ -529,7 +528,7 @@ const NAMES_SHELL_STYLES = `
   border: none;
   background: transparent;
   color: var(--nm-text);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   outline: none;
   padding: 10px 0;
@@ -562,7 +561,7 @@ const NAMES_SHELL_STYLES = `
 .nm-gender-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   margin-top: 8px;
   padding: 3px;
   background: var(--nm-elevated);
@@ -574,18 +573,18 @@ const NAMES_SHELL_STYLES = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 38px;
   padding: 6px 8px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 8px;
   background: transparent;
   color: var(--nm-muted);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
 }
 
 .nm-gender-pill.is-active {
@@ -610,7 +609,7 @@ const NAMES_SHELL_STYLES = `
 .nm-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .nm-section-heading {
@@ -633,7 +632,7 @@ const NAMES_SHELL_STYLES = `
 .nm-tier-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
   min-height: 64px;
   padding: 14px 16px;
@@ -643,7 +642,7 @@ const NAMES_SHELL_STYLES = `
   color: var(--nm-text);
   text-align: start;
   cursor: pointer;
-  transition: background 150ms ease;
+  transition: background 180ms ease;
 }
 
 .nm-tier-row:last-child {
@@ -651,16 +650,7 @@ const NAMES_SHELL_STYLES = `
 }
 
 .nm-tier-row:hover {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.nm-tier-index {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--nm-accent);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-  width: 22px;
+  background: var(--taffarus-bg-surface-hover);
 }
 
 .nm-tier-copy {
@@ -668,7 +658,7 @@ const NAMES_SHELL_STYLES = `
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .nm-tier-title {
@@ -676,7 +666,7 @@ const NAMES_SHELL_STYLES = `
   align-items: baseline;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--nm-text);
 }
@@ -731,7 +721,7 @@ const NAMES_SHELL_STYLES = `
 .nm-filter-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 40px;
   padding: 8px 14px;
   border-radius: 9px;
@@ -743,7 +733,7 @@ const NAMES_SHELL_STYLES = `
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease;
+  transition: border-color 180ms ease, color 180ms ease;
 }
 
 .nm-filter-chip:hover {
@@ -766,7 +756,7 @@ const NAMES_SHELL_STYLES = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -774,16 +764,16 @@ const NAMES_SHELL_STYLES = `
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .nm-active-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 34px;
   padding: 4px 10px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid var(--nm-accent);
   background: var(--nm-elevated);
   color: var(--nm-text);
@@ -813,7 +803,7 @@ const NAMES_SHELL_STYLES = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   font-size: 12px;
   color: var(--nm-muted);
 }
@@ -864,7 +854,7 @@ const NAMES_SHELL_STYLES = `
 }
 
 .nm-row-main:hover {
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--taffarus-bg-surface-hover);
 }
 
 .nm-row-left {
@@ -872,7 +862,7 @@ const NAMES_SHELL_STYLES = `
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .nm-row-title-line {
@@ -883,7 +873,7 @@ const NAMES_SHELL_STYLES = `
 }
 
 .nm-row-english {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--nm-text);
 }
@@ -906,7 +896,7 @@ const NAMES_SHELL_STYLES = `
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
   font-size: 12px;
   color: var(--nm-muted);
 }
@@ -923,7 +913,7 @@ const NAMES_SHELL_STYLES = `
 .nm-meta-verified {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   color: var(--nm-accent);
   font-weight: 500;
 }
@@ -938,7 +928,7 @@ const NAMES_SHELL_STYLES = `
 }
 
 .nm-row-arabic {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 500;
   color: var(--nm-text);
 }
@@ -961,12 +951,12 @@ const NAMES_SHELL_STYLES = `
   color: var(--nm-muted);
   cursor: pointer;
   flex-shrink: 0;
-  transition: color 150ms ease, background 150ms ease;
+  transition: color 180ms ease, background 180ms ease;
 }
 
 .nm-row-save-btn:hover {
   color: var(--nm-text);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--taffarus-bg-surface-hover);
 }
 
 .nm-row-save-btn.is-saved {
@@ -980,7 +970,7 @@ const NAMES_SHELL_STYLES = `
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 10px;
+  gap: 12px;
   padding: 40px 20px;
   border: 1px solid var(--nm-border);
   border-radius: 12px;
@@ -991,7 +981,7 @@ const NAMES_SHELL_STYLES = `
 .nm-empty-title,
 .nm-stub-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--nm-text);
 }
@@ -1137,19 +1127,19 @@ const NAMES_SHELL_STYLES = `
 }
 
 .nm-detail-arabic {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 500;
   color: var(--nm-text);
 }
 
 .nm-detail-urdu {
-  font-size: 19px;
+  font-size: 20px;
   color: var(--nm-muted);
 }
 
 .nm-detail-english {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -1165,7 +1155,7 @@ const NAMES_SHELL_STYLES = `
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   font-size: 12px;
   color: var(--nm-muted);
   padding: 10px 12px;
@@ -1207,7 +1197,7 @@ const NAMES_SHELL_STYLES = `
 .nm-detail-meaning-en,
 .nm-detail-history-en {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--nm-text);
 }
@@ -1229,7 +1219,7 @@ const NAMES_SHELL_STYLES = `
 .nm-sheet-footer {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 14px 16px;
   border-top: 1px solid var(--nm-border);
   background: var(--nm-elevated);
@@ -1243,7 +1233,7 @@ const NAMES_SHELL_STYLES = `
   gap: 8px;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--nm-border);
   background: var(--nm-bg);
   color: var(--nm-text);
@@ -1251,7 +1241,7 @@ const NAMES_SHELL_STYLES = `
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 150ms ease, color 150ms ease;
+  transition: border-color 180ms ease, color 180ms ease;
 }
 
 .nm-action-btn:hover:not(:disabled) {
@@ -1271,7 +1261,7 @@ const NAMES_SHELL_STYLES = `
 .nm-shortlist-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--nm-border);
 }
@@ -1385,7 +1375,7 @@ const NAMES_SHELL_STYLES = `
 .nm-script-switcher {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   padding: 3px;
   background: var(--nm-elevated);
   border: 1px solid var(--nm-border);
@@ -1394,7 +1384,7 @@ const NAMES_SHELL_STYLES = `
 
 .nm-script-pill {
   min-height: 38px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--nm-muted);
@@ -1402,7 +1392,7 @@ const NAMES_SHELL_STYLES = `
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
 }
 
 .nm-script-pill.is-active {
@@ -1414,7 +1404,7 @@ const NAMES_SHELL_STYLES = `
 .nm-letter-rail {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   overflow-x: auto;
   padding: 2px 0;
   scrollbar-width: none;
@@ -1439,7 +1429,7 @@ const NAMES_SHELL_STYLES = `
   font-weight: 600;
   flex-shrink: 0;
   cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
 }
 
 .nm-letter-chip.is-ur {
@@ -1463,7 +1453,7 @@ const NAMES_SHELL_STYLES = `
 .nm-origin-mini-chip {
   min-height: 34px;
   padding: 4px 12px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid var(--nm-border);
   background: var(--nm-elevated);
   color: var(--nm-muted);
@@ -1556,7 +1546,7 @@ const NAMES_SHELL_STYLES = `
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .nm-ahkam-title {
@@ -1585,7 +1575,7 @@ const NAMES_SHELL_STYLES = `
   padding-inline-start: 18px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
   line-height: 1.6;
   color: var(--nm-muted);
@@ -1603,7 +1593,7 @@ const NAMES_SHELL_STYLES = `
 .nm-ahkam-citation-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 12px;
   color: var(--nm-muted);
   text-decoration: none;
@@ -1617,7 +1607,7 @@ const NAMES_SHELL_STYLES = `
 .nm-r2-drawer {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .nm-r2-pills-row {
@@ -1629,7 +1619,7 @@ const NAMES_SHELL_STYLES = `
 .nm-r2-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 40px;
   padding: 6px 12px;
   border-radius: 8px;
@@ -1641,7 +1631,7 @@ const NAMES_SHELL_STYLES = `
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 150ms ease, color 150ms ease;
+  transition: border-color 180ms ease, color 180ms ease;
 }
 
 .nm-r2-pill:hover:not(:disabled) {
@@ -1661,7 +1651,7 @@ const NAMES_SHELL_STYLES = `
 
 .nm-r2-drawer-panel {
   border: 1px solid var(--nm-border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--nm-bg);
   overflow: hidden;
 }
@@ -1670,7 +1660,7 @@ const NAMES_SHELL_STYLES = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--nm-border);
 }
@@ -1702,7 +1692,7 @@ const NAMES_SHELL_STYLES = `
   min-width: 44px;
   padding: 0 8px;
   border: 1px solid var(--nm-border);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--nm-elevated);
   color: var(--nm-text);
   font-size: 12px;

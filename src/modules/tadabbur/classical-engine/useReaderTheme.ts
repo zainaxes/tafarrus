@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useWebThemeMode } from '../../../theme/useWebThemeMode';
 import { creatorSupabase } from '../../../services/creatorService';
 import {
   READER_PAPER_THEMES,
@@ -67,8 +68,10 @@ export interface UseReaderThemeResult {
 }
 
 export function useReaderTheme(
-  fallbackTheme: ReaderPaperTheme = 'dark'
+  defaultPaper?: ReaderPaperTheme
 ): UseReaderThemeResult {
+  const mode = useWebThemeMode();
+  const fallbackTheme = defaultPaper ?? (mode === 'light' ? 'ivory' : 'dark');
   const [theme, setThemeState] = useState<ReaderPaperTheme>(() =>
     readStoredPaperTheme(fallbackTheme)
   );
@@ -88,6 +91,8 @@ export function useReaderTheme(
   );
 
   useEffect(() => {
+    // Follow app theme changes until the reader has an explicit paper preference.
+    setThemeState(readStoredPaperTheme(fallbackTheme));
     let active = true;
 
     const reconcileSession = (

@@ -8,15 +8,6 @@
  */
 
 import React from 'react';
-import {
-  Bookmark,
-  BookOpen,
-  Layers,
-  Moon,
-  Shield,
-  Sun,
-  Sunset,
-} from 'lucide-react';
 import type { TimeSlotContext } from '../../types/ibadah.types';
 import {
   getPrimaryTimeSlotDescriptor,
@@ -30,16 +21,6 @@ export interface TimeContextStripProps {
   savedCount: number;
   onOpenSequence: (packKey: SequencePackKey) => void;
   onOpenSaved: () => void;
-}
-
-function ActiveSlotIcon({ slot }: { slot: TimeSlotContext }) {
-  if (slot === 'asr_evening') {
-    return <Sunset size={16} strokeWidth={1.5} aria-hidden="true" />;
-  }
-  if (slot === 'post_isha_sleep') {
-    return <Moon size={16} strokeWidth={1.5} aria-hidden="true" />;
-  }
-  return <Sun size={16} strokeWidth={1.5} aria-hidden="true" />;
 }
 
 export const TimeContextStrip: React.FC<TimeContextStripProps> = ({
@@ -65,11 +46,11 @@ export const TimeContextStrip: React.FC<TimeContextStripProps> = ({
         onClick={() => onOpenSequence(primary.sequenceKey)}
         className="ibadah-chip ibadah-chip-primary"
       >
-        <ActiveSlotIcon slot={activeTimeSlot} />
         <span>{primary.label.en}</span>
         <span
           data-testid="ibadah-chip-primary-progress"
           className="ibadah-chip-metric"
+          style={{ fontVariantNumeric: 'tabular-nums' }}
         >
           {primaryProgress.completed}/{primaryProgress.total}
         </span>
@@ -81,7 +62,6 @@ export const TimeContextStrip: React.FC<TimeContextStripProps> = ({
         onClick={() => onOpenSequence('manzil')}
         className="ibadah-chip"
       >
-        <Shield size={15} strokeWidth={1.5} aria-hidden="true" />
         <span>Manzil</span>
       </button>
 
@@ -91,7 +71,6 @@ export const TimeContextStrip: React.FC<TimeContextStripProps> = ({
         onClick={() => onOpenSequence('wazifah_karimah')}
         className="ibadah-chip"
       >
-        <BookOpen size={15} strokeWidth={1.5} aria-hidden="true" />
         <span>Al-Wazifah al-Karimah</span>
       </button>
 
@@ -101,7 +80,6 @@ export const TimeContextStrip: React.FC<TimeContextStripProps> = ({
         onClick={() => onOpenSequence('six_kalimas')}
         className="ibadah-chip"
       >
-        <Layers size={15} strokeWidth={1.5} aria-hidden="true" />
         <span>6 Kalimas</span>
       </button>
 
@@ -111,12 +89,12 @@ export const TimeContextStrip: React.FC<TimeContextStripProps> = ({
         onClick={onOpenSaved}
         className="ibadah-chip"
       >
-        <Bookmark size={15} strokeWidth={1.5} aria-hidden="true" />
         <span>Saved</span>
         {savedCount > 0 ? (
           <span
             data-testid="ibadah-chip-saved-count"
             className="ibadah-chip-metric"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
           >
             {savedCount}
           </span>

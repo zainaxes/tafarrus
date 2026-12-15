@@ -531,7 +531,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
     const activeCrop = cropState;
     setCropState(null);
     if (!activeCrop) return;
-    setProfileMessage('Uploading image...');
+    setProfileMessage('Uploading image…');
     const res = await uploadCreatorImageAsset(profile.id, activeCrop.bucket, croppedFile);
     if (res.error || !res.publicUrl) {
       setProfileMessage(res.error || 'Image upload failed.');
@@ -539,7 +539,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
     }
     if (activeCrop.bucket === 'creator-avatars') setEditAvatar(res.publicUrl);
     else setEditBanner(res.publicUrl);
-    setProfileMessage('Image ready — save profile changes to publish.');
+    setProfileMessage('Image ready. Save profile changes to publish.');
   };
 
   const handleSignOut = async () => {
@@ -550,7 +550,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
   const navItems: Array<{ id: StudioSection; label: string; icon: any; path: string }> = [
     { id: 'dashboard', label: 'Overview', icon: 'grid-outline', path: '/dashboard' },
     { id: 'upload', label: 'Upload', icon: 'cloud-upload-outline', path: '/upload' },
-    { id: 'content', label: 'My Content', icon: 'albums-outline', path: '/content' },
+    { id: 'content', label: 'My content', icon: 'albums-outline', path: '/content' },
     { id: 'profile', label: 'Profile', icon: 'person-circle-outline', path: '/profile' },
   ];
 
@@ -571,10 +571,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             width: 248,
             flexShrink: 0,
             backgroundColor: LAWAIH_TOKENS.bgVoid,
-            borderRight: '1px solid rgba(255,255,255,0.08)',
+            borderRight: `1px solid ${ENCORE.borderSubtle}`,
             display: 'flex',
             flexDirection: 'column',
-            padding: '20px 14px',
+            padding: '20px 12px',
             position: 'sticky',
             top: 0,
             height: '100dvh',
@@ -587,8 +587,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
-              padding: '4px 10px 22px',
+              gap: 12,
+              padding: '4px 12px 24px',
               background: 'transparent',
               border: 'none',
               color: LAWAIH_TOKENS.textPrimary,
@@ -598,7 +598,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
           >
             <LawaihMarkSvg size={26} />
             <div>
-              <div style={{ fontSize: 15, fontWeight: 800, letterSpacing: '-0.03em' }}>
+              <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em' }}>
                 Taffarus Studio
               </div>
               <div style={{ fontSize: 11, color: ENCORE.textSubdued, fontWeight: 600 }}>
@@ -607,23 +607,24 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             </div>
           </button>
 
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
+          <nav aria-label="Studio navigation" style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
             {navItems.map((item) => {
               const active = section === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
                   onClick={() => onNavigateCreator(item.path)}
                   style={{
                     height: 44,
-                    padding: '0 14px',
+                    padding: '0 12px',
                     borderRadius: 8,
                     border: 'none',
                     backgroundColor: active ? LAWAIH_TOKENS.bgElevated : 'transparent',
-                    color: active ? '#FFFFFF' : ENCORE.textSecondary,
+                    color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
                     fontSize: 14,
-                    fontWeight: active ? 700 : 600,
+                    fontWeight: active ? 600 : 500,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
@@ -634,7 +635,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   <Ionicons
                     name={item.icon}
                     size={19}
-                    color={active ? ENCORE.accentGreen : ENCORE.textSecondary}
+                    color={active ? ENCORE.textPrimary : ENCORE.textSecondary}
+                    aria-hidden={true}
                   />
                   <span>{item.label}</span>
                 </button>
@@ -642,32 +644,20 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             })}
 
             {profile.role === 'admin' ? (
-              <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                <div
-                  style={{
-                    padding: '0 14px 8px',
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    color: ENCORE.textSubdued,
-                  }}
-                >
-                  Moderation
-                </div>
+              <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${ENCORE.borderSubtle}` }}>
                 <button
                   type="button"
                   onClick={() => onNavigateCreator('/admin')}
                   style={{
                     width: '100%',
                     height: 44,
-                    padding: '0 14px',
+                    padding: '0 12px',
                     borderRadius: 8,
-                    border: 'none',
-                    backgroundColor: 'rgba(61,145,244,0.14)',
+                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    backgroundColor: ENCORE.bgSurface,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 14,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
@@ -675,7 +665,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     textAlign: 'left',
                   }}
                 >
-                  <Ionicons name="shield-checkmark" size={18} color={ENCORE.accentVerified} />
+                  <Ionicons name="shield-checkmark" size={18} color={ENCORE.textPrimary} aria-hidden={true} />
                   <span>Admin Console</span>
                 </button>
               </div>
@@ -686,15 +676,15 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
           <div
             style={{
               padding: 12,
-              borderRadius: 10,
+              borderRadius: 8,
               backgroundColor: LAWAIH_TOKENS.bgBase,
-              border: '1px solid rgba(255,255,255,0.08)',
+              border: `1px solid ${ENCORE.borderSubtle}`,
               display: 'flex',
               flexDirection: 'column',
-              gap: 10,
+              gap: 12,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div
                 style={{
                   width: 36,
@@ -711,7 +701,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 {profile.avatar_url ? (
                   <img src={profile.avatar_url} alt={profile.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <Ionicons name="person" size={18} color={ENCORE.textSecondary} />
+                  <Ionicons name="person" size={18} color={ENCORE.textSecondary} aria-hidden={true} />
                 )}
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
@@ -719,9 +709,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 5,
-                    fontSize: 13.5,
-                    fontWeight: 700,
+                    gap: 4,
+                    fontSize: 14,
+                    fontWeight: 600,
                     color: LAWAIH_TOKENS.textPrimary,
                   }}
                 >
@@ -730,7 +720,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   </span>
                   {profile.is_verified ? <VerifiedTick size={15} /> : null}
                 </div>
-                <div style={{ fontSize: 11.5, color: ENCORE.textSubdued }}>
+                <div style={{ fontSize: 12, color: ENCORE.textSubdued }}>
                   {profile.creator_type}
                 </div>
               </div>
@@ -743,10 +733,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   flex: 1,
                   height: 32,
                   borderRadius: 9999,
-                  border: '1px solid rgba(255,255,255,0.16)',
+                  border: `1px solid ${ENCORE.borderHover}`,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   textDecoration: 'none',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -766,7 +756,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: ENCORE.textSecondary,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -793,9 +783,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <LawaihMarkSvg size={24} />
-            <span style={{ fontSize: 15, fontWeight: 800 }}>Taffarus Studio</span>
+            <span style={{ fontSize: 16, fontWeight: 600 }}>Taffarus Studio</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {profile.role === 'admin' ? (
               <button
                 type="button"
@@ -805,10 +795,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   padding: '0 12px',
                   borderRadius: 9999,
                   border: 'none',
-                  backgroundColor: 'rgba(61,145,244,0.2)',
+                  backgroundColor: ENCORE.bgCharcoal,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -822,7 +812,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 background: 'transparent',
                 border: 'none',
                 color: ENCORE.textSecondary,
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
@@ -845,7 +835,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         }}
       >
         {moderationAlerts.length > 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 22 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
             {moderationAlerts.map((alert) => (
               <div
                 key={alert.id}
@@ -853,14 +843,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   backgroundColor:
                     alert.kind === 'profile_unbanned'
-                      ? 'rgba(52, 136, 136,0.12)'
-                      : 'rgba(233,20,41,0.14)',
+                      ? ENCORE.stateSuccessSurface
+                      : ENCORE.stateDangerSurface,
                   border: `1px solid ${
                     alert.kind === 'profile_unbanned'
-                      ? 'rgba(52, 136, 136,0.4)'
-                      : 'rgba(233,20,41,0.45)'
+                      ? ENCORE.stateSuccess
+                      : ENCORE.stateDanger
                   }`,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   padding: '12px 16px',
                   display: 'flex',
                   alignItems: 'center',
@@ -871,9 +861,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 <div>
                   <div
                     style={{
-                      fontSize: 13.5,
-                      fontWeight: 800,
-                      color: alert.kind === 'profile_unbanned' ? ENCORE.accentGreen : '#FF6B74',
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: alert.kind === 'profile_unbanned' ? ENCORE.stateSuccess : ENCORE.stateDanger,
                     }}
                   >
                     {alert.title}
@@ -888,10 +878,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     padding: '0 12px',
                     borderRadius: 9999,
                     border: 'none',
-                    backgroundColor: 'rgba(255,255,255,0.12)',
+                    backgroundColor: ENCORE.bgCharcoal,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     flexShrink: 0,
                   }}
@@ -914,9 +904,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 6,
+                        gap: 8,
                         fontSize: 13,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         color: ENCORE.accentVerified,
                       }}
                     >
@@ -925,16 +915,16 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     </span>
                   ) : (
                     <span style={{ fontSize: 13, fontWeight: 600, color: ENCORE.textSecondary }}>
-                      Creator Profile · Pending admin Blue Tick verification
+                      Pending admin Blue Tick verification
                     </span>
                   )}
                 </div>
-                <h1 style={{ margin: 0, fontSize: isDesktop ? 36 : 28, fontWeight: 800, letterSpacing: '-0.035em' }}>
+                <h1 style={{ margin: 0, fontSize: isDesktop ? 32 : 24, fontWeight: 700, letterSpacing: '-0.02em' }}>
                   Assalamu Alaikum, {profile.display_name}
                 </h1>
               </div>
 
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -943,13 +933,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   }}
                   style={{
                     height: 44,
-                    padding: '0 22px',
+                    padding: '0 24px',
                     borderRadius: 9999,
                     border: 'none',
-                    backgroundColor: ENCORE.accentGreen,
-                    color: LAWAIH_TOKENS.bgVoid,
+                    backgroundColor: ENCORE.accentPrimary,
+                    color: ENCORE.accentOnPrimary,
                     fontSize: 14,
-                    fontWeight: 800,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -964,15 +954,15 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     border: `1px solid ${ENCORE.borderStrong}`,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 14,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     textDecoration: 'none',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 6,
+                    gap: 8,
                   }}
                 >
                   <span>View public profile</span>
-                  <Ionicons name="open-outline" size={15} color="#FFFFFF" />
+                  <Ionicons name="open-outline" size={15} color={ENCORE.textPrimary} aria-hidden={true} />
                 </a>
               </div>
             </div>
@@ -982,15 +972,15 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               style={{
                 display: 'grid',
                 gridTemplateColumns: isDesktop ? 'repeat(4, 1fr)' : 'repeat(2, 1fr)',
-                gap: 14,
+                gap: 16,
               }}
             >
               {[
-                { label: 'Published Audio', value: String(tracks.filter((t) => t.status === 'live').length), sub: 'Quran, Naat & Bayans' },
-                { label: 'Published Kutub', value: String(books.filter((b) => b.status === 'live').length), sub: 'Sunni PDF Books' },
-                { label: 'Daily Quota Used', value: `${todayUploadsCount} / ${profile.daily_upload_limit}`, sub: 'Resets every 24h UTC' },
+                { label: 'Published audio', value: String(tracks.filter((t) => t.status === 'live').length), sub: 'Quran, Naat & Bayans' },
+                { label: 'Published Kutub', value: String(books.filter((b) => b.status === 'live').length), sub: 'Sunni PDF books' },
+                { label: 'Daily quota used', value: `${todayUploadsCount} / ${profile.daily_upload_limit}`, sub: 'Resets every 24h UTC' },
                 {
-                  label: 'Verification Status',
+                  label: 'Verification status',
                   value: profile.is_verified ? 'Verified' : 'Standard',
                   sub: profile.is_verified ? 'Blue Tick active' : 'Reviewed by Taffarus',
                 },
@@ -999,15 +989,15 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   key={stat.label}
                   style={{
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                    borderRadius: 10,
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    padding: 18,
+                    borderRadius: 8,
+                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    padding: 16,
                   }}
                 >
-                  <div style={{ fontSize: 12.5, fontWeight: 600, color: ENCORE.textSecondary }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: ENCORE.textSecondary }}>
                     {stat.label}
                   </div>
-                  <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em', marginTop: 8 }}>
+                  <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
                     {stat.value}
                   </div>
                   <div style={{ fontSize: 12, color: ENCORE.textSubdued, marginTop: 4 }}>
@@ -1022,12 +1012,12 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 borderRadius: 12,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: `1px solid ${ENCORE.borderSubtle}`,
                 padding: 20,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Recent uploads</h2>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>Recent uploads</h2>
                 <button
                   type="button"
                   onClick={() => onNavigateCreator('/content')}
@@ -1035,8 +1025,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     background: 'transparent',
                     border: 'none',
                     color: ENCORE.textSecondary,
-                    fontSize: 13.5,
-                    fontWeight: 700,
+                    fontSize: 14,
+                    fontWeight: 600,
+                    fontVariantNumeric: 'tabular-nums',
                     cursor: 'pointer',
                   }}
                 >
@@ -1046,14 +1037,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
 
               {loadingUploads ? (
                 <div style={{ color: ENCORE.textSecondary, fontSize: 14, padding: '16px 0' }}>
-                  Loading your catalog...
+                  Loading your catalog…
                 </div>
               ) : combinedItems.length === 0 ? (
                 <div style={{ padding: '28px 12px', textAlign: 'center' }}>
-                  <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>
+                  <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>
                     No releases published yet
                   </div>
-                  <div style={{ fontSize: 14, color: ENCORE.textSecondary, marginBottom: 18 }}>
+                  <div style={{ fontSize: 14, color: ENCORE.textSecondary, marginBottom: 16 }}>
                     Upload your first Quran Tilawat, Naat Sharif, Bayan, or classical Sunni PDF book.
                   </div>
                   <button
@@ -1061,13 +1052,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     onClick={() => onNavigateCreator('/upload')}
                     style={{
                       height: 42,
-                      padding: '0 22px',
+                      padding: '0 24px',
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: '#FFFFFF',
-                      color: LAWAIH_TOKENS.bgVoid,
+                      backgroundColor: ENCORE.accentPrimary,
+                      color: ENCORE.accentOnPrimary,
                       fontSize: 14,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -1075,7 +1066,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   </button>
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {combinedItems.slice(0, 6).map((item) => (
                     <div
                       key={`${item.kind}:${item.id}`}
@@ -1083,34 +1074,35 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: 14,
-                        padding: '12px 14px',
+                        gap: 16,
+                        padding: '12px 16px',
                         borderRadius: 8,
                         backgroundColor: LAWAIH_TOKENS.bgBase,
-                        border: '1px solid rgba(255,255,255,0.06)',
+                        border: `1px solid ${ENCORE.borderSubtle}`,
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                         <Ionicons
                           name={item.kind === 'audio' ? 'musical-notes-outline' : 'book-outline'}
                           size={20}
-                          color={ENCORE.accentGreen}
+                          color={ENCORE.textPrimary}
+                          aria-hidden={true}
                         />
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 14.5, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {item.title}
                           </div>
                           <div style={{ fontSize: 12, color: ENCORE.textSubdued }}>
-                            {item.kind === 'audio' ? 'Audio' : 'PDF Book'} · {item.language || 'Arabic/Urdu'} ·{' '}
+                            {item.kind === 'audio' ? 'Audio' : 'PDF book'} · {item.language || 'Arabic/Urdu'} ·{' '}
                             {new Date(item.createdAt).toLocaleDateString()}
                           </div>
                         </div>
                       </div>
                       <span
                         style={{
-                          fontSize: 11.5,
-                          fontWeight: 700,
-                          color: item.status === 'live' ? ENCORE.accentPrimaryHover : ENCORE.accentWarm,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: item.status === 'live' ? ENCORE.stateSuccess : ENCORE.stateWarning,
                           textTransform: 'uppercase',
                           flexShrink: 0,
                         }}
@@ -1128,21 +1120,22 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         {/* ==================== UPLOAD ==================== */}
         {section === 'upload' ? (
           <div style={{ maxWidth: 760 }}>
-            <h1 style={{ margin: '0 0 8px', fontSize: 32, fontWeight: 800, letterSpacing: '-0.035em' }}>
+            <h1 style={{ margin: '0 0 8px', fontSize: 32, fontWeight: 700, letterSpacing: '-0.02em' }}>
               Publish to Taffarus
             </h1>
-            <p style={{ margin: '0 0 20px', color: ENCORE.textSecondary, fontSize: 13.5 }}>
+            <p style={{ margin: '0 0 20px', color: ENCORE.textSecondary, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
               Daily quota remaining: <strong style={{ color: LAWAIH_TOKENS.textPrimary }}>{Math.max(0, profile.daily_upload_limit - todayUploadsCount)}</strong> of {profile.daily_upload_limit}
             </p>
 
             {/* Tab Switcher */}
-            <div style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
+            <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
               {(['audio', 'book'] as const).map((tab) => {
                 const active = uploadTab === tab;
                 return (
                   <button
                     key={tab}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => {
                       setUploadTab(tab);
                       setFile(null);
@@ -1154,17 +1147,17 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     }}
                     style={{
                       height: 44,
-                      padding: '0 22px',
+                      padding: '0 24px',
                       borderRadius: 9999,
                       border: active ? 'none' : `1px solid ${ENCORE.borderStrong}`,
-                      backgroundColor: active ? '#FFFFFF' : 'transparent',
-                      color: active ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
+                      backgroundColor: active ? ENCORE.accentPrimary : 'transparent',
+                      color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                       fontSize: 14,
-                      fontWeight: 800,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
-                    {tab === 'audio' ? 'Upload Audio / Clip (MP3 · M4A · MP4)' : 'Upload Sunni Book (PDF)'}
+                    {tab === 'audio' ? 'Upload audio / clip (MP3, M4A, MP4)' : 'Upload Sunni book (PDF)'}
                   </button>
                 );
               })}
@@ -1174,13 +1167,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               <div
                 role="alert"
                 style={{
-                  marginBottom: 18,
-                  padding: '12px 14px',
+                  marginBottom: 16,
+                  padding: '12px 16px',
                   borderRadius: 8,
-                  backgroundColor: 'rgba(233,20,41,0.14)',
-                  border: '1px solid rgba(233,20,41,0.5)',
-                  color: '#FFD2D6',
-                  fontSize: 13.5,
+                  backgroundColor: ENCORE.stateDangerSurface,
+                  border: `1px solid ${ENCORE.stateDanger}`,
+                  color: ENCORE.stateDanger,
+                  fontSize: 14,
                 }}
               >
                 {uploadError}
@@ -1189,18 +1182,20 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
 
             {uploadSuccess ? (
               <div
+                role="status"
+                aria-live="polite"
                 style={{
-                  marginBottom: 22,
-                  padding: 18,
-                  borderRadius: 10,
-                  backgroundColor: 'rgba(52, 136, 136,0.12)',
-                  border: '1px solid rgba(52, 136, 136,0.45)',
+                  marginBottom: 24,
+                  padding: 16,
+                  borderRadius: 8,
+                  backgroundColor: ENCORE.stateSuccessSurface,
+                  border: `1px solid ${ENCORE.stateSuccess}`,
                 }}
               >
-                <div style={{ fontSize: 15.5, fontWeight: 800, color: ENCORE.accentGreen, marginBottom: 6 }}>
+                <div style={{ fontSize: 16, fontWeight: 600, color: ENCORE.stateSuccess, marginBottom: 8 }}>
                   Published: {uploadSuccess.title}
                 </div>
-                <div style={{ fontSize: 13.5, color: '#E8F7EE', lineHeight: 1.55, marginBottom: 12 }}>
+                <div style={{ fontSize: 14, color: ENCORE.textPrimary, lineHeight: 1.55, marginBottom: 12 }}>
                   {uploadSuccess.notice}
                 </div>
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -1210,10 +1205,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       height: 36,
                       padding: '0 16px',
                       borderRadius: 9999,
-                      backgroundColor: ENCORE.accentGreen,
-                      color: LAWAIH_TOKENS.bgVoid,
+                      backgroundColor: ENCORE.accentPrimary,
+                      color: ENCORE.accentOnPrimary,
                       fontSize: 13,
-                      fontWeight: 800,
+                      fontWeight: 600,
                       textDecoration: 'none',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -1228,15 +1223,15 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       height: 36,
                       padding: '0 16px',
                       borderRadius: 9999,
-                      border: '1px solid rgba(255,255,255,0.28)',
+                      border: `1px solid ${ENCORE.borderStrong}`,
                       background: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
-                    View in My Content
+                    View in My content
                   </button>
                 </div>
               </div>
@@ -1247,7 +1242,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 borderRadius: 12,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: `1px solid ${ENCORE.borderSubtle}`,
                 padding: 24,
                 display: 'flex',
                 flexDirection: 'column',
@@ -1256,10 +1251,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             >
               {/* File Dropzone */}
               <div>
-                <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>
                   {uploadTab === 'audio'
-                    ? 'Audio or Short Video file (MP3, M4A, MP4, WebM, MOV, max 50 MB)'
-                    : 'PDF manuscript (max 50 MB)'}
+                    ? 'Audio or short video file'
+                    : 'PDF manuscript'}
                 </div>
                 <label
                   style={{
@@ -1269,8 +1264,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     justifyContent: 'center',
                     gap: 8,
                     padding: '28px 16px',
-                    borderRadius: 10,
-                    border: file ? `1.5px solid ${ENCORE.accentGreen}` : `1.5px dashed ${ENCORE.borderStrong}`,
+                    borderRadius: 8,
+                    border: file ? `1.5px solid ${ENCORE.accentPrimary}` : `1.5px dashed ${ENCORE.borderStrong}`,
                     backgroundColor: LAWAIH_TOKENS.bgBase,
                     cursor: 'pointer',
                     textAlign: 'center',
@@ -1285,19 +1280,20 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         : 'musical-note-outline'
                     }
                     size={28}
-                    color={file ? ENCORE.accentGreen : ENCORE.textSecondary}
+                    color={file ? ENCORE.textPrimary : ENCORE.textSecondary}
+                    aria-hidden={true}
                   />
-                  <div style={{ fontSize: 14.5, fontWeight: 700 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>
                     {file
                       ? file.name
-                      : `Choose ${uploadTab === 'audio' ? 'MP3 / M4A or Short Video (MP4 / WebM / MOV)' : 'PDF'} file`}
+                      : `Choose ${uploadTab === 'audio' ? 'audio or video' : 'PDF'} file`}
                   </div>
-                  <div style={{ fontSize: 12.5, color: ENCORE.textSubdued }}>
+                  <div style={{ fontSize: 12, color: ENCORE.textSubdued, fontVariantNumeric: 'tabular-nums' }}>
                     {file
                       ? `${(file.size / (1024 * 1024)).toFixed(2)} MB${durationSec > 0 ? ` · ${Math.floor(durationSec / 60)}m ${durationSec % 60}s` : ''}`
                       : uploadTab === 'audio'
-                      ? 'MP3, M4A, MP4, WebM, MOV · Max 50 MB'
-                      : 'PDF · Max 50 MB'}
+                      ? 'MP3, M4A, MP4, WebM, MOV, max 50 MB'
+                      : 'PDF, max 50 MB'}
                   </div>
                   <input
                     type="file"
@@ -1315,13 +1311,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   <div
                     style={{
                       marginTop: 12,
-                      padding: '12px 14px',
-                      borderRadius: 10,
-                      backgroundColor: 'rgba(52, 136, 136, 0.14)',
-                      border: '1px solid rgba(52, 136, 136, 0.42)',
+                      padding: '12px 16px',
+                      borderRadius: 8,
+                      backgroundColor: ENCORE.bgSurface,
+                      border: `1px solid ${ENCORE.borderSubtle}`,
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: 10,
+                      gap: 12,
                     }}
                   >
                     {(durationSec > 0 && durationSec <= 45) || uploadAsClip ? (
@@ -1331,13 +1327,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 8,
-                          color: '#6FB3B3',
+                          color: ENCORE.textPrimary,
                           fontSize: 13,
-                          fontWeight: 700,
+                          fontWeight: 600,
                         }}
                       >
-                        <Ionicons name="film-outline" size={16} color="#6FB3B3" />
-                        <span>Short video (&le;45s) · Publishes to Clips</span>
+                        <Ionicons name="film-outline" size={16} color={ENCORE.textPrimary} aria-hidden={true} />
+                        <span>Short video (&le;45s), publishes to Clips</span>
                       </div>
                     ) : null}
 
@@ -1357,7 +1353,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         checked={uploadAsClip}
                         onChange={(ev) => setUploadAsClip(ev.target.checked)}
                       />
-                      <span>Upload as Clip (publish straight to /clips feed)</span>
+                      <span>Upload as Clip (publish to Clips feed)</span>
                     </label>
                   </div>
                 ) : null}
@@ -1366,8 +1362,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               {/* Title + Native RTL Title */}
               <div style={{ display: 'grid', gridTemplateColumns: isDesktop ? '1fr 1fr' : '1fr', gap: 16 }}>
                 <div>
-                  <label htmlFor="upload-title" style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
-                    Title (English / Romanized) *
+                  <label htmlFor="upload-title" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
+                    Title (English / romanized) *
                   </label>
                   <input
                     id="upload-title"
@@ -1390,8 +1386,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   />
                 </div>
                 <div>
-                  <label htmlFor="upload-native-title" style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
-                    Arabic / Urdu Title (optional)
+                  <label htmlFor="upload-native-title" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
+                    Arabic / Urdu title (optional)
                   </label>
                   <input
                     id="upload-native-title"
@@ -1418,8 +1414,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               {/* Category/Subject + Language */}
               <div style={{ display: 'grid', gridTemplateColumns: isDesktop ? '1fr 1fr' : '1fr', gap: 16 }}>
                 <div>
-                  <label htmlFor="upload-cat" style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
-                    {uploadTab === 'audio' ? 'Canonical Category *' : 'Subject / Section *'}
+                  <label htmlFor="upload-cat" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
+                    {uploadTab === 'audio' ? 'Category *' : 'Subject / section *'}
                   </label>
                   {uploadTab === 'audio' ? (
                     <select
@@ -1469,7 +1465,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="upload-lang" style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
+                  <label htmlFor="upload-lang" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
                     Language *
                   </label>
                   <select
@@ -1500,28 +1496,29 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               <div
                 style={{
                   padding: 16,
-                  borderRadius: 10,
+                  borderRadius: 8,
                   backgroundColor: LAWAIH_TOKENS.bgBase,
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: `1px solid ${ENCORE.borderSubtle}`,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 12,
                 }}
               >
-                <div style={{ fontSize: 13.5, fontWeight: 700 }}>Attribution</div>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <div style={{ fontSize: 14, fontWeight: 600 }}>Attribution</div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button
                     type="button"
+                    aria-pressed={attributionMode === 'self'}
                     onClick={() => setAttributionMode('self')}
                     style={{
                       height: 38,
                       padding: '0 16px',
                       borderRadius: 9999,
-                      border: attributionMode === 'self' ? `1.5px solid ${ENCORE.accentGreen}` : `1px solid ${ENCORE.borderStrong}`,
-                      backgroundColor: attributionMode === 'self' ? 'rgba(52, 136, 136,0.14)' : 'transparent',
-                      color: LAWAIH_TOKENS.textPrimary,
+                      border: attributionMode === 'self' ? `1.5px solid ${ENCORE.accentPrimary}` : `1px solid ${ENCORE.borderStrong}`,
+                      backgroundColor: attributionMode === 'self' ? ENCORE.accentPrimary : 'transparent',
+                      color: attributionMode === 'self' ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -1529,16 +1526,17 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   </button>
                   <button
                     type="button"
+                    aria-pressed={attributionMode === 'scholar'}
                     onClick={() => setAttributionMode('scholar')}
                     style={{
                       height: 38,
                       padding: '0 16px',
                       borderRadius: 9999,
-                      border: attributionMode === 'scholar' ? `1.5px solid ${ENCORE.accentGreen}` : `1px solid ${ENCORE.borderStrong}`,
-                      backgroundColor: attributionMode === 'scholar' ? 'rgba(52, 136, 136,0.14)' : 'transparent',
-                      color: LAWAIH_TOKENS.textPrimary,
+                      border: attributionMode === 'scholar' ? `1.5px solid ${ENCORE.accentPrimary}` : `1px solid ${ENCORE.borderStrong}`,
+                      backgroundColor: attributionMode === 'scholar' ? ENCORE.accentPrimary : 'transparent',
+                      color: attributionMode === 'scholar' ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -1550,9 +1548,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <input
                       type="text"
+                      aria-label={`Filter existing ${uploadTab === 'audio' ? 'scholars' : 'authors'}`}
+                      autoComplete="off"
                       value={scholarSearch}
                       onChange={(e) => setScholarSearch(e.target.value)}
-                      placeholder={`Filter existing ${uploadTab === 'audio' ? 'scholars' : 'authors'}...`}
+                      placeholder={`Filter existing ${uploadTab === 'audio' ? 'scholars' : 'authors'}…`}
                       style={{
                         height: 40,
                         padding: '0 12px',
@@ -1560,10 +1560,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         border: `1px solid ${ENCORE.borderStrong}`,
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: 14,
                       }}
                     />
                     <select
+                      aria-label={`Select ${uploadTab === 'audio' ? 'scholar or Qari' : 'book author'}`}
                       value={uploadTab === 'audio' ? selectedReciterId : selectedAuthorId}
                       onChange={(e) =>
                         uploadTab === 'audio'
@@ -1577,11 +1578,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         border: `1px solid ${ENCORE.borderStrong}`,
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: 14,
                       }}
                     >
                       <option value="">
-                        — Select canonical {uploadTab === 'audio' ? 'scholar / Qari' : 'book author'} —
+                        Select {uploadTab === 'audio' ? 'scholar / Qari' : 'book author'}
                       </option>
                       {uploadTab === 'audio'
                         ? filteredReciters.map((r) => (
@@ -1602,8 +1603,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               {/* Conditional Quran Surah Selector (Required for Quran Tilawat) */}
               {uploadTab === 'audio' && categorySlug === 'quran' ? (
                 <div>
-                  <label htmlFor="upload-surah" style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
-                    Surah Number * (loads authentic Mushaf & Kanz-ul-Iman follow-along)
+                  <label htmlFor="upload-surah" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
+                    Surah number * (loads authentic Mushaf & Kanz-ul-Iman follow-along)
                   </label>
                   <select
                     id="upload-surah"
@@ -1621,7 +1622,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       fontSize: 14,
                     }}
                   >
-                    <option value="">— Select Surah (1–114) —</option>
+                    <option value="">Select Surah (1–114)</option>
                     {SURAH_NAMES.map((sName, idx) => (
                       <option key={idx + 1} value={String(idx + 1)}>
                         {idx + 1}. Surah {sName}
@@ -1636,20 +1637,21 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 <div
                   style={{
                     padding: 16,
-                    borderRadius: 10,
+                    borderRadius: 8,
                     backgroundColor: LAWAIH_TOKENS.bgBase,
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    border: `1px solid ${ENCORE.borderSubtle}`,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 12,
                   }}
                 >
-                  <div style={{ fontSize: 14, fontWeight: 700 }}>
-                    Attach Kalam / Lyrics (optional)
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>
+                    Attach kalam / lyrics (optional)
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: isDesktop ? '1fr 160px' : '1fr', gap: 12 }}>
                     <input
                       type="text"
+                      aria-label="Poet name"
                       dir="auto"
                       value={poetName}
                       onChange={(e) => setPoetName(e.target.value)}
@@ -1661,10 +1663,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         border: `1px solid ${ENCORE.borderStrong}`,
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: 14,
                       }}
                     />
                     <select
+                      aria-label="Kalam language"
                       value={kalamLang}
                       onChange={(e) => setKalamLang(e.target.value as 'ur' | 'ar' | 'en')}
                       style={{
@@ -1674,7 +1677,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         border: `1px solid ${ENCORE.borderStrong}`,
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: 14,
                       }}
                     >
                       <option value="ur">Urdu (Nastaliq)</option>
@@ -1683,11 +1686,12 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     </select>
                   </div>
                   <textarea
+                    aria-label="Kalam or lyrics text"
                     rows={5}
                     dir="auto"
                     value={kalamText}
                     onChange={(e) => setKalamText(e.target.value)}
-                    placeholder="Paste Urdu or Arabic stanzas (optional [mm:ss] LRC timestamps supported)..."
+                    placeholder="Paste Urdu or Arabic stanzas (optional [mm:ss] LRC timestamps supported)…"
                     style={{
                       width: '100%',
                       padding: 12,
@@ -1695,7 +1699,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       border: `1px solid ${ENCORE.borderStrong}`,
                       backgroundColor: LAWAIH_TOKENS.bgEditorial,
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: 15,
+                      fontSize: 16,
                       lineHeight: kalamLang === 'ur' ? 2.2 : 1.7,
                       fontFamily:
                         kalamLang === 'ur'
@@ -1711,8 +1715,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               <div style={{ display: 'grid', gridTemplateColumns: isDesktop ? '1fr 1fr' : '1fr', gap: 16 }}>
                 {uploadTab === 'audio' ? (
                   <div>
-                    <label htmlFor="upload-collection" style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
-                      Series / Album / Collection (optional)
+                    <label htmlFor="upload-collection" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
+                      Series / album / collection (optional)
                     </label>
                     <input
                       id="upload-collection"
@@ -1734,9 +1738,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     />
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: 10 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: 12 }}>
                     <div>
-                      <label htmlFor="upload-publisher" style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
+                      <label htmlFor="upload-publisher" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
                         Publisher (optional)
                       </label>
                       <input
@@ -1759,12 +1763,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       />
                     </div>
                     <div>
-                      <label htmlFor="upload-pages" style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
+                      <label htmlFor="upload-pages" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
                         Pages
                       </label>
                       <input
                         id="upload-pages"
                         type="number"
+                        inputMode="numeric"
                         min={1}
                         value={pageCount}
                         onChange={(e) => setPageCount(e.target.value)}
@@ -1772,12 +1777,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         style={{
                           width: '100%',
                           height: 44,
-                          padding: '0 10px',
+                          padding: '0 12px',
                           borderRadius: 6,
                           border: `1px solid ${ENCORE.borderStrong}`,
                           backgroundColor: LAWAIH_TOKENS.bgBase,
                           color: LAWAIH_TOKENS.textPrimary,
                           fontSize: 14,
+                          fontVariantNumeric: 'tabular-nums',
                           boxSizing: 'border-box',
                         }}
                       />
@@ -1786,10 +1792,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 )}
 
                 <div>
-                  <div style={{ marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
+                  <div style={{ marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
                     Cover artwork (optional WebP ≤ 250 KB)
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <label
                       style={{
                         height: 44,
@@ -1798,16 +1804,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         border: `1px solid ${ENCORE.borderStrong}`,
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 13.5,
-                        fontWeight: 700,
+                        fontSize: 14,
+                        fontWeight: 600,
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 8,
                         cursor: uploadingCover ? 'wait' : 'pointer',
                       }}
                     >
-                      <Ionicons name="image-outline" size={17} color="#FFFFFF" />
-                      <span>{uploadingCover ? 'Compressing...' : coverUrl ? 'Cover ready (change)' : 'Upload cover'}</span>
+                      <span>{uploadingCover ? 'Compressing…' : coverUrl ? 'Cover ready (change)' : 'Upload cover'}</span>
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
@@ -1828,8 +1832,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
 
               {/* Description */}
               <div>
-                <label htmlFor="upload-desc" style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
-                  Notes / Description (optional)
+                <label htmlFor="upload-desc" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
+                  Notes / description (optional)
                 </label>
                 <textarea
                   id="upload-desc"
@@ -1837,7 +1841,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   dir="auto"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Context, edition details, or lecture date..."
+                  placeholder="Context, edition details, or lecture date…"
                   style={{
                     width: '100%',
                     padding: 12,
@@ -1856,13 +1860,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   display: 'flex',
                   alignItems: 'flex-start',
-                  gap: 10,
-                  padding: 14,
+                  gap: 12,
+                  padding: 16,
                   borderRadius: 8,
                   backgroundColor: LAWAIH_TOKENS.bgBase,
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  border: `1px solid ${ENCORE.borderSubtle}`,
                   cursor: 'pointer',
-                  fontSize: 13.5,
+                  fontSize: 14,
                   lineHeight: 1.55,
                   color: ENCORE.textSecondary,
                 }}
@@ -1871,7 +1875,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   type="checkbox"
                   checked={rightsConfirmed}
                   onChange={(e) => setRightsConfirmed(e.target.checked)}
-                  style={{ marginTop: 3, width: 16, height: 16, accentColor: ENCORE.accentGreen }}
+                  style={{ marginTop: 3, width: 16, height: 16, accentColor: ENCORE.accentPrimary }}
                 />
                 <span>
                   I hold rights to publish this work, and it contains <strong style={{ color: LAWAIH_TOKENS.textPrimary }}>no musical instruments</strong>.
@@ -1881,17 +1885,17 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               {/* Progress Bar */}
               {uploading ? (
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 6 }}>
-                    <span>Uploading...</span>
-                    <span style={{ fontWeight: 700 }}>{uploadProgress}%</span>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 8, fontVariantNumeric: 'tabular-nums' }}>
+                    <span>Uploading…</span>
+                    <span style={{ fontWeight: 600 }}>{uploadProgress}%</span>
                   </div>
                   <div style={{ height: 6, borderRadius: 9999, backgroundColor: LAWAIH_TOKENS.bgCharcoal, overflow: 'hidden' }}>
                     <div
                       style={{
                         width: `${uploadProgress}%`,
                         height: '100%',
-                        backgroundColor: ENCORE.accentGreen,
-                        transition: 'width 180ms ease',
+                        backgroundColor: ENCORE.accentPrimary,
+                        transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
                       }}
                     />
                   </div>
@@ -1907,15 +1911,16 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     padding: '0 32px',
                     borderRadius: 9999,
                     border: 'none',
-                    backgroundColor: ENCORE.accentGreen,
-                    color: LAWAIH_TOKENS.bgVoid,
-                    fontSize: 15,
-                    fontWeight: 800,
-                    cursor: uploading ? 'wait' : 'pointer',
-                    opacity: uploading || !file || !rightsConfirmed ? 0.55 : 1,
+                    backgroundColor: ENCORE.accentPrimary,
+                    color: ENCORE.accentOnPrimary,
+                    fontSize: 16,
+                    fontWeight: 600,
+                    fontVariantNumeric: 'tabular-nums',
+                    cursor: uploading ? 'wait' : !file || !rightsConfirmed ? 'not-allowed' : 'pointer',
+                    opacity: uploading || !file || !rightsConfirmed ? 0.5 : 1,
                   }}
                 >
-                  {uploading ? `Uploading (${uploadProgress}%)...` : 'Publish release'}
+                  {uploading ? `Uploading (${uploadProgress}%)…` : 'Publish release'}
                 </button>
               </div>
             </form>
@@ -1925,15 +1930,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         {/* ==================== MY CONTENT ==================== */}
         {section === 'content' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 14 }}>
-              <div>
-                <h1 style={{ margin: '0 0 6px', fontSize: 32, fontWeight: 800, letterSpacing: '-0.035em' }}>
-                  My Content
-                </h1>
-                <div style={{ fontSize: 13.5, color: ENCORE.textSecondary }}>
-                  Manage your published audio and books.
-                </div>
-              </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+              <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, letterSpacing: '-0.02em' }}>
+                My content
+              </h1>
               <button
                 type="button"
                 onClick={() => onNavigateCreator('/upload')}
@@ -1942,10 +1942,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   padding: '0 20px',
                   borderRadius: 9999,
                   border: 'none',
-                  backgroundColor: ENCORE.accentGreen,
-                  color: LAWAIH_TOKENS.bgVoid,
-                  fontSize: 13.5,
-                  fontWeight: 800,
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
+                  fontSize: 14,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -1955,12 +1955,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
 
             {contentNotice ? (
               <div
+                role="status"
+                aria-live="polite"
                 style={{
-                  padding: '12px 14px',
+                  padding: '12px 16px',
                   borderRadius: 8,
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  fontSize: 13.5,
+                  border: `1px solid ${ENCORE.borderHover}`,
+                  fontSize: 14,
                   color: LAWAIH_TOKENS.textPrimary,
                 }}
               >
@@ -1969,14 +1971,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             ) : null}
 
             {/* Filters + Search */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {(
                   [
                     { id: 'all', label: `All (${tracks.length + books.length})` },
                     { id: 'audio', label: `Audio (${tracks.length})` },
                     { id: 'book', label: `Books (${books.length})` },
-                    { id: 'pending', label: 'Pending IA Delete' },
+                    { id: 'pending', label: 'Pending IA delete' },
                   ] as const
                 ).map((f) => {
                   const active = contentFilter === f.id;
@@ -1984,16 +1986,18 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     <button
                       key={f.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setContentFilter(f.id)}
                       style={{
                         height: 36,
-                        padding: '0 14px',
+                        padding: '0 16px',
                         borderRadius: 9999,
                         border: 'none',
-                        backgroundColor: active ? '#FFFFFF' : LAWAIH_TOKENS.bgCharcoal,
-                        color: active ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
+                        backgroundColor: active ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
+                        color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                         fontSize: 13,
-                        fontWeight: 700,
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
                         cursor: 'pointer',
                       }}
                     >
@@ -2005,24 +2009,26 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
 
               <input
                 type="search"
+                aria-label="Filter releases by title"
+                autoComplete="off"
                 value={contentQuery}
                 onChange={(e) => setContentQuery(e.target.value)}
-                placeholder="Filter by title..."
+                placeholder="Filter by title…"
                 style={{
                   height: 38,
                   width: isDesktop ? 260 : '100%',
-                  padding: '0 14px',
+                  padding: '0 16px',
                   borderRadius: 9999,
-                  border: '1px solid rgba(255,255,255,0.16)',
+                  border: `1px solid ${ENCORE.borderStrong}`,
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: 14,
                 }}
               />
             </div>
 
             {loadingUploads ? (
-              <div style={{ color: ENCORE.textSecondary, padding: '24px 0' }}>Loading releases...</div>
+              <div style={{ color: ENCORE.textSecondary, padding: '24px 0' }}>Loading releases…</div>
             ) : combinedItems.length === 0 ? (
               <div
                 style={{
@@ -2036,7 +2042,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 No matching uploads found.
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {combinedItems.map((item) => {
                   const key = `${item.kind}:${item.id}`;
                   const isDeleting = deletingKey === key;
@@ -2046,14 +2052,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       key={key}
                       style={{
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                        borderRadius: 10,
-                        border: '1px solid rgba(255,255,255,0.08)',
+                        borderRadius: 8,
+                        border: `1px solid ${ENCORE.borderSubtle}`,
                         padding: 16,
                         display: 'flex',
                         flexWrap: 'wrap',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: 14,
+                        gap: 16,
                       }}
                     >
                       <div style={{ minWidth: 220, flex: 1 }}>
@@ -2061,9 +2067,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           <span
                             style={{
                               fontSize: 11,
-                              fontWeight: 800,
+                              fontWeight: 600,
                               textTransform: 'uppercase',
-                              color: item.kind === 'audio' ? ENCORE.accentGreen : '#93C5FD',
+                              color: ENCORE.textPrimary,
                             }}
                           >
                             {item.kind === 'audio' ? 'Audio' : 'Book'}
@@ -2072,14 +2078,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           <span
                             style={{
                               fontSize: 11,
-                              fontWeight: 700,
-                              color: item.status === 'live' ? ENCORE.textSecondary : ENCORE.accentWarm,
+                              fontWeight: 600,
+                              color: item.status === 'live' ? ENCORE.stateSuccess : ENCORE.stateWarning,
                             }}
                           >
                             {item.status}
                           </span>
                         </div>
-                        <div style={{ fontSize: 15.5, fontWeight: 700, marginTop: 4 }}>{item.title}</div>
+                        <div style={{ fontSize: 16, fontWeight: 600, marginTop: 4 }}>{item.title}</div>
                         {item.nativeTitle ? (
                           <div dir="auto" style={{ fontSize: 14, color: ENCORE.textSecondary, marginTop: 2 }}>
                             {item.nativeTitle}
@@ -2095,12 +2101,12 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           href={item.href}
                           style={{
                             height: 34,
-                            padding: '0 14px',
+                            padding: '0 16px',
                             borderRadius: 9999,
-                            border: '1px solid rgba(255,255,255,0.18)',
+                            border: `1px solid ${ENCORE.borderStrong}`,
                             color: LAWAIH_TOKENS.textPrimary,
-                            fontSize: 12.5,
-                            fontWeight: 700,
+                            fontSize: 12,
+                            fontWeight: 600,
                             textDecoration: 'none',
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -2122,13 +2128,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           }
                           style={{
                             height: 34,
-                            padding: '0 14px',
+                            padding: '0 16px',
                             borderRadius: 9999,
-                            border: '1px solid rgba(255,255,255,0.18)',
+                            border: `1px solid ${ENCORE.borderStrong}`,
                             background: 'transparent',
                             color: LAWAIH_TOKENS.textPrimary,
-                            fontSize: 12.5,
-                            fontWeight: 700,
+                            fontSize: 12,
+                            fontWeight: 600,
                             cursor: 'pointer',
                           }}
                         >
@@ -2142,18 +2148,19 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                               onClick={() => handleDeleteItem(item.kind, item.id)}
                               style={{
                                 height: 34,
-                                padding: '0 14px',
+                                padding: '0 16px',
                                 borderRadius: 9999,
                                 border: 'none',
-                                backgroundColor: ENCORE.accentLive,
-                                color: '#FFFFFF',
-                                fontSize: 12.5,
-                                fontWeight: 800,
+                                backgroundColor: ENCORE.stateDanger,
+                                color: ENCORE.textInverse,
+                                fontSize: 12,
+                                fontWeight: 600,
                                 cursor: isDeleting ? 'wait' : 'pointer',
+                                opacity: isDeleting ? 0.5 : 1,
                               }}
                             >
                               {isDeleting
-                                ? 'Deleting...'
+                                ? 'Deleting…'
                                 : item.kind === 'book'
                                 ? 'Delete book permanently'
                                 : 'Delete track permanently'}
@@ -2168,7 +2175,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                                 border: 'none',
                                 backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                                 color: LAWAIH_TOKENS.textPrimary,
-                                fontSize: 12.5,
+                                fontSize: 12,
                                 fontWeight: 600,
                                 cursor: 'pointer',
                               }}
@@ -2187,13 +2194,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                             onClick={() => setConfirmDeleteKey(key)}
                             style={{
                               height: 34,
-                              padding: '0 14px',
+                              padding: '0 16px',
                               borderRadius: 9999,
-                              border: '1px solid rgba(233,20,41,0.5)',
+                              border: `1px solid ${ENCORE.stateDanger}`,
                               background: 'transparent',
-                              color: '#FF8A95',
-                              fontSize: 12.5,
-                              fontWeight: 700,
+                              color: ENCORE.stateDanger,
+                              fontSize: 12,
+                              fontWeight: 600,
                               cursor: 'pointer',
                             }}
                           >
@@ -2216,7 +2223,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   position: 'fixed',
                   inset: 0,
                   zIndex: Z_INDEX.MODAL_CONTENT,
-                  backgroundColor: 'rgba(15, 17, 18, 0.75)',
+                  backgroundColor: ENCORE.bgOverlay,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -2228,19 +2235,22 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     width: '100%',
                     maxWidth: 480,
-                    backgroundColor: ENCORE.bgCharcoal,
+                    backgroundColor: ENCORE.bgElevated,
                     borderRadius: ENCORE.radiusPanel,
                     border: `1px solid ${ENCORE.borderSubtle}`,
+                    boxShadow: ENCORE.shadowLg,
                     padding: 24,
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 14,
+                    gap: 16,
+                    overscrollBehavior: 'contain',
                   }}
                 >
-                  <div style={{ fontSize: 18, fontWeight: 800 }}>Edit release metadata</div>
+                  <div style={{ fontSize: 18, fontWeight: 600 }}>Edit release metadata</div>
                   <div>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Title</label>
+                    <label htmlFor="edit-item-title" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Title</label>
                     <input
+                      id="edit-item-title"
                       type="text"
                       required
                       value={editingItem.title}
@@ -2258,10 +2268,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
-                      Native Arabic / Urdu Title
+                    <label htmlFor="edit-item-native-title" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+                      Native Arabic / Urdu title
                     </label>
                     <input
+                      id="edit-item-native-title"
                       type="text"
                       dir="auto"
                       value={editingItem.native_title}
@@ -2280,14 +2291,15 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Language</label>
+                      <label htmlFor="edit-item-lang" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Language</label>
                       <select
+                        id="edit-item-lang"
                         value={editingItem.language}
                         onChange={(e) => setEditingItem({ ...editingItem, language: e.target.value })}
                         style={{
                           width: '100%',
                           height: 42,
-                          padding: '0 10px',
+                          padding: '0 12px',
                           borderRadius: 6,
                           border: `1px solid ${ENCORE.borderStrong}`,
                           backgroundColor: LAWAIH_TOKENS.bgBase,
@@ -2302,10 +2314,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
-                        {editingItem.kind === 'audio' ? 'Collection / Series' : 'Publisher'}
+                      <label htmlFor="edit-item-extra" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+                        {editingItem.kind === 'audio' ? 'Collection / series' : 'Publisher'}
                       </label>
                       <input
+                        id="edit-item-extra"
                         type="text"
                         value={editingItem.extra}
                         onChange={(e) => setEditingItem({ ...editingItem, extra: e.target.value })}
@@ -2322,19 +2335,19 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       />
                     </div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 8 }}>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, paddingTop: 8 }}>
                     <button
                       type="button"
                       onClick={() => setEditingItem(null)}
                       style={{
                         height: 40,
-                        padding: '0 18px',
+                        padding: '0 16px',
                         borderRadius: 9999,
                         border: `1px solid ${ENCORE.borderStrong}`,
                         background: 'transparent',
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 13.5,
-                        fontWeight: 700,
+                        fontSize: 14,
+                        fontWeight: 600,
                         cursor: 'pointer',
                       }}
                     >
@@ -2345,17 +2358,18 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       disabled={savingEdit}
                       style={{
                         height: 40,
-                        padding: '0 22px',
+                        padding: '0 24px',
                         borderRadius: 9999,
                         border: 'none',
-                        backgroundColor: ENCORE.accentGreen,
-                        color: LAWAIH_TOKENS.bgVoid,
-                        fontSize: 13.5,
-                        fontWeight: 800,
+                        backgroundColor: ENCORE.accentPrimary,
+                        color: ENCORE.accentOnPrimary,
+                        fontSize: 14,
+                        fontWeight: 600,
                         cursor: savingEdit ? 'wait' : 'pointer',
+                        opacity: savingEdit ? 0.5 : 1,
                       }}
                     >
-                      {savingEdit ? 'Saving...' : 'Save changes'}
+                      {savingEdit ? 'Saving…' : 'Save changes'}
                     </button>
                   </div>
                 </form>
@@ -2367,18 +2381,18 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         {/* ==================== PROFILE SETTINGS ==================== */}
         {section === 'profile' ? (
           <div style={{ maxWidth: 680 }}>
-            <h1 style={{ margin: '0 0 20px', fontSize: 32, fontWeight: 800, letterSpacing: '-0.035em' }}>
-              Public Profile
+            <h1 style={{ margin: '0 0 20px', fontSize: 32, fontWeight: 700, letterSpacing: '-0.02em' }}>
+              Public profile
             </h1>
 
             {/* Shareable Permanent URL */}
             <div
               style={{
-                marginBottom: 22,
+                marginBottom: 24,
                 padding: 16,
-                borderRadius: 10,
+                borderRadius: 8,
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: `1px solid ${ENCORE.borderSubtle}`,
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
@@ -2387,10 +2401,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               }}
             >
               <div>
-                <div style={{ fontSize: 12, color: ENCORE.textSubdued, fontWeight: 700, textTransform: 'uppercase' }}>
-                  Permanent Scholar URL
+                <div style={{ fontSize: 12, color: ENCORE.textSubdued, fontWeight: 600, textTransform: 'uppercase' }}>
+                  Permanent scholar URL
                 </div>
-                <div style={{ fontSize: 14.5, fontWeight: 700, marginTop: 4 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, marginTop: 4 }}>
                   https://taffarus.com/scholar/{profile.slug || 'unclaimed'}
                 </div>
               </div>
@@ -2404,13 +2418,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   }}
                   style={{
                     height: 36,
-                    padding: '0 14px',
+                    padding: '0 16px',
                     borderRadius: 9999,
                     border: `1px solid ${ENCORE.borderStrong}`,
                     background: 'transparent',
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -2420,12 +2434,12 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   href={publicProfileHref}
                   style={{
                     height: 36,
-                    padding: '0 14px',
+                    padding: '0 16px',
                     borderRadius: 9999,
-                    backgroundColor: '#FFFFFF',
-                    color: LAWAIH_TOKENS.bgVoid,
+                    backgroundColor: ENCORE.accentPrimary,
+                    color: ENCORE.accentOnPrimary,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     textDecoration: 'none',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -2438,14 +2452,16 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
 
             {profileMessage ? (
               <div
+                role="status"
+                aria-live="polite"
                 style={{
                   marginBottom: 16,
-                  padding: '12px 14px',
+                  padding: '12px 16px',
                   borderRadius: 8,
-                  backgroundColor: 'rgba(52, 136, 136,0.12)',
-                  border: '1px solid rgba(52, 136, 136,0.4)',
-                  fontSize: 13.5,
-                  color: '#E8F7EE',
+                  backgroundColor: ENCORE.bgSurface,
+                  border: `1px solid ${ENCORE.borderHover}`,
+                  fontSize: 14,
+                  color: ENCORE.textPrimary,
                 }}
               >
                 {profileMessage}
@@ -2457,11 +2473,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 borderRadius: 12,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: `1px solid ${ENCORE.borderSubtle}`,
                 padding: 24,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 18,
+                gap: 16,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
@@ -2480,10 +2496,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   {editAvatar ? (
                     <img src={editAvatar} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
-                    <Ionicons name="person" size={30} color={ENCORE.textSubdued} />
+                    <Ionicons name="person" size={30} color={ENCORE.textSubdued} aria-hidden={true} />
                   )}
                 </div>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                   <label
                     style={{
                       height: 36,
@@ -2492,7 +2508,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       border: `1px solid ${ENCORE.borderStrong}`,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       display: 'inline-flex',
                       alignItems: 'center',
                       cursor: 'pointer',
@@ -2514,7 +2530,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       border: `1px solid ${ENCORE.borderStrong}`,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       display: 'inline-flex',
                       alignItems: 'center',
                       cursor: 'pointer',
@@ -2538,11 +2554,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               ) : null}
 
               <div>
-                <label style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
+                <label htmlFor="profile-display-name" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
                   Display name
                 </label>
                 <input
+                  id="profile-display-name"
                   type="text"
+                  autoComplete="name"
                   required
                   minLength={2}
                   maxLength={80}
@@ -2563,10 +2581,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               </div>
 
               <div>
-                <label style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
+                <label htmlFor="profile-role" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
                   Creator role
                 </label>
                 <select
+                  id="profile-role"
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value as CreatorType)}
                   style={{
@@ -2588,10 +2607,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               </div>
 
               <div>
-                <label style={{ display: 'block', marginBottom: 6, fontSize: 13.5, fontWeight: 700 }}>
+                <label htmlFor="profile-bio" style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                   Biography ({editBio.length}/500)
                 </label>
                 <textarea
+                  id="profile-bio"
                   rows={4}
                   maxLength={500}
                   dir="auto"
@@ -2619,14 +2639,15 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     padding: '0 28px',
                     borderRadius: 9999,
                     border: 'none',
-                    backgroundColor: ENCORE.accentGreen,
-                    color: LAWAIH_TOKENS.bgVoid,
-                    fontSize: 14.5,
-                    fontWeight: 800,
+                    backgroundColor: ENCORE.accentPrimary,
+                    color: ENCORE.accentOnPrimary,
+                    fontSize: 14,
+                    fontWeight: 600,
                     cursor: savingProfile ? 'wait' : 'pointer',
+                    opacity: savingProfile ? 0.5 : 1,
                   }}
                 >
-                  {savingProfile ? 'Saving...' : 'Save profile changes'}
+                  {savingProfile ? 'Saving…' : 'Save profile changes'}
                 </button>
               </div>
             </form>
@@ -2657,22 +2678,23 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => onNavigateCreator(item.path)}
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: active ? ENCORE.accentGreen : ENCORE.textSecondary,
+                  color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 3,
+                  gap: 4,
                   fontSize: 11,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name={item.icon} size={20} color="currentColor" />
+                <Ionicons name={item.icon} size={20} color="currentColor" aria-hidden={true} />
                 <span>{item.label}</span>
               </button>
             );
@@ -2686,7 +2708,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         shape={cropState?.bucket === 'creator-banners' ? 'rect' : 'circle'}
         outputWidth={cropState?.bucket === 'creator-banners' ? 1600 : 512}
         outputHeight={cropState?.bucket === 'creator-banners' ? 400 : 512}
-        title={cropState?.bucket === 'creator-banners' ? 'Adjust Cover Banner' : 'Adjust Profile Photo'}
+        title={cropState?.bucket === 'creator-banners' ? 'Adjust cover banner' : 'Adjust profile photo'}
         onCancel={() => setCropState(null)}
         onConfirm={handleCropConfirmed}
       />

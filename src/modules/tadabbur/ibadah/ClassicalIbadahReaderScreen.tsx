@@ -14,6 +14,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   ClassicalBookShell,
@@ -75,7 +76,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
   onSelectSection,
 }) => {
   const { language, dir, isRtl, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const fontScale = useReaderFontScale();
   const localized = useLocalizedTadabburData('ibadah', language);
   const ibadah = useIbadahStore();
@@ -205,8 +206,8 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
           <article
             data-testid={`ibadah-step-block-${step.stepNo}`}
             style={{
-              paddingBottom: 14,
-              marginBottom: 14,
+              paddingBottom: 16,
+              marginBottom: 16,
               borderBottom: '1px solid var(--paper-border-secondary)',
             }}
           >
@@ -216,18 +217,24 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 alignItems: 'baseline',
                 justifyContent: 'space-between',
                 gap: 8,
-                marginBottom: 6,
+                marginBottom: 8,
               }}
             >
               <h2
                 style={{
                   margin: 0,
-                  fontSize: Math.max(15, Math.round(fontScale.metrics.translationPx * 1.06)),
-                  fontWeight: 700,
+                  fontSize: Math.max(16, Math.round(fontScale.metrics.translationPx * 1.06)),
+                  fontWeight: 600,
                   color: 'var(--paper-ink)',
                 }}
               >
-                <span style={{ color: 'var(--paper-accent)', marginInlineEnd: 6 }}>
+                <span
+                  style={{
+                    color: 'var(--paper-accent)',
+                    marginInlineEnd: 8,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
                   {formatNumber(step.stepNo)}.
                 </span>
                 {headingText}
@@ -239,7 +246,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                   color: 'var(--paper-accent)',
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: 'var(--paper-surface)',
-                  padding: '2px 7px',
+                  padding: '2px 8px',
                   borderRadius: 4,
                   flexShrink: 0,
                 }}
@@ -275,7 +282,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 style={{
                   width: '100%',
                   display: 'block',
-                  padding: '10px 12px',
+                  padding: '12px 12px',
                   borderRadius: 6,
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: 'var(--paper-surface)',
@@ -324,8 +331,8 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
         <article
           data-testid={`ibadah-dua-block-${dua.id}`}
           style={{
-            paddingBottom: 14,
-            marginBottom: 14,
+            paddingBottom: 16,
+            marginBottom: 16,
             borderBottom: '1px solid var(--paper-border-secondary)',
           }}
         >
@@ -342,12 +349,18 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
               <h2
                 style={{
                   margin: 0,
-                  fontSize: Math.max(14.5, Math.round(fontScale.metrics.translationPx * 1.04)),
-                  fontWeight: 700,
+                  fontSize: Math.max(14, Math.round(fontScale.metrics.translationPx * 1.04)),
+                  fontWeight: 600,
                   color: 'var(--paper-ink)',
                 }}
               >
-                <span style={{ color: 'var(--paper-accent)', marginInlineEnd: 6 }}>
+                <span
+                  style={{
+                    color: 'var(--paper-accent)',
+                    marginInlineEnd: 8,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
                   {formatNumber(index)}.
                 </span>
                 {resolved.title}
@@ -357,9 +370,10 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                   style={{
                     fontSize: 11,
                     fontWeight: 600,
+                    fontVariantNumeric: 'tabular-nums',
                     color: 'var(--paper-accent)',
                     border: '1px solid var(--paper-border-secondary)',
-                    padding: '2px 7px',
+                    padding: '2px 8px',
                     borderRadius: 4,
                     flexShrink: 0,
                   }}
@@ -388,7 +402,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
               style={{
                 width: '100%',
                 display: 'block',
-                padding: '10px 12px',
+                padding: '12px 12px',
                 borderRadius: 6,
                 border: '1px solid var(--paper-border-secondary)',
                 backgroundColor: 'var(--paper-surface)',
@@ -435,7 +449,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
           {entry.segmentIndex === entry.segmentCount - 1 ? (
             <div
               style={{
-                marginTop: 6,
+                marginTop: 8,
                 fontSize: 11,
                 color: 'var(--paper-ink-muted)',
               }}
@@ -519,29 +533,29 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((v) => !v)}
         style={{
-          height: 34,
+          height: 36,
           maxWidth: '100%',
-          paddingInline: 10,
+          paddingInline: 12,
           borderRadius: 6,
           border: menuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: 600,
           fontFamily: 'inherit',
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
         }}
       >
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{activeTitle}</span>
-        <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.75, flexShrink: 0 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75, flexShrink: 0 }}>
           ▾
         </span>
       </button>
@@ -553,17 +567,17 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
           aria-label={dict.ibadah}
           style={{
             position: 'absolute',
-            top: 'calc(100% + 6px)',
+            top: 'calc(100% + 8px)',
             ...(isRtl ? { right: 0 } : { left: 0 }),
             width: 290,
             maxWidth: 'min(290px, 85vw)',
             maxHeight: 360,
             overflowY: 'auto',
-            padding: 6,
+            padding: 8,
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.28)',
+            boxShadow: ENCORE.shadowLg,
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -587,15 +601,15 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 }}
                 style={{
                   width: '100%',
-                  padding: '7px 10px',
+                  padding: '8px 12px',
                   borderRadius: 6,
                   border: selected
                     ? '1px solid var(--paper-accent)'
                     : '1px solid transparent',
                   backgroundColor: selected ? 'var(--paper-highlight)' : 'transparent',
                   color: selected ? 'var(--paper-accent)' : 'var(--paper-ink)',
-                  fontSize: 12.5,
-                  fontWeight: selected ? 700 : 500,
+                  fontSize: 13,
+                  fontWeight: selected ? 600 : 500,
                   cursor: 'pointer',
                   textAlign: 'start',
                   fontFamily: 'inherit',
@@ -608,7 +622,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {sec.title}
                 </span>
-                <span style={{ fontSize: 10.5, opacity: 0.65, flexShrink: 0 }}>
+                <span style={{ fontSize: 11, opacity: 0.65, flexShrink: 0 }}>
                   {sec.badgeText}
                 </span>
               </button>
@@ -686,16 +700,16 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {popover.transliteration ? (
               <div>
-                <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--paper-ink-muted)' }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)' }}>
                   {dict.transliteration}
                 </div>
-                <div style={{ fontSize: 12.5, fontStyle: 'italic', color: 'var(--paper-ink)' }}>
+                <div style={{ fontSize: 13, fontStyle: 'italic', color: 'var(--paper-ink)' }}>
                   {popover.transliteration}
                 </div>
               </div>
             ) : null}
             <div>
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--paper-ink-muted)' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)' }}>
                 {dict.translation}
               </div>
               <div style={{ fontSize: 13, lineHeight: 1.55, color: 'var(--paper-ink)' }}>
@@ -720,12 +734,12 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 }}
                 style={{
                   height: 28,
-                  paddingInline: 10,
-                  borderRadius: 5,
+                  paddingInline: 12,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-accent)',
                   backgroundColor: 'var(--paper-highlight)',
                   color: 'var(--paper-accent)',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontFamily: 'inherit',

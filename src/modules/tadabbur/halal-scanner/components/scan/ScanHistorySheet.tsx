@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { Clock, Trash2, X } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import type { DualScanEvaluation, ScannerLang } from '../../types/scanner.types';
 
 export interface ScanHistorySheetProps {
@@ -31,12 +31,9 @@ export const ScanHistorySheet: React.FC<ScanHistorySheetProps> = ({
     <div className="hs-modal-backdrop" role="dialog" aria-modal="true" aria-label="Scan History">
       <div className="hs-modal-card">
         <div className="hs-modal-header">
-          <div className="hs-history-heading">
-            <Clock size={16} aria-hidden="true" />
-            <h3 className="hs-modal-title">
-              {isUrdu ? 'حالیہ اسکین ہسٹری' : 'Recent Scans'} ({items.length})
-            </h3>
-          </div>
+          <h3 className="hs-modal-title">
+            {isUrdu ? 'حالیہ اسکین ہسٹری' : 'Recent scans'} ({items.length})
+          </h3>
           <div className="hs-modal-actions">
             {items.length > 0 && (
               <button

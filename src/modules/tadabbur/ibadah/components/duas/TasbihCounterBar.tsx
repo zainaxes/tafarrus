@@ -104,6 +104,7 @@ export const TasbihCounterBar: React.FC<TasbihCounterBarProps> = ({
             aria-live="polite"
             data-testid={`tasbih-count-${duaId}`}
             className="ibadah-tasbih-count"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
           >
             {safeRemaining} / {safeTotal}
           </span>

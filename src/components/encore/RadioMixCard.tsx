@@ -76,29 +76,27 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
         style={{
           width: cardWidth,
           flexShrink: 0,
-          padding: 12,
-          borderRadius: 8,
-          backgroundColor: LAWAIH_TOKENS.bgSurface,
-          border: '1px solid rgba(52, 136, 136, 0.28)',
-          transition: 'background-color 160ms ease, border-color 160ms ease',
+          padding: 0,
+          borderRadius: 6,
+          backgroundColor: 'transparent',
+          border: 'none',
+          transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
           cursor: 'pointer',
           display: 'flex',
           flexDirection: 'column',
           boxSizing: 'border-box',
         }}
       >
-        {/* Matte Black Radio Cover Canvas */}
+        {/* Raw Radio Cover Canvas */}
         <div
           style={{
             position: 'relative',
             width: artSize,
             height: artSize,
             borderRadius: 6,
-            backgroundColor: LAWAIH_TOKENS.bgCanvas,
-            backgroundImage:
-              'radial-gradient(circle at 50% 52%, rgba(52, 136, 136, 0.16) 0%, #141416 74%)',
-            border: '1px solid rgba(229, 229, 231, 0.06)',
-            marginBottom: 10,
+            backgroundColor: ENCORE.bgSurface,
+            border: `1px solid ${ENCORE.borderSubtle}`,
+            marginBottom: 8,
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
@@ -122,13 +120,13 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 4,
-                  backgroundColor: 'rgba(15, 17, 18, 0.80)',
-                  border: '1px solid rgba(233, 20, 41, 0.42)',
-                  color: LAWAIH_TOKENS.textPrimary,
+                  backgroundColor: ENCORE.stateDangerSurface,
+                  border: `1px solid ${ENCORE.stateDanger}`,
+                  color: ENCORE.stateDanger,
                   borderRadius: 4,
-                  padding: '2px 6px',
-                  fontSize: 9.5,
-                  fontWeight: 800,
+                  padding: '2px 8px',
+                  fontSize: 11,
+                  fontWeight: 600,
                   letterSpacing: 0.6,
                 }}
               >
@@ -144,17 +142,19 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                 LIVE
               </span>
             ) : (
-              <Ionicons name="radio-outline" size={14} color={LAWAIH_TOKENS.accentPrimaryHover} />
+              <Ionicons name="radio-outline" size={14} color={LAWAIH_TOKENS.textSecondary} />
             )}
 
             <span
               style={{
-                backgroundColor: 'rgba(15, 17, 18, 0.72)',
-                color: LAWAIH_TOKENS.accentPrimaryHover,
+                backgroundColor: ENCORE.bgElevated,
+                border: `1px solid ${ENCORE.borderSubtle}`,
+                color: ENCORE.textSecondary,
                 borderRadius: 4,
-                padding: '2px 6px',
-                fontSize: 9.5,
-                fontWeight: 800,
+                padding: '2px 8px',
+                fontSize: 11,
+                fontWeight: 600,
+                fontVariantNumeric: 'tabular-nums',
                 letterSpacing: 0.9,
               }}
             >
@@ -185,7 +185,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                 width: centerSize + 12,
                 height: centerSize + 12,
                 borderRadius: '50%',
-                border: '1px solid rgba(52, 136, 136, 0.34)',
+                border: `1px solid ${ENCORE.borderSubtle}`,
                 pointerEvents: 'none',
               }}
             />
@@ -196,7 +196,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                 height: centerSize,
                 borderRadius: '50%',
                 border: `2px solid ${LAWAIH_TOKENS.bgCanvas}`,
-                boxShadow: '0 8px 20px rgba(0, 0, 0, 0.45)',
+                boxShadow: ENCORE.shadowMd,
                 overflow: 'hidden',
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 zIndex: 2,
@@ -213,7 +213,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
             </div>
           </div>
 
-          {/* Hover-only Ceramic Teal Play/Pause FAB */}
+          {/* Hover-only Play/Pause FAB */}
           <button
             type="button"
             aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
@@ -235,7 +235,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              boxShadow: '0 8px 16px rgba(0, 0, 0, 0.45)',
+              boxShadow: ENCORE.shadowMd,
               padding: 0,
               zIndex: Z_LAYERS.cardOverlay,
             }}
@@ -243,7 +243,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
             <Ionicons
               name={isPlaying ? 'pause' : 'play'}
               size={18}
-              color="#FFFFFF"
+              color={LAWAIH_TOKENS.accentOnPrimary}
               style={isPlaying ? undefined : { marginLeft: 2 }}
             />
           </button>
@@ -274,7 +274,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
           style={{
             width: '100%',
             color: LAWAIH_TOKENS.textSubdued,
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: 400,
             lineHeight: 1.35,
             marginTop: 4,
@@ -293,6 +293,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
   // Native fallback
   return (
     <TouchableOpacity
+      accessibilityRole="button"
       style={[styles.nativeCard, { width: cardWidth }]}
       onPress={onPress}
       activeOpacity={0.85}
@@ -337,21 +338,21 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: LAWAIH_TOKENS.bgSurface,
     borderWidth: 1,
-    borderColor: 'rgba(52, 136, 136, 0.28)',
+    borderColor: LAWAIH_TOKENS.borderSubtle,
   },
   nativeCover: {
     borderRadius: 6,
     padding: 8,
     backgroundColor: LAWAIH_TOKENS.bgCanvas,
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 12,
     overflow: 'hidden',
   },
   nativeBadge: {
     alignSelf: 'flex-end',
-    color: LAWAIH_TOKENS.accentPrimaryHover,
-    fontSize: 9.5,
-    fontWeight: '800',
+    color: LAWAIH_TOKENS.textSecondary,
+    fontSize: 11,
+    fontWeight: '600',
     letterSpacing: 0.9,
   },
   nativeTrioRow: {
@@ -371,7 +372,7 @@ const styles = StyleSheet.create({
   },
   nativeSub: {
     color: LAWAIH_TOKENS.textSubdued,
-    fontSize: 12.5,
+    fontSize: 13,
     marginTop: 4,
   },
 });

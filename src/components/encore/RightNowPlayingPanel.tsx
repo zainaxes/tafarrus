@@ -168,7 +168,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
 
   return (
     <aside
-      aria-label="Now Playing View"
+      aria-label="Now playing view"
       style={{
         width: isOverlay ? 320 : 360,
         maxWidth: 'calc(100vw - 24px)',
@@ -176,7 +176,8 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
         backgroundColor: ENCORE.bgBase,
         borderRadius: ENCORE.radiusPanel,
         border: isOverlay ? `1px solid ${ENCORE.borderSubtle}` : undefined,
-        boxShadow: isOverlay ? '-12px 0 32px rgba(0, 0, 0, 0.55)' : undefined,
+        boxShadow: isOverlay ? ENCORE.shadowLg : undefined,
+        overscrollBehavior: isOverlay ? 'contain' : undefined,
         padding: '16px 16px 24px',
         overflowY: 'auto',
         flexShrink: 0,
@@ -194,7 +195,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
           marginBottom: 8,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
           <button
             type="button"
             onClick={() => onChangeMode('now-playing')}
@@ -205,14 +206,14 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               color:
                 mode === 'now-playing' ? ENCORE.textPrimary : ENCORE.textSecondary,
               fontSize: 14,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
             }}
           >
             {track?.album_or_collection && mode === 'now-playing'
-              ? track.category?.name || 'Now Playing'
-              : 'Now Playing'}
+              ? track.category?.name || 'Now playing'
+              : 'Now playing'}
           </button>
           <button
             type="button"
@@ -223,7 +224,8 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               padding: 0,
               color: mode === 'queue' ? ENCORE.textPrimary : ENCORE.textSecondary,
               fontSize: 14,
-              fontWeight: 700,
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
             }}
@@ -234,7 +236,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
 
         <button
           type="button"
-          aria-label="Close Now Playing panel"
+          aria-label="Close now playing panel"
           onClick={onClose}
           className="encore-sidebar-row"
           style={{
@@ -255,19 +257,19 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
       </div>
 
       {mode === 'queue' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 4, flex: 1 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4, flex: 1 }}>
           {/* Segmented Tab Bar: Queue | Recently Played */}
           <div
             role="tablist"
-            aria-label="Queue and Recently Played"
+            aria-label="Queue and recently played"
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
               gap: 4,
-              padding: 3,
+              padding: 4,
               borderRadius: 8,
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              border: '1px solid rgba(255,255,255,0.06)',
+              border: `1px solid ${ENCORE.borderSubtle}`,
             }}
           >
             <button
@@ -279,10 +281,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 height: 30,
                 borderRadius: 6,
                 border: 'none',
-                backgroundColor: queueTab === 'queue' ? LAWAIH_TOKENS.bgCharcoal : 'transparent',
-                color: queueTab === 'queue' ? '#FFFFFF' : ENCORE.textSecondary,
-                fontSize: 12.5,
-                fontWeight: 700,
+                backgroundColor: queueTab === 'queue' ? ENCORE.bgElevated : 'transparent',
+                color: queueTab === 'queue' ? ENCORE.textPrimary : ENCORE.textSecondary,
+                fontSize: 13,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -297,37 +299,35 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 height: 30,
                 borderRadius: 6,
                 border: 'none',
-                backgroundColor: queueTab === 'recent' ? LAWAIH_TOKENS.bgCharcoal : 'transparent',
-                color: queueTab === 'recent' ? '#FFFFFF' : ENCORE.textSecondary,
-                fontSize: 12.5,
-                fontWeight: 700,
+                backgroundColor: queueTab === 'recent' ? ENCORE.bgElevated : 'transparent',
+                color: queueTab === 'recent' ? ENCORE.textPrimary : ENCORE.textSecondary,
+                fontSize: 13,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              Recently Played
+              Recently played
             </button>
           </div>
 
           {queueTab === 'recent' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div
                 style={{
-                  color: ENCORE.textSecondary,
+                  color: ENCORE.textSubdued,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
+                  fontVariantNumeric: 'tabular-nums',
                   display: 'flex',
-                  justifyContent: 'space-between',
+                  justifyContent: 'flex-end',
                   alignItems: 'center',
                 }}
               >
-                <span>Recently played</span>
-                <span style={{ fontVariantNumeric: 'tabular-nums', color: ENCORE.textSubdued }}>
-                  {recentHistory.length}/50
-                </span>
+                {recentHistory.length}/50
               </div>
               {recentHistory.length === 0 ? (
                 <div style={{ color: ENCORE.textSubdued, fontSize: 13, paddingTop: 12 }}>
-                  Tracks you listen to will appear here for one-click replay.
+                  Tracks you listen to appear here.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -346,11 +346,11 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                         style={{
                           display: 'flex',
                           alignItems: 'center',
-                          gap: 10,
-                          padding: 6,
+                          gap: 12,
+                          padding: 8,
                           borderRadius: 6,
                           cursor: 'pointer',
-                          backgroundColor: isCurrent ? 'rgba(52, 136, 136, 0.14)' : undefined,
+                          backgroundColor: isCurrent ? ENCORE.bgSurfaceHover : undefined,
                         }}
                       >
                         <SmartArtwork
@@ -368,8 +368,8 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                           <div
                             dir={getUiTextDir()}
                             style={{
-                              color: isCurrent ? LAWAIH_TOKENS.accentPrimaryHover : ENCORE.textPrimary,
-                              fontSize: 13.5,
+                              color: isCurrent ? ENCORE.textEmphasis : ENCORE.textPrimary,
+                              fontSize: 14,
                               fontWeight: 600,
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
@@ -382,7 +382,8 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                           <div
                             style={{
                               color: ENCORE.textSecondary,
-                              fontSize: 11.5,
+                              fontSize: 12,
+                              fontVariantNumeric: 'tabular-nums',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -419,7 +420,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   style={{
                     color: ENCORE.textSecondary,
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     marginBottom: 8,
                   }}
                 >
@@ -429,7 +430,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 12,
                     padding: 8,
                     borderRadius: 6,
                     backgroundColor: ENCORE.bgElevated,
@@ -491,7 +492,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                       style={{
                         color: ENCORE.textSecondary,
                         fontSize: 12,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -500,7 +501,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                       {nextFromSource ? `Next from: ${nextFromSource}` : 'Next in queue'}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
                     {upcomingQueue.length > 0 ? (
                       <button
                         type="button"
@@ -513,7 +514,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                             )
                           );
                           if (ids.length === 0) return;
-                          const label = `Queue Mix · ${new Date().toLocaleDateString(undefined, {
+                          const label = `Queue mix · ${new Date().toLocaleDateString(undefined, {
                             month: 'short',
                             day: 'numeric',
                           })}`;
@@ -528,11 +529,11 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                           padding: 0,
                           color: LAWAIH_TOKENS.accentPrimaryHover,
                           fontSize: 12,
-                          fontWeight: 700,
+                          fontWeight: 600,
                           cursor: 'pointer',
                         }}
                       >
-                        Save Queue as Playlist
+                        Save queue as playlist
                       </button>
                     ) : null}
                     {upcomingQueue.length > 0 ? (
@@ -546,7 +547,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                           padding: 0,
                           color: ENCORE.textSecondary,
                           fontSize: 12,
-                          fontWeight: 700,
+                          fontWeight: 600,
                           cursor: 'pointer',
                         }}
                       >
@@ -597,11 +598,11 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                             display: 'flex',
                             alignItems: 'center',
                             gap: 8,
-                            padding: 6,
+                            padding: 8,
                             borderRadius: 6,
                             cursor: 'pointer',
                             borderTop: isDragOver
-                              ? '2px solid #348888'
+                              ? `2px solid ${ENCORE.accentPrimary}`
                               : '2px solid transparent',
                             opacity: draggedQueueIdx === idx ? 0.5 : 1,
                           }}
@@ -635,7 +636,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                             <div
                               style={{
                                 color: ENCORE.textSecondary,
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
@@ -648,7 +649,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                             style={{
                               display: 'flex',
                               alignItems: 'center',
-                              gap: 1,
+                              gap: 2,
                               flexShrink: 0,
                             }}
                           >
@@ -663,9 +664,9 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                               style={{
                                 background: 'transparent',
                                 border: 'none',
-                                padding: 3,
-                                cursor: canMoveUp ? 'pointer' : 'default',
-                                opacity: canMoveUp ? 0.85 : 0.25,
+                                padding: 4,
+                                cursor: canMoveUp ? 'pointer' : 'not-allowed',
+                                opacity: canMoveUp ? 0.85 : 0.45,
                                 color: ENCORE.textSecondary,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -684,9 +685,9 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                               style={{
                                 background: 'transparent',
                                 border: 'none',
-                                padding: 3,
-                                cursor: canMoveDown ? 'pointer' : 'default',
-                                opacity: canMoveDown ? 0.85 : 0.25,
+                                padding: 4,
+                                cursor: canMoveDown ? 'pointer' : 'not-allowed',
+                                opacity: canMoveDown ? 0.85 : 0.45,
                                 color: ENCORE.textSecondary,
                                 display: 'flex',
                                 alignItems: 'center',
@@ -704,7 +705,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                               style={{
                                 background: 'transparent',
                                 border: 'none',
-                                padding: 3,
+                                padding: 4,
                                 cursor: 'pointer',
                                 color: ENCORE.textSecondary,
                                 display: 'flex',
@@ -762,7 +763,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               display: 'flex',
               alignItems: 'flex-start',
               justifyContent: 'space-between',
-              gap: 10,
+              gap: 12,
             }}
           >
             <div style={{ minWidth: 0, flex: 1 }}>
@@ -773,7 +774,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 style={{
                   color: ENCORE.textPrimary,
                   fontSize: 20,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   lineHeight: isRtlText(track.title) ? 1.55 : 1.3,
                   cursor: 'pointer',
                   textAlign: getUiTextAlign(),
@@ -795,7 +796,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
               <button
                 type="button"
                 aria-label="Copy track link"
@@ -804,7 +805,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  padding: 6,
+                  padding: 8,
                   cursor: 'pointer',
                   color: ENCORE.textSecondary,
                 }}
@@ -813,19 +814,19 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               </button>
               <button
                 type="button"
-                aria-label={isLiked ? 'Remove from Liked' : 'Save to Liked'}
+                aria-label={isLiked ? 'Remove from liked' : 'Save to liked'}
                 onClick={() => toggleLike(track.id)}
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  padding: 6,
+                  padding: 8,
                   cursor: 'pointer',
                 }}
               >
                 <Ionicons
                   name={isLiked ? 'heart' : 'heart-outline'}
                   size={20}
-                  color={isLiked ? ENCORE.accentGreen : ENCORE.textSecondary}
+                  color={isLiked ? ENCORE.accentPrimary : ENCORE.textSecondary}
                 />
               </button>
             </div>
@@ -846,10 +847,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  marginBottom: 10,
+                  marginBottom: 12,
                 }}
               >
-                <span style={{ color: ENCORE.textPrimary, fontSize: 14, fontWeight: 700 }}>
+                <span style={{ color: ENCORE.textPrimary, fontSize: 14, fontWeight: 600 }}>
                   Synced Mushaf
                 </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -857,11 +858,11 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                     type="button"
                     onClick={() => setMushafLang((m) => (m === 'ur' ? 'en' : 'ur'))}
                     style={{
-                      backgroundColor: 'rgba(52, 136, 136, 0.16)',
-                      border: '1px solid rgba(52, 136, 136, 0.35)',
-                      color: LAWAIH_TOKENS.accentPrimaryHover,
+                      backgroundColor: ENCORE.bgSurface,
+                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      color: ENCORE.textPrimary,
                       fontSize: 11,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       borderRadius: 9999,
                       padding: '2px 8px',
                       cursor: 'pointer',
@@ -891,9 +892,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   {activeSyncedLine.ayahNumber ? (
                     <div
                       style={{
-                        color: LAWAIH_TOKENS.accentPrimaryHover,
+                        color: ENCORE.textSecondary,
                         fontSize: 11,
-                        fontWeight: 700,
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
                         marginBottom: 4,
                       }}
                     >
@@ -921,9 +923,9 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                               key={`${wi}-${w.word}`}
                               onClick={() => seekTo(ws)}
                               style={{
-                                color: isWordActive ? LAWAIH_TOKENS.accentPrimaryHover : ENCORE.textPrimary,
+                                color: isWordActive ? ENCORE.textEmphasis : ENCORE.textPrimary,
                                 cursor: 'pointer',
-                                transition: 'color 120ms ease',
+                                transition: 'color 120ms cubic-bezier(0.2, 0, 0, 1)',
                               }}
                             >
                               {w.word}{' '}
@@ -939,7 +941,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                       dir={mushafLang === 'ur' ? 'rtl' : 'ltr'}
                       style={{
                         color: ENCORE.textSecondary,
-                        fontSize: mushafLang === 'ur' ? 14 : 12.5,
+                        fontSize: mushafLang === 'ur' ? 14 : 13,
                         lineHeight: mushafLang === 'ur' ? 1.9 : 1.5,
                         marginTop: 8,
                         textAlign: mushafLang === 'ur' ? 'right' : 'left',
@@ -959,9 +961,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 <>
                   <div
                     style={{
-                      color: LAWAIH_TOKENS.accentPrimaryHover,
+                      color: ENCORE.textSecondary,
                       fontSize: 11,
-                      fontWeight: 700,
+                      fontWeight: 600,
+                      fontVariantNumeric: 'tabular-nums',
                       marginBottom: 4,
                     }}
                   >
@@ -985,7 +988,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                     dir={mushafLang === 'ur' ? 'rtl' : 'ltr'}
                     style={{
                       color: ENCORE.textSecondary,
-                      fontSize: mushafLang === 'ur' ? 14 : 12.5,
+                      fontSize: mushafLang === 'ur' ? 14 : 13,
                       lineHeight: mushafLang === 'ur' ? 1.9 : 1.5,
                       marginTop: 8,
                       textAlign: mushafLang === 'ur' ? 'right' : 'left',
@@ -1022,18 +1025,18 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 style={{
                   color: ENCORE.textPrimary,
                   fontSize: 14,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   marginBottom: 12,
                 }}
               >
-                About the Scholar
+                About the scholar
               </div>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 10,
+                  gap: 12,
                 }}
               >
                 <div
@@ -1041,7 +1044,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 12,
                     minWidth: 0,
                     cursor: 'pointer',
                   }}
@@ -1059,7 +1062,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 5,
+                        gap: 4,
                         minWidth: 0,
                       }}
                     >
@@ -1067,8 +1070,8 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                         className="encore-link-hover"
                         style={{
                           color: ENCORE.textPrimary,
-                          fontSize: 15,
-                          fontWeight: 700,
+                          fontSize: 14,
+                          fontWeight: 600,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -1099,13 +1102,13 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   onClick={() => toggleFollowScholar(track.reciter!.id)}
                   style={{
                     height: 30,
-                    padding: '0 14px',
+                    padding: '0 16px',
                     borderRadius: 9999,
-                    border: `1px solid ${isFollowing ? ENCORE.textPrimary : 'rgba(255,255,255,0.35)'}`,
+                    border: `1px solid ${isFollowing ? ENCORE.textPrimary : ENCORE.borderStrong}`,
                     backgroundColor: 'transparent',
                     color: ENCORE.textPrimary,
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     flexShrink: 0,
                   }}
@@ -1142,10 +1145,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: 10,
+                marginBottom: 12,
               }}
             >
-              <span style={{ color: ENCORE.textPrimary, fontSize: 14, fontWeight: 700 }}>
+              <span style={{ color: ENCORE.textPrimary, fontSize: 14, fontWeight: 600 }}>
                 Next in queue
               </span>
               <button
@@ -1160,7 +1163,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   border: 'none',
                   color: ENCORE.textSecondary,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -1174,8 +1177,8 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
-                  padding: 6,
+                  gap: 12,
+                  padding: 8,
                   borderRadius: 6,
                   cursor: 'pointer',
                 }}
@@ -1223,7 +1226,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 </div>
               </div>
             ) : (
-              <div style={{ color: ENCORE.textSecondary, fontSize: 12.5 }}>
+              <div style={{ color: ENCORE.textSecondary, fontSize: 13 }}>
                 Nothing queued next.
               </div>
             )}

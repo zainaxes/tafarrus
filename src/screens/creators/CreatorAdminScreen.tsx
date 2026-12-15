@@ -356,17 +356,12 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <LawaihMarkSvg size={26} />
-          <div>
-            <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: '-0.03em' }}>
-              Taffarus Admin Console
-            </div>
-            <div style={{ fontSize: 11.5, color: ENCORE.accentVerified, fontWeight: 700 }}>
-              Verification · Moderation · Archive Cleanup
-            </div>
+          <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em' }}>
+            Taffarus Admin Console
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button
             type="button"
             onClick={() => onNavigateCreator('/dashboard')}
@@ -378,7 +373,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
               background: 'transparent',
               color: LAWAIH_TOKENS.textPrimary,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -393,27 +388,27 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
           style={{
             display: 'grid',
             gridTemplateColumns: isDesktop ? 'repeat(4, 1fr)' : 'repeat(2, 1fr)',
-            gap: 14,
+            gap: 16,
             marginBottom: 24,
           }}
         >
           {[
-            { label: 'Creator Accounts', value: String(creators.length) },
+            { label: 'Creator accounts', value: String(creators.length) },
             { label: 'Verified Blue Tick', value: String(creators.filter((c) => c.is_verified).length), accent: ENCORE.accentVerified },
-            { label: 'Community Uploads', value: String(allUploads.length) },
-            { label: 'Pending IA Delete', value: String(pendingIaCount), accent: pendingIaCount > 0 ? ENCORE.accentWarm : ENCORE.accentPrimaryHover },
+            { label: 'Community uploads', value: String(allUploads.length) },
+            { label: 'Pending IA delete', value: String(pendingIaCount), accent: pendingIaCount > 0 ? ENCORE.stateWarning : ENCORE.textPrimary },
           ].map((k) => (
             <div
               key={k.label}
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 10,
-                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: 8,
+                border: `1px solid ${ENCORE.borderSubtle}`,
                 padding: 16,
               }}
             >
-              <div style={{ fontSize: 12.5, color: ENCORE.textSecondary, fontWeight: 600 }}>{k.label}</div>
-              <div style={{ fontSize: 28, fontWeight: 800, marginTop: 6, color: k.accent || '#FFFFFF' }}>
+              <div style={{ fontSize: 12, color: ENCORE.textSecondary, fontWeight: 600 }}>{k.label}</div>
+              <div style={{ fontSize: 24, fontWeight: 700, marginTop: 8, color: k.accent || ENCORE.textPrimary, fontVariantNumeric: 'tabular-nums' }}>
                 {k.value}
               </div>
             </div>
@@ -421,52 +416,58 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
         </div>
 
         {/* Sub-nav Tabs */}
-        <div style={{ display: 'flex', gap: 10, marginBottom: 22, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
           <button
             type="button"
+            aria-pressed={tab === 'accounts'}
             onClick={() => onNavigateCreator('/admin/accounts')}
             style={{
               height: 40,
               padding: '0 20px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: tab === 'accounts' ? '#FFFFFF' : LAWAIH_TOKENS.bgCharcoal,
-              color: tab === 'accounts' ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
+              backgroundColor: tab === 'accounts' ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
+              color: tab === 'accounts' ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
               fontSize: 14,
-              fontWeight: 800,
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
               cursor: 'pointer',
             }}
           >
-            Creator Accounts ({creators.length})
+            Creator accounts ({creators.length})
           </button>
           <button
             type="button"
+            aria-pressed={tab === 'uploads'}
             onClick={() => onNavigateCreator('/admin/uploads')}
             style={{
               height: 40,
               padding: '0 20px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: tab === 'uploads' ? '#FFFFFF' : LAWAIH_TOKENS.bgCharcoal,
-              color: tab === 'uploads' ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
+              backgroundColor: tab === 'uploads' ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
+              color: tab === 'uploads' ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
               fontSize: 14,
-              fontWeight: 800,
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
               cursor: 'pointer',
             }}
           >
-            Community Uploads ({allUploads.length})
+            Community uploads ({allUploads.length})
           </button>
         </div>
 
         {notice ? (
           <div
+            role="status"
+            aria-live="polite"
             style={{
-              marginBottom: 18,
-              padding: '12px 14px',
+              marginBottom: 16,
+              padding: '12px 16px',
               borderRadius: 8,
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              border: '1px solid rgba(255,255,255,0.16)',
-              fontSize: 13.5,
+              border: `1px solid ${ENCORE.borderHover}`,
+              fontSize: 14,
             }}
           >
             {notice}
@@ -474,26 +475,27 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
         ) : null}
 
         {loading ? (
-          <div style={{ padding: '40px 0', color: ENCORE.textSecondary }}>Loading moderation console...</div>
+          <div style={{ padding: '40px 0', color: ENCORE.textSecondary }}>Loading moderation console…</div>
         ) : tab === 'accounts' ? (
           /* ==================== ACCOUNTS TAB ==================== */
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {(['all', 'verified', 'unverified', 'banned'] as const).map((f) => (
                   <button
                     key={f}
                     type="button"
+                    aria-pressed={accountFilter === f}
                     onClick={() => setAccountFilter(f)}
                     style={{
                       height: 34,
-                      padding: '0 14px',
+                      padding: '0 16px',
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: accountFilter === f ? ENCORE.accentGreen : LAWAIH_TOKENS.bgCharcoal,
-                      color: accountFilter === f ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
-                      fontSize: 12.5,
-                      fontWeight: 700,
+                      backgroundColor: accountFilter === f ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
+                      color: accountFilter === f ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
+                      fontSize: 12,
+                      fontWeight: 600,
                       textTransform: 'capitalize',
                       cursor: 'pointer',
                     }}
@@ -504,23 +506,26 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
               </div>
               <input
                 type="search"
+                aria-label="Search creator accounts"
+                autoComplete="off"
+                spellCheck={false}
                 value={accountSearch}
                 onChange={(e) => setAccountSearch(e.target.value)}
-                placeholder="Search name, email, or slug..."
+                placeholder="Search name, email, or slug…"
                 style={{
                   height: 38,
                   width: isDesktop ? 280 : '100%',
-                  padding: '0 14px',
+                  padding: '0 16px',
                   borderRadius: 9999,
-                  border: '1px solid rgba(255,255,255,0.18)',
+                  border: `1px solid ${ENCORE.borderStrong}`,
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: 14,
                 }}
               />
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {filteredCreators.map((c) => {
                 const count = uploadCountByUser.get(c.id) || 0;
                 const isBusy = busyUserId === c.id;
@@ -530,16 +535,16 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                     key={c.id}
                     style={{
                       backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                      borderRadius: 10,
+                      borderRadius: 8,
                       border: c.is_banned
-                        ? '1px solid rgba(233,20,41,0.45)'
-                        : '1px solid rgba(255,255,255,0.08)',
+                        ? `1px solid ${ENCORE.stateDanger}`
+                        : `1px solid ${ENCORE.borderSubtle}`,
                       padding: 16,
                       display: 'flex',
                       flexWrap: 'wrap',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: 14,
+                      gap: 16,
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 240, flex: 1 }}>
@@ -559,23 +564,23 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                         {c.avatar_url ? (
                           <img src={c.avatar_url} alt={c.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         ) : (
-                          <Ionicons name="person" size={20} color={ENCORE.textSubdued} />
+                          <Ionicons name="person" size={20} color={ENCORE.textSubdued} aria-hidden={true} />
                         )}
                       </div>
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: 15, fontWeight: 700 }}>{c.display_name || '(Onboarding)'}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: 14, fontWeight: 600 }}>{c.display_name || '(Onboarding)'}</span>
                           {c.is_verified ? (
-                            <Ionicons name="checkmark-circle" size={16} color={ENCORE.accentVerified} />
+                            <Ionicons name="checkmark-circle" size={16} color={ENCORE.accentVerified} aria-hidden={true} />
                           ) : null}
                           {c.role === 'admin' ? (
-                            <span style={{ fontSize: 11, fontWeight: 800, color: ENCORE.accentGreen }}>ADMIN</span>
+                            <span style={{ fontSize: 11, fontWeight: 600, color: ENCORE.textPrimary }}>ADMIN</span>
                           ) : null}
                           {c.is_banned ? (
-                            <span style={{ fontSize: 11, fontWeight: 800, color: ENCORE.accentLive }}>BANNED</span>
+                            <span style={{ fontSize: 11, fontWeight: 600, color: ENCORE.stateDanger }}>BANNED</span>
                           ) : null}
                         </div>
-                        <div style={{ fontSize: 12.5, color: ENCORE.textSecondary }}>
+                        <div style={{ fontSize: 12, color: ENCORE.textSecondary, fontVariantNumeric: 'tabular-nums' }}>
                           {c.email} · {c.creator_type} · {count} upload{count === 1 ? '' : 's'}
                         </div>
                         {c.slug ? (
@@ -593,9 +598,11 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       {/* Daily Upload Limit */}
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <span style={{ fontSize: 11.5, color: ENCORE.textSubdued }}>Limit/day:</span>
+                        <span style={{ fontSize: 12, color: ENCORE.textSubdued }}>Limit/day:</span>
                         <input
                           type="number"
+                          inputMode="numeric"
+                          aria-label={`Daily upload limit for ${c.display_name || c.email}`}
                           min={0}
                           max={500}
                           value={draftLimit}
@@ -605,12 +612,13 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           style={{
                             width: 54,
                             height: 32,
-                            padding: '0 6px',
+                            padding: '0 8px',
                             borderRadius: 6,
                             border: `1px solid ${ENCORE.borderStrong}`,
                             backgroundColor: LAWAIH_TOKENS.bgBase,
                             color: LAWAIH_TOKENS.textPrimary,
-                            fontSize: 12.5,
+                            fontSize: 12,
+                            fontVariantNumeric: 'tabular-nums',
                             textAlign: 'center',
                           }}
                         />
@@ -620,14 +628,15 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           onClick={() => handleSaveLimit(c)}
                           style={{
                             height: 32,
-                            padding: '0 10px',
+                            padding: '0 12px',
                             borderRadius: 6,
                             border: 'none',
                             backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                             color: LAWAIH_TOKENS.textPrimary,
                             fontSize: 12,
-                            fontWeight: 700,
-                            cursor: 'pointer',
+                            fontWeight: 600,
+                            cursor: isBusy ? 'wait' : 'pointer',
+                            opacity: isBusy ? 0.5 : 1,
                           }}
                         >
                           Set
@@ -641,17 +650,18 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                         onClick={() => handleToggleVerified(c)}
                         style={{
                           height: 34,
-                          padding: '0 14px',
+                          padding: '0 16px',
                           borderRadius: 9999,
-                          border: c.is_verified ? 'none' : '1px solid rgba(61,145,244,0.6)',
-                          backgroundColor: c.is_verified ? ENCORE.accentVerified : 'transparent',
-                          color: LAWAIH_TOKENS.textPrimary,
-                          fontSize: 12.5,
-                          fontWeight: 700,
+                          border: c.is_verified ? 'none' : `1px solid ${ENCORE.borderStrong}`,
+                          backgroundColor: c.is_verified ? ENCORE.accentPrimary : 'transparent',
+                          color: c.is_verified ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                          fontSize: 12,
+                          fontWeight: 600,
                           cursor: isBusy ? 'wait' : 'pointer',
+                          opacity: isBusy ? 0.5 : 1,
                         }}
                       >
-                        {c.is_verified ? 'Verified ✓' : 'Grant Blue Tick'}
+                        {c.is_verified ? 'Verified' : 'Grant Blue Tick'}
                       </button>
 
                       {/* Inspect Uploads Drawer */}
@@ -660,13 +670,14 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                         onClick={() => setDrawerUser(c)}
                         style={{
                           height: 34,
-                          padding: '0 14px',
+                          padding: '0 16px',
                           borderRadius: 9999,
-                          border: '1px solid rgba(255,255,255,0.2)',
+                          border: `1px solid ${ENCORE.borderStrong}`,
                           background: 'transparent',
                           color: LAWAIH_TOKENS.textPrimary,
-                          fontSize: 12.5,
-                          fontWeight: 700,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          fontVariantNumeric: 'tabular-nums',
                           cursor: 'pointer',
                         }}
                       >
@@ -681,14 +692,15 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           onClick={() => handleToggleBanned(c)}
                           style={{
                             height: 34,
-                            padding: '0 14px',
+                            padding: '0 16px',
                             borderRadius: 9999,
-                            border: c.is_banned ? 'none' : '1px solid rgba(233,20,41,0.55)',
-                            backgroundColor: c.is_banned ? ENCORE.accentLive : 'transparent',
-                            color: c.is_banned ? '#FFFFFF' : '#FF8A95',
-                            fontSize: 12.5,
-                            fontWeight: 700,
+                            border: c.is_banned ? 'none' : `1px solid ${ENCORE.stateDanger}`,
+                            backgroundColor: c.is_banned ? ENCORE.stateDanger : 'transparent',
+                            color: c.is_banned ? ENCORE.textInverse : ENCORE.stateDanger,
+                            fontSize: 12,
+                            fontWeight: 600,
                             cursor: isBusy ? 'wait' : 'pointer',
+                            opacity: isBusy ? 0.5 : 1,
                           }}
                         >
                           {c.is_banned ? 'Unban' : 'Ban'}
@@ -703,8 +715,9 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
         ) : (
           /* ==================== UPLOADS TAB ==================== */
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
               <select
+                aria-label="Filter by media type"
                 value={uploadTypeFilter}
                 onChange={(e) => setUploadTypeFilter(e.target.value as any)}
                 style={{
@@ -717,12 +730,13 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                   fontSize: 13,
                 }}
               >
-                <option value="all">All Types</option>
-                <option value="audio">Audio Only</option>
-                <option value="book">Books Only</option>
+                <option value="all">All types</option>
+                <option value="audio">Audio only</option>
+                <option value="book">Books only</option>
               </select>
 
               <select
+                aria-label="Filter by upload status"
                 value={uploadStatusFilter}
                 onChange={(e) => setUploadStatusFilter(e.target.value as any)}
                 style={{
@@ -735,12 +749,13 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                   fontSize: 13,
                 }}
               >
-                <option value="all">All Statuses</option>
+                <option value="all">All statuses</option>
                 <option value="live">Live</option>
-                <option value="pending_ia_delete">Pending IA Delete ({pendingIaCount})</option>
+                <option value="pending_ia_delete">Pending IA delete ({pendingIaCount})</option>
               </select>
 
               <select
+                aria-label="Filter by creator account"
                 value={uploadAccountFilter}
                 onChange={(e) => setUploadAccountFilter(e.target.value)}
                 style={{
@@ -753,7 +768,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                   fontSize: 13,
                 }}
               >
-                <option value="all">All Creator Accounts</option>
+                <option value="all">All creator accounts</option>
                 {creators.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.display_name || c.email}
@@ -762,7 +777,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
               </select>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {filteredUploads.map((item) => {
                 const owner = creatorById.get(item.uploadedBy);
                 const key = `${item.kind}:${item.id}`;
@@ -772,20 +787,20 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                     key={key}
                     style={{
                       backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                      borderRadius: 10,
-                      border: '1px solid rgba(255,255,255,0.08)',
+                      borderRadius: 8,
+                      border: `1px solid ${ENCORE.borderSubtle}`,
                       padding: 16,
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: 10,
+                      gap: 12,
                     }}
                   >
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                       <div>
-                        <div style={{ fontSize: 11.5, fontWeight: 700, color: item.status === 'pending_ia_delete' ? ENCORE.accentWarm : ENCORE.accentPrimaryHover }}>
+                        <div style={{ fontSize: 12, fontWeight: 600, color: item.status === 'pending_ia_delete' ? ENCORE.stateWarning : ENCORE.textSecondary }}>
                           {item.kind.toUpperCase()} · {item.status} · Uploaded by {owner?.display_name || owner?.email || item.uploadedBy}
                         </div>
-                        <div style={{ fontSize: 15.5, fontWeight: 700, marginTop: 3 }}>{item.title}</div>
+                        <div style={{ fontSize: 16, fontWeight: 600, marginTop: 4 }}>{item.title}</div>
                         <div style={{ fontSize: 12, color: ENCORE.textSubdued }}>
                           {new Date(item.createdAt).toLocaleString()} {item.iaIdentifier ? `· IA: ${item.iaIdentifier}` : ''}
                         </div>
@@ -799,12 +814,12 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                             rel="noreferrer"
                             style={{
                               height: 34,
-                              padding: '0 14px',
+                              padding: '0 16px',
                               borderRadius: 9999,
-                              border: '1px solid rgba(255,255,255,0.2)',
+                              border: `1px solid ${ENCORE.borderStrong}`,
                               color: LAWAIH_TOKENS.textPrimary,
-                              fontSize: 12.5,
-                              fontWeight: 700,
+                              fontSize: 12,
+                              fontWeight: 600,
                               textDecoration: 'none',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -819,21 +834,22 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           onClick={() => handleDeleteUpload(item.kind, item.id)}
                           style={{
                             height: 34,
-                            padding: '0 14px',
+                            padding: '0 16px',
                             borderRadius: 9999,
                             border: 'none',
                             backgroundColor:
-                              item.status === 'pending_ia_delete' ? '#D97706' : ENCORE.accentLive,
-                            color: LAWAIH_TOKENS.textPrimary,
-                            fontSize: 12.5,
-                            fontWeight: 800,
+                              item.status === 'pending_ia_delete' ? ENCORE.stateWarning : ENCORE.stateDanger,
+                            color: ENCORE.textInverse,
+                            fontSize: 12,
+                            fontWeight: 600,
                             cursor: isDeleting ? 'wait' : 'pointer',
+                            opacity: isDeleting ? 0.5 : 1,
                           }}
                         >
                           {isDeleting
-                            ? 'Working...'
+                            ? 'Working…'
                             : item.status === 'pending_ia_delete'
-                            ? 'Retry IA Delete'
+                            ? 'Retry IA delete'
                             : 'Remove'}
                         </button>
                       </div>
@@ -850,11 +866,11 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
             {/* Pending Non-Quran Lyrics Verification Queue */}
             <div style={{ marginTop: 28 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em' }}>
-                  Pending Lyrics Verification ({pendingLyrics.length})
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em', fontVariantNumeric: 'tabular-nums' }}>
+                  Pending lyrics verification ({pendingLyrics.length})
                 </h2>
-                <span style={{ fontSize: 12.5, color: ENCORE.textSecondary }}>
-                  Non-Quran only · Hidden from listeners until approved
+                <span style={{ fontSize: 12, color: ENCORE.textSecondary }}>
+                  Non-Quran drafts stay hidden from listeners until approved.
                 </span>
               </div>
 
@@ -862,11 +878,11 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                 <div
                   style={{
                     padding: 20,
-                    borderRadius: 10,
+                    borderRadius: 8,
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    border: `1px solid ${ENCORE.borderSubtle}`,
                     color: ENCORE.textSecondary,
-                    fontSize: 13.5,
+                    fontSize: 14,
                   }}
                 >
                   No unverified lyrics drafts awaiting review.
@@ -884,17 +900,17 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                         key={draft.id}
                         style={{
                           backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                          borderRadius: 10,
-                          border: '1px solid rgba(255,255,255,0.08)',
+                          borderRadius: 8,
+                          border: `1px solid ${ENCORE.borderSubtle}`,
                           padding: 16,
                           display: 'flex',
                           flexDirection: 'column',
-                          gap: 10,
+                          gap: 12,
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                           <div>
-                            <div style={{ fontSize: 15, fontWeight: 700 }}>
+                            <div style={{ fontSize: 14, fontWeight: 600 }}>
                               {draft.track_title || draft.track_id}
                             </div>
                             <div style={{ fontSize: 12, color: ENCORE.textSecondary, marginTop: 2 }}>
@@ -912,14 +928,15 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                                 padding: '0 16px',
                                 borderRadius: 9999,
                                 border: 'none',
-                                backgroundColor: ENCORE.accentGreen,
-                                color: LAWAIH_TOKENS.bgVoid,
-                                fontSize: 12.5,
-                                fontWeight: 800,
+                                backgroundColor: ENCORE.accentPrimary,
+                                color: ENCORE.accentOnPrimary,
+                                fontSize: 12,
+                                fontWeight: 600,
                                 cursor: isBusy ? 'wait' : 'pointer',
+                                opacity: isBusy ? 0.5 : 1,
                               }}
                             >
-                              {isBusy ? 'Saving...' : 'Approve & Publish'}
+                              {isBusy ? 'Saving…' : 'Approve & publish'}
                             </button>
                             <button
                               type="button"
@@ -927,14 +944,15 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                               onClick={() => handleRejectLyrics(draft.id)}
                               style={{
                                 height: 34,
-                                padding: '0 14px',
+                                padding: '0 16px',
                                 borderRadius: 9999,
                                 border: 'none',
-                                backgroundColor: ENCORE.accentLive,
-                                color: '#FFFFFF',
-                                fontSize: 12.5,
-                                fontWeight: 800,
+                                backgroundColor: ENCORE.stateDanger,
+                                color: ENCORE.textInverse,
+                                fontSize: 12,
+                                fontWeight: 600,
                                 cursor: isBusy ? 'wait' : 'pointer',
+                                opacity: isBusy ? 0.5 : 1,
                               }}
                             >
                               Reject
@@ -954,7 +972,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                             fontFamily: isUrdu
                               ? "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif"
                               : ENCORE.fontSans,
-                            fontSize: isUrdu ? 16 : 13.5,
+                            fontSize: isUrdu ? 16 : 14,
                             fontWeight: 400,
                             lineHeight: isUrdu ? 2.3 : 1.6,
                           }}
@@ -980,7 +998,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
             position: 'fixed',
             inset: 0,
             zIndex: Z_INDEX.DRAWER_PANEL,
-            backgroundColor: 'rgba(15, 17, 18, 0.72)',
+            backgroundColor: ENCORE.bgOverlay,
             display: 'flex',
             justifyContent: 'flex-end',
           }}
@@ -992,25 +1010,26 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
               maxWidth: 520,
               height: '100%',
               backgroundColor: LAWAIH_TOKENS.bgBase,
-              borderLeft: '1px solid rgba(255,255,255,0.1)',
+              borderLeft: `1px solid ${ENCORE.borderSubtle}`,
               padding: 24,
               overflowY: 'auto',
+              overscrollBehavior: 'contain',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
-              gap: 18,
+              gap: 16,
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <div>
-                <div style={{ fontSize: 18, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span>{drawerUser.display_name || drawerUser.email}</span>
                   {drawerUser.is_verified ? (
-                    <Ionicons name="checkmark-circle" size={17} color={ENCORE.accentVerified} />
+                    <Ionicons name="checkmark-circle" size={17} color={ENCORE.accentVerified} aria-hidden={true} />
                   ) : null}
                 </div>
-                <div style={{ fontSize: 12.5, color: ENCORE.textSecondary }}>
+                <div style={{ fontSize: 12, color: ENCORE.textSecondary, fontVariantNumeric: 'tabular-nums' }}>
                   {drawerUser.email} · {drawerUploads.length} upload(s)
                 </div>
               </div>
@@ -1019,8 +1038,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                 aria-label="Close uploads drawer"
                 onClick={() => setDrawerUser(null)}
                 style={{
-                  width: 36,
-                  height: 36,
+                  width: 44,
+                  height: 44,
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
@@ -1031,7 +1050,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                   justifyContent: 'center',
                 }}
               >
-                <Ionicons name="close" size={20} color="#FFFFFF" />
+                <Ionicons name="close" size={20} color={ENCORE.textPrimary} aria-hidden={true} />
               </button>
             </div>
 
@@ -1044,15 +1063,16 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                   height: 40,
                   borderRadius: 9999,
                   border: 'none',
-                  backgroundColor: ENCORE.accentLive,
-                  color: '#FFFFFF',
-                  fontSize: 13.5,
-                  fontWeight: 800,
+                  backgroundColor: ENCORE.stateDanger,
+                  color: ENCORE.textInverse,
+                  fontSize: 14,
+                  fontWeight: 600,
                   cursor: removingAllForUser ? 'wait' : 'pointer',
+                  opacity: removingAllForUser ? 0.5 : 1,
                 }}
               >
                 {removingAllForUser
-                  ? 'Removing all uploads...'
+                  ? 'Removing all uploads…'
                   : `Remove all ${drawerUploads.length} uploads by user`}
               </button>
             ) : null}
@@ -1071,20 +1091,20 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                       key={key}
                       style={{
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                        borderRadius: 10,
-                        border: '1px solid rgba(255,255,255,0.08)',
-                        padding: 14,
+                        borderRadius: 8,
+                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        padding: 16,
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 10,
+                        gap: 12,
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
                         <div>
-                          <div style={{ fontSize: 11, fontWeight: 800, color: ENCORE.accentGreen }}>
+                          <div style={{ fontSize: 11, fontWeight: 600, color: ENCORE.textSecondary }}>
                             {item.kind.toUpperCase()} · {item.status}
                           </div>
-                          <div style={{ fontSize: 14.5, fontWeight: 700, marginTop: 2 }}>{item.title}</div>
+                          <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>{item.title}</div>
                         </div>
                         <button
                           type="button"
@@ -1095,15 +1115,16 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                             padding: '0 12px',
                             borderRadius: 9999,
                             border: 'none',
-                            backgroundColor: ENCORE.accentLive,
-                            color: '#FFFFFF',
+                            backgroundColor: ENCORE.stateDanger,
+                            color: ENCORE.textInverse,
                             fontSize: 12,
-                            fontWeight: 800,
+                            fontWeight: 600,
                             cursor: isDeleting ? 'wait' : 'pointer',
+                            opacity: isDeleting ? 0.5 : 1,
                             flexShrink: 0,
                           }}
                         >
-                          {isDeleting ? '...' : item.status === 'pending_ia_delete' ? 'Retry IA' : 'Remove'}
+                          {isDeleting ? '…' : item.status === 'pending_ia_delete' ? 'Retry IA' : 'Remove'}
                         </button>
                       </div>
                       {item.kind === 'audio' && item.previewAudioUrl ? (
@@ -1113,9 +1134,9 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           href={item.pdfUrl}
                           target="_blank"
                           rel="noreferrer"
-                          style={{ fontSize: 12.5, color: ENCORE.accentVerified, fontWeight: 700 }}
+                          style={{ fontSize: 12, color: ENCORE.accentVerified, fontWeight: 600 }}
                         >
-                          Open PDF manuscript →
+                          Open PDF manuscript
                         </a>
                       ) : null}
                     </div>

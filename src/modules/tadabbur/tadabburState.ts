@@ -1,9 +1,7 @@
 /**
  * Taffarus Tadabbur — Dual Theme Tokens & Persistent Reader State
  *
- * Dark Mode: Matte black (#0D0E0E), elevated (#141515), 1px hairlines rgba(255,255,255,0.07)
- * Light Mode: Warm book-paper (#FAF9F6), elevated (#FFFFFF), ink (#111212), hairlines rgba(17,18,18,0.08)
- * Accent: Teal (#14B8A6) strictly as accent only (active tab underline, spoken word highlight, active toggle dot)
+ * Neutral controls follow the app theme. Classical readers have separate paper choices.
  */
 
 import { safeParseJsonArray } from '../../types/fetchResult';
@@ -36,40 +34,40 @@ export interface TadabburThemeTokens {
 export const TADABBUR_PALETTE: Record<TadabburColorScheme, TadabburThemeTokens> = {
   dark: {
     mode: 'dark',
-    bg: '#0D0E0E',
-    surface: '#141515',
-    surfaceSubtle: '#1A1C1C',
+    bg: '#0F0F10',
+    surface: '#18181A',
+    surfaceSubtle: '#222225',
     border: 'rgba(255, 255, 255, 0.07)',
     borderStrong: 'rgba(255, 255, 255, 0.14)',
-    text: '#F2F2F0',
-    textSecondary: '#A4A8A8',
-    textMuted: '#6F7474',
-    accent: '#14B8A6',
-    accentText: '#14B8A6',
-    accentSoft: 'rgba(20, 184, 166, 0.14)',
+    text: '#F4F4F5',
+    textSecondary: '#A1A1AA',
+    textMuted: '#8E8E96',
+    accent: '#F4F4F5',
+    accentText: '#F4F4F5',
+    accentSoft: 'rgba(244, 244, 245, 0.12)',
     modalBackdrop: 'rgba(0, 0, 0, 0.6)',
-    floatingBg: '#181A1A',
-    floatingText: '#F2F2F0',
+    floatingBg: '#222225',
+    floatingText: '#F4F4F5',
     floatingBorder: 'rgba(255, 255, 255, 0.11)',
     dangerText: '#F4A39B',
     dangerBg: 'rgba(185, 58, 48, 0.14)',
   },
   light: {
     mode: 'light',
-    bg: '#FAF9F6',
+    bg: '#F4F4F2',
     surface: '#FFFFFF',
-    surfaceSubtle: '#F3F1EC',
+    surfaceSubtle: '#ECECE8',
     border: 'rgba(17, 18, 18, 0.08)',
     borderStrong: 'rgba(17, 18, 18, 0.16)',
-    text: '#111212',
-    textSecondary: '#4E5252',
-    textMuted: '#787C7C',
-    accent: '#14B8A6',
-    accentText: '#0F766E',
-    accentSoft: 'rgba(20, 184, 166, 0.12)',
+    text: '#111111',
+    textSecondary: '#4A4A4D',
+    textMuted: '#5E5E63',
+    accent: '#111111',
+    accentText: '#111111',
+    accentSoft: 'rgba(17, 17, 17, 0.08)',
     modalBackdrop: 'rgba(17, 18, 18, 0.45)',
     floatingBg: '#FFFFFF',
-    floatingText: '#111212',
+    floatingText: '#111111',
     floatingBorder: 'rgba(17, 18, 18, 0.12)',
     dangerText: '#991B1B',
     dangerBg: 'rgba(185, 28, 28, 0.08)',

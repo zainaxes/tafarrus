@@ -4,7 +4,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE, Z_INDEX } from '../../constants/encoreTheme';
 import { getPlatform, isTauriDesktop } from '../../platform/detect';
 import { useVoiceSearch } from '../../hooks/useVoiceSearch';
-import { LAWAIH_TOKENS } from '../../theme/tokens';
+import {
+  applyWebThemeMode,
+  LAWAIH_TOKENS,
+  TaffarusThemeMode,
+} from '../../theme/tokens';
+import { useWebThemeMode } from '../../theme/useWebThemeMode';
 
 const LAWAIH_MARK_NATIVE = require('../../assets/images/lawaih-logo.png');
 
@@ -91,6 +96,13 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
   onSignOut,
   compact = false,
 }) => {
+  const themeMode = useWebThemeMode();
+
+  const handleToggleTheme = () => {
+    const next: TaffarusThemeMode = themeMode === 'light' ? 'dark' : 'light';
+    applyWebThemeMode(next);
+  };
+
   if (Platform.OS !== 'web') return null;
 
   return (
@@ -116,10 +128,10 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
           justifyContent: 'center',
           cursor: 'pointer',
           color: isProfileOpen ? ENCORE.textPrimary : ENCORE.textSecondary,
-          transition: 'background-color 150ms ease',
+          transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
         }}
       >
-        <Ionicons name="person-circle-outline" size={20} color="currentColor" />
+        <Ionicons name="person-circle-outline" size={20} color="currentColor" aria-hidden={true} />
       </button>
 
       {isProfileOpen ? (
@@ -135,7 +147,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
             backgroundColor: ENCORE.bgCharcoal,
             borderRadius: ENCORE.radiusCard,
             padding: 4,
-            boxShadow: '0 16px 32px rgba(0,0,0,0.6)',
+            boxShadow: ENCORE.shadowLg,
             border: `1px solid ${ENCORE.borderSubtle}`,
             zIndex: Z_INDEX.POPOVER_MENU,
           }}
@@ -146,7 +158,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 padding: '8px 12px',
                 borderBottom: `1px solid ${ENCORE.borderSubtle}`,
                 marginBottom: 4,
-                fontSize: 11.5,
+                fontSize: 12,
                 color: ENCORE.textSecondary,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
@@ -169,26 +181,21 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
             className="encore-sidebar-row"
             style={{
               width: '100%',
-              padding: '10px 12px',
+              padding: '8px 12px',
               borderRadius: 6,
-              border: '1px solid rgba(52, 136, 136, 0.35)',
-              background: 'rgba(52, 136, 136, 0.16)',
+              border: `1px solid ${ENCORE.borderStrong}`,
+              background: ENCORE.bgSurface,
               color: ENCORE.textPrimary,
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
+              gap: 8,
               textAlign: 'left',
               cursor: 'pointer',
               marginBottom: 4,
             }}
           >
-            <Ionicons name="cloud-upload-outline" size={17} color="#6FB3B3" />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700 }}>Upload</div>
-              <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                Creator Studio &amp; submissions
-              </div>
-            </div>
+            <Ionicons name="cloud-upload-outline" size={17} color={ENCORE.textPrimary} aria-hidden={true} />
+            <div style={{ fontSize: 13, fontWeight: 600 }}>Upload</div>
           </button>
 
           {!isSignedIn ? (
@@ -204,25 +211,20 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 className="encore-sidebar-row"
                 style={{
                   width: '100%',
-                  padding: '10px 12px',
+                  padding: '8px 12px',
                   borderRadius: 4,
                   border: 'none',
                   background: 'transparent',
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 8,
                   textAlign: 'left',
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="log-in-outline" size={17} color="#6FB3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Sign In</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Sync likes &amp; bookmarks
-                  </div>
-                </div>
+                <Ionicons name="log-in-outline" size={17} color={ENCORE.textPrimary} aria-hidden={true} />
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Sign in</div>
               </button>
 
               <button
@@ -236,25 +238,20 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 className="encore-sidebar-row"
                 style={{
                   width: '100%',
-                  padding: '10px 12px',
+                  padding: '8px 12px',
                   borderRadius: 4,
                   border: 'none',
                   background: 'transparent',
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 8,
                   textAlign: 'left',
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="person-add-outline" size={17} color="#B3B3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Create Account</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Free personal library sync
-                  </div>
-                </div>
+                <Ionicons name="person-add-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Create account</div>
               </button>
 
               <button
@@ -267,25 +264,20 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 className="encore-sidebar-row"
                 style={{
                   width: '100%',
-                  padding: '10px 12px',
+                  padding: '8px 12px',
                   borderRadius: 4,
                   border: 'none',
                   background: 'transparent',
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 8,
                   textAlign: 'left',
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="person-circle-outline" size={17} color="#B3B3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Profile &amp; Studio</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Account &amp; creator hub
-                  </div>
-                </div>
+                <Ionicons name="person-circle-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Profile &amp; studio</div>
               </button>
 
               <div style={{ height: 1, backgroundColor: ENCORE.borderSubtle, margin: '4px 8px' }} />
@@ -300,25 +292,20 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 className="encore-sidebar-row"
                 style={{
                   width: '100%',
-                  padding: '10px 12px',
+                  padding: '8px 12px',
                   borderRadius: 4,
                   border: 'none',
                   background: 'transparent',
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 8,
                   textAlign: 'left',
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="settings-outline" size={17} color="#B3B3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Settings</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Playback &amp; preferences
-                  </div>
-                </div>
+                <Ionicons name="settings-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Settings</div>
               </button>
 
               {onOpenLawaihPlus ? (
@@ -332,21 +319,21 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                   className="encore-sidebar-row"
                   style={{
                     width: '100%',
-                    padding: '10px 12px',
+                    padding: '8px 12px',
                     borderRadius: 4,
                     border: 'none',
                     background: 'transparent',
                     color: ENCORE.textPrimary,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 8,
                     textAlign: 'left',
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name="sparkles-outline" size={17} color="#B3B3B3" />
+                  <Ionicons name="sparkles-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700 }}>Taffarus Plus</div>
+                    <div style={{ fontSize: 13, fontWeight: 600 }}>Taffarus Plus</div>
                     <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>Coming soon</div>
                   </div>
                 </button>
@@ -364,25 +351,20 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 className="encore-sidebar-row"
                 style={{
                   width: '100%',
-                  padding: '10px 12px',
+                  padding: '8px 12px',
                   borderRadius: 4,
                   border: 'none',
                   background: 'transparent',
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 8,
                   textAlign: 'left',
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="person-circle-outline" size={17} color="#B3B3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Studio &amp; My Profile</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Manage uploads &amp; profile
-                  </div>
-                </div>
+                <Ionicons name="person-circle-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Profile &amp; studio</div>
               </button>
 
               <button
@@ -395,25 +377,20 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 className="encore-sidebar-row"
                 style={{
                   width: '100%',
-                  padding: '10px 12px',
+                  padding: '8px 12px',
                   borderRadius: 4,
                   border: 'none',
                   background: 'transparent',
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 8,
                   textAlign: 'left',
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="bar-chart-outline" size={17} color="#B3B3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Reflection Recap</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Your listening journey
-                  </div>
-                </div>
+                <Ionicons name="bar-chart-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Reflection recap</div>
               </button>
 
               {onOpenLawaihPlus ? (
@@ -427,21 +404,21 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                   className="encore-sidebar-row"
                   style={{
                     width: '100%',
-                    padding: '10px 12px',
+                    padding: '8px 12px',
                     borderRadius: 4,
                     border: 'none',
                     background: 'transparent',
                     color: ENCORE.textPrimary,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 8,
                     textAlign: 'left',
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name="sparkles-outline" size={17} color="#B3B3B3" />
+                  <Ionicons name="sparkles-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700 }}>Taffarus Plus</div>
+                    <div style={{ fontSize: 13, fontWeight: 600 }}>Taffarus Plus</div>
                     <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>Coming soon</div>
                   </div>
                 </button>
@@ -457,25 +434,20 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 className="encore-sidebar-row"
                 style={{
                   width: '100%',
-                  padding: '10px 12px',
+                  padding: '8px 12px',
                   borderRadius: 4,
                   border: 'none',
                   background: 'transparent',
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 8,
                   textAlign: 'left',
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="settings-outline" size={17} color="#B3B3B3" />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Settings</div>
-                  <div style={{ fontSize: 11, color: ENCORE.textSecondary }}>
-                    Playback &amp; preferences
-                  </div>
-                </div>
+                <Ionicons name="settings-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Settings</div>
               </button>
 
               {onSignOut ? (
@@ -489,20 +461,20 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                   className="encore-sidebar-row"
                   style={{
                     width: '100%',
-                    padding: '10px 12px',
+                    padding: '8px 12px',
                     borderRadius: 4,
                     border: 'none',
                     background: 'transparent',
-                    color: '#FCA5A5',
+                    color: ENCORE.stateDanger,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 8,
                     textAlign: 'left',
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name="log-out-outline" size={17} color="#FCA5A5" />
-                  <div style={{ fontSize: 13, fontWeight: 700 }}>Sign Out</div>
+                  <Ionicons name="log-out-outline" size={17} color={ENCORE.stateDanger} aria-hidden={true} />
+                  <div style={{ fontSize: 13, fontWeight: 600 }}>Sign out</div>
                 </button>
               ) : null}
             </>
@@ -592,6 +564,13 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [inputRef]);
 
+  const themeMode = useWebThemeMode();
+
+  const handleToggleTheme = () => {
+    const next: TaffarusThemeMode = themeMode === 'light' ? 'dark' : 'light';
+    applyWebThemeMode(next);
+  };
+
   if (Platform.OS !== 'web') return null;
 
   const isMacDesktop = isTauriDesktop() && getPlatform() === 'macos';
@@ -641,13 +620,13 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           }}
           className="encore-icon-hover lawaih-tooltip"
           style={{
-            marginLeft: 6,
+            marginLeft: 8,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
             textDecoration: 'none',
             flexShrink: 0,
-            transition: 'transform 160ms ease, opacity 160ms ease',
+            transition: `transform ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}, opacity ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}`,
           }}
         >
           <LawaihMarkSvg size={38} />
@@ -679,7 +658,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             marginLeft: 8,
           }}
         >
-          <Ionicons name="chevron-back" size={18} color="currentColor" />
+          <Ionicons name="chevron-back" size={18} color="currentColor" aria-hidden={true} />
         </button>
 
         <button
@@ -707,7 +686,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             opacity: canGoForward ? 1 : 0.45,
           }}
         >
-          <Ionicons name="chevron-forward" size={18} color="currentColor" />
+          <Ionicons name="chevron-forward" size={18} color="currentColor" aria-hidden={true} />
         </button>
       </div>
 
@@ -727,14 +706,14 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           style={{
             flex: 1,
             height: 48,
-            borderRadius: 500,
+            borderRadius: 9999,
             backgroundColor: ENCORE.bgElevated,
-            padding: '0 14px',
+            padding: '0 16px',
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
-            border: '2px solid transparent',
-            transition: 'background-color 150ms ease, border-color 150ms ease',
+            gap: 8,
+            border: focused ? `2px solid ${ENCORE.borderFocus}` : '2px solid transparent',
+            transition: `background-color ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}, border-color ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}`,
             minWidth: 0,
           }}
         >
@@ -742,6 +721,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             name="search"
             size={20}
             color={focused ? ENCORE.textPrimary : ENCORE.textSecondary}
+            aria-hidden={true}
           />
           <input
             ref={inputRef as any}
@@ -753,7 +733,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             }}
             onBlur={() => setFocused(false)}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search audio, videos, books, or Tadabbur..."
+            placeholder="Search audio, videos, books, or Tadabbur…"
             aria-label="Search audio, videos, books, or Tadabbur"
             style={{
               flex: 1,
@@ -762,7 +742,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
               border: 'none',
               outline: 'none',
               color: ENCORE.textPrimary,
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: 400,
             }}
           />
@@ -773,15 +753,15 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             onClick={() => (voice.listening ? voice.stopVoiceSearch() : voice.startVoiceSearch())}
             className="encore-icon-hover"
             style={{
-              background: voice.listening ? 'rgba(52, 136, 136, 0.22)' : 'transparent',
+              background: voice.listening ? ENCORE.bgSurfaceHover : 'transparent',
               border: 'none',
               borderRadius: '50%',
-              padding: 5,
+              padding: 4,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              color: voice.listening || voice.processing ? '#6FB3B3' : ENCORE.textSecondary,
+              color: voice.listening || voice.processing ? ENCORE.textPrimary : ENCORE.textSecondary,
               flexShrink: 0,
             }}
           >
@@ -789,13 +769,14 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
               name={voice.listening ? 'mic' : 'mic-outline'}
               size={19}
               color="currentColor"
+              aria-hidden={true}
             />
           </button>
           <div
             style={{
               width: 1,
               height: 22,
-              backgroundColor: '#7C7C7C',
+              backgroundColor: ENCORE.borderStrong,
               flexShrink: 0,
             }}
           />
@@ -818,14 +799,14 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
                 color: ENCORE.textSecondary,
               }}
             >
-              <Ionicons name="close" size={20} color="currentColor" />
+              <Ionicons name="close" size={20} color="currentColor" aria-hidden={true} />
             </button>
           ) : (
             <button
               type="button"
-              aria-label="Browse Categories"
-              title="Browse Categories"
-              data-tooltip="Browse Categories"
+              aria-label="Browse categories"
+              title="Browse categories"
+              data-tooltip="Browse categories"
               onClick={() => {
                 closeProfileMenu();
                 onOpenBrowse();
@@ -842,29 +823,57 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
                 color: ENCORE.textSecondary,
               }}
             >
-              <Ionicons name="albums-outline" size={20} color="currentColor" />
+              <Ionicons name="albums-outline" size={20} color="currentColor" aria-hidden={true} />
             </button>
           )}
         </div>
       </div>
 
-      {/* Right Zone: Install App (auto-hidden when PWA installed) + Profile Menu */}
+      {/* Right Zone: Theme Toggle + Install App (auto-hidden when PWA installed) + Profile Menu */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          gap: 10,
+          gap: 8,
           minWidth: 0,
           justifySelf: 'end',
         }}
       >
+        <button
+          type="button"
+          aria-label={themeMode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+          title={themeMode === 'light' ? 'Dark theme' : 'Light theme'}
+          onClick={handleToggleTheme}
+          className="encore-icon-hover"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 34,
+            height: 34,
+            borderRadius: '50%',
+            background: 'transparent',
+            border: `1px solid ${ENCORE.borderSubtle}`,
+            color: ENCORE.textSecondary,
+            cursor: 'pointer',
+            transition: `color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
+          }}
+        >
+          <Ionicons
+            name={themeMode === 'light' ? 'moon-outline' : 'sunny-outline'}
+            size={16}
+            color="currentColor"
+            aria-hidden={true}
+          />
+        </button>
+
         {!isInstalled ? (
           <button
             type="button"
-            aria-label="Install App"
-            title="Install App"
-            data-tooltip="Install App"
+            aria-label="Install app"
+            title="Install app"
+            data-tooltip="Install app"
             onClick={() => {
               closeProfileMenu();
               onInstallApp();
@@ -873,19 +882,19 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
+              gap: 4,
               background: 'transparent',
               border: 'none',
               color: ENCORE.textSecondary,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
-              padding: '6px 8px',
+              padding: '8px',
               whiteSpace: 'nowrap',
-              transition: 'color 150ms ease, transform 150ms ease',
+              transition: `color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, transform ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
             }}
           >
-            <Ionicons name="arrow-down-circle-outline" size={16} color="currentColor" />
+            <Ionicons name="arrow-down-circle-outline" size={16} color="currentColor" aria-hidden={true} />
             <span>Install</span>
           </button>
         ) : null}

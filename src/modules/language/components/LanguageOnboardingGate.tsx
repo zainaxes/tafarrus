@@ -14,6 +14,7 @@
  */
 
 import React, { useState } from 'react';
+import { LAWAIH_TOKENS } from '../../../theme/tokens';
 import { translateAppKey } from '../i18n/useAppT';
 import {
   getAppLanguageMeta,
@@ -106,47 +107,48 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
       style={{
         minHeight: '100dvh',
         width: '100%',
-        backgroundColor: '#0A0B0C',
-        color: '#E5E5E7',
+        backgroundColor: LAWAIH_TOKENS.bgCanvas,
+        color: LAWAIH_TOKENS.textPrimary,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: '24px 16px',
         boxSizing: 'border-box',
-        fontFamily: 'var(--lawaih-font-ui, system-ui, -apple-system, sans-serif)',
+        fontFamily: LAWAIH_TOKENS.fontSans,
       }}
     >
       <div
         style={{
           width: '100%',
           maxWidth: 460,
-          backgroundColor: '#141416',
-          border: '1px solid #242528',
+          backgroundColor: LAWAIH_TOKENS.bgElevated,
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
           borderRadius: 16,
           padding: '24px 20px',
           display: 'flex',
           flexDirection: 'column',
           gap: 20,
+          boxShadow: LAWAIH_TOKENS.shadowMd,
           boxSizing: 'border-box',
         }}
       >
         {/* Minimal Taffarus Mark & Heading */}
-        <header style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <header style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span
               aria-hidden="true"
               style={{
                 width: 28,
                 height: 28,
                 borderRadius: 8,
-                backgroundColor: '#162424',
-                border: '1px solid #348888',
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#348888',
+                color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 flexShrink: 0,
               }}
             >
@@ -158,7 +160,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
               langOverride={draftAppLang}
               as="span"
               style={{
-                color: '#8E9696',
+                color: LAWAIH_TOKENS.textSecondary,
                 fontWeight: 600,
                 fontSize: 13,
               }}
@@ -175,8 +177,8 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
             data-testid="onboarding-title"
             style={{
               margin: 0,
-              color: '#E5E5E7',
-              fontWeight: 700,
+              color: LAWAIH_TOKENS.textHeading,
+              fontWeight: 600,
             }}
           >
             {translateAppKey(draftAppLang, 'onboarding.title')}
@@ -189,8 +191,8 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
             as="p"
             style={{
               margin: 0,
-              color: '#8E9696',
-              fontSize: isDraftAppUrdu ? 14 : 13.5,
+              color: LAWAIH_TOKENS.textSecondary,
+              fontSize: 14,
             }}
           >
             {translateAppKey(draftAppLang, 'onboarding.subtitle')}
@@ -206,7 +208,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
               langOverride={draftAppLang}
               as="span"
               id="lawaih-onb-app-lang-label"
-              style={{ color: '#E5E5E7', fontWeight: 600 }}
+              style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: 600 }}
             >
               {translateAppKey(draftAppLang, 'onboarding.appLanguageLabel')}
             </LocalizedText>
@@ -215,7 +217,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
               role="badge"
               langOverride={draftAppLang}
               as="span"
-              style={{ color: '#8E9696', fontSize: 12 }}
+              style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12 }}
             >
               {translateAppKey(draftAppLang, 'onboarding.appLanguageHint')}
             </LocalizedText>
@@ -228,7 +230,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
             style={{
               display: 'flex',
               flexWrap: 'wrap',
-              gap: 10,
+              gap: 8,
             }}
           >
             {enabledAppLanguages.map((lang) => (
@@ -252,7 +254,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
               langOverride={draftAppLang}
               as="span"
               id="lawaih-onb-content-lang-label"
-              style={{ color: '#E5E5E7', fontWeight: 600 }}
+              style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: 600 }}
             >
               {translateAppKey(draftAppLang, 'onboarding.contentLanguageLabel')}
             </LocalizedText>
@@ -261,7 +263,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
               role="badge"
               langOverride={draftAppLang}
               as="span"
-              style={{ color: '#8E9696', fontSize: 12 }}
+              style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12 }}
             >
               {translateAppKey(draftAppLang, 'onboarding.contentLanguageHint')}
             </LocalizedText>
@@ -274,7 +276,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
             style={{
               display: 'flex',
               flexWrap: 'wrap',
-              gap: 10,
+              gap: 8,
             }}
           >
             {enabledContentLanguages.map((lang) => (
@@ -294,10 +296,10 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
           data-testid="onboarding-live-preview"
           aria-label={translateAppKey(draftAppLang, 'onboarding.previewLabel')}
           style={{
-            backgroundColor: '#1C1D20',
-            border: '1px solid #242528',
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             borderRadius: 12,
-            padding: '14px 16px',
+            padding: 16,
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
@@ -317,7 +319,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
               role="badge"
               langOverride={draftAppLang}
               as="span"
-              style={{ color: '#8E9696', fontWeight: 600 }}
+              style={{ color: LAWAIH_TOKENS.textSecondary, fontWeight: 600 }}
             >
               {translateAppKey(draftAppLang, 'onboarding.previewLabel')}
             </LocalizedText>
@@ -325,7 +327,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
               dir="ltr"
               style={{
                 fontSize: 11,
-                color: '#8E9696',
+                color: LAWAIH_TOKENS.textSecondary,
                 fontVariantNumeric: 'tabular-nums',
                 unicodeBidi: 'isolate',
               }}
@@ -343,7 +345,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
             data-testid="onboarding-preview-quran"
             style={{
               margin: 0,
-              color: '#E5E5E7',
+              color: LAWAIH_TOKENS.textPrimary,
               textAlign: 'right',
               width: '100%',
             }}
@@ -368,7 +370,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
               data-testid="onboarding-preview-translation"
               style={{
                 margin: 0,
-                color: '#B3BABA',
+                color: LAWAIH_TOKENS.textSecondary,
                 textAlign: resolvedPreview.dir === 'rtl' ? 'right' : 'left',
               }}
             >
@@ -377,7 +379,7 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
           </ContentDirectionIsland>
         </section>
 
-        {/* Primary Deep Ceramic Teal CTA */}
+        {/* Primary CTA */}
         <button
           type="button"
           data-testid="onboarding-continue-btn"
@@ -385,11 +387,11 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
           style={{
             width: '100%',
             minHeight: 48,
-            padding: '10px 18px',
-            borderRadius: 10,
-            border: '1px solid #348888',
-            backgroundColor: '#348888',
-            color: '#0A0B0C',
+            padding: '12px 16px',
+            borderRadius: 8,
+            border: `1px solid ${LAWAIH_TOKENS.accentPrimary}`,
+            backgroundColor: LAWAIH_TOKENS.accentPrimary,
+            color: LAWAIH_TOKENS.accentOnPrimary,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
@@ -405,8 +407,8 @@ export const LanguageOnboardingGate: React.FC<LanguageOnboardingGateProps> = ({
             langOverride={draftAppLang}
             as="span"
             style={{
-              color: '#0A0B0C',
-              fontWeight: 700,
+              color: LAWAIH_TOKENS.accentOnPrimary,
+              fontWeight: 600,
               minHeight: isDraftAppUrdu ? 32 : undefined,
               paddingTop: isDraftAppUrdu ? 2 : 0,
               paddingBottom: isDraftAppUrdu ? 2 : 0,

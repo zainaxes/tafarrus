@@ -89,6 +89,7 @@ import {
   type GlobalQuranReaderPrefs,
 } from '../quran';
 
+import { ENCORE, LAWAIH_TOKENS, MOTION, RADIUS, TABULAR_NUMS_STYLE } from '../../constants/encoreTheme';
 import {
   ARABIC_FONT,
   CURSOR_PERSIST_THROTTLE_MS,
@@ -881,7 +882,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
       };
 
       audio.onerror = () => {
-        setReciteError('Recitation audio could not be loaded for this verse.');
+        setReciteError('Recitation audio failed to load for this verse.');
         stopContinuousAudioElement();
         const paused = transitionManualPause(audioMachineRef.current, captureExactContinuousCursor());
         audioMachineRef.current = paused;
@@ -1925,10 +1926,10 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
     return (
       <ScrollView style={{ flex: 1, backgroundColor: palette.bg, padding: 24 }}>
         <Text style={{ color: palette.text, fontSize: 18, fontWeight: '600' }}>
-          {pack ? `${pack.name_en} · ${pack.name_ar}` : 'Loading Mushaf...'}
+          {pack ? `${pack.name_en} · ${pack.name_ar}` : 'Loading Mushaf…'}
         </Text>
         {(currentPage?.ayahs || []).map((a) => (
-          <View key={a.key} style={{ paddingVertical: 14 }}>
+          <View key={a.key} style={{ paddingVertical: 12 }}>
             <Text style={{ color: palette.text, fontSize: 28, textAlign: 'right' }}>
               {a.text_uthmani} ﴿{toArabicIndicDigits(a.ayah)}﴾
             </Text>
@@ -1982,26 +1983,25 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
           userSelect: 'none',
           WebkitUserSelect: 'none',
           WebkitTouchCallout: 'none',
-          '--tadabbur-return-glow':
-            theme === 'dark' ? 'rgba(217, 165, 65, 0.24)' : 'rgba(217, 165, 65, 0.22)',
+          '--tadabbur-return-glow': LAWAIH_TOKENS.accentRing,
         } as React.CSSProperties
       }
     >
-      {/* Subtle 2.5s warm return orientation highlight (honors prefers-reduced-motion) */}
+      {/* Subtle 2.5s return orientation highlight (honors prefers-reduced-motion) */}
       <style>{`
         .tadabbur-return-highlight {
           border-radius: 6px;
           animation: tadabbur-return-pulse 2.5s ease-out forwards;
         }
         @keyframes tadabbur-return-pulse {
-          0%   { background-color: var(--tadabbur-return-glow, rgba(217, 165, 65, 0.24)); }
-          35%  { background-color: var(--tadabbur-return-glow, rgba(217, 165, 65, 0.16)); }
+          0%   { background-color: var(--tadabbur-return-glow, var(--taffarus-accent-ring)); }
+          35%  { background-color: var(--tadabbur-return-glow, var(--taffarus-accent-ring)); }
           100% { background-color: transparent; }
         }
         @media (prefers-reduced-motion: reduce) {
           .tadabbur-return-highlight {
             animation: none;
-            outline: 1.5px solid var(--tadabbur-return-glow, rgba(217, 165, 65, 0.65));
+            outline: 1.5px solid var(--taffarus-border-focus);
             outline-offset: 2px;
           }
         }
@@ -2012,11 +2012,11 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
         style={{
           width: '100%',
           maxWidth: 880,
-          padding: '14px clamp(14px, 4vw, 28px) 0',
+          padding: '12px clamp(16px, 4vw, 28px) 0',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 8,
           flexWrap: 'wrap',
           boxSizing: 'border-box',
         }}
@@ -2032,11 +2032,11 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
           style={{
             background: 'transparent',
             border: 'none',
-            padding: '6px 0',
+            padding: '8px 0',
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'baseline',
-            gap: 10,
+            gap: 8,
             color: palette.text,
             textAlign: 'start',
           }}
@@ -2061,6 +2061,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               className="tabular-nums"
               data-testid="mushaf-page-indicator"
               style={{
+                ...TABULAR_NUMS_STYLE,
                 fontSize: 12,
                 color: palette.textMuted,
               }}
@@ -2081,7 +2082,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             maxWidth: '100%',
             boxSizing: 'border-box',
             gap: 2,
-            padding: 3,
+            padding: 4,
             borderRadius: 8,
             backgroundColor: palette.surface,
             border: `1px solid ${palette.border}`,
@@ -2103,7 +2104,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             }}
             style={{
               height: 30,
-              padding: '0 10px',
+              padding: '0 12px',
               border: 'none',
               borderRadius: 6,
               backgroundColor: translationOn ? palette.surfaceSubtle : 'transparent',
@@ -2113,15 +2114,16 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
+              gap: 8,
             }}
           >
             <span
+              aria-hidden="true"
               style={{
                 width: 5,
                 height: 5,
-                borderRadius: 99,
-                backgroundColor: translationOn ? palette.accent : palette.borderStrong,
+                borderRadius: RADIUS.pill,
+                backgroundColor: translationOn ? ENCORE.accentPrimary : palette.borderStrong,
               }}
             />
             <span>Translation</span>
@@ -2163,11 +2165,11 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                   }}
                   style={{
                     height: 26,
-                    padding: '0 7px',
+                    padding: '0 8px',
                     border: 'none',
                     borderRadius: 4,
                     background: 'transparent',
-                    color: active ? palette.accentText : palette.textMuted,
+                    color: active ? ENCORE.textPrimary : palette.textMuted,
                     fontSize: 11,
                     fontWeight: active ? 600 : 500,
                     cursor: 'pointer',
@@ -2196,7 +2198,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 borderLeft: `1px solid ${palette.border}`,
                 borderRadius: 4,
                 background: 'transparent',
-                color: palette.accentText,
+                color: ENCORE.textPrimary,
                 fontSize: 11,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -2209,7 +2211,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             <button
               type="button"
               data-testid="mushaf-offline-packs-trigger"
-              title="Manage Offline Quran Language Packs"
+              title="Manage offline Quran language packs"
               onClick={() => {
                 setSurahPickerOpen(false);
                 setQariPickerOpen(false);
@@ -2241,7 +2243,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             onClick={handleMainReciteToggle}
             style={{
               height: 30,
-              padding: '0 11px',
+              padding: '0 12px',
               border: 'none',
               borderRadius: 6,
               backgroundColor: isContinuousPlaying ? palette.surfaceSubtle : 'transparent',
@@ -2251,20 +2253,21 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
+              gap: 8,
             }}
           >
             <span
+              aria-hidden="true"
               style={{
                 width: 6,
                 height: 6,
-                borderRadius: 99,
+                borderRadius: RADIUS.pill,
                 backgroundColor: isContinuousPlaying
-                  ? palette.accent
+                  ? ENCORE.accentPrimary
                   : hasSavedCursorOnPage
                     ? 'transparent'
                     : palette.borderStrong,
-                border: hasSavedCursorOnPage ? `1.5px solid ${palette.accent}` : 'none',
+                border: hasSavedCursorOnPage ? `1.5px solid ${ENCORE.accentPrimary}` : 'none',
                 boxSizing: 'border-box',
               }}
             />
@@ -2283,7 +2286,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               onClick={handleExplicitRestart}
               style={{
                 height: 26,
-                padding: '0 7px',
+                padding: '0 8px',
                 border: 'none',
                 borderInlineStart: `1px solid ${palette.border}`,
                 background: 'transparent',
@@ -2317,7 +2320,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 border: 'none',
                 borderInlineStart: `1px solid ${palette.border}`,
                 background: 'transparent',
-                color: qariPickerOpen ? palette.accentText : palette.textMuted,
+                color: qariPickerOpen ? ENCORE.textPrimary : palette.textMuted,
                 fontSize: 11,
                 fontWeight: 500,
                 cursor: 'pointer',
@@ -2352,7 +2355,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               borderInlineStart: `1px solid ${palette.border}`,
               background: 'transparent',
               color: continuity.progressState.reminderPrefs.enabled
-                ? palette.accentText
+                ? ENCORE.textPrimary
                 : palette.textMuted,
               cursor: 'pointer',
               display: 'inline-flex',
@@ -2384,8 +2387,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                   right: 5,
                   width: 5,
                   height: 5,
-                  borderRadius: 99,
-                  backgroundColor: palette.accent,
+                  borderRadius: RADIUS.pill,
+                  backgroundColor: ENCORE.accentPrimary,
                   pointerEvents: 'none',
                 }}
               />
@@ -2430,7 +2433,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             Loading page…
           </div>
         ) : error ? (
-          <div style={{ margin: 'auto 0', textAlign: 'center', color: palette.dangerText, fontSize: 13 }}>
+          <div style={{ margin: 'auto 0', textAlign: 'center', color: ENCORE.stateDanger, fontSize: 13 }}>
             {error}
           </div>
         ) : pack && currentPage ? (
@@ -2510,7 +2513,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                                   pointerEvents: 'none',
                                   color: palette.textMuted,
                                   fontSize: '0.88em',
-                                  marginInlineEnd: 3,
+                                  marginInlineEnd: 4,
                                 }}
                               >
                                 {word.waqf_before}
@@ -2532,18 +2535,18 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                               style={{
                                 cursor: 'pointer',
                                 borderRadius: 4,
-                                padding: '0 3px',
-                                transition: 'color 110ms ease, background-color 110ms ease',
+                                padding: '0 4px',
+                                transition: `color ${MOTION.fast}ms ${MOTION.easing}, background-color ${MOTION.fast}ms ${MOTION.easing}`,
                                 color:
                                   isContinuousSpoken || isScopedSpoken
-                                    ? palette.accent
+                                    ? ENCORE.textEmphasis
                                     : palette.text,
                                 backgroundColor: isScopedSpoken
-                                  ? 'rgba(20, 184, 166, 0.22)'
+                                  ? LAWAIH_TOKENS.accentRing
                                   : isWordSelected
-                                    ? palette.accentSoft
+                                    ? ENCORE.bgSurfaceHover
                                     : isContinuousSpoken
-                                      ? 'rgba(20, 184, 166, 0.08)'
+                                      ? ENCORE.bgSurface
                                       : undefined,
                               }}
                             >
@@ -2567,7 +2570,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                         );
                       })}
 
-                      {/* Ayah Ending Symbol ﴿١﴾ with Zero-Shift Absolute Gold Stop Badge */}
+                      {/* Ayah Ending Symbol ﴿١﴾ with Zero-Shift Absolute Stop Badge */}
                       <button
                         type="button"
                         data-testid={`mushaf-ayah-num-${ayah.key}`}
@@ -2586,15 +2589,15 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                           lineHeight: 1.2,
                           background: 'transparent',
                           border: 'none',
-                          padding: '2px 5px',
+                          padding: '2px 4px',
                           marginInline: 2,
                           cursor: 'pointer',
                           fontFamily: ARABIC_FONT,
                           fontSize: '0.68em',
                           color: isMarkedStop
-                            ? '#D9A541'
+                            ? ENCORE.accentPrimary
                             : isAyahReciting
-                              ? palette.accent
+                              ? ENCORE.textPrimary
                               : palette.textMuted,
                           verticalAlign: 'middle',
                         }}
@@ -2610,9 +2613,9 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                               right: 0,
                               width: 6,
                               height: 6,
-                              borderRadius: 99,
-                              backgroundColor: '#D9A541',
-                              boxShadow: '0 0 0 2px rgba(217, 165, 65, 0.26)',
+                              borderRadius: RADIUS.pill,
+                              backgroundColor: ENCORE.accentPrimary,
+                              boxShadow: ENCORE.shadowSm,
                               pointerEvents: 'none',
                             }}
                           />
@@ -2623,7 +2626,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 })}
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
                 {currentPage.ayahs.map((ayah) => {
                   const isAyahReciting = isContinuousPlaying && activeReciteAyahKey === ayah.key;
                   const isMarkedStop = continuity.isAyahMarkedStop(ayah.surah, ayah.ayah);
@@ -2679,7 +2682,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                                     pointerEvents: 'none',
                                     color: palette.textMuted,
                                     fontSize: '0.88em',
-                                    marginInlineEnd: 3,
+                                    marginInlineEnd: 4,
                                   }}
                                 >
                                   {word.waqf_before}
@@ -2701,18 +2704,18 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                                 style={{
                                   cursor: 'pointer',
                                   borderRadius: 4,
-                                  padding: '0 3px',
-                                  transition: 'color 110ms ease, background-color 110ms ease',
+                                  padding: '0 4px',
+                                  transition: `color ${MOTION.fast}ms ${MOTION.easing}, background-color ${MOTION.fast}ms ${MOTION.easing}`,
                                   color:
                                     isContinuousSpoken || isScopedSpoken
-                                      ? palette.accent
+                                      ? ENCORE.textEmphasis
                                       : palette.text,
                                   backgroundColor: isScopedSpoken
-                                    ? 'rgba(20, 184, 166, 0.22)'
+                                    ? LAWAIH_TOKENS.accentRing
                                     : isWordSelected
-                                      ? palette.accentSoft
+                                      ? ENCORE.bgSurfaceHover
                                       : isContinuousSpoken
-                                        ? 'rgba(20, 184, 166, 0.08)'
+                                        ? ENCORE.bgSurface
                                         : undefined,
                                 }}
                               >
@@ -2758,9 +2761,9 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                             fontFamily: ARABIC_FONT,
                             fontSize: '0.68em',
                             color: isMarkedStop
-                              ? '#D9A541'
+                              ? ENCORE.accentPrimary
                               : isAyahReciting
-                                ? palette.accent
+                                ? ENCORE.textPrimary
                                 : palette.textMuted,
                             verticalAlign: 'middle',
                           }}
@@ -2776,9 +2779,9 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                                 right: 0,
                                 width: 6,
                                 height: 6,
-                                borderRadius: 99,
-                                backgroundColor: '#D9A541',
-                                boxShadow: '0 0 0 2px rgba(217, 165, 65, 0.26)',
+                                borderRadius: RADIUS.pill,
+                                backgroundColor: ENCORE.accentPrimary,
+                                boxShadow: ENCORE.shadowSm,
                                 pointerEvents: 'none',
                               }}
                             />
@@ -2799,7 +2802,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                                 data-testid={`mushaf-translation-${ayah.key}`}
                                 {...getScriptContainerProps(activeLang)}
                                 style={{
-                                  marginTop: 10,
+                                  marginTop: 12,
                                   ...getScriptTextStyle(activeLang),
                                   color: palette.textSecondary,
                                 }}
@@ -2809,8 +2812,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                             ) : (
                               <div
                                 style={{
-                                  marginTop: 10,
-                                  fontSize: 12.5,
+                                  marginTop: 12,
+                                  fontSize: 13,
                                   color: palette.textMuted,
                                 }}
                               >
@@ -2861,11 +2864,12 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
 
             {reciteError ? (
               <div
+                role="alert"
                 style={{
                   marginTop: 16,
                   textAlign: 'center',
                   fontSize: 12,
-                  color: palette.dangerText,
+                  color: ENCORE.stateDanger,
                 }}
               >
                 {reciteError}
@@ -2903,12 +2907,12 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               zIndex: 44,
               width: 16,
               height: 16,
-              borderRadius: '0 99px 99px 99px',
+              borderRadius: '0 9999px 9999px 9999px',
               border: `2px solid ${palette.bg}`,
-              backgroundColor: palette.accent,
+              backgroundColor: ENCORE.accentPrimary,
               cursor: 'ew-resize',
               padding: 0,
-              boxShadow: '0 3px 10px rgba(0,0,0,0.35)',
+              boxShadow: ENCORE.shadowSm,
               touchAction: 'none',
             }}
           />
@@ -2937,12 +2941,12 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               zIndex: 44,
               width: 16,
               height: 16,
-              borderRadius: '99px 0 99px 99px',
+              borderRadius: '9999px 0 9999px 9999px',
               border: `2px solid ${palette.bg}`,
-              backgroundColor: palette.accent,
+              backgroundColor: ENCORE.accentPrimary,
               cursor: 'ew-resize',
               padding: 0,
-              boxShadow: '0 3px 10px rgba(0,0,0,0.35)',
+              boxShadow: ENCORE.shadowSm,
               touchAction: 'none',
             }}
           />
@@ -2954,7 +2958,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
         style={{
           width: '100%',
           maxWidth: 880,
-          padding: '10px clamp(14px, 4vw, 28px) 16px',
+          padding: '12px clamp(16px, 4vw, 28px) 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -2973,15 +2977,17 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             background: 'transparent',
             border: `1px solid ${palette.border}`,
             borderRadius: 6,
-            padding: '6px 12px',
+            padding: '8px 12px',
             fontSize: 12,
             color:
               isContinuousPlaying || (surahNumber === 1 && pageIndex === 0)
                 ? palette.textMuted
                 : palette.textSecondary,
-            opacity: isContinuousPlaying || (surahNumber === 1 && pageIndex === 0) ? 0.35 : 1,
+            opacity: isContinuousPlaying || (surahNumber === 1 && pageIndex === 0) ? 0.45 : 1,
             cursor:
-              isContinuousPlaying || (surahNumber === 1 && pageIndex === 0) ? 'default' : 'pointer',
+              isContinuousPlaying || (surahNumber === 1 && pageIndex === 0)
+                ? 'not-allowed'
+                : 'pointer',
           }}
         >
           Prev
@@ -2990,7 +2996,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
         <span
           className="tabular-nums"
           style={{
-            fontSize: 11.5,
+            ...TABULAR_NUMS_STYLE,
+            fontSize: 12,
             color: palette.textMuted,
             letterSpacing: '0.03em',
           }}
@@ -3012,7 +3019,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             background: 'transparent',
             border: `1px solid ${palette.border}`,
             borderRadius: 6,
-            padding: '6px 12px',
+            padding: '8px 12px',
             fontSize: 12,
             color:
               isContinuousPlaying || (surahNumber === 114 && pageIndex >= pages.length - 1)
@@ -3020,11 +3027,11 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 : palette.textSecondary,
             opacity:
               isContinuousPlaying || (surahNumber === 114 && pageIndex >= pages.length - 1)
-                ? 0.35
+                ? 0.45
                 : 1,
             cursor:
               isContinuousPlaying || (surahNumber === 114 && pageIndex >= pages.length - 1)
-                ? 'default'
+                ? 'not-allowed'
                 : 'pointer',
           }}
         >
@@ -3061,14 +3068,14 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 62,
-            padding: '9px 16px',
+            padding: '8px 16px',
             borderRadius: 8,
             backgroundColor: palette.floatingBg,
             border: `1px solid ${palette.floatingBorder}`,
             color: palette.floatingText,
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: 500,
-            boxShadow: '0 12px 32px rgba(0, 0, 0, 0.32)',
+            boxShadow: ENCORE.shadowMd,
             whiteSpace: 'nowrap',
             maxWidth: 'calc(100% - 32px)',
             overflow: 'hidden',
@@ -3093,11 +3100,11 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             transform: 'translateX(-50%)',
             zIndex: 58,
             width: 'min(480px, calc(100% - 28px))',
-            padding: '12px 14px',
-            borderRadius: 10,
+            padding: '12px 16px',
+            borderRadius: RADIUS.lg,
             backgroundColor: palette.surface,
             border: `1px solid ${palette.borderStrong}`,
-            boxShadow: '0 14px 36px rgba(0, 0, 0, 0.36)',
+            boxShadow: ENCORE.shadowLg,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -3107,7 +3114,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
         >
           <span
             style={{
-              fontSize: 12.5,
+              fontSize: 13,
               lineHeight: 1.5,
               color: palette.text,
               flex: '1 1 220px',
@@ -3122,7 +3129,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               onClick={continuity.handleDismissReminderPrompt}
               style={{
                 height: 30,
-                padding: '0 11px',
+                padding: '0 12px',
                 borderRadius: 6,
                 border: `1px solid ${palette.border}`,
                 backgroundColor: 'transparent',
@@ -3142,9 +3149,9 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 height: 30,
                 padding: '0 12px',
                 borderRadius: 6,
-                border: `1px solid ${palette.accent}`,
-                backgroundColor: palette.surfaceSubtle,
-                color: palette.accentText,
+                border: `1px solid ${ENCORE.accentPrimary}`,
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -3170,16 +3177,19 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             maxHeight: '68vh',
             backgroundColor: palette.surface,
             border: `1px solid ${palette.borderStrong}`,
-            borderRadius: 10,
-            boxShadow: '0 16px 40px rgba(0,0,0,0.32)',
+            borderRadius: RADIUS.lg,
+            boxShadow: ENCORE.shadowLg,
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
           }}
         >
-          <div style={{ padding: 10, borderBottom: `1px solid ${palette.border}` }}>
+          <div style={{ padding: 12, borderBottom: `1px solid ${palette.border}` }}>
             <input
-              type="text"
+              type="search"
+              name="surah-search"
+              autoComplete="off"
+              spellCheck={false}
               aria-label="Search Surah by name or number"
               value={surahQuery}
               onChange={(e) => setSurahQuery(e.target.value)}
@@ -3189,17 +3199,16 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 width: '100%',
                 boxSizing: 'border-box',
                 height: 34,
-                padding: '0 10px',
+                padding: '0 12px',
                 borderRadius: 6,
                 border: `1px solid ${palette.border}`,
                 backgroundColor: palette.bg,
                 color: palette.text,
                 fontSize: 13,
-                outline: 'none',
               }}
             />
           </div>
-          <div style={{ overflowY: 'auto', flex: 1 }}>
+          <div style={{ overflowY: 'auto', overscrollBehavior: 'contain', flex: 1 }}>
             {filteredSurahs.map((s) => {
               const active = s.surah === surahNumber;
               return (
@@ -3231,7 +3240,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                   }}
                   style={{
                     width: '100%',
-                    padding: '10px 14px',
+                    padding: '12px 16px',
                     border: 'none',
                     borderBottom: `1px solid ${palette.border}`,
                     backgroundColor: active ? palette.surfaceSubtle : 'transparent',
@@ -3243,13 +3252,14 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                     textAlign: 'start',
                   }}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                     <span
                       className="tabular-nums"
                       style={{
+                        ...TABULAR_NUMS_STYLE,
                         width: 24,
-                        fontSize: 11.5,
-                        color: active ? palette.accentText : palette.textMuted,
+                        fontSize: 12,
+                        color: active ? ENCORE.textPrimary : palette.textMuted,
                       }}
                     >
                       {s.surah}
@@ -3261,7 +3271,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                   <span
                     style={{
                       fontFamily: ARABIC_FONT,
-                      fontSize: 17,
+                      fontSize: 18,
                       color: palette.textSecondary,
                     }}
                   >
@@ -3288,11 +3298,12 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             maxHeight: '50vh',
             backgroundColor: palette.surface,
             border: `1px solid ${palette.borderStrong}`,
-            borderRadius: 10,
-            boxShadow: '0 16px 40px rgba(0,0,0,0.32)',
+            borderRadius: RADIUS.lg,
+            boxShadow: ENCORE.shadowLg,
             display: 'flex',
             flexDirection: 'column',
             overflowY: 'auto',
+            overscrollBehavior: 'contain',
           }}
         >
           {availableReciters.map((r) => {
@@ -3316,7 +3327,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 }}
                 style={{
                   width: '100%',
-                  padding: '11px 14px',
+                  padding: '12px 16px',
                   border: 'none',
                   borderBottom: `1px solid ${palette.border}`,
                   backgroundColor: active ? palette.surfaceSubtle : 'transparent',
@@ -3329,10 +3340,10 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                   textAlign: 'start',
                 }}
               >
-                <span style={{ fontSize: 13, fontWeight: active ? 600 : 500, color: active ? palette.accentText : palette.text }}>
+                <span style={{ fontSize: 13, fontWeight: active ? 600 : 500, color: active ? ENCORE.textPrimary : palette.text }}>
                   {r.label}
                 </span>
-                <span style={{ fontSize: 11.5, color: palette.textMuted }}>{r.style}</span>
+                <span style={{ fontSize: 12, color: palette.textMuted }}>{r.style}</span>
               </button>
             );
           })}
@@ -3429,20 +3440,19 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             zIndex: 50,
             width: 'min(420px, calc(100% - 32px))',
             padding: '12px 16px',
-            borderRadius: 10,
+            borderRadius: RADIUS.lg,
             backgroundColor: palette.surface,
             border: `1px solid ${palette.borderStrong}`,
-            boxShadow: '0 14px 36px rgba(0,0,0,0.32)',
+            boxShadow: ENCORE.shadowLg,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 14,
+            gap: 16,
           }}
         >
-          <div style={{ fontSize: 12.5, lineHeight: 1.55, color: palette.textSecondary }}>
+          <div style={{ fontSize: 13, lineHeight: 1.55, color: palette.textSecondary }}>
             <span style={{ color: palette.text, fontWeight: 600 }}>Tap or drag any Arabic word</span>{' '}
-            for meaning, tap an Ayah number to mark your stop, or press{' '}
-            <span style={{ color: palette.accentText, fontWeight: 600 }}>Recite</span>.
+            for meaning. Tap an Ayah number to mark your stop.
           </div>
           <button
             type="button"

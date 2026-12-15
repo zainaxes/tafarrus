@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from './DecorativeIonicons';
 import { ENCORE, slugifyLabel } from '../constants/encoreTheme';
 import { Z_INDEX } from '../theme/zIndex';
 import { useLawaih } from '../context/LawaihContext';
@@ -547,7 +547,9 @@ const AppShellInner: React.FC = () => {
     fullPlayerVisible,
     lyricsOpen,
     mushafModalVisible,
-    router,
+    router.navigate,
+    router.goBack,
+    router.canGoBack,
   ]);
 
   // Auto-open Right Now Playing Panel only on wide desktops (>=1280px) once a track starts playing
@@ -1401,7 +1403,7 @@ const AppShellInner: React.FC = () => {
           }
           return (
             <View style={{ flex: 1, backgroundColor: ENCORE.bgBase, padding: 24 }}>
-              <Text style={{ color: ENCORE.textSecondary }}>Loading book...</Text>
+              <Text style={{ color: ENCORE.textSecondary }}>Loading book…</Text>
             </View>
           );
         }
@@ -1415,31 +1417,32 @@ const AppShellInner: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'flex-start',
-                gap: 14,
+                gap: 12,
               }}
             >
-              <div style={{ color: ENCORE.textPrimary, fontSize: 20, fontWeight: 700 }}>
+              <div style={{ color: ENCORE.textPrimary, fontSize: 20, fontWeight: 600 }}>
                 Book not found
               </div>
               <div style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
-                This book link could not be found in the verified Books library.
+                This book isn&apos;t in the verified books library.
               </div>
               <button
                 type="button"
                 onClick={() => router.navigate('/books')}
                 style={{
                   height: 36,
-                  padding: '0 18px',
+                  padding: '0 16px',
                   borderRadius: 9999,
                   border: 'none',
-                  backgroundColor: ENCORE.textPrimary,
-                  color: ENCORE.bgBlack,
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
+                  transition: `background-color ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}, opacity ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                 }}
               >
-                Browse Books
+                Browse books
               </button>
             </div>
           );
@@ -1675,8 +1678,8 @@ const AppShellInner: React.FC = () => {
         {sharedPlaylist && sharedTracks.length > 0 ? (
           <div
             style={{
-              backgroundColor: ENCORE.accentGreen,
-              color: LAWAIH_TOKENS.bgVoid,
+              backgroundColor: ENCORE.accentPrimary,
+              color: ENCORE.accentOnPrimary,
               padding: '8px 16px',
               display: 'flex',
               alignItems: 'center',
@@ -1685,8 +1688,8 @@ const AppShellInner: React.FC = () => {
               flexShrink: 0,
             }}
           >
-            <span style={{ fontSize: 13, fontWeight: 700 }}>
-              Shared Playlist: {sharedPlaylist.name} ({sharedTracks.length} tracks)
+            <span style={{ fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+              Shared playlist: {sharedPlaylist.name} ({sharedTracks.length} tracks)
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <button
@@ -1696,14 +1699,15 @@ const AppShellInner: React.FC = () => {
                   dismissSharedPlaylist();
                 }}
                 style={{
-                  backgroundColor: '#000',
-                  color: LAWAIH_TOKENS.textPrimary,
+                  backgroundColor: ENCORE.accentOnPrimary,
+                  color: ENCORE.accentPrimary,
                   border: 'none',
                   borderRadius: 9999,
                   padding: '4px 12px',
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
+                  transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, opacity ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                 }}
               >
                 Play
@@ -1720,14 +1724,15 @@ const AppShellInner: React.FC = () => {
                   router.navigate(`/playlist/${encodeURIComponent(pl.id)}`);
                 }}
                 style={{
-                  backgroundColor: 'rgba(0,0,0,0.16)',
-                  color: '#000',
-                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: ENCORE.accentOnPrimary,
+                  border: `1px solid ${ENCORE.accentOnPrimary}`,
                   borderRadius: 9999,
                   padding: '4px 12px',
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
+                  transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, opacity ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                 }}
               >
                 Save
@@ -1739,11 +1744,18 @@ const AppShellInner: React.FC = () => {
                 style={{
                   background: 'transparent',
                   border: 'none',
+                  borderRadius: 9999,
+                  minWidth: 32,
+                  minHeight: 32,
+                  padding: 4,
                   cursor: 'pointer',
-                  display: 'flex',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transition: `opacity ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                 }}
               >
-                <Ionicons name="close" size={18} color="#000" />
+                <Ionicons name="close" size={18} color={ENCORE.accentOnPrimary} />
               </button>
             </div>
           </div>
@@ -1786,13 +1798,11 @@ const AppShellInner: React.FC = () => {
               data-testid="mobile-top-bar"
               style={{
                 paddingTop: 'env(safe-area-inset-top, var(--sat))',
-                backgroundColor: 'rgba(20, 20, 22, 0.96)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
+                backgroundColor: LAWAIH_TOKENS.bgSidebar,
                 display: 'flex',
                 flexDirection: 'column',
                 flexShrink: 0,
-                borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                borderBottom: `1px solid ${ENCORE.borderSubtle}`,
                 position: 'relative',
                 zIndex: Z_INDEX.POPOVER_MENU,
               }}
@@ -1801,8 +1811,8 @@ const AppShellInner: React.FC = () => {
               <div
                 style={{
                   height: 48,
-                  paddingLeft: 'max(14px, env(safe-area-inset-left))',
-                  paddingRight: 'max(10px, env(safe-area-inset-right))',
+                  paddingLeft: 'max(16px, env(safe-area-inset-left))',
+                  paddingRight: 'max(12px, env(safe-area-inset-right))',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -1817,6 +1827,7 @@ const AppShellInner: React.FC = () => {
                     background: 'transparent',
                     border: 'none',
                     padding: 0,
+                    minHeight: 44,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
@@ -1829,29 +1840,30 @@ const AppShellInner: React.FC = () => {
                     style={{
                       color: ENCORE.textPrimary,
                       fontSize: 18,
-                      fontWeight: 800,
-                      letterSpacing: '-0.02em',
+                      fontWeight: 600,
+                      letterSpacing: '-0.01em',
                     }}
                   >
                     Taffarus
                   </span>
                 </button>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                   <button
                     type="button"
                     aria-label="Search"
                     onClick={() => router.navigate('/search?focus=1')}
                     style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: '50%',
+                      width: 44,
+                      height: 44,
+                      borderRadius: 9999,
                       border: 'none',
                       background: 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       cursor: 'pointer',
+                      transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                     }}
                   >
                     <Ionicons name="search-outline" size={20} color={ENCORE.textPrimary} />
@@ -1861,15 +1873,16 @@ const AppShellInner: React.FC = () => {
                     aria-label="Voice Search"
                     onClick={() => router.navigate('/search?voice=1')}
                     style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: '50%',
+                      width: 44,
+                      height: 44,
+                      borderRadius: 9999,
                       border: 'none',
                       background: 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       cursor: 'pointer',
+                      transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                     }}
                   >
                     <Ionicons name="mic-outline" size={19} color={ENCORE.textPrimary} />
@@ -1878,18 +1891,19 @@ const AppShellInner: React.FC = () => {
                     <button
                       type="button"
                       aria-label="Install App"
-                      title="Install App"
+                      title="Install app"
                       onClick={handleInstallApp}
                       style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: '50%',
+                        width: 44,
+                        height: 44,
+                        borderRadius: 9999,
                         border: 'none',
                         background: 'transparent',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
+                        transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                       }}
                     >
                       <Ionicons name="download-outline" size={19} color={ENCORE.textSecondary} />
@@ -1926,7 +1940,7 @@ const AppShellInner: React.FC = () => {
                     alignItems: 'center',
                     gap: 8,
                     overflowX: 'auto',
-                    padding: '4px 16px 10px',
+                    padding: '4px 16px 8px',
                   }}
                 >
                   {MOBILE_TOP_CHIPS.map((chip) => {
@@ -1936,21 +1950,23 @@ const AppShellInner: React.FC = () => {
                       <button
                         key={chip.key}
                         type="button"
+                        aria-current={active ? 'page' : undefined}
                         onClick={() => router.navigate(targetPath)}
                         style={{
                           height: 36,
-                          padding: '0 14px',
+                          padding: '0 12px',
                           borderRadius: 9999,
                           border: active
-                            ? '1px solid #E5E5E7'
-                            : '1px solid rgba(229, 229, 231, 0.12)',
-                          backgroundColor: active ? '#E5E5E7' : '#1C1D20',
-                          color: active ? LAWAIH_TOKENS.bgVoid : '#E5E5E7',
+                            ? `1px solid ${ENCORE.accentPrimary}`
+                            : `1px solid ${ENCORE.borderSubtle}`,
+                          backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgElevated,
+                          color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                           fontSize: 13,
                           fontWeight: 600,
                           whiteSpace: 'nowrap',
                           flexShrink: 0,
                           cursor: 'pointer',
+                          transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, border-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                         }}
                       >
                         {chip.label}
@@ -1972,10 +1988,10 @@ const AppShellInner: React.FC = () => {
             aria-live="polite"
             style={{
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              borderBottom: '1px solid rgba(52, 136, 136, 0.35)',
+              borderBottom: `1px solid ${ENCORE.borderSubtle}`,
               color: LAWAIH_TOKENS.textPrimary,
-              padding: '6px 16px',
-              fontSize: 12.5,
+              padding: '8px 16px',
+              fontSize: 13,
               fontWeight: 600,
               display: 'flex',
               alignItems: 'center',
@@ -1985,18 +2001,19 @@ const AppShellInner: React.FC = () => {
             }}
           >
             <span
+              aria-hidden="true"
               style={{
                 width: 7,
                 height: 7,
-                borderRadius: '50%',
+                borderRadius: 9999,
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 flexShrink: 0,
               }}
             />
             <span>
               {isPlayingOfflineTrack
-                ? 'Offline Mode • Playing from Your Library'
-                : 'Offline Mode • Saved Library Available'}
+                ? 'Offline. Playing from your library'
+                : 'Offline. Saved library available'}
             </span>
             <button
               type="button"
@@ -2005,13 +2022,17 @@ const AppShellInner: React.FC = () => {
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#A7B8B8',
+                borderRadius: 9999,
+                color: ENCORE.textSecondary,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: 2,
+                padding: 4,
+                minWidth: 28,
+                minHeight: 28,
                 marginLeft: 4,
+                transition: `color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
               }}
             >
               <Ionicons name="close" size={14} color="currentColor" />
@@ -2134,7 +2155,7 @@ const AppShellInner: React.FC = () => {
               left: 0,
               right: 0,
               bottom: 72,
-              backgroundColor: 'rgba(15, 17, 18, 0.62)',
+              backgroundColor: ENCORE.bgOverlay,
               zIndex: Z_INDEX.DRAWER_PANEL,
               display: 'flex',
               justifyContent: 'flex-end',
@@ -2213,9 +2234,8 @@ const AppShellInner: React.FC = () => {
               bottom: 0,
               height: 'calc(60px + var(--sab))',
               paddingBottom: 'var(--sab)',
-              background:
-                'linear-gradient(180deg, rgba(20, 20, 22, 0.98) 0%, #0F1112 100%)',
-              borderTop: '1px solid rgba(229, 229, 231, 0.08)',
+              backgroundColor: LAWAIH_TOKENS.bgSidebar,
+              borderTop: `1px solid ${ENCORE.borderSubtle}`,
               display: 'grid',
               gridTemplateColumns: 'repeat(5, 1fr)',
               alignItems: 'center',
@@ -2266,6 +2286,7 @@ const AppShellInner: React.FC = () => {
                 <button
                   key={tab.key}
                   type="button"
+                  aria-current={active ? 'page' : undefined}
                   onMouseEnter={() => {
                     if (tab.key === 'lamhat') import('./LamhatPlayer').catch(() => {});
                   }}
@@ -2281,9 +2302,10 @@ const AppShellInner: React.FC = () => {
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: 3,
+                    gap: 4,
                     cursor: 'pointer',
                     color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
+                    transition: `color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                   }}
                 >
                   <Ionicons
@@ -2291,7 +2313,7 @@ const AppShellInner: React.FC = () => {
                     size={22}
                     color={active ? ENCORE.textPrimary : ENCORE.textSecondary}
                   />
-                  <span style={{ fontSize: 11, fontWeight: active ? 700 : 500 }}>
+                  <span style={{ fontSize: 11, fontWeight: active ? 600 : 500 }}>
                     {tab.label}
                   </span>
                 </button>
@@ -2303,6 +2325,8 @@ const AppShellInner: React.FC = () => {
         {/* Global Background Clip Export Mini-Toast (visible across all pages) */}
         {exportJobs.length > 0 ? (
           <div
+            role="status"
+            aria-live="polite"
             style={{
               position: 'fixed',
               right: 16,
@@ -2318,28 +2342,35 @@ const AppShellInner: React.FC = () => {
               <div
                 key={job.clipId}
                 style={{
-                  backgroundColor: '#1C1D20',
-                  border: '1px solid rgba(52,136,136,0.45)',
+                  backgroundColor: ENCORE.bgElevated,
+                  border: `1px solid ${job.status === 'error' ? ENCORE.stateDanger : ENCORE.borderSubtle}`,
                   borderRadius: 12,
-                  padding: '10px 14px',
-                  boxShadow: '0 12px 32px rgba(0,0,0,0.55)',
+                  padding: '12px 16px',
+                  boxShadow: ENCORE.shadowLg,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                  <span style={{ fontSize: 12.5, fontWeight: 700, color: '#E5E5E7' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                  <span
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: job.status === 'error' ? ENCORE.stateDanger : ENCORE.textPrimary,
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
                     {job.status === 'ready'
                       ? job.savedNativePath
                         ? `Saved to ${job.savedNativePath}`
                         : 'Clip ready'
                       : job.status === 'error'
                       ? `Export error: ${job.error || 'failed'}`
-                      : `Preparing Clip (${Math.round(job.progress * 100)}%)…`}
+                      : `Preparing clip (${Math.round(job.progress * 100)}%)…`}
                   </span>
                   {job.status === 'ready' ? (
-                    <div style={{ display: 'flex', gap: 6 }}>
+                    <div style={{ display: 'flex', gap: 8 }}>
                       {job.blob && job.filename && !job.savedNativePath ? (
                         <button
                           type="button"
@@ -2351,12 +2382,13 @@ const AppShellInner: React.FC = () => {
                           style={{
                             border: 'none',
                             borderRadius: 9999,
-                            backgroundColor: '#348888',
-                            color: '#FFFFFF',
+                            backgroundColor: ENCORE.accentPrimary,
+                            color: ENCORE.accentOnPrimary,
                             fontSize: 11,
-                            fontWeight: 700,
-                            padding: '4px 10px',
+                            fontWeight: 600,
+                            padding: '4px 12px',
                             cursor: 'pointer',
+                            transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                           }}
                         >
                           Save
@@ -2368,8 +2400,10 @@ const AppShellInner: React.FC = () => {
                         style={{
                           border: 'none',
                           background: 'transparent',
-                          color: '#8E9696',
+                          color: ENCORE.textSecondary,
                           fontSize: 11,
+                          fontWeight: 500,
+                          padding: '4px 8px',
                           cursor: 'pointer',
                         }}
                       >
@@ -2383,8 +2417,10 @@ const AppShellInner: React.FC = () => {
                       style={{
                         border: 'none',
                         background: 'transparent',
-                        color: '#8E9696',
+                        color: ENCORE.textSecondary,
                         fontSize: 11,
+                        fontWeight: 500,
+                        padding: '4px 8px',
                         cursor: 'pointer',
                       }}
                     >
@@ -2397,9 +2433,10 @@ const AppShellInner: React.FC = () => {
                       style={{
                         border: 'none',
                         background: 'transparent',
-                        color: '#8E9696',
+                        color: ENCORE.textSecondary,
                         fontSize: 11,
                         fontWeight: 600,
+                        padding: '4px 8px',
                         cursor: 'pointer',
                       }}
                     >
@@ -2408,13 +2445,13 @@ const AppShellInner: React.FC = () => {
                   )}
                 </div>
                 {job.status !== 'ready' && job.status !== 'error' ? (
-                  <div style={{ height: 3, borderRadius: 9999, backgroundColor: '#141416', overflow: 'hidden' }}>
+                  <div style={{ height: 3, borderRadius: 9999, backgroundColor: ENCORE.bgCharcoal, overflow: 'hidden' }}>
                     <div
                       style={{
                         width: `${Math.max(5, Math.round(job.progress * 100))}%`,
                         height: '100%',
-                        backgroundColor: '#348888',
-                        transition: 'width 150ms linear',
+                        backgroundColor: ENCORE.accentPrimary,
+                        transition: `width ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}`,
                       }}
                     />
                   </div>
@@ -2432,7 +2469,7 @@ const AppShellInner: React.FC = () => {
               position: 'fixed',
               inset: 0,
               zIndex: Z_INDEX.MODAL_CONTENT,
-              backgroundColor: 'rgba(15, 17, 18, 0.74)',
+              backgroundColor: ENCORE.bgOverlay,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -2440,16 +2477,21 @@ const AppShellInner: React.FC = () => {
             }}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mushaf-modal-title"
               onClick={(e) => e.stopPropagation()}
               style={{
                 width: '100%',
                 maxWidth: 640,
                 maxHeight: '84dvh',
                 overflowY: 'auto',
+                overscrollBehavior: 'contain',
                 backgroundColor: ENCORE.bgCardSolid,
                 borderRadius: 12,
                 padding: 20,
                 border: `1px solid ${ENCORE.borderSubtle}`,
+                boxShadow: ENCORE.shadowLg,
               }}
             >
               <div
@@ -2460,7 +2502,10 @@ const AppShellInner: React.FC = () => {
                   marginBottom: 12,
                 }}
               >
-                <span style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 700 }}>
+                <span
+                  id="mushaf-modal-title"
+                  style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 600 }}
+                >
                   Synced Mushaf · {playback.currentTrack.title}
                 </span>
                 <button
@@ -2470,8 +2515,14 @@ const AppShellInner: React.FC = () => {
                   style={{
                     background: 'transparent',
                     border: 'none',
+                    borderRadius: 9999,
                     cursor: 'pointer',
-                    padding: 6,
+                    padding: 8,
+                    minWidth: 44,
+                    minHeight: 44,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
                   <Ionicons name="close" size={20} color={ENCORE.textPrimary} />
@@ -2544,16 +2595,16 @@ const AppShellInner: React.FC = () => {
                   position: 'fixed',
                   inset: 0,
                   zIndex: Z_INDEX.DRAWER_PANEL,
-                  backgroundColor: '#0A0B0C',
+                  backgroundColor: ENCORE.bgCanvas,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#E5E5E7',
+                  color: ENCORE.textPrimary,
                   fontSize: 14,
                   fontWeight: 600,
                 }}
               >
-                Loading Clips…
+                Loading clips…
               </div>
             }
           >
@@ -2625,7 +2676,7 @@ const AppShellInner: React.FC = () => {
               position: 'fixed',
               inset: 0,
               zIndex: Z_INDEX.MODAL_CONTENT,
-              backgroundColor: 'rgba(15, 17, 18, 0.74)',
+              backgroundColor: ENCORE.bgOverlay,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -2633,14 +2684,19 @@ const AppShellInner: React.FC = () => {
             }}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="shortcuts-modal-title"
               onClick={(e) => e.stopPropagation()}
               style={{
                 width: '100%',
                 maxWidth: 420,
+                overscrollBehavior: 'contain',
                 backgroundColor: ENCORE.bgCardSolid,
                 borderRadius: 12,
                 padding: 24,
                 border: `1px solid ${ENCORE.borderSubtle}`,
+                boxShadow: ENCORE.shadowLg,
               }}
             >
               <div
@@ -2651,8 +2707,11 @@ const AppShellInner: React.FC = () => {
                   marginBottom: 16,
                 }}
               >
-                <span style={{ color: ENCORE.textPrimary, fontSize: 18, fontWeight: 700 }}>
-                  Keyboard Shortcuts
+                <span
+                  id="shortcuts-modal-title"
+                  style={{ color: ENCORE.textPrimary, fontSize: 18, fontWeight: 600 }}
+                >
+                  Keyboard shortcuts
                 </span>
                 <button
                   type="button"
@@ -2661,24 +2720,29 @@ const AppShellInner: React.FC = () => {
                   style={{
                     background: 'transparent',
                     border: 'none',
+                    borderRadius: 9999,
                     cursor: 'pointer',
-                    padding: 4,
-                    display: 'flex',
+                    padding: 8,
+                    minWidth: 44,
+                    minHeight: 44,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
                   <Ionicons name="close" size={20} color={ENCORE.textPrimary} />
                 </button>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {[
-                  { keys: 'Space', label: 'Play / Pause' },
+                  { keys: 'Space', label: 'Play / pause' },
                   { keys: '← / →', label: 'Seek -10s / +10s (or flip book page)' },
-                  { keys: 'Shift + ← / →', label: 'Previous / Next track' },
-                  { keys: 'M', label: 'Mute / Unmute' },
-                  { keys: 'L', label: 'Toggle Lyrics & Synced Mushaf' },
-                  { keys: '/', label: 'Focus Global Search' },
-                  { keys: 'B / + / −', label: 'Bookmark & Zoom in Book Reader' },
-                  { keys: '?', label: 'Show / Hide Shortcuts' },
+                  { keys: 'Shift + ← / →', label: 'Previous / next track' },
+                  { keys: 'M', label: 'Mute / unmute' },
+                  { keys: 'L', label: 'Toggle lyrics & Synced Mushaf' },
+                  { keys: '/', label: 'Focus global search' },
+                  { keys: 'B / + / −', label: 'Bookmark & zoom in book reader' },
+                  { keys: '?', label: 'Show / hide shortcuts' },
                 ].map((row) => (
                   <div
                     key={row.keys}
@@ -2689,7 +2753,7 @@ const AppShellInner: React.FC = () => {
                       gap: 12,
                     }}
                   >
-                    <span style={{ color: ENCORE.textSecondary, fontSize: 13.5 }}>
+                    <span style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
                       {row.label}
                     </span>
                     <kbd
@@ -2698,9 +2762,9 @@ const AppShellInner: React.FC = () => {
                         color: ENCORE.textPrimary,
                         border: `1px solid ${ENCORE.borderSubtle}`,
                         borderRadius: 6,
-                        padding: '3px 8px',
+                        padding: '4px 8px',
                         fontSize: 12,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         fontFamily: 'inherit',
                         whiteSpace: 'nowrap',
                       }}
@@ -2722,7 +2786,7 @@ const AppShellInner: React.FC = () => {
               position: 'fixed',
               inset: 0,
               zIndex: Z_INDEX.MODAL_CONTENT,
-              backgroundColor: 'rgba(15, 17, 18, 0.74)',
+              backgroundColor: ENCORE.bgOverlay,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -2730,20 +2794,35 @@ const AppShellInner: React.FC = () => {
             }}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="ios-install-modal-title"
               onClick={(e) => e.stopPropagation()}
               style={{
                 width: '100%',
                 maxWidth: 380,
+                overscrollBehavior: 'contain',
                 backgroundColor: ENCORE.bgCardSolid,
                 borderRadius: 12,
                 padding: 24,
                 border: `1px solid ${ENCORE.borderSubtle}`,
+                boxShadow: ENCORE.shadowLg,
               }}
             >
-              <div style={{ color: ENCORE.textPrimary, fontSize: 18, fontWeight: 700, marginBottom: 10 }}>
+              <div
+                id="ios-install-modal-title"
+                style={{ color: ENCORE.textPrimary, fontSize: 18, fontWeight: 600, marginBottom: 12 }}
+              >
                 Install Taffarus on iPhone / iPad
               </div>
-              <div style={{ color: ENCORE.textSecondary, fontSize: 14, lineHeight: 1.65 }}>
+              <div
+                style={{
+                  color: ENCORE.textSecondary,
+                  fontSize: 14,
+                  lineHeight: 1.65,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
                 1. Tap the <strong style={{ color: ENCORE.textPrimary }}>Share</strong> button in Safari&apos;s toolbar.
                 <br />
                 2. Scroll down and tap <strong style={{ color: ENCORE.textPrimary }}>Add to Home Screen</strong>.
@@ -2754,16 +2833,17 @@ const AppShellInner: React.FC = () => {
                 type="button"
                 onClick={() => setIosInstallModalOpen(false)}
                 style={{
-                  marginTop: 18,
+                  marginTop: 20,
                   width: '100%',
-                  height: 40,
+                  height: 44,
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
-                  color: '#FFFFFF',
+                  color: ENCORE.accentOnPrimary,
                   fontSize: 14,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
+                  transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                 }}
               >
                 Got it
@@ -2793,12 +2873,13 @@ const AppShellInner: React.FC = () => {
         {companionDrawerOpen ? (
           <div
             role="dialog"
+            aria-modal="true"
             aria-label="Companion Tools"
             onClick={() => setCompanionDrawerOpen(false)}
             style={{
               position: 'fixed',
               inset: 0,
-              backgroundColor: 'rgba(15, 17, 18, 0.65)',
+              backgroundColor: ENCORE.bgOverlay,
               zIndex: Z_INDEX.DRAWER_PANEL,
               display: 'flex',
               justifyContent: 'flex-end',
@@ -2809,8 +2890,10 @@ const AppShellInner: React.FC = () => {
               style={{
                 width: 'min(480px, 100vw)',
                 height: '100%',
+                overscrollBehavior: 'contain',
                 backgroundColor: ENCORE.bgBase,
                 borderLeft: `1px solid ${ENCORE.borderSubtle}`,
+                boxShadow: ENCORE.shadowLg,
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
@@ -2818,7 +2901,7 @@ const AppShellInner: React.FC = () => {
             >
               <div
                 style={{
-                  padding: '14px 16px',
+                  padding: '12px 16px',
                   borderBottom: `1px solid ${ENCORE.borderSubtle}`,
                   display: 'flex',
                   alignItems: 'center',
@@ -2826,7 +2909,7 @@ const AppShellInner: React.FC = () => {
                   gap: 8,
                 }}
               >
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div style={{ display: 'flex', gap: 8 }}>
                   {(
                     [
                       { key: 'salah', label: 'Salah & Qibla' },
@@ -2837,17 +2920,19 @@ const AppShellInner: React.FC = () => {
                     <button
                       key={t.key}
                       type="button"
+                      aria-pressed={companionTab === t.key}
                       onClick={() => setCompanionTab(t.key)}
                       style={{
                         height: 32,
                         padding: '0 12px',
                         borderRadius: 9999,
                         border: 'none',
-                        backgroundColor: companionTab === t.key ? '#FFFFFF' : ENCORE.bgChip,
-                        color: companionTab === t.key ? LAWAIH_TOKENS.bgVoid : ENCORE.textPrimary,
-                        fontSize: 12.5,
-                        fontWeight: 700,
+                        backgroundColor: companionTab === t.key ? ENCORE.accentPrimary : ENCORE.bgChip,
+                        color: companionTab === t.key ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
+                        fontSize: 13,
+                        fontWeight: 600,
                         cursor: 'pointer',
+                        transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                       }}
                     >
                       {t.label}
@@ -2861,9 +2946,15 @@ const AppShellInner: React.FC = () => {
                   style={{
                     background: 'transparent',
                     border: 'none',
+                    borderRadius: 9999,
                     color: ENCORE.textSecondary,
                     cursor: 'pointer',
-                    padding: 4,
+                    padding: 8,
+                    minWidth: 44,
+                    minHeight: 44,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
                   <Ionicons name="close" size={20} color="currentColor" />
@@ -2901,16 +2992,16 @@ const AppShellInner: React.FC = () => {
               right: isDesktop && rightPanelOpen ? 344 : 20,
               bottom: isDesktop ? 92 : 132,
               backgroundColor: ENCORE.accentPrimary,
-              color: '#FFFFFF',
-              padding: '6px 8px 6px 14px',
-              borderRadius: 10,
+              color: ENCORE.accentOnPrimary,
+              padding: '8px 8px 8px 16px',
+              borderRadius: 12,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               zIndex: Z_INDEX.TOAST,
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
+              gap: 8,
+              boxShadow: ENCORE.shadowLg,
             }}
           >
             <button
@@ -2919,11 +3010,12 @@ const AppShellInner: React.FC = () => {
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#FFFFFF',
+                color: ENCORE.accentOnPrimary,
                 fontSize: 13,
-                fontWeight: 800,
+                fontWeight: 600,
+                fontVariantNumeric: 'tabular-nums',
                 cursor: 'pointer',
-                padding: '3px 2px',
+                padding: '4px 2px',
               }}
             >
               {pendingNativeUpdate.isNativeInstaller ? 'Install update' : 'Update ready'}
@@ -2936,11 +3028,11 @@ const AppShellInner: React.FC = () => {
               aria-label="Dismiss update notice"
               onClick={() => setPendingNativeUpdate(null)}
               style={{
-                background: 'rgba(0, 0, 0, 0.2)',
+                backgroundColor: ENCORE.accentPrimaryHover,
                 border: 'none',
-                color: '#FFFFFF',
-                width: 24,
-                height: 24,
+                color: ENCORE.accentOnPrimary,
+                width: 32,
+                height: 32,
                 borderRadius: 6,
                 cursor: 'pointer',
                 display: 'inline-flex',
@@ -2948,9 +3040,10 @@ const AppShellInner: React.FC = () => {
                 justifyContent: 'center',
                 fontSize: 14,
                 lineHeight: 1,
+                transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
               }}
             >
-              ×
+              <span aria-hidden="true">×</span>
             </button>
           </div>
         ) : null}
@@ -2958,30 +3051,33 @@ const AppShellInner: React.FC = () => {
         {/* Global Toast Pill (Always above modals & drawers via Z_INDEX.TOAST) */}
         {toastMessage || playback.error ? (
           <div
-            role="status"
-            aria-live="polite"
+            role={playback.error ? 'alert' : 'status'}
+            aria-live={playback.error ? 'assertive' : 'polite'}
             style={{
               position: 'fixed',
               left: '50%',
               bottom: isDesktop ? 92 : 132,
               transform: 'translateX(-50%)',
-              backgroundColor: playback.error ? LAWAIH_TOKENS.bgElevated : ENCORE.textPrimary,
-              color: playback.error ? LAWAIH_TOKENS.textPrimary : ENCORE.bgVoid,
-              border: playback.error ? '1px solid rgba(111, 179, 179, 0.45)' : 'none',
-              padding: playback.error ? '8px 12px 8px 18px' : toastAction ? '8px 10px 8px 18px' : '10px 20px',
+              backgroundColor: playback.error ? LAWAIH_TOKENS.bgElevated : ENCORE.bgInverse,
+              color: playback.error ? LAWAIH_TOKENS.textPrimary : ENCORE.textInverse,
+              border: playback.error ? `1px solid ${LAWAIH_TOKENS.stateDanger}` : 'none',
+              padding: playback.error ? '8px 12px 8px 16px' : toastAction ? '8px 12px 8px 16px' : '8px 20px',
               borderRadius: 9999,
-              fontSize: 13.5,
-              fontWeight: 700,
+              fontSize: 14,
+              fontWeight: 600,
               zIndex: Z_INDEX.TOAST,
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
+              boxShadow: ENCORE.shadowLg,
               pointerEvents: playback.error || toastAction ? 'auto' : 'none',
               display: 'inline-flex',
               alignItems: 'center',
               gap: 12,
+              maxWidth: 'calc(100vw - 32px)',
               whiteSpace: 'nowrap',
             }}
           >
-            <span>{toastMessage || playback.error}</span>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {toastMessage || playback.error}
+            </span>
             {toastAction && !playback.error ? (
               <button
                 type="button"
@@ -2989,12 +3085,14 @@ const AppShellInner: React.FC = () => {
                 style={{
                   border: 'none',
                   borderRadius: 9999,
-                  backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: '#FFFFFF',
+                  backgroundColor: ENCORE.textInverse,
+                  color: ENCORE.bgInverse,
                   padding: '4px 12px',
-                  fontSize: 12.5,
-                  fontWeight: 700,
+                  fontSize: 13,
+                  fontWeight: 600,
                   cursor: 'pointer',
+                  flexShrink: 0,
+                  transition: `opacity ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                 }}
               >
                 {toastAction.label}
@@ -3010,11 +3108,13 @@ const AppShellInner: React.FC = () => {
                   border: 'none',
                   borderRadius: 9999,
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: '#FFFFFF',
-                  padding: '5px 12px',
-                  fontSize: 12.5,
-                  fontWeight: 700,
+                  color: LAWAIH_TOKENS.accentOnPrimary,
+                  padding: '4px 12px',
+                  fontSize: 13,
+                  fontWeight: 600,
                   cursor: 'pointer',
+                  flexShrink: 0,
+                  transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                 }}
               >
                 Retry
@@ -3062,12 +3162,15 @@ const AppShellInner: React.FC = () => {
               <TouchableOpacity
                 key={t.key}
                 style={styles.nativeTabBtn}
+                accessibilityRole="tab"
+                accessibilityLabel={t.label}
+                accessibilityState={{ selected: active }}
                 onPress={() => router.navigate(t.key)}
               >
                 <Ionicons
                   name={active ? t.activeIcon : t.icon}
                   size={22}
-                  color={active ? '#FFF' : ENCORE.textSecondary}
+                  color={active ? ENCORE.textPrimary : ENCORE.textSecondary}
                 />
                 <Text
                   style={[
@@ -3126,15 +3229,15 @@ const styles = StyleSheet.create({
   nativeTabBar: {
     height: 60,
     flexDirection: 'row',
-    backgroundColor: ENCORE.bgBlack,
+    backgroundColor: LAWAIH_TOKENS.bgSidebar,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: ENCORE.borderSubtle,
   },
   nativeTabBtn: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 4,
   },
   nativeTabLabel: {
     color: ENCORE.textSecondary,

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { getResolvedPalette, RADIUS } from '../../../theme/tokens';
 import type { TadabburColorScheme } from '../tadabburState';
 
 export interface MasailSearchBarProps {
@@ -21,7 +22,7 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
   onOpenFilter,
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const isLight = theme === 'light';
+  const palette = getResolvedPalette(theme === 'light' ? 'light' : 'dark');
 
   // Global Ctrl+K / Cmd+K / "/" keyboard shortcut (ignoring editable elements)
   useEffect(() => {
@@ -50,11 +51,11 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const surface = isLight ? '#FFFFFF' : '#18181B';
-  const border = isLight ? 'rgba(17,18,18,0.12)' : 'rgba(255,255,255,0.09)';
-  const text = isLight ? '#111212' : '#F4F4F5';
-  const muted = isLight ? '#6B7070' : '#8E9696';
-  const accent = '#14B8A6';
+  const surface = palette.bgElevated;
+  const border = palette.borderSubtle;
+  const text = palette.textPrimary;
+  const muted = palette.textSubdued;
+  const accent = palette.accentPrimary;
 
   return (
     <form
@@ -67,7 +68,7 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: 10,
+        gap: 8,
         width: '100%',
       }}
     >
@@ -78,9 +79,9 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
           height: 44,
           display: 'flex',
           alignItems: 'center',
-          gap: 10,
+          gap: 8,
           padding: '0 12px',
-          borderRadius: 10,
+          borderRadius: RADIUS.md,
           backgroundColor: surface,
           border: `1px solid ${border}`,
           boxSizing: 'border-box',
@@ -104,11 +105,12 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
 
         <input
           ref={inputRef}
+          name="masail-search"
           type="search"
           data-testid="masail-search-input"
           value={query}
           onChange={(ev) => onChangeQuery(ev.target.value)}
-          placeholder="Search Fiqh rulings in English, Urdu, or Roman Urdu..."
+          placeholder="Search Fiqh rulings in English, Urdu, or Roman Urdu…"
           aria-label="Search Fiqh rulings in English, Urdu, or Roman Urdu"
           autoComplete="off"
           spellCheck={false}
@@ -118,7 +120,6 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
             minWidth: 0,
             height: '100%',
             border: 'none',
-            outline: 'none',
             background: 'transparent',
             color: text,
             fontSize: 14,
@@ -138,7 +139,7 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
             style={{
               width: 28,
               height: 28,
-              borderRadius: 6,
+              borderRadius: RADIUS.sm,
               border: 'none',
               backgroundColor: 'transparent',
               color: muted,
@@ -159,8 +160,8 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
             style={{
               fontSize: 11,
               color: muted,
-              padding: '2px 6px',
-              borderRadius: 5,
+              padding: '2px 8px',
+              borderRadius: RADIUS.xs,
               border: `1px solid ${border}`,
               fontFamily: 'inherit',
               flexShrink: 0,
@@ -183,17 +184,17 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
         onClick={onOpenFilter}
         style={{
           height: 44,
-          padding: '0 14px',
-          borderRadius: 10,
+          padding: '0 16px',
+          borderRadius: RADIUS.md,
           border: `1px solid ${activeFilterCount > 0 ? accent : border}`,
-          backgroundColor: surface,
-          color: activeFilterCount > 0 ? (isLight ? '#0F766E' : '#5EEAD4') : text,
-          fontSize: 13.5,
+          backgroundColor: activeFilterCount > 0 ? palette.bgSurface : surface,
+          color: text,
+          fontSize: 14,
           fontWeight: 500,
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 7,
+          gap: 8,
           whiteSpace: 'nowrap',
           flexShrink: 0,
           fontVariantNumeric: 'tabular-nums',

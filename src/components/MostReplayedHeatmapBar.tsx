@@ -86,7 +86,7 @@ export const MostReplayedHeatmapBar: React.FC<MostReplayedHeatmapBarProps> = ({
           onSeekToSec(Math.round(ratio * durationSec));
         }}
       >
-        <path d={peakInfo.pathD} fill="rgba(52, 136, 136, 0.35)" />
+        <path d={peakInfo.pathD} fill={LAWAIH_TOKENS.accentRing} />
         <line
           x1={(peakInfo.peakSec / Math.max(1, durationSec)) * 100}
           y1={0}
@@ -107,15 +107,16 @@ export const MostReplayedHeatmapBar: React.FC<MostReplayedHeatmapBarProps> = ({
             right: 0,
             backgroundColor: LAWAIH_TOKENS.bgEditorial,
             color: LAWAIH_TOKENS.textPrimary,
-            border: '1px solid rgba(52, 136, 136, 0.28)',
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             borderRadius: 6,
             padding: '2px 8px',
             fontSize: 11,
             fontWeight: 600,
+            fontVariantNumeric: 'tabular-nums',
             cursor: 'pointer',
           }}
         >
-          Jump to Peak Moment ({Math.floor(peakInfo.peakSec / 60)}:{String(peakInfo.peakSec % 60).padStart(2, '0')})
+          Jump to peak moment ({Math.floor(peakInfo.peakSec / 60)}:{String(peakInfo.peakSec % 60).padStart(2, '0')})
         </button>
       ) : null}
     </div>

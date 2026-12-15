@@ -1,3 +1,4 @@
+import { LAWAIH_TOKENS } from '../../../../theme/tokens';
 /**
  * Taffarus Tadabbur — Quran Pillar Phase 4 (Final)
  * Vault-Safe Quran R2 Error Boundary
@@ -111,8 +112,8 @@ export class QuranR2ErrorBoundary extends React.Component<
         style={{
           minHeight: '100dvh',
           width: '100%',
-          backgroundColor: '#0A0B0C',
-          color: '#E5E5E7',
+          backgroundColor: LAWAIH_TOKENS.bgBase,
+          color: LAWAIH_TOKENS.textPrimary,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -125,13 +126,13 @@ export class QuranR2ErrorBoundary extends React.Component<
           style={{
             width: '100%',
             maxWidth: 420,
-            backgroundColor: '#141416',
-            border: '1px solid #242528',
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            border: `1px solid ${LAWAIH_TOKENS.bgSurface}`,
             borderRadius: 16,
             padding: '24px 20px',
             display: 'flex',
             flexDirection: 'column',
-            gap: 14,
+            gap: 16,
             boxSizing: 'border-box',
           }}
         >
@@ -140,11 +141,11 @@ export class QuranR2ErrorBoundary extends React.Component<
               margin: 0,
               fontSize: 18,
               lineHeight: 1.35,
-              fontWeight: 700,
-              color: '#E5E5E7',
+              fontWeight: 600,
+              color: LAWAIH_TOKENS.textPrimary,
             }}
           >
-            Quran Offline Pack Needs Refresh
+            Quran offline pack needs refresh
           </h2>
 
           <p
@@ -152,12 +153,12 @@ export class QuranR2ErrorBoundary extends React.Component<
               margin: 0,
               fontSize: 14,
               lineHeight: 1.6,
-              color: '#B3BABA',
+              color: LAWAIH_TOKENS.textSecondary,
             }}
           >
-            A cached Surah file could not be read cleanly. Resetting the Quran pack cache
-            will re-fetch fresh data while keeping your saved Ayahs, bookmarks, and reading
-            progress completely safe.
+            A cached Surah file could not be read. Resetting the Quran pack cache
+            fetches fresh data while keeping your saved Ayahs, bookmarks, and reading
+            progress.
           </p>
 
           <button
@@ -171,17 +172,17 @@ export class QuranR2ErrorBoundary extends React.Component<
               width: '100%',
               minHeight: 46,
               padding: '10px 16px',
-              borderRadius: 10,
-              border: '1px solid #348888',
-              backgroundColor: '#348888',
-              color: '#0A0B0C',
+              borderRadius: 12,
+              border: `1px solid ${LAWAIH_TOKENS.accentPrimary}`,
+              backgroundColor: LAWAIH_TOKENS.accentPrimary,
+              color: LAWAIH_TOKENS.accentOnPrimary,
               fontSize: 14,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: this.state.isResetting ? 'wait' : 'pointer',
               boxSizing: 'border-box',
             }}
           >
-            Reset Quran Pack Cache &amp; Reload
+            Reset Quran pack cache and reload
           </button>
         </div>
       </div>

@@ -8,6 +8,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import type { TadabburColorScheme } from '../tadabburState';
 import type { HadithBook, HadithPortion, HadithTopic } from './types';
 
@@ -93,14 +94,14 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
 
   if (!open) return null;
 
-  const isLight = theme === 'light';
-  const sheetBg = isLight ? '#FAF9F6' : '#121316';
-  const cardBg = isLight ? '#FFFFFF' : '#18181B';
-  const border = isLight ? 'rgba(17,18,18,0.09)' : 'rgba(255,255,255,0.08)';
-  const textPrimary = isLight ? '#111212' : '#F4F4F5';
-  const textSecondary = isLight ? '#4E5252' : '#A4A8A8';
-  const textMuted = isLight ? '#727676' : '#7B8185';
-  const accent = '#14B8A6';
+  void theme;
+  const sheetBg = ENCORE.bgFlyout;
+  const cardBg = ENCORE.bgElevated;
+  const border = ENCORE.borderSubtle;
+  const textPrimary = ENCORE.textPrimary;
+  const textSecondary = ENCORE.textSecondary;
+  const textMuted = ENCORE.textSubdued;
+  const accent = ENCORE.accentPrimary;
 
   const hasAnyFilter = Boolean(selectedBookSlug || selectedPortionTag || selectedTopicSlug);
 
@@ -117,7 +118,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 90,
-        backgroundColor: 'rgba(0, 0, 0, 0.68)',
+        backgroundColor: ENCORE.bgOverlay,
         display: 'flex',
         alignItems: isMobile ? 'flex-end' : 'center',
         justifyContent: 'center',
@@ -133,18 +134,19 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
           maxHeight: isMobile ? '85vh' : '80vh',
           backgroundColor: sheetBg,
           border: `1px solid ${border}`,
-          borderRadius: isMobile ? '16px 16px 0 0' : 14,
+          borderRadius: isMobile ? '16px 16px 0 0' : 12,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
+          overscrollBehavior: 'contain',
           paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : 0,
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
+          boxShadow: ENCORE.shadowLg,
         }}
       >
         {/* Header */}
         <div
           style={{
-            padding: '14px 18px',
+            padding: 16,
             borderBottom: `1px solid ${border}`,
             display: 'flex',
             alignItems: 'center',
@@ -153,31 +155,19 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
             flexShrink: 0,
           }}
         >
-          <div
+          <h2
             style={{
-              display: 'flex',
-              flexDirection: isMobile ? 'column' : 'row',
-              alignItems: isMobile ? 'flex-start' : 'baseline',
-              gap: isMobile ? 2 : 10,
+              margin: 0,
+              fontSize: 16,
+              fontWeight: 600,
+              color: textPrimary,
+              letterSpacing: '-0.01em',
+              whiteSpace: 'nowrap',
               minWidth: 0,
             }}
           >
-            <h2
-              style={{
-                margin: 0,
-                fontSize: 16,
-                fontWeight: 600,
-                color: textPrimary,
-                letterSpacing: '-0.01em',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              Filter Hadith
-            </h2>
-            <span style={{ fontSize: 12, color: textMuted, whiteSpace: 'nowrap' }}>
-              Collections &amp; curated topics
-            </span>
-          </div>
+            Filter Hadith
+          </h2>
 
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             {hasAnyFilter && (
@@ -190,12 +180,12 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                 }}
                 style={{
                   height: 34,
-                  padding: '0 10px',
-                  borderRadius: 7,
+                  padding: '0 12px',
+                  borderRadius: 6,
                   border: `1px solid ${border}`,
                   backgroundColor: 'transparent',
                   color: textSecondary,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 500,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -236,10 +226,11 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
             flex: 1,
             minHeight: 0,
             overflowY: 'auto',
-            padding: '16px 18px 24px',
+            overscrollBehavior: 'contain',
+            padding: '16px 16px 24px',
             display: 'flex',
             flexDirection: 'column',
-            gap: 22,
+            gap: 24,
           }}
         >
           {/* Section 1: Filter by Book */}
@@ -250,10 +241,10 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                 fontWeight: 600,
                 color: textMuted,
                 letterSpacing: '0.02em',
-                marginBottom: 10,
+                marginBottom: 12,
               }}
             >
-              Filter by Book
+              Books
             </div>
             <div
               style={{
@@ -277,17 +268,12 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                     }}
                     style={{
                       minHeight: 48,
-                      padding: '8px 11px',
-                      borderRadius: 9,
+                      padding: '8px 12px',
+                      borderRadius: 8,
                       border: `1px solid ${isSelected ? accent : border}`,
-                      borderInlineStart: `3px solid ${book.cover_accent_color}`,
-                      backgroundColor: isSelected
-                        ? isLight
-                          ? 'rgba(20,184,166,0.1)'
-                          : 'rgba(20,184,166,0.16)'
-                        : cardBg,
+                      backgroundColor: isSelected ? ENCORE.bgSurfaceHover : cardBg,
                       color: locked ? textMuted : textPrimary,
-                      opacity: locked ? 0.55 : 1,
+                      opacity: locked ? 0.5 : 1,
                       cursor: locked ? 'not-allowed' : 'pointer',
                       textAlign: 'start',
                       display: 'flex',
@@ -301,7 +287,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: 6,
+                        gap: 8,
                       }}
                     >
                       <span
@@ -318,9 +304,9 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                       {locked && (
                         <span
                           style={{
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: 600,
-                            padding: '1px 6px',
+                            padding: '2px 8px',
                             borderRadius: 4,
                             border: `1px solid ${border}`,
                             color: textMuted,
@@ -355,7 +341,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: 10,
+                marginBottom: 12,
               }}
             >
               <span style={{ fontSize: 12, fontWeight: 600, color: textMuted }}>
@@ -371,14 +357,14 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                 style={{
                   border: 'none',
                   background: 'transparent',
-                  color: isLight ? '#0F766E' : '#5EEAD4',
+                  color: textPrimary,
                   fontSize: 12,
                   fontWeight: 500,
                   cursor: 'pointer',
                   padding: '2px 4px',
                 }}
               >
-                All Foundations
+                All foundations
               </button>
             </div>
             <div
@@ -404,15 +390,10 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                     }}
                     style={{
                       minHeight: 54,
-                      padding: '10px 12px',
-                      borderRadius: 9,
+                      padding: 12,
+                      borderRadius: 8,
                       border: `1px solid ${isSelected ? accent : border}`,
-                      borderInlineStart: `3px solid ${topic.accent_color}`,
-                      backgroundColor: isSelected
-                        ? isLight
-                          ? 'rgba(20,184,166,0.1)'
-                          : 'rgba(20,184,166,0.16)'
-                        : cardBg,
+                      backgroundColor: isSelected ? ENCORE.bgSurfaceHover : cardBg,
                       color: textPrimary,
                       cursor: 'pointer',
                       textAlign: 'start',
@@ -421,8 +402,8 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                       gap: 2,
                     }}
                   >
-                    <span style={{ fontSize: 13.5, fontWeight: 600 }}>{topic.label_en}</span>
-                    <span style={{ fontSize: 11.5, color: textMuted }}>{topic.subtitle_en}</span>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{topic.label_en}</span>
+                    <span style={{ fontSize: 12, color: textMuted }}>{topic.subtitle_en}</span>
                   </button>
                 );
               })}
@@ -436,7 +417,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                marginBottom: 10,
+                marginBottom: 12,
               }}
             >
               <span style={{ fontSize: 12, fontWeight: 600, color: textMuted }}>
@@ -452,14 +433,14 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                 style={{
                   border: 'none',
                   background: 'transparent',
-                  color: isLight ? '#0F766E' : '#5EEAD4',
+                  color: textPrimary,
                   fontSize: 12,
                   fontWeight: 500,
                   cursor: 'pointer',
                   padding: '2px 4px',
                 }}
               >
-                All Everyday Sunnah
+                All everyday Sunnah
               </button>
             </div>
             <div
@@ -485,15 +466,10 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                     }}
                     style={{
                       minHeight: 50,
-                      padding: '9px 12px',
-                      borderRadius: 9,
+                      padding: '8px 12px',
+                      borderRadius: 8,
                       border: `1px solid ${isSelected ? accent : border}`,
-                      borderInlineStart: `3px solid ${topic.accent_color}`,
-                      backgroundColor: isSelected
-                        ? isLight
-                          ? 'rgba(20,184,166,0.1)'
-                          : 'rgba(20,184,166,0.16)'
-                        : cardBg,
+                      backgroundColor: isSelected ? ENCORE.bgSurfaceHover : cardBg,
                       color: textPrimary,
                       cursor: 'pointer',
                       textAlign: 'start',
@@ -502,8 +478,8 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                       gap: 2,
                     }}
                   >
-                    <span style={{ fontSize: 13.5, fontWeight: 600 }}>{topic.label_en}</span>
-                    <span style={{ fontSize: 11.5, color: textMuted }}>{topic.subtitle_en}</span>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{topic.label_en}</span>
+                    <span style={{ fontSize: 12, color: textMuted }}>{topic.subtitle_en}</span>
                   </button>
                 );
               })}

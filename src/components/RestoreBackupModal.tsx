@@ -125,11 +125,13 @@ export const RestoreBackupModal: React.FC<RestoreBackupModalProps> = ({
           onPress={(e) => e.stopPropagation()}
         >
           <View style={styles.headerRow}>
-            <Text style={styles.title}>Restore Library Backup</Text>
+            <Text style={styles.title}>Restore library backup</Text>
             <TouchableOpacity
               onPress={onClose}
               style={styles.closeBtn}
-              accessibilityLabel="Close Restore Library Backup"
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Close Restore library backup"
             >
               <Ionicons name="close" size={18} color={LAWAIH_TOKENS.textPrimary} />
             </TouchableOpacity>
@@ -152,7 +154,7 @@ export const RestoreBackupModal: React.FC<RestoreBackupModalProps> = ({
                   color={activeTab === 'upload' ? ENCORE.textPrimary : ENCORE.textSecondary}
                 />
                 <Text style={[styles.tabText, activeTab === 'upload' && styles.tabTextActive]}>
-                  Upload JSON File
+                  Upload JSON file
                 </Text>
               </TouchableOpacity>
             ) : null}
@@ -193,10 +195,11 @@ export const RestoreBackupModal: React.FC<RestoreBackupModalProps> = ({
                 style={{
                   width: '100%',
                   padding: '24px 16px',
-                  borderRadius: 10,
-                  border: '1px dashed rgba(111, 179, 179, 0.4)',
+                  borderRadius: 12,
+                  border: `1px dashed ${LAWAIH_TOKENS.borderStrong}`,
                   backgroundColor: LAWAIH_TOKENS.bgCanvas,
                   color: ENCORE.textPrimary,
+                  opacity: submitting ? 0.5 : 1,
                   cursor: submitting ? 'not-allowed' : 'pointer',
                   display: 'flex',
                   flexDirection: 'column',
@@ -204,16 +207,16 @@ export const RestoreBackupModal: React.FC<RestoreBackupModalProps> = ({
                   gap: 8,
                 }}
               >
-                <Ionicons name="document-outline" size={26} color="#6FB3B3" />
-                <span style={{ fontSize: 14, fontWeight: 700 }}>
+                <Ionicons name="document-outline" size={26} color={LAWAIH_TOKENS.textSecondary} aria-hidden={true} />
+                <span style={{ fontSize: 14, fontWeight: 600 }}>
                   {submitting
-                    ? 'Restoring backup...'
+                    ? 'Restoring backup…'
                     : selectedFileName
                     ? `Selected: ${selectedFileName}`
                     : 'Choose .json backup file'}
                 </span>
                 <span style={{ fontSize: 12, color: ENCORE.textSecondary }}>
-                  Select a backup exported from Taffarus Settings or Your Library
+                  Exported from Taffarus Settings or Your Library
                 </span>
               </button>
             </View>
@@ -222,7 +225,7 @@ export const RestoreBackupModal: React.FC<RestoreBackupModalProps> = ({
               <TextInput
                 style={styles.textArea}
                 multiline
-                placeholder="Paste exported Taffarus backup JSON..."
+                placeholder="Paste exported Taffarus backup JSON…"
                 placeholderTextColor={ENCORE.textSubdued}
                 value={pasteText}
                 onChangeText={(val) => {
@@ -232,12 +235,12 @@ export const RestoreBackupModal: React.FC<RestoreBackupModalProps> = ({
                 accessibilityLabel="Backup JSON input"
               />
               <TouchableOpacity
-                style={[styles.primaryBtn, submitting && { opacity: 0.65 }]}
+                style={[styles.primaryBtn, submitting && { opacity: 0.5 }]}
                 disabled={submitting}
                 onPress={() => validateAndImport(pasteText)}
               >
                 <Text style={styles.primaryBtnText}>
-                  {submitting ? 'Restoring...' : 'Restore Backup'}
+                  {submitting ? 'Restoring…' : 'Restore backup'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -258,7 +261,7 @@ export const RestoreBackupModal: React.FC<RestoreBackupModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+    backgroundColor: ENCORE.bgOverlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -267,10 +270,10 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 460,
-    backgroundColor: '#1B1C20',
-    borderRadius: 14,
+    backgroundColor: ENCORE.bgFlyout,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(229, 229, 231, 0.12)',
+    borderColor: ENCORE.borderSubtle,
     padding: 20,
     zIndex: Z_INDEX.MODAL_CONTENT,
   },
@@ -278,45 +281,45 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 16,
   },
   title: {
     color: ENCORE.textPrimary,
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '600',
   },
   closeBtn: {
     width: 30,
     height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(229, 229, 231, 0.08)',
+    borderRadius: 9999,
+    backgroundColor: ENCORE.bgSurfaceHover,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tabRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   tabBtn: {
     flex: 1,
     height: 36,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(229, 229, 231, 0.1)',
+    borderColor: ENCORE.borderSubtle,
     backgroundColor: LAWAIH_TOKENS.bgCanvas,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
   },
   tabBtnActive: {
-    backgroundColor: 'rgba(52, 136, 136, 0.2)',
-    borderColor: '#348888',
+    backgroundColor: ENCORE.bgSurfaceHover,
+    borderColor: ENCORE.accentPrimary,
   },
   tabText: {
     color: ENCORE.textSecondary,
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '600',
   },
   tabTextActive: {
@@ -332,35 +335,35 @@ const styles = StyleSheet.create({
     color: ENCORE.textPrimary,
     backgroundColor: LAWAIH_TOKENS.bgCanvas,
     borderWidth: 1,
-    borderColor: 'rgba(229, 229, 231, 0.1)',
-    borderRadius: 10,
+    borderColor: ENCORE.borderSubtle,
+    borderRadius: 8,
     padding: 12,
     minHeight: 112,
     textAlignVertical: 'top',
-    fontSize: 12.5,
+    fontSize: 13,
   },
   primaryBtn: {
-    backgroundColor: '#348888',
+    backgroundColor: ENCORE.accentPrimary,
     borderRadius: 9999,
-    paddingVertical: 10,
+    paddingVertical: 12,
     alignItems: 'center',
     marginTop: 12,
   },
   primaryBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 13.5,
+    color: ENCORE.accentOnPrimary,
+    fontWeight: '600',
+    fontSize: 14,
   },
   errorText: {
-    color: '#F87171',
-    fontSize: 12.5,
+    color: ENCORE.stateDanger,
+    fontSize: 13,
     fontWeight: '600',
-    marginTop: 10,
+    marginTop: 12,
   },
   successText: {
-    color: '#6FB3B3',
-    fontSize: 12.5,
+    color: ENCORE.stateSuccess,
+    fontSize: 13,
     fontWeight: '600',
-    marginTop: 10,
+    marginTop: 12,
   },
 });

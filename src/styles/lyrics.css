@@ -43,7 +43,7 @@
 }
 
 .lawaih-script-latin {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   direction: ltr;
   text-align: start;
   letter-spacing: -0.015em;
@@ -51,7 +51,7 @@
 }
 
 .lawaih-script-devanagari {
-  font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;
   direction: ltr;
   text-align: start;
   letter-spacing: 0;
@@ -59,7 +59,7 @@
 }
 
 .lawaih-script-bengali {
-  font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
   direction: ltr;
   text-align: start;
   letter-spacing: 0;
@@ -90,8 +90,8 @@
 }
 
 .lawaih-word[data-state="active"] {
-  color: #6FB3B3 !important;
-  text-shadow: 0 0 18px rgba(52, 136, 136, 0.42);
+  color: #FFFFFF !important;
+  text-shadow: none;
 }
 
 .lawaih-word[data-state="past"] {

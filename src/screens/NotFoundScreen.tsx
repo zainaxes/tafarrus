@@ -24,7 +24,7 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
           We could not find a recording, scholar, or book at {attemptedPath}.
         </Text>
         <TouchableOpacity style={styles.nativeBtn} onPress={() => onNavigate('/')}>
-          <Text style={styles.nativeBtnText}>Back to Home</Text>
+          <Text style={styles.nativeBtnText}>Back to home</Text>
         </TouchableOpacity>
       </View>
     );
@@ -53,26 +53,13 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
           gap: 16,
         }}
       >
-        <div
-          style={{
-            color: ENCORE.accentGreen,
-            fontSize: 13,
-            fontWeight: 800,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          404 · Not Found
-        </div>
-
         <h1
           style={{
             margin: 0,
             color: ENCORE.textPrimary,
-            fontSize: 'clamp(28px, 4vw, 44px)',
-            fontWeight: 800,
-            letterSpacing: '-0.03em',
+            fontSize: 'clamp(24px, 4vw, 40px)',
+            fontWeight: 600,
+            letterSpacing: '-0.02em',
             lineHeight: 1.1,
           }}
         >
@@ -83,7 +70,7 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
           style={{
             margin: 0,
             color: ENCORE.textSecondary,
-            fontSize: 15,
+            fontSize: 16,
             lineHeight: 1.6,
           }}
         >
@@ -106,15 +93,17 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             backgroundColor: ENCORE.bgElevated,
             border: `1px solid ${ENCORE.borderSubtle}`,
             borderRadius: 9999,
-            padding: '4px 6px 4px 16px',
+            padding: '4px 8px 4px 16px',
           }}
         >
-          <Ionicons name="search" size={18} color={ENCORE.textSecondary} />
+          <Ionicons name="search" size={18} color={ENCORE.textSecondary} aria-hidden={true} />
           <input
-            type="text"
+            type="search"
+            name="q"
+            autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Quran, Naats, Bayans, or Kutub..."
+            placeholder="Search Quran, Naats, Bayans, or Kutub…"
             aria-label="Search Taffarus catalog"
             style={{
               flex: 1,
@@ -122,7 +111,6 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
               height: 36,
               background: 'transparent',
               border: 'none',
-              outline: 'none',
               color: ENCORE.textPrimary,
               fontSize: 14,
             }}
@@ -135,9 +123,9 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
               borderRadius: 9999,
               border: 'none',
               backgroundColor: ENCORE.accentPrimary,
-              color: '#FFFFFF',
+              color: ENCORE.accentOnPrimary,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -151,8 +139,8 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 10,
-            marginTop: 10,
+            gap: 12,
+            marginTop: 12,
           }}
         >
           <button
@@ -160,13 +148,13 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             onClick={() => onNavigate('/')}
             style={{
               height: 40,
-              padding: '0 22px',
+              padding: '0 24px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: '#FFFFFF',
-              color: LAWAIH_TOKENS.bgVoid,
-              fontSize: 13.5,
-              fontWeight: 700,
+              backgroundColor: ENCORE.accentPrimary,
+              color: ENCORE.accentOnPrimary,
+              fontSize: 14,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -182,8 +170,8 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
               border: `1px solid ${ENCORE.borderStrong}`,
               backgroundColor: 'transparent',
               color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 13.5,
-              fontWeight: 700,
+              fontSize: 14,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -199,8 +187,8 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
               border: `1px solid ${ENCORE.borderStrong}`,
               backgroundColor: 'transparent',
               color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 13.5,
-              fontWeight: 700,
+              fontSize: 14,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -222,14 +210,15 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   nativeCode: {
-    color: ENCORE.accentGreen,
+    color: ENCORE.textSecondary,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
   nativeTitle: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 24,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   nativeSub: {
     color: ENCORE.textSecondary,
@@ -238,14 +227,14 @@ const styles = StyleSheet.create({
   },
   nativeBtn: {
     marginTop: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: ENCORE.accentPrimary,
     borderRadius: 9999,
     paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
   nativeBtnText: {
-    color: LAWAIH_TOKENS.bgVoid,
+    color: ENCORE.accentOnPrimary,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 });

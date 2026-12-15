@@ -36,18 +36,18 @@ const PLATFORMS: PlatformDownloadCard[] = [
   {
     key: 'android',
     name: 'Android',
-    subtitle: 'Android 7.0+ · Phones & Tablets',
+    subtitle: 'Android 7.0+ · Phones & tablets',
     icon: 'logo-android',
     primaryPattern: /\.apk$/i,
     secondaryPattern: /\.aab$/i,
     fallbackLabel: 'Download APK',
     altLabel: 'Play Store AAB',
-    instructions: 'Supports background audio, Lock Screen controls, and local offline storage.',
+    instructions: 'Supports background audio, lock screen controls, and local offline storage.',
   },
   {
     key: 'ios',
     name: 'iPhone (iOS)',
-    subtitle: 'iOS 15.0+ · Background Audio & CarPlay',
+    subtitle: 'iOS 15.0+ · Audio & CarPlay',
     icon: 'logo-apple',
     primaryPattern: /\.ipa$/i,
     fallbackLabel: 'Download iOS IPA',
@@ -56,7 +56,7 @@ const PLATFORMS: PlatformDownloadCard[] = [
   {
     key: 'ipados',
     name: 'iPadOS',
-    subtitle: 'Adaptive 3-Column & Split View UI',
+    subtitle: '3-column & Split View UI',
     icon: 'tablet-landscape-outline',
     primaryPattern: /\.ipa$/i,
     fallbackLabel: 'Download iPadOS IPA',
@@ -69,18 +69,18 @@ const PLATFORMS: PlatformDownloadCard[] = [
     icon: 'logo-windows',
     primaryPattern: /setup.*\.exe$|\.exe$/i,
     secondaryPattern: /\.msi$/i,
-    fallbackLabel: 'Download Installer (.exe)',
+    fallbackLabel: 'Download installer (.exe)',
     altLabel: 'Enterprise (.msi)',
-    instructions: 'System Tray background playback, Windows Media Controls, and auto-updates.',
+    instructions: 'System tray background playback, Windows media controls, and auto-updates.',
   },
   {
     key: 'macos',
     name: 'macOS',
-    subtitle: 'Apple Silicon (M1–M4) & Intel Universal',
+    subtitle: 'Apple Silicon (M1–M4) & Intel',
     icon: 'laptop-outline',
     primaryPattern: /\.dmg$/i,
-    fallbackLabel: 'Download Universal .dmg',
-    instructions: 'macOS 11+ Universal binary with Now Playing integration and Menu Bar controls.',
+    fallbackLabel: 'Download universal .dmg',
+    instructions: 'macOS 11+ universal binary with Now Playing integration and menu bar controls.',
   },
   {
     key: 'linux',
@@ -91,7 +91,7 @@ const PLATFORMS: PlatformDownloadCard[] = [
     secondaryPattern: /\.deb$/i,
     fallbackLabel: 'Download AppImage',
     altLabel: 'Debian / Ubuntu (.deb)',
-    instructions: 'MPRIS D-Bus lock-screen controls, Tray icon, and local library downloads.',
+    instructions: 'MPRIS D-Bus lock-screen controls, tray icon, and local library downloads.',
   },
 ];
 
@@ -189,8 +189,8 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
       {/* Hero Banner */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #1E1F23 0%, #121212 100%)',
-          border: '1px solid rgba(255,255,255,0.08)',
+          backgroundColor: ENCORE.bgSurface,
+          border: `1px solid ${ENCORE.borderSubtle}`,
           borderRadius: 16,
           padding: '32px 28px',
           display: 'flex',
@@ -202,30 +202,31 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
         }}
       >
         <div style={{ maxWidth: 620 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
             <LawaihMarkSvg size={44} />
-            <span
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: LAWAIH_TOKENS.accentPrimary,
-                backgroundColor: 'rgba(52, 136, 136,0.12)',
-                padding: '4px 10px',
-                borderRadius: 9999,
-              }}
-            >
-              Native Apps · {release?.tag_name || 'Latest Release'}
-            </span>
+            {release?.tag_name ? (
+              <span
+                style={{
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: ENCORE.textPrimary,
+                  backgroundColor: ENCORE.bgCharcoal,
+                  padding: '4px 12px',
+                  borderRadius: 9999,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {release.tag_name}
+              </span>
+            ) : null}
           </div>
-          <h1 style={{ fontSize: 32, fontWeight: 800, margin: '0 0 10px', lineHeight: 1.15 }}>
+          <h1 style={{ fontSize: 32, fontWeight: 700, margin: '0 0 12px', lineHeight: 1.15 }}>
             Get Taffarus for {heroCard.name}
           </h1>
-          <p style={{ color: ENCORE.textSecondary, fontSize: 15, margin: '0 0 22px', lineHeight: 1.55 }}>
-            Listen to Quran Tilawat, Naat Sharif, Bayans, and read classical Sunni Kutub with true
-            background playback, Lock Screen controls, offline device storage, and instant OTA
-            updates. 100% free, zero ads.
+          <p style={{ color: ENCORE.textSecondary, fontSize: 16, margin: '0 0 24px', lineHeight: 1.55 }}>
+            Listen to Quran Tilawat, Naat Sharif, Bayans, and read classical Sunni Kutub with
+            background playback, lock screen controls, offline storage, and OTA updates. 100% free,
+            zero ads.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
@@ -238,15 +239,15 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
                 alignItems: 'center',
                 gap: 8,
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                color: LAWAIH_TOKENS.bgVoid,
-                fontWeight: 800,
-                fontSize: 14.5,
+                color: LAWAIH_TOKENS.accentOnPrimary,
+                fontWeight: 600,
+                fontSize: 14,
                 padding: '12px 24px',
                 borderRadius: 9999,
                 textDecoration: 'none',
               }}
             >
-              <Ionicons name="download-outline" size={18} color={LAWAIH_TOKENS.bgVoid} />
+              <Ionicons name="download-outline" size={18} color="currentColor" aria-hidden={true} />
               <span>
                 {heroCard.fallbackLabel}
                 {heroAsset?.size ? ` (${formatSize(heroAsset.size)})` : ''}
@@ -260,18 +261,19 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
-                backgroundColor: 'rgba(255,255,255,0.08)',
+                gap: 8,
+                backgroundColor: ENCORE.bgCharcoal,
+                border: `1px solid ${ENCORE.borderSubtle}`,
                 color: ENCORE.textPrimary,
                 fontWeight: 600,
-                fontSize: 13.5,
-                padding: '11px 18px',
+                fontSize: 14,
+                padding: '12px 20px',
                 borderRadius: 9999,
                 textDecoration: 'none',
               }}
             >
-              <span>All Releases & Checksums</span>
-              <Ionicons name="open-outline" size={15} color="currentColor" />
+              <span>All releases & checksums</span>
+              <Ionicons name="open-outline" size={15} color="currentColor" aria-hidden={true} />
             </a>
           </div>
         </div>
@@ -279,17 +281,17 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
         <div
           style={{
             minWidth: 220,
-            padding: 18,
+            padding: 16,
             borderRadius: 12,
-            backgroundColor: 'rgba(0,0,0,0.35)',
-            border: '1px solid rgba(255,255,255,0.07)',
+            backgroundColor: ENCORE.bgElevated,
+            border: `1px solid ${ENCORE.borderSubtle}`,
             fontSize: 13,
             color: ENCORE.textSecondary,
             lineHeight: 1.6,
           }}
         >
-          <div style={{ color: ENCORE.textPrimary, fontWeight: 700, marginBottom: 6 }}>
-            Detected Platform
+          <div style={{ color: ENCORE.textPrimary, fontWeight: 600, marginBottom: 8 }}>
+            Detected platform
           </div>
           <div>{heroCard.name}</div>
           <div style={{ fontSize: 12, opacity: 0.85, marginTop: 4 }}>{heroCard.instructions}</div>
@@ -297,7 +299,7 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
       </div>
 
       {/* All 6 Platforms Grid */}
-      <h2 style={{ fontSize: 20, fontWeight: 800, margin: '0 0 16px' }}>All Supported Platforms</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 600, margin: '0 0 16px' }}>All supported platforms</h2>
       <div
         style={{
           display: 'grid',
@@ -316,14 +318,14 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
               style={{
                 backgroundColor: ENCORE.bgElevated || LAWAIH_TOKENS.bgEditorial,
                 border: isCurrent
-                  ? '1px solid rgba(52, 136, 136,0.45)'
-                  : '1px solid rgba(255,255,255,0.08)',
+                  ? `1px solid ${ENCORE.borderStrong}`
+                  : `1px solid ${ENCORE.borderSubtle}`,
                 borderRadius: 12,
                 padding: 20,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                gap: 14,
+                gap: 16,
               }}
             >
               <div>
@@ -335,26 +337,26 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
                     marginBottom: 8,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Ionicons name={p.icon} size={22} color="#FFFFFF" />
-                    <span style={{ fontSize: 17, fontWeight: 700 }}>{p.name}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <Ionicons name={p.icon} size={22} color={ENCORE.textPrimary} aria-hidden={true} />
+                    <span style={{ fontSize: 18, fontWeight: 600 }}>{p.name}</span>
                   </div>
                   {isCurrent ? (
                     <span
                       style={{
                         fontSize: 11,
-                        fontWeight: 700,
-                        color: LAWAIH_TOKENS.accentPrimary,
-                        backgroundColor: 'rgba(52, 136, 136,0.12)',
+                        fontWeight: 600,
+                        color: ENCORE.textPrimary,
+                        backgroundColor: ENCORE.bgCharcoal,
                         padding: '2px 8px',
                         borderRadius: 9999,
                       }}
                     >
-                      Your Device
+                      Your device
                     </span>
                   ) : null}
                 </div>
-                <div style={{ fontSize: 12.5, color: ENCORE.textSecondary, marginBottom: 8 }}>
+                <div style={{ fontSize: 13, color: ENCORE.textSecondary, marginBottom: 8 }}>
                   {p.subtitle}
                 </div>
                 <div style={{ fontSize: 13, color: ENCORE.textSecondary, lineHeight: 1.45 }}>
@@ -371,11 +373,12 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
                     flex: 1,
                     minWidth: 150,
                     textAlign: 'center',
-                    backgroundColor: isCurrent ? '#FFFFFF' : 'rgba(255,255,255,0.1)',
-                    color: isCurrent ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
-                    fontWeight: 700,
+                    backgroundColor: isCurrent ? ENCORE.accentPrimary : ENCORE.bgSurface,
+                    border: isCurrent ? 'none' : `1px solid ${ENCORE.borderSubtle}`,
+                    color: isCurrent ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
+                    fontWeight: 600,
                     fontSize: 13,
-                    padding: '9px 14px',
+                    padding: '8px 16px',
                     borderRadius: 9999,
                     textDecoration: 'none',
                   }}
@@ -394,11 +397,12 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
                     rel="noreferrer"
                     style={{
                       textAlign: 'center',
-                      backgroundColor: 'rgba(255,255,255,0.06)',
+                      backgroundColor: ENCORE.bgSurface,
+                      border: `1px solid ${ENCORE.borderSubtle}`,
                       color: ENCORE.textSecondary,
                       fontWeight: 600,
-                      fontSize: 12.5,
-                      padding: '9px 12px',
+                      fontSize: 13,
+                      padding: '8px 12px',
                       borderRadius: 9999,
                       textDecoration: 'none',
                     }}
@@ -421,13 +425,13 @@ export const DownloadScreen: React.FC<{ onNavigate?: (path: string) => void }> =
               background: 'transparent',
               border: 'none',
               color: ENCORE.textSecondary,
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: 600,
               cursor: 'pointer',
               textDecoration: 'underline',
             }}
           >
-            Continue using Taffarus Web Player
+            Continue using Taffarus web player
           </button>
         </div>
       ) : null}

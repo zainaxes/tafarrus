@@ -129,7 +129,7 @@ export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>Security Check (Cloudflare Turnstile)</Text>
+      <Text style={styles.label}>Security check</Text>
       {status === 'loading' && (
         <Text style={styles.hint}>Loading verification widget…</Text>
       )}
@@ -148,13 +148,13 @@ export const TurnstileWidget: React.FC<TurnstileWidgetProps> = ({
 
 const styles = StyleSheet.create({
   wrap: {
-    marginVertical: 10,
+    marginVertical: 12,
   },
   label: {
     color: ENCORE.textSecondary,
     fontSize: 12,
     fontWeight: '600',
-    marginBottom: 6,
+    marginBottom: 4,
   },
   hint: {
     color: ENCORE.textSecondary,
@@ -162,9 +162,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   errorText: {
-    color: '#F87171',
+    color: ENCORE.stateDanger,
     fontSize: 12,
-    marginBottom: 6,
+    marginBottom: 4,
   },
 });
 

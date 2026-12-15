@@ -164,7 +164,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           backgroundColor: LAWAIH_TOKENS.bgVoid,
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
+          borderBottom: `1px solid ${ENCORE.borderSubtle}`,
         }}
       >
         <button
@@ -173,7 +173,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 10,
+            gap: 12,
             background: 'transparent',
             border: 'none',
             padding: 0,
@@ -182,7 +182,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
           }}
         >
           <LawaihMarkSvg size={28} />
-          <span style={{ fontSize: 17, fontWeight: 800, letterSpacing: '-0.03em' }}>
+          <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em' }}>
             Taffarus for Creators
           </span>
         </button>
@@ -193,16 +193,16 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
+            gap: 8,
             background: 'transparent',
             border: 'none',
             color: ENCORE.textSecondary,
-            fontSize: 13.5,
+            fontSize: 14,
             fontWeight: 600,
             cursor: 'pointer',
           }}
         >
-          <Ionicons name="arrow-back" size={16} color={ENCORE.textSecondary} />
+          <Ionicons name="arrow-back" size={16} color={ENCORE.textSecondary} aria-hidden={true} />
           <span>Back to portal</span>
         </button>
       </header>
@@ -218,7 +218,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
         }}
       >
         <div style={{ width: '100%', maxWidth: 360 }}>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 22 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
             <LawaihMarkSvg size={44} />
           </div>
 
@@ -228,8 +228,8 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
               textAlign: 'center',
               fontSize: 32,
               lineHeight: 1.15,
-              fontWeight: 800,
-              letterSpacing: '-0.04em',
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
               color: LAWAIH_TOKENS.textPrimary,
             }}
           >
@@ -240,7 +240,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
             style={{
               margin: '0 0 28px',
               textAlign: 'center',
-              fontSize: 14.5,
+              fontSize: 14,
               lineHeight: 1.55,
               color: ENCORE.textSecondary,
             }}
@@ -254,20 +254,20 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
             <div
               role="alert"
               style={{
-                marginBottom: 18,
-                padding: '12px 14px',
+                marginBottom: 16,
+                padding: '12px 16px',
                 borderRadius: 6,
-                backgroundColor: 'rgba(233, 20, 41, 0.14)',
-                border: '1px solid rgba(233, 20, 41, 0.5)',
-                color: '#FFD2D6',
-                fontSize: 13.5,
+                backgroundColor: ENCORE.stateDangerSurface,
+                border: `1px solid ${ENCORE.stateDanger}`,
+                color: ENCORE.stateDanger,
+                fontSize: 14,
                 lineHeight: 1.45,
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 8,
               }}
             >
-              <Ionicons name="alert-circle" size={18} color={ENCORE.accentLive} style={{ flexShrink: 0, marginTop: 1 }} />
+              <Ionicons name="alert-circle" size={18} color={ENCORE.stateDanger} aria-hidden={true} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>{error}</span>
             </div>
           ) : null}
@@ -282,36 +282,37 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                   width: '100%',
                   height: 48,
                   borderRadius: 9999,
-                  border: '1px solid rgba(111, 179, 179, 0.42)',
+                  border: `1px solid ${ENCORE.borderStrong}`,
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   backgroundImage: 'none',
                   appearance: 'none',
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 15,
-                  fontWeight: 700,
-                  cursor: googleLoading ? 'wait' : 'pointer',
+                  fontSize: 16,
+                  fontWeight: 600,
+                  cursor: googleLoading ? 'wait' : loading ? 'not-allowed' : 'pointer',
+                  opacity: googleLoading || loading ? 0.5 : 1,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 12,
-                  transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                  transition: 'background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1)',
                 }}
               >
                 <GoogleGIcon />
-                <span>{googleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+                <span>{googleLoading ? 'Connecting to Google…' : 'Continue with Google'}</span>
               </button>
 
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 14,
+                  gap: 12,
                   margin: '24px 0',
                 }}
               >
-                <div style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.12)' }} />
-                <span style={{ color: ENCORE.textSubdued, fontSize: 12.5, fontWeight: 600 }}>or</span>
-                <div style={{ flex: 1, height: 1, backgroundColor: 'rgba(255,255,255,0.12)' }} />
+                <div style={{ flex: 1, height: 1, backgroundColor: ENCORE.borderSubtle }} />
+                <span style={{ color: ENCORE.textSubdued, fontSize: 12, fontWeight: 600 }}>or</span>
+                <div style={{ flex: 1, height: 1, backgroundColor: ENCORE.borderSubtle }} />
               </div>
 
               <form onSubmit={handleRequestOtp} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -321,8 +322,8 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                     style={{
                       display: 'block',
                       marginBottom: 8,
-                      fontSize: 13.5,
-                      fontWeight: 700,
+                      fontSize: 14,
+                      fontWeight: 600,
                       color: LAWAIH_TOKENS.textPrimary,
                     }}
                   >
@@ -330,8 +331,11 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                   </label>
                   <input
                     id="creator-login-email"
+                    name="email"
                     type="email"
+                    inputMode="email"
                     autoComplete="email"
+                    spellCheck={false}
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -339,12 +343,12 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                     style={{
                       width: '100%',
                       height: 48,
-                      padding: '0 14px',
+                      padding: '0 16px',
                       borderRadius: 4,
                       border: `1px solid ${ENCORE.borderStrong}`,
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: 15,
+                      fontSize: 16,
                       boxSizing: 'border-box',
                     }}
                   />
@@ -358,33 +362,33 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                     height: 48,
                     borderRadius: 9999,
                     border: loading || !email.trim()
-                      ? '1px solid rgba(229, 229, 231, 0.18)'
-                      : '1px solid #6FB3B3',
-                    backgroundColor: loading || !email.trim() ? LAWAIH_TOKENS.bgCharcoal : LAWAIH_TOKENS.accentPrimaryHover,
+                      ? `1px solid ${ENCORE.borderSubtle}`
+                      : `1px solid ${ENCORE.accentPrimary}`,
+                    backgroundColor: loading || !email.trim() ? LAWAIH_TOKENS.bgCharcoal : LAWAIH_TOKENS.accentPrimary,
                     backgroundImage: 'none',
                     appearance: 'none',
-                    color: loading || !email.trim() ? '#B8C2C2' : LAWAIH_TOKENS.bgEditorial,
-                    fontSize: 15,
-                    fontWeight: 700,
+                    color: loading || !email.trim() ? ENCORE.textSubdued : LAWAIH_TOKENS.accentOnPrimary,
+                    fontSize: 16,
+                    fontWeight: 600,
                     cursor: loading ? 'wait' : !email.trim() ? 'not-allowed' : 'pointer',
-                    opacity: 1,
-                    transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
+                    opacity: loading || !email.trim() ? 0.5 : 1,
+                    transition: 'background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1)',
                   }}
                 >
-                  {loading ? 'Sending 6-digit code...' : 'Continue'}
+                  {loading ? 'Sending 6-digit code…' : 'Continue'}
                 </button>
               </form>
             </>
           ) : (
-            <form onSubmit={handleVerifyForm} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <form onSubmit={handleVerifyForm} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div>
                 <label
                   htmlFor="otp-box-0"
                   style={{
                     display: 'block',
-                    marginBottom: 10,
-                    fontSize: 13.5,
-                    fontWeight: 700,
+                    marginBottom: 12,
+                    fontSize: 14,
+                    fontWeight: 600,
                     color: LAWAIH_TOKENS.textPrimary,
                     textAlign: 'center',
                   }}
@@ -402,6 +406,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                       type="text"
                       inputMode="numeric"
                       autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                      spellCheck={false}
                       maxLength={6}
                       value={digit}
                       onChange={(e) => handleOtpChange(idx, e.target.value)}
@@ -411,11 +416,12 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                         width: '100%',
                         height: 54,
                         borderRadius: 6,
-                        border: digit ? '1.5px solid #FFFFFF' : `1px solid ${ENCORE.borderStrong}`,
+                        border: digit ? `1.5px solid ${ENCORE.accentPrimary}` : `1px solid ${ENCORE.borderStrong}`,
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 22,
-                        fontWeight: 800,
+                        fontSize: 20,
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
                         textAlign: 'center',
                         boxSizing: 'border-box',
                       }}
@@ -432,20 +438,20 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                   height: 48,
                   borderRadius: 9999,
                   border: loading || otpDigits.join('').length !== 6
-                    ? '1px solid rgba(229, 229, 231, 0.18)'
-                    : '1px solid #6FB3B3',
-                  backgroundColor: loading || otpDigits.join('').length !== 6 ? LAWAIH_TOKENS.bgCharcoal : LAWAIH_TOKENS.accentPrimaryHover,
+                    ? `1px solid ${ENCORE.borderSubtle}`
+                    : `1px solid ${ENCORE.accentPrimary}`,
+                  backgroundColor: loading || otpDigits.join('').length !== 6 ? LAWAIH_TOKENS.bgCharcoal : LAWAIH_TOKENS.accentPrimary,
                   backgroundImage: 'none',
                   appearance: 'none',
-                  color: loading || otpDigits.join('').length !== 6 ? '#B8C2C2' : LAWAIH_TOKENS.bgEditorial,
-                  fontSize: 15,
-                  fontWeight: 700,
+                  color: loading || otpDigits.join('').length !== 6 ? ENCORE.textSubdued : LAWAIH_TOKENS.accentOnPrimary,
+                  fontSize: 16,
+                  fontWeight: 600,
                   cursor: loading ? 'wait' : otpDigits.join('').length !== 6 ? 'not-allowed' : 'pointer',
-                  opacity: 1,
-                  transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
+                  opacity: loading || otpDigits.join('').length !== 6 ? 0.5 : 1,
+                  transition: 'background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1)',
                 }}
               >
-                {loading ? 'Verifying...' : 'Verify & continue'}
+                {loading ? 'Verifying…' : 'Verify & continue'}
               </button>
 
               <div
@@ -465,10 +471,12 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                     background: 'transparent',
                     border: 'none',
                     padding: 0,
-                    color: resendCooldown > 0 ? ENCORE.textSubdued : '#FFFFFF',
-                    fontSize: 13.5,
+                    color: resendCooldown > 0 ? ENCORE.textSubdued : ENCORE.textPrimary,
+                    fontSize: 14,
                     fontWeight: 600,
-                    cursor: resendCooldown > 0 ? 'default' : 'pointer',
+                    fontVariantNumeric: 'tabular-nums',
+                    cursor: resendCooldown > 0 || loading ? 'not-allowed' : 'pointer',
+                    opacity: resendCooldown > 0 || loading ? 0.5 : 1,
                     textDecoration: resendCooldown > 0 ? 'none' : 'underline',
                   }}
                 >
@@ -487,7 +495,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                     border: 'none',
                     padding: 0,
                     color: ENCORE.textSecondary,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}

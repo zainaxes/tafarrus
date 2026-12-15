@@ -13,6 +13,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ENCORE, LAWAIH_TOKENS } from '../../../constants/encoreTheme';
 import type { TadabburColorScheme } from '../tadabburState';
 import type {
   SavedAyahItem,
@@ -34,8 +35,7 @@ export interface SavedVaultScreenProps {
   onNavigateRelative: (relativePath: string) => void;
 }
 
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
-const ARABIC_FONT = "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
+const ARABIC_FONT = ENCORE.fontArabic;
 
 const VAULT_META: Record<
   VaultType,
@@ -59,7 +59,7 @@ const VAULT_META: Record<
   hadith: {
     title: 'Saved Hadith',
     emptyHeading: 'No saved Hadiths yet',
-    emptyBody: 'Save narrations while reading Prophetic Traditions to revisit them anytime.',
+    emptyBody: 'Save narrations while reading Prophetic traditions to revisit them anytime.',
     emptyCta: 'Browse Hadith',
     emptyPath: '/hadith',
     searchPlaceholder: 'Filter saved Hadiths by book, number, or text…',
@@ -74,46 +74,25 @@ const VAULT_META: Record<
   },
 };
 
-function getVaultTokens(theme: TadabburColorScheme) {
-  if (theme === 'light') {
-    return {
-      canvas: '#FAF9F6',
-      surface: '#FFFFFF',
-      surfaceHover: '#F3F1EC',
-      border: 'rgba(17, 18, 18, 0.08)',
-      borderHover: 'rgba(17, 18, 18, 0.18)',
-      heading: '#111212',
-      textPrimary: '#1A1C1C',
-      textSecondary: '#4E5252',
-      textMuted: '#727676',
-      accent: '#14B8A6',
-      accentText: '#0F766E',
-      gold: '#C9932E',
-      goldBorder: 'rgba(201, 147, 46, 0.35)',
-      goldBg: 'rgba(201, 147, 46, 0.07)',
-      danger: '#B91C1C',
-      toastBg: '#181A1A',
-      toastText: '#F4F4F5',
-    };
-  }
+function getVaultTokens(_theme: TadabburColorScheme) {
   return {
-    canvas: '#141416',
-    surface: '#1C1D20',
-    surfaceHover: '#242528',
-    border: 'rgba(255, 255, 255, 0.08)',
-    borderHover: 'rgba(255, 255, 255, 0.16)',
-    heading: '#F4F4F5',
-    textPrimary: '#E5E5E7',
-    textSecondary: '#B3BABA',
-    textMuted: '#8E9696',
-    accent: '#14B8A6',
-    accentText: '#6FB3B3',
-    gold: '#D9A541',
-    goldBorder: 'rgba(217, 165, 65, 0.32)',
-    goldBg: 'rgba(217, 165, 65, 0.07)',
-    danger: '#F4A39B',
-    toastBg: '#242528',
-    toastText: '#F4F4F5',
+    canvas: ENCORE.bgCanvas,
+    surface: ENCORE.bgElevated,
+    surfaceHover: ENCORE.bgSurfaceHover,
+    border: ENCORE.borderSubtle,
+    borderHover: ENCORE.borderHover,
+    heading: ENCORE.textHeading,
+    textPrimary: ENCORE.textPrimary,
+    textSecondary: ENCORE.textSecondary,
+    textMuted: ENCORE.textSubdued,
+    accent: ENCORE.accentPrimary,
+    accentText: ENCORE.textPrimary,
+    gold: ENCORE.textPrimary,
+    goldBorder: ENCORE.borderStrong,
+    goldBg: ENCORE.bgSurface,
+    danger: ENCORE.stateDanger,
+    toastBg: ENCORE.bgInverse,
+    toastText: ENCORE.textInverse,
   };
 }
 
@@ -317,7 +296,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           '--vault-danger': t.danger,
           '--vault-toast-bg': t.toastBg,
           '--vault-toast-text': t.toastText,
-          fontFamily: SANS_FONT,
+          fontFamily: ENCORE.fontSans,
         } as React.CSSProperties
       }
     >
@@ -340,7 +319,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           margin: 0 auto;
           display: flex;
           flex-direction: column;
-          gap: 18px;
+          gap: 20px;
           box-sizing: border-box;
         }
         .tadabbur-vault-header {
@@ -358,9 +337,9 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
         .tadabbur-vault-back-btn {
           display: inline-flex;
           align-items: center;
-          gap: 6px;
+          gap: 8px;
           height: 36px;
-          padding: 0 10px 0 6px;
+          padding: 0 12px 0 8px;
           border-radius: 8px;
           border: 1px solid var(--vault-border);
           background: transparent;
@@ -370,7 +349,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           cursor: pointer;
           white-space: nowrap;
           flex-shrink: 0;
-          transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-vault-back-btn:hover {
           background-color: var(--vault-surface);
@@ -388,7 +367,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           text-overflow: ellipsis;
         }
         .tadabbur-vault-count {
-          font-size: 12.5px;
+          font-size: 13px;
           color: var(--vault-text-muted);
           font-variant-numeric: tabular-nums;
           white-space: nowrap;
@@ -397,26 +376,27 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
         .tadabbur-vault-search {
           width: 100%;
           height: 40px;
-          padding: 0 14px;
-          border-radius: 10px;
+          padding: 0 16px;
+          border-radius: 12px;
           border: 1px solid var(--vault-border);
           background-color: var(--vault-surface);
           color: var(--vault-text-primary);
-          font-size: 13.5px;
-          outline: none;
+          font-size: 14px;
           box-sizing: border-box;
-          transition: border-color 140ms ease;
+          transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
         }
-        .tadabbur-vault-search:focus {
+        .tadabbur-vault-search:focus-visible {
+          outline: none;
           border-color: var(--vault-accent);
+          box-shadow: 0 0 0 2px ${LAWAIH_TOKENS.accentRing};
         }
         .tadabbur-vault-stop-card {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 14px;
-          padding: 14px 16px;
-          border-radius: 11px;
+          gap: 16px;
+          padding: 16px 16px;
+          border-radius: 12px;
           border: 1px solid var(--vault-gold-border);
           background-color: var(--vault-gold-bg);
         }
@@ -429,11 +409,11 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           display: flex;
           flex-direction: column;
           gap: 12px;
-          padding: 16px 18px;
-          border-radius: 11px;
+          padding: 16px 20px;
+          border-radius: 12px;
           border: 1px solid var(--vault-border);
           background-color: var(--vault-surface);
-          transition: border-color 140ms ease;
+          transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-vault-item:hover {
           border-color: var(--vault-border-hover);
@@ -442,9 +422,9 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 10px;
+          gap: 12px;
           flex-wrap: wrap;
-          font-size: 12.5px;
+          font-size: 13px;
           color: var(--vault-text-muted);
         }
         .tadabbur-vault-item-actions {
@@ -455,34 +435,34 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           flex-wrap: wrap;
         }
         .tadabbur-vault-action-btn {
-          height: 34px;
+          height: 36px;
           padding: 0 12px;
           border-radius: 8px;
           border: 1px solid var(--vault-border);
           background: transparent;
           color: var(--vault-text-primary);
-          font-size: 12.5px;
+          font-size: 13px;
           font-weight: 500;
           cursor: pointer;
           white-space: nowrap;
-          transition: background-color 140ms ease, border-color 140ms ease;
+          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-vault-action-btn:hover {
           background-color: var(--vault-surface-hover);
           border-color: var(--vault-border-hover);
         }
         .tadabbur-vault-remove-btn {
-          height: 34px;
-          padding: 0 10px;
+          height: 36px;
+          padding: 0 12px;
           border-radius: 8px;
           border: none;
           background: transparent;
           color: var(--vault-text-muted);
-          font-size: 12.5px;
+          font-size: 13px;
           font-weight: 500;
           cursor: pointer;
           white-space: nowrap;
-          transition: color 140ms ease;
+          transition: color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-vault-remove-btn:hover {
           color: var(--vault-danger);
@@ -494,20 +474,20 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 10px;
+          gap: 12px;
         }
         .tadabbur-vault-cta {
           margin-top: 8px;
-          height: 38px;
+          height: 40px;
           padding: 0 16px;
-          border-radius: 9px;
+          border-radius: 8px;
           border: 1px solid var(--vault-border-hover);
           background-color: var(--vault-surface);
           color: var(--vault-heading);
           font-size: 13px;
           font-weight: 600;
           cursor: pointer;
-          transition: background-color 140ms ease, border-color 140ms ease;
+          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-vault-cta:hover {
           background-color: var(--vault-surface-hover);
@@ -521,24 +501,26 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           z-index: 80;
           display: inline-flex;
           align-items: center;
-          gap: 14px;
-          padding: 10px 14px 10px 16px;
-          border-radius: 10px;
+          gap: 16px;
+          padding: 12px 16px;
+          border-radius: 12px;
           background-color: var(--vault-toast-bg);
           border: 1px solid var(--vault-border-hover);
           color: var(--vault-toast-text);
           font-size: 13px;
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
-          max-width: calc(100vw - 28px);
+          box-shadow: ${ENCORE.shadowLg};
+          max-width: calc(100vw - 32px);
         }
         .tadabbur-vault-undo-btn {
           border: none;
           background: transparent;
-          color: var(--vault-accent-text);
+          color: var(--vault-toast-text);
+          text-decoration: underline;
+          text-underline-offset: 2px;
           font-size: 13px;
-          font-weight: 700;
+          font-weight: 600;
           cursor: pointer;
-          padding: 4px 6px;
+          padding: 4px 8px;
           white-space: nowrap;
         }
         .tadabbur-vault-root button:focus-visible {
@@ -571,16 +553,16 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
         {/* Pinned Active Daily Stop (Quran Vault Only) */}
         {explicitStop ? (
           <div data-testid="saved-quran-active-stop" className="tadabbur-vault-stop-card">
-            <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span
                 style={{
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   color: t.gold,
                   letterSpacing: '0.01em',
                 }}
               >
-                Active Daily Stop (Mark Stop)
+                Active daily stop
               </span>
               <span
                 style={{
@@ -614,6 +596,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
         {showSearch ? (
           <input
             type="search"
+            autoComplete="off"
             data-testid="saved-vault-search-input"
             aria-label={`Search ${meta.title}`}
             placeholder={meta.searchPlaceholder}
@@ -639,7 +622,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
             <p
               style={{
                 margin: 0,
-                fontSize: 13.5,
+                fontSize: 14,
                 lineHeight: 1.55,
                 color: t.textMuted,
               }}
@@ -657,7 +640,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           </div>
         ) : displayedCount === 0 ? (
           <div className="tadabbur-vault-empty">
-            <p style={{ margin: 0, fontSize: 13.5, color: t.textMuted }}>
+            <p style={{ margin: 0, fontSize: 14, color: t.textMuted }}>
               No saved items match “{query.trim()}”.
             </p>
           </div>
@@ -775,7 +758,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
                     <p
                       style={{
                         margin: 0,
-                        fontSize: 13.5,
+                        fontSize: 14,
                         lineHeight: 1.6,
                         color: t.textSecondary,
                       }}
@@ -833,11 +816,11 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
                       <span>{formatSavedDate(item.savedAt)}</span>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <h2
                         style={{
                           margin: 0,
-                          fontSize: 15.5,
+                          fontSize: 16,
                           fontWeight: 600,
                           color: t.heading,
                           lineHeight: 1.35,
@@ -848,7 +831,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
                       <p
                         style={{
                           margin: 0,
-                          fontSize: 13.5,
+                          fontSize: 14,
                           lineHeight: 1.55,
                           color: t.textSecondary,
                         }}
@@ -862,7 +845,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: 10,
+                        gap: 12,
                         flexWrap: 'wrap',
                       }}
                     >
@@ -876,7 +859,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
                           background: 'transparent',
                           padding: 0,
                           color: t.textMuted,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           cursor: 'pointer',
                           textAlign: 'left',
                         }}

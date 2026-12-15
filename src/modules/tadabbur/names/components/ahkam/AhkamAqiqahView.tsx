@@ -101,9 +101,8 @@ export const AhkamAqiqahView: React.FC<AhkamAqiqahViewProps> = ({
       data-online={effectiveOnline ? 'true' : 'false'}
     >
       <div className="nm-ahkam-list">
-        {sortedGuides.map((guide, index) => {
+        {sortedGuides.map((guide) => {
           const cardVideos = getGuideVideos(guide);
-          const numberLabel = String(index + 1).padStart(2, '0');
 
           return (
             <article
@@ -112,9 +111,6 @@ export const AhkamAqiqahView: React.FC<AhkamAqiqahViewProps> = ({
               data-testid={`ahkam-card-${guide.id}`}
             >
               <header className="nm-ahkam-card-head">
-                <span className="nm-tier-index" aria-hidden="true">
-                  {numberLabel}
-                </span>
                 <div className="nm-ahkam-card-titles">
                   <h2
                     className="nm-ahkam-title"

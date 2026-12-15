@@ -15,6 +15,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LAWAIH_TOKENS } from '../../../theme/tokens';
 import { useLawaih } from '../../../context/LawaihContext';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
@@ -65,7 +66,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
   onOpenBook,
 }) => {
   const { dir, isRtl, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const { catalog } = useLawaih();
 
   const resolvedInitialSubject = useMemo(() => {
@@ -260,25 +261,25 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
         style={{
           height: 36,
           maxWidth: '100%',
-          paddingInline: 10,
+          paddingInline: 12,
           borderRadius: 6,
           border: subjectMenuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: 600,
           fontFamily: 'inherit',
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           whiteSpace: 'nowrap',
         }}
       >
         <span>{subject === 'All' ? dict.books : subject}</span>
-        <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.75 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75 }}>
           ▾
         </span>
       </button>
@@ -293,11 +294,11 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
             top: 'calc(100% + 6px)',
             ...(isRtl ? { right: 0 } : { left: 0 }),
             width: 210,
-            padding: 6,
+            padding: 8,
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.28)',
+            boxShadow: LAWAIH_TOKENS.shadowMd,
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -319,15 +320,15 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                 }}
                 style={{
                   width: '100%',
-                  padding: '7px 10px',
+                  padding: '8px 12px',
                   borderRadius: 6,
                   border: selected
                     ? '1px solid var(--paper-accent)'
                     : '1px solid transparent',
                   backgroundColor: selected ? 'var(--paper-highlight)' : 'transparent',
                   color: selected ? 'var(--paper-accent)' : 'var(--paper-ink)',
-                  fontSize: 12.5,
-                  fontWeight: selected ? 700 : 500,
+                  fontSize: 13,
+                  fontWeight: selected ? 600 : 500,
                   cursor: 'pointer',
                   textAlign: 'start',
                   fontFamily: 'inherit',
@@ -392,7 +393,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
               fontSize: 14,
             }}
           >
-            {loading ? '...' : dict.noResults}
+            {loading ? '…' : dict.noResults}
           </div>
         ) : (
           <ClassicalPageTransition
@@ -406,8 +407,8 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                   display: 'grid',
                   gridTemplateColumns:
                     pagination.columns === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
-                  columnGap: 18,
-                  rowGap: 6,
+                  columnGap: 16,
+                  rowGap: 8,
                   alignContent: 'start',
                 }}
               >
@@ -423,7 +424,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                       style={{
                         width: '100%',
                         minHeight: 64,
-                        padding: '7px 10px',
+                        padding: '8px 12px',
                         borderRadius: 6,
                         border: 'none',
                         borderBottom: '1px solid var(--paper-border-secondary)',
@@ -433,12 +434,12 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: 10,
+                        gap: 12,
                         textAlign: 'start',
                         fontFamily: 'inherit',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
                         {/* Miniature classical book cover */}
                         <div
                           style={{
@@ -447,8 +448,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                             borderRadius: 4,
                             overflow: 'hidden',
                             border: '1px solid var(--paper-border-primary)',
-                            background:
-                              'linear-gradient(155deg, #162424 0%, #0E1818 65%, #348888 140%)',
+                            backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -475,9 +475,9 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                               aria-hidden="true"
                               style={{
                                 fontSize: 12,
-                                fontWeight: 700,
-                                color: '#E5E5E7',
-                                opacity: 0.85,
+                                fontWeight: 600,
+                                color: LAWAIH_TOKENS.textPrimary,
+                                fontVariantNumeric: 'tabular-nums',
                               }}
                             >
                               {formatNumber(entry.number ?? 1)}
@@ -488,7 +488,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div
                             style={{
-                              fontSize: 13.5,
+                              fontSize: 14,
                               fontWeight: 600,
                               color: 'var(--paper-ink)',
                               whiteSpace: 'nowrap',
@@ -501,7 +501,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                           {entry.secondaryTitle ? (
                             <div
                               style={{
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 color: 'var(--paper-ink-muted)',
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
@@ -520,6 +520,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                           style={{
                             fontSize: 11,
                             color: 'var(--paper-ink-muted)',
+                            fontVariantNumeric: 'tabular-nums',
                             flexShrink: 0,
                             whiteSpace: 'nowrap',
                           }}

@@ -216,18 +216,13 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 margin: 0,
                 color: ENCORE.textPrimary,
                 fontSize: isDesktop ? 32 : 24,
-                fontWeight: 800,
+                fontWeight: 600,
                 letterSpacing: -0.6,
                 whiteSpace: 'nowrap',
               }}
             >
-              {filter === 'offline' ? 'Offline Downloads' : 'Your Library'}
+              {filter === 'offline' ? 'Offline downloads' : 'Your library'}
             </h1>
-            <div style={{ color: ENCORE.textSecondary, fontSize: 13, marginTop: 4 }}>
-              {likedTracks.length} liked · {playlists.length}{' '}
-              {playlists.length === 1 ? 'playlist' : 'playlists'} ·{' '}
-              {visibleDownloads.length + offlineBooks.length} offline ({formatBytesMB(totalOfflineBytes)})
-            </div>
           </div>
 
           <div
@@ -245,7 +240,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               title="Import playlists or favorite reciters from Spotify or YouTube"
               style={{
                 height: 36,
-                padding: '0 14px',
+                padding: '0 16px',
                 borderRadius: 9999,
                 border: `1px solid ${ENCORE.borderSubtle}`,
                 backgroundColor: ENCORE.bgElevated,
@@ -255,11 +250,11 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 whiteSpace: 'nowrap',
               }}
             >
-              <Ionicons name="swap-horizontal" size={14} color={ENCORE.accentGreen} />
+              <Ionicons name="swap-horizontal" size={14} color={ENCORE.textSecondary} aria-hidden={true} />
               <span>Import</span>
             </button>
 
@@ -271,19 +266,19 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 padding: '0 16px',
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: ENCORE.accentGreen,
-                color: LAWAIH_TOKENS.bgVoid,
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 whiteSpace: 'nowrap',
               }}
             >
-              <Ionicons name="add" size={18} color={LAWAIH_TOKENS.bgVoid} />
-              <span>New Playlist</span>
+              <Ionicons name="add" size={18} color="currentColor" aria-hidden={true} />
+              <span>New playlist</span>
             </button>
 
             <button
@@ -294,7 +289,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: '50%',
+                borderRadius: 9999,
                 border: `1px solid ${ENCORE.borderSubtle}`,
                 backgroundColor: moreMenuOpen ? LAWAIH_TOKENS.bgCharcoal : ENCORE.bgElevated,
                 color: ENCORE.textPrimary,
@@ -304,7 +299,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 justifyContent: 'center',
               }}
             >
-              <Ionicons name="ellipsis-horizontal" size={18} color={ENCORE.textPrimary} />
+              <Ionicons name="ellipsis-horizontal" size={18} color={ENCORE.textPrimary} aria-hidden={true} />
             </button>
 
             {moreMenuOpen ? (
@@ -323,7 +318,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                     backgroundColor: ENCORE.bgCharcoal,
                     borderRadius: ENCORE.radiusCard,
                     border: `1px solid ${ENCORE.borderSubtle}`,
-                    boxShadow: '0 16px 36px rgba(0, 0, 0, 0.55)',
+                    boxShadow: ENCORE.shadowLg,
                     padding: 4,
                     zIndex: Z_INDEX.POPOVER_MENU,
                     display: 'flex',
@@ -333,12 +328,12 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                   {(
                     [
                       {
-                        label: 'Export Library Backup',
+                        label: 'Export library backup',
                         icon: 'download-outline' as const,
                         action: () => handleExportBackup(),
                       },
                       {
-                        label: 'Restore Backup JSON',
+                        label: 'Restore backup JSON',
                         icon: 'cloud-upload-outline' as const,
                         action: () => setRestoreModalOpen(true),
                       },
@@ -376,8 +371,8 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 10,
-                        padding: '9px 12px',
+                        gap: 12,
+                        padding: '8px 12px',
                         borderRadius: 6,
                         border: 'none',
                         background: 'transparent',
@@ -388,7 +383,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         textAlign: 'start',
                       }}
                     >
-                      <Ionicons name={item.icon} size={16} color={ENCORE.textSecondary} />
+                      <Ionicons name={item.icon} size={16} color={ENCORE.textSecondary} aria-hidden={true} />
                       <span>{item.label}</span>
                     </button>
                   ))}
@@ -431,16 +426,17 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 onClick={() => setFilter(chip.key)}
                 style={{
                   height: 32,
-                  padding: '0 14px',
+                  padding: '0 16px',
                   borderRadius: 9999,
                   border: 'none',
-                  backgroundColor: active ? ENCORE.textPrimary : ENCORE.bgChip,
-                  color: active ? ENCORE.bgBlack : ENCORE.textPrimary,
+                  backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgChip,
+                  color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                   fontSize: 13,
                   fontWeight: 500,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
+                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
                 {chip.label}
@@ -457,7 +453,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 margin: '0 0 12px',
                 color: ENCORE.textPrimary,
                 fontSize: 20,
-                fontWeight: 700,
+                fontWeight: 600,
               }}
             >
               Playlists
@@ -482,6 +478,12 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                     role="button"
                     tabIndex={0}
                     onClick={() => onNavigate(`/playlist/${encodeURIComponent(pl.id)}`)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onNavigate(`/playlist/${encodeURIComponent(pl.id)}`);
+                      }
+                    }}
                     style={{
                       padding: 12,
                       borderRadius: 6,
@@ -489,7 +491,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       cursor: 'pointer',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: 10,
+                      gap: 12,
                     }}
                   >
                     <CoverMosaic
@@ -502,7 +504,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       <div
                         style={{
                           color: ENCORE.textPrimary,
-                          fontSize: 15,
+                          fontSize: 16,
                           fontWeight: 600,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -511,7 +513,14 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       >
                         {pl.name}
                       </div>
-                      <div style={{ color: ENCORE.textSecondary, fontSize: 13, marginTop: 2 }}>
+                      <div
+                        style={{
+                          color: ENCORE.textSecondary,
+                          fontSize: 13,
+                          marginTop: 2,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
                         Playlist · {pl.trackIds.length} {pl.trackIds.length === 1 ? 'track' : 'tracks'}
                       </div>
                     </div>
@@ -538,10 +547,10 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                   margin: 0,
                   color: ENCORE.textPrimary,
                   fontSize: 20,
-                  fontWeight: 700,
+                  fontWeight: 600,
                 }}
               >
-                Liked Reflections
+                Liked reflections
               </h2>
               {likedTracks.length > 0 ? (
                 <button
@@ -549,13 +558,13 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                   onClick={() => playTrack(likedTracks[0], likedTracks)}
                   style={{
                     height: 32,
-                    padding: '0 14px',
+                    padding: '0 16px',
                     borderRadius: 9999,
                     border: 'none',
                     backgroundColor: ENCORE.accentPrimary,
-                    color: '#FFFFFF',
-                    fontSize: 12.5,
-                    fontWeight: 700,
+                    color: ENCORE.accentOnPrimary,
+                    fontSize: 13,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -570,7 +579,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                   borderRadius: 8,
                   backgroundColor: ENCORE.bgCardSolid,
                   color: ENCORE.textSecondary,
-                  fontSize: 13.5,
+                  fontSize: 14,
                 }}
               >
                 Tap the heart icon on any Quran recitation, bayan, or naat to save it here.
@@ -601,10 +610,10 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 margin: '0 0 12px',
                 color: ENCORE.textPrimary,
                 fontSize: 20,
-                fontWeight: 700,
+                fontWeight: 600,
               }}
             >
-              Followed Scholars
+              Followed scholars
             </h2>
             <div
               style={{
@@ -635,16 +644,17 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
         {/* Offline Downloads Manager */}
         {filter === 'offline' || filter === 'all' ? (
           <section>
-            <div style={{ marginBottom: 14 }}>
+            <div style={{ marginBottom: 16 }}>
               <h2
                 style={{
                   margin: '0 0 8px',
                   color: ENCORE.textPrimary,
                   fontSize: 20,
-                  fontWeight: 700,
+                  fontWeight: 600,
+                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                Offline Storage ({formatBytesMB(totalOfflineBytes)})
+                Offline storage ({formatBytesMB(totalOfflineBytes)})
               </h2>
               {(() => {
                 const usedBytes = Math.max(totalOfflineBytes, storageEstimate?.usage || 0);
@@ -671,7 +681,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         width: '100%',
                         height: 6,
                         borderRadius: 9999,
-                        backgroundColor: 'rgba(229, 229, 231, 0.1)',
+                        backgroundColor: ENCORE.bgCharcoal,
                         overflow: 'hidden',
                       }}
                     >
@@ -680,14 +690,21 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                           width: `${pct}%`,
                           height: '100%',
                           borderRadius: 9999,
-                          backgroundColor: '#348888',
-                          transition: 'width 200ms ease',
+                          backgroundColor: ENCORE.accentPrimary,
+                          transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
                         }}
                       />
                     </div>
                     {storageEstimate?.quota ? (
-                      <div style={{ color: ENCORE.textSecondary, fontSize: 11.5, marginTop: 5 }}>
-                        {formatBytesMB(totalOfflineBytes)} saved · {formatBytesMB(storageEstimate.quota)} device quota available
+                      <div
+                        style={{
+                          color: ENCORE.textSecondary,
+                          fontSize: 12,
+                          marginTop: 4,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {formatBytesMB(storageEstimate.quota)} device quota available
                       </div>
                     ) : null}
                   </div>
@@ -702,7 +719,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                   borderRadius: 8,
                   backgroundColor: ENCORE.bgCardSolid,
                   color: ENCORE.textSecondary,
-                  fontSize: 13.5,
+                  fontSize: 14,
                 }}
               >
                 No offline audio or PDF books saved yet. Tap the download icon on any track or book for offline access.
@@ -739,7 +756,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       <div
                         style={{
                           color: ENCORE.textPrimary,
-                          fontSize: 14.5,
+                          fontSize: 14,
                           fontWeight: 600,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -750,7 +767,14 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       >
                         {dl.track.title}
                       </div>
-                      <div style={{ color: ENCORE.textSecondary, fontSize: 12, textAlign: 'start' }}>
+                      <div
+                        style={{
+                          color: ENCORE.textSecondary,
+                          fontSize: 12,
+                          textAlign: 'start',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
                         {dl.track.reciter?.name || 'Audio'} · {formatBytesMB(dl.fileSizeBytes)}
                       </div>
                     </div>
@@ -768,7 +792,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         cursor: 'pointer',
                       }}
                     >
-                      <Ionicons name="trash-outline" size={18} color={ENCORE.textSecondary} />
+                      <Ionicons name="trash-outline" size={18} color={ENCORE.textSecondary} aria-hidden={true} />
                     </button>
                   </div>
                 ))}
@@ -804,7 +828,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       <div
                         style={{
                           color: ENCORE.textPrimary,
-                          fontSize: 14.5,
+                          fontSize: 14,
                           fontWeight: 600,
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -815,7 +839,14 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       >
                         {normalizeBookTitle(ob.book.title)}
                       </div>
-                      <div style={{ color: ENCORE.textSecondary, fontSize: 12, textAlign: 'start' }}>
+                      <div
+                        style={{
+                          color: ENCORE.textSecondary,
+                          fontSize: 12,
+                          textAlign: 'start',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
                         Offline PDF · {formatBytesMB(ob.fileSizeBytes)}
                       </div>
                     </div>
@@ -833,7 +864,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         cursor: 'pointer',
                       }}
                     >
-                      <Ionicons name="trash-outline" size={18} color={ENCORE.textSecondary} />
+                      <Ionicons name="trash-outline" size={18} color={ENCORE.textSecondary} aria-hidden={true} />
                     </button>
                   </div>
                 ))}
@@ -849,10 +880,10 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               margin: '0 0 12px',
               color: ENCORE.textPrimary,
               fontSize: 20,
-              fontWeight: 700,
+              fontWeight: 600,
             }}
           >
-            Companion Tools
+            Companion tools
           </h2>
           <div
             style={{
@@ -860,7 +891,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               gridTemplateColumns: isDesktop
                 ? 'repeat(3, minmax(0, 1fr))'
                 : 'repeat(1, minmax(0, 1fr))',
-              gap: 10,
+              gap: 12,
             }}
           >
             {(
@@ -869,19 +900,16 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                   path: '/tools/salah',
                   title: 'Salah & Qibla',
                   sub: 'Prayer times & Qibla direction',
-                  icon: 'compass-outline' as const,
                 },
                 {
                   path: '/tools/tasbih',
-                  title: 'Digital Tasbih',
-                  sub: 'Daily Zikr counter',
-                  icon: 'radio-button-on-outline' as const,
+                  title: 'Digital tasbih',
+                  sub: 'Daily zikr counter',
                 },
                 {
                   path: '/tools/hijri',
-                  title: 'Hijri Calendar',
+                  title: 'Hijri calendar',
                   sub: 'Islamic months & dates',
-                  icon: 'calendar-outline' as const,
                 },
               ]
             ).map((tool) => (
@@ -896,32 +924,19 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                   border: 'none',
                   backgroundColor: ENCORE.bgCardSolid,
                   display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                  justifyContent: 'center',
+                  gap: 2,
                   cursor: 'pointer',
                   textAlign: 'start',
                 }}
               >
-                <div
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 6,
-                    backgroundColor: ENCORE.bgElevated,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Ionicons name={tool.icon} size={20} color={ENCORE.accentGreen} />
+                <div style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 600 }}>
+                  {tool.title}
                 </div>
-                <div>
-                  <div style={{ color: ENCORE.textPrimary, fontSize: 15, fontWeight: 700 }}>
-                    {tool.title}
-                  </div>
-                  <div style={{ color: ENCORE.textSecondary, fontSize: 12.5, marginTop: 2 }}>
-                    {tool.sub}
-                  </div>
+                <div style={{ color: ENCORE.textSecondary, fontSize: 13 }}>
+                  {tool.sub}
                 </div>
               </button>
             ))}
@@ -951,7 +966,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
       style={styles.nativeContainer}
       contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 140 }}
     >
-      <Text style={styles.nativeTitle}>Your Library</Text>
+      <Text style={styles.nativeTitle}>Your library</Text>
       {likedTracks.map((t, idx) => (
         <EncoreTrackRow
           key={t.id}
@@ -973,6 +988,6 @@ const styles = StyleSheet.create({
   nativeTitle: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 24,
-    fontWeight: '800',
+    fontWeight: '700',
   },
 });

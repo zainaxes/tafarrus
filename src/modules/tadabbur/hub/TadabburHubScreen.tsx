@@ -12,6 +12,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   computePrayerProgress,
@@ -39,44 +40,23 @@ export interface TadabburHubScreenProps {
   onOpenIdentify?: () => void;
 }
 
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
-
-function getHubTokens(theme: TadabburColorScheme) {
-  if (theme === 'light') {
-    return {
-      canvas: '#FAF9F6',
-      surface: '#FFFFFF',
-      surfaceElevated: '#F4F1EA',
-      surfaceHover: '#EFECE3',
-      border: 'rgba(17, 24, 24, 0.10)',
-      borderTeal: 'rgba(52, 136, 136, 0.30)',
-      borderHover: 'rgba(52, 136, 136, 0.56)',
-      heading: '#132020',
-      textPrimary: '#1A2424',
-      textSecondary: '#4E5D5D',
-      textMuted: '#6D7A7A',
-      teal: '#348888',
-      tealSoft: 'rgba(52, 136, 136, 0.12)',
-      tealText: '#236868',
-      gold: '#9E7830',
-    };
-  }
+function getHubTokens(_theme: TadabburColorScheme) {
   return {
-    canvas: '#141416',
-    surface: '#162424',
-    surfaceElevated: '#1C2C2C',
-    surfaceHover: '#1E3131',
-    border: 'rgba(255, 255, 255, 0.08)',
-    borderTeal: 'rgba(52, 136, 136, 0.32)',
-    borderHover: 'rgba(52, 136, 136, 0.62)',
-    heading: '#F2EFE9',
-    textPrimary: '#E8E6E0',
-    textSecondary: '#A8B8B8',
-    textMuted: '#849696',
-    teal: '#348888',
-    tealSoft: 'rgba(52, 136, 136, 0.16)',
-    tealText: '#8CCACA',
-    gold: '#D6BC88',
+    canvas: ENCORE.bgCanvas,
+    surface: ENCORE.bgElevated,
+    surfaceElevated: ENCORE.bgSurface,
+    surfaceHover: ENCORE.bgSurfaceHover,
+    border: ENCORE.borderSubtle,
+    borderTeal: ENCORE.borderHover,
+    borderHover: ENCORE.borderStrong,
+    heading: ENCORE.textHeading,
+    textPrimary: ENCORE.textPrimary,
+    textSecondary: ENCORE.textSecondary,
+    textMuted: ENCORE.textSubdued,
+    teal: ENCORE.accentPrimary,
+    tealSoft: ENCORE.bgSurface,
+    tealText: ENCORE.textPrimary,
+    gold: ENCORE.textSecondary,
   };
 }
 
@@ -91,52 +71,6 @@ function RibbonBookmarkSvg({ color }: { color: string }) {
       style={{ flexShrink: 0 }}
     >
       <path d="M3 1.5A1.5 1.5 0 0 1 4.5 0h9A1.5 1.5 0 0 1 15 1.5v17.7a.6.6 0 0 1-.95.48L9 15.8l-5.05 3.88a.6.6 0 0 1-.95-.48V1.5Z" />
-    </svg>
-  );
-}
-
-function SalahCrescentArchSvg({ color }: { color: string }) {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={color}
-      strokeWidth="1.65"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={{ flexShrink: 0 }}
-    >
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-      <path d="M17.5 4.5v2" />
-      <path d="M16.5 5.5h2" />
-    </svg>
-  );
-}
-
-function HalalBarcodeSvg({ color }: { color: string }) {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={color}
-      strokeWidth="1.65"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={{ flexShrink: 0 }}
-    >
-      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
-      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
-      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
-      <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-      <path d="M8 7v10" />
-      <path d="M12 7v10" />
-      <path d="M16 7v10" />
     </svg>
   );
 }
@@ -315,13 +249,13 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          fontFamily: SANS_FONT,
+          fontFamily: ENCORE.fontSans,
         }}
       >
         {isEmbedded ? (
           <div
             style={{
-              padding: '14px clamp(16px, 4vw, 32px) 0',
+              padding: '16px clamp(16px, 4vw, 32px) 0',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-start',
@@ -335,9 +269,9 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
-                height: 34,
-                padding: '0 10px',
+                gap: 8,
+                height: 36,
+                padding: '0 12px',
                 borderRadius: 8,
                 border: `1px solid ${t.border}`,
                 background: 'transparent',
@@ -451,7 +385,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           '--hub-teal-soft': t.tealSoft,
           '--hub-teal-text': t.tealText,
           '--hub-gold': t.gold,
-          fontFamily: isRtl ? languageMeta.fontFamily : SANS_FONT,
+          fontFamily: isRtl ? languageMeta.fontFamily : ENCORE.fontSans,
         } as React.CSSProperties
       }
     >
@@ -465,8 +399,8 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           background-color: var(--hub-canvas);
           color: var(--hub-text-primary);
           box-sizing: border-box;
-          padding: 18px clamp(14px, 3.6vw, 32px) calc(28px + env(safe-area-inset-bottom, 0px));
-          transition: background-color 180ms ease, color 180ms ease;
+          padding: 20px clamp(16px, 3.6vw, 32px) calc(32px + env(safe-area-inset-bottom, 0px));
+          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-hub-inner {
           width: 100%;
@@ -474,45 +408,45 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           margin: 0 auto;
           display: flex;
           flex-direction: column;
-          gap: 18px;
+          gap: 20px;
           box-sizing: border-box;
         }
         .tadabbur-hub-header {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 10px;
+          gap: 12px;
           min-height: 40px;
         }
         .tadabbur-hub-header-start {
           display: flex;
           align-items: center;
-          gap: 10px;
+          gap: 12px;
           min-width: 0;
           flex: 1;
         }
         .tadabbur-hub-header-end {
           display: inline-flex;
           align-items: center;
-          gap: 7px;
+          gap: 8px;
           flex-shrink: 0;
         }
         .tadabbur-hub-ctrl-btn {
           display: inline-flex;
           align-items: center;
-          gap: 6px;
-          height: 34px;
-          padding: 0 11px;
+          gap: 8px;
+          height: 36px;
+          padding: 0 12px;
           border-radius: 8px;
           border: 1px solid var(--hub-border);
           background-color: var(--hub-surface);
           color: var(--hub-text-secondary);
-          font-size: 12.5px;
+          font-size: 13px;
           font-weight: 600;
           cursor: pointer;
           white-space: nowrap;
           flex-shrink: 0;
-          transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-hub-ctrl-btn:hover {
           background-color: var(--hub-surface-hover);
@@ -530,8 +464,8 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
         }
         .tadabbur-hub-title {
           margin: 0;
-          font-size: clamp(21px, 2.5vw, 26px);
-          font-weight: 800;
+          font-size: clamp(20px, 2.5vw, 24px);
+          font-weight: 700;
           letter-spacing: -0.02em;
           color: var(--hub-heading);
           line-height: 1.4;
@@ -552,20 +486,18 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           justify-content: space-between;
           gap: 12px;
           padding: 12px 16px;
-          border-radius: 10px;
+          border-radius: 12px;
           background-color: var(--hub-surface);
           border: 1px solid var(--hub-border-teal);
-          border-inline-start: 4px solid var(--hub-teal);
           color: var(--hub-text-primary);
           cursor: pointer;
           text-align: start;
           box-sizing: border-box;
-          transition: background-color 160ms ease, border-color 160ms ease, transform 180ms ease;
+          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), transform 180ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-continue-ribbon:hover {
           background-color: var(--hub-surface-hover);
           border-color: var(--hub-border-hover);
-          border-inline-start-color: var(--hub-teal);
           transform: translateY(-1px);
         }
         .tadabbur-continue-ribbon-start {
@@ -583,14 +515,14 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
         }
         .tadabbur-continue-ribbon-eyebrow {
           font-size: 11px;
-          font-weight: 700;
+          font-weight: 600;
           letter-spacing: 0.04em;
           text-transform: uppercase;
           color: var(--hub-teal-text);
           line-height: 1.3;
         }
         .tadabbur-continue-ribbon-detail {
-          font-size: 13.5px;
+          font-size: 14px;
           font-weight: 600;
           color: var(--hub-heading);
           white-space: nowrap;
@@ -732,7 +664,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           width: 100%;
         }
         .tadabbur-book-title {
-          font-weight: 700;
+          font-weight: 600;
           letter-spacing: 0.01em;
           text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
           max-width: 100%;
@@ -754,8 +686,8 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
         .tadabbur-book-caption {
           display: block;
           margin-top: 8px;
-          font-size: clamp(13px, 1.45vw, 14.5px);
-          font-weight: 650;
+          font-size: clamp(13px, 1.45vw, 14px);
+          font-weight: 600;
           color: var(--hub-heading);
           line-height: 1.3;
           text-align: center;
@@ -780,38 +712,20 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          padding: 15px 18px;
+          padding: 16px 20px;
           background: transparent;
           border: none;
           color: var(--hub-text-primary);
           cursor: pointer;
           text-align: start;
           min-width: 0;
-          transition: background-color 150ms ease;
+          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-utility-tile:hover {
           background-color: var(--hub-surface-hover);
         }
         .tadabbur-utility-tile + .tadabbur-utility-tile {
           border-inline-start: 1px solid var(--hub-border-teal);
-        }
-        .tadabbur-utility-tile-start {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          min-width: 0;
-          flex: 1;
-        }
-        .tadabbur-utility-icon-box {
-          width: 40px;
-          height: 40px;
-          border-radius: 9px;
-          background-color: var(--hub-teal-soft);
-          border: 1px solid var(--hub-border-teal);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
         }
         .tadabbur-utility-copy {
           display: flex;
@@ -821,8 +735,8 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           flex: 1;
         }
         .tadabbur-utility-title {
-          font-size: 14.5px;
-          font-weight: 700;
+          font-size: 14px;
+          font-weight: 600;
           color: var(--hub-heading);
           line-height: 1.25;
           white-space: nowrap;
@@ -830,7 +744,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           text-overflow: ellipsis;
         }
         .tadabbur-utility-sub {
-          font-size: 12.5px;
+          font-size: 13px;
           font-weight: 500;
           color: var(--hub-text-secondary);
           line-height: 1.35;
@@ -846,13 +760,13 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
 
         @media (max-width: 1024px) and (min-width: 768px) {
           .tadabbur-bookshelf-grid {
-            gap: 18px;
+            gap: 20px;
           }
         }
 
         @media (max-width: 767px) {
           .tadabbur-hub-root {
-            padding: 14px 12px calc(24px + env(safe-area-inset-bottom, 0px));
+            padding: 16px 12px calc(24px + env(safe-area-inset-bottom, 0px));
           }
           .tadabbur-hub-inner {
             gap: 16px;
@@ -860,14 +774,14 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           .tadabbur-bookshelf-grid {
             max-width: 100%;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
+            gap: 16px;
           }
           .tadabbur-book-plate {
             padding-bottom: 16px;
           }
           .tadabbur-hub-ctrl-btn {
             height: 32px;
-            padding: 0 9px;
+            padding: 0 8px;
             font-size: 12px;
           }
           .tadabbur-mobile-hide-label {
@@ -883,7 +797,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             grid-template-columns: 1fr;
           }
           .tadabbur-utility-tile {
-            padding: 13px 14px;
+            padding: 12px 16px;
           }
           .tadabbur-utility-tile + .tadabbur-utility-tile {
             border-inline-start: none;
@@ -935,7 +849,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
               >
                 {languageMeta.shortLabel}
               </span>
-              <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.8 }}>
+              <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.8 }}>
                 ▾
               </span>
             </button>
@@ -952,7 +866,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
                 style={{
                   width: 8,
                   height: 8,
-                  borderRadius: 99,
+                  borderRadius: 9999,
                   border: `1.5px solid ${t.textSecondary}`,
                   backgroundColor: theme === 'dark' ? 'transparent' : t.heading,
                 }}
@@ -1021,22 +935,17 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             onClick={handleOpenSalahTools}
             className="tadabbur-utility-tile"
           >
-            <span className="tadabbur-utility-tile-start">
-              <span className="tadabbur-utility-icon-box">
-                <SalahCrescentArchSvg color={t.tealText} />
-              </span>
-              <span className="tadabbur-utility-copy">
-                <span className="tadabbur-utility-title">{dict.salahTools}</span>
-                <span
-                  data-testid="tadabbur-salah-live-status"
-                  className={
-                    salahSummary.hasLiveTime
-                      ? 'tadabbur-utility-sub tadabbur-utility-live'
-                      : 'tadabbur-utility-sub'
-                  }
-                >
-                  {salahSummary.text}
-                </span>
+            <span className="tadabbur-utility-copy">
+              <span className="tadabbur-utility-title">{dict.salahTools}</span>
+              <span
+                data-testid="tadabbur-salah-live-status"
+                className={
+                  salahSummary.hasLiveTime
+                    ? 'tadabbur-utility-sub tadabbur-utility-live'
+                    : 'tadabbur-utility-sub'
+                }
+              >
+                {salahSummary.text}
               </span>
             </span>
             <DirectionalChevronSvg color={t.textMuted} isRtl={isRtl} />
@@ -1048,15 +957,10 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             onClick={() => onNavigateRelative('/halal-scanner')}
             className="tadabbur-utility-tile"
           >
-            <span className="tadabbur-utility-tile-start">
-              <span className="tadabbur-utility-icon-box">
-                <HalalBarcodeSvg color={t.tealText} />
-              </span>
-              <span className="tadabbur-utility-copy">
-                <span className="tadabbur-utility-title">{dict.halalScanner}</span>
-                <span className="tadabbur-utility-sub">
-                  {dict.halalScannerSubtitle}
-                </span>
+            <span className="tadabbur-utility-copy">
+              <span className="tadabbur-utility-title">{dict.halalScanner}</span>
+              <span className="tadabbur-utility-sub">
+                {dict.halalScannerSubtitle}
               </span>
             </span>
             <DirectionalChevronSvg color={t.textMuted} isRtl={isRtl} />

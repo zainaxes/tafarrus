@@ -38,16 +38,16 @@ export interface NamesResultsListProps {
 
 const TIER_LABELS: Record<NameHistoricalTier, string> = {
   anbiya: 'Anbiya',
-  righteous_pre_islam: 'Righteous Before Prophet ﷺ',
+  righteous_pre_islam: 'Righteous before Prophet ﷺ',
   ashab: 'Ashab',
   awliya: 'Awliya Allah',
   general_dictionary: 'Dictionary',
 };
 
 const ROLE_LABELS: Record<NameRoleTag, string> = {
-  scholar_muhaddith: 'Scholars & Muhaddithin',
-  commander_leader: 'Commanders & Leaders',
-  pious_trader: 'Pious Traders',
+  scholar_muhaddith: 'Scholars & muhaddithin',
+  commander_leader: 'Commanders & leaders',
+  pious_trader: 'Pious traders',
   none: '',
 };
 
@@ -57,7 +57,7 @@ const ORIGIN_LABELS: Record<NamesOriginFilter, string> = {
   persian_urdu: 'Persian / Urdu',
   kurdish_central_asian: 'Central Asian',
   malay_bosnian_other: 'Global',
-  central_asian_global: 'Central Asian & Global',
+  central_asian_global: 'Central Asian & global',
 };
 
 interface ActiveFilterChip {
@@ -83,7 +83,7 @@ function buildActiveChips(filters: NamesFilterState): ActiveFilterChip[] {
     chips.push({ key: 'isQuranic', label: 'Quranic' });
   }
   if (filters.darulIftaVerified) {
-    chips.push({ key: 'darulIftaVerified', label: 'Darul Ifta Verified' });
+    chips.push({ key: 'darulIftaVerified', label: 'Darul Ifta verified' });
   }
   if (typeof filters.maxLength === 'number') {
     chips.push({ key: 'maxLength', label: `Short (≤${filters.maxLength})` });
@@ -156,7 +156,7 @@ export const NamesResultsList: React.FC<NamesResultsListProps> = ({
             onClick={onClearAllFilters}
             data-testid="clear-all-filters-btn"
           >
-            Clear All
+            Clear all
           </button>
         </div>
       )}
@@ -188,7 +188,7 @@ export const NamesResultsList: React.FC<NamesResultsListProps> = ({
             onClick={onClearAllFilters}
             data-testid="empty-clear-filters-btn"
           >
-            Clear All Filters
+            Clear all filters
           </button>
         </div>
       ) : (
@@ -218,7 +218,7 @@ export const NamesResultsList: React.FC<NamesResultsListProps> = ({
             onClick={onLoadMore}
             data-testid="names-load-more-btn"
           >
-            {isLoadingMore ? 'Loading more...' : 'Load More'}
+            {isLoadingMore ? 'Loading more...' : 'Load more'}
           </button>
         </div>
       )}

@@ -216,13 +216,13 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
       style={{
         minHeight: '100%',
         backgroundColor: LAWAIH_TOKENS.bgVoid,
-        color: '#E5E5E7',
+        color: LAWAIH_TOKENS.textPrimary,
         padding: '28px 18px 120px',
       }}
     >
-      <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: '#FFFFFF' }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: LAWAIH_TOKENS.textPrimary }}>
             Upload to Taffarus
           </h1>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -233,11 +233,11 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                 height: 36,
                 padding: '0 14px',
                 borderRadius: 9999,
-                border: '1px solid rgba(111,179,179,0.3)',
-                backgroundColor: 'rgba(52,136,136,0.14)',
-                color: '#6FB3B3',
-                fontSize: 12.5,
-                fontWeight: 700,
+                border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                color: LAWAIH_TOKENS.accentPrimary,
+                fontSize: 13,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -250,11 +250,11 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                 height: 36,
                 padding: '0 14px',
                 borderRadius: 9999,
-                border: '1px solid rgba(255,255,255,0.14)',
-                backgroundColor: '#141416',
-                color: '#E5E5E7',
-                fontSize: 12.5,
-                fontWeight: 700,
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                backgroundColor: LAWAIH_TOKENS.bgElevated,
+                color: LAWAIH_TOKENS.textPrimary,
+                fontSize: 13,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -266,16 +266,16 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
         {!session ? (
           <div
             style={{
-              backgroundColor: '#141416',
-              border: '1px solid rgba(255,255,255,0.08)',
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               borderRadius: 16,
               padding: 24,
               display: 'flex',
               flexDirection: 'column',
-              gap: 14,
+              gap: 16,
             }}
           >
-            <p style={{ margin: 0, color: '#8E9696', fontSize: 14 }}>
+            <p style={{ margin: 0, color: LAWAIH_TOKENS.textSecondary, fontSize: 14 }}>
               Sign in with Google to upload vocals-only audio or short Clips.
             </p>
             <button
@@ -285,9 +285,9 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                 height: 44,
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: '#348888',
-                color: '#FFFFFF',
-                fontWeight: 700,
+                backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                color: LAWAIH_TOKENS.accentOnPrimary,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -298,10 +298,10 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
           <form
             onSubmit={handleUploadSubmit}
             style={{
-              backgroundColor: '#141416',
-              border: '1px solid rgba(255,255,255,0.08)',
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               borderRadius: 16,
-              padding: 22,
+              padding: 24,
               display: 'flex',
               flexDirection: 'column',
               gap: 16,
@@ -309,10 +309,10 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
           >
             <label
               style={{
-                border: '1px dashed rgba(52,136,136,0.5)',
-                borderRadius: 14,
-                padding: 22,
-                backgroundColor: '#1C1D20',
+                border: `1px dashed ${LAWAIH_TOKENS.borderStrong}`,
+                borderRadius: 16,
+                padding: 24,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
                 textAlign: 'center',
                 cursor: 'pointer',
                 display: 'flex',
@@ -321,11 +321,11 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                 gap: 8,
               }}
             >
-              <Ionicons name="cloud-upload-outline" size={28} color="#348888" />
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#FFFFFF' }}>
+              <Ionicons aria-hidden={true} name="cloud-upload-outline" size={28} color={LAWAIH_TOKENS.accentPrimary} />
+              <span style={{ fontSize: 14, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>
                 {file ? file.name : 'Choose Audio or Video'}
               </span>
-              <span style={{ fontSize: 12, color: '#8E9696' }}>
+              <span style={{ fontSize: 12, color: LAWAIH_TOKENS.textSecondary }}>
                 MP3, M4A, OGG, WAV, MP4, MOV, WebM · Max 50 MB
               </span>
               <input
@@ -339,10 +339,10 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
             {isShortClip ? (
               <div
                 style={{
-                  backgroundColor: 'rgba(52,136,136,0.16)',
-                  border: '1px solid rgba(52,136,136,0.45)',
-                  color: '#6FB3B3',
-                  borderRadius: 10,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  color: LAWAIH_TOKENS.accentPrimary,
+                  borderRadius: 12,
                   padding: '10px 14px',
                   fontSize: 13,
                   fontWeight: 600,
@@ -352,7 +352,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
               </div>
             ) : null}
 
-            <input
+            <input aria-label="Title"
               type="text"
               placeholder="Title (e.g., Surah Al-Mulk or Naat)"
               value={title}
@@ -360,10 +360,10 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
               required
               style={{
                 height: 42,
-                borderRadius: 10,
-                border: '1px solid rgba(255,255,255,0.12)',
-                backgroundColor: '#1C1D20',
-                color: '#FFFFFF',
+                borderRadius: 12,
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                color: LAWAIH_TOKENS.textPrimary,
                 padding: '0 12px',
               }}
             />
@@ -373,10 +373,10 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
               onChange={(e) => setCategorySlug(e.target.value)}
               style={{
                 height: 42,
-                borderRadius: 10,
-                border: '1px solid rgba(255,255,255,0.12)',
-                backgroundColor: '#1C1D20',
-                color: '#FFFFFF',
+                borderRadius: 12,
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                color: LAWAIH_TOKENS.textPrimary,
                 padding: '0 12px',
               }}
             >
@@ -388,29 +388,29 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
             </select>
 
             {uploading || progress > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ height: 6, borderRadius: 9999, backgroundColor: '#1C1D20', overflow: 'hidden' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ height: 6, borderRadius: 9999, backgroundColor: LAWAIH_TOKENS.bgSurface, overflow: 'hidden' }}>
                   <div
                     style={{
                       width: `${progress}%`,
                       height: '100%',
-                      backgroundColor: '#348888',
-                      transition: 'width 160ms ease',
+                      backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                      transition: 'width 180ms ease',
                     }}
                   />
                 </div>
-                <span style={{ fontSize: 12, color: '#8E9696' }}>{progress}% uploaded</span>
+                <span style={{ fontSize: 12, color: LAWAIH_TOKENS.textSecondary }}>{progress}% uploaded</span>
               </div>
             ) : null}
 
             {errorMsg ? (
               <div
                 style={{
-                  backgroundColor: 'rgba(220,38,38,0.16)',
-                  border: '1px solid rgba(220,38,38,0.4)',
-                  color: '#FCA5A5',
+                  backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  color: LAWAIH_TOKENS.stateDanger,
                   padding: '10px 12px',
-                  borderRadius: 10,
+                  borderRadius: 12,
                   fontSize: 13,
                 }}
               >
@@ -421,12 +421,12 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
             {committedTrack ? (
               <div
                 style={{
-                  backgroundColor: '#1C1D20',
-                  border: '1px solid rgba(52,136,136,0.45)',
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
                   borderRadius: 12,
-                  padding: 14,
-                  fontSize: 13.5,
-                  color: '#FFFFFF',
+                  padding: 16,
+                  fontSize: 14,
+                  color: LAWAIH_TOKENS.textPrimary,
                 }}
               >
                 {committedTrack.moderation_status === 'published'
@@ -444,10 +444,10 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                 height: 44,
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: '#348888',
-                color: '#FFFFFF',
+                backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                color: LAWAIH_TOKENS.accentOnPrimary,
                 fontSize: 14,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >

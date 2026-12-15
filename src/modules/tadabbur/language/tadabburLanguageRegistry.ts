@@ -34,10 +34,10 @@ export const DEFAULT_TADABBUR_LANGUAGE: TadabburLanguageCode = 'en';
 export const TADABBUR_LANGUAGE_STORAGE_KEY = 'tadabbur_language';
 export const TADABBUR_LANGUAGE_SELECTED_KEY = 'tadabbur_language_selected';
 
-const SANS_STACK = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+const SANS_STACK = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 const ARABIC_UI_STACK = "'Amiri', 'Noto Naskh Arabic', 'Scheherazade New', serif";
 const URDU_UI_STACK = "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Amiri', 'Noto Naskh Arabic', serif";
-const THAANA_UI_STACK = "'MV Boli', 'Faruma', 'Plus Jakarta Sans', sans-serif";
+const THAANA_UI_STACK = "'MV Boli', 'Faruma', 'Inter', sans-serif";
 
 const SHORT_LABELS: Record<TadabburLanguageCode, string> = {
   ar: 'العربية',

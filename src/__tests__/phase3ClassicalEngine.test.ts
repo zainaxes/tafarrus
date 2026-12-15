@@ -33,8 +33,8 @@ describe('Phase 3: Paper Theme Registry & CSS Custom Properties', () => {
     assert.deepEqual([...READER_PAPER_THEMES], ['ivory', 'dark', 'sepia']);
     assert.equal(READER_THEME_TOKENS.ivory.bg, '#F7F3E9');
     assert.equal(READER_THEME_TOKENS.ivory.ink, '#1B1917');
-    assert.equal(READER_THEME_TOKENS.dark.bg, '#162424');
-    assert.equal(READER_THEME_TOKENS.dark.borderPrimary, '#348888');
+    assert.equal(READER_THEME_TOKENS.dark.bg, '#0F0F10');
+    assert.equal(READER_THEME_TOKENS.dark.borderPrimary, '#85858C');
     assert.equal(READER_THEME_TOKENS.sepia.bg, '#EFE5D2');
     assert.equal(READER_THEME_TOKENS.sepia.borderPrimary, '#7A6343');
 
@@ -43,11 +43,16 @@ describe('Phase 3: Paper Theme Registry & CSS Custom Properties', () => {
     assert.equal(isValidReaderPaperTheme('sepia'), true);
     assert.equal(isValidReaderPaperTheme('neon'), false);
 
+    for (const mode of READER_PAPER_THEMES) {
+      const css = buildReaderThemeCssVars(mode);
+      assert.equal(css['--paper-on-accent'], css['--paper-bg']);
+      assert.notEqual(css['--paper-accent'], css['--paper-on-accent']);
+    }
     const vars = buildReaderThemeCssVars('ivory');
     assert.equal(vars['--paper-bg'], '#F7F3E9');
     assert.equal(vars['--paper-ink'], '#1B1917');
-    assert.equal(vars['--paper-border-primary'], '#2A5C5C');
-    assert.equal(vars['--paper-highlight'], 'rgba(52, 136, 136, 0.14)');
+    assert.equal(vars['--paper-border-primary'], '#514F49');
+    assert.equal(vars['--paper-highlight'], 'rgba(27, 25, 23, 0.10)');
   });
 });
 

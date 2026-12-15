@@ -49,7 +49,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
   onOpenTopic,
 }) => {
   const { language, dir, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const localized = useLocalizedTadabburData('fiqh', language);
   const masail = useMasailSearch();
 
@@ -166,20 +166,20 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 height: 36,
-                paddingInline: 10,
+                paddingInline: 12,
                 borderRadius: 6,
                 border: '1px solid var(--paper-border-secondary)',
                 backgroundColor: 'var(--paper-surface)',
                 color: 'var(--paper-ink)',
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 whiteSpace: 'nowrap',
               }}
             >
               <span>{dict.fiqh}</span>
-              <span style={{ fontSize: 11, color: 'var(--paper-ink-muted)', fontWeight: 500 }}>
+              <span style={{ fontSize: 11, color: 'var(--paper-ink-muted)', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
                 ({formatNumber(categories.length)})
               </span>
             </span>
@@ -238,8 +238,8 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                   display: 'grid',
                   gridTemplateColumns:
                     pagination.columns === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
-                  columnGap: 18,
-                  rowGap: 6,
+                  columnGap: 16,
+                  rowGap: 8,
                   alignContent: 'start',
                 }}
               >
@@ -261,7 +261,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                       style={{
                         width: '100%',
                         minHeight: isSearching ? 68 : 58,
-                        padding: '8px 10px',
+                        padding: '8px 12px',
                         borderRadius: 6,
                         border: 'none',
                         borderBottom: '1px solid var(--paper-border-secondary)',
@@ -271,12 +271,12 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: 10,
+                        gap: 8,
                         textAlign: 'start',
                         fontFamily: 'inherit',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
                         <span
                           style={{
                             width: 28,
@@ -286,7 +286,8 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                             backgroundColor: 'var(--paper-surface)',
                             color: 'var(--paper-accent)',
                             fontSize: 12,
-                            fontWeight: 700,
+                            fontWeight: 600,
+                            fontVariantNumeric: 'tabular-nums',
                             display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -298,7 +299,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div
                             style={{
-                              fontSize: 13.5,
+                              fontSize: 14,
                               fontWeight: 600,
                               color: 'var(--paper-ink)',
                               whiteSpace: 'nowrap',
@@ -311,7 +312,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                           {entry.secondaryTitle ? (
                             <div
                               style={{
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 color: 'var(--paper-ink-muted)',
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',

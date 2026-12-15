@@ -13,6 +13,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   ClassicalBookShell,
@@ -63,7 +64,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
   onOpenHadith,
 }) => {
   const { language, dir, isRtl, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
 
   const [activeBookSlug, setActiveBookSlug] = useState<string>(() =>
     resolveCanonicalHadithBook(initialBookSlug || DEFAULT_HADITH_BOOK_SLUG).slug
@@ -269,20 +270,20 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
         style={{
           height: 36,
           maxWidth: '100%',
-          paddingInline: 10,
+          paddingInline: 12,
           borderRadius: 6,
           border: bookMenuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: 600,
           fontFamily: 'inherit',
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -295,10 +296,10 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
           style={{
             width: 17,
             height: 23,
-            borderRadius: 2.5,
+            borderRadius: 4,
             objectFit: 'cover',
             flexShrink: 0,
-            boxShadow: '0 1px 3px rgba(0,0,0,0.35)',
+            boxShadow: ENCORE.shadowSm,
           }}
         />
         <span
@@ -307,7 +308,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
         >
           {activeBookTitle}
         </span>
-        <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.75, flexShrink: 0 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75, flexShrink: 0 }}>
           ▾
         </span>
       </button>
@@ -323,15 +324,16 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
             ...(isRtl ? { right: 0 } : { left: 0 }),
             width: 264,
             maxWidth: 'min(264px, 84vw)',
-            padding: 6,
+            padding: 8,
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.28)',
+            boxShadow: ENCORE.shadowMd,
+            overscrollBehavior: 'contain',
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
-            gap: 3,
+            gap: 4,
           }}
         >
           {CANONICAL_HADITH_BOOKS.map((book) => {
@@ -347,7 +349,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                 onClick={() => handleSelectBook(book.slug)}
                 style={{
                   width: '100%',
-                  padding: '8px 10px',
+                  padding: '8px 12px',
                   borderRadius: 6,
                   border: selected
                     ? '1px solid var(--paper-accent)'
@@ -361,7 +363,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                   gap: 8,
                   fontFamily: 'inherit',
                   fontSize: 13,
-                  fontWeight: selected ? 700 : 500,
+                  fontWeight: selected ? 600 : 500,
                   textAlign: 'start',
                 }}
               >
@@ -374,10 +376,10 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                     style={{
                       width: 24,
                       height: 32,
-                      borderRadius: 3,
+                      borderRadius: 4,
                       objectFit: 'cover',
                       flexShrink: 0,
-                      boxShadow: '0 1px 4px rgba(0,0,0,0.28)',
+                      boxShadow: ENCORE.shadowSm,
                     }}
                   />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -389,7 +391,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                     dir="rtl"
                     style={{
                       fontFamily: ARABIC_DISPLAY_FONT,
-                      fontSize: 14.5,
+                      fontSize: 14,
                       color: 'var(--paper-ink-muted)',
                       flexShrink: 0,
                     }}
@@ -464,11 +466,11 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                 justifyContent: 'space-between',
                 gap: 8,
                 paddingBottom: 8,
-                marginBottom: 6,
+                marginBottom: 8,
                 borderBottom: '1px solid var(--paper-highlight)',
               }}
             >
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <button
                   type="button"
                   data-testid="hadith-scope-active-book"
@@ -476,8 +478,8 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                   onClick={() => setSearchScope('active_book')}
                   style={{
                     height: 28,
-                    paddingInline: 10,
-                    borderRadius: 5,
+                    paddingInline: 12,
+                    borderRadius: 6,
                     border:
                       searchScope === 'active_book'
                         ? '1px solid var(--paper-accent)'
@@ -505,8 +507,8 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                   onClick={() => setSearchScope('all_books')}
                   style={{
                     height: 28,
-                    paddingInline: 10,
-                    borderRadius: 5,
+                    paddingInline: 12,
+                    borderRadius: 6,
                     border:
                       searchScope === 'all_books'
                         ? '1px solid var(--paper-accent)'
@@ -530,7 +532,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
               </div>
               <span
                 style={{
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: 'var(--paper-ink-muted)',
                   fontVariantNumeric: 'tabular-nums',
                 }}
@@ -585,8 +587,8 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                       pagination.columns === 2
                         ? 'repeat(2, minmax(0, 1fr))'
                         : 'minmax(0, 1fr)',
-                    columnGap: 18,
-                    rowGap: 6,
+                    columnGap: 16,
+                    rowGap: 8,
                     width: '100%',
                     alignContent: 'start',
                     boxSizing: 'border-box',
@@ -614,7 +616,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                           onClick={() => onOpenHadith(entry.book_slug, entry.hadith_number)}
                           style={{
                             height: 74,
-                            padding: '6px 10px',
+                            padding: '8px 12px',
                             borderRadius: 6,
                             border: 'none',
                             borderBottom: '1px solid var(--paper-highlight)',
@@ -643,7 +645,8 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                             <span
                               style={{
                                 fontSize: 12,
-                                fontWeight: 700,
+                                fontWeight: 600,
+                                fontVariantNumeric: 'tabular-nums',
                                 color: 'var(--paper-accent)',
                                 whiteSpace: 'nowrap',
                               }}
@@ -666,7 +669,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                           </div>
                           <div
                             style={{
-                              fontSize: 12.5,
+                              fontSize: 13,
                               color: 'var(--paper-ink-muted)',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -697,7 +700,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                         style={{
                           height: 56,
                           padding: '0 8px',
-                          borderRadius: 5,
+                          borderRadius: 6,
                           border: 'none',
                           borderBottom: '1px solid var(--paper-highlight)',
                           backgroundColor: 'transparent',
@@ -706,7 +709,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          gap: 10,
+                          gap: 8,
                           fontFamily: 'inherit',
                           textAlign: 'start',
                           boxSizing: 'border-box',
@@ -717,7 +720,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                           style={{
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 10,
+                            gap: 8,
                             minWidth: 0,
                             flex: 1,
                           }}
@@ -731,7 +734,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                               backgroundColor: 'var(--paper-surface)',
                               color: 'var(--paper-accent)',
                               fontSize: 12,
-                              fontWeight: 700,
+                              fontWeight: 600,
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -745,7 +748,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                           <div style={{ minWidth: 0, flex: 1 }}>
                             <div
                               style={{
-                                fontSize: 13.5,
+                                fontSize: 14,
                                 fontWeight: 600,
                                 color: 'var(--paper-ink)',
                                 overflow: 'hidden',
@@ -775,7 +778,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                             dir="rtl"
                             style={{
                               fontFamily: ARABIC_DISPLAY_FONT,
-                              fontSize: 15.5,
+                              fontSize: 16,
                               color: 'var(--paper-ink-muted)',
                               flexShrink: 0,
                               maxWidth: '34%',

@@ -10,6 +10,7 @@
 
 import React from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { getResolvedPalette, LAWAIH_TOKENS, RADIUS } from '../../../../theme/tokens';
 import {
   IBADAH_DB_NAME,
   IndexedDbIbadahStorage,
@@ -135,7 +136,7 @@ export class IbadahErrorBoundary extends React.Component<
       return <React.Fragment key={remountKey}>{this.props.children}</React.Fragment>;
     }
 
-    const isLight = theme === 'light';
+    const palette = getResolvedPalette(theme);
     const rootStyle: React.CSSProperties = {
       width: '100%',
       minHeight: '320px',
@@ -144,20 +145,18 @@ export class IbadahErrorBoundary extends React.Component<
       justifyContent: 'center',
       padding: '28px 16px',
       boxSizing: 'border-box',
-      backgroundColor: isLight ? '#FAF9F6' : '#0A0B0C',
-      color: isLight ? '#1A1C1C' : '#E5E5E7',
-      fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+      backgroundColor: palette.bgCanvas,
+      color: palette.textPrimary,
+      fontFamily: LAWAIH_TOKENS.fontSans,
     };
 
     const cardStyle: React.CSSProperties = {
       width: '100%',
       maxWidth: '420px',
-      borderRadius: '14px',
+      borderRadius: `${RADIUS.lg}px`,
       padding: '24px 20px',
-      backgroundColor: isLight ? '#FFFFFF' : '#141416',
-      border: isLight
-        ? '1px solid rgba(17, 18, 18, 0.10)'
-        : '1px solid rgba(255, 255, 255, 0.08)',
+      backgroundColor: palette.bgElevated,
+      border: `1px solid ${palette.borderSubtle}`,
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
@@ -168,13 +167,14 @@ export class IbadahErrorBoundary extends React.Component<
     const btnStyle: React.CSSProperties = {
       minHeight: '44px',
       padding: '0 16px',
-      borderRadius: '10px',
-      border: `1px solid ${isLight ? '#155C59' : '#348888'}`,
-      backgroundColor: isLight ? 'rgba(21, 92, 89, 0.10)' : 'rgba(52, 136, 136, 0.16)',
-      color: isLight ? '#1A1C1C' : '#E5E5E7',
-      fontSize: '13.5px',
+      borderRadius: `${RADIUS.md}px`,
+      border: `1px solid ${palette.borderStrong}`,
+      backgroundColor: palette.bgSurface,
+      color: palette.textPrimary,
+      fontSize: '14px',
       fontWeight: 600,
-      cursor: isResetting ? 'wait' : 'pointer',
+      opacity: isResetting ? 0.5 : 1,
+      cursor: isResetting ? 'not-allowed' : 'pointer',
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -194,9 +194,9 @@ export class IbadahErrorBoundary extends React.Component<
             size={24}
             strokeWidth={1.6}
             aria-hidden="true"
-            style={{ color: isLight ? '#155C59' : '#348888' }}
+            style={{ color: palette.stateDanger }}
           />
-          <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 700 }}>
+          <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 600 }}>
             Ibadah offline view encountered an error
           </h2>
           <p
@@ -204,10 +204,10 @@ export class IbadahErrorBoundary extends React.Component<
               margin: 0,
               fontSize: '13px',
               lineHeight: 1.5,
-              color: isLight ? '#575B5E' : '#9A9FA6',
+              color: palette.textSecondary,
             }}
           >
-            {errorMessage || 'Cached data could not be rendered cleanly.'}
+            {errorMessage || 'Cached data could not be rendered.'}
           </p>
           <button
             type="button"
@@ -220,7 +220,7 @@ export class IbadahErrorBoundary extends React.Component<
           >
             <RotateCcw size={15} strokeWidth={1.6} aria-hidden="true" />
             <span>
-              {isResetting ? 'Resetting Offline Cache...' : 'Reset Offline Cache & Reload'}
+              {isResetting ? 'Resetting offline cache…' : 'Reset offline cache & reload'}
             </span>
           </button>
         </div>

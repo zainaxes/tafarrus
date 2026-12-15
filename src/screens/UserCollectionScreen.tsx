@@ -48,44 +48,23 @@ interface UserCollectionScreenProps {
 }
 
 const SECTION_TABS: Array<{ key: UserCollectionSection; label: string; path: string }> = [
-  { key: 'mixes', label: 'Mixes & Radio', path: '/collection/mixes' },
+  { key: 'mixes', label: 'Mixes & radio', path: '/collection/mixes' },
   { key: 'playlists', label: 'Playlists', path: '/collection/playlists' },
   { key: 'albums', label: 'Albums', path: '/collection/albums' },
   { key: 'tracks', label: 'Tracks', path: '/collection/tracks' },
   { key: 'books', label: 'Books', path: '/collection/books' },
   { key: 'profiles', label: 'Profiles', path: '/collection/profiles' },
-  { key: 'saved', label: 'Save for Later', path: '/collection/saved' },
+  { key: 'saved', label: 'Save for later', path: '/collection/saved' },
 ];
 
-const SECTION_META: Record<UserCollectionSection, { title: string; subtitle: string }> = {
-  mixes: {
-    title: 'Mixes & Radio',
-    subtitle: 'Saved 24/7 Masjid streams and continuous spiritual radio',
-  },
-  playlists: {
-    title: 'Playlists',
-    subtitle: 'Your curated recitation and lecture collections',
-  },
-  albums: {
-    title: 'Albums & Series',
-    subtitle: 'Saved Mushafs, lecture series, and Naat albums',
-  },
-  tracks: {
-    title: 'Tracks',
-    subtitle: 'Liked reflections and offline audio downloads',
-  },
-  books: {
-    title: 'Books',
-    subtitle: 'Saved manuscripts and offline PDF study texts',
-  },
-  profiles: {
-    title: 'Profiles',
-    subtitle: 'Community listeners and scholars you follow',
-  },
-  saved: {
-    title: 'Save for Later',
-    subtitle: 'Tracks, releases, books, and clips bookmarked for later',
-  },
+const SECTION_META: Record<UserCollectionSection, { title: string }> = {
+  mixes: { title: 'Mixes & radio' },
+  playlists: { title: 'Playlists' },
+  albums: { title: 'Albums & series' },
+  tracks: { title: 'Tracks' },
+  books: { title: 'Books' },
+  profiles: { title: 'Profiles' },
+  saved: { title: 'Save for later' },
 };
 
 export const LikedPageSkeleton: React.FC = () => (
@@ -101,7 +80,7 @@ export const LikedPageSkeleton: React.FC = () => (
       boxSizing: 'border-box',
     }}
   >
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div className="encore-skeleton" style={{ width: 96, height: 14, borderRadius: 4 }} />
       <div className="encore-skeleton" style={{ width: 180, height: 32, borderRadius: 6 }} />
       <div className="encore-skeleton" style={{ width: 260, height: 14, borderRadius: 4 }} />
@@ -111,7 +90,7 @@ export const LikedPageSkeleton: React.FC = () => (
         <div key={i} className="encore-skeleton" style={{ width: 88, height: 32, borderRadius: 9999 }} />
       ))}
     </div>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {[1, 2, 3, 4, 5].map((i) => (
         <div
           key={i}
@@ -125,7 +104,7 @@ export const LikedPageSkeleton: React.FC = () => (
           }}
         >
           <div className="encore-skeleton" style={{ width: 44, height: 44, borderRadius: 6 }} />
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div className="encore-skeleton" style={{ width: '48%', height: 14, borderRadius: 4 }} />
             <div className="encore-skeleton" style={{ width: '28%', height: 12, borderRadius: 4 }} />
           </div>
@@ -455,7 +434,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 key={tab.key}
                 onPress={() => onNavigate(tab.path)}
                 style={{
-                  paddingHorizontal: 14,
+                  paddingHorizontal: 16,
                   paddingVertical: 8,
                   borderRadius: 9999,
                   backgroundColor: active ? LAWAIH_TOKENS.textHeading : LAWAIH_TOKENS.bgSurface,
@@ -503,40 +482,17 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
             gap: 12,
           }}
         >
-          <div>
-            <div
-              style={{
-                color: LAWAIH_TOKENS.textSubdued,
-                fontSize: 11.5,
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                marginBottom: 4,
-              }}
-            >
-              Collection
-            </div>
-            <h1
-              style={{
-                margin: 0,
-                color: LAWAIH_TOKENS.textHeading,
-                fontSize: isDesktop ? 30 : 24,
-                fontWeight: 800,
-                letterSpacing: -0.6,
-              }}
-            >
-              {meta.title}
-            </h1>
-            <p
-              style={{
-                margin: '4px 0 0',
-                color: LAWAIH_TOKENS.textSubdued,
-                fontSize: 13.5,
-              }}
-            >
-              {meta.subtitle}
-            </p>
-          </div>
+          <h1
+            style={{
+              margin: 0,
+              color: LAWAIH_TOKENS.textHeading,
+              fontSize: isDesktop ? 32 : 24,
+              fontWeight: 600,
+              letterSpacing: -0.6,
+            }}
+          >
+            {meta.title}
+          </h1>
         </div>
 
         {/* Collection section pills */}
@@ -598,16 +554,16 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
       {!sectionError && section === 'mixes' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
           {(savedMixes.length > 0 || savedRadios.length > 0) ? (
-            <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <h2
                 style={{
                   margin: 0,
                   color: LAWAIH_TOKENS.textHeading,
                   fontSize: 20,
-                  fontWeight: 700,
+                  fontWeight: 600,
                 }}
               >
-                Saved Mixes & Radio
+                Saved mixes & radio
               </h2>
               <div
                 style={{
@@ -654,7 +610,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                           height: 30,
                           borderRadius: '50%',
                           border: 'none',
-                          backgroundColor: 'rgba(10, 11, 12, 0.78)',
+                          backgroundColor: LAWAIH_TOKENS.bgOverlay,
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -678,24 +634,8 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                     >
                       {radio.title}
                     </div>
-                    <div
-                      style={{
-                        color: LAWAIH_TOKENS.textSubdued,
-                        fontSize: 12.5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                      }}
-                    >
-                      <span
-                        style={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: 9999,
-                          backgroundColor: LAWAIH_TOKENS.accentLive,
-                        }}
-                      />
-                      <span>{radio.subtitle || '24/7 Live Radio'}</span>
+                    <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13 }}>
+                      {radio.subtitle || '24/7 live radio'}
                     </div>
                   </div>
                 ))}
@@ -726,7 +666,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                     >
                       {mix.title}
                     </div>
-                    <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 12.5 }}>
+                    <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13 }}>
                       {mix.subtitle}
                     </div>
                   </div>
@@ -735,25 +675,25 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
             </section>
           ) : null}
 
-          <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <h2
               style={{
                 margin: 0,
                 color: LAWAIH_TOKENS.textHeading,
                 fontSize: 20,
-                fontWeight: 700,
+                fontWeight: 600,
               }}
             >
-              Live Masjid Radio & Featured Stations
+              Live Masjid radio stations
             </h2>
             {featuredRadios.length === 0 ? (
               <div
                 style={{
                   padding: 24,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textSubdued,
-                  fontSize: 13.5,
+                  fontSize: 14,
                 }}
               >
                 {isLoading ? 'Loading live radio stations...' : 'No live stations available right now.'}
@@ -808,7 +748,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                             height: 30,
                             borderRadius: '50%',
                             border: 'none',
-                            backgroundColor: 'rgba(10, 11, 12, 0.78)',
+                            backgroundColor: LAWAIH_TOKENS.bgOverlay,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -845,29 +785,13 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       <div
                         style={{
                           color: LAWAIH_TOKENS.textSubdued,
-                          fontSize: 12.5,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 6,
+                          fontSize: 13,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
                         }}
                       >
-                        <span
-                          style={{
-                            width: 6,
-                            height: 6,
-                            borderRadius: 9999,
-                            backgroundColor: LAWAIH_TOKENS.accentLive,
-                          }}
-                        />
-                        <span
-                          style={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {radio.subtitle || '24/7 Live Stream'}
-                        </span>
+                        {radio.subtitle || '24/7 live radio'}
                       </div>
                     </div>
                   );
@@ -880,7 +804,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
 
       {/* Section: Playlists */}
       {!sectionError && section === 'playlists' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div
             style={{
               display: 'flex',
@@ -900,17 +824,17 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: '#FFFFFF',
+                  color: LAWAIH_TOKENS.accentOnPrimary,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
-                <Ionicons name="add" size={16} color="#FFFFFF" />
-                <span>New Playlist</span>
+                <Ionicons aria-hidden={true} name="add" size={16} color={LAWAIH_TOKENS.accentOnPrimary} />
+                <span>New playlist</span>
               </button>
               <button
                 type="button"
@@ -927,17 +851,17 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
-                <Ionicons name="swap-vertical-outline" size={14} color={LAWAIH_TOKENS.textSubdued} />
+                <Ionicons aria-hidden={true} name="swap-vertical-outline" size={14} color={LAWAIH_TOKENS.textSubdued} />
                 <span>{playlistSort === 'recents' ? 'Recents' : 'A–Z'}</span>
               </button>
             </div>
             <span
               style={{
                 color: LAWAIH_TOKENS.textSubdued,
-                fontSize: 12.5,
+                fontSize: 13,
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
@@ -951,15 +875,15 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 10,
-                padding: 14,
-                borderRadius: 10,
+                gap: 12,
+                padding: 16,
+                borderRadius: 12,
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 maxWidth: 480,
               }}
             >
-              <input
+              <input aria-label="Playlist name"
                 type="text"
                 autoFocus
                 placeholder="Playlist name..."
@@ -974,7 +898,6 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   backgroundColor: LAWAIH_TOKENS.bgCanvas,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 14,
-                  outline: 'none',
                 }}
               />
               <button
@@ -985,9 +908,9 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   borderRadius: 8,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: '#FFFFFF',
+                  color: LAWAIH_TOKENS.accentOnPrimary,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -1007,7 +930,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'flex-start',
-                gap: 10,
+                gap: 12,
               }}
             >
               <span>No playlists yet. Create one to organize your favorite recitations and talks.</span>
@@ -1054,7 +977,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   <div
                     style={{
                       color: LAWAIH_TOKENS.textSubdued,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontVariantNumeric: 'tabular-nums',
                     }}
                   >
@@ -1081,7 +1004,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'flex-start',
-              gap: 14,
+              gap: 16,
             }}
           >
             <span>
@@ -1098,13 +1021,13 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 borderRadius: 9999,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                color: '#FFFFFF',
+                color: LAWAIH_TOKENS.accentOnPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              Browse Releases
+              Browse releases
             </button>
           </div>
         ) : (
@@ -1153,7 +1076,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       height: 30,
                       borderRadius: '50%',
                       border: 'none',
-                      backgroundColor: 'rgba(10, 11, 12, 0.78)',
+                      backgroundColor: LAWAIH_TOKENS.bgOverlay,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1181,7 +1104,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   dir="auto"
                   style={{
                     color: LAWAIH_TOKENS.textSubdued,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     unicodeBidi: 'plaintext',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -1224,8 +1147,8 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       backgroundColor: active
                         ? LAWAIH_TOKENS.accentPrimary
                         : LAWAIH_TOKENS.bgSurface,
-                      color: active ? '#FFFFFF' : LAWAIH_TOKENS.textPrimary,
-                      fontSize: 12.5,
+                      color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                      fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
@@ -1236,7 +1159,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
               })}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {mergedTracks.length > 0 ? (
                 <button
                   type="button"
@@ -1248,15 +1171,15 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.textHeading,
                     color: LAWAIH_TOKENS.bgCanvas,
-                    fontSize: 12.5,
-                    fontWeight: 700,
+                    fontSize: 13,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 6,
+                    gap: 8,
                   }}
                 >
-                  <Ionicons name="play" size={13} color={LAWAIH_TOKENS.bgCanvas} />
+                  <Ionicons aria-hidden={true} name="play" size={13} color={LAWAIH_TOKENS.bgCanvas} />
                   <span>Play all</span>
                 </button>
               ) : null}
@@ -1270,12 +1193,12 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   backgroundColor: 'transparent',
                   color: LAWAIH_TOKENS.textSubdued,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Offline Storage
+                Offline storage
               </button>
             </div>
           </div>
@@ -1295,7 +1218,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   }}
                 >
                   <div className="encore-skeleton" style={{ width: 44, height: 44, borderRadius: 6 }} />
-                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <div className="encore-skeleton" style={{ width: '48%', height: 14, borderRadius: 4 }} />
                     <div className="encore-skeleton" style={{ width: '28%', height: 12, borderRadius: 4 }} />
                   </div>
@@ -1314,7 +1237,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'flex-start',
-                gap: 14,
+                gap: 16,
               }}
             >
               <div>
@@ -1331,13 +1254,13 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: '#FFFFFF',
-                  fontSize: 12.5,
-                  fontWeight: 700,
+                  color: LAWAIH_TOKENS.accentOnPrimary,
+                  fontSize: 13,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Explore Tracks
+                Explore tracks
               </button>
             </div>
           ) : (
@@ -1362,7 +1285,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
 
       {/* Section: Books */}
       {!sectionError && section === 'books' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div
             style={{
               display: 'flex',
@@ -1388,8 +1311,8 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       backgroundColor: active
                         ? LAWAIH_TOKENS.accentPrimary
                         : LAWAIH_TOKENS.bgSurface,
-                      color: active ? '#FFFFFF' : LAWAIH_TOKENS.textPrimary,
-                      fontSize: 12.5,
+                      color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                      fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
@@ -1410,12 +1333,12 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 backgroundColor: 'transparent',
                 color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              Browse All Books
+              Browse all books
             </button>
           </div>
 
@@ -1431,7 +1354,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
             >
               {booksFilter === 'downloaded'
                 ? 'No offline books yet. Open any book and tap Download for offline reading.'
-                : 'No saved books yet. Open any manuscript and tap Save Book to keep it here.'}
+                : 'No saved books yet. Open any book and tap Save book to keep it here.'}
             </div>
           ) : (
             <div
@@ -1484,7 +1407,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                             height: 30,
                             borderRadius: '50%',
                             border: 'none',
-                            backgroundColor: 'rgba(10, 11, 12, 0.78)',
+                            backgroundColor: LAWAIH_TOKENS.bgOverlay,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -1522,7 +1445,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       dir="auto"
                       style={{
                         color: LAWAIH_TOKENS.textSubdued,
-                        fontSize: 12.5,
+                        fontSize: 13,
                         unicodeBidi: 'plaintext',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -1553,7 +1476,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 border: profileTab === 'users' ? 'none' : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 backgroundColor:
                   profileTab === 'users' ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
-                color: profileTab === 'users' ? '#FFFFFF' : LAWAIH_TOKENS.textPrimary,
+                color: profileTab === 'users' ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -1574,13 +1497,13 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   profileTab === 'creators'
                     ? LAWAIH_TOKENS.accentPrimary
                     : LAWAIH_TOKENS.bgSurface,
-                color: profileTab === 'creators' ? '#FFFFFF' : LAWAIH_TOKENS.textPrimary,
+                color: profileTab === 'creators' ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              Followed Creators ({mergedCreators.length})
+              Followed creators ({mergedCreators.length})
             </button>
           </div>
 
@@ -1600,7 +1523,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   gap: 16,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
                   <div
                     style={{
                       width: 52,
@@ -1612,7 +1535,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       justifyContent: 'center',
                       color: LAWAIH_TOKENS.accentPrimaryHover,
                       fontSize: 20,
-                      fontWeight: 800,
+                      fontWeight: 600,
                       flexShrink: 0,
                     }}
                   >
@@ -1626,7 +1549,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       style={{
                         color: LAWAIH_TOKENS.textHeading,
                         fontSize: 16,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         unicodeBidi: 'plaintext',
                       }}
                     >
@@ -1640,7 +1563,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   {myProfile ? (
                     <button
                       type="button"
@@ -1657,7 +1580,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                         cursor: 'pointer',
                       }}
                     >
-                      View Public Page
+                      View public page
                     </button>
                   ) : null}
                   <button
@@ -1669,13 +1592,13 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       borderRadius: 9999,
                       border: 'none',
                       backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                      color: '#FFFFFF',
+                      color: LAWAIH_TOKENS.accentOnPrimary,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
-                    {myProfile ? 'Edit Your Profile' : 'Create Your Profile'}
+                    {myProfile ? 'Edit your profile' : 'Create your profile'}
                   </button>
                 </div>
               </div>
@@ -1688,7 +1611,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       margin: 0,
                       color: LAWAIH_TOKENS.textHeading,
                       fontSize: 18,
-                      fontWeight: 700,
+                      fontWeight: 600,
                     }}
                   >
                     Following
@@ -1699,7 +1622,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       gridTemplateColumns: isDesktop
                         ? 'repeat(auto-fill, minmax(240px, 1fr))'
                         : '1fr',
-                      gap: 14,
+                      gap: 16,
                     }}
                   >
                     {followedUsers.map((p) => {
@@ -1709,7 +1632,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                           key={p.actor_id}
                           style={{
                             padding: 16,
-                            borderRadius: 10,
+                            borderRadius: 12,
                             backgroundColor: LAWAIH_TOKENS.bgSurface,
                             border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                             display: 'flex',
@@ -1725,14 +1648,14 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                               dir="auto"
                               style={{
                                 color: LAWAIH_TOKENS.textHeading,
-                                fontSize: 14.5,
-                                fontWeight: 700,
+                                fontSize: 14,
+                                fontWeight: 600,
                                 unicodeBidi: 'plaintext',
                               }}
                             >
                               {p.display_name}
                             </div>
-                            <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 12.5 }}>
+                            <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13 }}>
                               @{p.handle}
                             </div>
                           </div>
@@ -1750,7 +1673,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                               backgroundColor: isFollowing
                                 ? 'transparent'
                                 : LAWAIH_TOKENS.accentPrimary,
-                              color: isFollowing ? LAWAIH_TOKENS.textPrimary : '#FFFFFF',
+                              color: isFollowing ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.accentOnPrimary,
                               fontSize: 12,
                               fontWeight: 600,
                               cursor: 'pointer',
@@ -1773,10 +1696,10 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       margin: 0,
                       color: LAWAIH_TOKENS.textHeading,
                       fontSize: 18,
-                      fontWeight: 700,
+                      fontWeight: 600,
                     }}
                   >
-                    Community Listeners
+                    Community listeners
                   </h2>
                   <div
                     style={{
@@ -1784,7 +1707,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       gridTemplateColumns: isDesktop
                         ? 'repeat(auto-fill, minmax(240px, 1fr))'
                         : '1fr',
-                      gap: 14,
+                      gap: 16,
                     }}
                   >
                     {discoverUsers
@@ -1796,7 +1719,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                             key={p.actor_id}
                             style={{
                               padding: 16,
-                              borderRadius: 10,
+                              borderRadius: 12,
                               backgroundColor: LAWAIH_TOKENS.bgSurface,
                               border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                               display: 'flex',
@@ -1812,8 +1735,8 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                                 dir="auto"
                                 style={{
                                   color: LAWAIH_TOKENS.textHeading,
-                                  fontSize: 14.5,
-                                  fontWeight: 700,
+                                  fontSize: 14,
+                                  fontWeight: 600,
                                   unicodeBidi: 'plaintext',
                                   overflow: 'hidden',
                                   textOverflow: 'ellipsis',
@@ -1822,7 +1745,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                               >
                                 {p.display_name}
                               </div>
-                              <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 12.5 }}>
+                              <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13 }}>
                                 @{p.handle}
                               </div>
                             </div>
@@ -1842,7 +1765,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                                 backgroundColor: isFollowing
                                   ? 'transparent'
                                   : LAWAIH_TOKENS.accentPrimary,
-                                color: isFollowing ? LAWAIH_TOKENS.textPrimary : '#FFFFFF',
+                                color: isFollowing ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.accentOnPrimary,
                                 fontSize: 12,
                                 fontWeight: 600,
                                 cursor: 'pointer',
@@ -1873,7 +1796,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   gap: 12,
                 }}
               >
-                <span>You haven&apos;t followed any Qaris or Scholars yet.</span>
+                <span>You haven&apos;t followed any Qaris or scholars yet.</span>
                 <button
                   type="button"
                   onClick={() => onNavigate('/scholars')}
@@ -1883,13 +1806,13 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                     borderRadius: 9999,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                    color: '#FFFFFF',
+                    color: LAWAIH_TOKENS.accentOnPrimary,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  Browse Scholars & Qaris
+                  Browse scholars & Qaris
                 </button>
               </div>
             ) : (
@@ -1913,7 +1836,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                         flexDirection: 'column',
                         alignItems: 'center',
                         textAlign: 'center',
-                        gap: 10,
+                        gap: 12,
                         cursor: 'pointer',
                       }}
                       onClick={() => onNavigate(`/scholar/${encodeURIComponent(rec.slug)}`)}
@@ -1948,7 +1871,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                           borderRadius: 9999,
                           border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                           backgroundColor: isFollowed ? 'transparent' : LAWAIH_TOKENS.accentPrimary,
-                          color: isFollowed ? LAWAIH_TOKENS.textPrimary : '#FFFFFF',
+                          color: isFollowed ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.accentOnPrimary,
                           fontSize: 12,
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -1992,8 +1915,8 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                     backgroundColor: active
                       ? LAWAIH_TOKENS.accentPrimary
                       : LAWAIH_TOKENS.bgSurface,
-                    color: active ? '#FFFFFF' : LAWAIH_TOKENS.textPrimary,
-                    fontSize: 12.5,
+                    color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                    fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -2014,7 +1937,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 fontSize: 14,
               }}
             >
-              Nothing saved for later yet. Use &quot;Save for Later&quot; on any track, clip, album, or book.
+              Nothing saved for later yet. Use &quot;Save for later&quot; on any track, clip, album, or book.
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -2037,7 +1960,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   releaseEntity?.title ||
                   (bookEntity ? normalizeBookTitle(bookEntity.title) : '') ||
                   item.metadata?.title ||
-                  'Saved Item';
+                  'Saved item';
                 const subtitle =
                   trackEntity?.reciter?.name ||
                   releaseEntity?.creator?.name ||
@@ -2109,7 +2032,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       <div
                         style={{
                           color: LAWAIH_TOKENS.textSubdued,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -2120,7 +2043,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                     </div>
                     <button
                       type="button"
-                      aria-label={`Remove ${title} from Save for Later`}
+                      aria-label={`Remove ${title} from Save for later`}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleSaveCollectionItem(
@@ -2157,7 +2080,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.72)',
+            backgroundColor: LAWAIH_TOKENS.bgOverlay,
             zIndex: Z_INDEX.MODAL_BACKDROP,
             display: 'flex',
             alignItems: 'center',
@@ -2173,7 +2096,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
               maxWidth: 440,
               backgroundColor: LAWAIH_TOKENS.bgFlyout,
               border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              borderRadius: 14,
+              borderRadius: 16,
               padding: 24,
               display: 'flex',
               flexDirection: 'column',
@@ -2182,8 +2105,8 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 700 }}>
-                {myProfile ? 'Edit Listener Profile' : 'Create Listener Profile'}
+              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
+                {myProfile ? 'Edit listener profile' : 'Create listener profile'}
               </h2>
               <button
                 type="button"
@@ -2201,11 +2124,11 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
               </button>
             </div>
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12.5, fontWeight: 600 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13, fontWeight: 600 }}>
                 Handle
               </span>
-              <input
+              <input spellCheck={false} autoCapitalize="none"
                 type="text"
                 placeholder="zain_reader"
                 value={formHandle}
@@ -2222,13 +2145,12 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
               />
             </label>
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12.5, fontWeight: 600 }}>
-                Display Name
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13, fontWeight: 600 }}>
+                Display name
               </span>
               <input
                 type="text"
-                placeholder="Your Name"
                 value={formDisplayName}
                 onChange={(e) => setFormDisplayName(e.target.value)}
                 style={{
@@ -2243,8 +2165,8 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
               />
             </label>
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12.5, fontWeight: 600 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13, fontWeight: 600 }}>
                 Bio
               </span>
               <textarea
@@ -2268,9 +2190,9 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 10,
+                gap: 12,
                 color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 13.5,
+                fontSize: 14,
                 cursor: 'pointer',
               }}
             >
@@ -2279,14 +2201,14 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 checked={formPublic}
                 onChange={(e) => setFormPublic(e.target.checked)}
               />
-              <span>Public profile visible in Collection & /profile/@handle</span>
+              <span>Show profile publicly in Collection</span>
             </label>
 
             {formError ? (
-              <div style={{ color: '#F87171', fontSize: 13 }}>{formError}</div>
+              <div style={{ color: LAWAIH_TOKENS.stateDanger, fontSize: 13 }}>{formError}</div>
             ) : null}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 4 }}>
               <button
                 type="button"
                 onClick={() => setProfileModalOpen(false)}
@@ -2313,13 +2235,13 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: '#FFFFFF',
+                  color: LAWAIH_TOKENS.accentOnPrimary,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: formSaving ? 'wait' : 'pointer',
                 }}
               >
-                {formSaving ? 'Saving...' : 'Save Profile'}
+                {formSaving ? 'Saving...' : 'Save profile'}
               </button>
             </div>
           </form>

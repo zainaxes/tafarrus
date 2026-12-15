@@ -83,7 +83,7 @@ function WebOrNativeLink({
           e.preventDefault();
           onNavigate(href);
         }}
-        style={{ color: '#6FB3B3', textDecoration: 'none', fontWeight: 600, ...style }}
+        style={{ color: LAWAIH_TOKENS.textPrimary, textDecoration: 'none', fontWeight: 600, ...style }}
       >
         {label}
       </a>
@@ -91,7 +91,7 @@ function WebOrNativeLink({
   }
   return (
     <Pressable onPress={() => onNavigate(href)}>
-      <Text style={{ color: '#6FB3B3', fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -153,43 +153,40 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
         style={{ flex: 1, backgroundColor: LAWAIH_TOKENS.bgEditorial }}
         contentContainerStyle={{ padding: 20, maxWidth: 920, width: '100%', alignSelf: 'center', gap: 16, paddingBottom: 96 }}
       >
-        <Text style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 12, fontWeight: '700' }}>
-          CURATED KNOWLEDGE HUBS
-        </Text>
         <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 24, fontWeight: '700' }}>
-          Islamic Topics — Quran, Hadiths &amp; Bayans
+          Islamic topics
         </Text>
         <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14 }}>
-          Explore reviewed Ahl-us-Sunnah guides linking Quran Ayahs, graded Hadith families, and scholar Bayans.
+          Reviewed Ahl-us-Sunnah guides linking Quran Ayahs, graded Hadith families, and scholar Bayans.
         </Text>
 
-        {loading && <Text style={{ color: '#8E9696' }}>Loading topics…</Text>}
-        {errorMsg ? <Text style={{ color: '#FCA5A5' }}>{errorMsg}</Text> : null}
+        {loading && <Text style={{ color: LAWAIH_TOKENS.textSecondary }}>Loading topics…</Text>}
+        {errorMsg ? <Text style={{ color: LAWAIH_TOKENS.stateDanger }}>{errorMsg}</Text> : null}
 
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 12 }}>
           {topics.map((t) => (
             <View
               key={t.slug}
               style={{
-                backgroundColor: '#1C2E2E',
+                backgroundColor: LAWAIH_TOKENS.bgElevated,
                 borderRadius: 12,
                 borderWidth: 1,
-                borderColor: 'rgba(111,179,179,0.2)',
-                padding: 14,
-                gap: 6,
+                borderColor: LAWAIH_TOKENS.borderSubtle,
+                padding: 16,
+                gap: 8,
               }}
             >
-              <Text style={{ color: '#8E9696', fontSize: 11, textTransform: 'uppercase' }}>
+              <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 11, textTransform: 'uppercase' }}>
                 {t.category_group.replace(/_/g, ' ')}
               </Text>
               <WebOrNativeLink
                 href={`/topics/${encodeURIComponent(t.slug)}`}
                 label={t.title_en}
                 onNavigate={onNavigate}
-                style={{ fontSize: 16, color: '#F0F5F5' }}
+                style={{ fontSize: 16, color: LAWAIH_TOKENS.textHeading }}
               />
               {t.aeo_answer_en ? (
-                <Text style={{ color: '#B3BABA', fontSize: 13.5, lineHeight: 19 }}>{t.aeo_answer_en}</Text>
+                <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14, lineHeight: 19 }}>{t.aeo_answer_en}</Text>
               ) : null}
             </View>
           ))}
@@ -201,20 +198,20 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: LAWAIH_TOKENS.bgEditorial }}
-      contentContainerStyle={{ padding: 20, maxWidth: 920, width: '100%', alignSelf: 'center', gap: 18, paddingBottom: 96 }}
+      contentContainerStyle={{ padding: 20, maxWidth: 920, width: '100%', alignSelf: 'center', gap: 16, paddingBottom: 96 }}
     >
-      <WebOrNativeLink href="/topics" label="← All Topic Hubs" onNavigate={onNavigate} style={{ fontSize: 13 }} />
+      <WebOrNativeLink href="/topics" label="All Topic Hubs" onNavigate={onNavigate} style={{ fontSize: 13 }} />
 
-      {loading && <Text style={{ color: '#8E9696' }}>Loading topic…</Text>}
-      {errorMsg ? <Text style={{ color: '#FCA5A5' }}>{errorMsg}</Text> : null}
+      {loading && <Text style={{ color: LAWAIH_TOKENS.textSecondary }}>Loading topic…</Text>}
+      {errorMsg ? <Text style={{ color: LAWAIH_TOKENS.stateDanger }}>{errorMsg}</Text> : null}
 
       {detail?.hub && (
         <>
-          <View style={{ gap: 6 }}>
-            <Text style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' }}>
+          <View style={{ gap: 8 }}>
+            <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, fontWeight: '600', textTransform: 'uppercase' }}>
               {detail.hub.category_group.replace(/_/g, ' ')}
             </Text>
-            <Text style={{ color: '#F0F5F5', fontSize: 24, fontWeight: '700' }}>
+            <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 24, fontWeight: '700' }}>
               {detail.hub.title_en}
             </Text>
             {detail.hub.title_ur ? (
@@ -222,7 +219,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
                 <div
                   dir="rtl"
                   style={{
-                    color: '#B3BABA',
+                    color: LAWAIH_TOKENS.textSecondary,
                     fontSize: 16,
                     lineHeight: '32px',
                     textAlign: 'right',
@@ -233,7 +230,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
                   {detail.hub.title_ur}
                 </div>
               ) : (
-                <Text style={{ color: '#B3BABA', fontSize: 16, textAlign: 'right', writingDirection: 'rtl', fontFamily: LAWAIH_TOKENS.fontUrdu }}>
+                <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 16, textAlign: 'right', writingDirection: 'rtl', fontFamily: LAWAIH_TOKENS.fontUrdu }}>
                   {detail.hub.title_ur}
                 </Text>
               )
@@ -241,55 +238,55 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
           </View>
 
           {detail.hub.aeo_answer_en ? (
-            <View style={{ backgroundColor: '#1C2E2E', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(52,136,136,0.45)', padding: 16, gap: 6 }}>
-              <Text style={{ color: '#6FB3B3', fontSize: 12, fontWeight: '700' }}>QUICK REFERENCE ANSWER</Text>
-              <Text style={{ color: '#F0F5F5', fontSize: 15, lineHeight: 23 }}>{detail.hub.aeo_answer_en}</Text>
+            <View style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 12, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderHover, padding: 16, gap: 8 }}>
+              <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, fontWeight: '600' }}>Quick answer</Text>
+              <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, lineHeight: 24 }}>{detail.hub.aeo_answer_en}</Text>
             </View>
           ) : null}
 
           {detail.ayahs.length > 0 && (
-            <View style={{ gap: 10 }}>
-              <Text style={{ color: '#F0F5F5', fontSize: 18, fontWeight: '700' }}>Quran Verses</Text>
+            <View style={{ gap: 12 }}>
+              <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: '600' }}>Quran verses</Text>
               {detail.ayahs.map((a) => (
-                <View key={a.ayah_key} style={{ backgroundColor: '#1C2E2E', borderRadius: 12, padding: 14, gap: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}>
+                <View key={a.ayah_key} style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 12, padding: 16, gap: 8, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle }}>
                   <WebOrNativeLink
                     href={`/quran/${a.surah_number}/${a.ayah_number}`}
                     label={`Surah ${a.surah_name || a.surah_number} (${a.ayah_key})`}
                     onNavigate={onNavigate}
-                    style={{ fontSize: 13.5 }}
+                    style={{ fontSize: 14 }}
                   />
                   {Platform.OS === 'web' ? (
                     <div
                       dir="rtl"
-                      style={{ color: '#F0F5F5', fontSize: 19, lineHeight: '36px', textAlign: 'right', unicodeBidi: 'isolate', fontFamily: LAWAIH_TOKENS.fontArabic }}
+                      style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 20, lineHeight: '36px', textAlign: 'right', unicodeBidi: 'isolate', fontFamily: LAWAIH_TOKENS.fontArabic }}
                     >
                       {a.text_uthmani}
                     </div>
                   ) : (
-                    <Text style={{ color: '#F0F5F5', fontSize: 19, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', fontFamily: LAWAIH_TOKENS.fontArabic }}>
+                    <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 20, lineHeight: 36, textAlign: 'right', writingDirection: 'rtl', fontFamily: LAWAIH_TOKENS.fontArabic }}>
                       {a.text_uthmani}
                     </Text>
                   )}
-                  <Text style={{ color: '#D2E2E2', fontSize: 14, lineHeight: 21 }}>{a.text_en}</Text>
+                  <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14, lineHeight: 21 }}>{a.text_en}</Text>
                 </View>
               ))}
             </View>
           )}
 
           {detail.hadiths.length > 0 && (
-            <View style={{ gap: 10 }}>
-              <Text style={{ color: '#F0F5F5', fontSize: 18, fontWeight: '700' }}>Graded Hadith References</Text>
+            <View style={{ gap: 12 }}>
+              <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: '600' }}>Graded hadith references</Text>
               {detail.hadiths.map((h) => (
-                <View key={h.hadith_id} style={{ backgroundColor: '#1C2E2E', borderRadius: 12, padding: 14, gap: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}>
+                <View key={h.hadith_id} style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 12, padding: 16, gap: 8, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                     <WebOrNativeLink
                       href={`/hadith/${encodeURIComponent(h.book_slug)}/${encodeURIComponent(h.hadith_number)}`}
                       label={`${h.book_slug} ${h.hadith_number}`}
                       onNavigate={onNavigate}
-                      style={{ fontSize: 13.5 }}
+                      style={{ fontSize: 14 }}
                     />
                     {h.classical_grade ? (
-                      <Text style={{ color: '#86EFAC', fontSize: 12, fontWeight: '600' }}>
+                      <Text style={{ color: LAWAIH_TOKENS.stateSuccess, fontSize: 12, fontWeight: '600' }}>
                         {h.classical_grade}{h.classical_grader ? ` · ${h.classical_grader}` : ''}
                       </Text>
                     ) : null}
@@ -298,18 +295,18 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
                     Platform.OS === 'web' ? (
                       <div
                         dir="rtl"
-                        style={{ color: '#F0F5F5', fontSize: 18, lineHeight: '34px', textAlign: 'right', unicodeBidi: 'isolate', fontFamily: LAWAIH_TOKENS.fontArabic }}
+                        style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 18, lineHeight: '34px', textAlign: 'right', unicodeBidi: 'isolate', fontFamily: LAWAIH_TOKENS.fontArabic }}
                       >
                         {h.matn_ar || h.text_arabic}
                       </div>
                     ) : (
-                      <Text style={{ color: '#F0F5F5', fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl', fontFamily: LAWAIH_TOKENS.fontArabic }}>
+                      <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 18, lineHeight: 34, textAlign: 'right', writingDirection: 'rtl', fontFamily: LAWAIH_TOKENS.fontArabic }}>
                         {h.matn_ar || h.text_arabic}
                       </Text>
                     )
                   ) : null}
                   {h.text_english ? (
-                    <Text style={{ color: '#D2E2E2', fontSize: 14, lineHeight: 21 }}>{h.text_english}</Text>
+                    <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14, lineHeight: 21 }}>{h.text_english}</Text>
                   ) : null}
                 </View>
               ))}
@@ -317,18 +314,18 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
           )}
 
           {detail.media.length > 0 && (
-            <View style={{ gap: 10 }}>
-              <Text style={{ color: '#F0F5F5', fontSize: 18, fontWeight: '700' }}>Related Bayans &amp; Timestamped Clips</Text>
+            <View style={{ gap: 12 }}>
+              <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: '600' }}>Related bayans and clips</Text>
               {detail.media.map((m, idx) => (
-                <View key={`${m.track_id}-${idx}`} style={{ backgroundColor: '#1C2E2E', borderRadius: 12, padding: 14, gap: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}>
+                <View key={`${m.track_id}-${idx}`} style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 12, padding: 16, gap: 4, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle }}>
                   <WebOrNativeLink
                     href={`/track/${encodeURIComponent(m.track_id)}${m.track_segment_start_sec ? `?t=${m.track_segment_start_sec}` : ''}`}
                     label={m.chapter_title || m.track_title || 'Open Bayan'}
                     onNavigate={onNavigate}
                     style={{ fontSize: 14 }}
                   />
-                  {m.speaker_name ? <Text style={{ color: '#8E9696', fontSize: 12.5 }}>{m.speaker_name}</Text> : null}
-                  {m.snippet ? <Text style={{ color: '#B3BABA', fontSize: 13 }}>{m.snippet}</Text> : null}
+                  {m.speaker_name ? <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 12 }}>{m.speaker_name}</Text> : null}
+                  {m.snippet ? <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>{m.snippet}</Text> : null}
                 </View>
               ))}
             </View>

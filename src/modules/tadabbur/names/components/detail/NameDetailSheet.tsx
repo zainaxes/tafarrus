@@ -36,16 +36,16 @@ export interface NameDetailSheetProps {
 
 const TIER_FULL_LABELS: Record<NameHistoricalTier, string> = {
   anbiya: 'Anbiya',
-  righteous_pre_islam: 'Righteous Before Prophet ﷺ',
+  righteous_pre_islam: 'Righteous before Prophet ﷺ',
   ashab: 'Ashab',
   awliya: 'Awliya Allah',
-  general_dictionary: 'Islamic Dictionary',
+  general_dictionary: 'Islamic dictionary',
 };
 
 const ROLE_FULL_LABELS: Record<NameRoleTag, string> = {
-  scholar_muhaddith: 'Scholars & Muhaddithin',
-  commander_leader: 'Commanders & Leaders',
-  pious_trader: 'Pious Traders',
+  scholar_muhaddith: 'Scholars & muhaddithin',
+  commander_leader: 'Commanders & leaders',
+  pious_trader: 'Pious traders',
   none: '',
 };
 
@@ -126,7 +126,7 @@ export const NameDetailSheet: React.FC<NameDetailSheetProps> = ({
         <div className="nm-sheet-handle" aria-hidden="true" />
 
         <div className="nm-sheet-topbar">
-          <span className="nm-sheet-eyebrow">Name Profile</span>
+          <span className="nm-sheet-eyebrow">Name profile</span>
           <button
             type="button"
             className="nm-icon-close-btn"
@@ -222,13 +222,13 @@ export const NameDetailSheet: React.FC<NameDetailSheetProps> = ({
                     data-testid="detail-verified-link"
                   >
                     <Check size={13} aria-hidden="true" />
-                    <span>Darul Ifta Verified</span>
+                    <span>Darul Ifta verified</span>
                     <ExternalLink size={11} aria-hidden="true" />
                   </a>
                 ) : (
                   <span className="nm-meta-verified" data-testid="detail-verified-label">
                     <Check size={13} aria-hidden="true" />
-                    <span>Darul Ifta Verified</span>
+                    <span>Darul Ifta verified</span>
                   </span>
                 )}
               </>
@@ -266,7 +266,7 @@ export const NameDetailSheet: React.FC<NameDetailSheetProps> = ({
               data-testid="detail-historical-block"
             >
               <h3 id="nm-detail-history-heading" className="nm-detail-label">
-                Historical Context
+                Historical context
               </h3>
               {entry.historicalNote.en && (
                 <p className="nm-detail-history-en" dir="ltr" lang="en">
@@ -299,7 +299,7 @@ export const NameDetailSheet: React.FC<NameDetailSheetProps> = ({
               fill={isShortlisted ? 'currentColor' : 'none'}
               aria-hidden="true"
             />
-            <span>{isShortlisted ? 'Shortlisted' : 'Add to Shortlist'}</span>
+            <span>{isShortlisted ? 'Shortlisted' : 'Add to shortlist'}</span>
           </button>
 
           <button
@@ -314,7 +314,7 @@ export const NameDetailSheet: React.FC<NameDetailSheetProps> = ({
                 ? 'Copied'
                 : shareFeedback === 'shared'
                   ? 'Shared'
-                  : 'Share Name'}
+                  : 'Share name'}
             </span>
           </button>
         </footer>

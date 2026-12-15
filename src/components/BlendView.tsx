@@ -95,7 +95,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
     if (res.ok && res.share_url) {
       setCreatedShareUrl(res.share_url);
       navigator.clipboard?.writeText(res.share_url).catch(() => {});
-      showToast('Blend invite link copied — send it on WhatsApp!');
+      showToast('Blend invite link copied. Share it on WhatsApp.');
     } else {
       showToast(res.error || 'Could not create Blend invite');
     }
@@ -120,7 +120,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
     if (res.ok && res.blend) {
       setBlend(res.blend);
       setInviteInfo(null);
-      showToast(`Taffarus Blend created — ${res.blend.harmony_pct}% Spiritual Harmony!`);
+      showToast(`Taffarus Blend created (${res.blend.harmony_pct}% harmony).`);
     } else {
       showToast(res.error || 'Could not generate Blend');
     }
@@ -168,7 +168,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
         metricValue: `${blend.harmony_pct}%`,
         metricLabel: 'Spiritual Harmony Match',
         secondaryLine: blend.shared_top_reciter_name
-          ? `United by ${blend.shared_top_reciter_name} & 30 curated tracks`
+          ? `United by ${blend.shared_top_reciter_name} & 30 shared tracks`
           : '30 hand-blended Ahl-us-Sunnah recitations, bayans & naats',
         badgeTitle: blend.shared_top_reciter_name || 'Ahl-us-Sunnah Harmony',
         badgeSubtitle: 'Create your own free Blend at taffarus.com/blend',
@@ -196,49 +196,36 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
       {!inviteToken ? (
         <div
           style={{
-            background: 'linear-gradient(135deg, #123326 0%, #1B2436 55%, #121212 100%)',
-            borderRadius: 18,
+            backgroundColor: LAWAIH_TOKENS.bgEditorial,
+            borderRadius: 16,
             padding: 32,
             border: `1px solid ${ENCORE.borderSubtle}`,
+            boxShadow: ENCORE.shadowSm,
           }}
         >
-          <span
-            style={{
-              display: 'inline-block',
-              backgroundColor: 'rgba(52, 136, 136,0.16)',
-              color: ENCORE.accentGreen,
-              padding: '4px 12px',
-              borderRadius: 9999,
-              fontSize: 12,
-              fontWeight: 800,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              marginBottom: 14,
-            }}
-          >
-            Taffarus Blend · 1-to-1 Taste Fusion
-          </span>
-          <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 34, fontWeight: 800, margin: '0 0 12px' }}>
-            Fuse Your Spiritual Taste With a Friend
+          <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 700, margin: '0 0 12px' }}>
+            Blend your listening with a friend
           </h1>
-          <p style={{ color: ENCORE.textSecondary, fontSize: 15, lineHeight: 1.65, maxWidth: 640, margin: '0 0 24px' }}>
-            Send a single WhatsApp link to a friend or spouse. Taffarus combines both of your favorite Qaris, scholars, and Naat Khawans into a balanced 50/50 playlist and reveals your Spiritual Harmony %.
+          <p style={{ color: ENCORE.textSecondary, fontSize: 14, lineHeight: 1.65, maxWidth: 640, margin: '0 0 24px' }}>
+            Send an invite link to a friend or spouse. Taffarus combines your favorite Qaris, scholars, and Naat Khawans into a 50/50 playlist with your harmony score.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
             <input
               type="text"
+              aria-label="Your first name"
+              autoComplete="given-name"
               value={myName}
               onChange={(e) => setMyName(e.target.value)}
               placeholder="Your first name"
               style={{
                 height: 44,
                 padding: '0 16px',
-                borderRadius: 10,
+                borderRadius: 8,
                 border: `1px solid ${ENCORE.borderSubtle}`,
-                backgroundColor: LAWAIH_TOKENS.bgEditorial,
+                backgroundColor: LAWAIH_TOKENS.bgBase,
                 color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 14.5,
+                fontSize: 14,
                 minWidth: 210,
               }}
             />
@@ -251,29 +238,29 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                 padding: '0 24px',
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: ENCORE.accentGreen,
-                color: LAWAIH_TOKENS.bgVoid,
-                fontSize: 14.5,
-                fontWeight: 800,
-                cursor: 'pointer',
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
+                fontSize: 14,
+                fontWeight: 600,
+                opacity: creating ? 0.5 : 1,
+                cursor: creating ? 'not-allowed' : 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 8,
               }}
             >
-              <Ionicons name="sparkles" size={18} color="#000" />
-              {creating ? 'Generating Link…' : 'Create Blend Invite Link'}
+              {creating ? 'Creating link…' : 'Create Blend invite link'}
             </button>
           </div>
 
           {createdShareUrl ? (
             <div
               style={{
-                marginTop: 22,
+                marginTop: 24,
                 padding: 16,
                 borderRadius: 12,
-                backgroundColor: 'rgba(0,0,0,0.45)',
-                border: `1px solid ${ENCORE.accentGreen}`,
+                backgroundColor: LAWAIH_TOKENS.bgBase,
+                border: `1px solid ${ENCORE.borderStrong}`,
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
@@ -282,10 +269,10 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
               }}
             >
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ color: ENCORE.accentGreen, fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
-                  INVITE READY — SHARE WITH ONE FRIEND
+                <div style={{ color: ENCORE.accentPrimary, fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+                  Invite link
                 </div>
-                <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13.5, wordBreak: 'break-all' }}>{createdShareUrl}</div>
+                <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, wordBreak: 'break-all' }}>{createdShareUrl}</div>
               </div>
               <button
                 type="button"
@@ -298,48 +285,46 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   padding: '0 16px',
                   borderRadius: 9999,
                   border: 'none',
-                  backgroundColor: '#FFFFFF',
-                  color: LAWAIH_TOKENS.bgVoid,
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Copy Link
+                Copy link
               </button>
             </div>
           ) : null}
         </div>
       ) : loading ? (
-        <div style={{ color: ENCORE.textSecondary, fontSize: 15, padding: 24 }}>
+        <div style={{ color: ENCORE.textSecondary, fontSize: 14, padding: 24 }}>
           Loading Taffarus Blend…
         </div>
       ) : inviteInfo && !blend ? (
         /* INVITE ACCEPTANCE & ZERO-FRICTION 15s ONBOARDING / IMPORTER FUNNEL */
         <div
           style={{
-            background: 'linear-gradient(145deg, #132F23 0%, #141414 70%)',
-            borderRadius: 18,
+            backgroundColor: LAWAIH_TOKENS.bgEditorial,
+            borderRadius: 16,
             padding: 28,
             border: `1px solid ${ENCORE.borderSubtle}`,
+            boxShadow: ENCORE.shadowSm,
           }}
         >
-          <div style={{ color: ENCORE.accentGreen, fontSize: 12.5, fontWeight: 800, textTransform: 'uppercase', marginBottom: 8 }}>
-            Taffarus Blend Invitation
-          </div>
-          <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 30, fontWeight: 800, margin: '0 0 10px' }}>
+          <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 700, margin: '0 0 12px' }}>
             {inviteInfo.creator_name} invited you to a Taffarus Blend
           </h1>
-          <p style={{ color: ENCORE.textSecondary, fontSize: 15, lineHeight: 1.6, margin: '0 0 22px' }}>
-            Enter your name below to fuse both of your favorite Sunni Qaris, scholars, and Naats into a shared 30-track playlist.
+          <p style={{ color: ENCORE.textSecondary, fontSize: 14, lineHeight: 1.6, margin: '0 0 24px' }}>
+            Combine your favorite Sunni Qaris, scholars, and Naats into a 30-track playlist.
           </p>
 
           {/* Fast-Track 15-Second Scholar Picker for brand-new friends */}
           {isFreshVisitor && (catalog?.reciters || []).length > 0 ? (
-            <div style={{ marginBottom: 22 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 700 }}>
-                  New to Taffarus? Tap 1–3 favorite Qaris/Scholars (15 seconds)
+            <div style={{ marginBottom: 24 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}>
+                  Pick favorite Qaris or scholars
                 </span>
                 <button
                   type="button"
@@ -347,13 +332,13 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: ENCORE.accentGreen,
+                    color: ENCORE.accentPrimary,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  Or import from Spotify / YouTube →
+                  Import from Spotify or YouTube
                 </button>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -374,11 +359,11 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                       }
                       style={{
                         height: 36,
-                        padding: '0 14px',
+                        padding: '0 16px',
                         borderRadius: 9999,
-                        border: `1px solid ${selected ? ENCORE.accentGreen : ENCORE.borderSubtle}`,
-                        backgroundColor: selected ? 'rgba(52, 136, 136,0.18)' : LAWAIH_TOKENS.bgEditorial,
-                        color: selected ? ENCORE.accentGreen : '#FFFFFF',
+                        border: `1px solid ${selected ? ENCORE.accentPrimary : ENCORE.borderSubtle}`,
+                        backgroundColor: selected ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgBase,
+                        color: selected ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                         fontSize: 13,
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -395,17 +380,19 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
             <input
               type="text"
+              aria-label="Your name"
+              autoComplete="given-name"
               value={myName}
               onChange={(e) => setMyName(e.target.value)}
               placeholder="Your name"
               style={{
                 height: 44,
                 padding: '0 16px',
-                borderRadius: 10,
+                borderRadius: 8,
                 border: `1px solid ${ENCORE.borderSubtle}`,
-                backgroundColor: LAWAIH_TOKENS.bgEditorial,
+                backgroundColor: LAWAIH_TOKENS.bgBase,
                 color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 14.5,
+                fontSize: 14,
                 minWidth: 200,
               }}
             />
@@ -418,14 +405,15 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                 padding: '0 24px',
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: ENCORE.accentGreen,
-                color: LAWAIH_TOKENS.bgVoid,
-                fontSize: 14.5,
-                fontWeight: 800,
-                cursor: 'pointer',
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
+                fontSize: 14,
+                fontWeight: 600,
+                opacity: accepting ? 0.5 : 1,
+                cursor: accepting ? 'not-allowed' : 'pointer',
               }}
             >
-              {accepting ? 'Blending Vectors…' : `Blend with ${inviteInfo.creator_name}`}
+              {accepting ? 'Creating Blend…' : `Blend with ${inviteInfo.creator_name}`}
             </button>
           </div>
         </div>
@@ -434,10 +422,11 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
         <div>
           <div
             style={{
-              background: 'linear-gradient(135deg, #103A29 0%, #1C2B42 55%, #121212 100%)',
-              borderRadius: 18,
+              backgroundColor: LAWAIH_TOKENS.bgEditorial,
+              borderRadius: 16,
               padding: 28,
               border: `1px solid ${ENCORE.borderSubtle}`,
+              boxShadow: ENCORE.shadowSm,
               marginBottom: 24,
               display: 'flex',
               flexWrap: 'wrap',
@@ -447,10 +436,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
             }}
           >
             <div>
-              <div style={{ color: ENCORE.accentGreen, fontSize: 12, fontWeight: 800, letterSpacing: '0.08em' }}>
-                TAFFARUS BLEND · 50 / 50 TASTE FUSION
-              </div>
-              <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 800, margin: '6px 0 8px' }}>
+              <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 700, margin: '0 0 8px' }}>
                 {blend.user_a_name} + {blend.user_b_name}
               </h1>
               {blend.shared_top_reciter_name ? (
@@ -458,22 +444,21 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 6,
-                    backgroundColor: 'rgba(255,255,255,0.1)',
-                    padding: '5px 12px',
+                    gap: 8,
+                    backgroundColor: LAWAIH_TOKENS.bgSurfaceHover,
+                    padding: '4px 12px',
                     borderRadius: 9999,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 13,
                     fontWeight: 600,
-                    marginBottom: 18,
+                    marginBottom: 16,
                   }}
                 >
-                  <Ionicons name="checkmark-circle" size={15} color={ENCORE.accentGreen} />
-                  Shared Top Scholar: {blend.shared_top_reciter_name}
+                  Shared top scholar: {blend.shared_top_reciter_name}
                 </div>
               ) : null}
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 <button
                   type="button"
                   disabled={playableTracks.length === 0}
@@ -484,20 +469,21 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   }}
                   style={{
                     height: 42,
-                    padding: '0 22px',
+                    padding: '0 24px',
                     borderRadius: 9999,
                     border: 'none',
-                    backgroundColor: ENCORE.accentGreen,
-                    color: LAWAIH_TOKENS.bgVoid,
+                    backgroundColor: ENCORE.accentPrimary,
+                    color: ENCORE.accentOnPrimary,
                     fontSize: 14,
-                    fontWeight: 800,
-                    cursor: 'pointer',
+                    fontWeight: 600,
+                    opacity: playableTracks.length === 0 ? 0.5 : 1,
+                    cursor: playableTracks.length === 0 ? 'not-allowed' : 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 8,
                   }}
                 >
-                  <Ionicons name="play" size={18} color="#000" />
+                  <Ionicons name="play" size={18} color={ENCORE.accentOnPrimary} aria-hidden={true} />
                   Play Blend ({playableTracks.length})
                 </button>
                 <button
@@ -506,17 +492,18 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   onClick={handleExportBlendCard}
                   style={{
                     height: 42,
-                    padding: '0 18px',
+                    padding: '0 16px',
                     borderRadius: 9999,
                     border: `1px solid ${ENCORE.borderSubtle}`,
-                    backgroundColor: LAWAIH_TOKENS.bgEditorial,
+                    backgroundColor: LAWAIH_TOKENS.bgBase,
                     color: LAWAIH_TOKENS.textPrimary,
-                    fontSize: 13.5,
-                    fontWeight: 700,
-                    cursor: 'pointer',
+                    fontSize: 14,
+                    fontWeight: 600,
+                    opacity: exportingCard ? 0.5 : 1,
+                    cursor: exportingCard ? 'not-allowed' : 'pointer',
                   }}
                 >
-                  {exportingCard ? 'Rendering Card…' : 'Share Harmony Card'}
+                  {exportingCard ? 'Creating card…' : 'Share harmony card'}
                 </button>
                 <button
                   type="button"
@@ -531,17 +518,17 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   }}
                   style={{
                     height: 42,
-                    padding: '0 18px',
+                    padding: '0 16px',
                     borderRadius: 9999,
                     border: `1px solid ${ENCORE.borderSubtle}`,
                     backgroundColor: 'transparent',
                     color: LAWAIH_TOKENS.textPrimary,
-                    fontSize: 13.5,
-                    fontWeight: 700,
+                    fontSize: 14,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  Save to Library
+                  Save to library
                 </button>
               </div>
             </div>
@@ -552,8 +539,8 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                 width: 152,
                 height: 152,
                 borderRadius: '50%',
-                border: `4px solid ${ENCORE.accentGreen}`,
-                backgroundColor: 'rgba(0,0,0,0.45)',
+                border: `4px solid ${ENCORE.accentPrimary}`,
+                backgroundColor: LAWAIH_TOKENS.bgBase,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -561,17 +548,17 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                 flexShrink: 0,
               }}
             >
-              <div style={{ color: ENCORE.accentGreen, fontSize: 40, fontWeight: 900, lineHeight: 1 }}>
+              <div style={{ color: ENCORE.accentPrimary, fontSize: 40, fontWeight: 700, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
                 {blend.harmony_pct}%
               </div>
-              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 11.5, fontWeight: 700, marginTop: 6, textAlign: 'center' }}>
-                SPIRITUAL HARMONY
+              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 12, fontWeight: 600, marginTop: 8, textAlign: 'center' }}>
+                Harmony match
               </div>
             </div>
           </div>
 
           {/* 30-Track 50/50 Playlist */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {blend.tracks.map((entry, idx) => {
               const tObj = playableTracks.find((t) => t.id === entry.track_id);
               const badgeName = entry.contributor === 'A' ? blend.user_a_name : blend.user_b_name;
@@ -586,7 +573,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
-                    padding: '10px 14px',
+                    padding: '12px 16px',
                     borderRadius: 8,
                     border: 'none',
                     backgroundColor: ENCORE.bgCardSolid,
@@ -595,7 +582,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                     textAlign: 'left',
                   }}
                 >
-                  <span style={{ color: ENCORE.textSecondary, fontSize: 13, width: 22 }}>{idx + 1}</span>
+                  <span style={{ color: ENCORE.textSecondary, fontSize: 13, width: 22, fontVariantNumeric: 'tabular-nums' }}>{idx + 1}</span>
                   <SmartArtwork
                     uri={entry.cover_url || undefined}
                     title={entry.title}
@@ -604,24 +591,25 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                     borderRadius={6}
                   />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 14.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {entry.title}
                     </div>
-                    <div style={{ fontSize: 12.5, color: ENCORE.textSecondary }}>
+                    <div style={{ fontSize: 12, color: ENCORE.textSecondary }}>
                       {entry.reciter_name}
                     </div>
                   </div>
                   <span
                     style={{
-                      padding: '4px 10px',
+                      padding: '4px 12px',
                       borderRadius: 9999,
-                      fontSize: 11.5,
-                      fontWeight: 700,
+                      fontSize: 12,
+                      fontWeight: 600,
                       backgroundColor:
                         entry.contributor === 'A'
-                          ? 'rgba(52, 136, 136,0.16)'
-                          : 'rgba(61,145,244,0.18)',
-                      color: entry.contributor === 'A' ? ENCORE.accentGreen : '#7CC4FF',
+                          ? ENCORE.bgSurface
+                          : ENCORE.bgBase,
+                      border: `1px solid ${entry.contributor === 'A' ? ENCORE.borderStrong : ENCORE.borderSubtle}`,
+                      color: entry.contributor === 'A' ? ENCORE.textPrimary : ENCORE.textSecondary,
                     }}
                   >
                     Picked for {badgeName}
@@ -632,12 +620,12 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
           </div>
         </div>
       ) : (
-        <div style={{ color: ENCORE.textSecondary, fontSize: 15 }}>
+        <div style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
           This Blend invite could not be found.{' '}
           <button
             type="button"
             onClick={() => onNavigate('/blend')}
-            style={{ background: 'transparent', border: 'none', color: ENCORE.accentGreen, cursor: 'pointer', fontWeight: 700 }}
+            style={{ background: 'transparent', border: 'none', color: ENCORE.accentPrimary, cursor: 'pointer', fontWeight: 600 }}
           >
             Create a new Taffarus Blend
           </button>
@@ -651,7 +639,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
           onClose={() => setShowImporter(false)}
           onComplete={() => {
             setShowImporter(false);
-            showToast('Taste imported! Now tap Blend to generate your mix');
+            showToast('Taste imported. Select Blend to create your mix.');
           }}
         />
       ) : null}

@@ -33,7 +33,7 @@ const ORIGIN_OPTIONS: ReadonlyArray<{
   labelEn: string;
   labelUr: string;
 }> = [
-  { id: 'all', labelEn: 'All Origins', labelUr: 'تمام نسبتیں' },
+  { id: 'all', labelEn: 'All origins', labelUr: 'تمام نسبتیں' },
   { id: 'arabic', labelEn: 'Arabic', labelUr: 'عربی' },
   { id: 'turkish', labelEn: 'Turkish', labelUr: 'ترکی' },
   { id: 'persian_urdu', labelEn: 'Persian / Urdu', labelUr: 'فارسی/اردو' },
@@ -287,13 +287,17 @@ export const AlphabetDirectoryView: React.FC<AlphabetDirectoryViewProps> = ({
 
       {/* Active Letter Summary Count */}
       <div className="nm-results-header nm-alpha-count-bar">
-        <span className="nm-results-count" data-testid="alphabet-letter-count">
+        <span
+          className="nm-results-count"
+          data-testid="alphabet-letter-count"
+          style={{ fontVariantNumeric: 'tabular-nums' }}
+        >
           Letter{' '}
           <strong dir={script === 'ur' ? 'rtl' : 'ltr'} lang={script}>
             {letter}
           </strong>{' '}
           · {combinedEntries.length} {combinedEntries.length === 1 ? 'name' : 'names'}
-          {isLoadingPage && !isOfflineScoped ? ' · Syncing...' : ''}
+          {isLoadingPage && !isOfflineScoped ? ' · Syncing…' : ''}
         </span>
 
         {isOfflineScoped && (

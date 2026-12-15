@@ -11,18 +11,9 @@ interface LawaihPlusModalProps {
 }
 
 const UPCOMING_FEATURES = [
-  {
-    icon: 'musical-notes-outline' as const,
-    label: 'Lossless master audio streaming',
-  },
-  {
-    icon: 'cloud-download-outline' as const,
-    label: 'Smart offline archive packs',
-  },
-  {
-    icon: 'heart-outline' as const,
-    label: 'Direct support for verified scholars',
-  },
+  'Lossless master audio streaming',
+  'Smart offline archive packs',
+  'Direct support for verified scholars',
 ];
 
 export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
@@ -50,7 +41,7 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: Z_INDEX.MODAL_CONTENT,
-        backgroundColor: 'rgba(15, 17, 18, 0.78)',
+        backgroundColor: ENCORE.bgOverlay,
         backdropFilter: 'blur(8px)',
         WebkitBackdropFilter: 'blur(8px)',
         display: 'flex',
@@ -65,15 +56,18 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
           width: '100%',
           maxWidth: 420,
           backgroundColor: LAWAIH_TOKENS.bgBase,
-          borderRadius: 14,
+          borderRadius: 12,
+          border: `1px solid ${ENCORE.borderSubtle}`,
           overflow: 'hidden',
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.7)',
+          overscrollBehavior: 'contain',
+          boxShadow: ENCORE.shadowLg,
         }}
       >
         <div
           style={{
             padding: '24px 24px 16px',
-            background: 'linear-gradient(180deg, rgba(255,255,255,0.06) 0%, #121212 100%)',
+            backgroundColor: ENCORE.bgSurface,
+            borderBottom: `1px solid ${ENCORE.borderSubtle}`,
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
@@ -81,34 +75,19 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
           }}
         >
           <div>
-            <span
-              style={{
-                display: 'inline-block',
-                fontSize: 10.5,
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: ENCORE.accentGreen,
-                backgroundColor: 'rgba(52, 136, 136,0.12)',
-                padding: '4px 10px',
-                borderRadius: 9999,
-              }}
-            >
-              Coming Soon
-            </span>
             <h2
               style={{
-                margin: '10px 0 4px',
+                margin: '0 0 4px',
                 color: ENCORE.textPrimary,
-                fontSize: 22,
-                fontWeight: 800,
+                fontSize: 24,
+                fontWeight: 700,
                 letterSpacing: '-0.02em',
               }}
             >
               Taffarus Plus
             </h2>
-            <p style={{ margin: 0, color: ENCORE.textSecondary, fontSize: 13.5, lineHeight: 1.45 }}>
-              Higher-fidelity audio and direct scholar patronage, built without ads.
+            <p style={{ margin: 0, color: ENCORE.textSecondary, fontSize: 14, lineHeight: 1.45 }}>
+              Coming soon, without ads.
             </p>
           </div>
 
@@ -121,7 +100,7 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
               height: 32,
               borderRadius: '50%',
               border: 'none',
-              backgroundColor: 'rgba(255,255,255,0.08)',
+              backgroundColor: ENCORE.bgCharcoal,
               color: ENCORE.textSecondary,
               display: 'flex',
               alignItems: 'center',
@@ -134,35 +113,31 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
           </button>
         </div>
 
-        <div style={{ padding: '4px 24px 24px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ padding: '16px 24px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div
             style={{
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              borderRadius: 10,
-              padding: '6px 14px',
+              borderRadius: 8,
+              padding: '4px 16px',
               display: 'flex',
               flexDirection: 'column',
             }}
           >
-            {UPCOMING_FEATURES.map((item, idx) => (
+            {UPCOMING_FEATURES.map((label, idx) => (
               <div
-                key={item.label}
+                key={label}
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  padding: '11px 0',
+                  padding: '12px 0',
                   borderBottom:
                     idx < UPCOMING_FEATURES.length - 1
-                      ? '1px solid rgba(255,255,255,0.06)'
+                      ? `1px solid ${ENCORE.borderSubtle}`
                       : 'none',
                   color: ENCORE.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: 500,
                 }}
               >
-                <Ionicons name={item.icon} size={18} color="#B3B3B3" />
-                <span>{item.label}</span>
+                {label}
               </div>
             ))}
           </div>
@@ -175,10 +150,10 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
               height: 40,
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: '#FFFFFF',
-              color: LAWAIH_TOKENS.bgVoid,
-              fontSize: 13.5,
-              fontWeight: 700,
+              backgroundColor: ENCORE.accentPrimary,
+              color: ENCORE.accentOnPrimary,
+              fontSize: 14,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >

@@ -12,7 +12,6 @@ import {
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../../constants';
 import { ENCORE } from '../../constants/encoreTheme';
 import { TasbihState } from '../../types/catalog';
 import { getTasbihState, saveTasbihState } from '../../services/localUserData';
@@ -128,24 +127,30 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
     <SafeAreaView style={styles.root}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={onBack} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={colors.white} />
+        <TouchableOpacity
+          onPress={onBack}
+          style={styles.backBtn}
+          accessibilityLabel="Go back"
+          accessibilityRole="button"
+        >
+          <Ionicons name="arrow-back" size={22} color={ENCORE.textPrimary} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={styles.headerTitle}>Digital Tasbih</Text>
+          <Text style={styles.headerTitle}>Digital tasbih</Text>
           <Text style={styles.headerSub}>Today: {state.dailyTotal} total</Text>
         </View>
         <TouchableOpacity
           style={[styles.resetBtn, confirmReset && styles.resetBtnConfirm]}
           onPress={handleReset}
+          accessibilityRole="button"
         >
           <Text
             style={[
               styles.resetText,
-              confirmReset && { color: '#000', fontWeight: '800' },
+              confirmReset && { color: ENCORE.stateDanger, fontWeight: '600' },
             ]}
           >
-            {confirmReset ? 'Confirm Reset' : 'Reset'}
+            {confirmReset ? 'Confirm reset' : 'Reset'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -160,7 +165,7 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
               style={[styles.pill, active && styles.pillActive]}
               onPress={() => persist({ ...state, zikr: z.label, count: 0 })}
             >
-              <Text style={[styles.pillArabic, active && { color: '#FFFFFF' }]}>
+              <Text style={[styles.pillArabic, active && { color: ENCORE.accentOnPrimary }]}>
                 {z.arabic}
               </Text>
               <Text style={[styles.pillText, active && styles.pillTextActive]}>
@@ -181,8 +186,9 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
         <View style={styles.customRow}>
           <TextInput
             style={styles.customInput}
-            placeholder="Custom Wazifa..."
+            placeholder="Custom wazifa…"
             placeholderTextColor={ENCORE.textSubdued}
+            accessibilityLabel="Custom wazifa"
             value={customInput}
             onChangeText={setCustomInput}
           />
@@ -207,6 +213,8 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
           style={styles.ringTouch}
           onPress={handleTap}
           activeOpacity={0.85}
+          accessibilityLabel={`Increment tasbih count, current count ${state.count}`}
+          accessibilityRole="button"
         >
           <Svg width={RING_SIZE} height={RING_SIZE}>
             <Circle
@@ -221,7 +229,7 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
               cx={RING_SIZE / 2}
               cy={RING_SIZE / 2}
               r={RADIUS}
-              stroke={colors.brandPrimary}
+              stroke={ENCORE.accentPrimary}
               strokeWidth={STROKE_WIDTH}
               fill="none"
               strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
@@ -283,98 +291,100 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
     gap: 12,
   },
   backBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 9999,
     backgroundColor: LAWAIH_TOKENS.bgEditorial,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
-    color: colors.white,
-    fontSize: 19,
-    fontWeight: '800',
+    color: ENCORE.textPrimary,
+    fontSize: 20,
+    fontWeight: '600',
   },
   headerSub: {
-    color: colors.greyInactive,
+    color: ENCORE.textSecondary,
     fontSize: 12,
     fontVariant: ['tabular-nums'],
   },
   resetBtn: {
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 9999,
   },
   resetBtnConfirm: {
-    backgroundColor: colors.goldAccent,
+    backgroundColor: ENCORE.stateDangerSurface,
+    borderWidth: 1,
+    borderColor: ENCORE.stateDanger,
   },
   resetText: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   zikrRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: 16,
     gap: 8,
-    paddingBottom: 10,
+    paddingBottom: 12,
   },
   pill: {
     backgroundColor: LAWAIH_TOKENS.bgEditorial,
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 16,
     alignItems: 'center',
   },
   pillArabic: {
-    color: colors.greyLight,
+    color: ENCORE.textSecondary,
     fontSize: 13,
     fontFamily: Platform.OS === 'web' ? '"Amiri", "Noto Naskh Arabic", serif' : undefined,
     writingDirection: 'rtl',
-    marginBottom: 1,
+    marginBottom: 2,
   },
   pillActive: {
-    backgroundColor: colors.brandPrimary,
+    backgroundColor: ENCORE.accentPrimary,
   },
   pillText: {
-    color: colors.greyLight,
+    color: ENCORE.textSecondary,
     fontSize: 13,
     fontWeight: '600',
   },
   pillTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: ENCORE.accentOnPrimary,
+    fontWeight: '600',
   },
   customRow: {
     flexDirection: 'row',
     gap: 8,
     paddingHorizontal: 16,
-    marginTop: 6,
+    marginTop: 8,
   },
   customInput: {
     flex: 1,
     backgroundColor: ENCORE.bgCharcoal,
-    color: colors.white,
+    color: ENCORE.textPrimary,
     borderRadius: 8,
     paddingHorizontal: 12,
     height: 40,
-    fontSize: 13.5,
+    fontSize: 14,
   },
   saveCustomBtn: {
-    backgroundColor: colors.brandPrimary,
+    backgroundColor: ENCORE.accentPrimary,
     paddingHorizontal: 16,
     borderRadius: 8,
     justifyContent: 'center',
   },
   saveCustomText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
+    color: ENCORE.accentOnPrimary,
+    fontWeight: '600',
   },
   center: {
     flex: 1,
@@ -395,7 +405,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
   },
   zikrArabic: {
-    color: '#E5E5E7',
+    color: ENCORE.textPrimary,
     fontSize: 18,
     fontFamily: Platform.OS === 'web' ? '"Amiri", "Noto Naskh Arabic", serif' : undefined,
     writingDirection: 'rtl',
@@ -403,20 +413,20 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   zikrActive: {
-    color: colors.brandPrimary,
+    color: ENCORE.textSecondary,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     textAlign: 'center',
     marginBottom: 4,
   },
   countNum: {
-    color: colors.white,
-    fontSize: 56,
-    fontWeight: '800',
+    color: ENCORE.textPrimary,
+    fontSize: 40,
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   targetDenom: {
-    color: colors.greyInactive,
+    color: ENCORE.textSecondary,
     fontSize: 16,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
@@ -434,21 +444,22 @@ const styles = StyleSheet.create({
   targetChip: {
     flex: 1,
     backgroundColor: LAWAIH_TOKENS.bgEditorial,
-    paddingVertical: 10,
-    borderRadius: 10,
+    paddingVertical: 12,
+    borderRadius: 8,
     alignItems: 'center',
   },
   targetChipActive: {
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     borderWidth: 1,
-    borderColor: colors.brandPrimary,
+    borderColor: ENCORE.accentPrimary,
   },
   targetChipText: {
-    color: colors.greyInactive,
-    fontSize: 13.5,
-    fontWeight: '700',
+    color: ENCORE.textSecondary,
+    fontSize: 14,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
   targetChipTextActive: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
   },
 });

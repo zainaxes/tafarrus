@@ -10,6 +10,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { READER_PAPER_THEMES, READER_THEME_TOKENS } from './engineLogic';
 import type { ReaderPaperTheme, ReaderToggleControl } from './types';
@@ -165,7 +166,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          transition: 'background-color 140ms ease, border-color 140ms ease',
+          transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), border-color 120ms cubic-bezier(0.2, 0, 0, 1)',
         }}
       >
         <ThreeDotsSvg />
@@ -181,22 +182,22 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
             top: 'calc(100% + 6px)',
             ...(isRtl ? { left: 0 } : { right: 0 }),
             minWidth: 184,
-            padding: '10px 10px 8px',
+            padding: '12px 12px 8px',
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.24)',
+            boxShadow: ENCORE.shadowMd,
             zIndex: 80,
             display: 'flex',
             flexDirection: 'column',
-            gap: 6,
+            gap: 4,
           }}
         >
           <div
             style={{
               fontSize: 11,
               fontWeight: 600,
-              letterSpacing: '0.04em',
+              letterSpacing: isRtl ? 0 : '0.04em',
               color: 'var(--paper-ink-muted)',
               padding: '0 4px 4px',
               borderBottom: '1px solid var(--paper-highlight)',
@@ -222,7 +223,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
                 style={{
                   width: '100%',
                   minHeight: 36,
-                  padding: '6px 8px',
+                  padding: 8,
                   borderRadius: 6,
                   border: active
                     ? '1px solid var(--paper-accent)'
@@ -233,14 +234,14 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 10,
+                  gap: 8,
                   fontSize: 13,
                   fontWeight: active ? 600 : 500,
                   fontFamily: 'inherit',
                   textAlign: 'start',
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 9 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                   <span
                     aria-hidden="true"
                     style={{
@@ -261,7 +262,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
                     style={{
                       color: 'var(--paper-accent)',
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                     }}
                   >
                     ✓
@@ -328,12 +329,11 @@ export const ReaderFontSizeControl: React.FC<ReaderFontSizeControlProps> = ({
           border: 'none',
           backgroundColor: 'transparent',
           color: 'var(--paper-ink)',
-          fontSize: 15,
+          fontSize: 16,
           fontWeight: 600,
           lineHeight: 1,
-          cursor: canDecrease ? 'pointer' : 'default',
-          opacity: canDecrease ? 1 : 0.36,
-          pointerEvents: canDecrease ? 'auto' : 'none',
+          cursor: canDecrease ? 'pointer' : 'not-allowed',
+          opacity: canDecrease ? 1 : 0.45,
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -350,7 +350,7 @@ export const ReaderFontSizeControl: React.FC<ReaderFontSizeControlProps> = ({
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: compact ? 11 : 12.5,
+          fontSize: compact ? 11 : 13,
           fontWeight: 600,
           color: 'var(--paper-ink-muted)',
           borderInline: '1px solid var(--paper-highlight)',
@@ -373,12 +373,11 @@ export const ReaderFontSizeControl: React.FC<ReaderFontSizeControlProps> = ({
           border: 'none',
           backgroundColor: 'transparent',
           color: 'var(--paper-ink)',
-          fontSize: 15,
+          fontSize: 16,
           fontWeight: 600,
           lineHeight: 1,
-          cursor: canIncrease ? 'pointer' : 'default',
-          opacity: canIncrease ? 1 : 0.36,
-          pointerEvents: canIncrease ? 'auto' : 'none',
+          cursor: canIncrease ? 'pointer' : 'not-allowed',
+          opacity: canIncrease ? 1 : 0.45,
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -446,9 +445,10 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
   onResetFilters,
   resetLabel,
 }) => {
-  const { dict, formatNumber } = useTadabburLanguage();
+  const { dict, formatNumber, isRtl } = useTadabburLanguage();
   const [localValue, setLocalValue] = useState<string>(value);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+  const [isFocused, setIsFocused] = useState<boolean>(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -522,18 +522,20 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
         style={{
           width: '100%',
           height: 36,
-          paddingInline: 10,
+          paddingInline: 12,
           borderRadius: 6,
-          border: drawerOpen
-            ? '1px solid var(--paper-accent)'
-            : '1px solid var(--paper-border-secondary)',
+          border:
+            drawerOpen || isFocused
+              ? '1px solid var(--paper-accent)'
+              : '1px solid var(--paper-border-secondary)',
+          boxShadow: isFocused ? `0 0 0 2px ${ENCORE.borderFocus}` : undefined,
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
           display: 'flex',
           alignItems: 'center',
-          gap: 7,
+          gap: 8,
           boxSizing: 'border-box',
-          transition: 'border-color 140ms ease',
+          transition: 'border-color 120ms cubic-bezier(0.2, 0, 0, 1), box-shadow 120ms cubic-bezier(0.2, 0, 0, 1)',
         }}
       >
         <span style={{ color: 'var(--paper-ink-muted)', display: 'inline-flex' }}>
@@ -543,13 +545,17 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
         <input
           ref={inputRef}
           type="text"
+          name="classical-search"
+          autoComplete="off"
           value={localValue}
           data-testid="classical-index-search-input"
           aria-label={placeholder || dict.search}
           placeholder={placeholder || dict.search}
           onFocus={() => {
+            setIsFocused(true);
             if (filterSlot) setDrawerOpen(true);
           }}
+          onBlur={() => setIsFocused(false)}
           onChange={(e) => handleChange(e.target.value)}
           style={{
             flex: 1,
@@ -559,7 +565,7 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
             outline: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink)',
-            fontSize: 13.5,
+            fontSize: 14,
             fontFamily: 'inherit',
           }}
         />
@@ -606,8 +612,8 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
             }}
             style={{
               height: 26,
-              paddingInline: effectiveActiveCount > 0 ? 7 : 6,
-              borderRadius: 5,
+              paddingInline: 8,
+              borderRadius: 6,
               border:
                 drawerOpen || effectiveActiveCount > 0
                   ? '1px solid var(--paper-accent)'
@@ -626,7 +632,8 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
               justifyContent: 'center',
               gap: 4,
               fontSize: 11,
-              fontWeight: 700,
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
               fontFamily: 'inherit',
               flexShrink: 0,
             }}
@@ -650,11 +657,11 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
             top: 'calc(100% + 6px)',
             insetInlineStart: 0,
             insetInlineEnd: 0,
-            padding: '10px 12px',
+            padding: 12,
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 10px 26px rgba(0, 0, 0, 0.24)',
+            boxShadow: ENCORE.shadowMd,
             maxHeight: 'min(52dvh, 320px)',
             overflowY: 'auto',
             overscrollBehavior: 'contain',
@@ -667,7 +674,7 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: 8,
-              paddingBottom: 6,
+              paddingBottom: 8,
               borderBottom: '1px solid var(--paper-highlight)',
               gap: 8,
             }}
@@ -676,7 +683,7 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
               style={{
                 fontSize: 11,
                 fontWeight: 600,
-                letterSpacing: '0.04em',
+                letterSpacing: isRtl ? 0 : '0.04em',
                 color: 'var(--paper-ink-muted)',
               }}
             >
@@ -692,7 +699,7 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
                     border: 'none',
                     backgroundColor: 'transparent',
                     color: 'var(--paper-accent)',
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: 600,
                     cursor: 'pointer',
                     padding: '2px 4px',
@@ -711,7 +718,7 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: 'var(--paper-ink-muted)',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   cursor: 'pointer',
                   padding: '2px 4px',
                   fontFamily: 'inherit',
@@ -774,15 +781,15 @@ export const ClassicalIndexTopBar: React.FC<ClassicalIndexTopBarProps> = ({
       style={{
         minHeight: 52,
         width: '100%',
-        paddingTop: 'calc(6px + env(safe-area-inset-top, 0px))',
-        paddingBottom: 6,
+        paddingTop: 'calc(8px + env(safe-area-inset-top, 0px))',
+        paddingBottom: 8,
         paddingInline: isCompact ? 8 : 16,
         borderBottom: '1px solid var(--paper-highlight)',
         backgroundColor: 'var(--paper-bg)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: isCompact ? 6 : 12,
+        gap: isCompact ? 8 : 12,
         boxSizing: 'border-box',
       }}
     >
@@ -796,7 +803,7 @@ export const ClassicalIndexTopBar: React.FC<ClassicalIndexTopBarProps> = ({
         style={{
           minWidth: 36,
           height: 36,
-          paddingInline: isCompact ? 6 : 8,
+          paddingInline: 8,
           borderRadius: 6,
           border: 'none',
           backgroundColor: 'transparent',
@@ -808,7 +815,7 @@ export const ClassicalIndexTopBar: React.FC<ClassicalIndexTopBarProps> = ({
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 5,
+          gap: 4,
           whiteSpace: 'nowrap',
           flexShrink: 0,
         }}
@@ -825,7 +832,7 @@ export const ClassicalIndexTopBar: React.FC<ClassicalIndexTopBarProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: isCompact ? 6 : 10,
+          gap: isCompact ? 8 : 12,
         }}
       >
         {selectorSlot ? (
@@ -911,7 +918,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
         width: '100%',
         paddingTop: 'calc(4px + env(safe-area-inset-top, 0px))',
         paddingBottom: 4,
-        paddingInline: isVeryNarrow ? 4 : isMobile ? 10 : 16,
+        paddingInline: isVeryNarrow ? 4 : isMobile ? 8 : 16,
         borderBottom: '1px solid var(--paper-highlight)',
         backgroundColor: 'var(--paper-bg)',
         display: 'flex',
@@ -919,7 +926,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
         flexWrap: 'nowrap',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: isVeryNarrow ? 3 : isMobile ? 6 : 12,
+        gap: isVeryNarrow ? 4 : isMobile ? 8 : 12,
         boxSizing: 'border-box',
         overflow: 'visible',
       }}
@@ -929,7 +936,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
         style={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: isVeryNarrow ? 2 : 6,
+          gap: isVeryNarrow ? 2 : 8,
           minWidth: 0,
           flexShrink: 1,
           overflow: 'visible',
@@ -945,7 +952,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
             minWidth: isVeryNarrow ? 32 : 36,
             width: isVeryNarrow ? 32 : undefined,
             height: 36,
-            paddingInline: isVeryNarrow ? 2 : isMobile ? 6 : 8,
+            paddingInline: isVeryNarrow ? 2 : 8,
             borderRadius: 6,
             border: 'none',
             backgroundColor: 'transparent',
@@ -993,7 +1000,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: isVeryNarrow ? 1 : isMobile ? 4 : 8,
+            gap: isVeryNarrow ? 2 : isMobile ? 4 : 8,
             flex: '0 1 auto',
             minWidth: 0,
             overflow: 'hidden',
@@ -1010,7 +1017,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
               style={{
                 height: 36,
                 minWidth: 0,
-                paddingInline: isVeryNarrow ? 4 : isMobile ? 7 : 10,
+                paddingInline: isVeryNarrow ? 4 : isMobile ? 8 : 12,
                 border: 'none',
                 borderBottom: toggle.active
                   ? '2px solid var(--paper-accent)'
@@ -1022,7 +1029,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
                 color: toggle.active
                   ? 'var(--paper-ink)'
                   : 'var(--paper-ink-muted)',
-                fontSize: isVeryNarrow ? 10.5 : isMobile ? 12 : 13,
+                fontSize: isVeryNarrow ? 11 : isMobile ? 12 : 13,
                 fontWeight: toggle.active ? 600 : 500,
                 fontFamily: 'inherit',
                 cursor: 'pointer',
@@ -1034,7 +1041,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
                 flexShrink: 1,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
-                transition: 'background-color 140ms ease, color 140ms ease, border-color 140ms ease',
+                transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1), border-color 120ms cubic-bezier(0.2, 0, 0, 1)',
               }}
             >
               {toggle.icon ? toggle.icon : null}
@@ -1049,7 +1056,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
         style={{
           display: 'inline-flex',
           alignItems: 'center',
-          gap: isVeryNarrow ? 2 : 6,
+          gap: isVeryNarrow ? 2 : 8,
           flexShrink: 0,
           overflow: 'visible',
         }}

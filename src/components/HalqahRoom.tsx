@@ -58,7 +58,7 @@ const REACTION_KEY_SET = new Set<string>(REACTION_OPTIONS.map((r) => r.key));
 const HalqahReactionSvg: React.FC<{ kind: ReactionKey; size?: number; color?: string }> = ({
   kind,
   size = 18,
-  color = '#E5E5E7',
+  color = LAWAIH_TOKENS.textPrimary,
 }) => {
   switch (kind) {
     case 'dua':
@@ -106,36 +106,31 @@ const ROOM_TEMPLATES: Array<{
   id: HalqahTemplateType;
   title: string;
   subtitle: string;
-  icon: keyof typeof Ionicons.glyphMap;
   accent: string;
 }> = [
   {
     id: 'friday_kahf',
     title: 'Friday Surah Al-Kahf',
     subtitle: 'Pre-loaded Jumu’ah recitation room with Synced Mushaf',
-    icon: 'sunny-outline',
-    accent: '#348888',
+    accent: ENCORE.textPrimary,
   },
   {
     id: 'tahajjud_mulk',
     title: 'Night Surah Al-Mulk',
-    subtitle: 'Tranquil evening recitation for family before sleep',
-    icon: 'moon-outline',
-    accent: '#6FB3B3',
+    subtitle: 'Evening recitation for family before sleep',
+    accent: ENCORE.textPrimary,
   },
   {
     id: 'seerah_circle',
-    title: 'Seerah & Bayan Circle',
+    title: 'Seerah & Bayan circle',
     subtitle: 'Listen to authentic Ahl-us-Sunnah discourses together',
-    icon: 'mic-outline',
-    accent: '#348888',
+    accent: ENCORE.textPrimary,
   },
   {
     id: 'naat_mehfil',
     title: 'Mehfil-e-Naat & Durood',
-    subtitle: 'Pure vocals-only Naat Sharif & Salam gathering',
-    icon: 'heart-outline',
-    accent: '#E5E5E7',
+    subtitle: 'Vocals-only Naat Sharif and Salam gathering',
+    accent: ENCORE.textPrimary,
   },
 ];
 
@@ -173,8 +168,6 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
   // Live room state (server-authoritative from HalqahRoomDO)
   const [roomState, setRoomState] = useState<HalqahRoomState | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<'idle' | 'connecting' | 'connected' | 'reconnecting'>('idle');
-  const [clockOffsetMs, setClockOffsetMs] = useState<number>(0);
-  const [syncDriftMs, setSyncDriftMs] = useState<number>(0);
   const [audioUnlocked, setAudioUnlocked] = useState<boolean>(false);
   const [localPositionMs, setLocalPositionMs] = useState<number>(0);
   const [localDurationMs, setLocalDurationMs] = useState<number>(0);
@@ -271,7 +264,6 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
       const targetMs = computeAuthoritativePositionMs(state, estimatedServerNow);
       const currentMs = Math.round((el.currentTime || 0) * 1000);
       const drift = Math.abs(targetMs - currentMs);
-      setSyncDriftMs(drift);
 
       if (forceSeek || drift > 150) {
         try {
@@ -329,7 +321,6 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             const rtt = Math.max(0, clientRecvMs - msg.client_sent_ms);
             const offset = Math.round(msg.server_now_ms + rtt / 2 - clientRecvMs);
             clockOffsetRef.current = offset;
-            setClockOffsetMs(offset);
             if (roomStateRef.current) {
               syncAudioElementToState(roomStateRef.current, false);
             }
@@ -417,7 +408,6 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
       if (el && state && state.playback_state === 'playing' && !el.paused) {
         const expected = computeAuthoritativePositionMs(state, Date.now() + clockOffsetRef.current);
         const drift = Math.abs(expected - Math.round((el.currentTime || 0) * 1000));
-        setSyncDriftMs(drift);
         if (drift > 220) {
           try {
             el.currentTime = expected / 1000;
@@ -448,7 +438,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
     });
     setCreatingTemplate(null);
     if (res.ok && res.room_code) {
-      showToast('Halqah room created — share the link to listen together');
+      showToast('Halqah room created. Share the link to listen together.');
       onNavigate(`/halqah/${encodeURIComponent(res.room_code)}`);
     } else {
       showToast(res.error || 'Could not create Halqah room');
@@ -514,51 +504,34 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
   // -------------------------------------------------------------------------
   if (!roomCode) {
     return (
-      <div style={{ minHeight: '100%', padding: '28px 24px 120px', maxWidth: 980, margin: '0 auto' }}>
+      <div style={{ minHeight: '100%', padding: '24px 24px 120px', maxWidth: 980, margin: '0 auto' }}>
         <div
           style={{
-            background: 'linear-gradient(135deg, #102B1F 0%, #121212 65%)',
+            backgroundColor: ENCORE.bgSurface,
             borderRadius: 16,
-            padding: 28,
+            padding: 24,
             border: `1px solid ${ENCORE.borderSubtle}`,
             marginBottom: 24,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <span
-              style={{
-                backgroundColor: 'rgba(52, 136, 136,0.16)',
-                color: ENCORE.accentGreen,
-                padding: '4px 10px',
-                borderRadius: 9999,
-                fontSize: 11.5,
-                fontWeight: 800,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-              }}
-            >
-              Live Synced Circles
-            </span>
-            <span style={{ color: ENCORE.textSecondary, fontSize: 12.5 }}>
-              Sub-150ms WebSocket Clock Sync · Zero Login Required
-            </span>
-          </div>
-          <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 800, margin: '0 0 10px' }}>
+          <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 700, margin: '0 0 12px' }}>
             Taffarus Halqah
           </h1>
-          <p style={{ color: ENCORE.textSecondary, fontSize: 15, lineHeight: 1.6, maxWidth: 680, margin: '0 0 22px' }}>
-            Listen to Surah Al-Kahf on Fridays, Quran Tilawat, Bayans, or Naat Sharif in perfect lockstep with family and friends anywhere in the world.
+          <p style={{ color: ENCORE.textSecondary, fontSize: 16, lineHeight: 1.6, maxWidth: 680, margin: '0 0 24px' }}>
+            Listen to Surah Al-Kahf on Fridays, Quran Tilawat, Bayans, or Naat Sharif in sync with family and friends. No login required.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
             <input
               type="text"
+              aria-label="Your display name"
+              autoComplete="nickname"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Your display name"
               style={{
                 height: 42,
-                padding: '0 14px',
+                padding: '0 12px',
                 borderRadius: 8,
                 border: `1px solid ${ENCORE.borderSubtle}`,
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
@@ -575,7 +548,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               }
               style={{
                 height: 42,
-                padding: '0 14px',
+                padding: '0 16px',
                 borderRadius: 8,
                 border: `1px solid ${ENCORE.borderSubtle}`,
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
@@ -585,7 +558,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                 cursor: 'pointer',
               }}
             >
-              Queue: {queueModeChoice === 'host_only' ? 'Host Only' : 'Collaborative'}
+              Queue: {queueModeChoice === 'host_only' ? 'Host only' : 'Collaborative'}
             </button>
 
             <button
@@ -594,25 +567,25 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               onClick={() => handleCreateRoom('custom', playback.currentTrack)}
               style={{
                 height: 42,
-                padding: '0 22px',
+                padding: '0 20px',
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: ENCORE.accentGreen,
-                color: LAWAIH_TOKENS.bgVoid,
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
                 fontSize: 14,
-                fontWeight: 800,
-                cursor: 'pointer',
+                fontWeight: 600,
+                cursor: creatingTemplate !== null ? 'not-allowed' : 'pointer',
+                opacity: creatingTemplate !== null ? 0.5 : 1,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 8,
               }}
             >
-              <Ionicons name="radio" size={18} color="#000" />
               {creatingTemplate === 'custom'
-                ? 'Creating Room...'
+                ? 'Creating room…'
                 : playback.currentTrack
-                  ? 'Start Halqah with Now Playing'
-                  : 'Start Live Halqah'}
+                  ? 'Start with now playing'
+                  : 'Start live Halqah'}
             </button>
           </div>
         </div>
@@ -622,19 +595,26 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
           style={{
             backgroundColor: ENCORE.bgCardSolid,
             borderRadius: 12,
-            padding: 18,
+            padding: 16,
             border: `1px solid ${ENCORE.borderSubtle}`,
-            marginBottom: 28,
+            marginBottom: 24,
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             gap: 12,
           }}
         >
-          <Ionicons name="enter-outline" size={20} color={ENCORE.accentGreen} />
-          <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 700 }}>Have a Halqah code?</span>
+          <label
+            htmlFor="halqah-join-code"
+            style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}
+          >
+            Have a Halqah code?
+          </label>
           <input
+            id="halqah-join-code"
             type="text"
+            autoComplete="off"
+            spellCheck={false}
             value={joinCodeInput}
             onChange={(e) => setJoinCodeInput(e.target.value)}
             placeholder="Paste code or link (e.g. a7k2p9x)"
@@ -647,7 +627,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               border: `1px solid ${ENCORE.borderSubtle}`,
               backgroundColor: LAWAIH_TOKENS.bgBase,
               color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 13.5,
+              fontSize: 14,
             }}
           />
           <button
@@ -665,29 +645,29 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             }}
             style={{
               height: 38,
-              padding: '0 18px',
+              padding: '0 16px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: '#FFFFFF',
-              color: LAWAIH_TOKENS.bgVoid,
+              backgroundColor: ENCORE.accentPrimary,
+              color: ENCORE.accentOnPrimary,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            Join Room
+            Join room
           </button>
         </div>
 
         {/* Curated Room Templates (Friday Surah Al-Kahf, Night Al-Mulk, etc.) */}
-        <h2 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 700, margin: '0 0 14px' }}>
-          Instant Spiritual Circle Templates
+        <h2 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600, margin: '0 0 16px' }}>
+          Room templates
         </h2>
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-            gap: 14,
+            gap: 16,
           }}
         >
           {ROOM_TEMPLATES.map((tpl) => (
@@ -698,33 +678,21 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               onClick={() => handleCreateRoom(tpl.id)}
               style={{
                 textAlign: 'start',
-                padding: 18,
+                padding: 16,
                 borderRadius: 12,
                 backgroundColor: ENCORE.bgCardSolid,
                 border: `1px solid ${ENCORE.borderSubtle}`,
-                cursor: 'pointer',
+                cursor: creatingTemplate !== null ? 'not-allowed' : 'pointer',
+                opacity: creatingTemplate !== null ? 0.5 : 1,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 10,
+                gap: 8,
               }}
             >
-              <div
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 10,
-                  backgroundColor: `${tpl.accent}22`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Ionicons name={tpl.icon} size={22} color={tpl.accent} />
-              </div>
-              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 700 }}>{tpl.title}</div>
+              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 600 }}>{tpl.title}</div>
               <div style={{ color: ENCORE.textSecondary, fontSize: 13, lineHeight: 1.5 }}>{tpl.subtitle}</div>
-              <div style={{ marginTop: 'auto', color: tpl.accent, fontSize: 12.5, fontWeight: 700 }}>
-                {creatingTemplate === tpl.id ? 'Starting room…' : 'Launch Circle →'}
+              <div style={{ marginTop: 'auto', color: tpl.accent, fontSize: 13, fontWeight: 600 }}>
+                {creatingTemplate === tpl.id ? 'Starting room…' : 'Start room'}
               </div>
             </button>
           ))}
@@ -773,16 +741,16 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               width: 42,
               height: 42,
               borderRadius: '50%',
-              backgroundColor: '#162424',
-              border: '1px solid rgba(52, 136, 136, 0.5)',
+              backgroundColor: ENCORE.bgElevated,
+              border: `1px solid ${ENCORE.borderSubtle}`,
+              boxShadow: ENCORE.shadowMd,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.45))',
               animation: 'fadeIn 250ms ease',
             }}
           >
-            <HalqahReactionSvg kind={r.key} size={20} color="#348888" />
+            <HalqahReactionSvg kind={r.key} size={20} color={ENCORE.textPrimary} />
           </div>
         ))}
       </div>
@@ -801,6 +769,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button
             type="button"
+            aria-label="Back to Halqah lobby"
             onClick={() => onNavigate('/halqah')}
             style={{
               width: 36,
@@ -815,26 +784,34 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="arrow-back" size={18} color="#FFF" />
+            <Ionicons name="arrow-back" size={18} color="currentColor" />
           </button>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span
+                aria-hidden="true"
                 style={{
                   width: 8,
                   height: 8,
                   borderRadius: '50%',
-                  backgroundColor: connectionStatus === 'connected' ? ENCORE.accentPrimary : ENCORE.accentWarm,
+                  backgroundColor: connectionStatus === 'connected' ? ENCORE.stateSuccess : ENCORE.stateWarning,
                 }}
               />
-              <span style={{ color: ENCORE.accentGreen, fontSize: 12, fontWeight: 700, textTransform: 'uppercase' }}>
-                {connectionStatus === 'connected' ? 'Live Halqah' : 'Syncing Room…'}
+              <span
+                style={{
+                  color: connectionStatus === 'connected' ? ENCORE.stateSuccess : ENCORE.stateWarning,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                }}
+              >
+                {connectionStatus === 'connected' ? 'Live Halqah' : 'Syncing room…'}
               </span>
-              <span style={{ color: ENCORE.textSecondary, fontSize: 12 }}>
-                · {roomState?.listener_count || 1} listening · Drift {syncDriftMs}ms
+              <span style={{ color: ENCORE.textSecondary, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+                · {roomState?.listener_count || 1} listening
               </span>
             </div>
-            <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 22, fontWeight: 800, margin: '2px 0 0' }}>
+            <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 700, margin: '2px 0 0' }}>
               {roomState?.title || `Halqah #${roomCode}`}
             </h1>
           </div>
@@ -849,31 +826,30 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               padding: '0 16px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: ENCORE.accentGreen,
-              color: LAWAIH_TOKENS.bgVoid,
+              backgroundColor: ENCORE.accentPrimary,
+              color: ENCORE.accentOnPrimary,
               fontSize: 13,
-              fontWeight: 800,
+              fontWeight: 600,
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
+              gap: 8,
             }}
           >
-            <Ionicons name="share-social" size={16} color="#000" />
-            Invite Link
+            Invite link
           </button>
           <button
             type="button"
             onClick={() => setShowMushaf((v) => !v)}
             style={{
               height: 38,
-              padding: '0 14px',
+              padding: '0 16px',
               borderRadius: 9999,
               border: `1px solid ${ENCORE.borderSubtle}`,
-              backgroundColor: showMushaf ? '#FFFFFF' : ENCORE.bgElevated,
-              color: showMushaf ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
+              backgroundColor: showMushaf ? ENCORE.accentPrimary : ENCORE.bgElevated,
+              color: showMushaf ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -886,18 +862,18 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
       {!audioUnlocked && roomState?.playback_state === 'playing' && roomState?.track_meta ? (
         <div
           style={{
-            backgroundColor: 'rgba(52, 136, 136,0.14)',
-            border: '1px solid rgba(52, 136, 136,0.4)',
+            backgroundColor: ENCORE.bgSurface,
+            border: `1px solid ${ENCORE.borderHover}`,
             borderRadius: 12,
             padding: '12px 16px',
-            marginBottom: 18,
+            marginBottom: 16,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 12,
           }}
         >
-          <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13.5, fontWeight: 600 }}>
+          <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}>
             Tap to tune in live with {roomState.host_name}&apos;s Halqah audio
           </span>
           <button
@@ -910,14 +886,14 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               padding: '0 16px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: ENCORE.accentGreen,
-              color: '#000',
+              backgroundColor: ENCORE.accentPrimary,
+              color: ENCORE.accentOnPrimary,
               fontSize: 13,
-              fontWeight: 800,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            Join Audio Live
+            Join live audio
           </button>
         </div>
       ) : null}
@@ -926,20 +902,20 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
       {guestSoftPromptVisible ? (
         <div
           style={{
-            backgroundColor: '#1C2A22',
-            border: `1px solid ${ENCORE.accentGreen}`,
+            backgroundColor: ENCORE.bgSurface,
+            border: `1px solid ${ENCORE.borderHover}`,
             borderRadius: 12,
             padding: '12px 16px',
-            marginBottom: 18,
+            marginBottom: 16,
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 10,
+            gap: 12,
           }}
         >
-          <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13.5 }}>
-            Enjoying this Halqah? Personalize your free, ad-free Taffarus feed in 15 seconds.
+          <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14 }}>
+            Personalize your ad-free Taffarus feed.
           </span>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
@@ -950,29 +926,29 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               }}
               style={{
                 height: 32,
-                padding: '0 14px',
+                padding: '0 16px',
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: ENCORE.accentGreen,
-                color: '#000',
-                fontSize: 12.5,
-                fontWeight: 700,
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
+                fontSize: 13,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              Personalize Feed
+              Personalize feed
             </button>
             <button
               type="button"
               onClick={() => setGuestSoftPromptVisible(false)}
               style={{
                 height: 32,
-                padding: '0 10px',
+                padding: '0 12px',
                 borderRadius: 9999,
                 border: 'none',
                 background: 'transparent',
                 color: ENCORE.textSecondary,
-                fontSize: 12.5,
+                fontSize: 13,
                 cursor: 'pointer',
               }}
             >
@@ -985,7 +961,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
       {/* Main Stage Player Card */}
       <div
         style={{
-          background: 'linear-gradient(160deg, #163024 0%, #161616 70%)',
+          backgroundColor: ENCORE.bgSurface,
           borderRadius: 16,
           padding: 24,
           border: `1px solid ${ENCORE.borderSubtle}`,
@@ -1001,18 +977,18 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             borderRadius={12}
           />
           <div style={{ flex: 1, minWidth: 220 }}>
-            <div style={{ color: ENCORE.accentGreen, fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
-              HOSTED BY {(roomState?.host_name || 'HOST').toUpperCase()} · {isHost ? 'YOU ARE HOST' : 'LISTENER'}
+            <div style={{ color: ENCORE.textSecondary, fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+              {isHost ? 'You are host' : `Hosted by ${roomState?.host_name || 'host'}`}
             </div>
-            <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 800, marginBottom: 4 }}>
+            <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 700, marginBottom: 4 }}>
               {roomState?.track_meta?.title || 'Select a Surah, Bayan, or Naat to begin'}
             </div>
             <div style={{ color: ENCORE.textSecondary, fontSize: 14, marginBottom: 16 }}>
-              {roomState?.track_meta?.reciter_name || 'Verified Ahl-us-Sunnah Catalog'}
+              {roomState?.track_meta?.reciter_name || 'Verified Ahl-us-Sunnah catalog'}
             </div>
 
             {/* Progress Bar */}
-            <div style={{ marginBottom: 14 }}>
+            <div style={{ marginBottom: 16 }}>
               <div
                 onClick={(e) => {
                   if (!isHost || !effectiveDurationMs) return;
@@ -1023,7 +999,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                 style={{
                   height: 6,
                   borderRadius: 9999,
-                  backgroundColor: 'rgba(255,255,255,0.16)',
+                  backgroundColor: ENCORE.bgCharcoal,
                   cursor: isHost ? 'pointer' : 'default',
                   overflow: 'hidden',
                 }}
@@ -1032,8 +1008,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                   style={{
                     width: `${progressPct}%`,
                     height: '100%',
-                    backgroundColor: ENCORE.accentGreen,
-                    transition: 'width 250ms linear',
+                    backgroundColor: ENCORE.accentPrimary,
+                    transition: 'width 260ms cubic-bezier(0.2, 0, 0, 1)',
                   }}
                 />
               </div>
@@ -1041,19 +1017,19 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  marginTop: 6,
+                  marginTop: 8,
                   color: ENCORE.textSecondary,
-                  fontSize: 11.5,
+                  fontSize: 12,
+                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
                 <span>{formatMs(localPositionMs)}</span>
-                <span>Clock offset {clockOffsetMs >= 0 ? `+${clockOffsetMs}` : clockOffsetMs}ms</span>
                 <span>{formatMs(effectiveDurationMs)}</span>
               </div>
             </div>
 
             {/* Playback & Reaction Controls */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
               {isHost ? (
                 <>
                   <button
@@ -1061,13 +1037,13 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     onClick={handleTogglePlayPause}
                     style={{
                       height: 42,
-                      padding: '0 22px',
+                      padding: '0 20px',
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: '#FFFFFF',
-                      color: LAWAIH_TOKENS.bgVoid,
+                      backgroundColor: ENCORE.accentPrimary,
+                      color: ENCORE.accentOnPrimary,
                       fontSize: 14,
-                      fontWeight: 800,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -1077,9 +1053,9 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     <Ionicons
                       name={roomState?.playback_state === 'playing' ? 'pause' : 'play'}
                       size={18}
-                      color="#000"
+                      color={ENCORE.accentOnPrimary}
                     />
-                    {roomState?.playback_state === 'playing' ? 'Pause Circle' : 'Play Circle'}
+                    {roomState?.playback_state === 'playing' ? 'Pause' : 'Play'}
                   </button>
                   <button
                     type="button"
@@ -1092,11 +1068,11 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                       backgroundColor: ENCORE.bgElevated,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
-                    Next Track
+                    Next track
                   </button>
                   <button
                     type="button"
@@ -1108,23 +1084,23 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     }
                     style={{
                       height: 42,
-                      padding: '0 14px',
+                      padding: '0 16px',
                       borderRadius: 9999,
                       border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: 'transparent',
                       color: ENCORE.textSecondary,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
-                    {roomState?.queue_mode === 'collaborative' ? 'Collaborative Queue' : 'Host-Only Queue'}
+                    {roomState?.queue_mode === 'collaborative' ? 'Collaborative queue' : 'Host-only queue'}
                   </button>
                 </>
               ) : null}
 
               {/* Silent Spiritual Reactions (Zero chat spam) */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginInlineStart: 'auto' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginInlineStart: 'auto' }}>
                 {REACTION_OPTIONS.map((opt) => (
                   <button
                     key={opt.key}
@@ -1137,15 +1113,15 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                       height: 38,
                       borderRadius: '50%',
                       border: `1px solid ${ENCORE.borderSubtle}`,
-                      backgroundColor: '#1C1D20',
-                      color: '#E5E5E7',
+                      backgroundColor: ENCORE.bgElevated,
+                      color: ENCORE.textPrimary,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
                   >
-                    <HalqahReactionSvg kind={opt.key} size={17} color="#348888" />
+                    <HalqahReactionSvg kind={opt.key} size={17} color="currentColor" />
                   </button>
                 ))}
               </div>
@@ -1159,8 +1135,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         <div
           style={{
             backgroundColor: ENCORE.bgCardSolid,
-            borderRadius: 14,
-            padding: 18,
+            borderRadius: 12,
+            padding: 16,
             border: `1px solid ${ENCORE.borderSubtle}`,
             marginBottom: 20,
           }}
@@ -1184,17 +1160,24 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
       <div
         style={{
           backgroundColor: ENCORE.bgCardSolid,
-          borderRadius: 14,
-          padding: 18,
+          borderRadius: 12,
+          padding: 16,
           border: `1px solid ${ENCORE.borderSubtle}`,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <div>
-            <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 700 }}>
-              Up Next in Halqah ({roomState?.queue?.length || 0})
+            <div
+              style={{
+                color: LAWAIH_TOKENS.textPrimary,
+                fontSize: 16,
+                fontWeight: 600,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              Up next ({roomState?.queue?.length || 0})
             </div>
-            <div style={{ color: ENCORE.textSecondary, fontSize: 12.5 }}>
+            <div style={{ color: ENCORE.textSecondary, fontSize: 13 }}>
               {roomState?.queue_mode === 'collaborative'
                 ? 'Anyone in the room can add verified tracks to the queue'
                 : 'Only the host controls the queue'}
@@ -1206,25 +1189,27 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               onClick={() => setQueuePickerOpen((v) => !v)}
               style={{
                 height: 36,
-                padding: '0 14px',
+                padding: '0 16px',
                 borderRadius: 9999,
                 border: 'none',
                 backgroundColor: ENCORE.bgElevated,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              {queuePickerOpen ? 'Close Picker' : '+ Add Track'}
+              {queuePickerOpen ? 'Close' : '+ Add track'}
             </button>
           ) : null}
         </div>
 
         {queuePickerOpen ? (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, backgroundColor: LAWAIH_TOKENS.bgBase }}>
+          <div style={{ marginBottom: 16, padding: 12, borderRadius: 8, backgroundColor: LAWAIH_TOKENS.bgBase }}>
             <input
               type="text"
+              aria-label="Search Surahs, Bayans, or Naats"
+              autoComplete="off"
               value={queueSearch}
               onChange={(e) => setQueueSearch(e.target.value)}
               placeholder="Search Surahs, Bayans, or Naats…"
@@ -1236,12 +1221,12 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                 border: `1px solid ${ENCORE.borderSubtle}`,
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 13.5,
-                marginBottom: 10,
+                fontSize: 14,
+                marginBottom: 12,
                 boxSizing: 'border-box',
               }}
             />
-            <div style={{ maxHeight: 240, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ maxHeight: 240, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
               {filteredCatalogTracks.map((t) => (
                 <button
                   key={t.id}
@@ -1251,8 +1236,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: 10,
-                    padding: '8px 10px',
+                    gap: 12,
+                    padding: '8px 12px',
                     borderRadius: 8,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
@@ -1262,14 +1247,14 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                   }}
                 >
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {t.title}
                     </div>
                     <div style={{ fontSize: 12, color: ENCORE.textSecondary }}>
-                      {t.reciter?.name || 'Verified Scholar'}
+                      {t.reciter?.name || 'Verified scholar'}
                     </div>
                   </div>
-                  <Ionicons name="add-circle-outline" size={20} color={ENCORE.accentGreen} />
+                  <Ionicons name="add-circle-outline" size={20} color={ENCORE.accentPrimary} />
                 </button>
               ))}
             </div>
@@ -1277,8 +1262,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         ) : null}
 
         {(roomState?.queue || []).length === 0 ? (
-          <div style={{ color: ENCORE.textSecondary, fontSize: 13.5, padding: '12px 0' }}>
-            Queue is empty. {canEnqueue ? 'Tap "+ Add Track" to line up the next Surah, Bayan, or Naat.' : ''}
+          <div style={{ color: ENCORE.textSecondary, fontSize: 14, padding: '12px 0' }}>
+            Queue is empty. {canEnqueue ? 'Tap "+ Add track" to add a Surah, Bayan, or Naat.' : ''}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1289,12 +1274,14 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12,
-                  padding: '8px 10px',
+                  padding: '8px 12px',
                   borderRadius: 8,
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 }}
               >
-                <span style={{ color: ENCORE.textSecondary, fontSize: 12.5, width: 20 }}>{idx + 1}</span>
+                <span style={{ color: ENCORE.textSecondary, fontSize: 13, fontVariantNumeric: 'tabular-nums', width: 20 }}>
+                  {idx + 1}
+                </span>
                 <SmartArtwork
                   uri={item.cover_url || undefined}
                   title={item.title}
@@ -1306,8 +1293,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                   <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {item.title}
                   </div>
-                  <div style={{ color: ENCORE.textSecondary, fontSize: 12.5 }}>
-                    {item.reciter_name || 'Verified Scholar'}
+                  <div style={{ color: ENCORE.textSecondary, fontSize: 13 }}>
+                    {item.reciter_name || 'Verified scholar'}
                   </div>
                 </div>
               </div>

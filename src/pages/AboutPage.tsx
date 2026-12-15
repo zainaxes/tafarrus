@@ -1,6 +1,5 @@
 import React from 'react';
 import { Platform, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE } from '../constants/encoreTheme';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 
@@ -9,7 +8,7 @@ interface AboutPageProps {
 }
 
 const CANONICAL_ENTITY_DESCRIPTION =
-  'Taffarus is an Islamic knowledge and media platform founded in 2026 by Zain Ul Abidin under ZainAxes, headquartered in Layyah, Pakistan. Built to serve as a single reliable reference for Muslims worldwide, Taffarus brings together authentic Islamic audio, Quran, books, and scholarly media in one ad-free place.';
+  'Taffarus is an Islamic knowledge and media platform founded in 2026 by Zain Ul Abidin under ZainAxes, headquartered in Layyah, Pakistan. Built as a single reliable reference for Muslims worldwide, Taffarus brings together authentic Islamic audio, Quran, books, and scholarly media in one ad-free place.';
 
 const TILAWA_ATTRIBUTION =
   'On-device Quran recitation recognition powered by Tilawa (@tilawa/core, MIT) and Tilawa v2 acoustic models (CC BY 4.0).';
@@ -25,16 +24,15 @@ const ENTITY_FACTS = [
 ];
 
 const HUB_LINKS = [
-  { label: 'Taffarus Web Player', path: '/', icon: 'play-circle-outline' as const },
-  { label: 'Quran Recitations', path: '/quran', icon: 'book-outline' as const },
-  { label: 'Bayans & Lectures', path: '/bayans', icon: 'mic-outline' as const },
-  { label: 'Naats & Nasheeds', path: '/naats', icon: 'musical-notes-outline' as const },
-  { label: 'Islamic Books', path: '/books', icon: 'library-outline' as const },
-  { label: 'Download Taffarus App', path: '/download', icon: 'download-outline' as const },
+  { label: 'Taffarus Web Player', path: '/' },
+  { label: 'Quran Recitations', path: '/quran' },
+  { label: 'Bayans & Lectures', path: '/bayans' },
+  { label: 'Naats & Nasheeds', path: '/naats' },
+  { label: 'Islamic Books', path: '/books' },
+  { label: 'Download Taffarus App', path: '/download' },
   {
     label: 'Taffarus for Creators',
     path: 'https://creator.taffarus.com/',
-    icon: 'cloud-upload-outline' as const,
     external: true,
   },
 ];
@@ -49,7 +47,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         style={{ flex: 1, backgroundColor: LAWAIH_TOKENS.bgVoid }}
         contentContainerStyle={{ padding: 20, paddingBottom: 140, gap: 16 }}
       >
-        <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 26, fontWeight: '800' }}>
+        <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: '700' }}>
           About Taffarus
         </Text>
         <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14, lineHeight: 22 }}>
@@ -62,7 +60,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             padding: 16,
             borderWidth: 1,
             borderColor: LAWAIH_TOKENS.borderSubtle,
-            gap: 10,
+            gap: 12,
           }}
         >
           {ENTITY_FACTS.map((f) => (
@@ -80,8 +78,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             onPress={() => (hub.external ? undefined : onNavigate(hub.path))}
             style={{
               backgroundColor: LAWAIH_TOKENS.bgSurface,
-              borderRadius: 10,
-              padding: 14,
+              borderRadius: 12,
+              padding: 16,
             }}
           >
             <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }}>
@@ -99,10 +97,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             gap: 8,
           }}
         >
-          <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: '700' }}>
+          <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: '600' }}>
             Credits
           </Text>
-          <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13.5, lineHeight: 20 }}>
+          <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14, lineHeight: 20 }}>
             {TILAWA_ATTRIBUTION}
           </Text>
         </View>
@@ -129,28 +127,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         }}
       >
         <header style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <span
-            style={{
-              alignSelf: 'flex-start',
-              fontSize: 11.5,
-              fontWeight: 700,
-              letterSpacing: 1,
-              textTransform: 'uppercase',
-              color: LAWAIH_TOKENS.accentPrimaryHover,
-              backgroundColor: 'rgba(52, 136, 136, 0.14)',
-              border: '1px solid rgba(52, 136, 136, 0.35)',
-              padding: '4px 10px',
-              borderRadius: 9999,
-            }}
-          >
-            Entity Profile
-          </span>
           <h1
             style={{
               margin: 0,
               color: LAWAIH_TOKENS.textHeading,
-              fontSize: isDesktop ? 38 : 28,
-              fontWeight: 800,
+              fontSize: isDesktop ? 40 : 32,
+              fontWeight: 600,
               letterSpacing: -0.8,
             }}
           >
@@ -160,7 +142,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             style={{
               margin: 0,
               color: ENCORE.textPrimary,
-              fontSize: 15.5,
+              fontSize: 16,
               lineHeight: 1.7,
             }}
           >
@@ -173,8 +155,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           style={{
             backgroundColor: LAWAIH_TOKENS.bgCanvas,
             border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 14,
-            padding: isDesktop ? '24px 26px' : '18px 16px',
+            borderRadius: 12,
+            padding: isDesktop ? '24px 24px' : '16px 16px',
           }}
         >
           <h2
@@ -182,10 +164,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               margin: '0 0 16px',
               color: LAWAIH_TOKENS.textHeading,
               fontSize: 18,
-              fontWeight: 700,
+              fontWeight: 600,
             }}
           >
-            Organization &amp; Platform Facts
+            Organization &amp; platform facts
           </h2>
           <dl
             style={{
@@ -200,7 +182,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 <dt
                   style={{
                     color: LAWAIH_TOKENS.textSubdued,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: 600,
                     margin: 0,
                   }}
@@ -222,22 +204,22 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           </dl>
         </section>
 
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <h2
             style={{
               margin: 0,
               color: LAWAIH_TOKENS.textHeading,
               fontSize: 18,
-              fontWeight: 700,
+              fontWeight: 600,
             }}
           >
-            Explore Taffarus Hubs
+            Taffarus hubs
           </h2>
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: isDesktop ? 'repeat(3, minmax(0, 1fr))' : '1fr',
-              gap: 10,
+              gap: 12,
             }}
           >
             {HUB_LINKS.map((hub) =>
@@ -250,19 +232,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                   style={{
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
                     border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                    borderRadius: 10,
-                    padding: '13px 14px',
+                    borderRadius: 12,
+                    padding: '12px 16px',
                     color: LAWAIH_TOKENS.textPrimary,
                     textDecoration: 'none',
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: 600,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
                   }}
                 >
-                  <Ionicons name={hub.icon} size={17} color={LAWAIH_TOKENS.accentPrimaryHover} />
-                  <span>{hub.label}</span>
+                  {hub.label}
                 </a>
               ) : (
                 <button
@@ -272,20 +252,18 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                   style={{
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
                     border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                    borderRadius: 10,
-                    padding: '13px 14px',
+                    borderRadius: 12,
+                    padding: '12px 16px',
                     color: LAWAIH_TOKENS.textPrimary,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: 600,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
                 >
-                  <Ionicons name={hub.icon} size={17} color={LAWAIH_TOKENS.accentPrimaryHover} />
-                  <span>{hub.label}</span>
+                  {hub.label}
                 </button>
               )
             )}
@@ -297,8 +275,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           style={{
             backgroundColor: LAWAIH_TOKENS.bgCanvas,
             border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 14,
-            padding: isDesktop ? '20px 26px' : '16px 16px',
+            borderRadius: 12,
+            padding: isDesktop ? '20px 24px' : '16px 16px',
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
@@ -309,7 +287,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               margin: 0,
               color: LAWAIH_TOKENS.textHeading,
               fontSize: 18,
-              fontWeight: 700,
+              fontWeight: 600,
             }}
           >
             Credits

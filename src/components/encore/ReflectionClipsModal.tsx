@@ -246,12 +246,12 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Reflection Clips"
+        aria-label="Reflection clips"
         style={{
           position: 'fixed',
           inset: 0,
           zIndex: Z_INDEX.MODAL_CONTENT,
-          backgroundColor: 'rgba(15, 17, 18, 0.88)',
+          backgroundColor: ENCORE.bgOverlay,
           backdropFilter: 'blur(12px)',
           display: 'flex',
           alignItems: 'center',
@@ -272,9 +272,10 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
             height: 'min(86vh, 720px)',
             borderRadius: 16,
             overflow: 'hidden',
+            overscrollBehavior: 'contain',
             backgroundColor: ENCORE.bgBase,
-            border: '1px solid rgba(255,255,255,0.1)',
-            boxShadow: '0 24px 64px rgba(0,0,0,0.75)',
+            border: `1px solid ${ENCORE.borderSubtle}`,
+            boxShadow: ENCORE.shadowLg,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -286,19 +287,18 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
             style={{
               position: 'absolute',
               inset: 0,
-              background:
-                'radial-gradient(circle at 50% 25%, rgba(52, 136, 136, 0.18) 0%, rgba(18, 18, 18, 0.96) 68%)',
+              background: 'none',
               pointerEvents: 'none',
             }}
           />
 
           {/* Top Bar + 30s Progress */}
-          <div style={{ position: 'relative', zIndex: 2, padding: '14px 16px 0' }}>
+          <div style={{ position: 'relative', zIndex: 2, padding: '16px 16px 0' }}>
             <div
               style={{
                 height: 3,
-                borderRadius: 2,
-                backgroundColor: 'rgba(255,255,255,0.16)',
+                borderRadius: 4,
+                backgroundColor: ENCORE.bgCharcoal,
                 overflow: 'hidden',
                 marginBottom: 12,
               }}
@@ -307,8 +307,8 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 style={{
                   width: `${progressPct}%`,
                   height: '100%',
-                  backgroundColor: ENCORE.accentGreen,
-                  transition: 'width 200ms linear',
+                  backgroundColor: ENCORE.accentPrimary,
+                  transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
                 }}
               />
             </div>
@@ -325,25 +325,32 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 <span
                   style={{
                     fontSize: 11,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     letterSpacing: '0.06em',
                     textTransform: 'uppercase',
-                    color: ENCORE.accentGreen,
-                    backgroundColor: 'rgba(52, 136, 136, 0.14)',
-                    padding: '4px 10px',
+                    color: ENCORE.textPrimary,
+                    backgroundColor: ENCORE.bgSurface,
+                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    padding: '4px 12px',
                     borderRadius: 9999,
                   }}
                 >
                   {clip.categoryLabel}
                 </span>
-                <span style={{ fontSize: 12, color: ENCORE.textSubdued }}>
+                <span
+                  style={{
+                    fontSize: 12,
+                    color: ENCORE.textSubdued,
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
                   {activeIdx + 1} / {clips.length}
                 </span>
               </div>
 
               <button
                 type="button"
-                aria-label="Close Reflection Clips"
+                aria-label="Close reflection clips"
                 onClick={() => {
                   stopClipAudio();
                   onClose();
@@ -353,7 +360,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   height: 32,
                   borderRadius: '50%',
                   border: 'none',
-                  backgroundColor: 'rgba(255,255,255,0.1)',
+                  backgroundColor: ENCORE.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
@@ -361,7 +368,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="close" size={18} color="#FFFFFF" />
+                <Ionicons name="close" size={18} color="currentColor" />
               </button>
             </div>
           </div>
@@ -384,16 +391,20 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
             <div
               role="button"
               tabIndex={0}
+              aria-label={isPlayingClip ? 'Pause clip' : 'Play clip'}
               onClick={handleTogglePlay}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') handleTogglePlay();
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleTogglePlay();
+                }
               }}
               style={{
                 position: 'relative',
                 borderRadius: 12,
                 overflow: 'hidden',
                 cursor: 'pointer',
-                boxShadow: '0 16px 40px rgba(0,0,0,0.55)',
+                boxShadow: ENCORE.shadowMd,
               }}
             >
               <SmartArtwork
@@ -418,17 +429,17 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                     width: 52,
                     height: 52,
                     borderRadius: '50%',
-                    backgroundColor: ENCORE.accentGreen,
+                    backgroundColor: ENCORE.accentPrimary,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+                    boxShadow: ENCORE.shadowMd,
                   }}
                 >
                   <Ionicons
                     name={isPlayingClip ? 'pause' : 'play'}
                     size={24}
-                    color={LAWAIH_TOKENS.bgVoid}
+                    color={ENCORE.accentOnPrimary}
                     style={isPlayingClip ? undefined : { marginLeft: 3 }}
                   />
                 </div>
@@ -454,7 +465,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 dir="auto"
                 style={{
                   fontSize: 18,
-                  fontWeight: 800,
+                  fontWeight: 600,
                   color: ENCORE.textPrimary,
                   lineHeight: 1.3,
                 }}
@@ -475,21 +486,23 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   border: 'none',
                   padding: 0,
                   color: ENCORE.textSecondary,
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 5,
+                  gap: 4,
                 }}
               >
-                <span>{clip.track.reciter?.name || 'Verified Sunni Voice'}</span>
-                <Ionicons name="checkmark-circle" size={14} color={ENCORE.accentVerified} />
+                <span>{clip.track.reciter?.name || 'Verified Sunni voice'}</span>
+                {clip.track.reciter?.verified_badge === true ? (
+                  <Ionicons name="checkmark-circle" size={14} color={ENCORE.accentVerified} />
+                ) : null}
               </button>
               <div
                 style={{
-                  fontSize: 12.5,
+                  fontSize: 13,
                   color: ENCORE.textSubdued,
                   marginTop: 4,
                   lineHeight: 1.45,
@@ -502,16 +515,16 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
             {isInjected ? (
               <div
                 style={{
-                  fontSize: 11.5,
-                  fontWeight: 700,
-                  color: ENCORE.accentGreen,
-                  backgroundColor: 'rgba(52, 136, 136, 0.12)',
-                  border: '1px solid rgba(52, 136, 136, 0.3)',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: ENCORE.stateSuccess,
+                  backgroundColor: ENCORE.stateSuccessSurface,
+                  border: `1px solid ${ENCORE.stateSuccess}`,
                   borderRadius: 9999,
                   padding: '4px 12px',
                 }}
               >
-                Full recitation queued in Autoplay & Quick Picks
+                Full track queued in autoplay
               </div>
             ) : null}
           </div>
@@ -521,9 +534,9 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
             style={{
               position: 'relative',
               zIndex: 2,
-              padding: '12px 18px 18px',
-              borderTop: '1px solid rgba(255,255,255,0.08)',
-              backgroundColor: 'rgba(12, 12, 12, 0.92)',
+              padding: '12px 16px 16px',
+              borderTop: `1px solid ${ENCORE.borderSubtle}`,
+              backgroundColor: ENCORE.bgSurface,
               display: 'flex',
               flexDirection: 'column',
               gap: 12,
@@ -544,19 +557,19 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   flex: 1,
                   height: 38,
                   borderRadius: 9999,
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  backgroundColor: '#1E1E1E',
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: ENCORE.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 12.5,
-                  fontWeight: 700,
+                  fontSize: 13,
+                  fontWeight: 600,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 6,
+                  gap: 8,
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="refresh" size={15} color="#FFFFFF" />
+                <Ionicons name="refresh" size={15} color="currentColor" />
                 <span>Replay 30s</span>
               </button>
 
@@ -567,22 +580,24 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   flex: 1,
                   height: 38,
                   borderRadius: 9999,
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  backgroundColor: isLiked ? 'rgba(52, 136, 136, 0.16)' : '#1E1E1E',
-                  color: isLiked ? ENCORE.accentGreen : '#FFFFFF',
-                  fontSize: 12.5,
-                  fontWeight: 700,
+                  border: isLiked
+                    ? `1px solid ${ENCORE.borderStrong}`
+                    : `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: isLiked ? ENCORE.bgCharcoal : ENCORE.bgElevated,
+                  color: ENCORE.textPrimary,
+                  fontSize: 13,
+                  fontWeight: 600,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 6,
+                  gap: 8,
                   cursor: 'pointer',
                 }}
               >
                 <Ionicons
                   name={isLiked ? 'heart' : 'heart-outline'}
                   size={15}
-                  color={isLiked ? ENCORE.accentGreen : '#FFFFFF'}
+                  color="currentColor"
                 />
                 <span>{isLiked ? 'Saved' : 'Save'}</span>
               </button>
@@ -595,8 +610,8 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   width: 38,
                   height: 38,
                   borderRadius: '50%',
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  backgroundColor: '#1E1E1E',
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: ENCORE.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
@@ -604,7 +619,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="chevron-up" size={18} color="#FFFFFF" />
+                <Ionicons name="chevron-up" size={18} color="currentColor" />
               </button>
 
               <button
@@ -615,8 +630,8 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   width: 38,
                   height: 38,
                   borderRadius: '50%',
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  backgroundColor: '#1E1E1E',
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: ENCORE.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
@@ -624,7 +639,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="chevron-down" size={18} color="#FFFFFF" />
+                <Ionicons name="chevron-down" size={18} color="currentColor" />
               </button>
             </div>
 
@@ -636,10 +651,10 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 height: 44,
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: ENCORE.accentGreen,
-                color: LAWAIH_TOKENS.bgVoid,
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
                 fontSize: 14,
-                fontWeight: 800,
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -647,8 +662,8 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 cursor: 'pointer',
               }}
             >
-              <Ionicons name="play" size={16} color={LAWAIH_TOKENS.bgVoid} />
-              <span>Play Full Surah / Lecture</span>
+              <Ionicons name="play" size={16} color={ENCORE.accentOnPrimary} />
+              <span>Play full Surah / lecture</span>
             </button>
           </div>
         </div>
@@ -662,8 +677,13 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
       <SafeAreaView style={styles.nativeContainer}>
         <View style={styles.nativeHeader}>
           <Text style={styles.nativeBadge}>{clip.categoryLabel}</Text>
-          <TouchableOpacity onPress={onClose} style={styles.nativeCloseBtn}>
-            <Ionicons name="close" size={20} color="#FFFFFF" />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Close reflection clips"
+            onPress={onClose}
+            style={styles.nativeCloseBtn}
+          >
+            <Ionicons name="close" size={20} color={LAWAIH_TOKENS.textPrimary} />
           </TouchableOpacity>
         </View>
         <View style={styles.nativeCenter}>
@@ -676,24 +696,24 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
           />
           <Text style={styles.nativeTitle}>{clip.track.title}</Text>
           <Text style={styles.nativeSubtitle}>
-            {clip.track.reciter?.name || 'Verified Sunni Voice'}
+            {clip.track.reciter?.name || 'Verified Sunni voice'}
           </Text>
           <Text style={styles.nativeExcerpt}>{clip.excerptEnglish}</Text>
         </View>
         <View style={styles.nativeFooter}>
           <View style={styles.nativeRow}>
-            <TouchableOpacity style={styles.nativeSecBtn} onPress={goPrev}>
+            <TouchableOpacity accessibilityRole="button" style={styles.nativeSecBtn} onPress={goPrev}>
               <Text style={styles.nativeSecText}>Previous</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.nativeSecBtn} onPress={handleLikeClip}>
+            <TouchableOpacity accessibilityRole="button" style={styles.nativeSecBtn} onPress={handleLikeClip}>
               <Text style={styles.nativeSecText}>{isLiked ? 'Saved' : 'Save'}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.nativeSecBtn} onPress={goNext}>
+            <TouchableOpacity accessibilityRole="button" style={styles.nativeSecBtn} onPress={goNext}>
               <Text style={styles.nativeSecText}>Next</Text>
             </TouchableOpacity>
           </View>
-          <TouchableOpacity style={styles.nativePrimaryBtn} onPress={handlePlayFull}>
-            <Text style={styles.nativePrimaryText}>Play Full Surah / Lecture</Text>
+          <TouchableOpacity accessibilityRole="button" style={styles.nativePrimaryBtn} onPress={handlePlayFull}>
+            <Text style={styles.nativePrimaryText}>Play full Surah / lecture</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -714,14 +734,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   nativeBadge: {
-    color: ENCORE.accentGreen,
-    fontWeight: '700',
+    color: ENCORE.textPrimary,
+    fontWeight: '600',
     fontSize: 13,
   },
   nativeCloseBtn: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 9999,
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     alignItems: 'center',
     justifyContent: 'center',
@@ -733,7 +753,7 @@ const styles = StyleSheet.create({
   nativeTitle: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '600',
     textAlign: 'center',
   },
   nativeSubtitle: {
@@ -751,31 +771,31 @@ const styles = StyleSheet.create({
   },
   nativeRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   nativeSecBtn: {
     flex: 1,
     height: 40,
-    borderRadius: 20,
-    backgroundColor: '#1E1E1E',
+    borderRadius: 9999,
+    backgroundColor: LAWAIH_TOKENS.bgSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nativeSecText: {
-    color: '#FFFFFF',
+    color: LAWAIH_TOKENS.textPrimary,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   nativePrimaryBtn: {
     height: 46,
-    borderRadius: 23,
-    backgroundColor: ENCORE.accentGreen,
+    borderRadius: 9999,
+    backgroundColor: ENCORE.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nativePrimaryText: {
-    color: LAWAIH_TOKENS.bgVoid,
-    fontSize: 15,
-    fontWeight: '800',
+    color: ENCORE.accentOnPrimary,
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

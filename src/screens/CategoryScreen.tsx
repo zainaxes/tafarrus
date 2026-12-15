@@ -133,7 +133,7 @@ export function resolveCategoryForSlug(
       category: exact,
       canonicalSlug: null,
       title: exact.name,
-      subtitle: `Verified Ahl-us-Sunnah ${exact.name} collection`,
+      subtitle: '',
       isRadio: exact.slug.toLowerCase() === 'radios',
     };
   }
@@ -146,7 +146,7 @@ export function resolveCategoryForSlug(
       .filter(Boolean)
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' '),
-    subtitle: 'Verified Ahl-us-Sunnah Audio Category',
+    subtitle: '',
     isRadio: false,
   };
 }
@@ -386,7 +386,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
         <div
           style={{
             padding: isDesktop ? '40px 24px 28px' : '22px 16px 20px',
-            background: 'linear-gradient(180deg, rgba(22, 36, 36, 0.22) 0%, #141416 140px)',
+            background: LAWAIH_TOKENS.bgBase,
           }}
         >
           <div
@@ -400,7 +400,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
               style={{
                 borderRadius: 8,
                 overflow: 'hidden',
-                boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55)',
+                boxShadow: LAWAIH_TOKENS.shadowMd,
                 flexShrink: 0,
               }}
             >
@@ -415,40 +415,30 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
             </div>
 
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div
-                style={{
-                  color: ENCORE.textSecondary,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  letterSpacing: 0.8,
-                  textTransform: 'uppercase',
-                  marginBottom: 6,
-                }}
-              >
-                Category
-              </div>
               <h1
                 style={{
                   margin: 0,
                   color: ENCORE.textPrimary,
-                  fontSize: isDesktop ? 'clamp(30px, 4.2vw, 56px)' : 26,
-                  fontWeight: 800,
+                  fontSize: isDesktop ? 'clamp(32px, 4.2vw, 40px)' : 24,
+                  fontWeight: 600,
                   letterSpacing: -1,
                   lineHeight: 1.08,
                 }}
               >
                 {resolved.title}
               </h1>
-              <p
-                style={{
-                  margin: '8px 0 0',
-                  color: ENCORE.textSecondary,
-                  fontSize: 14,
-                  maxWidth: 640,
-                }}
-              >
-                {resolved.subtitle}
-              </p>
+              {resolved.subtitle ? (
+                <p
+                  style={{
+                    margin: '8px 0 0',
+                    color: ENCORE.textSecondary,
+                    fontSize: 14,
+                    maxWidth: 640,
+                  }}
+                >
+                  {resolved.subtitle}
+                </p>
+              ) : null}
             </div>
           </div>
 
@@ -458,11 +448,11 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
               flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: 14,
-              marginTop: 22,
+              gap: 16,
+              marginTop: 24,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <button
                 type="button"
                 aria-label={`Play ${resolved.title}`}
@@ -483,8 +473,8 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                 <Ionicons
                   name={isPlayingFromList ? 'pause' : 'play'}
                   size={24}
-                  color="#FFFFFF"
-                  style={isPlayingFromList ? undefined : { marginLeft: 3 }}
+                  color={LAWAIH_TOKENS.accentOnPrimary}
+                  style={isPlayingFromList ? undefined : { marginLeft: 4 }}
                 />
               </button>
               <span style={{ color: ENCORE.textSecondary, fontSize: 13, fontWeight: 600 }}>
@@ -530,7 +520,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                   display: 'flex',
                   flexWrap: 'wrap',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 12,
                   width: isDesktop ? 'auto' : '100%',
                 }}
               >
@@ -540,11 +530,11 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 6,
+                      gap: 8,
                       height: 36,
                       borderRadius: 9999,
                       backgroundColor: ENCORE.bgElevated,
-                      border: '1px solid rgba(111, 179, 179, 0.2)',
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                       padding: '0 12px',
                     }}
                   >
@@ -557,7 +547,6 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                         backgroundColor: 'transparent',
                         color: ENCORE.textPrimary,
                         border: 'none',
-                        outline: 'none',
                         fontSize: 13,
                         fontWeight: 600,
                         cursor: 'pointer',
@@ -583,7 +572,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                     height: 36,
                     borderRadius: 9999,
                     backgroundColor: ENCORE.bgElevated,
-                    border: '1px solid rgba(111, 179, 179, 0.2)',
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                     padding: '0 12px',
                     display: 'flex',
                     alignItems: 'center',
@@ -604,7 +593,6 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                       minWidth: 0,
                       background: 'transparent',
                       border: 'none',
-                      outline: 'none',
                       color: ENCORE.textPrimary,
                       fontSize: isDesktop ? 13 : 16,
                     }}
@@ -663,7 +651,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 10,
+                        gap: 12,
                       }}
                     >
                       <SkeletonBlock width="100%" height={isDesktop ? 160 : 128} borderRadius={6} />
@@ -810,8 +798,8 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                       border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
-                      fontSize: 13.5,
-                      fontWeight: 700,
+                      fontSize: 14,
+                      fontWeight: 600,
                       cursor: loadingMore ? 'wait' : 'pointer',
                       opacity: loadingMore ? 0.65 : 1,
                     }}
@@ -833,11 +821,15 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
       contentContainerStyle={{ paddingBottom: 140 }}
     >
       <View style={[styles.nativeHero, { backgroundColor: LAWAIH_TOKENS.bgSurface }]}>
-        <Text style={styles.nativeKicker}>CATEGORY</Text>
         <Text style={styles.nativeTitle}>{resolved.title}</Text>
-        <Text style={styles.nativeSub}>{resolved.subtitle}</Text>
-        <TouchableOpacity style={styles.nativePlayBtn} onPress={handlePlayAll}>
-          <Ionicons name="play" size={22} color="#FFFFFF" />
+        {resolved.subtitle ? <Text style={styles.nativeSub}>{resolved.subtitle}</Text> : null}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Play all"
+          style={styles.nativePlayBtn}
+          onPress={handlePlayAll}
+        >
+          <Ionicons name="play" size={22} color={LAWAIH_TOKENS.accentOnPrimary} />
         </TouchableOpacity>
       </View>
       <View style={{ padding: 12 }}>
@@ -855,15 +847,15 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
             style={{
               alignSelf: 'center',
               marginTop: 16,
-              paddingHorizontal: 22,
-              paddingVertical: 10,
+              paddingHorizontal: 24,
+              paddingVertical: 12,
               borderRadius: 9999,
               backgroundColor: ENCORE.bgElevated,
             }}
             onPress={handleLoadMore}
             disabled={loadingMore}
           >
-            <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: '700', fontSize: 13 }}>
+            <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: '600', fontSize: 13 }}>
               {loadingMore ? 'Loading...' : 'Load more tracks'}
             </Text>
           </TouchableOpacity>
@@ -882,22 +874,16 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 28,
   },
-  nativeKicker: {
-    color: 'rgba(255,255,255,0.75)',
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1,
-  },
   nativeTitle: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 28,
-    fontWeight: '800',
-    marginTop: 6,
+    fontSize: 32,
+    fontWeight: '600',
+    marginTop: 8,
   },
   nativeSub: {
-    color: 'rgba(255,255,255,0.8)',
+    color: LAWAIH_TOKENS.textSecondary,
     fontSize: 13,
-    marginTop: 6,
+    marginTop: 8,
   },
   nativePlayBtn: {
     marginTop: 16,

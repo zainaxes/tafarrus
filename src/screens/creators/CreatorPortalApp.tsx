@@ -372,11 +372,11 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: 600,
             }}
           >
-            Loading Creator Studio...
+            Loading Creator Studio…
           </div>
         );
       }
@@ -429,64 +429,47 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                 width: '100%',
                 maxWidth: 520,
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 14,
-                border: '1px solid rgba(233,20,41,0.45)',
+                borderRadius: 12,
+                border: `1px solid ${ENCORE.stateDanger}`,
                 padding: 28,
               }}
             >
-              <span
-                style={{
-                  display: 'inline-block',
-                  backgroundColor: 'rgba(233,20,41,0.16)',
-                  color: '#FF5A65',
-                  fontSize: 11,
-                  fontWeight: 800,
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  padding: '4px 10px',
-                  borderRadius: 9999,
-                  marginBottom: 12,
-                }}
-              >
-                Account Banned
-              </span>
-
-              <h1 style={{ margin: '0 0 8px', fontSize: 24, fontWeight: 800 }}>
+              <h1 style={{ margin: '0 0 8px', fontSize: 24, fontWeight: 700 }}>
                 Profile banned due to violations
               </h1>
               <p style={{ margin: '0 0 16px', color: ENCORE.textSecondary, fontSize: 14, lineHeight: 1.55 }}>
-                Your profile has been banned due to policy violations. Uploads and public profile visibility are disabled.
+                Uploads and public profile visibility are disabled.
               </p>
 
               {profile.ban_reason ? (
                 <div
                   style={{
-                    backgroundColor: 'rgba(233,20,41,0.1)',
+                    backgroundColor: ENCORE.stateDangerSurface,
                     borderRadius: 8,
-                    padding: '10px 14px',
+                    padding: '12px 16px',
                     marginBottom: 16,
                     fontSize: 13,
-                    color: '#FFB4B9',
+                    color: ENCORE.stateDanger,
                   }}
                 >
-                  <strong>Violation Reason:</strong> {profile.ban_reason}
+                  <strong>Violation reason:</strong> {profile.ban_reason}
                 </div>
               ) : null}
 
               {banAlerts.length > 0 ? (
-                <div style={{ marginBottom: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {banAlerts.slice(0, 3).map((al) => (
                     <div
                       key={al.id}
                       style={{
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         borderRadius: 8,
-                        padding: '10px 12px',
-                        fontSize: 12.5,
+                        padding: '12px 12px',
+                        fontSize: 12,
                         color: ENCORE.textSecondary,
                       }}
                     >
-                      <div style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: 700, marginBottom: 2 }}>
+                      <div style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: 600, marginBottom: 2 }}>
                         {al.title}
                       </div>
                       <div>{al.message}</div>
@@ -497,14 +480,16 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
 
               {appealSent ? (
                 <div
+                  role="status"
+                  aria-live="polite"
                   style={{
-                    backgroundColor: 'rgba(52, 136, 136,0.12)',
-                    color: ENCORE.accentGreen,
-                    borderRadius: 10,
-                    padding: '14px 16px',
-                    fontSize: 13.5,
-                    fontWeight: 700,
-                    marginBottom: 18,
+                    backgroundColor: ENCORE.stateSuccessSurface,
+                    color: ENCORE.stateSuccess,
+                    borderRadius: 8,
+                    padding: '12px 16px',
+                    fontSize: 14,
+                    fontWeight: 600,
+                    marginBottom: 16,
                   }}
                 >
                   Report submitted. A community member will contact you soon.
@@ -512,13 +497,17 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
               ) : (
                 <form
                   onSubmit={handleAppealSubmit}
-                  style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 16 }}
                 >
-                  <div style={{ fontSize: 13, fontWeight: 700, color: LAWAIH_TOKENS.textPrimary }}>
-                    Report or Request Review
+                  <div style={{ fontSize: 13, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>
+                    Report or request review
                   </div>
                   <input
-                    type="text"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    spellCheck={false}
+                    aria-label="Contact address for follow-up"
                     value={appealEmail}
                     onChange={(e) => setAppealEmail(e.target.value)}
                     placeholder="Contact address for follow-up"
@@ -526,21 +515,22 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                       height: 38,
                       padding: '0 12px',
                       borderRadius: 8,
-                      border: '1px solid rgba(255,255,255,0.12)',
+                      border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
                     }}
                   />
                   <textarea
+                    aria-label="Describe why this action should be reviewed"
                     value={appealDetails}
                     onChange={(e) => setAppealDetails(e.target.value)}
-                    placeholder="Describe why this action should be reviewed..."
+                    placeholder="Describe why this action should be reviewed…"
                     rows={3}
                     style={{
-                      padding: '10px 12px',
+                      padding: '12px 12px',
                       borderRadius: 8,
-                      border: '1px solid rgba(255,255,255,0.12)',
+                      border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
@@ -548,7 +538,7 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                     }}
                   />
                   {appealError ? (
-                    <div style={{ color: '#FF5A65', fontSize: 12.5 }}>{appealError}</div>
+                    <div role="alert" style={{ color: ENCORE.stateDanger, fontSize: 12 }}>{appealError}</div>
                   ) : null}
                   <button
                     type="submit"
@@ -557,14 +547,15 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                       height: 40,
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: '#FFFFFF',
-                      color: LAWAIH_TOKENS.bgVoid,
-                      fontSize: 13.5,
-                      fontWeight: 700,
+                      backgroundColor: ENCORE.accentPrimary,
+                      color: ENCORE.accentOnPrimary,
+                      fontSize: 14,
+                      fontWeight: 600,
                       cursor: appealSending ? 'wait' : 'pointer',
+                      opacity: appealSending ? 0.5 : 1,
                     }}
                   >
-                    {appealSending ? 'Submitting...' : 'Submit Report'}
+                    {appealSending ? 'Submitting…' : 'Submit report'}
                   </button>
                 </form>
               )}
@@ -579,11 +570,11 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                   height: 38,
                   padding: '0 20px',
                   borderRadius: 9999,
-                  border: '1px solid rgba(255,255,255,0.2)',
+                  border: `1px solid ${ENCORE.borderStrong}`,
                   background: 'transparent',
                   color: ENCORE.textSecondary,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -669,11 +660,11 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontSize: 15,
+        fontSize: 14,
         fontWeight: 600,
       }}
     >
-      Loading Creator Studio...
+      Loading Creator Studio…
     </div>
   );
 
@@ -690,7 +681,7 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
         overflowY: 'auto',
         overflowX: 'hidden',
         backgroundColor: LAWAIH_TOKENS.bgVoid,
-        fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+        fontFamily: ENCORE.fontSans,
       }}
     >
       <React.Suspense fallback={suspenseFallback}>{renderContent()}</React.Suspense>

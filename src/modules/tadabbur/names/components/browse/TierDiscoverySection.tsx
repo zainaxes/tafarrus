@@ -33,7 +33,6 @@ export interface TierDiscoverySectionProps {
 
 interface HistoricalTierCardConfig {
   id: NameHistoricalTier | 'complete_library';
-  indexLabel: string;
   titleEn: string;
   honorificAr?: string;
   subtitleEn: string;
@@ -43,22 +42,19 @@ interface HistoricalTierCardConfig {
 export const HISTORICAL_TIER_DISCOVERY_ORDER: readonly HistoricalTierCardConfig[] = [
   {
     id: 'anbiya',
-    indexLabel: '01',
     titleEn: 'Anbiya',
     honorificAr: 'عليه السلام',
-    subtitleEn: 'Prophets & Wives',
+    subtitleEn: 'Prophets & wives',
     subtitleUr: 'انبیائے کرام اور ازواجِ مطہرات',
   },
   {
     id: 'righteous_pre_islam',
-    indexLabel: '02',
-    titleEn: 'Righteous Before Prophet ﷺ',
+    titleEn: 'Righteous before Prophet ﷺ',
     subtitleEn: 'Zulqarnain, Luqman, Khizr, Maryam, Asiya',
     subtitleUr: 'ذوالقرنین، لقمان، خضر، مریم، آسیہ',
   },
   {
     id: 'ashab',
-    indexLabel: '03',
     titleEn: 'Ashab',
     honorificAr: 'رضي الله عنهم',
     subtitleEn: 'Sahaba, Sahabiyat & Ahl-e-Bayt',
@@ -66,16 +62,14 @@ export const HISTORICAL_TIER_DISCOVERY_ORDER: readonly HistoricalTierCardConfig[
   },
   {
     id: 'awliya',
-    indexLabel: '04',
     titleEn: 'Awliya Allah',
     honorificAr: 'رحمهم الله',
-    subtitleEn: 'Classical Saints & Pious Scholars',
+    subtitleEn: 'Classical saints & pious scholars',
     subtitleUr: 'اولیاء اللہ، ائمہ اور محدثین',
   },
   {
     id: 'complete_library',
-    indexLabel: '05',
-    titleEn: 'Complete A–Z & ا–ی Library',
+    titleEn: 'Complete A–Z & ا–ی library',
     subtitleEn: 'Full indexed English & Urdu directory',
     subtitleUr: 'مکمل حروفِ تہجی کی فہرست کھولیں',
   },
@@ -86,9 +80,9 @@ const ROLE_CHIPS: ReadonlyArray<{
   labelEn: string;
   labelUr: string;
 }> = [
-  { id: 'scholar_muhaddith', labelEn: 'Scholars & Muhaddithin', labelUr: 'علماء و محدثین' },
-  { id: 'commander_leader', labelEn: 'Commanders & Leaders', labelUr: 'فاتحین و قائدین' },
-  { id: 'pious_trader', labelEn: 'Pious Traders', labelUr: 'نیک تاجر' },
+  { id: 'scholar_muhaddith', labelEn: 'Scholars & muhaddithin', labelUr: 'علماء و محدثین' },
+  { id: 'commander_leader', labelEn: 'Commanders & leaders', labelUr: 'فاتحین و قائدین' },
+  { id: 'pious_trader', labelEn: 'Pious traders', labelUr: 'نیک تاجر' },
 ];
 
 const ORIGIN_CHIPS: ReadonlyArray<{
@@ -99,7 +93,7 @@ const ORIGIN_CHIPS: ReadonlyArray<{
   { id: 'arabic', labelEn: 'Arabic', labelUr: 'عربی' },
   { id: 'turkish', labelEn: 'Turkish', labelUr: 'ترکی' },
   { id: 'persian_urdu', labelEn: 'Persian / Urdu', labelUr: 'فارسی/اردو' },
-  { id: 'central_asian_global', labelEn: 'Central Asian & Global' },
+  { id: 'central_asian_global', labelEn: 'Central Asian & global' },
 ];
 
 export const TierDiscoverySection: React.FC<TierDiscoverySectionProps> = ({
@@ -127,7 +121,7 @@ export const TierDiscoverySection: React.FC<TierDiscoverySectionProps> = ({
               تاریخی درجات
             </span>
           ) : (
-            'Historical Tiers'
+            'Historical tiers'
           )}
         </h2>
 
@@ -150,10 +144,6 @@ export const TierDiscoverySection: React.FC<TierDiscoverySectionProps> = ({
                 }}
                 data-testid={`tier-card-${tier.id}`}
               >
-                <span className="nm-tier-index" aria-hidden="true">
-                  {tier.indexLabel}
-                </span>
-
                 <span className="nm-tier-copy">
                   <span className="nm-tier-title">
                     <span dir="ltr">{tier.titleEn}</span>
@@ -190,7 +180,7 @@ export const TierDiscoverySection: React.FC<TierDiscoverySectionProps> = ({
               تاریخی شخصیات و کردار
             </span>
           ) : (
-            'Historical Roles'
+            'Historical roles'
           )}
         </h2>
 
@@ -219,7 +209,7 @@ export const TierDiscoverySection: React.FC<TierDiscoverySectionProps> = ({
               علاقائی نسبت
             </span>
           ) : (
-            'Regional Origins'
+            'Regional origins'
           )}
         </h2>
 
@@ -251,7 +241,7 @@ export const TierDiscoverySection: React.FC<TierDiscoverySectionProps> = ({
               فوری فلٹرز
             </span>
           ) : (
-            'Quick Refiners'
+            'Quick refiners'
           )}
         </h2>
 
@@ -270,7 +260,7 @@ export const TierDiscoverySection: React.FC<TierDiscoverySectionProps> = ({
             onClick={onToggleDarulIftaVerified}
             data-testid="refiner-verified"
           >
-            Darul Ifta Verified
+            Darul Ifta verified
           </button>
           <button
             type="button"

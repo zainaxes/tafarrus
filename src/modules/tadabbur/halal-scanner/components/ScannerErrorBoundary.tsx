@@ -81,7 +81,7 @@ export class ScannerErrorBoundary extends React.Component<
     const message =
       error instanceof Error && error.message
         ? error.message
-        : 'Unexpected error inside Halal & Boycott Scanner.';
+        : 'Unexpected error inside Halal & boycott scanner.';
     return {
       hasError: true,
       errorMessage: message,
@@ -126,7 +126,7 @@ export class ScannerErrorBoundary extends React.Component<
         <div className="hs-boundary-icon" aria-hidden="true">
           <AlertTriangle size={22} />
         </div>
-        <h2 className="hs-boundary-title">Scanner Recovery Required</h2>
+        <h2 className="hs-boundary-title">Scanner recovery required</h2>
         <p className="hs-boundary-copy">
           {this.state.errorMessage ||
             'A camera, OCR, or local cache issue occurred. Resetting restores the verified offline database.'}
@@ -140,7 +140,7 @@ export class ScannerErrorBoundary extends React.Component<
         >
           <RotateCcw size={15} aria-hidden="true" />
           <span>
-            {this.state.isResetting ? 'Resetting…' : 'Reset Scanner Cache & Reload'}
+            {this.state.isResetting ? 'Resetting…' : 'Reset scanner cache & reload'}
           </span>
         </button>
       </section>

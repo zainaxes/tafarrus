@@ -1,6 +1,7 @@
 import React from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { FetchErrorCode } from '../types/fetchResult';
+import { LAWAIH_TOKENS } from '../theme/tokens';
 
 export type InlineStateVariant = 'error' | 'permission' | 'filtered-empty' | 'empty';
 
@@ -19,13 +20,13 @@ export interface InlineErrorRetryProps {
   testID?: string;
 }
 
-const SURFACE = '#141416';
-const SURFACE_ELEVATED = '#1C1D20';
-const BORDER = '#242528';
-const ACCENT = '#348888';
-const ACCENT_SURFACE = '#162424';
-const TEXT_PRIMARY = '#E5E5E7';
-const TEXT_MUTED = '#8E9696';
+const SURFACE = LAWAIH_TOKENS.bgSurface;
+const SURFACE_ELEVATED = LAWAIH_TOKENS.bgElevated;
+const BORDER = LAWAIH_TOKENS.borderSubtle;
+const ACCENT = LAWAIH_TOKENS.accentPrimary;
+const ACCENT_SURFACE = LAWAIH_TOKENS.bgCharcoal;
+const TEXT_PRIMARY = LAWAIH_TOKENS.textPrimary;
+const TEXT_MUTED = LAWAIH_TOKENS.textSecondary;
 
 function defaultTitle(variant: InlineStateVariant, code?: FetchErrorCode): string {
   if (variant === 'permission' || code === 'UNAUTHORIZED') {
@@ -73,7 +74,7 @@ function StateGlyph({ variant }: { variant: InlineStateVariant }) {
         height="20"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#6FB3B3"
+        stroke={LAWAIH_TOKENS.textPrimary}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -91,7 +92,7 @@ function StateGlyph({ variant }: { variant: InlineStateVariant }) {
         height="20"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#8E9696"
+        stroke={LAWAIH_TOKENS.textSecondary}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -108,7 +109,7 @@ function StateGlyph({ variant }: { variant: InlineStateVariant }) {
         height="20"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#8E9696"
+        stroke={LAWAIH_TOKENS.textSecondary}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -125,7 +126,7 @@ function StateGlyph({ variant }: { variant: InlineStateVariant }) {
       height="20"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#6FB3B3"
+      stroke={LAWAIH_TOKENS.stateDanger}
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -178,13 +179,13 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
           backgroundColor: SURFACE,
           border: `1px solid ${BORDER}`,
           borderRadius: 12,
-          padding: compact ? '14px 16px' : '24px 20px',
+          padding: compact ? '12px 16px' : '24px 20px',
           display: 'flex',
           flexDirection: compact ? 'row' : 'column',
           alignItems: 'center',
           justifyContent: compact ? 'space-between' : 'center',
           textAlign: compact ? 'left' : 'center',
-          gap: compact ? 14 : 12,
+          gap: 12,
           width: '100%',
           maxWidth: '100%',
           boxSizing: 'border-box',
@@ -195,7 +196,7 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
             display: 'flex',
             flexDirection: compact ? 'row' : 'column',
             alignItems: 'center',
-            gap: compact ? 12 : 10,
+            gap: 12,
             minWidth: 0,
             flex: compact ? 1 : undefined,
           }}
@@ -205,8 +206,13 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
             style={{
               width: 40,
               height: 40,
-              borderRadius: 10,
-              backgroundColor: variant === 'error' || variant === 'permission' ? ACCENT_SURFACE : SURFACE_ELEVATED,
+              borderRadius: 8,
+              backgroundColor:
+                variant === 'error'
+                  ? LAWAIH_TOKENS.stateDangerSurface
+                  : variant === 'permission'
+                  ? ACCENT_SURFACE
+                  : SURFACE_ELEVATED,
               border: `1px solid ${BORDER}`,
               display: 'flex',
               alignItems: 'center',
@@ -220,7 +226,7 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
             <div
               style={{
                 color: TEXT_PRIMARY,
-                fontSize: compact ? 14 : 15,
+                fontSize: compact ? 14 : 16,
                 fontWeight: 600,
                 lineHeight: 1.4,
               }}
@@ -245,7 +251,7 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
+            gap: 8,
             flexWrap: 'wrap',
             justifyContent: 'center',
             flexShrink: 0,
@@ -257,12 +263,12 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
               onClick={primaryAction.onPress}
               style={{
                 backgroundColor: ACCENT,
-                color: '#FFFFFF',
+                color: LAWAIH_TOKENS.accentOnPrimary,
                 border: 'none',
                 borderRadius: 8,
-                padding: '9px 18px',
+                padding: '8px 16px',
                 minHeight: 38,
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
@@ -279,7 +285,7 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
                 color: TEXT_PRIMARY,
                 border: `1px solid ${BORDER}`,
                 borderRadius: 8,
-                padding: '9px 14px',
+                padding: '8px 16px',
                 minHeight: 38,
                 fontSize: 13,
                 fontWeight: 500,
@@ -325,8 +331,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: BORDER,
     borderRadius: 12,
-    paddingVertical: 22,
-    paddingHorizontal: 18,
+    paddingVertical: 24,
+    paddingHorizontal: 16,
     alignItems: 'center',
     gap: 12,
     width: '100%',
@@ -334,7 +340,7 @@ const styles = StyleSheet.create({
   nativeCardCompact: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 14,
+    paddingVertical: 12,
     paddingHorizontal: 16,
   },
   nativeBody: {
@@ -344,28 +350,28 @@ const styles = StyleSheet.create({
   },
   nativeTitle: {
     color: TEXT_PRIMARY,
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',
   },
   nativeMessage: {
     color: TEXT_MUTED,
     fontSize: 13,
-    lineHeight: 19,
+    lineHeight: 18,
     textAlign: 'center',
   },
   nativeButton: {
     backgroundColor: ACCENT,
     borderRadius: 8,
-    paddingVertical: 9,
-    paddingHorizontal: 18,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     minHeight: 38,
     justifyContent: 'center',
     alignItems: 'center',
   },
   nativeButtonText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
+    color: LAWAIH_TOKENS.accentOnPrimary,
+    fontSize: 14,
     fontWeight: '600',
   },
 });

@@ -14,6 +14,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { LAWAIH_TOKENS, MOTION } from '../../../theme/tokens';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   resolveDirectionalNav,
@@ -56,7 +57,7 @@ const PageMedallionSvg: React.FC<{ children: React.ReactNode }> = ({ children })
         justifyContent: 'center',
         minWidth: 94,
         height: 36,
-        paddingInline: 18,
+        paddingInline: 16,
         boxSizing: 'border-box',
       }}
     >
@@ -206,8 +207,8 @@ export const ClassicalBottomPaginationBar: React.FC<
       style={{
         minHeight: 50,
         width: '100%',
-        paddingTop: 6,
-        paddingBottom: 'calc(6px + env(safe-area-inset-bottom, 0px))',
+        paddingTop: 8,
+        paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))',
         paddingInline: 'clamp(8px, 2.5vw, 24px)',
         borderTop: '1px solid var(--paper-highlight)',
         backgroundColor: 'var(--paper-bg)',
@@ -239,15 +240,15 @@ export const ClassicalBottomPaginationBar: React.FC<
           fontSize: 13,
           fontWeight: 500,
           fontFamily: 'var(--tadabbur-ui-font, inherit)',
-          cursor: isDisabledForAction(leftAction) ? 'default' : 'pointer',
-          opacity: isDisabledForAction(leftAction) ? 0.36 : 1,
+          cursor: isDisabledForAction(leftAction) ? 'not-allowed' : 'pointer',
+          opacity: isDisabledForAction(leftAction) ? 0.45 : 1,
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'flex-start',
           gap: 4,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
-          transition: 'opacity 140ms ease, background-color 140ms ease',
+          transition: `opacity ${MOTION.fast}ms ${MOTION.easing}, background-color ${MOTION.fast}ms ${MOTION.easing}`,
         }}
       >
         <ChevronSvg direction="left" />
@@ -290,7 +291,7 @@ export const ClassicalBottomPaginationBar: React.FC<
               data-testid="pagination-current-page"
               style={{
                 fontSize: 14,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: 'var(--paper-ink)',
                 fontVariantNumeric: 'tabular-nums',
               }}
@@ -299,7 +300,7 @@ export const ClassicalBottomPaginationBar: React.FC<
             </span>
             <span
               style={{
-                fontSize: 11.5,
+                fontSize: 12,
                 color: 'var(--paper-ink-muted)',
                 fontVariantNumeric: 'tabular-nums',
               }}
@@ -321,14 +322,14 @@ export const ClassicalBottomPaginationBar: React.FC<
               bottom: 'calc(100% + 8px)',
               left: '50%',
               transform: 'translateX(-50%)',
-              padding: '8px 10px',
+              padding: '8px 12px',
               borderRadius: 8,
               backgroundColor: 'var(--paper-surface-elevated)',
               border: '1px solid var(--paper-border-primary)',
-              boxShadow: '0 10px 26px rgba(0, 0, 0, 0.24)',
+              boxShadow: LAWAIH_TOKENS.shadowMd,
               display: 'flex',
               alignItems: 'center',
-              gap: 6,
+              gap: 8,
               zIndex: 80,
               whiteSpace: 'nowrap',
             }}
@@ -357,7 +358,7 @@ export const ClassicalBottomPaginationBar: React.FC<
                 width: 60,
                 height: 32,
                 paddingInline: 8,
-                borderRadius: 5,
+                borderRadius: 6,
                 border: '1px solid var(--paper-border-secondary)',
                 backgroundColor: 'var(--paper-bg)',
                 color: 'var(--paper-ink)',
@@ -365,7 +366,6 @@ export const ClassicalBottomPaginationBar: React.FC<
                 fontWeight: 600,
                 textAlign: 'center',
                 fontVariantNumeric: 'tabular-nums',
-                outline: 'none',
               }}
             />
             <button
@@ -374,11 +374,11 @@ export const ClassicalBottomPaginationBar: React.FC<
               style={{
                 height: 32,
                 paddingInline: 12,
-                borderRadius: 5,
+                borderRadius: 6,
                 border: '1px solid var(--paper-accent)',
                 backgroundColor: 'var(--paper-accent)',
-                color: '#FFFFFF',
-                fontSize: 12.5,
+                color: 'var(--paper-on-accent)',
+                fontSize: 13,
                 fontWeight: 600,
                 fontFamily: 'inherit',
                 cursor: 'pointer',
@@ -410,15 +410,15 @@ export const ClassicalBottomPaginationBar: React.FC<
           fontSize: 13,
           fontWeight: 500,
           fontFamily: 'var(--tadabbur-ui-font, inherit)',
-          cursor: isDisabledForAction(rightAction) ? 'default' : 'pointer',
-          opacity: isDisabledForAction(rightAction) ? 0.36 : 1,
+          cursor: isDisabledForAction(rightAction) ? 'not-allowed' : 'pointer',
+          opacity: isDisabledForAction(rightAction) ? 0.45 : 1,
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
           gap: 4,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
-          transition: 'opacity 140ms ease, background-color 140ms ease',
+          transition: `opacity ${MOTION.fast}ms ${MOTION.easing}, background-color ${MOTION.fast}ms ${MOTION.easing}`,
         }}
       >
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -596,7 +596,7 @@ export const ClassicalPageTransition: React.FC<ClassicalPageTransitionProps> = (
             : `translate3d(${offsetSign * 8}px, 0, 0)`,
         transition: prefersReducedMotion
           ? 'none'
-          : 'opacity 180ms ease, transform 180ms ease',
+          : `opacity ${MOTION.base}ms ${MOTION.easing}, transform ${MOTION.base}ms ${MOTION.easing}`,
         willChange: prefersReducedMotion ? undefined : 'opacity, transform',
         boxSizing: 'border-box',
       }}

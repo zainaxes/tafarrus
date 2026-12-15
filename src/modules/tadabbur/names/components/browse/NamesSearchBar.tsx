@@ -9,7 +9,7 @@
  */
 
 import React from 'react';
-import { Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import type { NamesGenderSelection } from '../../state/useNamesStore';
 import type { NamesLang } from '../../types/names.types';
 
@@ -60,7 +60,6 @@ export const NamesSearchBar: React.FC<NamesSearchBarProps> = ({
             aria-label="Clear search query"
             data-testid="names-search-clear"
           >
-            <X size={15} aria-hidden="true" />
             <span>Clear</span>
           </button>
         )}

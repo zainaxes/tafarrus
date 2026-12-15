@@ -3,7 +3,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { ChevronRight, User, Users, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type {
   GuideRecord,
   GuideVariantKey,
@@ -22,10 +22,10 @@ export const GENDER_VARIANT_OPTIONS: readonly VariantOptionDescriptor[] = [
 ] as const;
 
 export const JANAZAH_VARIANT_OPTIONS: readonly VariantOptionDescriptor[] = [
-  { key: 'adult_male', labelEn: 'Adult Male', labelUr: 'بالغ مرد' },
-  { key: 'adult_female', labelEn: 'Adult Female', labelUr: 'بالغ عورت' },
-  { key: 'minor_boy', labelEn: 'Minor Boy', labelUr: 'نابالغ لڑکا' },
-  { key: 'minor_girl', labelEn: 'Minor Girl', labelUr: 'نابالغ لڑکی' },
+  { key: 'adult_male', labelEn: 'Adult male', labelUr: 'بالغ مرد' },
+  { key: 'adult_female', labelEn: 'Adult female', labelUr: 'بالغ عورت' },
+  { key: 'minor_boy', labelEn: 'Minor boy', labelUr: 'نابالغ لڑکا' },
+  { key: 'minor_girl', labelEn: 'Minor girl', labelUr: 'نابالغ لڑکی' },
 ] as const;
 
 export function getVariantOptionsForType(
@@ -62,9 +62,6 @@ export const VariantSelectorSheet: React.FC<VariantSelectorSheetProps> = ({
 
   if (options.length === 0) return null;
 
-  const headingLabel =
-    guide.variantType === 'gender' ? 'Select Method' : 'Select Deceased Variant';
-
   return (
     <div
       role="dialog"
@@ -84,7 +81,6 @@ export const VariantSelectorSheet: React.FC<VariantSelectorSheetProps> = ({
 
         <div className="ibadah-sheet-header">
           <div className="ibadah-sheet-title-wrap">
-            <span className="ibadah-sheet-eyebrow">{headingLabel}</span>
             <h2 id="ibadah-variant-sheet-title" className="ibadah-sheet-title">
               {guide.title.en}
             </h2>
@@ -111,36 +107,22 @@ export const VariantSelectorSheet: React.FC<VariantSelectorSheetProps> = ({
               : 'ibadah-variant-grid ibadah-variant-grid-4'
           }
         >
-          {options.map((opt) => {
-            const Icon = guide.variantType === 'gender' ? User : Users;
-            return (
-              <button
-                key={opt.key}
-                type="button"
-                data-testid={`ibadah-variant-option-${opt.key}`}
-                onClick={() => onSelectVariant(opt.key)}
-                className="ibadah-variant-card"
-              >
-                <div className="ibadah-variant-card-left">
-                  <span className="ibadah-variant-icon" aria-hidden="true">
-                    <Icon size={18} strokeWidth={1.5} />
-                  </span>
-                  <div className="ibadah-variant-labels">
-                    <span className="ibadah-variant-en">{opt.labelEn}</span>
-                    <span dir="rtl" lang="ur" className="ibadah-variant-ur">
-                      {opt.labelUr}
-                    </span>
-                  </div>
-                </div>
-                <ChevronRight
-                  size={16}
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                  className="ibadah-guide-chevron"
-                />
-              </button>
-            );
-          })}
+          {options.map((opt) => (
+            <button
+              key={opt.key}
+              type="button"
+              data-testid={`ibadah-variant-option-${opt.key}`}
+              onClick={() => onSelectVariant(opt.key)}
+              className="ibadah-variant-card"
+            >
+              <div className="ibadah-variant-labels">
+                <span className="ibadah-variant-en">{opt.labelEn}</span>
+                <span dir="rtl" lang="ur" className="ibadah-variant-ur">
+                  {opt.labelUr}
+                </span>
+              </div>
+            </button>
+          ))}
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ENCORE, LAWAIH_TOKENS } from '../../../constants/encoreTheme';
 import type { TadabburColorScheme } from '../tadabburState';
 import { useContinueStrip, useSavedHadiths } from '../vaults/useTadabburVaults';
 import { HadithCard } from './HadithCard';
@@ -78,14 +79,13 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const isLight = theme === 'light';
-  const canvasBg = isLight ? '#FAF9F6' : '#0D0E0E';
-  const surfaceBg = isLight ? '#FFFFFF' : '#18181B';
-  const border = isLight ? 'rgba(17,18,18,0.08)' : 'rgba(255,255,255,0.08)';
-  const textPrimary = isLight ? '#111212' : '#F4F4F5';
-  const textSecondary = isLight ? '#4E5252' : '#A4A8A8';
-  const textMuted = isLight ? '#727676' : '#7B8185';
-  const accent = '#14B8A6';
+  const canvasBg = ENCORE.bgCanvas;
+  const surfaceBg = ENCORE.bgElevated;
+  const border = ENCORE.borderSubtle;
+  const textPrimary = ENCORE.textPrimary;
+  const textSecondary = ENCORE.textSecondary;
+  const textMuted = ENCORE.textSubdued;
+  const accent = ENCORE.accentPrimary;
 
   const recordContinueHadith = useCallback(
     (entry: HadithEntry) => {
@@ -162,12 +162,18 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
         overflow: 'hidden',
       }}
     >
+      <style>{`
+        .hadith-search-box:focus-within {
+          border-color: ${ENCORE.borderFocus} !important;
+          box-shadow: 0 0 0 2px ${LAWAIH_TOKENS.accentRing};
+        }
+      `}</style>
       {/* Top Sticky Header */}
       <header
         style={{
           height: 52,
           flexShrink: 0,
-          padding: '0 clamp(14px, 3vw, 28px)',
+          padding: '0 clamp(16px, 3vw, 32px)',
           borderBottom: `1px solid ${border}`,
           backgroundColor: canvasBg,
           display: 'flex',
@@ -185,14 +191,14 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
           style={{
             background: 'transparent',
             border: 'none',
-            padding: '6px 4px',
+            padding: '8px 4px',
             color: textSecondary,
             fontSize: 13,
             fontWeight: 500,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
+            gap: 8,
             whiteSpace: 'nowrap',
           }}
         >
@@ -203,7 +209,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
         <h1
           style={{
             margin: 0,
-            fontSize: 14.5,
+            fontSize: 14,
             fontWeight: 600,
             color: textPrimary,
             letterSpacing: '-0.01em',
@@ -221,12 +227,12 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
             onClick={() => onNavigateRelative('/saved/hadith')}
             style={{
               height: 32,
-              padding: '0 10px',
-              borderRadius: 7,
+              padding: '0 12px',
+              borderRadius: 8,
               border: `1px solid ${border}`,
               backgroundColor: 'transparent',
               color: textSecondary,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 500,
               cursor: 'pointer',
               fontVariantNumeric: 'tabular-nums',
@@ -243,12 +249,12 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
             onClick={onToggleTheme}
             style={{
               height: 32,
-              padding: '0 10px',
-              borderRadius: 7,
+              padding: '0 12px',
+              borderRadius: 8,
               border: `1px solid ${border}`,
               backgroundColor: surfaceBg,
               color: textSecondary,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 500,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
@@ -273,7 +279,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
             width: '100%',
             maxWidth: 960,
             margin: '0 auto',
-            padding: '16px clamp(14px, 3vw, 24px) 52px',
+            padding: '16px clamp(16px, 3vw, 24px) 48px',
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
@@ -286,32 +292,32 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
               role="status"
               data-testid="hadith-degraded-banner"
               style={{
-                padding: '10px 14px',
-                borderRadius: 10,
-                border: `1px solid ${isLight ? 'rgba(217,119,6,0.3)' : 'rgba(245,158,11,0.34)'}`,
-                backgroundColor: isLight ? 'rgba(254,243,199,0.7)' : 'rgba(245,158,11,0.12)',
-                color: isLight ? '#92400E' : '#FDE68A',
+                padding: '12px 16px',
+                borderRadius: 12,
+                border: `1px solid ${ENCORE.stateWarning}`,
+                backgroundColor: ENCORE.stateWarningSurface,
+                color: ENCORE.stateWarning,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 12,
                 flexWrap: 'wrap',
-                fontSize: 12.5,
+                fontSize: 13,
               }}
             >
               <span>
                 {search.degradedReason ||
-                  'Offline preview catalog active — live Hadith server unavailable.'}
+                  'Offline preview catalog active. Live Hadith server unavailable.'}
               </span>
               <button
                 type="button"
                 data-testid="hadith-degraded-retry"
                 onClick={search.retry}
                 style={{
-                  height: 30,
+                  height: 32,
                   padding: '0 12px',
-                  borderRadius: 7,
-                  border: `1px solid ${isLight ? 'rgba(146,64,14,0.35)' : 'rgba(253,230,138,0.4)'}`,
+                  borderRadius: 8,
+                  border: `1px solid ${ENCORE.stateWarning}`,
                   backgroundColor: 'transparent',
                   color: 'inherit',
                   fontSize: 12,
@@ -338,7 +344,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
               flexWrap: 'wrap',
             }}
           >
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               {HADITH_LANGUAGE_OPTIONS.map((opt) => {
                 const active = search.activeLang === opt.code;
                 return (
@@ -349,16 +355,12 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     aria-pressed={active}
                     onClick={() => search.setActiveLang(opt.code)}
                     style={{
-                      height: 30,
-                      padding: '0 10px',
-                      borderRadius: 7,
+                      height: 32,
+                      padding: '0 12px',
+                      borderRadius: 8,
                       border: `1px solid ${active ? accent : border}`,
-                      backgroundColor: active
-                        ? isLight
-                          ? 'rgba(20,184,166,0.12)'
-                          : 'rgba(20,184,166,0.2)'
-                        : surfaceBg,
-                      color: active ? (isLight ? '#0F766E' : '#5EEAD4') : textSecondary,
+                      backgroundColor: active ? accent : surfaceBg,
+                      color: active ? ENCORE.accentOnPrimary : textSecondary,
                       fontSize: 12,
                       fontWeight: active ? 600 : 500,
                       cursor: 'pointer',
@@ -371,7 +373,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
               })}
             </div>
             {search.editionsLoaded && search.activeLang !== 'ar' && (
-              <span style={{ fontSize: 11.5, color: textMuted }}>
+              <span style={{ fontSize: 12, color: textMuted, fontVariantNumeric: 'tabular-nums' }}>
                 {(search.availableEditions?.length ?? 0) > 0
                   ? `${search.availableEditions.length} verified ${search.activeLang.toUpperCase()} editions live`
                   : `${VERIFIED_TRANSLATION_PENDING_NOTE} for ${search.activeLang.toUpperCase()}`}
@@ -403,6 +405,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
               }}
             >
               <div
+                className="hadith-search-box"
                 style={{
                   flex: 1,
                   minWidth: 0,
@@ -411,7 +414,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                   alignItems: 'center',
                   gap: 8,
                   padding: '0 12px',
-                  borderRadius: 10,
+                  borderRadius: 12,
                   backgroundColor: surfaceBg,
                   border: `1px solid ${border}`,
                   boxSizing: 'border-box',
@@ -435,11 +438,12 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
 
                 <input
                   ref={searchInputRef}
-                  type="text"
+                  type="search"
+                  autoComplete="off"
                   data-testid="hadith-search-input"
                   value={search.query}
                   onChange={(ev) => search.setQuery(ev.target.value)}
-                  placeholder="Search Hadith by topic, words, or number (e.g., Bukhari 1)..."
+                  placeholder="Search Hadith by topic, words, or number (e.g., Bukhari 1)…"
                   aria-label="Search Hadith"
                   dir="auto"
                   style={{
@@ -450,7 +454,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     outline: 'none',
                     background: 'transparent',
                     color: textPrimary,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontFamily: 'inherit',
                   }}
                 />
@@ -465,10 +469,10 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       border: 'none',
                       background: 'transparent',
                       color: textMuted,
-                      fontSize: 17,
+                      fontSize: 18,
                       lineHeight: 1,
                       cursor: 'pointer',
-                      padding: '4px 6px',
+                      padding: '4px 8px',
                     }}
                   >
                     ×
@@ -479,8 +483,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       aria-hidden="true"
                       style={{
                         fontSize: 11,
-                        padding: '2px 6px',
-                        borderRadius: 5,
+                        padding: '2px 8px',
+                        borderRadius: 6,
                         border: `1px solid ${border}`,
                         color: textMuted,
                         fontFamily: 'inherit',
@@ -499,27 +503,18 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                 onClick={() => setDrawerOpen(true)}
                 style={{
                   height: 44,
-                  padding: '0 14px',
-                  borderRadius: 10,
+                  padding: '0 16px',
+                  borderRadius: 12,
                   border: `1px solid ${search.activeFilterCount > 0 ? accent : border}`,
-                  backgroundColor:
-                    search.activeFilterCount > 0
-                      ? isLight
-                        ? 'rgba(20,184,166,0.1)'
-                        : 'rgba(20,184,166,0.16)'
-                      : surfaceBg,
-                  color:
-                    search.activeFilterCount > 0
-                      ? isLight
-                        ? '#0F766E'
-                        : '#5EEAD4'
-                      : textPrimary,
+                  backgroundColor: search.activeFilterCount > 0 ? accent : surfaceBg,
+                  color: search.activeFilterCount > 0 ? ENCORE.accentOnPrimary : textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
+                  fontVariantNumeric: 'tabular-nums',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                   flexShrink: 0,
                   whiteSpace: 'nowrap',
                 }}
@@ -554,7 +549,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 10,
+                gap: 12,
                 flexWrap: 'wrap',
               }}
             >
@@ -565,11 +560,10 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     data-testid="hadith-active-topic-chip"
                     onClick={() => search.selectFilter({ portionTag: null, topicSlug: null })}
                     style={{
-                      minHeight: 34,
-                      padding: '5px 12px 5px 10px',
+                      minHeight: 36,
+                      padding: '4px 12px',
                       borderRadius: 8,
                       border: `1px solid ${border}`,
-                      borderInlineStart: `3px solid ${search.activeTopic?.accent_color || accent}`,
                       backgroundColor: surfaceBg,
                       color: textPrimary,
                       fontSize: 13,
@@ -584,7 +578,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       {portionLabel || 'Topic'}
                       {search.activeTopic ? ` › ${search.activeTopic.label_en}` : ''}
                     </span>
-                    <span aria-hidden="true" style={{ color: textMuted, fontSize: 15 }}>
+                    <span aria-hidden="true" style={{ color: textMuted, fontSize: 16 }}>
                       ×
                     </span>
                   </button>
@@ -596,11 +590,10 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     data-testid="hadith-active-book-chip"
                     onClick={() => search.selectFilter({ bookSlug: null })}
                     style={{
-                      minHeight: 34,
-                      padding: '5px 12px 5px 10px',
+                      minHeight: 36,
+                      padding: '4px 12px',
                       borderRadius: 8,
                       border: `1px solid ${border}`,
-                      borderInlineStart: `3px solid ${search.activeBook.cover_accent_color}`,
                       backgroundColor: surfaceBg,
                       color: textPrimary,
                       fontSize: 13,
@@ -612,7 +605,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     }}
                   >
                     <span>{search.activeBook.title_en}</span>
-                    <span aria-hidden="true" style={{ color: textMuted, fontSize: 15 }}>
+                    <span aria-hidden="true" style={{ color: textMuted, fontSize: 16 }}>
                       ×
                     </span>
                   </button>
@@ -628,8 +621,10 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                   padding: '0 8px',
                   border: 'none',
                   background: 'transparent',
-                  color: isLight ? '#0F766E' : '#5EEAD4',
-                  fontSize: 12.5,
+                  color: textPrimary,
+                  textDecoration: 'underline',
+                  textUnderlineOffset: 2,
+                  fontSize: 13,
                   fontWeight: 500,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -644,7 +639,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
           {search.isDefaultLanding ? (
             <div
               data-testid="hadith-three-portions"
-              style={{ display: 'flex', flexDirection: 'column', gap: 30 }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 32 }}
             >
               {/* PORTION 1 — Sahih-ul-Aqeedah & Classical Foundations */}
               <section data-testid="hadith-portion-1" aria-label="Sahih-ul-Aqeedah and Classical Foundations">
@@ -658,22 +653,17 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     flexWrap: 'wrap',
                   }}
                 >
-                  <div>
-                    <h2
-                      style={{
-                        margin: 0,
-                        fontSize: 16.5,
-                        fontWeight: 650,
-                        color: textPrimary,
-                        letterSpacing: '-0.015em',
-                      }}
-                    >
-                      Sahih-ul-Aqeedah &amp; Classical Foundations
-                    </h2>
-                    <p style={{ margin: '4px 0 0', fontSize: 13, color: textMuted }}>
-                      Authentic Prophetic narrations anchoring classical Ahl-us-Sunnah devotion and belief.
-                    </p>
-                  </div>
+                  <h2
+                    style={{
+                      margin: 0,
+                      fontSize: 16,
+                      fontWeight: 600,
+                      color: textPrimary,
+                      letterSpacing: '-0.015em',
+                    }}
+                  >
+                    Sahih-ul-Aqeedah &amp; classical foundations
+                  </h2>
                   <button
                     type="button"
                     data-testid="hadith-portion1-view-all"
@@ -684,25 +674,25 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       border: 'none',
                       background: 'transparent',
                       padding: '4px 2px',
-                      color: isLight ? '#0F766E' : '#5EEAD4',
+                      color: textPrimary,
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    View all →
+                    View all
                   </button>
                 </div>
 
-                {/* 4 Sleek Left-Accent-Bar Cards (2-col mobile / 4-col desktop) */}
+                {/* 4 Topic Cards (2-col mobile / 4-col desktop) */}
                 <div
                   style={{
                     display: 'grid',
                     gridTemplateColumns: isMobile
                       ? 'repeat(2, minmax(0, 1fr))'
                       : 'repeat(4, minmax(0, 1fr))',
-                    gap: 10,
+                    gap: 12,
                   }}
                 >
                   {search.portion1Topics.map((topic) => (
@@ -718,10 +708,9 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       }
                       style={{
                         minHeight: 82,
-                        padding: '12px 12px 12px 13px',
-                        borderRadius: 10,
+                        padding: 12,
+                        borderRadius: 12,
                         border: `1px solid ${border}`,
-                        borderInlineStart: `3px solid ${topic.accent_color}`,
                         backgroundColor: surfaceBg,
                         color: textPrimary,
                         cursor: 'pointer',
@@ -729,12 +718,12 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-between',
-                        gap: 6,
+                        gap: 8,
                       }}
                     >
                       <span
                         style={{
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: 600,
                           lineHeight: 1.32,
                           color: textPrimary,
@@ -746,7 +735,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                         dir="rtl"
                         lang="ur"
                         style={{
-                          fontSize: 12.5,
+                          fontSize: 13,
                           color: textMuted,
                           unicodeBidi: 'isolate',
                           alignSelf: 'flex-end',
@@ -763,20 +752,20 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                   <div style={{ marginTop: 16 }}>
                     <div
                       style={{
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: 600,
                         color: textMuted,
-                        marginBottom: 10,
+                        marginBottom: 12,
                       }}
                     >
-                      Featured Foundation Narrations
+                      Featured foundation narrations
                     </div>
                     <div
                       data-testid="hadith-featured-strip"
                       style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 10,
+                        gap: 12,
                       }}
                     >
                       {search.featuredFoundations.slice(0, 3).map((entry) => (
@@ -798,31 +787,26 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
 
               {/* PORTION 2 — Everyday Sunnah, Worship & Character */}
               <section data-testid="hadith-portion-2" aria-label="Everyday Sunnah, Worship and Character">
-                <div style={{ marginBottom: 12 }}>
-                  <h2
-                    style={{
-                      margin: 0,
-                      fontSize: 16.5,
-                      fontWeight: 650,
-                      color: textPrimary,
-                      letterSpacing: '-0.015em',
-                    }}
-                  >
-                    Everyday Sunnah, Worship &amp; Character
-                  </h2>
-                  <p style={{ margin: '4px 0 0', fontSize: 13, color: textMuted }}>
-                    Practical Prophetic guidance for daily devotion, family, livelihood, and character.
-                  </p>
-                </div>
+                <h2
+                  style={{
+                    margin: '0 0 12px',
+                    fontSize: 16,
+                    fontWeight: 600,
+                    color: textPrimary,
+                    letterSpacing: '-0.015em',
+                  }}
+                >
+                  Everyday Sunnah, worship &amp; character
+                </h2>
 
-                {/* 8 Sleek Left-Accent-Bar Cards (2-col mobile / 4-col desktop) */}
+                {/* 8 Topic Cards (2-col mobile / 4-col desktop) */}
                 <div
                   style={{
                     display: 'grid',
                     gridTemplateColumns: isMobile
                       ? 'repeat(2, minmax(0, 1fr))'
                       : 'repeat(4, minmax(0, 1fr))',
-                    gap: 10,
+                    gap: 12,
                   }}
                 >
                   {search.portion2Topics.map((topic) => (
@@ -838,10 +822,9 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       }
                       style={{
                         minHeight: 78,
-                        padding: '12px 12px 12px 13px',
-                        borderRadius: 10,
+                        padding: 12,
+                        borderRadius: 12,
                         border: `1px solid ${border}`,
-                        borderInlineStart: `3px solid ${topic.accent_color}`,
                         backgroundColor: surfaceBg,
                         color: textPrimary,
                         cursor: 'pointer',
@@ -849,12 +832,12 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'space-between',
-                        gap: 6,
+                        gap: 8,
                       }}
                     >
                       <span
                         style={{
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: 600,
                           lineHeight: 1.32,
                           color: textPrimary,
@@ -866,7 +849,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                         dir="rtl"
                         lang="ur"
                         style={{
-                          fontSize: 12.5,
+                          fontSize: 13,
                           color: textMuted,
                           unicodeBidi: 'isolate',
                           alignSelf: 'flex-end',
@@ -881,22 +864,17 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
 
               {/* PORTION 3 — Browse Classical Collections (Sihah Sitta) */}
               <section data-testid="hadith-portion-3" aria-label="Browse Classical Collections Sihah Sitta">
-                <div style={{ marginBottom: 12 }}>
-                  <h2
-                    style={{
-                      margin: 0,
-                      fontSize: 16.5,
-                      fontWeight: 650,
-                      color: textPrimary,
-                      letterSpacing: '-0.015em',
-                    }}
-                  >
-                    Browse Classical Collections (Sihah Sitta)
-                  </h2>
-                  <p style={{ margin: '4px 0 0', fontSize: 13, color: textMuted }}>
-                    Browse the six canonical books chapter by chapter with classical Sunni verification.
-                  </p>
-                </div>
+                <h2
+                  style={{
+                    margin: '0 0 12px',
+                    fontSize: 16,
+                    fontWeight: 600,
+                    color: textPrimary,
+                    letterSpacing: '-0.015em',
+                  }}
+                >
+                  Browse classical collections (Sihah Sitta)
+                </h2>
 
                 {/* Vertical Classical Book Covers Shelf */}
                 <div
@@ -933,13 +911,13 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                         style={{
                           position: 'relative',
                           minHeight: 148,
-                          padding: 14,
+                          padding: 16,
                           borderRadius: 12,
                           border: `1px solid ${border}`,
                           backgroundColor: surfaceBg,
                           color: textPrimary,
-                          cursor: locked ? 'default' : 'pointer',
-                          opacity: locked ? 0.68 : 1,
+                          cursor: locked ? 'not-allowed' : 'pointer',
+                          opacity: locked ? 0.5 : 1,
                           textAlign: 'start',
                           display: 'flex',
                           flexDirection: 'row',
@@ -960,7 +938,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                               borderRadius: 6,
                               objectFit: 'cover',
                               flexShrink: 0,
-                              boxShadow: '0 6px 14px rgba(0,0,0,0.38)',
+                              boxShadow: ENCORE.shadowMd,
                             }}
                           />
                         ) : null}
@@ -991,7 +969,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                               fontFamily: ARABIC_FONT,
                               fontSize: 18,
                               lineHeight: 1.35,
-                              color: book.cover_accent_color,
+                              color: textPrimary,
                               unicodeBidi: 'isolate',
                             }}
                           >
@@ -1002,14 +980,12 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                             <span
                               data-testid={`hadith-book-soon-${book.slug}`}
                               style={{
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: 600,
-                                padding: '2px 7px',
-                                borderRadius: 5,
+                                padding: '2px 8px',
+                                borderRadius: 6,
                                 border: `1px solid ${border}`,
-                                backgroundColor: isLight
-                                  ? 'rgba(17,18,18,0.04)'
-                                  : 'rgba(255,255,255,0.06)',
+                                backgroundColor: ENCORE.bgSurface,
                                 color: textMuted,
                                 whiteSpace: 'nowrap',
                                 flexShrink: 0,
@@ -1023,8 +999,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                           <div
                             style={{
-                              fontSize: 14.5,
-                              fontWeight: 650,
+                              fontSize: 14,
+                              fontWeight: 600,
                               color: textPrimary,
                               lineHeight: 1.3,
                             }}
@@ -1046,8 +1022,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                           <div
                             style={{
                               marginTop: 4,
-                              fontSize: 11.5,
-                              color: locked ? textMuted : isLight ? '#0F766E' : '#5EEAD4',
+                              fontSize: 12,
+                              color: locked ? textMuted : textSecondary,
                               fontWeight: 500,
                               fontVariantNumeric: 'tabular-nums',
                             }}
@@ -1071,12 +1047,12 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                                 search.activeLang !== 'ur' &&
                                 !matchingEdition;
                               if (locked) {
-                                return `${countToDisplay.toLocaleString()} narrations · Wave 2`;
+                                return `${countToDisplay.toLocaleString()} narrations`;
                               }
                               if (langPending) {
                                 return `${countToDisplay.toLocaleString()} narrations · ${VERIFIED_TRANSLATION_PENDING_NOTE}`;
                               }
-                              return `${countToDisplay.toLocaleString()} narrations · Browse chapters →`;
+                              return `${countToDisplay.toLocaleString()} narrations · Browse chapters`;
                             })()}
                           </div>
                         </div>
@@ -1091,14 +1067,14 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
             /* ACTIVE SEARCH / FILTER RESULTS STATE */
             <section
               data-testid="hadith-results-section"
-              style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+              style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
             >
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 10,
+                  gap: 12,
                   flexWrap: 'wrap',
                 }}
               >
@@ -1115,24 +1091,20 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     : search.activeTopic?.label_en ||
                       search.activeBook?.title_en ||
                       portionLabel ||
-                      'Filtered Narrations'}
+                      'Filtered narrations'}
                 </h2>
 
                 {!search.loading && search.exactCitationMatched && (
                   <span
                     data-testid="hadith-exact-citation-badge"
                     style={{
-                      fontSize: 11.5,
+                      fontSize: 12,
                       fontWeight: 600,
-                      padding: '2px 9px',
+                      padding: '2px 8px',
                       borderRadius: 6,
-                      color: isLight ? '#047857' : '#6EE7B7',
-                      backgroundColor: isLight
-                        ? 'rgba(16, 185, 129, 0.09)'
-                        : 'rgba(16, 185, 129, 0.14)',
-                      border: `1px solid ${
-                        isLight ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.28)'
-                      }`,
+                      color: ENCORE.stateSuccess,
+                      backgroundColor: ENCORE.stateSuccessSurface,
+                      border: `1px solid ${ENCORE.stateSuccess}`,
                     }}
                   >
                     Exact Hadith citation matched
@@ -1159,7 +1131,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                 <div
                   data-testid="hadith-empty-state"
                   style={{
-                    padding: '36px 20px',
+                    padding: '32px 20px',
                     borderRadius: 12,
                     backgroundColor: surfaceBg,
                     border: `1px solid ${border}`,
@@ -1170,14 +1142,14 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     gap: 12,
                   }}
                 >
-                  <div style={{ fontSize: 15.5, fontWeight: 600, color: textPrimary }}>
+                  <div style={{ fontSize: 16, fontWeight: 600, color: textPrimary }}>
                     No verified narration matched your search
                   </div>
                   <p
                     style={{
                       margin: 0,
                       maxWidth: 460,
-                      fontSize: 13.5,
+                      fontSize: 14,
                       color: textSecondary,
                       lineHeight: 1.6,
                     }}
@@ -1185,14 +1157,14 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     Try searching by book and number (such as “Bukhari 1”), simpler English, Urdu, or
                     Roman Urdu keywords, or clearing active filters.
                   </p>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                     <button
                       type="button"
                       data-testid="hadith-empty-clear-btn"
                       onClick={search.clearAll}
                       style={{
-                        minHeight: 38,
-                        padding: '0 14px',
+                        minHeight: 40,
+                        padding: '0 16px',
                         borderRadius: 8,
                         border: `1px solid ${border}`,
                         backgroundColor: 'transparent',
@@ -1208,20 +1180,18 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       type="button"
                       onClick={() => setDrawerOpen(true)}
                       style={{
-                        minHeight: 38,
-                        padding: '0 14px',
+                        minHeight: 40,
+                        padding: '0 16px',
                         borderRadius: 8,
                         border: `1px solid ${accent}`,
-                        backgroundColor: isLight
-                          ? 'rgba(20,184,166,0.1)'
-                          : 'rgba(20,184,166,0.16)',
-                        color: isLight ? '#0F766E' : '#5EEAD4',
+                        backgroundColor: accent,
+                        color: ENCORE.accentOnPrimary,
                         fontSize: 13,
                         fontWeight: 600,
                         cursor: 'pointer',
                       }}
                     >
-                      Browse Collections &amp; Topics
+                      Browse collections &amp; topics
                     </button>
                   </div>
                 </div>
@@ -1243,7 +1213,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                   ))}
 
                   {search.hasMore && (
-                    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 6 }}>
+                    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 8 }}>
                       <button
                         type="button"
                         data-testid="hadith-load-more-btn"
@@ -1251,15 +1221,15 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                         onClick={search.loadMore}
                         style={{
                           minHeight: 40,
-                          padding: '0 18px',
-                          borderRadius: 9,
+                          padding: '0 20px',
+                          borderRadius: 8,
                           border: `1px solid ${border}`,
                           backgroundColor: surfaceBg,
                           color: textPrimary,
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: 500,
-                          cursor: search.loadingMore ? 'default' : 'pointer',
-                          opacity: search.loadingMore ? 0.6 : 1,
+                          cursor: search.loadingMore ? 'not-allowed' : 'pointer',
+                          opacity: search.loadingMore ? 0.5 : 1,
                         }}
                       >
                         {search.loadingMore ? 'Loading more…' : 'Load more narrations'}

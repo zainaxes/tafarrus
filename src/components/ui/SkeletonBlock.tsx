@@ -49,7 +49,7 @@ export const CategoryPageSkeleton: React.FC<{ isDesktop?: boolean }> = ({
       style={{
         minHeight: '72vh',
         backgroundColor: LAWAIH_TOKENS.bgCanvas,
-        padding: isDesktop ? '28px 24px 48px' : '18px 16px 120px',
+        padding: isDesktop ? '28px 24px 48px' : '16px 16px 120px',
         display: 'flex',
         flexDirection: 'column',
         gap: 28,
@@ -65,7 +65,7 @@ export const CategoryPageSkeleton: React.FC<{ isDesktop?: boolean }> = ({
           backgroundColor: LAWAIH_TOKENS.bgBase,
           display: 'flex',
           alignItems: 'flex-end',
-          gap: isDesktop ? 24 : 14,
+          gap: isDesktop ? 24 : 16,
           boxSizing: 'border-box',
         }}
       >
@@ -80,8 +80,8 @@ export const CategoryPageSkeleton: React.FC<{ isDesktop?: boolean }> = ({
             minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
-            gap: 10,
-            paddingBottom: 6,
+            gap: 12,
+            paddingBottom: 8,
           }}
         >
           <SkeletonBlock width={84} height={12} borderRadius={4} />
@@ -96,7 +96,7 @@ export const CategoryPageSkeleton: React.FC<{ isDesktop?: boolean }> = ({
 
       {/* 2 rows of 4 card placeholders */}
       {[0, 1].map((rowIdx) => (
-        <div key={rowIdx} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div key={rowIdx} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <SkeletonBlock width={180} height={22} borderRadius={6} />
           <div
             style={{
@@ -111,7 +111,7 @@ export const CategoryPageSkeleton: React.FC<{ isDesktop?: boolean }> = ({
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 10,
+                  gap: 8,
                   minWidth: 0,
                 }}
               >
@@ -140,7 +140,7 @@ export const ToolPageSkeleton: React.FC<{ isDesktop?: boolean }> = ({
     style={{
       minHeight: '72vh',
       backgroundColor: LAWAIH_TOKENS.bgCanvas,
-      padding: isDesktop ? '28px 24px 48px' : '18px 16px 120px',
+      padding: isDesktop ? '28px 24px 48px' : '16px 16px 120px',
       maxWidth: 1120,
       margin: '0 auto',
       width: '100%',
@@ -150,7 +150,7 @@ export const ToolPageSkeleton: React.FC<{ isDesktop?: boolean }> = ({
       boxSizing: 'border-box',
     }}
   >
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <SkeletonBlock width={96} height={12} borderRadius={4} />
       <SkeletonBlock width={isDesktop ? 280 : '70%'} height={32} borderRadius={8} />
       <SkeletonBlock width={isDesktop ? 420 : '88%'} height={14} borderRadius={4} />
@@ -160,7 +160,7 @@ export const ToolPageSkeleton: React.FC<{ isDesktop?: boolean }> = ({
       style={{
         display: 'grid',
         gridTemplateColumns: isDesktop ? 'minmax(0, 1.35fr) minmax(0, 1fr)' : '1fr',
-        gap: 18,
+        gap: 16,
       }}
     >
       <div
@@ -170,12 +170,12 @@ export const ToolPageSkeleton: React.FC<{ isDesktop?: boolean }> = ({
           backgroundColor: LAWAIH_TOKENS.bgBase,
           display: 'flex',
           flexDirection: 'column',
-          gap: 14,
+          gap: 12,
         }}
       >
         <SkeletonBlock width="45%" height={16} borderRadius={4} />
-        <SkeletonBlock width="100%" height={180} borderRadius={10} />
-        <div style={{ display: 'flex', gap: 10 }}>
+        <SkeletonBlock width="100%" height={180} borderRadius={8} />
+        <div style={{ display: 'flex', gap: 8 }}>
           <SkeletonBlock width="50%" height={42} borderRadius={8} />
           <SkeletonBlock width="50%" height={42} borderRadius={8} />
         </div>
@@ -211,7 +211,7 @@ export const ClipsPageSkeleton: React.FC = () => (
     style={{
       position: 'fixed',
       inset: 0,
-      backgroundColor: '#0A0B0C',
+      backgroundColor: LAWAIH_TOKENS.bgVoid,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -231,9 +231,9 @@ export const ClipsPageSkeleton: React.FC = () => (
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: 18,
+        padding: 16,
         boxSizing: 'border-box',
-        border: '1px solid rgba(229, 229, 231, 0.08)',
+        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
       }}
     >
       {/* Top pills placeholder */}
@@ -243,17 +243,17 @@ export const ClipsPageSkeleton: React.FC = () => (
       </div>
 
       {/* Center artwork / waveform placeholder */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
         <SkeletonBlock width={88} height={88} borderRadius="50%" />
         <SkeletonBlock width="68%" height={14} borderRadius={4} />
         <SkeletonBlock width="46%" height={12} borderRadius={4} />
       </div>
 
       {/* Bottom metadata bar placeholder */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <SkeletonBlock width={36} height={36} borderRadius="50%" />
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <SkeletonBlock width="70%" height={14} borderRadius={4} />
             <SkeletonBlock width="45%" height={11} borderRadius={4} />
           </div>

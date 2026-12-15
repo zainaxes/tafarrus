@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import type { TadabburColorScheme } from '../tadabburState';
 import { useContinueStrip, useSavedHadiths } from '../vaults/useTadabburVaults';
 
@@ -18,22 +19,19 @@ export interface HadithPlaceholderShellProps {
   onNavigateRelative: (relativePath: string) => void;
 }
 
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
-
 export const HadithPlaceholderShell: React.FC<HadithPlaceholderShellProps> = ({
-  theme,
+  theme: _theme,
   bookSlug,
   hadithNumber,
   onBackToHub,
   onNavigateRelative,
 }) => {
-  const isLight = theme === 'light';
-  const bg = isLight ? '#FAF9F6' : '#141416';
-  const surface = isLight ? '#FFFFFF' : '#1C1D20';
-  const border = isLight ? 'rgba(17, 18, 18, 0.08)' : 'rgba(255, 255, 255, 0.08)';
-  const heading = isLight ? '#111212' : '#F4F4F5';
-  const secondary = isLight ? '#4E5252' : '#B3BABA';
-  const muted = isLight ? '#727676' : '#8E9696';
+  const bg = ENCORE.bgCanvas;
+  const surface = ENCORE.bgElevated;
+  const border = ENCORE.borderSubtle;
+  const heading = ENCORE.textPrimary;
+  const secondary = ENCORE.textSecondary;
+  const muted = ENCORE.textSubdued;
 
   const savedHadiths = useSavedHadiths();
   const { snapshot } = useContinueStrip();
@@ -48,7 +46,7 @@ export const HadithPlaceholderShell: React.FC<HadithPlaceholderShellProps> = ({
         overflowY: 'auto',
         backgroundColor: bg,
         color: heading,
-        fontFamily: SANS_FONT,
+        fontFamily: ENCORE.fontSans,
         padding: '20px clamp(16px, 4vw, 32px) calc(24px + env(safe-area-inset-bottom, 0px))',
         boxSizing: 'border-box',
       }}
@@ -71,9 +69,9 @@ export const HadithPlaceholderShell: React.FC<HadithPlaceholderShellProps> = ({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 height: 36,
-                padding: '0 10px 0 6px',
+                padding: '0 12px 0 8px',
                 borderRadius: 8,
                 border: `1px solid ${border}`,
                 background: 'transparent',
@@ -87,7 +85,7 @@ export const HadithPlaceholderShell: React.FC<HadithPlaceholderShellProps> = ({
               <span aria-hidden="true">←</span>
               <span>Tadabbur</span>
             </button>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: heading }}>
+            <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: heading }}>
               Hadith
             </h1>
           </div>
@@ -97,13 +95,13 @@ export const HadithPlaceholderShell: React.FC<HadithPlaceholderShellProps> = ({
             data-testid="hadith-shell-open-saved"
             onClick={() => onNavigateRelative('/saved/hadith')}
             style={{
-              height: 34,
+              height: 36,
               padding: '0 12px',
               borderRadius: 8,
               border: `1px solid ${border}`,
               backgroundColor: surface,
               color: secondary,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 500,
               cursor: 'pointer',
               fontVariantNumeric: 'tabular-nums',
@@ -116,24 +114,24 @@ export const HadithPlaceholderShell: React.FC<HadithPlaceholderShellProps> = ({
 
         <section
           style={{
-            padding: '28px 24px',
+            padding: '32px 24px',
             borderRadius: 12,
             border: `1px solid ${border}`,
             backgroundColor: surface,
             display: 'flex',
             flexDirection: 'column',
-            gap: 10,
+            gap: 12,
           }}
         >
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: heading }}>
-            Prophetic Traditions Library
+          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: heading }}>
+            Prophetic traditions library
           </h2>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: secondary, maxWidth: 580 }}>
-            Verified Sihah Sitta collections, chapter browsing, and classical Sunni gradings mount cleanly here in the next release.
+            Sihah Sitta collections, chapter browsing, and classical Sunni gradings will be available in the next release.
           </p>
           {bookSlug && hadithNumber ? (
             <p style={{ margin: '4px 0 0', fontSize: 13, color: muted }}>
-              Requested deep link: {bookSlug} · Hadith #{hadithNumber}
+              Requested Hadith: {bookSlug} · #{hadithNumber}
             </p>
           ) : snapshot.hadith.hasProgress ? (
             <p style={{ margin: '4px 0 0', fontSize: 13, color: muted }}>

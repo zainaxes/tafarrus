@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, View, Text } from 'react-native';
 import { useLawaihGuide } from '../../context/LawaihGuideContext';
-import { TADABBUR_PALETTE, type TadabburColorScheme } from './tadabburState';
+import { type TadabburColorScheme } from './tadabburState';
+import { getResolvedPalette, LAWAIH_TOKENS } from '../../theme/tokens';
 
 export interface TadabburGuideSpaceProps {
   theme: TadabburColorScheme;
 }
 
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
-const ARABIC_FONT = "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
+const SANS_FONT = LAWAIH_TOKENS.fontSans;
+const ARABIC_FONT = LAWAIH_TOKENS.fontArabic;
+const BTN_TRANSITION = 'background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms cubic-bezier(0.2, 0, 0, 1)';
 
 const QUICK_STARTERS = [
   'Explain Surah Al-Fatihah 1:5 per Khazain-ul-Irfan',
@@ -17,7 +19,7 @@ const QUICK_STARTERS = [
 ];
 
 export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme }) => {
-  const palette = TADABBUR_PALETTE[theme];
+  const palette = getResolvedPalette(theme);
   const {
     messages,
     attachedContext,
@@ -44,8 +46,8 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
 
   if (Platform.OS !== 'web') {
     return (
-      <View style={{ flex: 1, backgroundColor: palette.bg, padding: 20 }}>
-        <Text style={{ color: palette.text, fontSize: 16 }}>Taffarus Guide</Text>
+      <View style={{ flex: 1, backgroundColor: palette.bgCanvas, padding: 20 }}>
+        <Text style={{ color: palette.textPrimary, fontSize: 16 }}>Taffarus Guide</Text>
       </View>
     );
   }
@@ -56,8 +58,8 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
       style={{
         flex: 1,
         height: '100%',
-        backgroundColor: palette.bg,
-        color: palette.text,
+        backgroundColor: palette.bgCanvas,
+        color: palette.textPrimary,
         fontFamily: SANS_FONT,
         display: 'flex',
         flexDirection: 'column',
@@ -76,7 +78,7 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
-          gap: 18,
+          gap: 16,
         }}
       >
         {messages.length === 0 ? (
@@ -90,7 +92,7 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
               padding: '32px 0',
             }}
           >
-            <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em', color: palette.text }}>
+            <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em', color: palette.textPrimary }}>
               Taffarus Guide
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
@@ -100,13 +102,14 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
                   type="button"
                   onClick={() => void sendMessage(q)}
                   style={{
-                    padding: '8px 13px',
+                    padding: '8px 12px',
                     borderRadius: 8,
-                    border: `1px solid ${palette.border}`,
-                    backgroundColor: palette.surface,
+                    border: `1px solid ${palette.borderSubtle}`,
+                    backgroundColor: palette.bgSurface,
                     color: palette.textSecondary,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     cursor: 'pointer',
+                    transition: BTN_TRANSITION,
                   }}
                 >
                   {q}
@@ -123,9 +126,10 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: palette.textMuted,
+                  color: palette.textSubdued,
                   fontSize: 12,
                   cursor: 'pointer',
+                  transition: BTN_TRANSITION,
                 }}
               >
                 Clear
@@ -140,19 +144,19 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: isUser ? 'flex-end' : 'flex-start',
-                    gap: 6,
+                    gap: 8,
                   }}
                 >
                   {m.context ? (
                     <div
                       style={{
                         maxWidth: '85%',
-                        padding: '6px 10px',
+                        padding: '8px 12px',
                         borderRadius: 6,
-                        border: `1px solid ${palette.border}`,
-                        backgroundColor: palette.surface,
-                        fontSize: 11.5,
-                        color: palette.textMuted,
+                        border: `1px solid ${palette.borderSubtle}`,
+                        backgroundColor: palette.bgSurface,
+                        fontSize: 12,
+                        color: palette.textSubdued,
                       }}
                     >
                       {m.context.label}
@@ -162,12 +166,12 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
                     dir="auto"
                     style={{
                       maxWidth: isUser ? '78%' : '100%',
-                      padding: isUser ? '10px 14px' : '4px 0',
-                      borderRadius: isUser ? 10 : 0,
-                      backgroundColor: isUser ? palette.surface : 'transparent',
-                      border: isUser ? `1px solid ${palette.border}` : 'none',
-                      color: m.error ? palette.dangerText : palette.text,
-                      fontSize: 14.5,
+                      padding: isUser ? '12px 16px' : '4px 0',
+                      borderRadius: isUser ? 12 : 0,
+                      backgroundColor: isUser ? palette.bgSurface : 'transparent',
+                      border: isUser ? `1px solid ${palette.borderSubtle}` : 'none',
+                      color: m.error ? palette.stateDanger : palette.textPrimary,
+                      fontSize: 14,
                       lineHeight: 1.75,
                       whiteSpace: 'pre-wrap',
                       wordBreak: 'break-word',
@@ -188,7 +192,7 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
         style={{
           width: '100%',
           maxWidth: 740,
-          padding: '10px 24px 18px',
+          padding: '12px 24px 16px',
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
@@ -202,16 +206,16 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: 10,
-              padding: '7px 12px',
+              gap: 12,
+              padding: '8px 12px',
               borderRadius: 8,
-              backgroundColor: palette.surface,
+              backgroundColor: palette.bgSurface,
               border: `1px solid ${palette.borderStrong}`,
               fontSize: 12,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-              <span style={{ color: palette.accentText, fontWeight: 600, whiteSpace: 'nowrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+              <span style={{ color: palette.textPrimary, fontWeight: 600, whiteSpace: 'nowrap' }}>
                 {attachedContext.reference}
               </span>
               {attachedContext.arabic ? (
@@ -237,9 +241,11 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: palette.textMuted,
+                color: palette.textSubdued,
                 fontSize: 16,
                 cursor: 'pointer',
+                padding: '4px 8px',
+                transition: BTN_TRANSITION,
               }}
             >
               ×
@@ -252,15 +258,17 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            padding: '6px 8px 6px 14px',
-            borderRadius: 10,
-            backgroundColor: palette.surface,
+            padding: '8px 8px 8px 16px',
+            borderRadius: 12,
+            backgroundColor: palette.bgSurface,
             border: `1px solid ${palette.borderStrong}`,
           }}
         >
           <input
             type="text"
             data-testid="guide-space-input"
+            aria-label="Ask Taffarus Guide"
+            autoComplete="off"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -275,9 +283,8 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
               height: 36,
               border: 'none',
               background: 'transparent',
-              color: palette.text,
+              color: palette.textPrimary,
               fontSize: 14,
-              outline: 'none',
             }}
           />
           {isStreaming ? (
@@ -290,10 +297,11 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
                 borderRadius: 6,
                 border: `1px solid ${palette.borderStrong}`,
                 backgroundColor: 'transparent',
-                color: palette.text,
+                color: palette.textPrimary,
                 fontSize: 12,
                 fontWeight: 500,
                 cursor: 'pointer',
+                transition: BTN_TRANSITION,
               }}
             >
               Stop
@@ -306,14 +314,16 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
               onClick={() => void submit()}
               style={{
                 height: 32,
-                padding: '0 14px',
+                padding: '0 16px',
                 borderRadius: 6,
                 border: `1px solid ${palette.borderStrong}`,
-                backgroundColor: draft.trim() ? palette.text : 'transparent',
-                color: draft.trim() ? palette.bg : palette.textMuted,
-                fontSize: 12.5,
+                backgroundColor: draft.trim() ? palette.accentPrimary : 'transparent',
+                color: draft.trim() ? palette.accentOnPrimary : palette.textSubdued,
+                fontSize: 13,
                 fontWeight: 600,
-                cursor: draft.trim() ? 'pointer' : 'default',
+                opacity: draft.trim() ? 1 : 0.45,
+                cursor: draft.trim() ? 'pointer' : 'not-allowed',
+                transition: BTN_TRANSITION,
               }}
             >
               Send
@@ -321,7 +331,7 @@ export const TadabburGuideSpace: React.FC<TadabburGuideSpaceProps> = ({ theme })
           )}
         </div>
 
-        <div style={{ fontSize: 11, color: palette.textMuted, textAlign: 'center' }}>
+        <div style={{ fontSize: 11, color: palette.textSubdued, textAlign: 'center' }}>
           Verified Sunni sources only · Consult a qualified Mufti for rulings.
         </div>
       </div>

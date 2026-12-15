@@ -22,7 +22,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate }) => {
       aria-label="Taffarus Footer"
       style={{
         backgroundColor: LAWAIH_TOKENS.bgCanvas,
-        borderTop: '1px solid rgba(229, 229, 231, 0.06)',
+        borderTop: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
         padding: '24px 24px 36px',
         display: 'flex',
         flexWrap: 'wrap',
@@ -37,17 +37,17 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate }) => {
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
-          gap: '10px 20px',
+          gap: '8px 20px',
         }}
       >
         <a
-          href="https://creator.taffarus.com/dashboard"
+          href="https://creator.taffarus.com/"
           target="_blank"
           rel="noopener noreferrer"
           className="encore-link-hover"
           style={{
             color: LAWAIH_TOKENS.textSubdued,
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: 500,
             textDecoration: 'none',
           }}
@@ -66,7 +66,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate }) => {
             }}
             style={{
               color: LAWAIH_TOKENS.textSubdued,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 500,
               textDecoration: 'none',
             }}

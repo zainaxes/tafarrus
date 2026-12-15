@@ -310,7 +310,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
           setStatusMessage(null);
         } catch {
           await stopAudioPlayback();
-          setStatusMessage(`Playback blocked by browser autoplay policy — tap Recite again for ${label}.`);
+          setStatusMessage(`Playback blocked by browser autoplay policy. Tap Recite again for ${label}.`);
         }
       } else {
         setStatusMessage(`Audio playback requires a media-capable browser environment.`);
@@ -439,7 +439,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
     if (bridge.shareLink) {
       await bridge.shareLink({ title: `Surah ${ayah.surah} Ayah ${ayah.ayah}`, url: safe.url });
     }
-    setStatusMessage('Prepared share link (private personal notes are never included).');
+    setStatusMessage('Share link prepared. Personal notes are not included.');
   };
 
   const handleSubmitReport = async () => {
@@ -521,7 +521,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
           borderBottomColor: palette.border,
           backgroundColor: palette.elevated,
           paddingHorizontal: 16,
-          paddingVertical: 10,
+          paddingVertical: 12,
         }}
       >
         <View
@@ -536,7 +536,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
             gap: 8,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Back"
@@ -557,7 +557,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 borderColor: palette.border,
               }}
             >
-              <Text style={{ color: palette.text, fontSize: 15 }}>←</Text>
+              <Text style={{ color: palette.text, fontSize: 16 }}>←</Text>
             </Pressable>
 
             <Pressable
@@ -577,7 +577,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 backgroundColor: overlay === 'surah_picker' ? palette.selection : palette.surface,
               }}
             >
-              <Text style={{ color: palette.text, fontSize: 15, fontWeight: '600' }}>
+              <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
                 {activePack ? `${activePack.surah}. ${activePack.name_en} ▾` : `Surah ${activeSurah} ▾`}
               </Text>
               <Text style={{ color: palette.muted, fontSize: 11 }}>
@@ -590,7 +590,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
             </Pressable>
           </View>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Switch between Quran and Hadith"
@@ -619,7 +619,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               onPress={() => void updatePref({ view_mode: prefs.view_mode === 'beginner' ? 'deep' : 'beginner' })}
               style={{
                 minHeight: READER_LAYOUT.minTouchTarget,
-                paddingHorizontal: 10,
+                paddingHorizontal: 12,
                 justifyContent: 'center',
                 borderRadius: 6,
                 borderWidth: 1,
@@ -638,7 +638,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               onPress={() => setOverlay(overlay === 'saved' ? 'none' : 'saved')}
               style={{
                 minHeight: READER_LAYOUT.minTouchTarget,
-                paddingHorizontal: 10,
+                paddingHorizontal: 12,
                 justifyContent: 'center',
                 borderRadius: 6,
                 borderWidth: 1,
@@ -655,7 +655,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               onPress={() => setOverlay(overlay === 'offline' ? 'none' : 'offline')}
               style={{
                 minHeight: READER_LAYOUT.minTouchTarget,
-                paddingHorizontal: 10,
+                paddingHorizontal: 12,
                 justifyContent: 'center',
                 borderRadius: 6,
                 borderWidth: 1,
@@ -672,7 +672,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               onPress={() => setOverlay(overlay === 'settings' ? 'none' : 'settings')}
               style={{
                 minHeight: READER_LAYOUT.minTouchTarget,
-                paddingHorizontal: 10,
+                paddingHorizontal: 12,
                 justifyContent: 'center',
                 borderRadius: 6,
                 borderWidth: 1,
@@ -770,7 +770,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 borderColor: palette.dangerBorder,
                 borderRadius: 8,
                 padding: 20,
-                gap: 10,
+                gap: 12,
               }}
             >
               <Text style={{ color: palette.dangerText, fontSize: 16, fontWeight: '600' }}>
@@ -790,7 +790,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   borderColor: palette.border,
                   borderRadius: 8,
                   padding: 16,
-                  gap: 6,
+                  gap: 8,
                 }}
               >
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
@@ -805,7 +805,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   <Text
                     style={{
                       color: palette.accent,
-                      fontSize: 26,
+                      fontSize: 24,
                       fontFamily: ARABIC_FONT,
                       letterSpacing: 0,
                     }}
@@ -822,7 +822,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
 
               {/* Uncounted Bismillah header for all Surahs except Surah 1 (counted as ayah 1) and Surah 9 */}
               {activePack.requires_bismillah_header ? (
-                <View style={{ paddingVertical: 10, alignItems: 'center' }}>
+                <View style={{ paddingVertical: 12, alignItems: 'center' }}>
                   <Text
                     style={{
                       color: palette.text,
@@ -860,7 +860,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     accessibilityRole="button"
                     accessibilityLabel="Dismiss selection hint"
                     onPress={() => void updatePref({ dismissed_selection_hint: true })}
-                    style={{ minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' }}
+                    style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' }}
                   >
                     <Text style={{ color: palette.accent, fontSize: 13, fontWeight: '600' }}>Got it</Text>
                   </Pressable>
@@ -904,14 +904,14 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     }}
                   >
                     {/* Ayah header bar */}
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                       <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={`Open study sheet for Ayah ${ayah.key}`}
                         onPress={() => handleSelectAyah(ayah)}
                         style={{
                           minHeight: 44,
-                          paddingHorizontal: 10,
+                          paddingHorizontal: 12,
                           justifyContent: 'center',
                           borderRadius: 6,
                           backgroundColor: isSelectedAyah ? palette.selection : palette.elevated,
@@ -926,14 +926,14 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                         </Text>
                       </Pressable>
 
-                      <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+                      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
                         <Pressable
                           accessibilityRole="button"
                           accessibilityLabel={isThisPlaying ? `Stop reciting ${ayah.key}` : `Recite Ayah ${ayah.key}`}
                           onPress={() => void handleReciteAyah(ayah)}
                           style={{
                             minHeight: 44,
-                            paddingHorizontal: 10,
+                            paddingHorizontal: 12,
                             justifyContent: 'center',
                             borderRadius: 6,
                             borderWidth: 1,
@@ -952,7 +952,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                           onPress={() => void handleToggleBookmark(ayah.key)}
                           style={{
                             minHeight: 44,
-                            paddingHorizontal: 10,
+                            paddingHorizontal: 12,
                             justifyContent: 'center',
                             borderRadius: 6,
                             borderWidth: 1,
@@ -970,7 +970,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                           onPress={() => void handleShareAyah(ayah)}
                           style={{
                             minHeight: 44,
-                            paddingHorizontal: 10,
+                            paddingHorizontal: 12,
                             justifyContent: 'center',
                             borderRadius: 6,
                             borderWidth: 1,
@@ -1004,7 +1004,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                             onPress={() => handleSelectWord(ayah, word)}
                             style={{
                               minHeight: 44,
-                              paddingHorizontal: 6,
+                              paddingHorizontal: 8,
                               paddingVertical: 4,
                               borderRadius: 6,
                               backgroundColor: isWordActive ? palette.selection : 'transparent',
@@ -1037,7 +1037,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     </View>
 
                     {/* Inline Kanzul Iman Urdu & English Translations */}
-                    <View style={{ gap: 10 }}>
+                    <View style={{ gap: 12 }}>
                       {ayah.translations.map((tr) => {
                         const isUr = tr.language === 'ur';
                         return (
@@ -1075,7 +1075,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   alignItems: 'center',
                   paddingTop: 12,
                   paddingBottom: 24,
-                  gap: 10,
+                  gap: 12,
                 }}
               >
                 <Pressable
@@ -1084,7 +1084,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   onPress={() => navigateToSurah(activeSurah - 1)}
                   style={{
                     minHeight: 44,
-                    paddingHorizontal: 14,
+                    paddingHorizontal: 16,
                     justifyContent: 'center',
                     borderRadius: 6,
                     borderWidth: 1,
@@ -1092,7 +1092,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     opacity: activeSurah <= 1 ? 0.4 : 1,
                   }}
                 >
-                  <Text style={{ color: palette.text, fontSize: 13 }}>← Previous Surah</Text>
+                  <Text style={{ color: palette.text, fontSize: 13 }}>Previous Surah</Text>
                 </Pressable>
 
                 <Pressable
@@ -1100,7 +1100,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   onPress={() => setOverlay('surah_picker')}
                   style={{
                     minHeight: 44,
-                    paddingHorizontal: 14,
+                    paddingHorizontal: 16,
                     justifyContent: 'center',
                     borderRadius: 6,
                     borderWidth: 1,
@@ -1117,7 +1117,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   onPress={() => navigateToSurah(activeSurah + 1)}
                   style={{
                     minHeight: 44,
-                    paddingHorizontal: 14,
+                    paddingHorizontal: 16,
                     justifyContent: 'center',
                     borderRadius: 6,
                     borderWidth: 1,
@@ -1125,7 +1125,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     opacity: activeSurah >= 114 ? 0.4 : 1,
                   }}
                 >
-                  <Text style={{ color: palette.text, fontSize: 13 }}>Next Surah →</Text>
+                  <Text style={{ color: palette.text, fontSize: 13 }}>Next Surah</Text>
                 </Pressable>
               </View>
             </>
@@ -1136,12 +1136,12 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
       {/* Surah 1-114 Picker overlay */}
       {overlay === 'surah_picker' ? (
         <View style={{ borderTopWidth: 1, borderTopColor: palette.accent, backgroundColor: palette.elevated, padding: 16, maxHeight: '65%' }}>
-          <View style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center', gap: 10, flex: 1 }}>
+          <View style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center', gap: 12, flex: 1 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
                 Choose Surah (114 Surahs · 6,236 Ayahs)
               </Text>
-              <Pressable accessibilityRole="button" onPress={() => setOverlay('none')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 }}>
+              <Pressable accessibilityRole="button" onPress={() => setOverlay('none')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
                 <Text style={{ color: palette.accent, fontSize: 14 }}>Close</Text>
               </Pressable>
             </View>
@@ -1156,7 +1156,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 style={{
                   flex: 1,
                   minHeight: 44,
-                  paddingHorizontal: 10,
+                  paddingHorizontal: 12,
                   borderRadius: 6,
                   borderWidth: 1,
                   borderColor: palette.border,
@@ -1183,7 +1183,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
             </View>
 
             <ScrollView style={{ maxHeight: 340 }}>
-              <View style={{ gap: 6 }}>
+              <View style={{ gap: 8 }}>
                 {filteredSurahs.map((m) => {
                   const isCurrent = m.surah === activeSurah;
                   return (
@@ -1239,7 +1239,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
         >
           <View style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center', gap: 12 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-              <Text style={{ color: palette.text, fontSize: 15, fontWeight: '600' }}>
+              <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
                 Study Sheet · {selectedWord ? `Word ${selectedWord.id}` : `Ayah ${selectedAyah.key}`}
               </Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -1282,21 +1282,21 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => setOverlay('report')}
-                  style={{ minHeight: 44, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.muted, fontSize: 13 }}>Report</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => setOverlay('none')}
-                  style={{ minHeight: 44, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.text, fontSize: 13 }}>Close</Text>
                 </Pressable>
               </View>
             </View>
 
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {(['meaning', 'translation', 'tafseer', 'context', 'note'] as StudyTab[]).map((tab) => (
                 <Pressable
                   key={tab}
@@ -1335,7 +1335,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     <Text
                       style={{
                         color: palette.text,
-                        fontSize: 30,
+                        fontSize: 32,
                         lineHeight: 56,
                         textAlign: 'right',
                         fontFamily: ARABIC_FONT,
@@ -1351,7 +1351,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                         Transliteration: {selectedWord.transliteration}
                       </Text>
                     ) : null}
-                    <Text style={{ color: palette.text, fontSize: 15 }}>
+                    <Text style={{ color: palette.text, fontSize: 16 }}>
                       English: {selectedWord.meaning_en || (enrichingSurah ? 'Loading word meaning...' : 'Unavailable offline')}
                     </Text>
                     <Text
@@ -1404,7 +1404,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               ) : null}
 
               {studyTab === 'tafseer' ? (
-                <View style={{ gap: 14 }}>
+                <View style={{ gap: 16 }}>
                   {selectedAyah.commentaries.length === 0 ? (
                     <Text style={{ color: palette.muted, fontSize: 14 }}>
                       {enrichingSurah
@@ -1418,8 +1418,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                         <View
                           key={c.edition_id}
                           style={{
-                            gap: 6,
-                            paddingBottom: 10,
+                            gap: 8,
+                            paddingBottom: 12,
                             borderBottomWidth: 1,
                             borderBottomColor: palette.border,
                           }}
@@ -1447,7 +1447,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               ) : null}
 
               {studyTab === 'context' ? (
-                <View style={{ gap: 6 }}>
+                <View style={{ gap: 8 }}>
                   {selectedAyah.shan_e_nuzul.disposition === 'verified_present' ? (
                     <>
                       <Text style={{ color: palette.accent, fontSize: 12 }}>
@@ -1466,17 +1466,17 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               ) : null}
 
               {studyTab === 'note' ? (
-                <View style={{ gap: 10 }}>
+                <View style={{ gap: 12 }}>
                   <TextInput
                     accessibilityLabel={`Personal study note for ${selectedAyah.key}`}
                     value={noteDraft}
                     onChangeText={setNoteDraft}
                     multiline
-                    placeholder="Write a personal reflection (kept private and separate from content versions)..."
+                    placeholder="Write a personal reflection (kept private)..."
                     placeholderTextColor={palette.muted}
                     style={{
                       minHeight: 72,
-                      padding: 10,
+                      padding: 12,
                       borderRadius: 6,
                       borderWidth: 1,
                       borderColor: palette.border,
@@ -1515,7 +1515,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
             <View style={{ gap: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>Reader Settings, Reciter &amp; Waqf</Text>
-                <Pressable accessibilityRole="button" onPress={() => setOverlay('none')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 }}>
+                <Pressable accessibilityRole="button" onPress={() => setOverlay('none')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
                   <Text style={{ color: palette.accent, fontSize: 14 }}>Done</Text>
                 </Pressable>
               </View>
@@ -1569,9 +1569,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 </Pressable>
               </View>
 
-              <View style={{ gap: 6 }}>
+              <View style={{ gap: 8 }}>
                 <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>Reciter (EveryAyah Per-Ayah Audio)</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {EVERYAYAH_RECITERS.map((r) => (
                     <Pressable
                       key={r.id}
@@ -1610,18 +1610,18 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
       {overlay === 'saved' ? (
         <View style={{ borderTopWidth: 1, borderTopColor: palette.border, backgroundColor: palette.elevated, padding: 16, maxHeight: '55%' }}>
           <ScrollView style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center' }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
                 Saved Study ({notes.length} notes · {bookmarks.length} bookmarks)
               </Text>
-              <Pressable accessibilityRole="button" onPress={() => setOverlay('none')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 }}>
+              <Pressable accessibilityRole="button" onPress={() => setOverlay('none')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
                 <Text style={{ color: palette.accent, fontSize: 14 }}>Close</Text>
               </Pressable>
             </View>
             {notes.length === 0 && bookmarks.length === 0 ? (
               <Text style={{ color: palette.muted, fontSize: 14 }}>No personal notes or bookmarks saved yet.</Text>
             ) : (
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: 12 }}>
                 {bookmarks.map((b) => (
                   <Pressable
                     key={b.id}
@@ -1635,15 +1635,15 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                         bridge.openReference({ type: 'ayah', surahId: s, ayahNumber: a || 1 });
                       }
                     }}
-                    style={{ padding: 10, borderRadius: 6, borderWidth: 1, borderColor: palette.accent, backgroundColor: palette.surface }}
+                    style={{ padding: 12, borderRadius: 6, borderWidth: 1, borderColor: palette.accent, backgroundColor: palette.surface }}
                   >
                     <Text style={{ color: palette.accent, fontSize: 13, fontWeight: '600' }}>
-                      Bookmark · Ayah {b.ayah_key} →
+                      Bookmark · Ayah {b.ayah_key}
                     </Text>
                   </Pressable>
                 ))}
                 {notes.map((n) => (
-                  <View key={n.id} style={{ padding: 10, borderRadius: 6, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}>
+                  <View key={n.id} style={{ padding: 12, borderRadius: 6, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}>
                     <Text style={{ color: palette.accent, fontSize: 12 }}>{n.ayah_key} · v{n.version}</Text>
                     <Text style={{ color: palette.text, fontSize: 14, marginTop: 4 }}>{n.body}</Text>
                   </View>
@@ -1658,11 +1658,11 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
       {overlay === 'offline' ? (
         <View style={{ borderTopWidth: 1, borderTopColor: palette.border, backgroundColor: palette.elevated, padding: 16, maxHeight: '60%' }}>
           <ScrollView style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center' }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
                 Offline Packs &amp; Sources
               </Text>
-              <Pressable accessibilityRole="button" onPress={() => setOverlay('none')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 }}>
+              <Pressable accessibilityRole="button" onPress={() => setOverlay('none')} style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}>
                 <Text style={{ color: palette.accent, fontSize: 14 }}>Close</Text>
               </Pressable>
             </View>
@@ -1675,7 +1675,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 onPress={() => void handleDownloadCurrentSurahOffline()}
                 style={{
                   minHeight: 44,
-                  paddingHorizontal: 14,
+                  paddingHorizontal: 16,
                   justifyContent: 'center',
                   borderRadius: 6,
                   backgroundColor: palette.selection,
@@ -1695,7 +1695,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 onPress={() => void handleDownloadJuz30Offline()}
                 style={{
                   minHeight: 44,
-                  paddingHorizontal: 14,
+                  paddingHorizontal: 16,
                   justifyContent: 'center',
                   borderRadius: 6,
                   backgroundColor: palette.surface,
@@ -1711,13 +1711,13 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
             </View>
 
             {offlineBusyLabel ? (
-              <Text style={{ color: palette.accent, fontSize: 13, marginBottom: 10 }}>{offlineBusyLabel}</Text>
+              <Text style={{ color: palette.accent, fontSize: 13, marginBottom: 12 }}>{offlineBusyLabel}</Text>
             ) : null}
 
             <Pressable
               accessibilityRole="button"
               onPress={() => void updatePref({ wifi_only_downloads: !prefs.wifi_only_downloads })}
-              style={{ minHeight: 40, justifyContent: 'center', marginBottom: 10 }}
+              style={{ minHeight: 40, justifyContent: 'center', marginBottom: 12 }}
             >
               <Text style={{ color: palette.muted, fontSize: 13 }}>
                 Wi-Fi only downloads: {prefs.wifi_only_downloads ? 'On' : 'Off'}
@@ -1726,7 +1726,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
 
             {installedPacks.length === 0 ? (
               <Text style={{ color: palette.muted, fontSize: 13 }}>
-                No individual Surah packs pinned to IndexedDB yet. Tap above to save Surah {activeSurah} or all 37 Surahs of Juz 30 with SHA-256 verification.
+                No Surah packs saved offline yet. Download Surah {activeSurah} or Juz 30 above.
               </Text>
             ) : (
               <View style={{ gap: 8 }}>
@@ -1734,7 +1734,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   <View
                     key={p.pack_id}
                     style={{
-                      padding: 10,
+                      padding: 12,
                       borderRadius: 6,
                       borderWidth: 1,
                       borderColor: p.quarantined ? palette.dangerBorder : palette.border,
@@ -1758,7 +1758,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                       onPress={() =>
                         void store.removeInstalledLayer(p.pack_id).then(() => setInstalledPacks(store.getInstalledPacks()))
                       }
-                      style={{ minHeight: 44, paddingHorizontal: 10, justifyContent: 'center' }}
+                      style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center' }}
                     >
                       <Text style={{ color: palette.dangerText, fontSize: 13 }}>Remove</Text>
                     </Pressable>
@@ -1768,7 +1768,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
             )}
 
             {activePack?.available_editions?.length ? (
-              <View style={{ marginTop: 14, gap: 6 }}>
+              <View style={{ marginTop: 16, gap: 8 }}>
                 <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>Verified Source Attribution &amp; Availability</Text>
                 {activePack.available_editions.map((ed) => (
                   <Text key={ed.edition_id} style={{ color: palette.text, fontSize: 12, lineHeight: 18 }}>
@@ -1784,11 +1784,11 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
       {/* Mistake Report modal */}
       {overlay === 'report' && selectedAyah ? (
         <View style={{ borderTopWidth: 1, borderTopColor: palette.accent, backgroundColor: palette.elevated, padding: 16 }}>
-          <View style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center', gap: 10 }}>
+          <View style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center', gap: 12 }}>
             <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
               Report Correction · {selectedAyah.key} (rev {selectedAyah.revision_id})
             </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {(['script', 'translation', 'tafsir', 'timing', 'attribution', 'other'] as const).map((cat) => (
                 <Pressable
                   key={cat}
@@ -1796,7 +1796,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   onPress={() => setReportCategory(cat)}
                   style={{
                     minHeight: 44,
-                    paddingHorizontal: 10,
+                    paddingHorizontal: 12,
                     justifyContent: 'center',
                     borderRadius: 6,
                     backgroundColor: reportCategory === cat ? palette.selection : palette.surface,
@@ -1816,7 +1816,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               placeholderTextColor={palette.muted}
               style={{
                 minHeight: 56,
-                padding: 10,
+                padding: 12,
                 borderRadius: 6,
                 borderWidth: 1,
                 borderColor: palette.border,
@@ -1824,18 +1824,18 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 color: palette.text,
               }}
             />
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => void handleSubmitReport()}
-                style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 6, backgroundColor: palette.selection, borderWidth: 1, borderColor: palette.accent }}
+                style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 6, backgroundColor: palette.selection, borderWidth: 1, borderColor: palette.accent }}
               >
                 <Text style={{ color: palette.text, fontSize: 13, fontWeight: '600' }}>Submit Report</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setOverlay('none')}
-                style={{ minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
               >
                 <Text style={{ color: palette.muted, fontSize: 13 }}>Cancel</Text>
               </Pressable>

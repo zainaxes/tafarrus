@@ -150,7 +150,6 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
         .map((id) => tracksById.get(id))
         .filter((t): t is Track => Boolean(t));
       return {
-        kicker: 'Playlist',
         title: pl.name,
         subtitle: `Your Library · ${items.length} ${items.length === 1 ? 'track' : 'tracks'}`,
         tracks: items,
@@ -201,7 +200,6 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
             .slice(0, 12)
         : [];
       return {
-        kicker: target.category?.name || 'Single Recording',
         title: target.title,
         subtitle: `${target.reciter?.name || 'Taffarus'} · ${
           rawCollection ||
@@ -234,7 +232,6 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
     if (items.length === 0) return null;
     const title = items[0].album_or_collection || items[0].category?.name || slugOrId;
     return {
-      kicker: 'Series & Collection',
       title,
       subtitle: `${items[0].reciter?.name || 'Taffarus'} · ${items.length} ${items.length === 1 ? 'track' : 'tracks'}`,
       tracks: items,
@@ -300,10 +297,10 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'flex-start',
-            gap: 14,
+            gap: 16,
           }}
         >
-          <div style={{ color: ENCORE.textPrimary, fontSize: 20, fontWeight: 700 }}>
+          <div style={{ color: ENCORE.textPrimary, fontSize: 20, fontWeight: 600 }}>
             {mode === 'track' ? 'Recording not found' : 'Collection not found'}
           </div>
           <div style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
@@ -320,7 +317,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
               backgroundColor: ENCORE.textPrimary,
               color: ENCORE.bgBlack,
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -432,7 +429,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
           style={{
             minHeight: isDesktop ? 280 : 220,
             padding: isDesktop ? '40px 24px 24px' : '20px 16px 18px',
-            background: `linear-gradient(180deg, rgba(${accent.rgb}, 0.5) 0%, #121212 100%)`,
+            background: `linear-gradient(180deg, rgba(${accent.rgb}, 0.5) 0%, ${LAWAIH_TOKENS.bgBase} 100%)`,
             display: 'flex',
             flexDirection: isDesktop ? 'row' : 'column',
             alignItems: isDesktop ? 'flex-end' : 'flex-start',
@@ -441,7 +438,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
         >
           <div
             style={{
-              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.5)',
+              boxShadow: LAWAIH_TOKENS.shadowMd,
               borderRadius: 6,
               overflow: 'hidden',
               flexShrink: 0,
@@ -466,19 +463,6 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
           </div>
 
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div
-              style={{
-                color: ENCORE.textPrimary,
-                fontSize: 12,
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: 0.8,
-                marginBottom: 8,
-              }}
-            >
-              {resolved.kicker}
-            </div>
-
             {editingName && resolved.playlistId ? (
               <form
                 onSubmit={async (e) => {
@@ -488,7 +472,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                 }}
                 style={{ display: 'flex', gap: 8, alignItems: 'center' }}
               >
-                <input
+                <input aria-label="Collection name"
                   type="text"
                   value={draftName}
                   onChange={(e) => setDraftName(e.target.value)}
@@ -499,7 +483,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                     border: `1px solid ${ENCORE.textPrimary}`,
                     borderRadius: 6,
                     padding: '8px 12px',
-                    fontSize: 22,
+                    fontSize: 24,
                     fontWeight: 700,
                     maxWidth: 420,
                   }}
@@ -511,9 +495,9 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                     padding: '0 16px',
                     borderRadius: 9999,
                     backgroundColor: ENCORE.accentGreen,
-                    color: '#000',
+                    color: LAWAIH_TOKENS.accentOnPrimary,
                     border: 'none',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -526,8 +510,8 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                 style={{
                   margin: 0,
                   color: ENCORE.textPrimary,
-                  fontSize: isDesktop ? 'clamp(28px, 4.5vw, 56px)' : 26,
-                  fontWeight: 800,
+                  fontSize: isDesktop ? 'clamp(32px, 4.5vw, 40px)' : 24,
+                  fontWeight: 600,
                   letterSpacing: -1,
                   lineHeight: isRtlText(resolved.title) ? 1.5 : 1.08,
                 }}
@@ -539,7 +523,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
             <div
               style={{
                 marginTop: 12,
-                color: 'rgba(255,255,255,0.8)',
+                color: LAWAIH_TOKENS.textSecondary,
                 fontSize: 14,
                 fontVariantNumeric: 'tabular-nums',
               }}
@@ -598,7 +582,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                 name={isPlayingHere ? 'pause' : 'play'}
                 size={24}
                 color={LAWAIH_TOKENS.bgVoid}
-                style={isPlayingHere ? undefined : { marginLeft: 3 }}
+                style={isPlayingHere ? undefined : { marginLeft: 4 }}
               />
             </button>
 
@@ -611,7 +595,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  padding: 6,
+                  padding: 8,
                   cursor: 'pointer',
                   color: primaryLiked ? ENCORE.accentGreen : ENCORE.textSecondary,
                   display: 'flex',
@@ -636,7 +620,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
               style={{
                 background: 'transparent',
                 border: 'none',
-                padding: 6,
+                padding: 8,
                 opacity: resolved.tracks.length === 0 ? 0.4 : 1,
                 cursor: resolved.tracks.length === 0 ? 'not-allowed' : 'pointer',
                 color: ENCORE.textSecondary,
@@ -659,15 +643,15 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   border: `1px solid ${ENCORE.borderSubtle}`,
                   backgroundColor: ENCORE.bgChip,
                   color: ENCORE.textPrimary,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
-                <Ionicons name="share-outline" size={14} color={ENCORE.textPrimary} />
+                <Ionicons aria-hidden={true} name="share-outline" size={14} color={ENCORE.textPrimary} />
                 <span>Share</span>
               </button>
             ) : null}
@@ -680,18 +664,18 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   height: 32,
                   padding: '0 14px',
                   borderRadius: 9999,
-                  border: '1px solid rgba(229, 229, 231, 0.14)',
-                  backgroundColor: '#1C1D20',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
-                <Ionicons name="radio-outline" size={14} color={LAWAIH_TOKENS.accentPrimaryHover} />
+                <Ionicons aria-hidden={true} name="radio-outline" size={14} color={LAWAIH_TOKENS.accentPrimaryHover} />
                 <span>Start mix</span>
               </button>
             ) : null}
@@ -713,18 +697,18 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                         height: 32,
                         padding: '0 14px',
                         borderRadius: 9999,
-                        border: `1px solid ${isPublic ? 'rgba(111,179,179,0.4)' : 'rgba(229,229,231,0.12)'}`,
-                        backgroundColor: isPublic ? 'rgba(52,136,136,0.2)' : '#1C1D20',
+                        border: `1px solid ${isPublic ? LAWAIH_TOKENS.borderStrong : LAWAIH_TOKENS.borderSubtle}`,
+                        backgroundColor: isPublic ? LAWAIH_TOKENS.bgSurface : LAWAIH_TOKENS.bgSurface,
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: 600,
                         cursor: 'pointer',
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 6,
+                        gap: 8,
                       }}
                     >
-                      <Ionicons
+                      <Ionicons aria-hidden={true}
                         name={isPublic ? 'globe-outline' : 'lock-closed-outline'}
                         size={14}
                         color={isPublic ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSubdued}
@@ -743,15 +727,15 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                     border: `1px solid ${ENCORE.borderSubtle}`,
                     backgroundColor: ENCORE.bgChip,
                     color: ENCORE.textPrimary,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 6,
+                    gap: 8,
                   }}
                 >
-                  <Ionicons name="share-outline" size={14} color={ENCORE.textPrimary} />
+                  <Ionicons aria-hidden={true} name="share-outline" size={14} color={ENCORE.textPrimary} />
                   <span>Share</span>
                 </button>
                 <button
@@ -767,7 +751,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                     border: `1px solid ${ENCORE.borderSubtle}`,
                     backgroundColor: ENCORE.bgChip,
                     color: ENCORE.textPrimary,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -784,7 +768,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                     border: `1px solid ${ENCORE.borderSubtle}`,
                     backgroundColor: 'transparent',
                     color: ENCORE.textSecondary,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -810,7 +794,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
               }}
             >
               <Ionicons name="search" size={15} color={ENCORE.textSecondary} />
-              <input
+              <input aria-label="Filter tracks"
                 type="text"
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
@@ -820,7 +804,6 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   minWidth: 0,
                   background: 'transparent',
                   border: 'none',
-                  outline: 'none',
                   color: ENCORE.textPrimary,
                   fontSize: isDesktop ? 13 : 16,
                 }}
@@ -873,21 +856,21 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 10,
+                gap: 12,
               }}
             >
-              <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 700 }}>
+              <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
                 {resolved.tracks.length === 0
                   ? 'No tracks in this playlist yet'
                   : 'No tracks match your filter'}
               </div>
-              <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13.5, maxWidth: 380 }}>
+              <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14, maxWidth: 380 }}>
                 {resolved.tracks.length === 0
                   ? 'Explore verified Quran recitations, scholarly bayans, and Naats to start building this list.'
                   : 'Try clearing the filter text to see all tracks in this collection.'}
               </div>
               {resolved.tracks.length === 0 ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8, flexWrap: 'wrap' }}>
                   <button
                     type="button"
                     onClick={() => onNavigate('/explore')}
@@ -897,9 +880,9 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                       borderRadius: 9999,
                       border: 'none',
                       backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                      color: '#FFFFFF',
+                      color: LAWAIH_TOKENS.accentOnPrimary,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -948,8 +931,8 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                 style={{
                   margin: '0 0 12px',
                   color: LAWAIH_TOKENS.textHeading,
-                  fontSize: 19,
-                  fontWeight: 700,
+                  fontSize: 20,
+                  fontWeight: 600,
                   unicodeBidi: 'plaintext',
                 }}
               >
@@ -986,8 +969,8 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   style={{
                     margin: 0,
                     color: LAWAIH_TOKENS.textHeading,
-                    fontSize: 19,
-                    fontWeight: 700,
+                    fontSize: 20,
+                    fontWeight: 600,
                     unicodeBidi: 'plaintext',
                   }}
                 >
@@ -1038,7 +1021,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
             style={{
               position: 'fixed',
               inset: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.72)',
+              backgroundColor: LAWAIH_TOKENS.bgOverlay,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1051,20 +1034,20 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
               style={{
                 width: '100%',
                 maxWidth: 400,
-                backgroundColor: '#1B1C20',
-                border: '1px solid rgba(229, 229, 231, 0.12)',
+                backgroundColor: LAWAIH_TOKENS.bgElevated,
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 borderRadius: 12,
                 padding: 20,
-                boxShadow: '0 20px 44px rgba(0, 0, 0, 0.65)',
+                boxShadow: LAWAIH_TOKENS.shadowMd,
               }}
             >
-              <div style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 700 }}>
+              <div style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 600 }}>
                 Delete playlist?
               </div>
-              <div style={{ color: ENCORE.textSecondary, fontSize: 13.5, marginTop: 8, lineHeight: 1.5 }}>
+              <div style={{ color: ENCORE.textSecondary, fontSize: 14, marginTop: 8, lineHeight: 1.5 }}>
                 Delete &lsquo;{resolved.title}&rsquo;? This cannot be undone.
               </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 18 }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 20 }}>
                 <button
                   type="button"
                   onClick={() => setDeleteConfirmOpen(false)}
@@ -1096,10 +1079,10 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                     padding: '0 18px',
                     borderRadius: 9999,
                     border: 'none',
-                    backgroundColor: '#DC2626',
-                    color: '#FFFFFF',
+                    backgroundColor: LAWAIH_TOKENS.stateDanger,
+                    color: LAWAIH_TOKENS.accentOnPrimary,
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -1118,8 +1101,13 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
       <View style={[styles.nativeHero, { backgroundColor: accent.hex }]}>
         <Text style={styles.nativeTitle}>{resolved.title}</Text>
         <Text style={styles.nativeSub}>{resolved.subtitle}</Text>
-        <TouchableOpacity style={styles.nativePlay} onPress={handlePlayAll}>
-          <Ionicons name={isPlayingHere ? 'pause' : 'play'} size={22} color="#000" />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={isPlayingHere ? 'Pause' : 'Play'}
+          style={styles.nativePlay}
+          onPress={handlePlayAll}
+        >
+          <Ionicons name={isPlayingHere ? 'pause' : 'play'} size={22} color={LAWAIH_TOKENS.accentOnPrimary} />
         </TouchableOpacity>
       </View>
       <View style={{ padding: 12 }}>
@@ -1149,10 +1137,10 @@ const styles = StyleSheet.create({
   nativeTitle: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 24,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   nativeSub: {
-    color: 'rgba(255,255,255,0.8)',
+    color: LAWAIH_TOKENS.textSecondary,
     fontSize: 13,
   },
   nativePlay: {

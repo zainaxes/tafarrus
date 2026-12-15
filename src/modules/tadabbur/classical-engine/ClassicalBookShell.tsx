@@ -13,6 +13,7 @@
  */
 
 import React, { useLayoutEffect } from 'react';
+import { MOTION } from '../../../theme/tokens';
 import { useAppShellLayout } from '../../../context/AppShellLayoutContext';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import type { ReaderPaperTheme } from './types';
@@ -83,7 +84,7 @@ export const ClassicalBookShell: React.FC<ClassicalBookShellProps> = ({
           color: 'var(--paper-ink)',
           fontFamily: languageMeta.fontFamily,
           boxSizing: 'border-box',
-          transition: 'background-color 180ms ease, color 180ms ease',
+          transition: `background-color ${MOTION.base}ms ${MOTION.easing}, color ${MOTION.base}ms ${MOTION.easing}`,
           WebkitFontSmoothing: 'antialiased',
         } as React.CSSProperties
       }

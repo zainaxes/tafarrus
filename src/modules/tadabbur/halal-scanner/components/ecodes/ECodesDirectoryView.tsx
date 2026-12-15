@@ -270,10 +270,12 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={
             isUrdu
-              ? 'تلاش کریں: E471, INS 120, Gelatin...'
-              : 'Search E471, INS 120, Gelatin...'
+              ? 'تلاش کریں: E471, INS 120, Gelatin…'
+              : 'Search E471, INS 120, Gelatin…'
           }
           aria-label="Search E-Codes and INS numbers"
+          autoComplete="off"
+          spellCheck={false}
           data-testid="ecodes-search-input"
           dir="ltr"
         />
@@ -317,7 +319,7 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
       {visibleEntries.length === 0 ? (
         <div className="hs-empty-box" data-testid="ecodes-empty-state">
           <div className="hs-empty-title" dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-            {isUrdu ? 'کوئی ای کوڈ نہیں ملا' : 'No Matching E-Codes Found'}
+            {isUrdu ? 'کوئی ای کوڈ نہیں ملا' : 'No matching E-codes found'}
           </div>
           <p className="hs-empty-sub" dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
             {isUrdu

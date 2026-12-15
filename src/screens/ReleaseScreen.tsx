@@ -19,10 +19,10 @@ interface ReleaseScreenProps {
 }
 
 const RELEASE_TYPE_LABELS: Record<string, string> = {
-  mushaf: 'Official Mushaf',
-  series: 'Lecture Series',
-  album: 'Official Album',
-  kitab_audio: 'Audio Kitab',
+  mushaf: 'Mushaf',
+  series: 'Lecture series',
+  album: 'Album',
+  kitab_audio: 'Audio kitab',
 };
 
 export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
@@ -66,13 +66,13 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
 
   if (Platform.OS !== 'web') return null;
 
-  const pagePadding = isDesktop ? '24px 28px 64px' : '18px 16px 120px';
+  const pagePadding = isDesktop ? '24px 32px 64px' : '16px 16px 120px';
 
   if (loading) {
     return (
       <div style={{ minHeight: '100%', backgroundColor: LAWAIH_TOKENS.bgVoid, padding: pagePadding }}>
         <div style={{ maxWidth: 1120, margin: '0 auto', color: LAWAIH_TOKENS.textSubdued, paddingTop: 40 }}>
-          Loading release...
+          Loading release…
         </div>
       </div>
     );
@@ -82,7 +82,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
     return (
       <div style={{ minHeight: '100%', backgroundColor: LAWAIH_TOKENS.bgVoid, padding: pagePadding }}>
         <div style={{ maxWidth: 680, margin: '64px auto', textAlign: 'center' }}>
-          <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 22, fontWeight: 800, marginBottom: 8 }}>
+          <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 700, marginBottom: 8 }}>
             Release not found
           </h1>
           <p style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14, marginBottom: 20 }}>
@@ -97,13 +97,13 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
               borderRadius: 9999,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
-              color: '#FFFFFF',
-              fontSize: 13.5,
-              fontWeight: 700,
+              color: LAWAIH_TOKENS.accentOnPrimary,
+              fontSize: 14,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            Browse New Releases
+            Browse new releases
           </button>
         </div>
       </div>
@@ -124,7 +124,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
+            gap: 8,
             background: 'transparent',
             border: 'none',
             padding: 0,
@@ -132,10 +132,10 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
             fontSize: 13,
             fontWeight: 600,
             cursor: 'pointer',
-            marginBottom: 18,
+            marginBottom: 16,
           }}
         >
-          <Ionicons name="arrow-back" size={15} color={LAWAIH_TOKENS.accentPrimaryHover} />
+          <Ionicons name="arrow-back" size={15} color={LAWAIH_TOKENS.accentPrimaryHover} aria-hidden={true} />
           <span>New releases</span>
         </button>
 
@@ -145,22 +145,22 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
             display: 'flex',
             flexDirection: isDesktop ? 'row' : 'column',
             alignItems: isDesktop ? 'flex-end' : 'flex-start',
-            gap: 22,
-            padding: isDesktop ? 24 : 18,
-            backgroundColor: '#141416',
-            border: '1px solid rgba(229, 229, 231, 0.08)',
+            gap: 24,
+            padding: isDesktop ? 24 : 16,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             borderRadius: 12,
-            marginBottom: 22,
+            marginBottom: 24,
           }}
         >
           <div
             style={{
               width: isDesktop ? 196 : 148,
               height: isDesktop ? 196 : 148,
-              borderRadius: 10,
+              borderRadius: 12,
               overflow: 'hidden',
               flexShrink: 0,
-              border: '1px solid rgba(229, 229, 231, 0.08)',
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             }}
           >
             <SmartArtwork
@@ -175,7 +175,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                   : 'naats'
               }
               size={isDesktop ? 196 : 148}
-              borderRadius={10}
+              borderRadius={12}
             />
           </div>
 
@@ -183,11 +183,11 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
             <div
               style={{
                 color: LAWAIH_TOKENS.accentPrimaryHover,
-                fontSize: 11.5,
-                fontWeight: 700,
+                fontSize: 12,
+                fontWeight: 600,
                 textTransform: 'uppercase',
                 letterSpacing: 0.9,
-                marginBottom: 6,
+                marginBottom: 8,
               }}
             >
               {RELEASE_TYPE_LABELS[release.release_type] || 'Release'}
@@ -199,7 +199,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 margin: '0 0 8px',
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: isDesktop ? 32 : 24,
-                fontWeight: 800,
+                fontWeight: 600,
                 lineHeight: 1.15,
               }}
             >
@@ -211,7 +211,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 style={{
                   margin: '0 0 12px',
                   color: LAWAIH_TOKENS.textSecondary,
-                  fontSize: 13.5,
+                  fontSize: 14,
                   lineHeight: 1.5,
                   maxWidth: 680,
                 }}
@@ -225,10 +225,11 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 color: LAWAIH_TOKENS.textSubdued,
                 fontSize: 13,
-                marginBottom: 18,
+                fontVariantNumeric: 'tabular-nums',
+                marginBottom: 16,
               }}
             >
               <button
@@ -239,7 +240,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                   border: 'none',
                   padding: 0,
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   fontSize: 13,
                   cursor: 'pointer',
                 }}
@@ -257,27 +258,28 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
             </div>
 
             {/* Action Buttons */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
               <button
                 type="button"
                 disabled={tracks.length === 0}
                 onClick={() => tracks[0] && playTrack(tracks[0], tracks)}
                 style={{
                   height: 40,
-                  padding: '0 22px',
+                  padding: '0 20px',
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: '#FFFFFF',
-                  fontSize: 13.5,
-                  fontWeight: 700,
+                  color: LAWAIH_TOKENS.accentOnPrimary,
+                  fontSize: 14,
+                  fontWeight: 600,
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  cursor: tracks.length > 0 ? 'pointer' : 'default',
+                  cursor: tracks.length > 0 ? 'pointer' : 'not-allowed',
+                  opacity: tracks.length > 0 ? 1 : 0.45,
                 }}
               >
-                <Ionicons name="play" size={16} color="#FFFFFF" />
+                <Ionicons name="play" size={16} color={LAWAIH_TOKENS.accentOnPrimary} aria-hidden={true} />
                 <span>Play all</span>
               </button>
 
@@ -287,20 +289,21 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 onClick={() => tracks[0] && startTrackMix(tracks[0])}
                 style={{
                   height: 40,
-                  padding: '0 18px',
+                  padding: '0 16px',
                   borderRadius: 9999,
-                  border: '1px solid rgba(229, 229, 231, 0.14)',
-                  backgroundColor: '#1C1D20',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 7,
-                  cursor: tracks.length > 0 ? 'pointer' : 'default',
+                  gap: 8,
+                  cursor: tracks.length > 0 ? 'pointer' : 'not-allowed',
+                  opacity: tracks.length > 0 ? 1 : 0.45,
                 }}
               >
-                <Ionicons name="radio-outline" size={16} color={LAWAIH_TOKENS.accentPrimaryHover} />
+                <Ionicons name="radio-outline" size={16} color={LAWAIH_TOKENS.accentPrimaryHover} aria-hidden={true} />
                 <span>Start mix</span>
               </button>
 
@@ -321,18 +324,18 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                   border: `1px solid ${
                     isCollectionItemSaved('saved_album', 'release', release.id)
                       ? LAWAIH_TOKENS.accentPrimaryHover
-                      : 'rgba(229, 229, 231, 0.16)'
+                      : LAWAIH_TOKENS.borderHover
                   }`,
                   backgroundColor: isCollectionItemSaved('saved_album', 'release', release.id)
-                    ? 'rgba(52, 136, 136, 0.18)'
+                    ? LAWAIH_TOKENS.bgCharcoal
                     : 'transparent',
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
                 <Ionicons
@@ -347,11 +350,12 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                       ? LAWAIH_TOKENS.accentPrimaryHover
                       : LAWAIH_TOKENS.textPrimary
                   }
+                  aria-hidden={true}
                 />
                 <span>
                   {isCollectionItemSaved('saved_album', 'release', release.id)
                     ? 'Saved'
-                    : 'Save Album'}
+                    : 'Save album'}
                 </span>
               </button>
 
@@ -370,20 +374,21 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 }}
                 style={{
                   height: 40,
-                  padding: '0 18px',
+                  padding: '0 16px',
                   borderRadius: 9999,
-                  border: '1px solid rgba(229, 229, 231, 0.14)',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   backgroundColor: 'transparent',
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 7,
-                  cursor: tracks.length > 0 ? 'pointer' : 'default',
+                  gap: 8,
+                  cursor: tracks.length > 0 ? 'pointer' : 'not-allowed',
+                  opacity: tracks.length > 0 ? 1 : 0.45,
                 }}
               >
-                <Ionicons name="bookmark-outline" size={15} color={LAWAIH_TOKENS.textSecondary} />
+                <Ionicons name="bookmark-outline" size={15} color={LAWAIH_TOKENS.textSecondary} aria-hidden={true} />
                 <span>Save to library</span>
               </button>
             </div>
@@ -393,10 +398,10 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
         {/* Ordered Tracklist */}
         <div
           style={{
-            backgroundColor: '#141416',
-            border: '1px solid rgba(229, 229, 231, 0.08)',
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             borderRadius: 12,
-            padding: '6px 8px',
+            padding: '8px 8px',
           }}
         >
           {tracks.map((track, idx) => (

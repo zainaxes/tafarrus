@@ -82,21 +82,21 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
     {
       label: 'Duration',
       value: track.is_live_stream
-        ? '24/7 Live Stream'
+        ? 'Live stream'
         : isCurrent
         ? `${formatPosition(posSec)} / ${formatPosition(durationSec)}`
         : formatPosition(durationSec),
       mono: true,
     },
     {
-      label: 'Playback Rate',
+      label: 'Playback rate',
       value: `${(playback.playbackRate || 1).toFixed(2).replace(/\.00$/, '')}x`,
       mono: true,
     },
-    { label: 'Stream Quality', value: qualityBadge },
+    { label: 'Stream quality', value: qualityBadge },
     {
-      label: 'Source Mode',
-      value: isOffline ? 'Offline Cache (Device)' : track.is_live_stream ? 'Live Stream Relay' : 'Adaptive HTTP Range',
+      label: 'Source mode',
+      value: isOffline ? 'Offline cache (device)' : track.is_live_stream ? 'Live stream relay' : 'Adaptive HTTP range',
     },
     {
       label: 'Network',
@@ -126,17 +126,18 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Stats for Nerds"
+      aria-label="Stats for nerds"
       onClick={onClose}
       style={{
         position: 'fixed',
         inset: 0,
         zIndex: Z_INDEX.POPOVER_MENU + 15,
-        backgroundColor: 'rgba(0, 0, 0, 0.72)',
+        backgroundColor: LAWAIH_TOKENS.bgOverlay,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 16,
+        overscrollBehavior: 'contain',
       }}
     >
       <div
@@ -144,10 +145,10 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
         style={{
           width: '100%',
           maxWidth: 460,
-          backgroundColor: '#141416',
-          border: '1px solid rgba(229, 229, 231, 0.1)',
-          borderRadius: 14,
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.78)',
+          backgroundColor: LAWAIH_TOKENS.bgFlyout,
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+          borderRadius: 12,
+          boxShadow: LAWAIH_TOKENS.shadowLg,
           overflow: 'hidden',
         }}
       >
@@ -156,35 +157,32 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '14px 16px',
-            borderBottom: '1px solid rgba(229, 229, 231, 0.08)',
-            backgroundColor: '#1C1D20',
+            padding: '12px 16px',
+            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Ionicons name="analytics-outline" size={18} color="#6FB3B3" />
-            <span style={{ color: '#E5E5E7', fontSize: 14.5, fontWeight: 700 }}>
-              Stats for Nerds
-            </span>
-          </div>
+          <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}>
+            Stats for nerds
+          </span>
           <button
             type="button"
-            aria-label="Close Stats for Nerds"
+            aria-label="Close Stats for nerds"
             onClick={onClose}
             style={{
               width: 30,
               height: 30,
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: 'rgba(255,255,255,0.06)',
-              color: '#E5E5E7',
+              backgroundColor: LAWAIH_TOKENS.bgSurfaceHover,
+              color: LAWAIH_TOKENS.textPrimary,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
             }}
           >
-            <Ionicons name="close" size={16} color="currentColor" />
+            <Ionicons name="close" size={16} color="currentColor" aria-hidden={true} />
           </button>
         </div>
 
@@ -197,18 +195,18 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
                 alignItems: 'baseline',
                 justifyContent: 'space-between',
                 gap: 12,
-                paddingBottom: 6,
-                borderBottom: '1px solid rgba(229, 229, 231, 0.05)',
+                paddingBottom: 8,
+                borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               }}
             >
-              <span style={{ color: '#8E9696', fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
+              <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
                 {row.label}
               </span>
               <span
                 dir="auto"
                 style={{
                   ...(row.mono ? TABULAR_NUMS_STYLE : {}),
-                  color: '#E5E5E7',
+                  color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 12,
                   fontWeight: 500,
                   textAlign: 'right',
@@ -231,7 +229,7 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
             alignItems: 'center',
             justifyContent: 'flex-end',
             gap: 8,
-            padding: '10px 16px 14px',
+            padding: '12px 16px 16px',
           }}
         >
           <button
@@ -239,30 +237,30 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
             onClick={handleCopyDebug}
             style={{
               height: 34,
-              padding: '0 14px',
+              padding: '0 16px',
               borderRadius: 9999,
-              border: '1px solid rgba(111, 179, 179, 0.35)',
-              backgroundColor: 'rgba(52, 136, 136, 0.16)',
-              color: '#6FB3B3',
+              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+              backgroundColor: LAWAIH_TOKENS.bgSurface,
+              color: LAWAIH_TOKENS.textPrimary,
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            Copy Debug Info
+            Copy debug info
           </button>
           <button
             type="button"
             onClick={onClose}
             style={{
               height: 34,
-              padding: '0 14px',
+              padding: '0 16px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: '#242528',
-              color: '#E5E5E7',
+              backgroundColor: LAWAIH_TOKENS.accentPrimary,
+              color: LAWAIH_TOKENS.accentOnPrimary,
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >

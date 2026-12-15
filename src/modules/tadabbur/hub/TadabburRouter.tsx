@@ -19,6 +19,7 @@
  */
 
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import {
   TadabburDirScope,
   useTadabburLanguage,
@@ -126,8 +127,6 @@ export interface TadabburRouterProps {
   onPlayExternalTrack?: (trackId: string, startSec: number) => Promise<void> | void;
   requestWakeLock?: () => Promise<() => void>;
 }
-
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
 
 export const TadabburRouter: React.FC<TadabburRouterProps> = ({
   basePath = '/tadabbur',
@@ -257,8 +256,8 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        fontFamily: SANS_FONT,
-        transition: 'background-color 180ms ease, color 180ms ease',
+        fontFamily: ENCORE.fontSans,
+        transition: 'background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1)',
       }}
     >
       <div
@@ -468,7 +467,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
               '--bg-elevated': palette.surface,
               '--text-primary': palette.text,
               '--text-secondary': palette.textSecondary,
-              '--brand-accent': '#14B8A6',
+              '--brand-accent': ENCORE.accentPrimary,
               '--border-subtle': palette.border,
             } as React.CSSProperties
           }
@@ -477,7 +476,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
             style={{
               height: 48,
               flexShrink: 0,
-              padding: '0 clamp(14px, 3vw, 24px)',
+              padding: '0 clamp(16px, 3vw, 24px)',
               borderBottom: `1px solid ${palette.border}`,
               backgroundColor: palette.bg,
               display: 'flex',
@@ -495,14 +494,14 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
               style={{
                 background: 'transparent',
                 border: 'none',
-                padding: '6px 4px',
+                padding: '8px 4px',
                 color: palette.textSecondary,
                 fontSize: 13,
                 fontWeight: 500,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -516,8 +515,8 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
               aria-label={theme === 'dark' ? dict.light : dict.dark}
               onClick={onToggleTheme}
               style={{
-                height: 30,
-                padding: '0 10px',
+                height: 32,
+                padding: '0 12px',
                 borderRadius: 6,
                 border: `1px solid ${palette.border}`,
                 backgroundColor: palette.surface,
@@ -527,7 +526,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 whiteSpace: 'nowrap',
               }}
             >

@@ -607,7 +607,7 @@ const WindowedBackdropVideo: React.FC<{
         height: '100%',
         objectFit: 'cover',
         opacity: fadingIn ? 0.55 : 1,
-        transition: 'opacity 220ms ease',
+        transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
         pointerEvents: 'none',
       }}
     />
@@ -744,7 +744,7 @@ const MinimalWaveformPulse: React.FC<{ isPlaying: boolean; isActive: boolean }> 
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 3.5,
+          gap: 4,
           height: 28,
         }}
       >
@@ -753,7 +753,7 @@ const MinimalWaveformPulse: React.FC<{ isPlaying: boolean; isActive: boolean }> 
             key={i}
             className="lawaih-waveform-bar"
             style={{
-              backgroundColor: i % 3 === 0 ? '#348888' : 'rgba(229, 229, 231, 0.72)',
+              backgroundColor: i % 3 === 0 ? '#FFFFFF' : 'rgba(255, 255, 255, 0.56)',
               animationDelay: `${-((i % 7) * 0.14).toFixed(2)}s`,
               animationPlayState: running ? 'running' : 'paused',
             }}
@@ -1041,8 +1041,8 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               ? {
                   width: 'min(calc((100dvh - 88px) * 9 / 16), 450px)',
                   height: 'min(calc(100dvh - 88px), 800px)',
-                  borderRadius: 18,
-                  boxShadow: '0 28px 80px rgba(0, 0, 0, 0.78)',
+                  borderRadius: 16,
+                  boxShadow: ENCORE.shadowLg,
                   border: '1px solid rgba(255, 255, 255, 0.08)',
                 }
               : {
@@ -1103,7 +1103,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                         width: '100%',
                         height: '100%',
                         objectFit: 'cover',
-                        transition: 'opacity 220ms ease',
+                        transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
                         pointerEvents: 'none',
                       }}
                     />
@@ -1126,7 +1126,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   position: 'absolute',
                   inset: 0,
                   background:
-                    'linear-gradient(180deg, rgba(12, 18, 18, 0.35) 0%, rgba(10, 14, 14, 0.44) 55%, rgba(10, 14, 14, 0.85) 100%)',
+                    'linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.44) 55%, rgba(0, 0, 0, 0.85) 100%)',
                   pointerEvents: 'none',
                 }}
               />
@@ -1145,17 +1145,17 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 14,
+                gap: 16,
                 padding: '0 28px',
                 zIndex: Z_LOCAL.CONTENT_RAISED + 3,
                 pointerEvents: bufferState.showRecoveryActions ? 'auto' : 'none',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <span className="taffarus-buffer-dot" />
                 <span
                   style={{
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: 500,
                     color: 'rgba(255, 255, 255, 0.88)',
                     letterSpacing: '0.01em',
@@ -1176,9 +1176,9 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     }}
                     style={{
                       minHeight: 40,
-                      padding: '6px 16px',
+                      padding: '8px 16px',
                       borderRadius: 6,
-                      border: '1px solid rgba(52, 136, 136, 0.55)',
+                      border: '1px solid rgba(255, 255, 255, 0.45)',
                       backgroundColor: 'transparent',
                       color: '#FFFFFF',
                       fontSize: 13,
@@ -1196,7 +1196,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     }}
                     style={{
                       minHeight: 40,
-                      padding: '6px 14px',
+                      padding: '8px 16px',
                       border: 'none',
                       backgroundColor: 'transparent',
                       color: 'rgba(255, 255, 255, 0.78)',
@@ -1205,7 +1205,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                       cursor: 'pointer',
                     }}
                   >
-                    Next Clip
+                    Next clip
                   </button>
                 </div>
               ) : null}
@@ -1226,7 +1226,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 6,
+                  gap: 8,
                   opacity: 0.78,
                   pointerEvents: 'none',
                   zIndex: Z_LOCAL.CONTENT_RAISED,
@@ -1243,7 +1243,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     width: 16,
                     height: 16,
                     objectFit: 'contain',
-                    borderRadius: 3,
+                    borderRadius: 4,
                     display: 'block',
                     flexShrink: 0,
                   }}
@@ -1369,8 +1369,8 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                         className={`lawaih-clip-translation ${transScriptClass}`}
                         dir={isUrduTrans || lyrics?.translation_is_rtl ? 'rtl' : 'ltr'}
                         style={{
-                          margin: '10px 0 0',
-                          fontSize: 'clamp(11.5px, 2.8cqi, 14px)',
+                          margin: '8px 0 0',
+                          fontSize: 'clamp(12px, 2.8cqi, 14px)',
                           fontWeight: 400,
                           color: 'rgba(229, 229, 231, 0.84)',
                           textShadow: '0 2px 14px rgba(0, 0, 0, 0.82)',
@@ -1427,7 +1427,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 transform: 'translate(-50%, -50%)',
                 width: 58,
                 height: 58,
-                borderRadius: '50%',
+                borderRadius: 9999,
                 backgroundColor: 'rgba(20, 20, 22, 0.72)',
                 backdropFilter: 'blur(10px)',
                 border: '1px solid rgba(229, 229, 231, 0.2)',
@@ -1442,7 +1442,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 name={tapPulse.mode === 'pause' ? 'pause' : 'play'}
                 size={24}
                 color="#FFFFFF"
-                style={tapPulse.mode === 'play' ? { marginLeft: 3 } : undefined}
+                style={tapPulse.mode === 'play' ? { marginLeft: 4 } : undefined}
               />
             </div>
           ) : null}
@@ -1460,21 +1460,21 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 left: '50%',
                 transform: 'translateX(-50%)',
                 zIndex: Z_LOCAL.CHROME,
-                padding: '7px 14px',
+                padding: '8px 16px',
                 borderRadius: 9999,
                 border: '1px solid rgba(229, 229, 231, 0.2)',
                 backgroundColor: 'rgba(20, 20, 22, 0.78)',
                 backdropFilter: 'blur(10px)',
                 color: '#FFFFFF',
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: 600,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 cursor: 'pointer',
               }}
             >
-              <Ionicons name="volume-mute-outline" size={15} color="#FFFFFF" />
+              <Ionicons name="volume-mute-outline" size={15} color="#FFFFFF" aria-hidden={true} />
               <span>Tap for sound</span>
             </button>
           ) : null}
@@ -1483,7 +1483,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
           <div
             style={{
               opacity: cleanView ? 0 : 1,
-              transition: 'opacity 160ms ease',
+              transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
               pointerEvents: cleanView ? 'none' : 'auto',
             }}
           >
@@ -1505,7 +1505,8 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
             >
               <span
                 style={{
-                  fontSize: 11.5,
+                  ...TABULAR_NUMS_STYLE,
+                  fontSize: 12,
                   fontWeight: 600,
                   letterSpacing: '0.07em',
                   textTransform: 'uppercase',
@@ -1520,8 +1521,8 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 dir="auto"
                 style={{
                   color: '#FFFFFF',
-                  fontSize: 17,
-                  fontWeight: 700,
+                  fontSize: 18,
+                  fontWeight: 600,
                   lineHeight: 1.25,
                   textShadow: '0 2px 12px rgba(0, 0, 0, 0.8)',
                   display: '-webkit-box',
@@ -1543,19 +1544,17 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   padding: '2px 0',
                   border: 'none',
                   background: 'transparent',
-                  color: '#6AC4C4',
+                  color: '#FFFFFF',
                   fontSize: 13,
                   fontWeight: 600,
                   letterSpacing: '0.01em',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
                   textShadow: '0 1px 10px rgba(0, 0, 0, 0.8)',
                 }}
               >
-                <span>{fullTrackCtaLabel}</span>
-                <Ionicons name="arrow-forward" size={13} color="#6AC4C4" />
+                {fullTrackCtaLabel}
               </button>
             </div>
 
@@ -1577,6 +1576,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               <button
                 type="button"
                 aria-label="Like clip"
+                aria-pressed={isLiked}
                 onClick={() => onToggleLike(clip)}
                 style={{
                   minWidth: 44,
@@ -1597,7 +1597,8 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 <Ionicons
                   name={isLiked ? 'heart' : 'heart-outline'}
                   size={24}
-                  color={isLiked ? '#348888' : '#FFFFFF'}
+                  color="#FFFFFF"
+                  aria-hidden={true}
                 />
                 {likeCount > 0 ? (
                   <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11, fontWeight: 600 }}>
@@ -1609,6 +1610,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               <button
                 type="button"
                 aria-label={isSaved ? 'Remove saved clip' : 'Save clip'}
+                aria-pressed={isSaved}
                 onClick={() => onToggleSave(clip)}
                 style={{
                   minWidth: 44,
@@ -1618,7 +1620,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   justifyContent: 'center',
                   background: 'transparent',
                   border: 'none',
-                  color: isSaved ? '#348888' : '#FFFFFF',
+                  color: '#FFFFFF',
                   cursor: 'pointer',
                   padding: 0,
                   filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
@@ -1627,7 +1629,8 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 <Ionicons
                   name={isSaved ? 'bookmark' : 'bookmark-outline'}
                   size={23}
-                  color={isSaved ? '#348888' : '#FFFFFF'}
+                  color="#FFFFFF"
+                  aria-hidden={true}
                 />
               </button>
 
@@ -1649,12 +1652,13 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
                 }}
               >
-                <Ionicons name="share-social-outline" size={23} color="#FFFFFF" />
+                <Ionicons name="share-social-outline" size={23} color="#FFFFFF" aria-hidden={true} />
               </button>
 
               <button
                 type="button"
                 aria-label={isMuted ? 'Unmute clip' : 'Mute clip'}
+                aria-pressed={isMuted}
                 onClick={onToggleMute}
                 style={{
                   minWidth: 44,
@@ -1674,6 +1678,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   name={isMuted ? 'volume-mute-outline' : 'volume-medium-outline'}
                   size={23}
                   color="#FFFFFF"
+                  aria-hidden={true}
                 />
               </button>
             </div>
@@ -1738,7 +1743,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   style={{
                     height: '100%',
                     width: '0%',
-                    backgroundColor: '#348888',
+                    backgroundColor: '#FFFFFF',
                   }}
                 />
               </div>
@@ -2823,7 +2828,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         replayReportedRef.current.add(clipKey);
         pinTrackToQuickPicks(activeClip.track_id);
         addToQueue(lamhatClipToTrack(activeClip));
-        showToast('Replayed · Added full track to Up Next');
+        showToast('Added full track to Up Next');
         sendLamhatEvent({
           trackId: activeClip.track_id,
           eventType: 'clip_replay',
@@ -3483,8 +3488,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         <View style={nativeStyles.header}>
           <Text style={nativeStyles.title}>Clips</Text>
           {onClose ? (
-            <TouchableOpacity onPress={onClose} style={nativeStyles.closeBtn}>
-              <Ionicons name="close" size={22} color="#FFFFFF" />
+            <TouchableOpacity
+              onPress={onClose}
+              style={nativeStyles.closeBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Close Clips"
+            >
+              <Ionicons name="close" size={22} color={LAWAIH_TOKENS.textPrimary} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -3497,10 +3507,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             {activeClip.clip_source !== 'native_clip' ? (
               <TouchableOpacity
                 style={nativeStyles.fullBtn}
+                accessibilityRole="button"
                 onPress={() => handleConvertToFullTrack(activeClip)}
               >
-                <Ionicons name="play" size={18} color={LAWAIH_TOKENS.bgVoid} />
-                <Text style={nativeStyles.fullBtnText}>Listen Full Track</Text>
+                <Text style={nativeStyles.fullBtnText}>Listen full track</Text>
               </TouchableOpacity>
             ) : null}
           </View>
@@ -3530,15 +3540,15 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           right: 0,
           zIndex: Z_LOCAL.CHROME,
           padding: isDesktop
-            ? '10px 20px 6px'
-            : 'calc(8px + var(--sat)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left))',
+            ? '12px 20px 8px'
+            : 'calc(8px + var(--sat)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left))',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 12,
           pointerEvents: 'none',
           opacity: cleanView ? 0 : 1,
-          transition: 'opacity 160ms ease',
+          transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
         }}
       >
         <div
@@ -3546,11 +3556,11 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 6,
+            gap: 8,
             height: 34,
             maxWidth: isDesktop ? 'calc(100% - 60px)' : 'calc(100% - 48px)',
             overflowX: 'auto',
-            paddingInline: 6,
+            paddingInline: 8,
             pointerEvents: cleanView ? 'none' : 'auto',
           }}
         >
@@ -3560,6 +3570,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               <button
                 key={m.id || 'all'}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => {
                   setActiveMood(m.id);
                   setRefreshSeed(makeSeed());
@@ -3569,11 +3580,11 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   padding: '0 8px',
                   borderRadius: 0,
                   border: 'none',
-                  borderBottom: selected ? '2px solid #348888' : '2px solid transparent',
+                  borderBottom: selected ? '2px solid #FFFFFF' : '2px solid transparent',
                   backgroundColor: 'transparent',
                   color: selected ? '#FFFFFF' : 'rgba(229, 229, 231, 0.65)',
                   fontSize: 13,
-                  fontWeight: selected ? 700 : 500,
+                  fontWeight: selected ? 600 : 500,
                   textShadow: '0 1px 8px rgba(0, 0, 0, 0.75)',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -3594,7 +3605,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             style={{
               width: 34,
               height: 34,
-              borderRadius: '50%',
+              borderRadius: 9999,
               border: '1px solid rgba(255, 255, 255, 0.14)',
               backgroundColor: 'rgba(20, 20, 22, 0.72)',
               backdropFilter: 'blur(10px)',
@@ -3607,7 +3618,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               flexShrink: 0,
             }}
           >
-            <Ionicons name="close" size={18} color="#E5E5E7" />
+            <Ionicons name="close" size={18} color="#E5E5E7" aria-hidden={true} />
           </button>
         ) : null}
       </div>
@@ -3616,6 +3627,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
       {heartPulse ? (
         <div
           key={heartPulse.id}
+          aria-hidden="true"
           data-clips-heart-burst="1"
           style={{
             position: 'fixed',
@@ -3626,7 +3638,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             animation: 'lawaihHeartPulse 450ms ease-out forwards',
           }}
         >
-          <Ionicons name="heart" size={64} color="#348888" />
+          <Ionicons name="heart" size={64} color="#FFFFFF" aria-hidden={true} />
         </div>
       ) : null}
 
@@ -3641,7 +3653,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             zIndex: Z_LOCAL.CHROME,
             display: 'flex',
             flexDirection: 'column',
-            gap: 10,
+            gap: 12,
           }}
         >
           <button
@@ -3652,18 +3664,18 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             style={{
               width: 40,
               height: 40,
-              borderRadius: '50%',
+              borderRadius: 9999,
               backgroundColor: 'rgba(20, 20, 22, 0.78)',
               border: '1px solid rgba(229, 229, 231, 0.14)',
               color: '#E5E5E7',
-              opacity: activeIndex === 0 ? 0.3 : 0.92,
-              cursor: activeIndex === 0 ? 'default' : 'pointer',
+              opacity: activeIndex === 0 ? 0.45 : 0.92,
+              cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="chevron-up" size={20} color="#E5E5E7" />
+            <Ionicons name="chevron-up" size={20} color="#E5E5E7" aria-hidden={true} />
           </button>
           <button
             type="button"
@@ -3673,18 +3685,18 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             style={{
               width: 40,
               height: 40,
-              borderRadius: '50%',
+              borderRadius: 9999,
               backgroundColor: 'rgba(20, 20, 22, 0.78)',
               border: '1px solid rgba(229, 229, 231, 0.14)',
               color: '#E5E5E7',
-              opacity: activeIndex >= clips.length - 1 ? 0.3 : 0.92,
-              cursor: activeIndex >= clips.length - 1 ? 'default' : 'pointer',
+              opacity: activeIndex >= clips.length - 1 ? 0.45 : 0.92,
+              cursor: activeIndex >= clips.length - 1 ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="chevron-down" size={20} color="#E5E5E7" />
+            <Ionicons name="chevron-down" size={20} color="#E5E5E7" aria-hidden={true} />
           </button>
         </div>
       ) : null}
@@ -3708,7 +3720,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 ? {
                     width: 'min(calc((100dvh - 88px) * 9 / 16), 450px)',
                     height: 'min(calc(100dvh - 88px), 800px)',
-                    borderRadius: 18,
+                    borderRadius: 16,
                     border: '1px solid rgba(255, 255, 255, 0.08)',
                   }
                 : {
@@ -3721,7 +3733,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               justifyContent: 'flex-end',
               padding: '24px 20px',
               boxSizing: 'border-box',
-              gap: 10,
+              gap: 12,
             }}
           >
             <div style={{ width: '58%', height: 16, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.08)' }} />
@@ -3739,10 +3751,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             justifyContent: 'center',
             gap: 12,
             backgroundColor: '#0A0B0C',
-            color: LAWAIH_TOKENS.textSecondary,
+            color: 'rgba(229, 229, 231, 0.72)',
           }}
         >
-          <span style={{ fontSize: 16, fontWeight: 700, color: LAWAIH_TOKENS.textPrimary }}>
+          <span style={{ fontSize: 16, fontWeight: 600, color: '#FFFFFF' }}>
             No clips available right now
           </span>
           <button
@@ -3753,12 +3765,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             }}
             style={{
               height: 36,
-              padding: '0 18px',
+              padding: '0 16px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: '#348888',
-              color: '#FFFFFF',
-              fontWeight: 700,
+              backgroundColor: '#FFFFFF',
+              color: '#111111',
+              fontSize: 13,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -3881,28 +3894,29 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
       {activeExportJob ? (
         <div
           role="status"
+          aria-live="polite"
           style={{
             position: 'fixed',
             bottom: isDesktop ? 24 : 'calc(24px + env(safe-area-inset-bottom, 0px))',
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: Z_INDEX.TOAST,
-            padding: '10px 14px',
+            padding: '8px 16px',
             borderRadius: 9999,
-            backgroundColor: 'rgba(20, 20, 22, 0.94)',
+            backgroundColor: LAWAIH_TOKENS.bgFlyout,
             backdropFilter: 'blur(12px)',
             border:
               activeExportJob.status === 'error'
-                ? '1px solid rgba(239, 68, 68, 0.55)'
-                : '1px solid rgba(52, 136, 136, 0.55)',
-            color: '#E5E5E7',
-            fontSize: 12.5,
+                ? `1px solid ${LAWAIH_TOKENS.stateDanger}`
+                : `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+            color: LAWAIH_TOKENS.textPrimary,
+            fontSize: 13,
             fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
+            gap: 12,
             maxWidth: 'calc(100vw - 24px)',
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.7)',
+            boxShadow: LAWAIH_TOKENS.shadowMd,
           }}
         >
           {activeExportJob.status === 'ready' ? (
@@ -3911,8 +3925,8 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 {activeExportJob.savedNativePath
                   ? `Saved · ${activeExportJob.savedNativePath}`
                   : activeExportJob.isImageFallback
-                  ? 'Quote Card Ready'
-                  : 'Clip Ready'}
+                  ? 'Quote card ready'
+                  : 'Clip ready'}
               </span>
               {activeExportJob.blob && activeExportJob.filename ? (
                 <>
@@ -3931,24 +3945,24 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                         // Never silently trigger a download when Share is tapped
                         showToast(
                           activeExportJob.isImageFallback
-                            ? 'Direct file share unavailable — tap Save PNG'
-                            : 'Direct video share unavailable — tap Save MP4'
+                            ? 'Direct file share unavailable. Tap Save PNG.'
+                            : 'Direct video share unavailable. Tap Save MP4.'
                         );
                       }
                     }}
                     style={{
-                      background: '#348888',
+                      background: LAWAIH_TOKENS.accentPrimary,
                       border: 'none',
                       borderRadius: 9999,
-                      padding: '5px 12px',
-                      color: '#FFFFFF',
-                      fontSize: 11.5,
-                      fontWeight: 700,
+                      padding: '4px 12px',
+                      color: LAWAIH_TOKENS.accentOnPrimary,
+                      fontSize: 12,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {activeExportJob.isImageFallback ? 'Share Card' : 'Share Video'}
+                    {activeExportJob.isImageFallback ? 'Share card' : 'Share video'}
                   </button>
                   <button
                     type="button"
@@ -3958,13 +3972,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       dismissExportJob(activeExportJob.clipId);
                     }}
                     style={{
-                      background: 'rgba(255, 255, 255, 0.12)',
-                      border: 'none',
+                      background: LAWAIH_TOKENS.bgSurface,
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                       borderRadius: 9999,
-                      padding: '5px 10px',
-                      color: '#FFFFFF',
-                      fontSize: 11.5,
-                      fontWeight: 700,
+                      padding: '4px 12px',
+                      color: LAWAIH_TOKENS.textPrimary,
+                      fontSize: 12,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
                     }}
@@ -3980,32 +3994,32 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  padding: '2px 6px',
-                  color: '#8E9696',
+                  padding: '4px 8px',
+                  color: LAWAIH_TOKENS.textSubdued,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                ×
+                <span aria-hidden="true">×</span>
               </button>
             </>
           ) : activeExportJob.status === 'error' ? (
             <>
-              <span style={{ color: '#FCA5A5' }}>
+              <span style={{ color: LAWAIH_TOKENS.stateDanger }}>
                 {activeExportJob.error || 'Clip export failed'}
               </span>
               <button
                 type="button"
                 onClick={() => dismissExportJob(activeExportJob.clipId)}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.12)',
-                  border: 'none',
+                  background: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   borderRadius: 9999,
-                  padding: '4px 10px',
-                  color: '#FFFFFF',
-                  fontSize: 11.5,
-                  fontWeight: 700,
+                  padding: '4px 12px',
+                  color: LAWAIH_TOKENS.textPrimary,
+                  fontSize: 12,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -4014,20 +4028,20 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             </>
           ) : (
             <>
-              <span>
+              <span style={TABULAR_NUMS_STYLE}>
                 Preparing 9:16 MP4 · {Math.round(Math.max(0, Math.min(1, activeExportJob.progress)) * 100)}%
               </span>
               <button
                 type="button"
                 onClick={() => cancelExportJob(activeExportJob.clipId)}
                 style={{
-                  background: 'rgba(255, 255, 255, 0.12)',
-                  border: 'none',
+                  background: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   borderRadius: 9999,
-                  padding: '4px 10px',
-                  color: '#FFFFFF',
-                  fontSize: 11.5,
-                  fontWeight: 700,
+                  padding: '4px 12px',
+                  color: LAWAIH_TOKENS.textPrimary,
+                  fontSize: 12,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -4046,7 +4060,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             position: 'fixed',
             inset: 0,
             zIndex: Z_INDEX.MODAL_CONTENT,
-            backgroundColor: 'rgba(10, 11, 12, 0.68)',
+            backgroundColor: LAWAIH_TOKENS.bgOverlay,
             display: 'flex',
             alignItems: isDesktop ? 'center' : 'flex-end',
             justifyContent: 'center',
@@ -4058,26 +4072,30 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             style={{
               width: '100%',
               maxWidth: isDesktop ? 360 : '100%',
-              borderRadius: isDesktop ? 16 : '18px 18px 0 0',
-              backgroundColor: 'rgba(20, 20, 22, 0.96)',
+              borderRadius: isDesktop ? 16 : '16px 16px 0 0',
+              backgroundColor: LAWAIH_TOKENS.bgFlyout,
               backdropFilter: 'blur(12px)',
-              border: '1px solid rgba(255, 255, 255, 0.14)',
-              padding: 18,
-              paddingBottom: isDesktop ? 18 : 'calc(18px + env(safe-area-inset-bottom, 0px))',
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              boxShadow: LAWAIH_TOKENS.shadowLg,
+              padding: 16,
+              paddingBottom: isDesktop ? 16 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
               display: 'flex',
               flexDirection: 'column',
               gap: 12,
+              overscrollBehavior: 'contain',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: '#FFFFFF', fontSize: 15.5, fontWeight: 700 }}>Backdrop Scene</span>
+              <span style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 600 }}>
+                Backdrop scene
+              </span>
               <button
                 type="button"
                 aria-label="Close Backdrop selector"
                 onClick={() => setBackdropSheetOpen(false)}
                 style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
               >
-                <Ionicons name="close" size={20} color="#8E9696" />
+                <Ionicons name="close" size={20} color={LAWAIH_TOKENS.textSubdued} aria-hidden={true} />
               </button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -4087,6 +4105,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   <button
                     key={opt.key}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => {
                       setBackdropSelection(opt.key);
                       setBackdropSheetOpen(false);
@@ -4094,14 +4113,14 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     style={{
                       height: 38,
                       padding: '0 12px',
-                      borderRadius: 10,
+                      borderRadius: 8,
                       border: selected
-                        ? '1px solid #348888'
-                        : '1px solid rgba(255, 255, 255, 0.12)',
+                        ? `1px solid ${LAWAIH_TOKENS.accentPrimary}`
+                        : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                       backgroundColor: selected
-                        ? 'rgba(52, 136, 136, 0.22)'
-                        : 'rgba(255, 255, 255, 0.04)',
-                      color: selected ? '#6FB3B3' : '#E5E5E7',
+                        ? LAWAIH_TOKENS.accentPrimary
+                        : LAWAIH_TOKENS.bgSurface,
+                      color: selected ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -4125,7 +4144,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             position: 'fixed',
             inset: 0,
             zIndex: Z_INDEX.MODAL_CONTENT,
-            backgroundColor: 'rgba(10, 11, 12, 0.68)',
+            backgroundColor: LAWAIH_TOKENS.bgOverlay,
             display: 'flex',
             alignItems: isDesktop ? 'center' : 'flex-end',
             justifyContent: 'center',
@@ -4138,21 +4157,23 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               width: '100%',
               maxWidth: isDesktop ? 380 : '100%',
               maxHeight: isDesktop ? '76dvh' : '82dvh',
-              borderRadius: isDesktop ? 16 : '18px 18px 0 0',
-              backgroundColor: 'rgba(20, 20, 22, 0.96)',
+              borderRadius: isDesktop ? 16 : '16px 16px 0 0',
+              backgroundColor: LAWAIH_TOKENS.bgFlyout,
               backdropFilter: 'blur(12px)',
-              border: '1px solid rgba(255, 255, 255, 0.14)',
-              padding: 18,
-              paddingBottom: isDesktop ? 18 : 'calc(18px + env(safe-area-inset-bottom, 0px))',
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              boxShadow: LAWAIH_TOKENS.shadowLg,
+              padding: 16,
+              paddingBottom: isDesktop ? 16 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
               display: 'flex',
               flexDirection: 'column',
               gap: 12,
               overflow: 'hidden',
+              overscrollBehavior: 'contain',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: '#FFFFFF', fontSize: 15.5, fontWeight: 700 }}>
-                Translation Language
+              <span style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 600 }}>
+                Translation language
               </span>
               <button
                 type="button"
@@ -4160,17 +4181,18 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 onClick={() => setTranslateSheetOpen(false)}
                 style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
               >
-                <Ionicons name="close" size={20} color="#8E9696" />
+                <Ionicons name="close" size={20} color={LAWAIH_TOKENS.textSubdued} aria-hidden={true} />
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {QUICK_TRANSLATION_LANGS.map((ql) => {
                 const selected = translationLang === ql.code;
                 return (
                   <button
                     key={ql.code}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => {
                       setTranslationLang(ql.code);
                       saveTranslationLangPref(ql.code);
@@ -4181,12 +4203,12 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       padding: '0 12px',
                       borderRadius: 9999,
                       border: selected
-                        ? '1px solid #348888'
-                        : '1px solid rgba(255, 255, 255, 0.14)',
+                        ? `1px solid ${LAWAIH_TOKENS.accentPrimary}`
+                        : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                       backgroundColor: selected
-                        ? 'rgba(52, 136, 136, 0.24)'
-                        : 'rgba(255, 255, 255, 0.05)',
-                      color: selected ? '#6FB3B3' : '#E5E5E7',
+                        ? LAWAIH_TOKENS.accentPrimary
+                        : LAWAIH_TOKENS.bgSurface,
+                      color: selected ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -4198,56 +4220,50 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               })}
             </div>
 
-            <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 4 }}>
-              {LYRICS_LANGUAGE_GROUPS.filter((g) => g.id !== 'original').map((group) => (
-                <div key={group.id} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <div
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.06em',
-                      color: '#8E9696',
-                      marginTop: 4,
-                    }}
-                  >
-                    {group.label}
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                    {group.options.map((opt) => {
-                      const selected = translationLang === opt.code;
-                      return (
-                        <button
-                          key={opt.code}
-                          type="button"
-                          onClick={() => {
-                            setTranslationLang(opt.code);
-                            saveTranslationLangPref(opt.code);
-                            setTranslateSheetOpen(false);
-                          }}
-                          style={{
-                            padding: '8px 10px',
-                            borderRadius: 8,
-                            border: selected
-                              ? '1px solid #348888'
-                              : '1px solid rgba(255, 255, 255, 0.08)',
-                            backgroundColor: selected
-                              ? 'rgba(52, 136, 136, 0.18)'
-                              : 'rgba(255, 255, 255, 0.03)',
-                            color: selected ? '#6FB3B3' : '#E5E5E7',
-                            fontSize: 12.5,
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            textAlign: 'left',
-                          }}
-                        >
-                          {opt.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+            <div
+              style={{
+                overflowY: 'auto',
+                overscrollBehavior: 'contain',
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: 8,
+                paddingTop: 4,
+              }}
+            >
+              {LYRICS_LANGUAGE_GROUPS.filter((g) => g.id !== 'original')
+                .flatMap((g) => g.options)
+                .map((opt) => {
+                  const selected = translationLang === opt.code;
+                  return (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setTranslationLang(opt.code);
+                        saveTranslationLangPref(opt.code);
+                        setTranslateSheetOpen(false);
+                      }}
+                      style={{
+                        padding: '8px 12px',
+                        borderRadius: 8,
+                        border: selected
+                          ? `1px solid ${LAWAIH_TOKENS.accentPrimary}`
+                          : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        backgroundColor: selected
+                          ? LAWAIH_TOKENS.accentPrimary
+                          : LAWAIH_TOKENS.bgSurface,
+                        color: selected ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      {opt.name}
+                    </button>
+                  );
+                })}
             </div>
           </div>
         </div>
@@ -4261,7 +4277,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             position: 'fixed',
             inset: 0,
             zIndex: Z_INDEX.MODAL_CONTENT,
-            backgroundColor: 'rgba(10, 11, 12, 0.76)',
+            backgroundColor: LAWAIH_TOKENS.bgOverlay,
             display: 'flex',
             alignItems: isDesktop ? 'center' : 'flex-end',
             justifyContent: 'center',
@@ -4273,19 +4289,21 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             style={{
               width: '100%',
               maxWidth: isDesktop ? 380 : '100%',
-              borderRadius: isDesktop ? 14 : '18px 18px 0 0',
+              borderRadius: isDesktop ? 12 : '16px 16px 0 0',
               backgroundColor: LAWAIH_TOKENS.bgFlyout,
               border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              padding: 18,
-              paddingBottom: isDesktop ? 18 : 'calc(18px + env(safe-area-inset-bottom, 0px))',
+              boxShadow: LAWAIH_TOKENS.shadowLg,
+              padding: 16,
+              paddingBottom: isDesktop ? 16 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
               display: 'flex',
               flexDirection: 'column',
-              gap: 10,
+              gap: 12,
+              overscrollBehavior: 'contain',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-              <span style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 700 }}>
-                Share Clip
+              <span style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 600 }}>
+                Share clip
               </span>
               <button
                 type="button"
@@ -4293,7 +4311,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 onClick={() => setShareSheetClip(null)}
                 style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
               >
-                <Ionicons name="close" size={20} color={LAWAIH_TOKENS.textSubdued} />
+                <Ionicons name="close" size={20} color={LAWAIH_TOKENS.textSubdued} aria-hidden={true} />
               </button>
             </div>
             {(() => {
@@ -4327,10 +4345,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                             height: 40,
                             borderRadius: 8,
                             border: 'none',
-                            backgroundColor: '#348888',
-                            color: '#FFFFFF',
-                            fontSize: 13.5,
-                            fontWeight: 700,
+                            backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                            color: LAWAIH_TOKENS.accentOnPrimary,
+                            fontSize: 14,
+                            fontWeight: 600,
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
@@ -4338,8 +4356,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                             gap: 8,
                           }}
                         >
-                          <Ionicons name="share-social-outline" size={16} color="#FFFFFF" />
-                          <span>Share 9:16 Video</span>
+                          <Ionicons
+                            name="share-social-outline"
+                            size={16}
+                            color={LAWAIH_TOKENS.accentOnPrimary}
+                            aria-hidden={true}
+                          />
+                          <span>Share 9:16 video</span>
                         </button>
                       ) : null}
                       <button
@@ -4353,10 +4376,14 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                           height: 40,
                           borderRadius: 8,
                           border: canFileShare ? `1px solid ${LAWAIH_TOKENS.borderSubtle}` : 'none',
-                          backgroundColor: canFileShare ? LAWAIH_TOKENS.bgSurface : '#348888',
-                          color: '#FFFFFF',
-                          fontSize: 13.5,
-                          fontWeight: 700,
+                          backgroundColor: canFileShare
+                            ? LAWAIH_TOKENS.bgSurface
+                            : LAWAIH_TOKENS.accentPrimary,
+                          color: canFileShare
+                            ? LAWAIH_TOKENS.textPrimary
+                            : LAWAIH_TOKENS.accentOnPrimary,
+                          fontSize: 14,
+                          fontWeight: 600,
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -4364,8 +4391,17 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                           gap: 8,
                         }}
                       >
-                        <Ionicons name="download-outline" size={16} color="#FFFFFF" />
-                        <span>Download 9:16 Video</span>
+                        <Ionicons
+                          name="download-outline"
+                          size={16}
+                          color={
+                            canFileShare
+                              ? LAWAIH_TOKENS.textPrimary
+                              : LAWAIH_TOKENS.accentOnPrimary
+                          }
+                          aria-hidden={true}
+                        />
+                        <span>Download 9:16 video</span>
                       </button>
                     </>
                   ) : shareSheetClip.video_url ? (
@@ -4376,10 +4412,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       style={{
                         height: 40,
                         borderRadius: 8,
-                        backgroundColor: '#348888',
-                        color: '#FFFFFF',
-                        fontSize: 13.5,
-                        fontWeight: 700,
+                        backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                        color: LAWAIH_TOKENS.accentOnPrimary,
+                        fontSize: 14,
+                        fontWeight: 600,
                         textDecoration: 'none',
                         display: 'flex',
                         alignItems: 'center',
@@ -4387,8 +4423,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                         gap: 8,
                       }}
                     >
-                      <Ionicons name="download-outline" size={16} color="#FFFFFF" />
-                      <span>Download Video</span>
+                      <Ionicons
+                        name="download-outline"
+                        size={16}
+                        color={LAWAIH_TOKENS.accentOnPrimary}
+                        aria-hidden={true}
+                      />
+                      <span>Download video</span>
                     </a>
                   ) : null}
 
@@ -4406,19 +4447,19 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       onClick={() => setShareSheetClip(null)}
                       style={{
                         height: 38,
-                        padding: '0 14px',
+                        padding: '0 16px',
                         borderRadius: 8,
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: 600,
                         textDecoration: 'none',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 10,
+                        gap: 12,
                       }}
                     >
-                      <Ionicons name={s.icon} size={17} color={LAWAIH_TOKENS.textSubdued} />
+                      <Ionicons name={s.icon} size={17} color={LAWAIH_TOKENS.textSubdued} aria-hidden={true} />
                       <span>{s.label}</span>
                     </a>
                   ))}
@@ -4427,27 +4468,27 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     onClick={async () => {
                       if (navigator.clipboard?.writeText) {
                         await navigator.clipboard.writeText(link).catch(() => {});
-                        showToast('Clip link copied to clipboard');
+                        showToast('Clip link copied');
                       }
                       setShareSheetClip(null);
                     }}
                     style={{
                       height: 38,
-                      padding: '0 14px',
+                      padding: '0 16px',
                       borderRadius: 8,
                       border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: 600,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 10,
+                      gap: 12,
                     }}
                   >
-                    <Ionicons name="link-outline" size={17} color={LAWAIH_TOKENS.textSubdued} />
-                    <span>Copy Link</span>
+                    <Ionicons name="link-outline" size={17} color={LAWAIH_TOKENS.textSubdued} aria-hidden={true} />
+                    <span>Copy link</span>
                   </button>
                 </>
               );
@@ -4464,7 +4505,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             position: 'fixed',
             inset: 0,
             zIndex: Z_INDEX.MODAL_CONTENT,
-            backgroundColor: 'rgba(10, 11, 12, 0.72)',
+            backgroundColor: LAWAIH_TOKENS.bgOverlay,
             display: 'flex',
             alignItems: isDesktop ? 'center' : 'flex-end',
             justifyContent: 'center',
@@ -4478,14 +4519,16 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             style={{
               width: '100%',
               maxWidth: isDesktop ? 320 : '100%',
-              borderRadius: isDesktop ? 12 : '18px 18px 0 0',
+              borderRadius: isDesktop ? 12 : '16px 16px 0 0',
               backgroundColor: LAWAIH_TOKENS.bgFlyout,
               border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              boxShadow: LAWAIH_TOKENS.shadowLg,
               padding: 8,
               paddingBottom: isDesktop ? 8 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
               display: 'flex',
               flexDirection: 'column',
               gap: 2,
+              overscrollBehavior: 'contain',
             }}
           >
             {[
@@ -4493,7 +4536,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 ? [
                     {
                       icon: 'play-circle-outline' as const,
-                      label: 'Listen Full Track',
+                      label: 'Listen full track',
                       onPress: () => {
                         const c = moreMenuClip;
                         setMoreMenuClip(null);
@@ -4502,7 +4545,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     },
                     {
                       icon: 'images-outline' as const,
-                      label: 'Backdrop Scene',
+                      label: 'Backdrop scene',
                       onPress: () => {
                         setMoreMenuClip(null);
                         setBackdropSheetOpen(true);
@@ -4513,7 +4556,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       label:
                         exportState?.trackId === moreMenuClip.track_id
                           ? `Preparing (${Math.round((exportState.progress || 0) * 100)}%)`
-                          : 'Share 9:16 Video',
+                          : 'Share 9:16 video',
                       onPress: () => {
                         const c = moreMenuClip;
                         setMoreMenuClip(null);
@@ -4525,7 +4568,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       label:
                         exportState?.trackId === moreMenuClip.track_id
                           ? `Preparing (${Math.round((exportState.progress || 0) * 100)}%)`
-                          : 'Download 9:16 Video',
+                          : 'Download 9:16 video',
                       onPress: () => {
                         const c = moreMenuClip;
                         setMoreMenuClip(null);
@@ -4534,7 +4577,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     },
                     {
                       icon: 'add-circle-outline' as const,
-                      label: 'Save to Playlist',
+                      label: 'Save to playlist',
                       onPress: () => {
                         const c = moreMenuClip;
                         setMoreMenuClip(null);
@@ -4545,7 +4588,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 : []),
               {
                 icon: 'link-outline' as const,
-                label: 'Copy Link',
+                label: 'Copy link',
                 onPress: async () => {
                   const link =
                     moreMenuClip.deep_link ||
@@ -4570,8 +4613,8 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   'clip',
                   moreMenuClip.clip_id || moreMenuClip.track_id
                 )
-                  ? 'Saved for Later'
-                  : 'Save for Later',
+                  ? 'Saved for later'
+                  : 'Save for later',
                 onPress: () => {
                   const clipKeyId = moreMenuClip.clip_id || moreMenuClip.track_id;
                   const wasSaved = isCollectionItemSaved('save_for_later', 'clip', clipKeyId);
@@ -4581,7 +4624,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     cover_url: moreMenuClip.artwork_url || moreMenuClip.reciter_avatar_url || null,
                     track_id: moreMenuClip.track_id,
                   });
-                  showToast(wasSaved ? 'Removed from Save for Later' : 'Saved for later');
+                  showToast(wasSaved ? 'Removed from Save for later' : 'Saved for later');
                   setMoreMenuClip(null);
                 },
               },
@@ -4601,14 +4644,14 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               },
               {
                 icon: 'thumbs-down-outline' as const,
-                label: 'Not Interested',
+                label: 'Not interested',
                 onPress: () => handleDislikeOrNotInterested(moreMenuClip),
               },
               ...(onNavigate
                 ? [
                     {
                       icon: 'person-outline' as const,
-                      label: 'Go to Creator Profile',
+                      label: 'Go to creator profile',
                       onPress: () => {
                         const slug =
                           moreMenuClip.reciter_slug || slugifyLabel(moreMenuClip.reciter_name || 'scholar');
@@ -4641,16 +4684,16 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 10,
+                  gap: 12,
                   textAlign: 'left',
                 }}
               >
-                <Ionicons name={item.icon} size={17} color={LAWAIH_TOKENS.textSubdued} />
+                <Ionicons name={item.icon} size={17} color={LAWAIH_TOKENS.textSubdued} aria-hidden={true} />
                 <span>{item.label}</span>
               </button>
             ))}
@@ -4666,7 +4709,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             position: 'fixed',
             inset: 0,
             zIndex: Z_INDEX.MODAL_CONTENT,
-            backgroundColor: 'rgba(10, 11, 12, 0.76)',
+            backgroundColor: LAWAIH_TOKENS.bgOverlay,
             display: 'flex',
             alignItems: isDesktop ? 'center' : 'flex-end',
             justifyContent: 'center',
@@ -4678,19 +4721,21 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             style={{
               width: '100%',
               maxWidth: isDesktop ? 380 : '100%',
-              borderRadius: isDesktop ? 14 : '18px 18px 0 0',
-              backgroundColor: ENCORE.bgCardSolid,
-              border: '1px solid rgba(255,255,255,0.1)',
-              padding: 18,
-              paddingBottom: isDesktop ? 18 : 'calc(18px + env(safe-area-inset-bottom, 0px))',
+              borderRadius: isDesktop ? 12 : '16px 16px 0 0',
+              backgroundColor: LAWAIH_TOKENS.bgFlyout,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              boxShadow: LAWAIH_TOKENS.shadowLg,
+              padding: 16,
+              paddingBottom: isDesktop ? 16 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
               display: 'flex',
               flexDirection: 'column',
               gap: 12,
+              overscrollBehavior: 'contain',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 800 }}>
-                Add to Playlist
+              <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 600 }}>
+                Add to playlist
               </span>
               <button
                 type="button"
@@ -4703,7 +4748,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="close" size={20} color={ENCORE.textSecondary} />
+                <Ionicons name="close" size={20} color={ENCORE.textSecondary} aria-hidden={true} />
               </button>
             </div>
 
@@ -4718,18 +4763,27 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               style={{
                 height: 40,
                 borderRadius: 8,
-                border: '1px solid rgba(52, 136, 136,0.45)',
-                backgroundColor: 'rgba(52, 136, 136,0.15)',
-                color: '#6FB3B3',
+                border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
               + Create &quot;Saved from Clips&quot;
             </button>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 220, overflowY: 'auto' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+                maxHeight: 220,
+                overflowY: 'auto',
+                overscrollBehavior: 'contain',
+              }}
+            >
               {playlists.map((pl) => (
                 <button
                   key={pl.id}
@@ -4740,7 +4794,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     setPlaylistPickerClip(null);
                   }}
                   style={{
-                    padding: '10px 12px',
+                    padding: '12px 12px',
                     borderRadius: 8,
                     border: 'none',
                     backgroundColor: ENCORE.bgElevated,
@@ -4765,7 +4819,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
 const nativeStyles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#0A0B0C',
+    backgroundColor: LAWAIH_TOKENS.bgCanvas,
     padding: 20,
     justifyContent: 'space-between',
   },
@@ -4777,14 +4831,14 @@ const nativeStyles = StyleSheet.create({
   },
   title: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 24,
+    fontWeight: '700',
   },
   closeBtn: {
     padding: 8,
   },
   card: {
-    backgroundColor: '#141416',
+    backgroundColor: LAWAIH_TOKENS.bgSurface,
     borderRadius: 16,
     padding: 20,
     gap: 12,
@@ -4793,25 +4847,24 @@ const nativeStyles = StyleSheet.create({
   clipTitle: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   clipSub: {
-    color: '#8E9696',
+    color: LAWAIH_TOKENS.textSecondary,
     fontSize: 14,
   },
   fullBtn: {
     marginTop: 8,
     height: 46,
-    borderRadius: 999,
-    backgroundColor: '#348888',
+    borderRadius: 9999,
+    backgroundColor: LAWAIH_TOKENS.accentPrimary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
   },
   fullBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
-    fontSize: 15,
+    color: LAWAIH_TOKENS.accentOnPrimary,
+    fontWeight: '600',
+    fontSize: 16,
   },
 });

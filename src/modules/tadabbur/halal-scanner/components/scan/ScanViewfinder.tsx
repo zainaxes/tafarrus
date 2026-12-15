@@ -84,8 +84,8 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
             <p className="hs-fallback-copy" dir={isUrdu ? 'rtl' : 'ltr'}>
               {errorMessage ||
                 (isUrdu
-                  ? 'کیمرہ دستیاب نہیں — نیچے بارکوڈ یا اجزاء درج کریں۔'
-                  : 'Camera unavailable — enter a barcode or paste ingredients below.')}
+                  ? 'کیمرہ دستیاب نہیں۔ نیچے بارکوڈ یا اجزاء درج کریں۔'
+                  : 'Camera unavailable. Enter a barcode or paste ingredients below.')}
             </p>
             <button
               type="button"
@@ -93,7 +93,7 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
               onClick={retryCamera}
             >
               <RefreshCw size={15} aria-hidden="true" />
-              <span>{isUrdu ? 'دوبارہ کوشش کریں' : 'Retry Camera'}</span>
+              <span>{isUrdu ? 'دوبارہ کوشش کریں' : 'Retry camera'}</span>
             </button>
           </div>
         )}
@@ -113,7 +113,7 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
               onClick={() => void toggleTorch()}
               aria-label={torchOn ? 'Turn off flashlight' : 'Turn on flashlight'}
             >
-              {torchOn ? <Flashlight size={18} /> : <FlashlightOff size={18} />}
+              {torchOn ? <Flashlight size={18} aria-hidden="true" /> : <FlashlightOff size={18} aria-hidden="true" />}
             </button>
           )}
           <button
@@ -136,7 +136,7 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
           onClick={onOpenManualBarcode}
         >
           <Keyboard size={17} aria-hidden="true" />
-          <span>{isUrdu ? 'بارکوڈ درج کریں' : 'Enter Barcode'}</span>
+          <span>{isUrdu ? 'بارکوڈ درج کریں' : 'Enter barcode'}</span>
         </button>
 
         <button
@@ -145,7 +145,7 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
           onClick={onOpenManualIngredients}
         >
           <FileText size={17} aria-hidden="true" />
-          <span>{isUrdu ? 'اجزاء / OCR اسکین' : 'Scan Label / Paste'}</span>
+          <span>{isUrdu ? 'اجزاء / OCR اسکین' : 'Scan label / paste'}</span>
         </button>
       </div>
     </div>

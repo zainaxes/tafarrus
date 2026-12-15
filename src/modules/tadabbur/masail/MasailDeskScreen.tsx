@@ -11,6 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getResolvedPalette, RADIUS } from '../../../theme/tokens';
 import type { TadabburColorScheme } from '../tadabburState';
 import { useContinueStrip, useSavedMasail } from '../vaults/useTadabburVaults';
 import { MasailCard } from './MasailCard';
@@ -47,15 +48,15 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
   const { setContinueMasail } = useContinueStrip();
   const search = useMasailSearch({ initialMaslaId: maslaId });
 
-  const isLight = theme === 'light';
-  const canvasBg = isLight ? '#FAF9F6' : '#0D0E0E';
-  const headerBg = isLight ? '#FAF9F6' : '#0D0E0E';
-  const surfaceBg = isLight ? '#FFFFFF' : '#18181B';
-  const border = isLight ? 'rgba(17,18,18,0.08)' : 'rgba(255,255,255,0.08)';
-  const textPrimary = isLight ? '#111212' : '#F4F4F5';
-  const textSecondary = isLight ? '#4E5252' : '#A4A8A8';
-  const textMuted = isLight ? '#727676' : '#7B8185';
-  const accent = '#14B8A6';
+  const palette = getResolvedPalette(theme === 'light' ? 'light' : 'dark');
+  const canvasBg = palette.bgCanvas;
+  const headerBg = palette.bgCanvas;
+  const surfaceBg = palette.bgElevated;
+  const border = palette.borderSubtle;
+  const textPrimary = palette.textPrimary;
+  const textSecondary = palette.textSecondary;
+  const textMuted = palette.textSubdued;
+  const accent = palette.accentPrimary;
 
   // Restore scroll position when returning from MasailPdfDeepViewer
   useEffect(() => {
@@ -196,14 +197,14 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
           style={{
             background: 'transparent',
             border: 'none',
-            padding: '6px 4px',
+            padding: '8px 4px',
             color: textSecondary,
             fontSize: 13,
             fontWeight: 500,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
+            gap: 8,
             whiteSpace: 'nowrap',
           }}
         >
@@ -214,7 +215,7 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
         <h1
           style={{
             margin: 0,
-            fontSize: 14.5,
+            fontSize: 14,
             fontWeight: 600,
             color: textPrimary,
             letterSpacing: '-0.01em',
@@ -232,12 +233,12 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
             onClick={() => onNavigateRelative('/saved/fiqh')}
             style={{
               height: 32,
-              padding: '0 10px',
-              borderRadius: 7,
+              padding: '0 12px',
+              borderRadius: RADIUS.sm,
               border: `1px solid ${border}`,
               backgroundColor: 'transparent',
               color: textSecondary,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 500,
               cursor: 'pointer',
               fontVariantNumeric: 'tabular-nums',
@@ -254,12 +255,12 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
             onClick={onToggleTheme}
             style={{
               height: 32,
-              padding: '0 10px',
-              borderRadius: 7,
+              padding: '0 12px',
+              borderRadius: RADIUS.sm,
               border: `1px solid ${border}`,
               backgroundColor: surfaceBg,
               color: textSecondary,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 500,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
@@ -320,28 +321,23 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
               data-testid="masail-degraded-banner"
               role="status"
               style={{
-                padding: '10px 14px',
-                borderRadius: 10,
-                border: `1px solid ${
-                  isLight ? 'rgba(217, 119, 6, 0.28)' : 'rgba(245, 158, 11, 0.32)'
-                }`,
-                backgroundColor: isLight
-                  ? 'rgba(217, 119, 6, 0.08)'
-                  : 'rgba(245, 158, 11, 0.12)',
-                color: isLight ? '#92400E' : '#FDE68A',
+                padding: '12px 16px',
+                borderRadius: RADIUS.md,
+                border: `1px solid ${palette.stateWarning}`,
+                backgroundColor: palette.stateWarningSurface,
+                color: palette.stateWarning,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 12,
                 flexWrap: 'wrap',
-                fontSize: 12.5,
+                fontSize: 13,
                 lineHeight: 1.45,
               }}
             >
               <span>
-                Offline preview mode: showing bundled Hanafi Fiqh sample rulings (
-                {search.results.length} shown).{' '}
-                {search.degradedReason || 'Live Fiqh library could not be reached.'}
+                Offline preview. Showing {search.results.length} bundled Hanafi Fiqh rulings.{' '}
+                {search.degradedReason || 'Could not reach the live Fiqh library.'}
               </span>
               <button
                 type="button"
@@ -350,10 +346,10 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                 style={{
                   minHeight: 30,
                   padding: '0 12px',
-                  borderRadius: 7,
+                  borderRadius: RADIUS.sm,
                   border: `1px solid ${accent}`,
                   backgroundColor: surfaceBg,
-                  color: isLight ? '#0F766E' : '#5EEAD4',
+                  color: textPrimary,
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -373,7 +369,7 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 10,
+                gap: 12,
                 flexWrap: 'wrap',
               }}
             >
@@ -384,10 +380,9 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                 aria-label="Remove active category filter"
                 style={{
                   minHeight: 34,
-                  padding: '5px 12px 5px 11px',
-                  borderRadius: 8,
+                  padding: '4px 12px',
+                  borderRadius: RADIUS.md,
                   border: `1px solid ${border}`,
-                  borderLeft: `3px solid ${search.activeCategory?.accent_color || accent}`,
                   backgroundColor: surfaceBg,
                   color: textPrimary,
                   fontSize: 13,
@@ -409,7 +404,7 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                   {search.activeCategory?.label_en || search.categorySlug}
                   {search.activeSubcategory ? ` › ${search.activeSubcategory.label_en}` : ''}
                 </span>
-                <span aria-hidden="true" style={{ color: textMuted, fontSize: 15 }}>
+                <span aria-hidden="true" style={{ color: textMuted, fontSize: 16 }}>
                   ×
                 </span>
               </button>
@@ -423,8 +418,8 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                   padding: '0 8px',
                   border: 'none',
                   background: 'transparent',
-                  color: isLight ? '#0F766E' : '#5EEAD4',
-                  fontSize: 12.5,
+                  color: textPrimary,
+                  fontSize: 13,
                   fontWeight: 500,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -457,10 +452,9 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                     onClick={() => search.selectFilter(cat.slug, null)}
                     style={{
                       minHeight: 38,
-                      padding: '6px 12px',
-                      borderRadius: 8,
+                      padding: '8px 12px',
+                      borderRadius: RADIUS.md,
                       border: `1px solid ${border}`,
-                      borderLeft: `3px solid ${cat.accent_color}`,
                       backgroundColor: surfaceBg,
                       color: textPrimary,
                       fontSize: 13,
@@ -483,7 +477,7 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: 10,
+              gap: 12,
               flexWrap: 'wrap',
             }}
           >
@@ -497,7 +491,7 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
               }}
             >
               {isDefaultLanding
-                ? 'Most Essential Everyday Fiqh'
+                ? 'Essential everyday Fiqh'
                 : search.debouncedQuery
                 ? `Results for “${search.debouncedQuery}”`
                 : search.activeSubcategory?.label_en || search.activeCategory?.label_en || 'Filtered Fiqh'}
@@ -508,15 +502,11 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                 data-testid="masail-related-badge"
                 style={{
                   fontSize: 12,
-                  color: isLight ? '#B45309' : '#FCD34D',
-                  backgroundColor: isLight
-                    ? 'rgba(217, 119, 6, 0.08)'
-                    : 'rgba(245, 158, 11, 0.14)',
-                  border: `1px solid ${
-                    isLight ? 'rgba(217, 119, 6, 0.2)' : 'rgba(245, 158, 11, 0.28)'
-                  }`,
-                  padding: '2px 9px',
-                  borderRadius: 6,
+                  color: palette.stateWarning,
+                  backgroundColor: palette.stateWarningSurface,
+                  border: `1px solid ${palette.stateWarning}`,
+                  padding: '2px 8px',
+                  borderRadius: RADIUS.sm,
                   fontWeight: 500,
                 }}
               >
@@ -533,7 +523,7 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                   key={idx}
                   style={{
                     height: 156,
-                    borderRadius: 12,
+                    borderRadius: RADIUS.lg,
                     backgroundColor: surfaceBg,
                     border: `1px solid ${border}`,
                     opacity: 0.65,
@@ -546,7 +536,7 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
               data-testid="masail-empty-state"
               style={{
                 padding: '36px 20px',
-                borderRadius: 12,
+                borderRadius: RADIUS.lg,
                 backgroundColor: surfaceBg,
                 border: `1px solid ${border}`,
                 textAlign: 'center',
@@ -556,22 +546,22 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                 gap: 12,
               }}
             >
-              <div style={{ fontSize: 15.5, fontWeight: 600, color: textPrimary }}>
-                No verified ruling matched your exact search
+              <div style={{ fontSize: 16, fontWeight: 600, color: textPrimary }}>
+                No verified ruling matched your search
               </div>
               <p
                 style={{
                   margin: 0,
                   maxWidth: 460,
-                  fontSize: 13.5,
+                  fontSize: 14,
                   color: textSecondary,
                   lineHeight: 1.6,
                 }}
               >
-                Taffarus only displays verified Hanafi rulings from indexed books. Try clearing active
-                filters, rephrasing in simpler terms, or browsing the 30 jurisprudence topics.
+                Taffarus only shows verified Hanafi rulings from indexed books. Clear active
+                filters or browse all categories.
               </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
                 {(search.categorySlug || search.subcategorySlug || search.debouncedQuery) && (
                   <button
                     type="button"
@@ -579,8 +569,8 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                     onClick={search.clearAll}
                     style={{
                       minHeight: 38,
-                      padding: '0 14px',
-                      borderRadius: 8,
+                      padding: '0 16px',
+                      borderRadius: RADIUS.md,
                       border: `1px solid ${border}`,
                       backgroundColor: 'transparent',
                       color: textPrimary,
@@ -598,19 +588,19 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                   onClick={() => setDrawerOpen(true)}
                   style={{
                     minHeight: 38,
-                    padding: '0 14px',
-                    borderRadius: 8,
+                    padding: '0 16px',
+                    borderRadius: RADIUS.md,
                     border: `1px solid ${accent}`,
-                    backgroundColor: isLight
-                      ? 'rgba(20,184,166,0.1)'
-                      : 'rgba(20,184,166,0.16)',
-                    color: isLight ? '#0F766E' : '#5EEAD4',
+                    backgroundColor: accent,
+                    color: palette.accentOnPrimary,
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  Browse 30 Categories
+                  {search.categories.length > 0
+                    ? `Browse ${search.categories.length} categories`
+                    : 'Browse categories'}
                 </button>
               </div>
             </div>
@@ -644,7 +634,7 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
               })}
 
               {search.hasMore && (
-                <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 8 }}>
                   <button
                     type="button"
                     data-testid="masail-load-more-btn"
@@ -652,15 +642,15 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
                     onClick={search.loadMore}
                     style={{
                       minHeight: 40,
-                      padding: '0 18px',
-                      borderRadius: 9,
+                      padding: '0 16px',
+                      borderRadius: RADIUS.md,
                       border: `1px solid ${border}`,
                       backgroundColor: surfaceBg,
                       color: textPrimary,
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: 500,
-                      cursor: search.loadingMore ? 'default' : 'pointer',
-                      opacity: search.loadingMore ? 0.6 : 1,
+                      cursor: search.loadingMore ? 'not-allowed' : 'pointer',
+                      opacity: search.loadingMore ? 0.5 : 1,
                     }}
                   >
                     {search.loadingMore ? 'Loading more…' : 'Load more rulings'}
@@ -675,9 +665,9 @@ export const MasailDeskScreen: React.FC<MasailDeskScreenProps> = ({
             data-testid="masail-mufti-footer"
             style={{
               marginTop: 12,
-              paddingTop: 14,
+              paddingTop: 16,
               borderTop: `1px solid ${border}`,
-              fontSize: 12.5,
+              fontSize: 13,
               color: textMuted,
               lineHeight: 1.55,
               textAlign: 'center',

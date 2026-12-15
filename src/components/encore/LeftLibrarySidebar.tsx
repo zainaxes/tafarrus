@@ -137,7 +137,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
         flexDirection: 'column',
         flexShrink: 0,
         overflow: 'hidden',
-        transition: 'width 180ms ease',
+        transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
       }}
     >
       {/* Header (56px) */}
@@ -156,15 +156,16 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
           onClick={() => setCollapsed((c) => !c)}
           className="encore-icon-hover"
           title={collapsed ? 'Expand Your Library' : 'Collapse Your Library'}
+          aria-label={collapsed ? 'Expand Your Library' : 'Collapse Your Library'}
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
+            gap: 12,
             background: 'transparent',
             border: 'none',
             color: ENCORE.textSecondary,
-            fontSize: 15,
-            fontWeight: 700,
+            fontSize: 14,
+            fontWeight: 600,
             cursor: 'pointer',
             padding: 4,
             whiteSpace: 'nowrap',
@@ -212,7 +213,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   backgroundColor: ENCORE.bgCharcoal,
                   borderRadius: ENCORE.radiusCard,
                   padding: 4,
-                  boxShadow: '0 16px 32px rgba(0,0,0,0.55)',
+                  boxShadow: ENCORE.shadowLg,
                   border: `1px solid ${ENCORE.borderSubtle}`,
                   zIndex: Z_INDEX.POPOVER_MENU,
                 }}
@@ -220,7 +221,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                 {[
                   {
                     icon: 'musical-notes-outline' as const,
-                    label: 'Create Playlist',
+                    label: 'Create playlist',
                     action: () => {
                       closeCreateMenu();
                       handleCreatePlaylist();
@@ -251,7 +252,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                     className="encore-sidebar-row"
                     style={{
                       width: '100%',
-                      padding: '10px 12px',
+                      padding: '8px 12px',
                       borderRadius: 4,
                       border: 'none',
                       background: 'transparent',
@@ -260,12 +261,12 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                       fontWeight: 600,
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 10,
+                      gap: 12,
                       textAlign: 'start',
                       cursor: 'pointer',
                     }}
                   >
-                    <Ionicons name={opt.icon} size={17} color="#B3B3B3" />
+                    <Ionicons name={opt.icon} size={17} color={ENCORE.textSecondary} />
                     <span>{opt.label}</span>
                   </button>
                 ))}
@@ -280,7 +281,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
         <div
           style={{
             position: 'relative',
-            padding: '0 12px 10px',
+            padding: '0 12px 12px',
             flexShrink: 0,
           }}
         >
@@ -291,11 +292,11 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                 position: 'absolute',
                 left: 12,
                 top: 0,
-                bottom: 10,
+                bottom: 12,
                 width: 24,
                 pointerEvents: 'none',
                 zIndex: 2,
-                background: `linear-gradient(90deg, ${ENCORE.bgBase} 20%, rgba(18,18,18,0) 100%)`,
+                background: `linear-gradient(90deg, ${ENCORE.bgBase} 20%, transparent 100%)`,
               }}
             />
           ) : null}
@@ -308,7 +309,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
               alignItems: 'center',
               flexWrap: 'nowrap',
               overflowX: 'auto',
-              gap: 6,
+              gap: 8,
               paddingInlineEnd: 20,
             }}
           >
@@ -331,13 +332,14 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   onClick={() => setFilter(active ? 'all' : chip.key)}
                   style={{
                     height: 28,
-                    padding: '0 10px',
+                    padding: '0 12px',
                     borderRadius: ENCORE.radiusPill,
                     border: 'none',
-                    backgroundColor: active ? ENCORE.textPrimary : ENCORE.bgChip,
-                    color: active ? ENCORE.bgBlack : ENCORE.textPrimary,
+                    backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgChip,
+                    color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                     fontSize: 12,
                     fontWeight: 500,
+                    fontVariantNumeric: 'tabular-nums',
                     whiteSpace: 'nowrap',
                     flexShrink: 0,
                     cursor: 'pointer',
@@ -355,11 +357,11 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                 position: 'absolute',
                 right: 12,
                 top: 0,
-                bottom: 10,
+                bottom: 12,
                 width: 28,
                 pointerEvents: 'none',
                 zIndex: 2,
-                background: `linear-gradient(270deg, ${ENCORE.bgBase} 22%, rgba(18,18,18,0) 100%)`,
+                background: `linear-gradient(270deg, ${ENCORE.bgBase} 22%, transparent 100%)`,
               }}
             />
           ) : null}
@@ -387,10 +389,10 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                 overflow: 'hidden',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 backgroundColor: ENCORE.bgElevated,
                 borderRadius: 4,
-                padding: '5px 8px',
+                padding: '4px 8px',
               }}
             >
               <Ionicons
@@ -401,6 +403,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
               />
               <input
                 type="text"
+                autoComplete="off"
                 value={miniQuery}
                 onChange={(e) => setMiniQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -418,7 +421,6 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   minWidth: 0,
                   width: '100%',
                   border: 'none',
-                  outline: 'none',
                   background: 'transparent',
                   color: ENCORE.textPrimary,
                   fontSize: 12,
@@ -476,13 +478,13 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 5,
+              gap: 4,
               background: 'transparent',
               border: 'none',
               color: ENCORE.textSecondary,
               fontSize: 13,
               cursor: 'pointer',
-              padding: miniSearchOpen ? 5 : 4,
+              padding: 4,
               whiteSpace: 'nowrap',
               flexShrink: 0,
             }}
@@ -526,7 +528,8 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   width: 48,
                   height: 48,
                   borderRadius: 4,
-                  background: 'linear-gradient(135deg, #348888 0%, #0E4D2A 100%)',
+                  background: ENCORE.bgElevated,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -543,7 +546,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                       : 'play-circle-outline'
                   }
                   size={24}
-                  color="#FFFFFF"
+                  color={ENCORE.textPrimary}
                 />
                 {followedScholarIds.length > 0 && currentPath !== '/clips' && currentPath !== '/lamhat' ? (
                   <span
@@ -555,8 +558,8 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                       width: 7,
                       height: 7,
                       borderRadius: '50%',
-                      backgroundColor: ENCORE.accentGreen,
-                      boxShadow: '0 0 0 2px #121212',
+                      backgroundColor: ENCORE.accentPrimary,
+                      boxShadow: '0 0 0 2px var(--taffarus-bg-canvas)',
                     }}
                   />
                 ) : null}
@@ -579,7 +582,8 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   width: 48,
                   height: 48,
                   borderRadius: 4,
-                  background: 'linear-gradient(135deg, #348888 0%, #162424 100%)',
+                  background: ENCORE.bgElevated,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -613,7 +617,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   flexShrink: 0,
                 }}
               >
-                <Ionicons name="book" size={20} color="#B3B3B3" />
+                <Ionicons name="book" size={20} color={ENCORE.textSecondary} />
               </div>
             }
           />
@@ -640,7 +644,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   flexShrink: 0,
                 }}
               >
-                <Ionicons name="arrow-down-circle" size={22} color="#B3B3B3" />
+                <Ionicons name="arrow-down-circle" size={22} color={ENCORE.textSecondary} />
               </div>
             }
           />
@@ -777,27 +781,15 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
         {!collapsed ? (
           <div
             style={{
-              marginTop: 14,
-              padding: '12px 12px 10px',
+              marginTop: 16,
+              padding: '12px 12px 12px',
               borderTop: `1px solid ${ENCORE.borderSubtle}`,
               display: 'flex',
               flexWrap: 'wrap',
-              gap: '6px 12px',
+              gap: '8px 12px',
             }}
           >
             <div style={{ width: '100%', marginBottom: 4 }}>
-              <div
-                style={{
-                  color: ENCORE.textSubdued,
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                  marginBottom: 4,
-                }}
-              >
-                Communities &amp; Creators
-              </div>
               {typeof window !== 'undefined' &&
               window.location.hostname.toLowerCase() === 'taffarus.com' ? (
                 <a
@@ -806,9 +798,9 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   rel="noopener noreferrer"
                   className="encore-link-hover"
                   style={{
-                    color: ENCORE.accentGreen,
+                    color: ENCORE.textPrimary,
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     textDecoration: 'none',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -827,9 +819,9 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                     background: 'transparent',
                     border: 'none',
                     padding: 0,
-                    color: ENCORE.accentGreen,
+                    color: ENCORE.textPrimary,
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -857,8 +849,8 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                     currentPath === item.path
                       ? ENCORE.textPrimary
                       : ENCORE.textSecondary,
-                  fontSize: 11.5,
-                  fontWeight: currentPath === item.path ? 700 : 500,
+                  fontSize: 12,
+                  fontWeight: currentPath === item.path ? 600 : 500,
                   cursor: 'pointer',
                 }}
               >
@@ -895,6 +887,7 @@ const SidebarRow: React.FC<{
     type="button"
     onClick={onClick}
     title={collapsed ? title : undefined}
+    aria-label={collapsed ? title : undefined}
     className="encore-sidebar-row"
     style={{
       height: compact ? 50 : 64,
@@ -909,7 +902,7 @@ const SidebarRow: React.FC<{
       backgroundColor: active ? ENCORE.bgChip : 'transparent',
       cursor: 'pointer',
       textAlign: 'start',
-      transition: 'background-color 140ms ease',
+      transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1)',
     }}
   >
     {thumb}
@@ -918,9 +911,9 @@ const SidebarRow: React.FC<{
         <div
           dir="auto"
           style={{
-            color: active ? ENCORE.accentGreen : ENCORE.textPrimary,
-            fontSize: compact ? 14 : 15,
-            fontWeight: 500,
+            color: active ? ENCORE.textEmphasis : ENCORE.textPrimary,
+            fontSize: 14,
+            fontWeight: active ? 600 : 500,
             unicodeBidi: 'plaintext',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
@@ -933,6 +926,7 @@ const SidebarRow: React.FC<{
           style={{
             color: ENCORE.textSecondary,
             fontSize: 13,
+            fontVariantNumeric: 'tabular-nums',
             marginTop: 2,
             whiteSpace: 'nowrap',
             overflow: 'hidden',

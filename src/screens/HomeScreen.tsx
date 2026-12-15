@@ -514,7 +514,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       items.push({
         id: `radio-live-${stream.id}`,
         title: stream.title,
-        subtitle: stream.subtitle || '24/7 Live Broadcast',
+        subtitle: stream.subtitle || '24/7 live broadcast',
         badge: 'LIVE',
         imageUri: centerUri,
         isPortrait: false,
@@ -547,7 +547,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       items.push({
         id: `radio-scholar-${rec.id}`,
         title: `${rec.name} Radio`,
-        subtitle: isQari ? '24/7 Quran Tilawat Mix' : 'Ahl-us-Sunnah Radio Mix',
+        subtitle: isQari ? '24/7 Quran tilawat mix' : 'Ahl-us-Sunnah radio mix',
         badge: items.length % 2 === 0 ? 'RADIO' : 'MIX',
         imageUri: canonicalAv,
         isPortrait: true,
@@ -693,21 +693,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           overscrollBehaviorY: 'contain',
         }}
       >
-        {/* Whisper-subtle top editorial depth ONLY */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 140,
-            pointerEvents: 'none',
-            background: 'linear-gradient(180deg, rgba(22, 36, 36, 0.22) 0%, #141416 140px)',
-            zIndex: 0,
-          }}
-        />
-
         {/* Smooth Pull-to-Refresh Indicator */}
         {pullDistance > 0 || refreshing ? (
           <div
@@ -717,17 +702,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
-              color: '#5EC7C7',
-              fontSize: 12.5,
+              color: ENCORE.textPrimary,
+              fontSize: 13,
               fontWeight: 600,
               overflow: 'hidden',
-              transition: pullDistance === 0 ? 'height 180ms ease' : undefined,
+              transition: pullDistance === 0 ? 'height 150ms ease-out' : undefined,
             }}
           >
-            <Ionicons
+            <Ionicons aria-hidden={true}
               name={refreshing ? 'sync' : pullDistance >= 54 ? 'arrow-up-circle-outline' : 'arrow-down-circle-outline'}
               size={16}
-              color="#5EC7C7"
+              color="currentColor"
             />
             <span>
               {refreshing
@@ -748,9 +733,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             position: 'sticky',
             top: 0,
             zIndex: Z_INDEX.STICKY_HEADER,
-            backgroundColor: 'rgba(20, 20, 22, 0.92)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
+            backgroundColor: ENCORE.bgCanvas,
+            borderBottom: `1px solid ${ENCORE.borderSubtle}`,
             paddingTop: isDesktop ? 12 : 8,
             paddingBottom: isDesktop ? 12 : 10,
             paddingInlineStart: hPad,
@@ -779,16 +763,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   padding: '0 14px',
                   borderRadius: 9999,
                   border: active
-                    ? '1px solid #E5E5E7'
-                    : '1px solid rgba(229, 229, 231, 0.12)',
-                  backgroundColor: active ? '#E5E5E7' : LAWAIH_TOKENS.bgSurface,
+                    ? `1px solid ${LAWAIH_TOKENS.textPrimary}`
+                    : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.bgSurface,
                   color: active ? LAWAIH_TOKENS.bgVoid : LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
                   cursor: 'pointer',
-                  transition: 'background-color 150ms ease, color 150ms ease, border-color 150ms ease',
+                  transition: 'background-color 180ms ease, color 180ms ease, border-color 180ms ease',
                 }}
               >
                 {chip.label}
@@ -889,7 +873,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* 4. Personalized "Picked For You" shelf */}
               {pickedForYouTracks.length >= minShelfItems ? (
                 <HorizontalShelf
-                  title="Picked For You"
+                  title="Picked for you"
                   onShowAll={() => onNavigate('/library')}
                 >
                   {pickedForYouTracks.map((track, idx) => (
@@ -925,7 +909,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* 5. Recently Played */}
               {recentTracks.length >= 5 ? (
                 <HorizontalShelf
-                  title="Recently Played"
+                  title="Recently played"
                   onShowAll={() => onNavigate('/library')}
                 >
                   {recentTracks.map((track) => (
@@ -955,7 +939,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* 6. Trending Bayans & Recitations */}
               {bayanAndTrending.length >= minShelfItems ? (
                 <HorizontalShelf
-                  title="Trending Bayans & Recitations"
+                  title="Trending bayans & recitations"
                   onShowAll={() => onNavigate('/bayans')}
                 >
                   {bayanAndTrending.map((track) => (
@@ -985,7 +969,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* 7. Popular Creators (Scholars & Qaris) */}
               {featuredReciters.length >= minShelfItems ? (
                 <HorizontalShelf
-                  title="Popular Creators"
+                  title="Popular creators"
                   onShowAll={() => onNavigate('/scholars')}
                 >
                   {featuredReciters.slice(0, 10).map((reciter) => {
@@ -1022,7 +1006,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* 8. Popular Series & Complete Quran */}
               {quranAndSeries.length >= minShelfItems ? (
                 <HorizontalShelf
-                  title="Popular Series & Complete Quran"
+                  title="Popular series & complete Quran"
                   onShowAll={() => onNavigate('/quran')}
                 >
                   {quranAndSeries.map((col) => {
@@ -1054,7 +1038,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* 9. 24/7 Haramain & Scholar Radios (Dull Matte Black, zero pastels) */}
               {radioShelfItems.length >= minShelfItems ? (
                 <HorizontalShelf
-                  title="24/7 Haramain & Scholar Radios"
+                  title="24/7 Haramain & scholar radios"
                   onShowAll={() => onNavigate('/radios')}
                 >
                   {radioShelfItems.map((item) => {
@@ -1104,7 +1088,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 >
                   {personalizedBooks.slice(0, 16).map((book) => {
                     const cleanTitle = normalizeBookTitle(book.title);
-                    const cleanAuthor = normalizeAuthorName(book.author?.name, 'Sunni Scholar');
+                    const cleanAuthor = normalizeAuthorName(book.author?.name, 'Sunni scholar');
                     return (
                       <EncoreCard
                         key={book.id}
@@ -1131,7 +1115,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 14,
+                  gap: 16,
                   minWidth: 0,
                   width: '100%',
                 }}
@@ -1148,8 +1132,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     style={{
                       margin: 0,
                       color: LAWAIH_TOKENS.textHeading,
-                      fontSize: isDesktop ? 22 : 20,
-                      fontWeight: 700,
+                      fontSize: isDesktop ? 24 : 20,
+                      fontWeight: 600,
                       letterSpacing: '-0.02em',
                       lineHeight: 1.25,
                     }}
@@ -1166,7 +1150,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       padding: 0,
                       color: LAWAIH_TOKENS.textSubdued,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
                     }}
@@ -1199,11 +1183,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'flex-start',
-                        justifyContent: 'space-between',
-                        gap: 12,
+                        justifyContent: 'center',
+                        gap: 4,
                         minHeight: isDesktop ? 98 : 88,
                         padding: isDesktop ? '14px 16px' : '12px 13px',
-                        borderRadius: 10,
+                        borderRadius: 12,
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                         border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                         cursor: 'pointer',
@@ -1211,7 +1195,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         minWidth: 0,
                         width: '100%',
                         boxSizing: 'border-box',
-                        transition: 'background-color 140ms ease, border-color 140ms ease',
+                        transition: 'background-color 120ms ease, border-color 120ms ease',
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurfaceHover;
@@ -1222,55 +1206,32 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         e.currentTarget.style.borderColor = LAWAIH_TOKENS.borderSubtle;
                       }}
                     >
-                      <div
+                      <span
                         style={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: 8,
-                          backgroundColor: 'rgba(52, 136, 136, 0.14)',
-                          border: '1px solid rgba(52, 136, 136, 0.3)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <Ionicons name={mod.icon} size={18} color="#6FB3B3" />
-                      </div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 3,
+                          color: LAWAIH_TOKENS.textPrimary,
+                          fontSize: 14,
+                          fontWeight: 600,
+                          letterSpacing: '-0.015em',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
                           width: '100%',
-                          minWidth: 0,
                         }}
                       >
-                        <span
-                          style={{
-                            color: '#F4F4F5',
-                            fontSize: 14.5,
-                            fontWeight: 700,
-                            letterSpacing: '-0.015em',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {mod.title}
-                        </span>
-                        <span
-                          style={{
-                            color: LAWAIH_TOKENS.textSubdued,
-                            fontSize: 12,
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {mod.subtitle}
-                        </span>
-                      </div>
+                        {mod.title}
+                      </span>
+                      <span
+                        style={{
+                          color: LAWAIH_TOKENS.textSubdued,
+                          fontSize: 12,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          width: '100%',
+                        }}
+                      >
+                        {mod.subtitle}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -1306,7 +1267,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           onRefresh={() => {
             void handlePullRefresh();
           }}
-          tintColor="#5EC7C7"
+          tintColor={LAWAIH_TOKENS.accentPrimary}
         />
       }
     >
@@ -1323,7 +1284,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {bayanAndTrending.length > 0 ? (
         <HorizontalShelf
-          title="Trending Bayans & Recitations"
+          title="Trending bayans & recitations"
           onShowAll={() => onNavigate('/bayans')}
         >
           {bayanAndTrending.map((t) => (
@@ -1343,7 +1304,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       ) : null}
 
       {featuredReciters.length > 0 ? (
-        <HorizontalShelf title="Popular Scholars & Qaris">
+        <HorizontalShelf title="Popular scholars & Qaris">
           {featuredReciters.slice(0, 10).map((rec) => (
             <EncoreCard
               key={rec.id}
@@ -1360,7 +1321,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {allBooks.length > 0 ? (
         <HorizontalShelf
-          title="Sunni Kutub · Classical Books"
+          title="Sunni Kutub · Classical books"
           onShowAll={() => onNavigate('/books')}
         >
           {allBooks.slice(0, 10).map((book) => (
@@ -1380,7 +1341,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: '700' }}>
+          <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: '600' }}>
             Tadabbur
           </Text>
           <TouchableOpacity onPress={() => onNavigate('/tadabbur')}>
@@ -1389,7 +1350,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           {HOME_TADABBUR_MODULES.map((mod) => (
             <TouchableOpacity
               key={mod.id}
@@ -1397,15 +1358,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               style={{
                 width: '48%',
                 padding: 12,
-                borderRadius: 10,
+                borderRadius: 12,
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 borderWidth: 1,
                 borderColor: LAWAIH_TOKENS.borderSubtle,
                 gap: 8,
               }}
             >
-              <Ionicons name={mod.icon} size={18} color="#6FB3B3" />
-              <Text style={{ color: '#F4F4F5', fontSize: 14, fontWeight: '700' }}>{mod.title}</Text>
+              <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }}>{mod.title}</Text>
               <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 12 }} numberOfLines={1}>
                 {mod.subtitle}
               </Text>

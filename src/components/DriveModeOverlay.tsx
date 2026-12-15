@@ -112,16 +112,16 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            padding: '8px 14px',
+            padding: '8px 16px',
             borderRadius: 9999,
             backgroundColor: LAWAIH_TOKENS.bgElevated,
-            border: '1px solid rgba(111, 179, 179, 0.45)',
+            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
             color: LAWAIH_TOKENS.textPrimary,
-            fontSize: 13.5,
-            fontWeight: 700,
+            fontSize: 14,
+            fontWeight: 600,
           }}
         >
-          <Ionicons name="car-sport-outline" size={18} color={LAWAIH_TOKENS.accentPrimaryHover} />
+          <Ionicons name="car-sport-outline" size={18} color={LAWAIH_TOKENS.accentPrimaryHover} aria-hidden={true} />
           <span>Car Mode</span>
         </div>
 
@@ -130,13 +130,13 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
           onClick={onClose}
           style={{
             minHeight: 52,
-            padding: '0 22px',
+            padding: '0 24px',
             borderRadius: 9999,
-            border: '1px solid rgba(111, 179, 179, 0.35)',
+            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
             backgroundColor: LAWAIH_TOKENS.bgElevated,
             color: LAWAIH_TOKENS.textPrimary,
             fontSize: 16,
-            fontWeight: 700,
+            fontWeight: 600,
             cursor: 'pointer',
           }}
         >
@@ -163,8 +163,8 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
               marginBottom: 20,
               borderRadius: 12,
               overflow: 'hidden',
-              boxShadow: '0 12px 32px rgba(0, 0, 0, 0.5)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
+              boxShadow: LAWAIH_TOKENS.shadowMd,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             }}
           >
             <SmartArtwork
@@ -185,20 +185,20 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
           style={{
             margin: 0,
             fontSize: 'clamp(1.75rem, 5vw, 3rem)',
-            fontWeight: 800,
+            fontWeight: 700,
             lineHeight: 1.15,
             color: LAWAIH_TOKENS.textPrimary,
             letterSpacing: '-0.02em',
           }}
         >
-          {track?.title || 'Nothing Playing'}
+          {track?.title || 'Nothing playing'}
         </h1>
         <p
           style={{
             margin: '12px 0 0',
             fontSize: 'clamp(1.1rem, 3vw, 1.5rem)',
             fontWeight: 600,
-            color: track ? '#B8C4C4' : LAWAIH_TOKENS.textSubdued,
+            color: track ? LAWAIH_TOKENS.textSecondary : LAWAIH_TOKENS.textSubdued,
           }}
         >
           {scholarLabel}
@@ -234,7 +234,7 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
                   width: '100%',
                   height: 8,
                   borderRadius: 9999,
-                  backgroundColor: 'rgba(255, 255, 255, 0.16)',
+                  backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   overflow: 'hidden',
                   position: 'relative',
                 }}
@@ -244,7 +244,7 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
                     width: isLive ? '100%' : `${progressPct}%`,
                     height: '100%',
                     borderRadius: 9999,
-                    backgroundColor: isLive ? '#E91429' : LAWAIH_TOKENS.accentPrimaryHover,
+                    backgroundColor: isLive ? LAWAIH_TOKENS.accentLive : LAWAIH_TOKENS.accentPrimary,
                     transition: 'width 150ms linear',
                   }}
                 />
@@ -255,8 +255,8 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                fontSize: 15,
-                fontWeight: 700,
+                fontSize: 16,
+                fontWeight: 600,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontVariantNumeric: 'tabular-nums',
                 letterSpacing: '0.01em',
@@ -295,17 +295,17 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
             height: 'clamp(46px, 12vw, 60px)',
             flexShrink: 0,
             borderRadius: 9999,
-            border: '1px solid rgba(111, 179, 179, 0.3)',
+            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
             backgroundColor: LAWAIH_TOKENS.bgEditorial,
             color: LAWAIH_TOKENS.textPrimary,
-            opacity: !track || isLive ? 0.4 : 1,
+            opacity: !track || isLive ? 0.45 : 1,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: !track || isLive ? 'not-allowed' : 'pointer',
           }}
         >
-          <Ionicons name="play-skip-back" size={24} color="#FFFFFF" />
+          <Ionicons name="play-skip-back" size={24} color={LAWAIH_TOKENS.textPrimary} aria-hidden={true} />
         </button>
 
         <button
@@ -318,12 +318,12 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
             height: 'clamp(48px, 13vw, 62px)',
             flexShrink: 0,
             borderRadius: 9999,
-            border: '1px solid rgba(111, 179, 179, 0.3)',
+            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
             backgroundColor: LAWAIH_TOKENS.bgEditorial,
             color: LAWAIH_TOKENS.textPrimary,
-            opacity: !track || isLive ? 0.4 : 1,
+            opacity: !track || isLive ? 0.45 : 1,
             fontSize: 'clamp(13px, 3.4vw, 16px)',
-            fontWeight: 800,
+            fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -345,7 +345,7 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
             borderRadius: 9999,
             border: 'none',
             backgroundColor: LAWAIH_TOKENS.accentPrimary,
-            color: '#FFFFFF',
+            color: LAWAIH_TOKENS.accentOnPrimary,
             opacity: !track ? 0.45 : 1,
             display: 'flex',
             alignItems: 'center',
@@ -356,7 +356,8 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
           <Ionicons
             name={playback.isPlaying ? 'pause' : 'play'}
             size={38}
-            color="#FFFFFF"
+            color={LAWAIH_TOKENS.accentOnPrimary}
+            aria-hidden={true}
             style={playback.isPlaying ? undefined : { marginLeft: 4 }}
           />
         </button>
@@ -371,12 +372,12 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
             height: 'clamp(48px, 13vw, 62px)',
             flexShrink: 0,
             borderRadius: 9999,
-            border: '1px solid rgba(111, 179, 179, 0.3)',
+            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
             backgroundColor: LAWAIH_TOKENS.bgEditorial,
             color: LAWAIH_TOKENS.textPrimary,
-            opacity: !track || isLive ? 0.4 : 1,
+            opacity: !track || isLive ? 0.45 : 1,
             fontSize: 'clamp(13px, 3.4vw, 16px)',
-            fontWeight: 800,
+            fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -396,17 +397,17 @@ export const DriveModeOverlay: React.FC<DriveModeOverlayProps> = ({ visible, onC
             height: 'clamp(46px, 12vw, 60px)',
             flexShrink: 0,
             borderRadius: 9999,
-            border: '1px solid rgba(111, 179, 179, 0.3)',
+            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
             backgroundColor: LAWAIH_TOKENS.bgEditorial,
             color: LAWAIH_TOKENS.textPrimary,
-            opacity: !track ? 0.4 : 1,
+            opacity: !track ? 0.45 : 1,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: !track ? 'not-allowed' : 'pointer',
           }}
         >
-          <Ionicons name="play-skip-forward" size={24} color="#FFFFFF" />
+          <Ionicons name="play-skip-forward" size={24} color={LAWAIH_TOKENS.textPrimary} aria-hidden={true} />
         </button>
       </div>
     </div>

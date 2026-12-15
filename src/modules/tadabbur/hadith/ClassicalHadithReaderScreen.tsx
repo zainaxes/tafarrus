@@ -16,6 +16,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { creatorSupabase } from '../../../services/creatorService';
 import {
@@ -124,7 +125,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
   onNavigateChapter,
 }) => {
   const { language, dir, isRtl, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const fontScale = useReaderFontScale();
   const savedHadiths = useSavedHadiths();
 
@@ -434,7 +435,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           style={{
             width: '100%',
             boxSizing: 'border-box',
-            padding: '8px 6px 10px',
+            padding: '8px 8px 12px',
             marginBottom: 8,
             borderBottom: '1px solid var(--paper-highlight)',
           }}
@@ -461,13 +462,13 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: 'var(--paper-surface)',
                   color: 'var(--paper-accent)',
-                  fontSize: 11.5,
-                  fontWeight: 700,
+                  fontSize: 12,
+                  fontWeight: 600,
                   fontFamily: 'inherit',
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
@@ -532,7 +533,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                     }
                     style={{
                       cursor: isMeasure ? 'default' : 'pointer',
-                      borderRadius: 3,
+                      borderRadius: 4,
                     }}
                   >
                     {word}
@@ -552,8 +553,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                   : `hadith-translation-${entry.hadith_number}-p${paginatedEntry.segmentIndex}`
               }
               style={{
-                marginTop: 5,
-                paddingTop: 5,
+                marginTop: 4,
+                paddingTop: 4,
                 borderTop: '0.5px solid var(--paper-highlight)',
                 fontSize: 'var(--reader-translation-size, 15px)',
                 lineHeight: 'var(--reader-translation-line-height, 1.62)',
@@ -567,7 +568,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                     fontSize: '0.88em',
                     fontWeight: 600,
                     color: 'var(--paper-ink)',
-                    marginBottom: 3,
+                    marginBottom: 4,
                   }}
                 >
                   {narratorText}
@@ -585,7 +586,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
   const pagination = useDynamicReaderPagination<HadithRenderUnit>({
     items: readerItems,
     renderItem: (paginatedEntry, isMeasurement) => renderHadithEntry(paginatedEntry, isMeasurement),
-    itemGapPx: 6,
+    itemGapPx: 8,
     dir,
     layoutKey: `${bookSlug}-${chapterId}-${fontScale.step}-${showTranslation ? 1 : 0}-${language}-${entries.length}`,
     initialAnchorId: anchorHadithNumber ? `hadith-${anchorHadithNumber}` : undefined,
@@ -741,13 +742,13 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
             : '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: 600,
           fontFamily: 'inherit',
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 5,
+          gap: 4,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -756,7 +757,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {activeBookTitle} · {activeChapterTitle}
         </span>
-        <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.75, flexShrink: 0 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75, flexShrink: 0 }}>
           ▾
         </span>
       </button>
@@ -774,7 +775,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.28)',
+            boxShadow: ENCORE.shadowMd,
+            overscrollBehavior: 'contain',
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -785,8 +787,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           <div
             style={{
               display: 'flex',
-              gap: 6,
-              padding: '8px 8px 6px',
+              gap: 8,
+              padding: 8,
               borderBottom: '1px solid var(--paper-highlight)',
               flexShrink: 0,
             }}
@@ -798,7 +800,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
               style={{
                 flex: 1,
                 height: 28,
-                borderRadius: 5,
+                borderRadius: 6,
                 border:
                   selectorTab === 'chapters'
                     ? '1px solid var(--paper-accent)'
@@ -821,7 +823,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
               style={{
                 flex: 1,
                 height: 28,
-                borderRadius: 5,
+                borderRadius: 6,
                 border:
                   selectorTab === 'books'
                     ? '1px solid var(--paper-accent)'
@@ -841,9 +843,11 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
 
           {selectorTab === 'chapters' ? (
             <>
-              <div style={{ padding: '6px 8px', flexShrink: 0 }}>
+              <div style={{ padding: 8, flexShrink: 0 }}>
                 <input
                   type="text"
+                  name="chapter-filter"
+                  autoComplete="off"
                   value={chapterFilter}
                   placeholder={dict.search}
                   aria-label={dict.search}
@@ -852,14 +856,13 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                     width: '100%',
                     height: 30,
                     paddingInline: 8,
-                    borderRadius: 5,
+                    borderRadius: 6,
                     border: '1px solid var(--paper-border-secondary)',
                     backgroundColor: 'var(--paper-surface)',
                     color: 'var(--paper-ink)',
                     fontSize: 12,
                     fontFamily: 'inherit',
                     boxSizing: 'border-box',
-                    outline: 'none',
                   }}
                 />
               </div>
@@ -874,13 +877,13 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                       onClick={() => handleSelectChapter(ch.id)}
                       style={{
                         width: '100%',
-                        padding: '7px 8px',
-                        borderRadius: 5,
+                        padding: 8,
+                        borderRadius: 6,
                         border: 'none',
                         backgroundColor: isSelected ? 'var(--paper-highlight)' : 'transparent',
                         color: isSelected ? 'var(--paper-accent)' : 'var(--paper-ink)',
-                        fontSize: 12.5,
-                        fontWeight: isSelected ? 700 : 500,
+                        fontSize: 13,
+                        fontWeight: isSelected ? 600 : 500,
                         fontFamily: 'inherit',
                         textAlign: 'start',
                         cursor: 'pointer',
@@ -902,7 +905,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
               </div>
             </>
           ) : (
-            <div style={{ flex: 1, overflowY: 'auto', padding: 6, display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <div style={{ flex: 1, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
               {CANONICAL_HADITH_BOOKS.map((b) => {
                 const isSelected = b.slug === bookSlug;
                 return (
@@ -913,7 +916,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                     onClick={() => handleSwitchBookInReader(b.slug)}
                     style={{
                       width: '100%',
-                      padding: '8px 10px',
+                      padding: '8px 12px',
                       borderRadius: 6,
                       border: isSelected
                         ? '1px solid var(--paper-accent)'
@@ -921,7 +924,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                       backgroundColor: isSelected ? 'var(--paper-highlight)' : 'transparent',
                       color: isSelected ? 'var(--paper-accent)' : 'var(--paper-ink)',
                       fontSize: 13,
-                      fontWeight: isSelected ? 700 : 500,
+                      fontWeight: isSelected ? 600 : 500,
                       fontFamily: 'inherit',
                       textAlign: 'start',
                       cursor: 'pointer',
@@ -940,10 +943,10 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                         style={{
                           width: 22,
                           height: 30,
-                          borderRadius: 3,
+                          borderRadius: 4,
                           objectFit: 'cover',
                           flexShrink: 0,
-                          boxShadow: '0 1px 4px rgba(0,0,0,0.28)',
+                          boxShadow: ENCORE.shadowSm,
                         }}
                       />
                       <span>{getLocalizedHadithBookTitle(b.slug, language)}</span>
@@ -1121,7 +1124,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         }
       >
         {popover?.kind === 'word' && wordPopoverGloss ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div
               dir="rtl"
               lang="ar"
@@ -1138,7 +1141,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
             {wordPopoverGloss.root ? (
               <div
                 style={{
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: 'var(--paper-accent)',
                   textAlign: 'center',
                   fontWeight: 600,
@@ -1153,7 +1156,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 fontSize: 13,
                 lineHeight: 1.5,
                 color: 'var(--paper-ink)',
-                padding: '6px 8px',
+                padding: 8,
                 borderRadius: 6,
                 backgroundColor: 'var(--paper-surface)',
               }}
@@ -1166,7 +1169,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
             {/* Classical Sunni Grading + Citation */}
             <div
               style={{
-                fontSize: 11.5,
+                fontSize: 12,
                 color: 'var(--paper-ink-muted)',
                 display: 'flex',
                 alignItems: 'center',
@@ -1176,7 +1179,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
             >
               <span>{activeChapterTitle}</span>
               {formatClassicalGradingLabel(popover.entry) ? (
-                <span style={{ color: 'var(--paper-accent)', fontWeight: 700 }}>
+                <span style={{ color: 'var(--paper-accent)', fontWeight: 600 }}>
                   {formatClassicalGradingLabel(popover.entry)}
                 </span>
               ) : null}
@@ -1191,7 +1194,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 fontSize: 13,
                 lineHeight: 1.55,
                 color: 'var(--paper-ink)',
-                padding: '6px 8px',
+                padding: 8,
                 borderRadius: 6,
                 backgroundColor: 'var(--paper-surface)',
               }}
@@ -1232,8 +1235,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 style={{
                   flex: 1,
                   height: 30,
-                  paddingInline: 10,
-                  borderRadius: 5,
+                  paddingInline: 12,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-accent)',
                   backgroundColor: savedHadiths.isSaved(popover.entry.id)
                     ? 'var(--paper-highlight)'
@@ -1257,8 +1260,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 style={{
                   flex: 1,
                   height: 30,
-                  paddingInline: 10,
-                  borderRadius: 5,
+                  paddingInline: 12,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: 'transparent',
                   color: 'var(--paper-ink)',

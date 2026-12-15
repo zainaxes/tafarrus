@@ -66,7 +66,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
   const [urlInput, setUrlInput] = useState('');
   const [textInput, setTextInput] = useState('');
   const [selectedCreators, setSelectedCreators] = useState<string[]>([]);
-  const [playlistTitle, setPlaylistTitle] = useState('Imported Spiritual Mix');
+  const [playlistTitle, setPlaylistTitle] = useState('Imported spiritual mix');
   const [sourcePlatform, setSourcePlatform] = useState<string>('spotify');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [rawCount, setRawCount] = useState<number>(0);
@@ -117,7 +117,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
       return;
     }
     if (tab === 'picker' && selectedCreators.length === 0) {
-      setErrorMsg('Tap at least one Qari, Scholar, or topic.');
+      setErrorMsg('Tap at least one Qari, scholar, or topic.');
       return;
     }
     if (tab === 'text' && !textInput.trim()) {
@@ -203,7 +203,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
           is_verified_sunni: true,
           reciter: {
             id: m.matched_reciter_id || 'reciter',
-            name: m.matched_reciter_name || 'Verified Sunni Scholar',
+            name: m.matched_reciter_name || 'Verified Sunni scholar',
             slug: 'scholar',
             verified_badge: true,
             monthly_listeners_display: 'Verified Sunni',
@@ -222,7 +222,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
   const handlePlayNow = async () => {
     if (matchedCatalogTracks.length > 0) {
       await playTrack(matchedCatalogTracks[0], matchedCatalogTracks, 0);
-      showToast(`Playing "${playlistTitle}" — Autoplay tuned!`);
+      showToast(`Playing "${playlistTitle}"`);
     }
     if (onComplete && createdLocalPlaylistId) {
       onComplete({
@@ -242,12 +242,15 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
   if (Platform.OS === 'web') {
     return (
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Import from Spotify or YouTube"
         onClick={handleClose}
         style={{
           position: 'fixed',
           inset: 0,
           zIndex: Z_INDEX.MODAL_CONTENT,
-          backgroundColor: 'rgba(15, 17, 18, 0.78)',
+          backgroundColor: ENCORE.bgOverlay,
           backdropFilter: 'blur(8px)',
           display: 'flex',
           alignItems: 'center',
@@ -263,8 +266,9 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
             maxHeight: '90vh',
             borderRadius: 16,
             backgroundColor: LAWAIH_TOKENS.bgBase,
-            border: '1px solid rgba(255,255,255,0.1)',
-            boxShadow: '0 28px 80px rgba(0,0,0,0.7)',
+            border: `1px solid ${ENCORE.borderSubtle}`,
+            boxShadow: ENCORE.shadowLg,
+            overscrollBehavior: 'contain',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
@@ -273,8 +277,8 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
           {/* Header */}
           <div
             style={{
-              padding: '20px 22px 14px',
-              borderBottom: '1px solid rgba(255,255,255,0.08)',
+              padding: '20px 24px 16px',
+              borderBottom: `1px solid ${ENCORE.borderSubtle}`,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -282,14 +286,11 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Ionicons name="swap-horizontal" size={20} color={ENCORE.accentGreen} />
-                <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 19, fontWeight: 800 }}>
-                  Import from Spotify or YouTube
-                </h2>
-              </div>
+              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600 }}>
+                Import from Spotify or YouTube
+              </h2>
               <p style={{ margin: '4px 0 0', color: ENCORE.textSecondary, fontSize: 13 }}>
-                No login needed — migrate playlists or favorite reciters in 15 seconds.
+                No login needed.
               </p>
             </div>
             <button
@@ -309,14 +310,14 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                 justifyContent: 'center',
               }}
             >
-              <Ionicons name="close" size={18} color="#FFFFFF" />
+              <Ionicons name="close" size={18} color="currentColor" />
             </button>
           </div>
 
           {/* Body */}
           <div
             style={{
-              padding: '18px 22px 22px',
+              padding: '16px 24px 24px',
               overflowY: 'auto',
               display: 'flex',
               flexDirection: 'column',
@@ -329,9 +330,9 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   {(
                     [
-                      { id: 'url', label: 'Paste Playlist URL', icon: 'link-outline' },
-                      { id: 'picker', label: 'Quick Qari / Scholar Picker', icon: 'people-outline' },
-                      { id: 'text', label: 'Paste Tracklist', icon: 'document-text-outline' },
+                      { id: 'url', label: 'Paste playlist URL', icon: 'link-outline' },
+                      { id: 'picker', label: 'Quick Qari / scholar picker', icon: 'people-outline' },
+                      { id: 'text', label: 'Paste tracklist', icon: 'document-text-outline' },
                     ] as Array<{ id: InputTab; label: string; icon: keyof typeof Ionicons.glyphMap }>
                   ).map((item) => {
                     const active = tab === item.id;
@@ -345,20 +346,26 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         }}
                         style={{
                           height: 36,
-                          padding: '0 14px',
+                          padding: '0 16px',
                           borderRadius: 9999,
-                          border: active ? '1px solid rgba(52, 136, 136,0.65)' : '1px solid rgba(255,255,255,0.12)',
-                          backgroundColor: active ? 'rgba(52, 136, 136,0.16)' : LAWAIH_TOKENS.bgEditorial,
-                          color: active ? ENCORE.accentGreen : '#FFFFFF',
+                          border: active
+                            ? `1px solid ${ENCORE.accentPrimary}`
+                            : `1px solid ${ENCORE.borderSubtle}`,
+                          backgroundColor: active ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgEditorial,
+                          color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                           fontSize: 13,
-                          fontWeight: 700,
+                          fontWeight: 600,
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: 6,
+                          gap: 8,
                           cursor: 'pointer',
                         }}
                       >
-                        <Ionicons name={item.icon} size={15} color={active ? ENCORE.accentGreen : ENCORE.textSecondary} />
+                        <Ionicons
+                          name={item.icon}
+                          size={15}
+                          color={active ? ENCORE.accentOnPrimary : ENCORE.textSecondary}
+                        />
                         <span>{item.label}</span>
                       </button>
                     );
@@ -366,38 +373,43 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                 </div>
 
                 {tab === 'url' ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <label style={{ color: ENCORE.textSecondary, fontSize: 13, fontWeight: 600 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <label
+                      htmlFor="migration-url-input"
+                      style={{ color: ENCORE.textSecondary, fontSize: 13, fontWeight: 600 }}
+                    >
                       Public Spotify, YouTube, or YouTube Music playlist link
                     </label>
                     <input
+                      id="migration-url-input"
                       type="url"
+                      autoComplete="off"
+                      spellCheck={false}
                       value={urlInput}
                       onChange={(e) => setUrlInput(e.target.value)}
-                      placeholder="https://open.spotify.com/playlist/... or https://music.youtube.com/playlist?list=..."
+                      placeholder="https://open.spotify.com/playlist/… or https://music.youtube.com/playlist?list=…"
                       style={{
                         width: '100%',
                         boxSizing: 'border-box',
                         height: 46,
-                        padding: '0 14px',
-                        borderRadius: 10,
-                        border: '1px solid rgba(255,255,255,0.16)',
+                        padding: '0 12px',
+                        borderRadius: 8,
+                        border: `1px solid ${ENCORE.borderHover}`,
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
-                        outline: 'none',
                       }}
                     />
                     <span style={{ color: ENCORE.textSubdued, fontSize: 12 }}>
-                      Private playlist? Switch to &quot;Paste Tracklist&quot; or &quot;Quick Picker&quot; anytime.
+                      Private playlist? Use &quot;Paste tracklist&quot; or &quot;Quick Qari / scholar picker&quot;.
                     </span>
                   </div>
                 ) : null}
 
                 {tab === 'picker' ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <span style={{ color: ENCORE.textSecondary, fontSize: 13, fontWeight: 600 }}>
-                      Tap reciters, scholars, or topics you listen to on Spotify / YouTube:
+                      Select reciters, scholars, or topics:
                     </span>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                       {quickScholarOptions.map((name) => {
@@ -408,15 +420,15 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                             type="button"
                             onClick={() => toggleCreator(name)}
                             style={{
-                              padding: '8px 13px',
+                              padding: '8px 12px',
                               borderRadius: 9999,
                               border: selected
-                                ? '1px solid rgba(52, 136, 136,0.75)'
-                                : '1px solid rgba(255,255,255,0.12)',
-                              backgroundColor: selected ? 'rgba(52, 136, 136,0.2)' : LAWAIH_TOKENS.bgEditorial,
-                              color: selected ? ENCORE.accentGreen : '#FFFFFF',
-                              fontSize: 12.5,
-                              fontWeight: 700,
+                                ? `1px solid ${ENCORE.accentPrimary}`
+                                : `1px solid ${ENCORE.borderSubtle}`,
+                              backgroundColor: selected ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgEditorial,
+                              color: selected ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
+                              fontSize: 13,
+                              fontWeight: 600,
                               cursor: 'pointer',
                             }}
                           >
@@ -430,11 +442,15 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                 ) : null}
 
                 {tab === 'text' ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <label style={{ color: ENCORE.textSecondary, fontSize: 13, fontWeight: 600 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <label
+                      htmlFor="migration-text-input"
+                      style={{ color: ENCORE.textSecondary, fontSize: 13, fontWeight: 600 }}
+                    >
                       Paste track titles, Surahs, or scholar names (one per line)
                     </label>
                     <textarea
+                      id="migration-text-input"
                       rows={6}
                       value={textInput}
                       onChange={(e) => setTextInput(e.target.value)}
@@ -445,14 +461,13 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         width: '100%',
                         boxSizing: 'border-box',
                         padding: 12,
-                        borderRadius: 10,
-                        border: '1px solid rgba(255,255,255,0.16)',
+                        borderRadius: 8,
+                        border: `1px solid ${ENCORE.borderHover}`,
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
-                        fontSize: 13.5,
+                        fontSize: 14,
                         lineHeight: 1.5,
                         resize: 'vertical',
-                        outline: 'none',
                       }}
                     />
                   </div>
@@ -460,12 +475,13 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
 
                 {errorMsg ? (
                   <div
+                    role="alert"
                     style={{
-                      padding: '10px 12px',
+                      padding: '8px 12px',
                       borderRadius: 8,
-                      backgroundColor: 'rgba(233,20,41,0.14)',
-                      border: '1px solid rgba(233,20,41,0.4)',
-                      color: '#FCA5A5',
+                      backgroundColor: ENCORE.stateDangerSurface,
+                      border: `1px solid ${ENCORE.stateDanger}`,
+                      color: ENCORE.stateDanger,
                       fontSize: 13,
                       fontWeight: 600,
                     }}
@@ -474,19 +490,19 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                   </div>
                 ) : null}
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}>
                   <button
                     type="button"
                     onClick={handleClose}
                     style={{
                       height: 42,
-                      padding: '0 18px',
+                      padding: '0 16px',
                       borderRadius: 9999,
-                      border: '1px solid rgba(255,255,255,0.14)',
+                      border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: 13.5,
-                      fontWeight: 700,
+                      fontSize: 14,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -497,17 +513,17 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     onClick={handleRunParseAndMatch}
                     style={{
                       height: 42,
-                      padding: '0 22px',
+                      padding: '0 20px',
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: ENCORE.accentGreen,
-                      color: LAWAIH_TOKENS.bgVoid,
+                      backgroundColor: ENCORE.accentPrimary,
+                      color: ENCORE.accentOnPrimary,
                       fontSize: 14,
-                      fontWeight: 800,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
-                    Match to Taffarus Catalog
+                    Match to Taffarus catalog
                   </button>
                 </div>
               </>
@@ -516,7 +532,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
             {stage === 'matching' ? (
               <div
                 style={{
-                  padding: '44px 16px',
+                  padding: '40px 16px',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
@@ -524,12 +540,8 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                   textAlign: 'center',
                 }}
               >
-                <Ionicons name="sparkles" size={34} color={ENCORE.accentGreen} />
-                <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 17, fontWeight: 800 }}>
+                <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 600 }}>
                   Matching to verified Ahl-us-Sunnah catalog…
-                </span>
-                <span style={{ color: ENCORE.textSecondary, fontSize: 13 }}>
-                  Normalizing Arabic/Urdu spelling variants & computing your taste vector
                 </span>
               </div>
             ) : null}
@@ -546,10 +558,14 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                   }}
                 >
                   <div style={{ flex: 1, minWidth: 200 }}>
-                    <label style={{ display: 'block', color: ENCORE.textSubdued, fontSize: 11, fontWeight: 700, marginBottom: 4 }}>
-                      NEW TAFFARUS PLAYLIST NAME
+                    <label
+                      htmlFor="migration-playlist-title"
+                      style={{ display: 'block', color: ENCORE.textSubdued, fontSize: 11, fontWeight: 600, marginBottom: 4 }}
+                    >
+                      Playlist name
                     </label>
                     <input
+                      id="migration-playlist-title"
                       type="text"
                       value={playlistTitle}
                       onChange={(e) => setPlaylistTitle(e.target.value)}
@@ -559,38 +575,42 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         height: 38,
                         padding: '0 12px',
                         borderRadius: 8,
-                        border: '1px solid rgba(255,255,255,0.14)',
+                        border: `1px solid ${ENCORE.borderHover}`,
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
-                        fontWeight: 700,
+                        fontWeight: 600,
                       }}
                     />
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <span
                       style={{
-                        padding: '6px 10px',
+                        padding: '4px 12px',
                         borderRadius: 8,
-                        backgroundColor: 'rgba(52, 136, 136,0.14)',
-                        color: ENCORE.accentGreen,
+                        backgroundColor: ENCORE.bgSurface,
+                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        color: ENCORE.textPrimary,
                         fontSize: 12,
-                        fontWeight: 800,
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
                       }}
                     >
-                      {exactCount} Direct
+                      {exactCount} direct
                     </span>
                     <span
                       style={{
-                        padding: '6px 10px',
+                        padding: '4px 12px',
                         borderRadius: 8,
-                        backgroundColor: 'rgba(61,145,244,0.16)',
-                        color: '#93C5FD',
+                        backgroundColor: ENCORE.bgCharcoal,
+                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        color: ENCORE.textSecondary,
                         fontSize: 12,
-                        fontWeight: 800,
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
                       }}
                     >
-                      {semanticCount} Spiritual Match
+                      {semanticCount} spiritual match
                     </span>
                   </div>
                 </div>
@@ -602,6 +622,9 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     return (
                       <div
                         key={m.item_idx}
+                        role="checkbox"
+                        aria-checked={checked}
+                        tabIndex={hasMatch ? 0 : -1}
                         onClick={() => {
                           if (!hasMatch) return;
                           setSelectedIdxSet((prev) => {
@@ -611,13 +634,25 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                             return next;
                           });
                         }}
+                        onKeyDown={(e) => {
+                          if (!hasMatch) return;
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setSelectedIdxSet((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(m.item_idx)) next.delete(m.item_idx);
+                              else next.add(m.item_idx);
+                              return next;
+                            });
+                          }
+                        }}
                         style={{
-                          padding: 10,
-                          borderRadius: 10,
-                          backgroundColor: hasMatch ? '#1A1A1A' : 'rgba(255,255,255,0.03)',
+                          padding: 12,
+                          borderRadius: 8,
+                          backgroundColor: hasMatch ? ENCORE.bgSurface : ENCORE.bgEditorial,
                           border: checked
-                            ? '1px solid rgba(52, 136, 136,0.4)'
-                            : '1px solid rgba(255,255,255,0.07)',
+                            ? `1px solid ${ENCORE.borderStrong}`
+                            : `1px solid ${ENCORE.borderSubtle}`,
                           display: 'flex',
                           alignItems: 'center',
                           gap: 12,
@@ -628,7 +663,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         <Ionicons
                           name={checked ? 'checkbox' : 'square-outline'}
                           size={20}
-                          color={checked ? ENCORE.accentGreen : ENCORE.textSubdued}
+                          color={checked ? ENCORE.accentPrimary : ENCORE.textSubdued}
                         />
                         {hasMatch ? (
                           <SmartArtwork
@@ -643,8 +678,8 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                           <div
                             style={{
                               color: LAWAIH_TOKENS.textPrimary,
-                              fontSize: 13.5,
-                              fontWeight: 700,
+                              fontSize: 14,
+                              fontWeight: 600,
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
@@ -662,7 +697,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                             }}
                           >
                             {hasMatch
-                              ? `${m.matched_reciter_name || 'Verified Scholar'} • From: ${m.raw_title}`
+                              ? `${m.matched_reciter_name || 'Verified scholar'} • From: ${m.raw_title}`
                               : `Unmatched: ${m.raw_title}`}
                           </div>
                         </div>
@@ -671,20 +706,10 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                             padding: '4px 8px',
                             borderRadius: 6,
                             fontSize: 11,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             whiteSpace: 'nowrap',
-                            backgroundColor:
-                              m.match_tier === 'semantic'
-                                ? 'rgba(61,145,244,0.18)'
-                                : hasMatch
-                                ? 'rgba(52, 136, 136,0.16)'
-                                : 'rgba(255,255,255,0.08)',
-                            color:
-                              m.match_tier === 'semantic'
-                                ? '#93C5FD'
-                                : hasMatch
-                                ? ENCORE.accentGreen
-                                : ENCORE.textSubdued,
+                            backgroundColor: hasMatch ? ENCORE.bgCharcoal : ENCORE.bgEditorial,
+                            color: hasMatch ? ENCORE.textPrimary : ENCORE.textSubdued,
                           }}
                         >
                           {m.match_label}
@@ -695,10 +720,12 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                 </div>
 
                 {errorMsg ? (
-                  <div style={{ color: '#FCA5A5', fontSize: 13, fontWeight: 600 }}>{errorMsg}</div>
+                  <div role="alert" style={{ color: ENCORE.stateDanger, fontSize: 13, fontWeight: 600 }}>
+                    {errorMsg}
+                  </div>
                 ) : null}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                   <button
                     type="button"
                     onClick={() => setStage('input')}
@@ -706,11 +733,11 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                       height: 42,
                       padding: '0 16px',
                       borderRadius: 9999,
-                      border: '1px solid rgba(255,255,255,0.16)',
+                      border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -721,17 +748,18 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     onClick={handleCommit}
                     style={{
                       height: 42,
-                      padding: '0 22px',
+                      padding: '0 20px',
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: ENCORE.accentGreen,
-                      color: LAWAIH_TOKENS.bgVoid,
+                      backgroundColor: ENCORE.accentPrimary,
+                      color: ENCORE.accentOnPrimary,
                       fontSize: 14,
-                      fontWeight: 800,
+                      fontWeight: 600,
+                      fontVariantNumeric: 'tabular-nums',
                       cursor: 'pointer',
                     }}
                   >
-                    Create Playlist & Tune My Feed ({selectedIdxSet.size})
+                    Create playlist ({selectedIdxSet.size})
                   </button>
                 </div>
               </>
@@ -740,56 +768,42 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
             {stage === 'done' && commitResult ? (
               <div
                 style={{
-                  padding: '28px 16px 12px',
+                  padding: '24px 16px 12px',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   textAlign: 'center',
-                  gap: 14,
+                  gap: 12,
                 }}
               >
-                <div
-                  style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: '50%',
-                    backgroundColor: 'rgba(52, 136, 136,0.18)',
-                    border: '1px solid rgba(52, 136, 136,0.5)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Ionicons name="checkmark-done" size={34} color={ENCORE.accentGreen} />
-                </div>
-                <h3 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 21, fontWeight: 800 }}>
-                  Welcome Home to Taffarus
+                <h3 style={{ margin: 0, color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600 }}>
+                  Playlist imported
                 </h3>
                 <p style={{ margin: 0, color: ENCORE.textSecondary, fontSize: 14, maxWidth: 440, lineHeight: 1.5 }}>
                   {commitResult.summaryText}
                 </p>
-                <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                   <button
                     type="button"
                     onClick={handlePlayNow}
                     style={{
                       height: 46,
-                      padding: '0 26px',
+                      padding: '0 24px',
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: ENCORE.accentGreen,
-                      color: LAWAIH_TOKENS.bgVoid,
-                      fontSize: 15,
-                      fontWeight: 800,
+                      backgroundColor: ENCORE.accentPrimary,
+                      color: ENCORE.accentOnPrimary,
+                      fontSize: 14,
+                      fontWeight: 600,
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 8,
                       cursor: 'pointer',
-                      boxShadow: '0 0 24px rgba(52, 136, 136,0.4)',
+                      boxShadow: ENCORE.shadowMd,
                     }}
                   >
-                    <Ionicons name="play" size={18} color={LAWAIH_TOKENS.bgVoid} />
-                    <span>Play Now</span>
+                    <Ionicons name="play" size={18} color={ENCORE.accentOnPrimary} />
+                    <span>Play now</span>
                   </button>
                   <button
                     type="button"
@@ -798,11 +812,11 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                       height: 46,
                       padding: '0 20px',
                       borderRadius: 9999,
-                      border: '1px solid rgba(255,255,255,0.18)',
+                      border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 14,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -824,8 +838,12 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
         <View style={nativeStyles.sheet}>
           <View style={nativeStyles.header}>
             <Text style={nativeStyles.heading}>Import from Spotify / YouTube</Text>
-            <TouchableOpacity onPress={handleClose}>
-              <Ionicons name="close" size={22} color="#FFFFFF" />
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Close importer"
+              onPress={handleClose}
+            >
+              <Ionicons name="close" size={22} color={LAWAIH_TOKENS.textPrimary} />
             </TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={{ gap: 12 }}>
@@ -833,11 +851,15 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
               value={tab === 'url' ? urlInput : textInput}
               onChangeText={tab === 'url' ? setUrlInput : setTextInput}
               placeholder="Paste public Spotify/YouTube playlist URL or track names"
-              placeholderTextColor="#888"
+              placeholderTextColor={LAWAIH_TOKENS.textSubdued}
               style={nativeStyles.input}
             />
             {errorMsg ? <Text style={nativeStyles.error}>{errorMsg}</Text> : null}
-            <TouchableOpacity style={nativeStyles.primaryBtn} onPress={handleRunParseAndMatch}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={nativeStyles.primaryBtn}
+              onPress={handleRunParseAndMatch}
+            >
               <Text style={nativeStyles.primaryBtnText}>Match to Taffarus</Text>
             </TouchableOpacity>
           </ScrollView>
@@ -850,13 +872,13 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
 const nativeStyles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: LAWAIH_TOKENS.bgOverlay,
     justifyContent: 'flex-end',
   },
   sheet: {
     backgroundColor: LAWAIH_TOKENS.bgBase,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
     padding: 20,
     maxHeight: '85%',
   },
@@ -869,29 +891,29 @@ const nativeStyles = StyleSheet.create({
   heading: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   input: {
     backgroundColor: LAWAIH_TOKENS.bgElevated,
     color: LAWAIH_TOKENS.textPrimary,
-    borderRadius: 10,
+    borderRadius: 8,
     padding: 12,
     fontSize: 14,
   },
   error: {
-    color: '#FCA5A5',
+    color: ENCORE.stateDanger,
     fontSize: 13,
   },
   primaryBtn: {
     height: 46,
-    borderRadius: 999,
-    backgroundColor: ENCORE.accentGreen,
+    borderRadius: 9999,
+    backgroundColor: ENCORE.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryBtnText: {
-    color: LAWAIH_TOKENS.bgVoid,
-    fontSize: 15,
-    fontWeight: '800',
+    color: ENCORE.accentOnPrimary,
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

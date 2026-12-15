@@ -10,6 +10,7 @@
  */
 
 import React from 'react';
+import { LAWAIH_TOKENS } from '../../../theme/tokens';
 import { LAWAIH_LANG_PREFS_STORAGE_KEY } from '../storage/languagePersistence';
 
 export interface MinimalRemovableStorage {
@@ -137,27 +138,28 @@ export class LanguageErrorBoundary extends React.Component<
         style={{
           minHeight: '100dvh',
           width: '100%',
-          backgroundColor: '#0A0B0C',
-          color: '#E5E5E7',
+          backgroundColor: LAWAIH_TOKENS.bgCanvas,
+          color: LAWAIH_TOKENS.textPrimary,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           padding: '24px 16px',
           boxSizing: 'border-box',
-          fontFamily: 'var(--lawaih-font-ui, system-ui, -apple-system, sans-serif)',
+          fontFamily: LAWAIH_TOKENS.fontSans,
         }}
       >
         <div
           style={{
             width: '100%',
             maxWidth: 420,
-            backgroundColor: '#141416',
-            border: '1px solid #242528',
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             borderRadius: 16,
             padding: '24px 20px',
             display: 'flex',
             flexDirection: 'column',
-            gap: 14,
+            gap: 12,
+            boxShadow: LAWAIH_TOKENS.shadowMd,
             boxSizing: 'border-box',
           }}
         >
@@ -166,11 +168,11 @@ export class LanguageErrorBoundary extends React.Component<
               margin: 0,
               fontSize: 18,
               lineHeight: 1.35,
-              fontWeight: 700,
-              color: '#E5E5E7',
+              fontWeight: 600,
+              color: LAWAIH_TOKENS.textHeading,
             }}
           >
-            Language Settings Need Recovery
+            Language settings need recovery
           </h2>
 
           <p
@@ -178,12 +180,11 @@ export class LanguageErrorBoundary extends React.Component<
               margin: 0,
               fontSize: 14,
               lineHeight: 1.6,
-              color: '#B3BABA',
+              color: LAWAIH_TOKENS.textSecondary,
             }}
           >
-            A display issue interrupted this screen. Resetting language preferences will
-            restore defaults while keeping your saved Ayahs, Hadiths, Masail, and Name
-            Shortlist completely safe.
+            A display issue interrupted this screen. Resetting language preferences restores
+            defaults and keeps your saved Ayahs, Hadiths, Masail, and Name Shortlist safe.
           </p>
 
           <button
@@ -193,13 +194,13 @@ export class LanguageErrorBoundary extends React.Component<
             style={{
               width: '100%',
               minHeight: 46,
-              padding: '10px 16px',
-              borderRadius: 10,
-              border: '1px solid #348888',
-              backgroundColor: '#348888',
-              color: '#0A0B0C',
+              padding: '12px 16px',
+              borderRadius: 8,
+              border: `1px solid ${LAWAIH_TOKENS.accentPrimary}`,
+              backgroundColor: LAWAIH_TOKENS.accentPrimary,
+              color: LAWAIH_TOKENS.accentOnPrimary,
               fontSize: 14,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
               boxSizing: 'border-box',
             }}

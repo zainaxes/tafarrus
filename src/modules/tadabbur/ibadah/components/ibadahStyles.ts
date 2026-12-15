@@ -5,9 +5,9 @@ export const IBADAH_STYLES = `
     width: 100%;
     overflow-y: auto;
     overflow-x: hidden;
-    background-color: var(--bg-surface, #0A0B0C);
-    color: var(--text-primary, #E5E5E7);
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-surface, #F4F4F2);
+    color: var(--text-primary, #111111);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     box-sizing: border-box;
     padding: 16px clamp(14px, 3vw, 28px) calc(28px + env(safe-area-inset-bottom, 0px));
     transition: background-color 160ms ease, color 160ms ease;
@@ -43,7 +43,7 @@ export const IBADAH_STYLES = `
     justify-content: space-between;
     gap: 12px;
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-topbar-row {
@@ -83,7 +83,7 @@ export const IBADAH_STYLES = `
     font-size: 20px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     white-space: nowrap;
   }
 
@@ -93,9 +93,9 @@ export const IBADAH_STYLES = `
     min-width: 44px;
     padding: 0 12px 0 8px;
     border-radius: 9px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
     background: transparent;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
@@ -110,18 +110,18 @@ export const IBADAH_STYLES = `
 
   .ibadah-icon-btn:hover,
   .ibadah-back-btn:hover {
-    background-color: var(--bg-elevated, #141416);
-    color: var(--text-primary, #E5E5E7);
+    background-color: var(--bg-elevated, #FFFFFF);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-theme-btn {
     min-height: 44px;
     padding: 0 12px;
     border-radius: 9px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
-    color: var(--text-secondary, #9A9FA6);
-    font-size: 12.5px;
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
+    color: var(--text-secondary, #4A4A4D);
+    font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
@@ -130,8 +130,8 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-theme-btn:hover {
-    background-color: var(--bg-elevated-hover, #1C1D20);
-    color: var(--text-primary, #E5E5E7);
+    background-color: var(--bg-elevated-hover, #E4E4DF);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-segmented {
@@ -139,8 +139,8 @@ export const IBADAH_STYLES = `
     align-items: center;
     padding: 3px;
     border-radius: 10px;
-    background-color: var(--bg-elevated, #141416);
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
     gap: 3px;
   }
 
@@ -150,7 +150,7 @@ export const IBADAH_STYLES = `
     border-radius: 7px;
     border: none;
     background: transparent;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -159,8 +159,8 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-seg-btn-active {
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
-    color: var(--text-primary, #E5E5E7);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-icon-btn:focus-visible,
@@ -183,7 +183,7 @@ export const IBADAH_STYLES = `
   .ibadah-dock-btn:focus-visible,
   .ibadah-dock-lang-btn:focus-visible,
   .ibadah-step-clip-btn:focus-visible {
-    outline: 2px solid var(--brand-accent, #348888);
+    outline: 2px solid var(--brand-accent, #111111);
     outline-offset: 2px;
   }
 
@@ -220,9 +220,9 @@ export const IBADAH_STYLES = `
     min-height: 44px;
     padding: 0 14px;
     border-radius: 10px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
-    color: var(--text-primary, #E5E5E7);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
+    color: var(--text-primary, #111111);
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
@@ -235,18 +235,18 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-chip:hover {
-    background-color: var(--bg-elevated-hover, #1C1D20);
+    background-color: var(--bg-elevated-hover, #E4E4DF);
   }
 
   .ibadah-chip-primary {
-    border-color: var(--brand-accent, #348888);
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
+    border-color: var(--brand-accent, #111111);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-chip-metric {
     font-size: 12px;
     font-weight: 600;
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
     font-variant-numeric: tabular-nums;
   }
 
@@ -264,17 +264,17 @@ export const IBADAH_STYLES = `
     min-height: 46px;
     padding: 0 6px 0 14px;
     border-radius: 11px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
     transition: border-color 140ms ease;
   }
 
   .ibadah-search-box:focus-within {
-    border-color: var(--brand-accent, #348888);
+    border-color: var(--brand-accent, #111111);
   }
 
   .ibadah-search-icon {
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     flex-shrink: 0;
   }
 
@@ -284,14 +284,14 @@ export const IBADAH_STYLES = `
     height: 44px;
     border: none;
     background: transparent;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     font-size: 14px;
     font-family: inherit;
     outline: none;
   }
 
   .ibadah-search-input::placeholder {
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
   }
 
   .ibadah-search-clear {
@@ -300,7 +300,7 @@ export const IBADAH_STYLES = `
     border: none;
     border-radius: 8px;
     background: transparent;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -309,12 +309,12 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-search-clear:hover {
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-search-status {
     font-size: 12px;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     font-variant-numeric: tabular-nums;
     padding-inline-start: 2px;
   }
@@ -334,9 +334,9 @@ export const IBADAH_STYLES = `
     min-height: 112px;
     padding: 16px;
     border-radius: 12px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
-    color: var(--text-primary, #E5E5E7);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
+    color: var(--text-primary, #111111);
     text-align: start;
     cursor: pointer;
     min-width: 0;
@@ -345,8 +345,8 @@ export const IBADAH_STYLES = `
 
   @media (hover: hover) and (pointer: fine) {
     .ibadah-cat-card:hover {
-      background-color: var(--bg-elevated-hover, #1C1D20);
-      border-color: var(--brand-accent, #348888);
+      background-color: var(--bg-elevated-hover, #E4E4DF);
+      border-color: var(--brand-accent, #111111);
     }
   }
 
@@ -362,7 +362,7 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-cat-icon {
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -371,7 +371,7 @@ export const IBADAH_STYLES = `
   .ibadah-cat-count {
     font-size: 12px;
     font-weight: 600;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     font-variant-numeric: tabular-nums;
   }
 
@@ -384,9 +384,9 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-cat-title-en {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     line-height: 1.3;
   }
 
@@ -397,7 +397,7 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     unicode-bidi: isolate;
     text-align: right;
   }
@@ -415,8 +415,8 @@ export const IBADAH_STYLES = `
     top: -16px;
     z-index: 15;
     margin-top: -10px;
-    background-color: var(--bg-surface, #0A0B0C);
-    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    background-color: var(--bg-surface, #F4F4F2);
+    border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
     padding: 16px 0 8px;
   }
 
@@ -441,7 +441,7 @@ export const IBADAH_STYLES = `
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -454,7 +454,7 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     unicode-bidi: isolate;
     white-space: nowrap;
   }
@@ -469,7 +469,7 @@ export const IBADAH_STYLES = `
   .ibadah-list-fraction {
     font-size: 13px;
     font-weight: 600;
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -478,9 +478,9 @@ export const IBADAH_STYLES = `
     min-height: 44px;
     padding: 0 12px;
     border-radius: 9px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
-    color: var(--text-secondary, #9A9FA6);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
+    color: var(--text-secondary, #4A4A4D);
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
@@ -491,22 +491,22 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-reset-pack-btn:hover {
-    color: var(--text-primary, #E5E5E7);
-    border-color: var(--brand-accent, #348888);
+    color: var(--text-primary, #111111);
+    border-color: var(--brand-accent, #111111);
   }
 
   .ibadah-list-progress-track {
     width: 100%;
     height: 2px;
     margin-top: 6px;
-    background-color: var(--border-subtle, rgba(255, 255, 255, 0.08));
+    background-color: var(--border-subtle, rgba(0, 0, 0, 0.08));
     overflow: hidden;
   }
 
   .ibadah-list-progress-fill {
     width: 100%;
     height: 100%;
-    background-color: var(--brand-accent, #348888);
+    background-color: var(--brand-accent, #111111);
     transform-origin: left center;
     transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -528,8 +528,8 @@ export const IBADAH_STYLES = `
     gap: 14px;
     padding: 20px;
     border-radius: 12px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
     box-sizing: border-box;
   }
 
@@ -545,7 +545,7 @@ export const IBADAH_STYLES = `
     align-items: center;
     gap: 6px;
     font-size: 12px;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
   }
 
   .ibadah-dua-title-row {
@@ -560,7 +560,7 @@ export const IBADAH_STYLES = `
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     line-height: 1.35;
   }
 
@@ -571,14 +571,14 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     unicode-bidi: isolate;
   }
 
   .ibadah-dua-arabic-box {
     padding: 12px 0 8px;
-    border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-top: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-dua-arabic {
@@ -588,14 +588,14 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     text-align: right;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     unicode-bidi: isolate;
     white-space: pre-line;
   }
 
   .ibadah-arabic-fallback {
     font-size: 13px;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     padding: 8px 0;
   }
 
@@ -620,10 +620,10 @@ export const IBADAH_STYLES = `
     min-width: 44px;
     padding: 0 11px;
     border-radius: 8px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
     background: transparent;
-    color: var(--text-secondary, #9A9FA6);
-    font-size: 12.5px;
+    color: var(--text-secondary, #4A4A4D);
+    font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     display: inline-flex;
@@ -643,8 +643,8 @@ export const IBADAH_STYLES = `
 
   .ibadah-tool-btn:hover:not(:disabled),
   .ibadah-pref-btn:hover:not(:disabled) {
-    background-color: var(--bg-elevated-hover, #1C1D20);
-    color: var(--text-primary, #E5E5E7);
+    background-color: var(--bg-elevated-hover, #E4E4DF);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-tool-btn:disabled,
@@ -655,16 +655,16 @@ export const IBADAH_STYLES = `
 
   .ibadah-tool-btn-active,
   .ibadah-pref-btn-active {
-    border-color: var(--brand-accent, #348888);
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
-    color: var(--text-primary, #E5E5E7);
+    border-color: var(--brand-accent, #111111);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-dua-phonetics {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.6;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     font-style: italic;
     unicode-bidi: isolate;
   }
@@ -678,27 +678,27 @@ export const IBADAH_STYLES = `
     font-synthesis: none;
     overflow: visible;
     text-align: right;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     unicode-bidi: isolate;
     white-space: pre-line;
   }
 
   .ibadah-dua-english {
     margin: 0;
-    font-size: 14.5px;
+    font-size: 14px;
     line-height: 1.65;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     unicode-bidi: isolate;
     white-space: pre-line;
   }
 
   .ibadah-dua-virtue {
     margin: 0;
-    font-size: 12.5px;
+    font-size: 12px;
     line-height: 1.5;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     padding-top: 6px;
-    border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-top: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   }
 
   /* TasbihCounterBar */
@@ -716,14 +716,14 @@ export const IBADAH_STYLES = `
     width: 100%;
     height: 3px;
     border-radius: 99px;
-    background-color: var(--border-subtle, rgba(255, 255, 255, 0.08));
+    background-color: var(--border-subtle, rgba(0, 0, 0, 0.08));
     overflow: hidden;
   }
 
   .ibadah-tasbih-fill {
     width: 100%;
     height: 100%;
-    background-color: var(--brand-accent, #348888);
+    background-color: var(--brand-accent, #111111);
     transform-origin: left center;
     transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -739,9 +739,9 @@ export const IBADAH_STYLES = `
     min-height: 48px;
     padding: 0 16px;
     border-radius: 10px;
-    border: 1px solid var(--brand-accent, #348888);
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
-    color: var(--text-primary, #E5E5E7);
+    border: 1px solid var(--brand-accent, #111111);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
+    color: var(--text-primary, #111111);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -778,9 +778,9 @@ export const IBADAH_STYLES = `
     min-width: 48px;
     min-height: 48px;
     border-radius: 10px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
     background: transparent;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -790,8 +790,8 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-tasbih-reset:hover:not(:disabled) {
-    color: var(--text-primary, #E5E5E7);
-    border-color: var(--brand-accent, #348888);
+    color: var(--text-primary, #111111);
+    border-color: var(--brand-accent, #111111);
   }
 
   .ibadah-tasbih-reset:disabled {
@@ -809,28 +809,28 @@ export const IBADAH_STYLES = `
     gap: 8px;
     padding: 48px 20px;
     border-radius: 12px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
-    color: var(--text-secondary, #9A9FA6);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
+    color: var(--text-secondary, #4A4A4D);
     font-size: 14px;
     text-align: center;
   }
 
   .ibadah-placeholder-icon {
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
   }
 
   .ibadah-placeholder-title {
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-placeholder-meta {
     margin: 0;
     font-size: 13px;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
   }
 
   /* ============================================================================
@@ -856,7 +856,7 @@ export const IBADAH_STYLES = `
     justify-content: space-between;
     gap: 10px;
     padding-bottom: 6px;
-    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-guide-section-title {
@@ -865,7 +865,7 @@ export const IBADAH_STYLES = `
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
   }
 
   .ibadah-guide-section-ur {
@@ -875,7 +875,7 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     unicode-bidi: isolate;
   }
 
@@ -893,9 +893,9 @@ export const IBADAH_STYLES = `
     min-height: 124px;
     padding: 15px;
     border-radius: 12px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
-    color: var(--text-primary, #E5E5E7);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
+    color: var(--text-primary, #111111);
     text-align: start;
     cursor: pointer;
     min-width: 0;
@@ -904,8 +904,8 @@ export const IBADAH_STYLES = `
 
   @media (hover: hover) and (pointer: fine) {
     .ibadah-guide-card:hover {
-      background-color: var(--bg-elevated-hover, #1C1D20);
-      border-color: var(--brand-accent, #348888);
+      background-color: var(--bg-elevated-hover, #E4E4DF);
+      border-color: var(--brand-accent, #111111);
     }
   }
 
@@ -922,7 +922,7 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-guide-card-icon {
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -937,13 +937,13 @@ export const IBADAH_STYLES = `
   .ibadah-guide-variant-tag {
     font-size: 11px;
     font-weight: 600;
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
     letter-spacing: 0.01em;
     white-space: nowrap;
   }
 
   .ibadah-guide-chevron {
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     flex-shrink: 0;
   }
 
@@ -956,9 +956,9 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-guide-card-title-en {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     line-height: 1.3;
   }
 
@@ -969,14 +969,14 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     unicode-bidi: isolate;
     text-align: right;
   }
 
   .ibadah-guide-card-meta {
     font-size: 12px;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     font-variant-numeric: tabular-nums;
   }
 
@@ -997,9 +997,9 @@ export const IBADAH_STYLES = `
     width: 100%;
     max-width: 520px;
     border-radius: 16px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
-    color: var(--text-primary, #E5E5E7);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
+    color: var(--text-primary, #111111);
     padding: 14px 18px 20px;
     display: flex;
     flex-direction: column;
@@ -1011,7 +1011,7 @@ export const IBADAH_STYLES = `
     width: 36px;
     height: 4px;
     border-radius: 99px;
-    background-color: var(--border-subtle, rgba(255, 255, 255, 0.16));
+    background-color: var(--border-subtle, rgba(0, 0, 0, 0.16));
     margin: 0 auto;
   }
 
@@ -1034,14 +1034,14 @@ export const IBADAH_STYLES = `
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
   }
 
   .ibadah-sheet-title {
     margin: 0;
     font-size: 17px;
     font-weight: 700;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-sheet-title-ur {
@@ -1051,7 +1051,7 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     unicode-bidi: isolate;
   }
 
@@ -1059,9 +1059,9 @@ export const IBADAH_STYLES = `
     min-width: 44px;
     min-height: 44px;
     border-radius: 10px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
     background: transparent;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1070,8 +1070,8 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-sheet-close:hover {
-    color: var(--text-primary, #E5E5E7);
-    background-color: var(--bg-elevated-hover, #1C1D20);
+    color: var(--text-primary, #111111);
+    background-color: var(--bg-elevated-hover, #E4E4DF);
   }
 
   .ibadah-variant-grid {
@@ -1091,9 +1091,9 @@ export const IBADAH_STYLES = `
     min-height: 64px;
     padding: 12px 14px;
     border-radius: 12px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-surface, #0A0B0C);
-    color: var(--text-primary, #E5E5E7);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-surface, #F4F4F2);
+    color: var(--text-primary, #111111);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1104,8 +1104,8 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-variant-card:hover {
-    border-color: var(--brand-accent, #348888);
-    background-color: var(--bg-elevated-hover, #1C1D20);
+    border-color: var(--brand-accent, #111111);
+    background-color: var(--bg-elevated-hover, #E4E4DF);
   }
 
   .ibadah-variant-card-left {
@@ -1116,7 +1116,7 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-variant-icon {
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
     display: inline-flex;
     flex-shrink: 0;
   }
@@ -1131,7 +1131,7 @@ export const IBADAH_STYLES = `
   .ibadah-variant-en {
     font-size: 14px;
     font-weight: 600;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-variant-ur {
@@ -1141,7 +1141,7 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     unicode-bidi: isolate;
   }
 
@@ -1158,7 +1158,7 @@ export const IBADAH_STYLES = `
     flex-direction: column;
     gap: 10px;
     padding-bottom: 10px;
-    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-guide-topbar-main {
@@ -1182,7 +1182,7 @@ export const IBADAH_STYLES = `
     margin: 0;
     font-size: 18px;
     font-weight: 700;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     line-height: 1.3;
   }
 
@@ -1193,7 +1193,7 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     unicode-bidi: isolate;
   }
 
@@ -1212,8 +1212,8 @@ export const IBADAH_STYLES = `
     gap: 4px;
     padding: 3px;
     border-radius: 9px;
-    background-color: var(--bg-elevated, #141416);
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-variant-switch-btn {
@@ -1222,16 +1222,16 @@ export const IBADAH_STYLES = `
     border-radius: 6px;
     border: none;
     background: transparent;
-    color: var(--text-secondary, #9A9FA6);
-    font-size: 12.5px;
+    color: var(--text-secondary, #4A4A4D);
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
   }
 
   .ibadah-variant-switch-btn-active {
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
-    color: var(--text-primary, #E5E5E7);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-guide-prefs {
@@ -1249,8 +1249,8 @@ export const IBADAH_STYLES = `
     flex-wrap: wrap;
     padding: 10px 14px;
     border-radius: 10px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
   }
 
   .ibadah-summary-counts {
@@ -1261,17 +1261,17 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-summary-item {
-    font-size: 12.5px;
-    color: var(--text-secondary, #9A9FA6);
+    font-size: 12px;
+    color: var(--text-secondary, #4A4A4D);
     font-variant-numeric: tabular-nums;
   }
 
   .ibadah-summary-fard {
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-summary-num {
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
     font-weight: 700;
   }
 
@@ -1284,16 +1284,16 @@ export const IBADAH_STYLES = `
 
   .ibadah-summary-scholar {
     font-size: 12px;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
   }
 
   .ibadah-watch-full-btn {
     min-height: 36px;
     padding: 0 12px;
     border-radius: 8px;
-    border: 1px solid var(--brand-accent, #348888);
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
-    color: var(--text-primary, #E5E5E7);
+    border: 1px solid var(--brand-accent, #111111);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
+    color: var(--text-primary, #111111);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -1311,8 +1311,8 @@ export const IBADAH_STYLES = `
   /* Quick Decision Matrix */
   .ibadah-matrix-card {
     border-radius: 12px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
     overflow: hidden;
   }
 
@@ -1321,16 +1321,16 @@ export const IBADAH_STYLES = `
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     padding: 10px 14px;
-    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.08));
+    border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.06));
   }
 
   .ibadah-matrix-col-label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--brand-accent, #348888);
+    color: var(--brand-accent, #111111);
   }
 
   .ibadah-matrix-rows {
@@ -1343,7 +1343,7 @@ export const IBADAH_STYLES = `
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     padding: 12px 14px;
-    border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+    border-bottom: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-matrix-row:last-child {
@@ -1360,7 +1360,7 @@ export const IBADAH_STYLES = `
   .ibadah-matrix-en {
     font-size: 13px;
     line-height: 1.5;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-matrix-ur {
@@ -1370,7 +1370,7 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     text-align: right;
     unicode-bidi: isolate;
   }
@@ -1380,7 +1380,7 @@ export const IBADAH_STYLES = `
     position: sticky;
     top: -16px;
     z-index: 20;
-    background-color: var(--bg-surface, #0A0B0C);
+    background-color: var(--bg-surface, #F4F4F2);
     padding: 8px 0 4px;
     display: flex;
     flex-direction: column;
@@ -1389,8 +1389,8 @@ export const IBADAH_STYLES = `
 
   .ibadah-video-frame-shell {
     border-radius: 12px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
     overflow: hidden;
   }
 
@@ -1442,14 +1442,14 @@ export const IBADAH_STYLES = `
   .ibadah-dock-progress-track {
     width: 100%;
     height: 3px;
-    background-color: var(--border-subtle, rgba(255, 255, 255, 0.08));
+    background-color: var(--border-subtle, rgba(0, 0, 0, 0.08));
     overflow: hidden;
   }
 
   .ibadah-dock-progress-fill {
     width: 100%;
     height: 100%;
-    background-color: var(--brand-accent, #348888);
+    background-color: var(--brand-accent, #111111);
     transform-origin: left center;
     transition: transform 120ms linear;
   }
@@ -1461,8 +1461,8 @@ export const IBADAH_STYLES = `
     gap: 8px;
     padding: 8px 12px;
     border-radius: 10px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
     flex-wrap: wrap;
   }
 
@@ -1474,9 +1474,9 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-dock-step-label {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     white-space: nowrap;
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
@@ -1486,10 +1486,10 @@ export const IBADAH_STYLES = `
     min-height: 30px;
     padding: 0 9px;
     border-radius: 7px;
-    border: 1px solid var(--brand-accent, #348888);
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
-    color: var(--text-primary, #E5E5E7);
-    font-size: 11.5px;
+    border: 1px solid var(--brand-accent, #111111);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
+    color: var(--text-primary, #111111);
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -1510,9 +1510,9 @@ export const IBADAH_STYLES = `
     min-height: 34px;
     padding: 0 10px;
     border-radius: 7px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
     background: transparent;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
@@ -1524,13 +1524,13 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-dock-btn:hover:not(:disabled) {
-    border-color: var(--brand-accent, #348888);
-    background-color: var(--bg-elevated-hover, #1C1D20);
+    border-color: var(--brand-accent, #111111);
+    background-color: var(--bg-elevated-hover, #E4E4DF);
   }
 
   .ibadah-dock-btn-accent {
-    border-color: var(--brand-accent, #348888);
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
+    border-color: var(--brand-accent, #111111);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-dock-lang-group {
@@ -1538,8 +1538,8 @@ export const IBADAH_STYLES = `
     align-items: center;
     padding: 2px;
     border-radius: 7px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-surface, #0A0B0C);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-surface, #F4F4F2);
   }
 
   .ibadah-dock-lang-btn {
@@ -1548,25 +1548,25 @@ export const IBADAH_STYLES = `
     border-radius: 5px;
     border: none;
     background: transparent;
-    color: var(--text-secondary, #9A9FA6);
-    font-size: 11.5px;
+    color: var(--text-secondary, #4A4A4D);
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
   }
 
   .ibadah-dock-lang-btn-active {
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
-    color: var(--text-primary, #E5E5E7);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-dock-close {
     min-width: 34px;
     min-height: 34px;
     border-radius: 7px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
     background: transparent;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1574,8 +1574,8 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-dock-close:hover {
-    color: var(--text-primary, #E5E5E7);
-    background-color: var(--bg-elevated-hover, #1C1D20);
+    color: var(--text-primary, #111111);
+    background-color: var(--bg-elevated-hover, #E4E4DF);
   }
 
   @keyframes ibadah-spin-kf {
@@ -1600,13 +1600,13 @@ export const IBADAH_STYLES = `
     gap: 14px;
     padding: 18px 20px;
     border-radius: 12px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
     transition: border-color 140ms ease, background-color 140ms ease;
   }
 
   .ibadah-step-card-active {
-    border-color: var(--brand-accent, #348888);
+    border-color: var(--brand-accent, #111111);
   }
 
   .ibadah-step-header {
@@ -1629,9 +1629,9 @@ export const IBADAH_STYLES = `
     height: 28px;
     padding: 0 7px;
     border-radius: 7px;
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
-    color: var(--brand-accent, #348888);
-    font-size: 12.5px;
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
+    color: var(--brand-accent, #111111);
+    font-size: 12px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
@@ -1647,18 +1647,18 @@ export const IBADAH_STYLES = `
     letter-spacing: 0.04em;
     padding: 4px 8px;
     border-radius: 6px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.10));
-    color: var(--text-secondary, #9A9FA6);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.10));
+    color: var(--text-secondary, #4A4A4D);
     white-space: nowrap;
   }
 
   .ibadah-ruling-fard {
-    border-color: var(--brand-accent, #348888);
-    color: var(--brand-accent, #348888);
+    border-color: var(--brand-accent, #111111);
+    color: var(--brand-accent, #111111);
   }
 
   .ibadah-ruling-wajib {
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-clip-btn {
@@ -1667,9 +1667,9 @@ export const IBADAH_STYLES = `
     min-height: 36px;
     padding: 0 12px;
     border-radius: 8px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
-    background-color: var(--bg-surface, #0A0B0C);
-    color: var(--text-primary, #E5E5E7);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.12));
+    background-color: var(--bg-surface, #F4F4F2);
+    color: var(--text-primary, #111111);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -1683,13 +1683,13 @@ export const IBADAH_STYLES = `
   }
 
   .ibadah-clip-btn:hover:not(:disabled) {
-    border-color: var(--brand-accent, #348888);
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
+    border-color: var(--brand-accent, #111111);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-clip-btn-active {
-    border-color: var(--brand-accent, #348888);
-    background-color: var(--brand-accent-muted, rgba(52, 136, 136, 0.16));
+    border-color: var(--brand-accent, #111111);
+    background-color: var(--brand-accent-muted, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-clip-btn:disabled {
@@ -1713,14 +1713,14 @@ export const IBADAH_STYLES = `
     right: 0;
     bottom: 0;
     height: 2px;
-    background-color: var(--border-subtle, rgba(255, 255, 255, 0.08));
+    background-color: var(--border-subtle, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-clip-progress-fill {
     display: block;
     width: 100%;
     height: 100%;
-    background-color: var(--brand-accent, #348888);
+    background-color: var(--brand-accent, #111111);
     transform-origin: left center;
     transition: transform 120ms linear;
   }
@@ -1741,7 +1741,7 @@ export const IBADAH_STYLES = `
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     line-height: 1.35;
   }
 
@@ -1749,7 +1749,7 @@ export const IBADAH_STYLES = `
     margin: 0;
     font-size: 14px;
     line-height: 1.6;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
   }
 
   .ibadah-step-ur-block {
@@ -1766,7 +1766,7 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-step-instruction-ur {
@@ -1777,7 +1777,7 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     overflow: visible;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
   }
 
   .ibadah-step-recitation {
@@ -1785,7 +1785,7 @@ export const IBADAH_STYLES = `
     flex-direction: column;
     gap: 10px;
     padding-top: 12px;
-    border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+    border-top: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   }
 
   .ibadah-step-arabic {
@@ -1795,17 +1795,17 @@ export const IBADAH_STYLES = `
     letter-spacing: 0;
     font-synthesis: none;
     text-align: right;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     unicode-bidi: isolate;
     white-space: pre-line;
   }
 
   .ibadah-step-phonetics {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.6;
     font-style: italic;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
   }
 
   .ibadah-step-translations {
@@ -1823,15 +1823,15 @@ export const IBADAH_STYLES = `
     font-synthesis: none;
     overflow: visible;
     text-align: right;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
     unicode-bidi: isolate;
   }
 
   .ibadah-step-trans-en {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.6;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
   }
 
   .ibadah-guide-pending-card {
@@ -1841,8 +1841,8 @@ export const IBADAH_STYLES = `
     gap: 8px;
     padding: 36px 20px;
     border-radius: 12px;
-    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-    background-color: var(--bg-elevated, #141416);
+    border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+    background-color: var(--bg-elevated, #FFFFFF);
     text-align: center;
   }
 
@@ -1850,13 +1850,13 @@ export const IBADAH_STYLES = `
     margin: 0;
     font-size: 15px;
     font-weight: 600;
-    color: var(--text-primary, #E5E5E7);
+    color: var(--text-primary, #111111);
   }
 
   .ibadah-guide-pending-meta {
     margin: 0;
     font-size: 13px;
-    color: var(--text-secondary, #9A9FA6);
+    color: var(--text-secondary, #4A4A4D);
     max-width: 440px;
     line-height: 1.5;
   }
@@ -1938,12 +1938,32 @@ export const IBADAH_STYLES = `
 
     .ibadah-dock-btn {
       padding: 0 8px;
-      font-size: 11.5px;
+      font-size: 12px;
     }
 
     .ibadah-dock-lang-btn {
       padding: 0 7px;
       font-size: 11px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ibadah-root,
+    .ibadah-icon-btn,
+    .ibadah-back-btn,
+    .ibadah-theme-btn,
+    .ibadah-seg-btn,
+    .ibadah-chip,
+    .ibadah-search-box,
+    .ibadah-cat-card,
+    .ibadah-list-progress-fill,
+    .ibadah-tool-btn,
+    .ibadah-pref-btn,
+    .ibadah-tasbih-fill,
+    .ibadah-tasbih-tap,
+    .ibadah-dock-progress-fill {
+      transition: none !important;
+      animation: none !important;
     }
   }
 `;

@@ -277,7 +277,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
         <div
           style={{
             padding: isDesktop ? '36px 24px 20px' : '16px 16px 16px',
-            background: 'linear-gradient(180deg, rgba(22, 36, 36, 0.22) 0%, #141416 140px)',
+            background: LAWAIH_TOKENS.bgBase,
           }}
         >
           <div
@@ -290,30 +290,18 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
             }}
           >
             <div>
-              <div
-                style={{
-                  color: ENCORE.textSecondary,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  letterSpacing: 0.8,
-                  textTransform: 'uppercase',
-                  marginBottom: 6,
-                }}
-              >
-                Classical Islamic Library
-              </div>
               <h1
                 style={{
                   margin: 0,
                   color: ENCORE.textPrimary,
-                  fontSize: isDesktop ? 40 : 26,
-                  fontWeight: 800,
+                  fontSize: isDesktop ? 40 : 24,
+                  fontWeight: 600,
                   letterSpacing: -0.8,
                 }}
               >
                 Books
               </h1>
-              <div style={{ color: ENCORE.textSecondary, fontSize: 13.5, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>
+              <div style={{ color: ENCORE.textSecondary, fontSize: 14, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
                 {isFetchingBooks || (isCatalogLoading && filteredBooks.length === 0) ? (
                   <span
                     className="encore-skeleton"
@@ -349,7 +337,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
               }}
             >
               <Ionicons name="search" size={16} color={ENCORE.textSecondary} />
-              <input
+              <input aria-label="Search books"
                 ref={inputRef}
                 type="text"
                 value={query}
@@ -360,9 +348,8 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                   minWidth: 0,
                   background: 'transparent',
                   border: 'none',
-                  outline: 'none',
                   color: ENCORE.textPrimary,
-                  fontSize: isDesktop ? 13.5 : 16,
+                  fontSize: isDesktop ? 14 : 16,
                 }}
               />
               {query.length > 0 ? (
@@ -391,7 +378,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
               display: 'flex',
               gap: 8,
               overflowX: 'auto',
-              marginTop: 18,
+              marginTop: 20,
             }}
           >
             {SUBJECT_FILTERS.map((item) => {
@@ -430,9 +417,9 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
               className="encore-no-scrollbar"
               style={{
                 display: 'flex',
-                gap: 6,
+                gap: 8,
                 overflowX: 'auto',
-                marginTop: 10,
+                marginTop: 12,
               }}
             >
               {languages.map((lang) => {
@@ -447,7 +434,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                       padding: '0 11px',
                       borderRadius: 9999,
                       border: `1px solid ${active ? ENCORE.textPrimary : ENCORE.borderSubtle}`,
-                      backgroundColor: active ? 'rgba(255,255,255,0.14)' : 'transparent',
+                      backgroundColor: active ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
                       color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
                       fontSize: 12,
                       fontWeight: 600,
@@ -471,12 +458,12 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
               style={{
                 margin: '0 0 12px',
                 color: ENCORE.textPrimary,
-                fontSize: isDesktop ? 20 : 17,
-                fontWeight: 700,
+                fontSize: isDesktop ? 20 : 18,
+                fontWeight: 600,
                 letterSpacing: -0.3,
               }}
             >
-              Continue Reading
+              Continue reading
             </h2>
             <div
               className="encore-no-scrollbar"
@@ -484,7 +471,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                 display: 'flex',
                 gap: 12,
                 overflowX: 'auto',
-                paddingBottom: 6,
+                paddingBottom: 8,
               }}
             >
               {continueReading.map(({ book, progress }) => {
@@ -499,7 +486,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                     style={{
                       width: isDesktop ? 260 : 228,
                       flexShrink: 0,
-                      padding: 10,
+                      padding: 12,
                       borderRadius: 6,
                       border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: ENCORE.bgCardSolid,
@@ -526,8 +513,8 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                         dir="auto"
                         style={{
                           color: ENCORE.textPrimary,
-                          fontSize: 13.5,
-                          fontWeight: 700,
+                          fontSize: 14,
+                          fontWeight: 600,
                           unicodeBidi: 'plaintext',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
@@ -540,7 +527,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                         style={{
                           color: ENCORE.textSecondary,
                           fontSize: 12,
-                          marginTop: 3,
+                          marginTop: 4,
                           fontVariantNumeric: 'tabular-nums',
                         }}
                       >
@@ -552,7 +539,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                           marginTop: 8,
                           height: 3,
                           borderRadius: 9999,
-                          backgroundColor: 'rgba(255,255,255,0.14)',
+                          backgroundColor: LAWAIH_TOKENS.bgSurface,
                           overflow: 'hidden',
                         }}
                       >
@@ -667,8 +654,8 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                       border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
-                      fontSize: 13.5,
-                      fontWeight: 700,
+                      fontSize: 14,
+                      fontWeight: 600,
                       cursor: isLoadingMore ? 'wait' : 'pointer',
                       opacity: isLoadingMore ? 0.65 : 1,
                     }}
@@ -715,15 +702,15 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
         <TouchableOpacity
           style={{
             alignSelf: 'center',
-            paddingHorizontal: 22,
-            paddingVertical: 10,
+            paddingHorizontal: 24,
+            paddingVertical: 12,
             borderRadius: 9999,
             backgroundColor: ENCORE.bgElevated,
           }}
           onPress={handleLoadMore}
           disabled={isLoadingMore}
         >
-          <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: '700', fontSize: 13 }}>
+          <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: '600', fontSize: 13 }}>
             {isLoadingMore ? 'Loading...' : 'Load more books'}
           </Text>
         </TouchableOpacity>
@@ -740,7 +727,7 @@ const styles = StyleSheet.create({
   nativeTitle: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 24,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   nativeSearch: {
     height: 44,
@@ -753,6 +740,6 @@ const styles = StyleSheet.create({
   nativeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 12,
   },
 });

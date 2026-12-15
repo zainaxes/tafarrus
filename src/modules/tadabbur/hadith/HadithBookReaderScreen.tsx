@@ -11,6 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import type { TadabburColorScheme } from '../tadabburState';
 import { useContinueStrip, useSavedHadiths } from '../vaults/useTadabburVaults';
 import { HadithCard } from './HadithCard';
@@ -59,6 +60,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
   const [book, setBook] = useState<HadithBook | null>(null);
   const [chapters, setChapters] = useState<HadithChapter[]>([]);
   const [chapterFinder, setChapterFinder] = useState<string>('');
+  const [finderFocused, setFinderFocused] = useState<boolean>(false);
 
   const [activeChapter, setActiveChapter] = useState<HadithChapter | null>(null);
   const [entries, setEntries] = useState<HadithEntry[]>([]);
@@ -343,14 +345,13 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
     onNavigateRelative('/hadith');
   }, [bookSlug, mode, onNavigateRelative, returnTo]);
 
-  const isLight = theme === 'light';
-  const canvasBg = isLight ? '#FAF9F6' : '#0D0E0E';
-  const surfaceBg = isLight ? '#FFFFFF' : '#18181B';
-  const border = isLight ? 'rgba(17,18,18,0.08)' : 'rgba(255,255,255,0.08)';
-  const textPrimary = isLight ? '#111212' : '#F4F4F5';
-  const textSecondary = isLight ? '#4E5252' : '#A4A8A8';
-  const textMuted = isLight ? '#727676' : '#7B8185';
-  const accent = '#14B8A6';
+  const canvasBg = ENCORE.bgCanvas;
+  const surfaceBg = ENCORE.bgElevated;
+  const border = ENCORE.borderSubtle;
+  const textPrimary = ENCORE.textPrimary;
+  const textSecondary = ENCORE.textSecondary;
+  const textMuted = ENCORE.textSubdued;
+  const accent = ENCORE.accentPrimary;
 
   const headerTitle =
     mode === 'single_hadith'
@@ -373,26 +374,24 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          '--tadabbur-return-glow': isLight
-            ? 'rgba(217, 165, 65, 0.22)'
-            : 'rgba(217, 165, 65, 0.24)',
+          '--tadabbur-return-glow': ENCORE.bgSurfaceHover,
         } as React.CSSProperties
       }
     >
-      {/* Shared 2.5s warm return highlight pulse for Continue Hadith / Saved Hadith deep-links */}
+      {/* Shared 2.5s neutral return highlight pulse for Continue Hadith / Saved Hadith deep-links */}
       <style>{`
         .tadabbur-return-highlight {
           animation: tadabbur-return-pulse 2.5s ease-out forwards;
         }
         @keyframes tadabbur-return-pulse {
-          0%   { box-shadow: 0 0 0 2px rgba(217, 165, 65, 0.72); background-color: var(--tadabbur-return-glow, rgba(217, 165, 65, 0.24)); }
-          35%  { box-shadow: 0 0 0 2px rgba(217, 165, 65, 0.42); background-color: rgba(217, 165, 65, 0.14); }
+          0%   { box-shadow: 0 0 0 2px ${ENCORE.borderFocus}; background-color: var(--tadabbur-return-glow, ${ENCORE.bgSurfaceHover}); }
+          35%  { box-shadow: 0 0 0 2px ${ENCORE.borderStrong}; background-color: ${ENCORE.bgSurface}; }
           100% { box-shadow: 0 0 0 0 transparent; }
         }
         @media (prefers-reduced-motion: reduce) {
           .tadabbur-return-highlight {
             animation: none;
-            outline: 1.5px solid rgba(217, 165, 65, 0.65);
+            outline: 1.5px solid ${ENCORE.borderFocus};
             outline-offset: 2px;
           }
         }
@@ -409,7 +408,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 8,
           boxSizing: 'border-box',
         }}
       >
@@ -420,14 +419,14 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
           style={{
             background: 'transparent',
             border: 'none',
-            padding: '6px 4px',
+            padding: '8px 4px',
             color: textSecondary,
             fontSize: 13,
             fontWeight: 500,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
+            gap: 8,
             whiteSpace: 'nowrap',
             flexShrink: 0,
           }}
@@ -460,12 +459,12 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
             onClick={() => onNavigateRelative('/saved/hadith')}
             style={{
               height: 32,
-              padding: '0 10px',
-              borderRadius: 7,
+              padding: '0 12px',
+              borderRadius: 6,
               border: `1px solid ${border}`,
               backgroundColor: 'transparent',
               color: textSecondary,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 500,
               cursor: 'pointer',
               fontVariantNumeric: 'tabular-nums',
@@ -480,12 +479,12 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
             onClick={onToggleTheme}
             style={{
               height: 32,
-              padding: '0 10px',
-              borderRadius: 7,
+              padding: '0 12px',
+              borderRadius: 6,
               border: `1px solid ${border}`,
               backgroundColor: surfaceBg,
               color: textSecondary,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 500,
               cursor: 'pointer',
               whiteSpace: 'nowrap',
@@ -510,7 +509,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
             width: '100%',
             maxWidth: 880,
             margin: '0 auto',
-            padding: '18px clamp(14px, 3vw, 24px) 52px',
+            padding: '16px clamp(14px, 3vw, 24px) 48px',
             boxSizing: 'border-box',
             display: 'flex',
             flexDirection: 'column',
@@ -547,23 +546,23 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                 gap: 12,
               }}
             >
-              <div style={{ fontSize: 15, fontWeight: 600, color: textPrimary }}>{errorMessage}</div>
+              <div style={{ fontSize: 16, fontWeight: 600, color: textPrimary }}>{errorMessage}</div>
               <button
                 type="button"
                 onClick={() => onNavigateRelative('/hadith')}
                 style={{
                   minHeight: 38,
-                  padding: '0 14px',
+                  padding: '0 16px',
                   borderRadius: 8,
                   border: `1px solid ${accent}`,
-                  backgroundColor: isLight ? 'rgba(20,184,166,0.1)' : 'rgba(20,184,166,0.16)',
-                  color: isLight ? '#0F766E' : '#5EEAD4',
+                  backgroundColor: ENCORE.bgSurfaceHover,
+                  color: textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Return to Hadith Sanctuary
+                Back to Hadith
               </button>
             </div>
           ) : mode === 'book_chapters' && book ? (
@@ -572,14 +571,13 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
               <section
                 data-testid="hadith-book-hero"
                 style={{
-                  padding: '18px 20px',
+                  padding: '16px 20px',
                   borderRadius: 12,
                   backgroundColor: surfaceBg,
                   border: `1px solid ${border}`,
-                  borderLeft: `4px solid ${book.cover_accent_color}`,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 6,
+                  gap: 8,
                 }}
               >
                 <div
@@ -592,7 +590,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                   }}
                 >
                   <div>
-                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: textPrimary }}>
+                    <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600, color: textPrimary }}>
                       {book.title_en}
                     </h2>
                     <div style={{ marginTop: 4, fontSize: 13, color: textSecondary }}>
@@ -605,7 +603,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     style={{
                       fontFamily: ARABIC_FONT,
                       fontSize: 24,
-                      color: book.cover_accent_color,
+                      color: textPrimary,
                       unicodeBidi: 'isolate',
                     }}
                   >
@@ -613,11 +611,11 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                   </div>
                 </div>
                 <div style={{ fontSize: 12, color: textMuted, fontVariantNumeric: 'tabular-nums' }}>
-                  {chapters.length} chapters · {book.total_hadiths.toLocaleString()} classical narrations
+                  {chapters.length} chapters · {book.total_hadiths.toLocaleString()} Hadiths
                 </div>
               </section>
 
-              {/* Local Chapter Search ("Find a chapter...") */}
+              {/* Local Chapter Search ("Find a chapter…") */}
               <div
                 style={{
                   height: 42,
@@ -625,9 +623,11 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                   alignItems: 'center',
                   gap: 8,
                   padding: '0 12px',
-                  borderRadius: 10,
+                  borderRadius: 8,
                   backgroundColor: surfaceBg,
-                  border: `1px solid ${border}`,
+                  border: `1px solid ${finderFocused ? ENCORE.borderFocus : border}`,
+                  boxShadow: finderFocused ? `0 0 0 2px ${ENCORE.borderFocus}` : undefined,
+                  transition: 'border-color 120ms cubic-bezier(0.2, 0, 0, 1), box-shadow 120ms cubic-bezier(0.2, 0, 0, 1)',
                 }}
               >
                 <svg
@@ -646,10 +646,14 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                 </svg>
                 <input
                   type="text"
+                  name="chapter-finder"
+                  autoComplete="off"
                   data-testid="hadith-chapter-finder"
                   value={chapterFinder}
+                  onFocus={() => setFinderFocused(true)}
+                  onBlur={() => setFinderFocused(false)}
                   onChange={(ev) => setChapterFinder(ev.target.value)}
-                  placeholder="Find a chapter..."
+                  placeholder="Find a chapter…"
                   aria-label="Find a chapter"
                   dir="auto"
                   style={{
@@ -660,7 +664,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     outline: 'none',
                     background: 'transparent',
                     color: textPrimary,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontFamily: 'inherit',
                   }}
                 />
@@ -675,7 +679,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                       color: textMuted,
                       fontSize: 16,
                       cursor: 'pointer',
-                      padding: '2px 6px',
+                      padding: '2px 8px',
                     }}
                   >
                     ×
@@ -702,8 +706,8 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     }
                     style={{
                       width: '100%',
-                      padding: '13px 16px',
-                      borderRadius: 10,
+                      padding: '12px 16px',
+                      borderRadius: 8,
                       backgroundColor: surfaceBg,
                       border: `1px solid ${border}`,
                       color: textPrimary,
@@ -720,11 +724,9 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                         style={{
                           minWidth: 32,
                           height: 28,
-                          padding: '0 6px',
+                          padding: '0 8px',
                           borderRadius: 6,
-                          backgroundColor: isLight
-                            ? 'rgba(17,18,18,0.05)'
-                            : 'rgba(255,255,255,0.06)',
+                          backgroundColor: ENCORE.bgSurface,
                           color: textSecondary,
                           fontSize: 12,
                           fontWeight: 600,
@@ -746,7 +748,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                             dir="rtl"
                             lang="ur"
                             style={{
-                              fontSize: 12.5,
+                              fontSize: 13,
                               color: textMuted,
                               marginTop: 2,
                               unicodeBidi: 'isolate',
@@ -783,7 +785,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                 <section
                   data-testid="hadith-chapter-header"
                   style={{
-                    padding: '16px 18px',
+                    padding: 16,
                     borderRadius: 12,
                     backgroundColor: surfaceBg,
                     border: `1px solid ${border}`,
@@ -795,7 +797,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                   <div style={{ fontSize: 12, fontWeight: 600, color: textMuted }}>
                     {book?.title_en || bookSlug} · Chapter {activeChapter.chapter_number}
                   </div>
-                  <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: textPrimary }}>
+                  <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: textPrimary }}>
                     {activeChapter.title_en}
                   </h2>
                   {activeChapter.title_ar && (
@@ -813,7 +815,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     </div>
                   )}
                   <div style={{ fontSize: 12, color: textMuted, fontVariantNumeric: 'tabular-nums' }}>
-                    {totalEntries} verified narrations · Page {page} of {totalPages}
+                    {totalEntries} Hadiths · Page {page} of {totalPages}
                   </div>
                 </section>
               )}
@@ -851,8 +853,8 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: 10,
-                    paddingTop: 6,
+                    gap: 12,
+                    paddingTop: 8,
                   }}
                 >
                   <button
@@ -861,19 +863,19 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     style={{
                       minHeight: 36,
-                      padding: '0 14px',
+                      padding: '0 16px',
                       borderRadius: 8,
                       border: `1px solid ${border}`,
                       backgroundColor: surfaceBg,
                       color: textPrimary,
                       fontSize: 13,
-                      cursor: page > 1 ? 'pointer' : 'default',
+                      cursor: page > 1 ? 'pointer' : 'not-allowed',
                       opacity: page > 1 ? 1 : 0.45,
                     }}
                   >
-                    ← Prev Page
+                    Previous page
                   </button>
-                  <span style={{ fontSize: 12.5, color: textMuted, fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontSize: 13, color: textMuted, fontVariantNumeric: 'tabular-nums' }}>
                     Page {page} / {totalPages}
                   </span>
                   <button
@@ -882,17 +884,17 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     style={{
                       minHeight: 36,
-                      padding: '0 14px',
+                      padding: '0 16px',
                       borderRadius: 8,
                       border: `1px solid ${border}`,
                       backgroundColor: surfaceBg,
                       color: textPrimary,
                       fontSize: 13,
-                      cursor: page < totalPages ? 'pointer' : 'default',
+                      cursor: page < totalPages ? 'pointer' : 'not-allowed',
                       opacity: page < totalPages ? 1 : 0.45,
                     }}
                   >
-                    Next Page →
+                    Next page
                   </button>
                 </div>
               )}
@@ -902,12 +904,12 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                 aria-label="Chapter navigation"
                 style={{
                   marginTop: 8,
-                  paddingTop: 14,
+                  paddingTop: 16,
                   borderTop: `1px solid ${border}`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 10,
+                  gap: 12,
                   flexWrap: 'wrap',
                 }}
               >
@@ -924,7 +926,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     }
                     style={{
                       minHeight: 38,
-                      padding: '0 14px',
+                      padding: '0 16px',
                       borderRadius: 8,
                       border: `1px solid ${border}`,
                       backgroundColor: surfaceBg,
@@ -934,7 +936,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                       cursor: 'pointer',
                     }}
                   >
-                    ← Previous Chapter
+                    Previous chapter
                   </button>
                 ) : (
                   <div />
@@ -953,7 +955,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     }
                     style={{
                       minHeight: 38,
-                      padding: '0 14px',
+                      padding: '0 16px',
                       borderRadius: 8,
                       border: `1px solid ${border}`,
                       backgroundColor: surfaceBg,
@@ -963,7 +965,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                       cursor: 'pointer',
                     }}
                   >
-                    Next Chapter →
+                    Next chapter
                   </button>
                 ) : (
                   <div />
@@ -971,8 +973,8 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
               </nav>
             </>
           ) : singleEntry ? (
-            /* MODE 3: DIRECT DEEP-LINK SINGLE HADITH WITH 2.5s WARM RETURN PULSE */
-            <div data-testid="hadith-single-deeplink" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            /* MODE 3: DIRECT DEEP-LINK SINGLE HADITH WITH 2.5s RETURN PULSE */
+            <div data-testid="hadith-single-deeplink" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <HadithCard
                 entry={singleEntry}
                 theme={theme}
@@ -997,10 +999,10 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {canonicalExtras.other_chains.length > 0 && (
                     <details style={{ borderRadius: 12, backgroundColor: surfaceBg, border: `1px solid ${border}`, padding: '12px 16px' }}>
-                      <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 600, color: textPrimary }}>
-                        Also Narrated In ({canonicalExtras.other_chains.length} Other Chains)
+                      <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 600, color: textPrimary }}>
+                        Other chains ({canonicalExtras.other_chains.length})
                       </summary>
-                      <ul style={{ margin: '10px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <ul style={{ margin: '12px 0 0', paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
                         {canonicalExtras.other_chains.map((c) => (
                           <li key={c.id} style={{ fontSize: 13, color: textSecondary }}>
                             <a
@@ -1009,7 +1011,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                                 e.preventDefault();
                                 onNavigateRelative(`/hadith/${encodeURIComponent(c.book_slug)}/${encodeURIComponent(c.hadith_number)}`);
                               }}
-                              style={{ color: '#6FB3B3', textDecoration: 'none', fontWeight: 600 }}
+                              style={{ color: textPrimary, textDecoration: 'none', fontWeight: 600 }}
                             >
                               {c.book_title_en || c.book_slug} {c.hadith_number}
                             </a>
@@ -1022,17 +1024,17 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
 
                   {canonicalExtras.related_ayahs.length > 0 && (
                     <section style={{ borderRadius: 12, backgroundColor: surfaceBg, border: `1px solid ${border}`, padding: '12px 16px' }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: textPrimary, marginBottom: 8 }}>Related Quran Verses</div>
-                      <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: textPrimary, marginBottom: 8 }}>Related Quran verses</div>
+                      <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
                         {canonicalExtras.related_ayahs.map((a) => (
                           <li key={a.ayah_key} style={{ fontSize: 13, color: textSecondary }}>
                             <a
                               href={`/quran/${a.surah_number}/${a.ayah_number}`}
-                              style={{ color: '#6FB3B3', textDecoration: 'none', fontWeight: 600 }}
+                              style={{ color: textPrimary, textDecoration: 'none', fontWeight: 600 }}
                             >
                               Surah {a.surah_name || a.surah_number} ({a.ayah_key})
                             </a>
-                            {a.text_en ? ` — ${a.text_en.slice(0, 120)}…` : ''}
+                            {a.text_en ? `: ${a.text_en.slice(0, 120)}…` : ''}
                           </li>
                         ))}
                       </ul>
@@ -1041,17 +1043,17 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
 
                   {canonicalExtras.related_media.length > 0 && (
                     <section style={{ borderRadius: 12, backgroundColor: surfaceBg, border: `1px solid ${border}`, padding: '12px 16px' }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: textPrimary, marginBottom: 8 }}>Explained in Bayans</div>
-                      <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: textPrimary, marginBottom: 8 }}>Explained in bayans</div>
+                      <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
                         {canonicalExtras.related_media.map((m, i) => (
                           <li key={`${m.track_id}-${i}`} style={{ fontSize: 13, color: textSecondary }}>
                             <a
                               href={`/track/${encodeURIComponent(m.track_id)}${m.start_sec ? `?t=${m.start_sec}` : ''}`}
-                              style={{ color: '#6FB3B3', textDecoration: 'none', fontWeight: 600 }}
+                              style={{ color: textPrimary, textDecoration: 'none', fontWeight: 600 }}
                             >
-                              {m.chapter_title || m.track_title || 'Scholar Bayan'}
+                              {m.chapter_title || m.track_title || 'Scholar bayan'}
                             </a>
-                            {m.speaker_name ? ` — ${m.speaker_name}` : ''}
+                            {m.speaker_name ? ` · ${m.speaker_name}` : ''}
                           </li>
                         ))}
                       </ul>
@@ -1065,12 +1067,12 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                           key={t.slug}
                           href={`/topics/${encodeURIComponent(t.slug)}`}
                           style={{
-                            padding: '6px 12px',
+                            padding: '8px 12px',
                             borderRadius: 9999,
                             border: `1px solid ${border}`,
                             backgroundColor: surfaceBg,
-                            color: '#6FB3B3',
-                            fontSize: 12.5,
+                            color: textPrimary,
+                            fontSize: 13,
                             fontWeight: 600,
                             textDecoration: 'none',
                           }}
@@ -1088,7 +1090,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 10,
+                  gap: 12,
                   flexWrap: 'wrap',
                 }}
               >
@@ -1106,7 +1108,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                   }
                   style={{
                     minHeight: 38,
-                    padding: '0 14px',
+                    padding: '0 16px',
                     borderRadius: 8,
                     border: `1px solid ${border}`,
                     backgroundColor: surfaceBg,
@@ -1116,7 +1118,7 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  Open full chapter in {singleEntry.book_title_en || singleEntry.book_slug} →
+                  Open full chapter in {singleEntry.book_title_en || singleEntry.book_slug}
                 </button>
               </div>
             </div>

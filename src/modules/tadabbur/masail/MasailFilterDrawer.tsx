@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { getResolvedPalette, MOTION, RADIUS } from '../../../theme/tokens';
 import type { TadabburColorScheme } from '../tadabburState';
 import type { MasailCategory } from './types';
 import { MASAIL_URDU_FONT } from './masailScriptUtils';
@@ -91,15 +92,15 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
 
   if (!open) return null;
 
-  const isLight = theme === 'light';
-  const sheetBg = isLight ? '#FAF9F6' : '#111214';
-  const cardBg = isLight ? '#FFFFFF' : '#18181B';
-  const subSurface = isLight ? '#F3F1EC' : '#141517';
-  const border = isLight ? 'rgba(17,18,18,0.09)' : 'rgba(255,255,255,0.08)';
-  const textPrimary = isLight ? '#111212' : '#F4F4F5';
-  const textSecondary = isLight ? '#525757' : '#A1A6A8';
-  const textMuted = isLight ? '#7A8080' : '#7C8285';
-  const accent = '#14B8A6';
+  const palette = getResolvedPalette(theme === 'light' ? 'light' : 'dark');
+  const sheetBg = palette.bgCanvas;
+  const cardBg = palette.bgElevated;
+  const subSurface = palette.bgSurface;
+  const border = palette.borderSubtle;
+  const textPrimary = palette.textPrimary;
+  const textSecondary = palette.textSecondary;
+  const textMuted = palette.textSubdued;
+  const accent = palette.accentPrimary;
 
   const handleToggleParent = (slug: string) => {
     // Strict Single-Accordion: opening one auto-collapses any previous; tapping open collapses it.
@@ -121,7 +122,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 80,
-        backgroundColor: isLight ? 'rgba(17,18,18,0.45)' : 'rgba(0,0,0,0.72)',
+        backgroundColor: palette.bgOverlay,
         display: 'flex',
         alignItems: isMobile ? 'flex-end' : 'center',
         justifyContent: 'center',
@@ -137,7 +138,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
           maxHeight: isMobile ? '85vh' : '80vh',
           backgroundColor: sheetBg,
           border: `1px solid ${border}`,
-          borderRadius: isMobile ? '16px 16px 0 0' : 14,
+          borderRadius: isMobile ? `${RADIUS.xl}px ${RADIUS.xl}px 0 0` : RADIUS.lg,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -148,7 +149,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
         {/* Header */}
         <div
           style={{
-            padding: '14px 18px',
+            padding: '16px 20px',
             borderBottom: `1px solid ${border}`,
             display: 'flex',
             alignItems: 'center',
@@ -162,7 +163,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
               display: 'flex',
               flexDirection: isMobile ? 'column' : 'row',
               alignItems: isMobile ? 'flex-start' : 'baseline',
-              gap: isMobile ? 2 : 10,
+              gap: isMobile ? 2 : 12,
               minWidth: 0,
             }}
           >
@@ -176,7 +177,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              Fiqh Categories
+              Fiqh categories
             </h2>
             <span
               style={{
@@ -186,7 +187,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                 whiteSpace: 'nowrap',
               }}
             >
-              {categories.length} topics · {categories.reduce((acc, c) => acc + c.subcategories.length, 0)} sub-topics
+              {categories.length} categories, {categories.reduce((acc, c) => acc + c.subcategories.length, 0)} subcategories
             </span>
           </div>
 
@@ -201,12 +202,12 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                 }}
                 style={{
                   height: 34,
-                  padding: '0 10px',
-                  borderRadius: 7,
+                  padding: '0 12px',
+                  borderRadius: RADIUS.sm,
                   border: `1px solid ${border}`,
                   backgroundColor: 'transparent',
                   color: textSecondary,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 500,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
@@ -224,7 +225,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: 8,
+                borderRadius: RADIUS.md,
                 border: `1px solid ${border}`,
                 backgroundColor: cardBg,
                 color: textPrimary,
@@ -244,7 +245,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
         {/* Local Category Finder */}
         <div
           style={{
-            padding: '12px 18px',
+            padding: '12px 20px',
             borderBottom: `1px solid ${border}`,
             flexShrink: 0,
           }}
@@ -256,7 +257,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
               alignItems: 'center',
               gap: 8,
               padding: '0 12px',
-              borderRadius: 9,
+              borderRadius: RADIUS.md,
               backgroundColor: cardBg,
               border: `1px solid ${border}`,
             }}
@@ -277,22 +278,24 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
             </svg>
             <input
               ref={finderRef}
+              name="masail-category-finder"
               type="text"
               data-testid="masail-drawer-finder"
               value={finderQuery}
               onChange={(ev) => setFinderQuery(ev.target.value)}
-              placeholder="Find a category..."
+              placeholder="Find a category…"
               aria-label="Find a category"
+              autoComplete="off"
+              spellCheck={false}
               dir="auto"
               style={{
                 flex: 1,
                 minWidth: 0,
                 height: '100%',
                 border: 'none',
-                outline: 'none',
                 background: 'transparent',
                 color: textPrimary,
-                fontSize: 13.5,
+                fontSize: 14,
                 fontFamily: 'inherit',
               }}
             />
@@ -305,9 +308,9 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                   border: 'none',
                   background: 'transparent',
                   color: textMuted,
-                  fontSize: 15,
+                  fontSize: 16,
                   cursor: 'pointer',
-                  padding: '2px 6px',
+                  padding: '4px 8px',
                 }}
               >
                 ×
@@ -322,7 +325,8 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
             flex: 1,
             minHeight: 0,
             overflowY: 'auto',
-            padding: '14px 18px 22px',
+            overscrollBehavior: 'contain',
+            padding: '16px 20px 24px',
           }}
         >
           {filteredCategories.length === 0 ? (
@@ -331,17 +335,17 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                 padding: '36px 16px',
                 textAlign: 'center',
                 color: textMuted,
-                fontSize: 13.5,
+                fontSize: 14,
               }}
             >
-              No categories match “{finderQuery}”.
+              No categories match “{finderQuery}”. Clear the search to see all categories.
             </div>
           ) : (
             <div
               style={{
                 display: 'grid',
                 gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))',
-                gap: 10,
+                gap: 12,
                 alignItems: 'start',
               }}
             >
@@ -357,7 +361,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                     style={{
                       backgroundColor: cardBg,
                       border: `1px solid ${isActiveParent ? accent : border}`,
-                      borderRadius: 10,
+                      borderRadius: RADIUS.lg,
                       overflow: 'hidden',
                       gridColumn: isExpanded && !isMobile ? '1 / -1' : undefined,
                     }}
@@ -370,9 +374,8 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                       style={{
                         width: '100%',
                         minHeight: 54,
-                        padding: '10px 14px 10px 15px',
+                        padding: '12px 16px',
                         border: 'none',
-                        borderLeft: `3px solid ${cat.accent_color}`,
                         backgroundColor: 'transparent',
                         color: textPrimary,
                         cursor: 'pointer',
@@ -426,7 +429,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                         {cat.published_count > 0 && (
                           <span
                             style={{
-                              fontSize: 11.5,
+                              fontSize: 12,
                               color: textMuted,
                               fontVariantNumeric: 'tabular-nums',
                             }}
@@ -440,7 +443,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                             fontSize: 16,
                             color: textMuted,
                             transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
-                            transition: 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)',
+                            transition: `transform ${MOTION.base}ms ${MOTION.easing}`,
                             display: 'inline-block',
                           }}
                         >
@@ -453,7 +456,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                       <div
                         data-testid={`masail-cat-panel-${cat.slug}`}
                         style={{
-                          padding: '10px 14px 14px',
+                          padding: '12px 16px 16px',
                           borderTop: `1px solid ${border}`,
                           backgroundColor: subSurface,
                           display: 'flex',
@@ -470,24 +473,20 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                           }}
                           style={{
                             minHeight: 36,
-                            padding: '6px 12px',
-                            borderRadius: 8,
+                            padding: '8px 12px',
+                            borderRadius: RADIUS.md,
                             border: `1px solid ${
                               isActiveParent && !selectedSubcategorySlug ? accent : border
                             }`,
                             backgroundColor:
                               isActiveParent && !selectedSubcategorySlug
-                                ? isLight
-                                  ? 'rgba(20,184,166,0.12)'
-                                  : 'rgba(20,184,166,0.16)'
+                                ? accent
                                 : cardBg,
                             color:
                               isActiveParent && !selectedSubcategorySlug
-                                ? isLight
-                                  ? '#0F766E'
-                                  : '#5EEAD4'
+                                ? palette.accentOnPrimary
                                 : textPrimary,
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: 600,
                             cursor: 'pointer',
                           }}
@@ -508,20 +507,12 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                               }}
                               style={{
                                 minHeight: 36,
-                                padding: '6px 12px',
-                                borderRadius: 8,
+                                padding: '8px 12px',
+                                borderRadius: RADIUS.md,
                                 border: `1px solid ${isSelectedSub ? accent : border}`,
-                                backgroundColor: isSelectedSub
-                                  ? isLight
-                                    ? 'rgba(20,184,166,0.12)'
-                                    : 'rgba(20,184,166,0.16)'
-                                  : cardBg,
-                                color: isSelectedSub
-                                  ? isLight
-                                    ? '#0F766E'
-                                    : '#5EEAD4'
-                                  : textSecondary,
-                                fontSize: 12.5,
+                                backgroundColor: isSelectedSub ? accent : cardBg,
+                                color: isSelectedSub ? palette.accentOnPrimary : textSecondary,
+                                fontSize: 13,
                                 fontWeight: isSelectedSub ? 600 : 500,
                                 cursor: 'pointer',
                                 textAlign: 'left',

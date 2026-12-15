@@ -73,7 +73,7 @@ export const StickyVideoDock: React.FC<StickyVideoDockProps> = ({
   const statusLabel = isPlayingFull
     ? activeStep
       ? `Full · Step ${activeStep.stepNo}`
-      : `Full Video · ${formatSeconds(video.durationSec)}`
+      : `Full video · ${formatSeconds(video.durationSec)}`
     : activeStep
       ? `Step ${activeStep.stepNo} · ${formatClipDuration(
           activeStep.clip.startSec,
@@ -123,7 +123,7 @@ export const StickyVideoDock: React.FC<StickyVideoDockProps> = ({
               role="status"
             >
               <WifiOff size={20} strokeWidth={1.5} aria-hidden="true" />
-              <span>Offline — step instructions remain available below.</span>
+              <span>Offline. Step instructions remain available below.</span>
             </div>
           ) : null}
 
@@ -164,7 +164,11 @@ export const StickyVideoDock: React.FC<StickyVideoDockProps> = ({
 
       <div className="ibadah-dock-bar">
         <div className="ibadah-dock-status">
-          <span data-testid="ibadah-dock-step-label" className="ibadah-dock-step-label">
+          <span
+            data-testid="ibadah-dock-step-label"
+            className="ibadah-dock-step-label"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          >
             {statusLabel}
           </span>
           {isClipEnd && activeStep ? (
@@ -198,7 +202,7 @@ export const StickyVideoDock: React.FC<StickyVideoDockProps> = ({
             ) : (
               <Play size={14} strokeWidth={1.75} aria-hidden="true" />
             )}
-            <span>{isPlayingFull ? 'Pause Full' : 'Play Full'}</span>
+            <span>{isPlayingFull ? 'Pause full' : 'Play full'}</span>
           </button>
 
           {hasAltLanguage ? (

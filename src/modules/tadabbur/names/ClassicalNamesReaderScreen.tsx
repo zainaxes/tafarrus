@@ -1,3 +1,4 @@
+import { LAWAIH_TOKENS } from '../../../theme/tokens';
 /**
  * Taffarus Tadabbur — Classical Names 5×10 Grid Reader & Ahkam Screen (Phase 5)
  *
@@ -117,7 +118,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
   onSelectCategory,
 }) => {
   const { language, dir, isRtl, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const fontScale = useReaderFontScale();
   const localized = useLocalizedTadabburData('names', language);
   const dataset = useClassicalNamesDataset();
@@ -319,8 +320,8 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
         <article
           data-testid={`ahkam-card-${card.id}`}
           style={{
-            paddingBottom: 14,
-            marginBottom: 14,
+            paddingBottom: 16,
+            marginBottom: 16,
             borderBottom: '1px solid var(--paper-border-secondary)',
           }}
         >
@@ -328,13 +329,10 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             style={{
               margin: '0 0 6px 0',
               fontSize: Math.max(15, Math.round(fontScale.metrics.translationPx * 1.06)),
-              fontWeight: 700,
+              fontWeight: 600,
               color: 'var(--paper-ink)',
             }}
           >
-            <span style={{ color: 'var(--paper-accent)', marginInlineEnd: 6 }}>
-              {formatNumber(card.orderIndex)}.
-            </span>
             {title}
           </h2>
           <p
@@ -488,13 +486,13 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             : '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: 600,
           fontFamily: 'inherit',
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
+          gap: 8,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -503,7 +501,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {activeCategoryTitle}
         </span>
-        <span aria-hidden="true" style={{ fontSize: 10, opacity: 0.75, flexShrink: 0 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75, flexShrink: 0 }}>
           ▾
         </span>
       </button>
@@ -521,11 +519,11 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             maxWidth: 'min(268px, 84vw)',
             maxHeight: 360,
             overflowY: 'auto',
-            padding: 6,
+            padding: 8,
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.28)',
+            boxShadow: LAWAIH_TOKENS.shadowMd,
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -557,7 +555,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                     : '1px solid transparent',
                   backgroundColor: selected ? 'var(--paper-highlight)' : 'transparent',
                   color: selected ? 'var(--paper-accent)' : 'var(--paper-ink)',
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: selected ? 700 : 500,
                   cursor: 'pointer',
                   textAlign: 'start',
@@ -598,18 +596,18 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             : '1px solid var(--paper-border-secondary)',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
-          fontSize: 11.5,
-          fontWeight: 700,
+          fontSize: 12,
+          fontWeight: 600,
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 3,
+          gap: 4,
           fontFamily: 'inherit',
           whiteSpace: 'nowrap',
         }}
       >
         <span>{formatNumber(density)}</span>
-        <span aria-hidden="true" style={{ fontSize: 9, opacity: 0.7 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.7 }}>
           ▾
         </span>
       </button>
@@ -628,7 +626,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
-            boxShadow: '0 10px 24px rgba(0, 0, 0, 0.28)',
+            boxShadow: LAWAIH_TOKENS.shadowMd,
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -652,7 +650,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 style={{
                   width: '100%',
                   padding: '6px 8px',
-                  borderRadius: 5,
+                  borderRadius: 6,
                   border: 'none',
                   backgroundColor: selected ? 'var(--paper-highlight)' : 'transparent',
                   color: selected ? 'var(--paper-accent)' : 'var(--paper-ink)',
@@ -725,7 +723,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
           <span data-testid="names-grid-layout-meta">
             {isAhkamMode
               ? formatNumber(AHKAM_AQIQAH_GUIDE_REGISTRY.length)
-              : `${formatNumber(categoryNames.length)} · ${formatNumber(gridPlan.columns)}×${formatNumber(gridPlan.rows)}`}
+              : formatNumber(categoryNames.length)}
           </span>
         }
       >
@@ -777,7 +775,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                   display: 'grid',
                   gridTemplateColumns: `repeat(${gridPlan.columns}, minmax(0, 1fr))`,
                   gridAutoRows: `${gridPlan.cellHeightPx}px`,
-                  gap: 6,
+                  gap: 8,
                   alignContent: 'start',
                   overflow: 'hidden',
                 }}
@@ -813,7 +811,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                         width: '100%',
                         height: '100%',
                         padding: '4px 7px',
-                        borderRadius: 5,
+                        borderRadius: 6,
                         border: '1px solid var(--paper-border-secondary)',
                         backgroundColor: 'var(--paper-surface)',
                         color: 'var(--paper-ink)',
@@ -842,7 +840,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                         <span
                           style={{
                             fontSize: primaryNameFontPx,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             color: 'var(--paper-ink)',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
@@ -858,7 +856,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                         {saved ? (
                           <span
                             aria-hidden="true"
-                            style={{ fontSize: 10, color: 'var(--paper-accent)', flexShrink: 0 }}
+                            style={{ fontSize: 11, color: 'var(--paper-accent)', flexShrink: 0 }}
                           >
                             ★
                           </span>
@@ -933,13 +931,13 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
         testId="names-cell-popover"
       >
         {popover ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
               <span
                 dir="rtl"
                 style={{
                   fontFamily: ARABIC_SCRIPT_FONT,
-                  fontSize: 22,
+                  fontSize: 24,
                   color: 'var(--paper-accent)',
                 }}
               >
@@ -952,7 +950,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             </div>
 
             <div>
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--paper-ink-muted)' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)' }}>
                 {dict.meaning}
               </div>
               <div style={{ color: 'var(--paper-ink)', lineHeight: 1.45 }}>
@@ -961,7 +959,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             </div>
 
             <div>
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--paper-ink-muted)' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)' }}>
                 {dict.pronunciation}
               </div>
               <div style={{ fontStyle: 'italic', color: 'var(--paper-ink)' }}>
@@ -970,7 +968,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             </div>
 
             <div>
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
                 {dict.spelling}
               </div>
               <div
@@ -1016,8 +1014,8 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                     >
                       <span
                         style={{
-                          fontSize: 9.5,
-                          fontWeight: 700,
+                          fontSize: 11,
+                          fontWeight: 600,
                           color: 'var(--paper-ink-muted)',
                           letterSpacing: '0.02em',
                         }}
@@ -1038,12 +1036,12 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             ) : null}
 
             {localized.resolveNameNoteText(popover.entry) ? (
-              <div style={{ fontSize: 11.5, color: 'var(--paper-ink-muted)', lineHeight: 1.45 }}>
+              <div style={{ fontSize: 12, color: 'var(--paper-ink-muted)', lineHeight: 1.45 }}>
                 {localized.resolveNameNoteText(popover.entry)}
               </div>
             ) : null}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, paddingTop: 4 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 4 }}>
               <button
                 type="button"
                 data-testid="names-popover-copy"
@@ -1056,11 +1054,11 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 style={{
                   height: 28,
                   paddingInline: 10,
-                  borderRadius: 5,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: 'var(--paper-surface)',
                   color: 'var(--paper-ink)',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontFamily: 'inherit',
@@ -1077,11 +1075,11 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 style={{
                   height: 28,
                   paddingInline: 10,
-                  borderRadius: 5,
+                  borderRadius: 6,
                   border: '1px solid var(--paper-accent)',
                   backgroundColor: 'var(--paper-highlight)',
                   color: 'var(--paper-accent)',
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontFamily: 'inherit',

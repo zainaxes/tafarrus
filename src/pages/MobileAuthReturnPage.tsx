@@ -24,28 +24,28 @@ export const MobileAuthReturnPage: React.FC = () => {
       style={{
         minHeight: '100dvh',
         backgroundColor: LAWAIH_TOKENS.bgVoid,
-        color: '#E5E5E7',
+        color: LAWAIH_TOKENS.textPrimary,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 24,
-        fontFamily: 'var(--font-sans, "Plus Jakarta Sans", system-ui, sans-serif)',
+        fontFamily: LAWAIH_TOKENS.fontSans,
       }}
     >
       <div
         style={{
           width: '100%',
           maxWidth: 400,
-          backgroundColor: '#141416',
-          border: '1px solid rgba(255,255,255,0.1)',
-          borderRadius: 18,
+          backgroundColor: LAWAIH_TOKENS.bgElevated,
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+          borderRadius: 16,
           padding: '28px 24px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           textAlign: 'center',
           gap: 16,
-          boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
+          boxShadow: LAWAIH_TOKENS.shadowLg,
         }}
       >
         <div
@@ -53,8 +53,8 @@ export const MobileAuthReturnPage: React.FC = () => {
             width: 48,
             height: 48,
             borderRadius: '50%',
-            backgroundColor: 'rgba(52, 136, 136, 0.16)',
-            border: '1px solid rgba(52, 136, 136, 0.45)',
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -63,7 +63,7 @@ export const MobileAuthReturnPage: React.FC = () => {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M9 6v12h6.5"
-              stroke="#348888"
+              stroke={LAWAIH_TOKENS.textPrimary}
               strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -71,12 +71,11 @@ export const MobileAuthReturnPage: React.FC = () => {
           </svg>
         </div>
 
-        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: '#FFFFFF' }}>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, color: LAWAIH_TOKENS.textHeading }}>
           Signed in to Taffarus
         </h1>
-        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: '#8E9696' }}>
-          Returning you to the Taffarus app automatically. If your browser did not switch back, tap
-          the button below.
+        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: LAWAIH_TOKENS.textSecondary }}>
+          Returning you to the Taffarus app. If your browser did not switch back, tap Open Taffarus App.
         </p>
 
         <a
@@ -88,10 +87,10 @@ export const MobileAuthReturnPage: React.FC = () => {
             width: '100%',
             height: 46,
             borderRadius: 9999,
-            backgroundColor: '#348888',
-            color: '#FFFFFF',
+            backgroundColor: LAWAIH_TOKENS.accentPrimary,
+            color: LAWAIH_TOKENS.accentOnPrimary,
             fontSize: 14,
-            fontWeight: 700,
+            fontWeight: 600,
             textDecoration: 'none',
             letterSpacing: '0.02em',
           }}

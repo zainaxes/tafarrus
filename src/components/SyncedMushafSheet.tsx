@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../constants';
+import { ENCORE, TABULAR_NUMS_STYLE } from '../constants/encoreTheme';
 import { AyahSegment, Track } from '../types/catalog';
 import {
   detectSurahNumberFromTitle,
@@ -72,11 +72,13 @@ export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
       <View style={styles.header}>
         <View>
           <Text style={styles.heading}>Synced Mushaf · Kanz-ul-Iman</Text>
-          <Text style={styles.sub}>Tap any Ayah to seek · Imam Ahmad Raza Khan</Text>
+          <Text style={styles.sub}>Imam Ahmad Raza Khan</Text>
         </View>
         <TouchableOpacity
           style={styles.langPill}
           onPress={() => setLangMode((m) => (m === 'ur' ? 'en' : 'ur'))}
+          accessibilityRole="button"
+          accessibilityLabel={langMode === 'ur' ? 'Switch translation to English' : 'Switch translation to Urdu'}
         >
           <Text style={styles.langText}>
             {langMode === 'ur' ? 'اردو' : 'EN'}
@@ -85,7 +87,7 @@ export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
       </View>
 
       {loading ? (
-        <ActivityIndicator color={colors.brandPrimary} style={{ marginVertical: 20 }} />
+        <ActivityIndicator color={ENCORE.accentPrimary} style={{ marginVertical: 20 }} />
       ) : (
         <ScrollView
           ref={scrollRef}
@@ -113,11 +115,14 @@ export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
                       )
                     }
                     style={{ padding: 4 }}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Share Ayah ${ayah.numberInSurah}`}
                   >
                     <Ionicons
                       name="share-social-outline"
                       size={16}
-                      color={colors.goldAccent}
+                      color={ENCORE.textSecondary}
                     />
                   </TouchableOpacity>
                 </View>
@@ -143,10 +148,12 @@ export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#172E24',
-    borderRadius: 14,
+    backgroundColor: ENCORE.bgSurface,
+    borderWidth: 1,
+    borderColor: ENCORE.borderSubtle,
+    borderRadius: 12,
     padding: 16,
-    marginTop: 22,
+    marginTop: 24,
   },
   header: {
     flexDirection: 'row',
@@ -155,39 +162,39 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   heading: {
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: '800',
+    color: ENCORE.textPrimary,
+    fontSize: 16,
+    fontWeight: '600',
   },
   sub: {
-    color: colors.greyLight,
-    fontSize: 11.5,
+    color: ENCORE.textSecondary,
+    fontSize: 12,
     marginTop: 2,
   },
   langPill: {
-    backgroundColor: colors.brandPrimary,
+    backgroundColor: ENCORE.accentPrimary,
     paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 14,
+    paddingVertical: 4,
+    borderRadius: 9999,
   },
   langText: {
-    color: '#000',
+    color: ENCORE.accentOnPrimary,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   scroll: {
     maxHeight: 280,
   },
   ayahRow: {
-    paddingVertical: 10,
-    paddingHorizontal: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
     borderRadius: 8,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   ayahRowActive: {
-    backgroundColor: 'rgba(212, 175, 55, 0.16)',
+    backgroundColor: ENCORE.bgSurfaceHover,
     borderLeftWidth: 3,
-    borderLeftColor: colors.goldAccent,
+    borderLeftColor: ENCORE.accentPrimary,
   },
   ayahTop: {
     flexDirection: 'row',
@@ -196,28 +203,29 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   ayahNum: {
-    color: colors.goldAccent,
+    color: ENCORE.textSecondary,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
+    ...TABULAR_NUMS_STYLE,
   },
   arabicText: {
-    color: 'rgba(255,255,255,0.65)',
+    color: ENCORE.textSecondary,
     fontSize: 19,
     lineHeight: 32,
     textAlign: 'right',
     fontWeight: '600',
   },
   activeText: {
-    color: colors.white,
+    color: ENCORE.textPrimary,
   },
   transText: {
-    color: 'rgba(255,255,255,0.55)',
-    fontSize: 13.5,
+    color: ENCORE.textSecondary,
+    fontSize: 14,
     lineHeight: 20,
-    marginTop: 6,
+    marginTop: 8,
   },
   activeTransText: {
-    color: colors.greyLight,
+    color: ENCORE.textPrimary,
     fontWeight: '600',
   },
 });

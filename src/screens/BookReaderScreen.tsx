@@ -20,7 +20,7 @@ import {
 import { ShareCardModal } from '../components/ShareCardModal';
 import { NativePdfView } from '../components/NativePdfView';
 import { normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
-import { LAWAIH_TOKENS } from '../theme/tokens';
+import { LAWAIH_TOKENS, THEME_PALETTES } from '../theme/tokens';
 import { saveUnifiedReadingPosition } from '../modules/tadabbur/progress/unifiedReadingProgress';
 import { ClassicalBookReaderScreen } from '../modules/tadabbur/books/ClassicalBookReaderScreen';
 
@@ -218,9 +218,9 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
   const isBookmarked = bookmarks.includes(currentPage);
 
   const bgSurface =
-    theme === 'dark' ? LAWAIH_TOKENS.bgBase : theme === 'sepia' ? '#F4ECD8' : '#F5F5F5';
-  const fgColor = theme === 'dark' ? '#FFFFFF' : LAWAIH_TOKENS.bgBase;
-  const mutedColor = theme === 'dark' ? ENCORE.textSecondary : '#555555';
+    theme === 'dark' ? THEME_PALETTES.dark.bgBase : theme === 'sepia' ? '#F4ECD8' : '#F5F5F5';
+  const fgColor = theme === 'dark' ? THEME_PALETTES.dark.textPrimary : THEME_PALETTES.light.textPrimary;
+  const mutedColor = theme === 'dark' ? THEME_PALETTES.dark.textSecondary : '#555555';
 
   if (Platform.OS === 'web') {
     return (
@@ -243,13 +243,13 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 10,
+            gap: 12,
             flexShrink: 0,
-            backgroundColor: theme === 'dark' ? LAWAIH_TOKENS.bgEditorial : bgSurface,
+            backgroundColor: theme === 'dark' ? THEME_PALETTES.dark.bgEditorial : bgSurface,
           }}
         >
           {/* Left: Back + Title */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
             <button
               type="button"
               aria-label="Back to books"
@@ -260,7 +260,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 borderRadius: '50%',
                 border: 'none',
                 backgroundColor:
-                  theme === 'dark' ? ENCORE.bgElevated : 'rgba(0,0,0,0.08)',
+                  theme === 'dark' ? THEME_PALETTES.dark.bgElevated : 'rgba(0,0,0,0.08)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -277,8 +277,8 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 lang={isRtlText(displayTitle) ? 'ur' : 'en'}
                 style={{
                   color: fgColor,
-                  fontSize: 15,
-                  fontWeight: 700,
+                  fontSize: 16,
+                  fontWeight: 600,
                   lineHeight: isRtlText(displayTitle) ? 1.45 : 1.25,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -309,7 +309,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 alignItems: 'center',
                 gap: 4,
                 backgroundColor:
-                  theme === 'dark' ? ENCORE.bgElevated : 'rgba(0,0,0,0.07)',
+                  theme === 'dark' ? THEME_PALETTES.dark.bgElevated : 'rgba(0,0,0,0.07)',
                 borderRadius: 6,
                 padding: '2px 6px',
               }}
@@ -369,12 +369,11 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                       height: 22,
                       borderRadius: 4,
                       border: `1px solid ${ENCORE.accentGreen}`,
-                      backgroundColor: theme === 'dark' ? LAWAIH_TOKENS.bgBase : '#FFFFFF',
+                      backgroundColor: theme === 'dark' ? THEME_PALETTES.dark.bgBase : '#FFFFFF',
                       color: fgColor,
                       fontSize: 12,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       textAlign: 'center',
-                      outline: 'none',
                       fontVariantNumeric: 'tabular-nums',
                     }}
                   />
@@ -385,8 +384,8 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
               ) : (
                 <button
                   type="button"
-                  title="Click to jump to a specific page"
-                  aria-label={`Page ${currentPage} of ${totalPages}. Click to jump to page.`}
+                  title="Jump to page"
+                  aria-label={`Page ${currentPage} of ${totalPages}. Jump to page.`}
                   onClick={() => {
                     setPageInput(String(currentPage));
                     setEditingPage(true);
@@ -395,7 +394,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                     background: 'transparent',
                     border: 'none',
                     color: fgColor,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: 600,
                     fontVariantNumeric: 'tabular-nums',
                     padding: '2px 6px',
@@ -428,9 +427,9 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                   backgroundColor:
-                    theme === 'dark' ? ENCORE.bgElevated : 'rgba(0,0,0,0.07)',
+                    theme === 'dark' ? THEME_PALETTES.dark.bgElevated : 'rgba(0,0,0,0.07)',
                   borderRadius: 6,
                   padding: '2px 8px',
                 }}
@@ -443,8 +442,8 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                     background: 'transparent',
                     border: 'none',
                     color: fgColor,
-                    fontSize: 15,
-                    fontWeight: 700,
+                    fontSize: 16,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     padding: '2px 4px',
                   }}
@@ -471,8 +470,8 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                     background: 'transparent',
                     border: 'none',
                     color: fgColor,
-                    fontSize: 15,
-                    fontWeight: 700,
+                    fontSize: 16,
+                    fontWeight: 600,
                     cursor: 'pointer',
                     padding: '2px 4px',
                   }}
@@ -484,7 +483,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
           </div>
 
           {/* Right: Dark/Sepia/Light + Bookmark + Companion Dars + Download */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
             {isDesktop ? (
               <div style={{ display: 'inline-flex', gap: 4 }}>
                 {(['dark', 'sepia', 'light'] as const).map((mode) => (
@@ -501,11 +500,11 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                         theme === mode
                           ? ENCORE.accentGreen
                           : theme === 'dark'
-                          ? ENCORE.bgChip
+                          ? THEME_PALETTES.dark.bgCharcoal
                           : 'rgba(0,0,0,0.08)',
                       color: theme === mode ? LAWAIH_TOKENS.bgVoid : fgColor,
-                      fontSize: 11.5,
-                      fontWeight: 700,
+                      fontSize: 12,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       textTransform: 'capitalize',
                     }}
@@ -549,8 +548,8 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                   border: 'none',
                   backgroundColor: ENCORE.accentGreen,
                   color: LAWAIH_TOKENS.bgVoid,
-                  fontSize: 11.5,
-                  fontWeight: 700,
+                  fontSize: 12,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -575,11 +574,11 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                   backgroundColor: showBookmarks
                     ? ENCORE.accentGreen
                     : theme === 'dark'
-                    ? ENCORE.bgChip
+                    ? THEME_PALETTES.dark.bgCharcoal
                     : 'rgba(0,0,0,0.08)',
                   color: showBookmarks ? LAWAIH_TOKENS.bgVoid : fgColor,
-                  fontSize: 11.5,
-                  fontWeight: 700,
+                  fontSize: 12,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -587,7 +586,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                <Ionicons
+                <Ionicons aria-hidden={true}
                   name="bookmarks-outline"
                   size={13}
                   color={showBookmarks ? LAWAIH_TOKENS.bgVoid : fgColor}
@@ -624,13 +623,13 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
               type="button"
               title={
                 isCollectionItemSaved('saved_book', 'book', book.id)
-                  ? 'Remove from Saved Books'
-                  : 'Save Book to Library'
+                  ? 'Remove from saved books'
+                  : 'Save book to library'
               }
               aria-label={
                 isCollectionItemSaved('saved_book', 'book', book.id)
-                  ? 'Remove from Saved Books'
-                  : 'Save Book to Library'
+                  ? 'Remove from saved books'
+                  : 'Save book to library'
               }
               onClick={() => {
                 toggleSaveCollectionItem('saved_book', 'book', book.id, {
@@ -758,11 +757,11 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
               flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: 10,
+              gap: 12,
               flexShrink: 0,
             }}
           >
-            <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 12.5 }}>
+            <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13 }}>
               This volume is ~{Math.round(book.file_size_mb)} MB. Save full PDF for offline reading?
             </span>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -782,7 +781,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                   backgroundColor: ENCORE.accentGreen,
                   color: LAWAIH_TOKENS.bgVoid,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
@@ -835,7 +834,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: p === currentPage ? ENCORE.accentGreen : ENCORE.bgChip,
-                  color: p === currentPage ? '#000' : '#FFF',
+                  color: p === currentPage ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -889,13 +888,23 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
   return (
     <View style={[styles.nativeRoot, { backgroundColor: bgSurface }]}>
       <View style={styles.nativeBar}>
-        <TouchableOpacity onPress={onBack} style={styles.nativeBtn}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          onPress={onBack}
+          style={styles.nativeBtn}
+        >
           <Ionicons name="arrow-back" size={22} color={fgColor} />
         </TouchableOpacity>
         <Text style={[styles.nativeTitle, { color: fgColor }]} numberOfLines={1}>
           {book.title}
         </Text>
-        <TouchableOpacity onPress={toggleBookmark} style={styles.nativeBtn}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
+          onPress={toggleBookmark}
+          style={styles.nativeBtn}
+        >
           <Ionicons
             name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
             size={20}
@@ -938,7 +947,7 @@ const styles = StyleSheet.create({
   },
   nativeTitle: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

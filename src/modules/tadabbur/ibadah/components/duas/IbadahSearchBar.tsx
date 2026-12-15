@@ -41,13 +41,14 @@ export const IbadahSearchBar: React.FC<IbadahSearchBarProps> = ({
         />
         <input
           ref={inputRef}
+          name="ibadah-search"
           type="search"
           role="searchbox"
           aria-label="Search Duas and Azkar"
           data-testid="ibadah-search-input"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
-          placeholder="Search Arabic, Urdu, English, Roman Urdu..."
+          placeholder="Search Arabic, Urdu, English, Roman Urdu…"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}

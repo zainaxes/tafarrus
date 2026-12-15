@@ -243,7 +243,7 @@ export const CategoryBrowseView: React.FC<CategoryBrowseViewProps> = ({
   }
 
   const isInitialLoading = loading && !feed && fallbackFeed.trending.length === 0;
-  const trendingLabel = normCat === 'quran' ? 'Trending Surahs' : 'Trending Now';
+  const trendingLabel = normCat === 'quran' ? 'Trending surahs' : 'Trending now';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32, minWidth: 0 }}>
@@ -260,7 +260,7 @@ export const CategoryBrowseView: React.FC<CategoryBrowseViewProps> = ({
       />
 
       <CompactTrackGrid
-        title="New Releases"
+        title="New releases"
         tracks={activeData.new_releases}
         loading={isInitialLoading}
         categoryHint={normCat}
@@ -271,7 +271,7 @@ export const CategoryBrowseView: React.FC<CategoryBrowseViewProps> = ({
       />
 
       <CompactTrackGrid
-        title="Most Listened of All Time"
+        title="Most listened"
         tracks={activeData.most_listened}
         loading={isInitialLoading}
         showRank
@@ -323,7 +323,7 @@ const BOOK_SUBJECT_SECTIONS: Array<{
   },
   {
     key: 'tafsir',
-    title: 'Tafsir & Quranic Sciences',
+    title: 'Tafsir & Quranic sciences',
     slug: 'tafsir',
     match: /tafsir|tafseer|quran|uloom|kanz|khazain/i,
   },
@@ -366,12 +366,12 @@ export const BooksCategoryBrowseView: React.FC<BooksCategoryBrowseViewProps> = (
 
     const result: Array<{ key: string; title: string; showAllPath: string; items: Book[] }> = [];
     if (topBooks.length > 0) {
-      result.push({ key: 'top-books', title: 'Top Books', showAllPath: '/books', items: topBooks });
+      result.push({ key: 'top-books', title: 'Top books', showAllPath: '/books', items: topBooks });
     }
     if (newReleases.length > 0) {
       result.push({
         key: 'new-books',
-        title: 'New Releases',
+        title: 'New releases',
         showAllPath: '/books',
         items: newReleases,
       });

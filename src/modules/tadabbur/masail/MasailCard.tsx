@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getResolvedPalette, RADIUS } from '../../../theme/tokens';
 import type { TadabburColorScheme } from '../tadabburState';
 import {
   classifyRulingTone,
@@ -79,25 +80,25 @@ function renderScriptAwareText(
   });
 }
 
-function getToneStyles(tone: RulingBadgeTone, isLight: boolean) {
+function getToneStyles(tone: RulingBadgeTone, palette: ReturnType<typeof getResolvedPalette>) {
   if (tone === 'rose') {
     return {
-      color: isLight ? '#BE123C' : '#FDA4AF',
-      bg: isLight ? 'rgba(225, 29, 72, 0.08)' : 'rgba(244, 63, 94, 0.14)',
-      border: isLight ? 'rgba(225, 29, 72, 0.2)' : 'rgba(244, 63, 94, 0.28)',
+      color: palette.stateDanger,
+      bg: palette.stateDangerSurface,
+      border: palette.stateDanger,
     };
   }
   if (tone === 'amber') {
     return {
-      color: isLight ? '#B45309' : '#FCD34D',
-      bg: isLight ? 'rgba(217, 119, 6, 0.09)' : 'rgba(245, 158, 11, 0.14)',
-      border: isLight ? 'rgba(217, 119, 6, 0.22)' : 'rgba(245, 158, 11, 0.28)',
+      color: palette.stateWarning,
+      bg: palette.stateWarningSurface,
+      border: palette.stateWarning,
     };
   }
   return {
-    color: isLight ? '#047857' : '#6EE7B7',
-    bg: isLight ? 'rgba(16, 185, 129, 0.09)' : 'rgba(16, 185, 129, 0.14)',
-    border: isLight ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.28)',
+    color: palette.stateSuccess,
+    bg: palette.stateSuccessSurface,
+    border: palette.stateSuccess,
   };
 }
 
@@ -113,17 +114,17 @@ export const MasailCard: React.FC<MasailCardProps> = ({
   const [showVerbatim, setShowVerbatim] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const isLight = theme === 'light';
-  const cardBg = isLight ? '#FFFFFF' : '#18181B';
-  const subtleBg = isLight ? '#F5F3EE' : '#131416';
-  const border = isLight ? 'rgba(17,18,18,0.08)' : 'rgba(255,255,255,0.08)';
-  const textPrimary = isLight ? '#111212' : '#F4F4F5';
-  const textSecondary = isLight ? '#484C4C' : '#C4C8CA';
-  const textMuted = isLight ? '#727777' : '#8A9094';
-  const accent = '#14B8A6';
+  const palette = getResolvedPalette(theme === 'light' ? 'light' : 'dark');
+  const cardBg = palette.bgElevated;
+  const subtleBg = palette.bgSurface;
+  const border = palette.borderSubtle;
+  const textPrimary = palette.textPrimary;
+  const textSecondary = palette.textSecondary;
+  const textMuted = palette.textSubdued;
+  const accent = palette.accentPrimary;
 
   const tone = classifyRulingTone(entry.ruling_tag);
-  const toneStyle = getToneStyles(tone, isLight);
+  const toneStyle = getToneStyles(tone, palette);
   const rulingLabel = formatRulingLabel(entry.ruling_tag);
   const citationLabel = formatMasailCitationLabel(entry);
   const titleEn = cleanMasailDisplayText(entry.title_en, 'en');
@@ -161,8 +162,8 @@ export const MasailCard: React.FC<MasailCardProps> = ({
       style={{
         backgroundColor: cardBg,
         border: `1px solid ${border}`,
-        borderRadius: 12,
-        padding: '18px 20px',
+        borderRadius: RADIUS.lg,
+        padding: '16px 20px',
         display: 'flex',
         flexDirection: 'column',
         gap: 12,
@@ -174,7 +175,7 @@ export const MasailCard: React.FC<MasailCardProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 12,
           flexWrap: 'wrap',
         }}
       >
@@ -202,13 +203,13 @@ export const MasailCard: React.FC<MasailCardProps> = ({
           <span
             data-testid={`masail-ruling-tag-${entry.id}`}
             style={{
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: 600,
               color: toneStyle.color,
               backgroundColor: toneStyle.bg,
               border: `1px solid ${toneStyle.border}`,
               padding: '2px 8px',
-              borderRadius: 6,
+              borderRadius: RADIUS.sm,
               whiteSpace: 'nowrap',
             }}
           >
@@ -224,21 +225,17 @@ export const MasailCard: React.FC<MasailCardProps> = ({
           onClick={() => onToggleSave(entry, categoryLabel, subcategoryLabel)}
           style={{
             minHeight: 34,
-            padding: '0 10px',
-            borderRadius: 8,
+            padding: '0 12px',
+            borderRadius: RADIUS.md,
             border: `1px solid ${isSaved ? accent : border}`,
-            backgroundColor: isSaved
-              ? isLight
-                ? 'rgba(20,184,166,0.1)'
-                : 'rgba(20,184,166,0.14)'
-              : 'transparent',
-            color: isSaved ? (isLight ? '#0F766E' : '#5EEAD4') : textSecondary,
-            fontSize: 12.5,
+            backgroundColor: isSaved ? subtleBg : 'transparent',
+            color: isSaved ? textPrimary : textSecondary,
+            fontSize: 13,
             fontWeight: 500,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
+            gap: 8,
             whiteSpace: 'nowrap',
             flexShrink: 0,
           }}
@@ -261,12 +258,12 @@ export const MasailCard: React.FC<MasailCardProps> = ({
       </div>
 
       {/* Body: Title + Direct Short Answer */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <h3
           dir="auto"
           style={{
             margin: 0,
-            fontSize: 16.5,
+            fontSize: 16,
             fontWeight: 600,
             color: textPrimary,
             lineHeight: 1.5,
@@ -301,7 +298,7 @@ export const MasailCard: React.FC<MasailCardProps> = ({
             dir="auto"
             style={{
               margin: '4px 0 0',
-              fontSize: 14.5,
+              fontSize: 14,
               color: textSecondary,
               lineHeight: 1.7,
             }}
@@ -337,13 +334,13 @@ export const MasailCard: React.FC<MasailCardProps> = ({
         <div
           data-testid={`masail-conditions-${entry.id}`}
           style={{
-            padding: '10px 14px',
-            borderRadius: 9,
+            padding: '12px 16px',
+            borderRadius: RADIUS.md,
             backgroundColor: subtleBg,
             border: `1px solid ${border}`,
             display: 'flex',
             flexDirection: 'column',
-            gap: 6,
+            gap: 8,
           }}
         >
           <div
@@ -354,17 +351,17 @@ export const MasailCard: React.FC<MasailCardProps> = ({
               letterSpacing: '0.01em',
             }}
           >
-            Conditions &amp; Exceptions
+            Conditions &amp; exceptions
           </div>
           <ul
             style={{
               margin: 0,
-              paddingLeft: 18,
+              paddingLeft: 16,
               display: 'flex',
               flexDirection: 'column',
               gap: 4,
               color: textSecondary,
-              fontSize: 13.2,
+              fontSize: 13,
               lineHeight: 1.55,
             }}
           >
@@ -388,13 +385,13 @@ export const MasailCard: React.FC<MasailCardProps> = ({
             border: 'none',
             background: 'transparent',
             padding: '4px 0',
-            color: isLight ? '#0F766E' : '#5EEAD4',
+            color: textPrimary,
             fontSize: 13,
             fontWeight: 500,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
+            gap: 8,
           }}
         >
           <span>{showVerbatim ? 'Hide exact book text' : 'Show exact book text'}</span>
@@ -415,8 +412,8 @@ export const MasailCard: React.FC<MasailCardProps> = ({
                   ? URDU_STYLE_BASE
                   : {}),
               margin: '8px 0 0',
-              padding: '14px 16px',
-              borderRadius: 9,
+              padding: 16,
+              borderRadius: RADIUS.md,
               backgroundColor: subtleBg,
               border: `1px solid ${border}`,
               color: textPrimary,
@@ -445,12 +442,12 @@ export const MasailCard: React.FC<MasailCardProps> = ({
       {/* Footer: Clickable Book Reference Deep-Link + Copy Citation */}
       <div
         style={{
-          paddingTop: 10,
+          paddingTop: 12,
           borderTop: `1px solid ${border}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 12,
           flexWrap: 'wrap',
         }}
       >
@@ -460,17 +457,17 @@ export const MasailCard: React.FC<MasailCardProps> = ({
           onClick={() => onOpenPdfViewer(entry)}
           style={{
             minHeight: 36,
-            padding: '6px 12px',
-            borderRadius: 8,
+            padding: '8px 12px',
+            borderRadius: RADIUS.md,
             border: `1px solid ${border}`,
             backgroundColor: subtleBg,
             color: textPrimary,
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: 500,
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 7,
+            gap: 8,
             maxWidth: '100%',
             fontVariantNumeric: 'tabular-nums',
           }}
@@ -498,9 +495,6 @@ export const MasailCard: React.FC<MasailCardProps> = ({
           >
             {citationLabel}
           </span>
-          <span aria-hidden="true" style={{ color: textMuted, flexShrink: 0 }}>
-            ↗
-          </span>
         </button>
 
         <button
@@ -509,18 +503,18 @@ export const MasailCard: React.FC<MasailCardProps> = ({
           onClick={handleCopyCitation}
           style={{
             minHeight: 34,
-            padding: '0 10px',
-            borderRadius: 7,
+            padding: '0 12px',
+            borderRadius: RADIUS.sm,
             border: 'none',
             backgroundColor: 'transparent',
-            color: copied ? (isLight ? '#0F766E' : '#5EEAD4') : textMuted,
-            fontSize: 12.5,
+            color: copied ? textPrimary : textMuted,
+            fontSize: 13,
             fontWeight: 500,
             cursor: 'pointer',
             whiteSpace: 'nowrap',
           }}
         >
-          {copied ? 'Copied' : 'Copy Citation'}
+          {copied ? 'Copied' : 'Copy citation'}
         </button>
       </div>
     </article>

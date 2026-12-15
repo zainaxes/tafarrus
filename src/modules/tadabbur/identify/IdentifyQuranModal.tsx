@@ -11,13 +11,14 @@
  */
 
 import React, { useEffect, useRef } from 'react';
+import { ENCORE, MOTION, RADIUS } from '../../../constants/encoreTheme';
 import { HARD_TIMEOUT_MS } from './config';
 import { useIdentifyOrchestrator } from './useIdentifyOrchestrator';
 import type { VerifiedMushafCandidate } from './types';
 
 const ARABIC_FONT = "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
 const URDU_FONT = "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif";
-const SANS_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+const SANS_FONT = ENCORE.fontSans;
 
 function formatTimestampMmSs(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -86,39 +87,39 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
       style={{
         height: isMushaf ? 30 : 34,
         minWidth: isMushaf ? 34 : 40,
-        padding: isMushaf ? '0 8px' : '0 11px',
-        borderRadius: isMushaf ? 6 : 8,
-        border: isMushaf ? 'none' : '1px solid rgba(255, 255, 255, 0.08)',
-        borderLeft: isMushaf ? '1px solid rgba(255, 255, 255, 0.08)' : undefined,
-        backgroundColor: isMushaf ? 'transparent' : '#1C1D20',
-        color: '#E5E5E7',
+        padding: isMushaf ? '0 8px' : '0 12px',
+        borderRadius: isMushaf ? RADIUS.sm : RADIUS.md,
+        border: isMushaf ? 'none' : `1px solid ${ENCORE.borderSubtle}`,
+        borderLeft: isMushaf ? `1px solid ${ENCORE.borderSubtle}` : undefined,
+        backgroundColor: isMushaf ? 'transparent' : ENCORE.bgSurface,
+        color: ENCORE.textPrimary,
         fontSize: 12,
         fontWeight: 500,
         cursor: 'pointer',
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 6,
+        gap: 8,
         whiteSpace: 'nowrap',
         flexShrink: 0,
-        transition: 'background-color 140ms ease, border-color 140ms ease, color 140ms ease',
+        transition: `background-color ${MOTION.fast}ms ${MOTION.easing}, border-color ${MOTION.fast}ms ${MOTION.easing}, color ${MOTION.fast}ms ${MOTION.easing}`,
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor = isMushaf ? 'rgba(52, 136, 136, 0.14)' : '#162424';
+        e.currentTarget.style.backgroundColor = ENCORE.bgSurfaceHover;
         if (!isMushaf) {
-          e.currentTarget.style.borderColor = 'rgba(52, 136, 136, 0.45)';
+          e.currentTarget.style.borderColor = ENCORE.borderHover;
         }
-        e.currentTarget.style.color = '#E5E5E7';
+        e.currentTarget.style.color = ENCORE.textPrimary;
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = isMushaf ? 'transparent' : '#1C1D20';
+        e.currentTarget.style.backgroundColor = isMushaf ? 'transparent' : ENCORE.bgSurface;
         if (!isMushaf) {
-          e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+          e.currentTarget.style.borderColor = ENCORE.borderSubtle;
         }
-        e.currentTarget.style.color = '#E5E5E7';
+        e.currentTarget.style.color = ENCORE.textPrimary;
       }}
     >
-      <IdentifyWaveIcon color="#348888" size={15} />
+      <IdentifyWaveIcon color={ENCORE.textPrimary} size={15} />
       {!isMushaf ? <span>Identify</span> : null}
     </button>
   );
@@ -298,7 +299,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 950,
-        backgroundColor: 'rgba(10, 11, 12, 0.78)',
+        backgroundColor: ENCORE.bgOverlay,
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
         display: 'flex',
@@ -310,34 +311,38 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
     >
       <style>{`
         .identify-modal-btn:focus-visible {
-          outline: 2px solid #348888;
+          outline: 2px solid ${ENCORE.borderFocus};
           outline-offset: 2px;
         }
         .identify-candidate-card {
           width: 100%;
           text-align: left;
-          background: #1C1D20;
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          border-radius: 10px;
-          padding: 14px 16px;
+          background: ${ENCORE.bgSurface};
+          border: 1px solid ${ENCORE.borderSubtle};
+          border-radius: ${RADIUS.md}px;
+          padding: 16px;
           cursor: pointer;
           display: flex;
           flex-direction: column;
           gap: 8px;
-          transition: border-color 140ms ease, background-color 140ms ease;
+          transition: border-color ${MOTION.base}ms ${MOTION.easing}, background-color ${MOTION.base}ms ${MOTION.easing};
         }
-        .identify-candidate-card:hover,
+        .identify-candidate-card:hover {
+          border-color: ${ENCORE.borderStrong};
+          background: ${ENCORE.bgSurfaceHover};
+        }
         .identify-candidate-card:focus-visible {
-          border-color: #348888;
-          background: #162424;
-          outline: none;
+          border-color: ${ENCORE.borderStrong};
+          background: ${ENCORE.bgSurfaceHover};
+          outline: 2px solid ${ENCORE.borderFocus};
+          outline-offset: 2px;
         }
-        @keyframes identifyTealPulse {
+        @keyframes identifyMonochromePulse {
           0%, 100% { opacity: 0.4; transform: scale(0.96); }
           50% { opacity: 0.9; transform: scale(1.04); }
         }
         .identify-catalog-pulse {
-          animation: identifyTealPulse 1.6s ease-in-out infinite;
+          animation: identifyMonochromePulse 1.6s ease-in-out infinite;
         }
         @media (prefers-reduced-motion: reduce) {
           .identify-catalog-pulse {
@@ -350,17 +355,18 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
         style={{
           width: '100%',
           maxWidth: 460,
-          backgroundColor: '#141416',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: 12,
-          padding: '20px 22px 22px',
+          backgroundColor: ENCORE.bgElevated,
+          border: `1px solid ${ENCORE.borderSubtle}`,
+          borderRadius: RADIUS.lg,
+          padding: '20px 24px 24px',
           display: 'flex',
           flexDirection: 'column',
-          gap: 18,
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.65)',
-          color: '#E5E5E7',
+          gap: 16,
+          boxShadow: ENCORE.shadowLg,
+          color: ENCORE.textPrimary,
           maxHeight: '88vh',
           overflowY: 'auto',
+          overscrollBehavior: 'contain',
         }}
       >
         {/* Modal Header */}
@@ -372,39 +378,22 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
             gap: 12,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <div
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <h2
+              id="identify-quran-modal-title"
               style={{
-                width: 30,
-                height: 30,
-                borderRadius: 8,
-                backgroundColor: '#162424',
-                border: '1px solid rgba(52, 136, 136, 0.38)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
+                margin: 0,
+                fontSize: 16,
+                fontWeight: 600,
+                color: ENCORE.textPrimary,
+                letterSpacing: '-0.01em',
               }}
             >
-              <IdentifyWaveIcon color="#348888" size={16} />
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-              <h2
-                id="identify-quran-modal-title"
-                style={{
-                  margin: 0,
-                  fontSize: 15.5,
-                  fontWeight: 600,
-                  color: '#E5E5E7',
-                  letterSpacing: '-0.01em',
-                }}
-              >
-                Identify Recitation &amp; Audio
-              </h2>
-              <span style={{ fontSize: 12, color: '#8E9696' }}>
-                Offline Quran · Taffarus Naat &amp; Bayan catalog
-              </span>
-            </div>
+              Identify recitation &amp; audio
+            </h2>
+            <span style={{ fontSize: 12, color: ENCORE.textSecondary }}>
+              Quran, Naat &amp; Bayan catalog
+            </span>
           </div>
 
           <button
@@ -416,10 +405,10 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
             style={{
               width: 34,
               height: 34,
-              borderRadius: 8,
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              backgroundColor: '#1C1D20',
-              color: '#8E9696',
+              borderRadius: RADIUS.md,
+              border: `1px solid ${ENCORE.borderSubtle}`,
+              backgroundColor: ENCORE.bgSurface,
+              color: ENCORE.textSecondary,
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
@@ -427,7 +416,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               flexShrink: 0,
             }}
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />
             </svg>
@@ -439,13 +428,13 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           <div
             data-testid="identify-state-downloading"
             style={{
-              backgroundColor: '#0A0B0C',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
-              borderRadius: 10,
-              padding: '20px 18px',
+              backgroundColor: ENCORE.bgCanvas,
+              border: `1px solid ${ENCORE.borderSubtle}`,
+              borderRadius: RADIUS.md,
+              padding: '20px 16px',
               display: 'flex',
               flexDirection: 'column',
-              gap: 14,
+              gap: 16,
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -454,18 +443,18 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: 500,
-                  color: '#E5E5E7',
+                  color: ENCORE.textPrimary,
                 }}
               >
                 <span>Preparing offline Quran recognition…</span>
-                <span style={{ color: '#348888', fontVariantNumeric: 'tabular-nums' }}>
+                <span style={{ color: ENCORE.textPrimary, fontVariantNumeric: 'tabular-nums' }}>
                   {progressPct}%
                 </span>
               </div>
-              <span style={{ fontSize: 12, color: '#8E9696', lineHeight: 1.45 }}>
-                One-time download cached locally on your device. Works completely offline afterward.
+              <span style={{ fontSize: 12, color: ENCORE.textSecondary, lineHeight: 1.45 }}>
+                One-time download saved on your device. Works offline afterward.
               </span>
             </div>
 
@@ -477,8 +466,8 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               style={{
                 width: '100%',
                 height: 6,
-                borderRadius: 99,
-                backgroundColor: '#1C1D20',
+                borderRadius: RADIUS.pill,
+                backgroundColor: ENCORE.bgSurface,
                 overflow: 'hidden',
               }}
             >
@@ -486,8 +475,8 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   width: `${Math.max(4, progressPct)}%`,
                   height: '100%',
-                  backgroundColor: '#348888',
-                  transition: 'width 180ms ease',
+                  backgroundColor: ENCORE.accentPrimary,
+                  transition: `width ${MOTION.base}ms ${MOTION.easing}`,
                 }}
               />
             </div>
@@ -501,10 +490,10 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   height: 40,
                   padding: '0 16px',
-                  borderRadius: 8,
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  backgroundColor: '#1C1D20',
-                  color: '#E5E5E7',
+                  borderRadius: RADIUS.md,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: ENCORE.bgSurface,
+                  color: ENCORE.textPrimary,
                   fontSize: 13,
                   fontWeight: 500,
                   cursor: 'pointer',
@@ -521,10 +510,10 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           <div
             data-testid="identify-state-listening"
             style={{
-              backgroundColor: '#0A0B0C',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
-              borderRadius: 10,
-              padding: '28px 18px 22px',
+              backgroundColor: ENCORE.bgCanvas,
+              border: `1px solid ${ENCORE.borderSubtle}`,
+              borderRadius: RADIUS.md,
+              padding: '28px 16px 24px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -548,8 +537,8 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   position: 'absolute',
                   inset: 6,
                   borderRadius: '50%',
-                  border: '1px solid #348888',
-                  backgroundColor: '#162424',
+                  border: `1px solid ${ENCORE.borderStrong}`,
+                  backgroundColor: ENCORE.bgSurface,
                   opacity: 0.2,
                   willChange: 'transform, opacity',
                 }}
@@ -561,15 +550,15 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   width: 72,
                   height: 72,
                   borderRadius: '50%',
-                  backgroundColor: '#162424',
-                  border: '1.5px solid #348888',
+                  backgroundColor: ENCORE.bgSurface,
+                  border: `1.5px solid ${ENCORE.borderStrong}`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   willChange: 'transform',
                 }}
               >
-                <IdentifyWaveIcon color="#E5E5E7" size={26} />
+                <IdentifyWaveIcon color={ENCORE.textPrimary} size={26} />
               </div>
             </div>
 
@@ -578,33 +567,34 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 textAlign: 'center',
               }}
             >
               <span
                 data-testid="identify-live-status"
                 style={{
-                  fontSize: 15,
+                  fontSize: 16,
                   fontWeight: 600,
-                  color: '#E5E5E7',
+                  color: ENCORE.textPrimary,
                 }}
               >
                 {orchestrator.state === 'narrowing' || orchestrator.softTimeoutReached
-                  ? 'Keep listening — narrowing down Surah…'
+                  ? 'Keep listening. Narrowing down Surah…'
                   : 'Listening for Quran…'}
               </span>
 
               <span
                 style={{
-                  fontSize: 12.5,
-                  color: orchestrator.silenceWarning ? '#E5E5E7' : '#8E9696',
+                  fontSize: 13,
+                  color: orchestrator.silenceWarning ? ENCORE.textPrimary : ENCORE.textSecondary,
                   lineHeight: 1.45,
                   minHeight: 18,
+                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
                 {orchestrator.silenceWarning
-                  ? 'No audio detected — move closer to the sound'
+                  ? 'No audio detected. Move closer to the sound.'
                   : `Hold near the audio · ${elapsedSec}s / ${maxSec}s`}
               </span>
             </div>
@@ -617,12 +607,12 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               style={{
                 height: 44,
                 minWidth: 132,
-                padding: '0 22px',
-                borderRadius: 9,
-                border: '1px solid rgba(52, 136, 136, 0.45)',
-                backgroundColor: '#162424',
-                color: '#E5E5E7',
-                fontSize: 13.5,
+                padding: '0 20px',
+                borderRadius: RADIUS.md,
+                border: `1px solid ${ENCORE.accentPrimary}`,
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
+                fontSize: 14,
                 fontWeight: 600,
                 cursor: 'pointer',
               }}
@@ -641,10 +631,10 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 : 'identify-state-checking-catalog'
             }
             style={{
-              backgroundColor: '#0A0B0C',
-              border: '1px solid rgba(52, 136, 136, 0.25)',
-              borderRadius: 10,
-              padding: '28px 18px 22px',
+              backgroundColor: ENCORE.bgCanvas,
+              border: `1px solid ${ENCORE.borderHover}`,
+              borderRadius: RADIUS.md,
+              padding: '28px 16px 24px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -658,23 +648,23 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 width: 64,
                 height: 64,
                 borderRadius: '50%',
-                backgroundColor: '#162424',
-                border: '1.5px solid #348888',
+                backgroundColor: ENCORE.bgSurface,
+                border: `1.5px solid ${ENCORE.borderStrong}`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <IdentifyWaveIcon color="#348888" size={24} />
+              <IdentifyWaveIcon color={ENCORE.textPrimary} size={24} />
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <span style={{ fontSize: 15, fontWeight: 600, color: '#E5E5E7' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span style={{ fontSize: 16, fontWeight: 600, color: ENCORE.textPrimary }}>
                 {orchestrator.state === 'cloud_boost'
                   ? 'Matching against verified Mushaf…'
                   : 'Checking Taffarus catalog…'}
               </span>
-              <span style={{ fontSize: 12.5, color: '#8E9696', lineHeight: 1.45 }}>
+              <span style={{ fontSize: 13, color: ENCORE.textSecondary, lineHeight: 1.45 }}>
                 {orchestrator.state === 'cloud_boost'
                   ? 'Boosting clarity for noisy recitation'
                   : 'Searching Naats, Bayans, and verified lyrics'}
@@ -688,11 +678,11 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               onClick={handleCloseClick}
               style={{
                 height: 40,
-                padding: '0 18px',
-                borderRadius: 8,
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                backgroundColor: '#1C1D20',
-                color: '#8E9696',
+                padding: '0 16px',
+                borderRadius: RADIUS.md,
+                border: `1px solid ${ENCORE.borderSubtle}`,
+                backgroundColor: ENCORE.bgSurface,
+                color: ENCORE.textSecondary,
                 fontSize: 13,
                 fontWeight: 500,
                 cursor: 'pointer',
@@ -708,10 +698,10 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           <div
             data-testid="identify-state-locked"
             style={{
-              backgroundColor: '#0A0B0C',
-              border: '1px solid rgba(52, 136, 136, 0.45)',
-              borderRadius: 10,
-              padding: '18px 16px',
+              backgroundColor: ENCORE.bgCanvas,
+              border: `1px solid ${ENCORE.borderStrong}`,
+              borderRadius: RADIUS.md,
+              padding: 16,
               display: 'flex',
               flexDirection: 'column',
               gap: 12,
@@ -723,13 +713,13 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 8,
-                fontSize: 12.5,
-                color: '#348888',
+                fontSize: 13,
+                color: ENCORE.textPrimary,
                 fontWeight: 600,
               }}
             >
               <span>Verse matched</span>
-              <span style={{ color: '#8E9696', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
+              <span style={{ color: ENCORE.textSecondary, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
                 {orchestrator.lockedMatch.surahNameEn} · Ayah {orchestrator.lockedMatch.ayah}
               </span>
             </div>
@@ -746,7 +736,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 letterSpacing: 0,
                 fontSynthesis: 'none',
                 unicodeBidi: 'isolate',
-                color: '#E5E5E7',
+                color: ENCORE.textPrimary,
                 textAlign: 'end',
               }}
             >
@@ -767,7 +757,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   fontSynthesis: 'none',
                   unicodeBidi: 'isolate',
                   overflow: 'visible',
-                  color: '#8E9696',
+                  color: ENCORE.textSecondary,
                   textAlign: 'end',
                 }}
               >
@@ -775,7 +765,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               </p>
             ) : null}
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
               <button
                 type="button"
                 data-testid="identify-open-locked"
@@ -785,17 +775,17 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   flex: 1,
                   minWidth: 160,
                   height: 44,
-                  padding: '0 14px',
-                  borderRadius: 8,
-                  border: '1px solid #348888',
-                  backgroundColor: '#162424',
-                  color: '#E5E5E7',
-                  fontSize: 13.5,
+                  padding: '0 16px',
+                  borderRadius: RADIUS.md,
+                  border: `1px solid ${ENCORE.accentPrimary}`,
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
+                  fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Open in Quran Reader at Ayah
+                Open in Quran reader at Ayah
               </button>
               <button
                 type="button"
@@ -814,16 +804,16 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   height: 44,
                   padding: '0 16px',
-                  borderRadius: 8,
-                  border: '1px solid rgba(255, 255, 255, 0.12)',
-                  backgroundColor: '#1C1D20',
-                  color: '#E5E5E7',
-                  fontSize: 13.5,
+                  borderRadius: RADIUS.md,
+                  border: `1px solid ${ENCORE.borderHover}`,
+                  backgroundColor: ENCORE.bgSurface,
+                  color: ENCORE.textPrimary,
+                  fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Play Recitation
+                Play recitation
               </button>
             </div>
           </div>
@@ -834,13 +824,13 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           <div
             data-testid="identify-state-lawaih-track"
             style={{
-              backgroundColor: '#0A0B0C',
-              border: '1px solid rgba(52, 136, 136, 0.45)',
-              borderRadius: 10,
-              padding: '18px 16px',
+              backgroundColor: ENCORE.bgCanvas,
+              border: `1px solid ${ENCORE.borderStrong}`,
+              borderRadius: RADIUS.md,
+              padding: 16,
               display: 'flex',
               flexDirection: 'column',
-              gap: 14,
+              gap: 16,
             }}
           >
             <div
@@ -852,19 +842,19 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 fontSize: 12,
               }}
             >
-              <span style={{ color: '#348888', fontWeight: 600, letterSpacing: '0.01em' }}>
-                {formatCategoryLabel(orchestrator.matchedTrack.category)} · Taffarus Library
+              <span style={{ color: ENCORE.textPrimary, fontWeight: 600, letterSpacing: '0.01em' }}>
+                {formatCategoryLabel(orchestrator.matchedTrack.category)} · Taffarus library
               </span>
               {orchestrator.matchedTrack.matched_ms > 0 ? (
                 <span
                   data-testid="identify-matched-timestamp"
                   style={{
-                    color: '#E5E5E7',
-                    backgroundColor: '#162424',
-                    border: '1px solid rgba(52, 136, 136, 0.35)',
-                    borderRadius: 6,
+                    color: ENCORE.textPrimary,
+                    backgroundColor: ENCORE.bgSurface,
+                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    borderRadius: RADIUS.sm,
                     padding: '2px 8px',
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: 500,
                     fontVariantNumeric: 'tabular-nums',
                   }}
@@ -874,7 +864,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               ) : null}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {orchestrator.matchedTrack.cover_url ? (
                 <img
                   src={orchestrator.matchedTrack.cover_url}
@@ -882,9 +872,9 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   style={{
                     width: 60,
                     height: 60,
-                    borderRadius: 8,
+                    borderRadius: RADIUS.md,
                     objectFit: 'cover',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    border: `1px solid ${ENCORE.borderSubtle}`,
                     flexShrink: 0,
                   }}
                 />
@@ -894,16 +884,16 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   style={{
                     width: 60,
                     height: 60,
-                    borderRadius: 8,
-                    backgroundColor: '#1C1D20',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRadius: RADIUS.md,
+                    backgroundColor: ENCORE.bgSurface,
+                    border: `1px solid ${ENCORE.borderSubtle}`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
                   }}
                 >
-                  <IdentifyWaveIcon color="#348888" size={24} />
+                  <IdentifyWaveIcon color={ENCORE.textPrimary} size={24} />
                 </div>
               )}
 
@@ -911,21 +901,21 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 <span
                   data-testid="identify-track-title"
                   style={{
-                    fontSize: 15.5,
+                    fontSize: 16,
                     fontWeight: 600,
-                    color: '#E5E5E7',
+                    color: ENCORE.textPrimary,
                     lineHeight: 1.35,
                   }}
                 >
                   {orchestrator.matchedTrack.title}
                 </span>
-                <span style={{ fontSize: 13, color: '#8E9696' }}>
+                <span style={{ fontSize: 13, color: ENCORE.textSecondary }}>
                   {orchestrator.matchedTrack.scholar_name}
                 </span>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <button
                 type="button"
                 data-testid="identify-play-track-btn"
@@ -934,16 +924,16 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   flex: 1,
                   height: 44,
-                  borderRadius: 8,
-                  border: '1px solid #348888',
-                  backgroundColor: '#162424',
-                  color: '#E5E5E7',
-                  fontSize: 13.5,
+                  borderRadius: RADIUS.md,
+                  border: `1px solid ${ENCORE.accentPrimary}`,
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
+                  fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                {orchestrator.trackHandoffPending ? 'Opening in Player…' : 'Play in Taffarus'}
+                {orchestrator.trackHandoffPending ? 'Opening in player…' : 'Play in Taffarus'}
               </button>
 
               {orchestrator.trackHandoffPending ? (
@@ -955,10 +945,10 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   style={{
                     height: 44,
                     padding: '0 16px',
-                    borderRadius: 8,
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    backgroundColor: '#1C1D20',
-                    color: '#E5E5E7',
+                    borderRadius: RADIUS.md,
+                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    backgroundColor: ENCORE.bgSurface,
+                    color: ENCORE.textPrimary,
                     fontSize: 13,
                     fontWeight: 500,
                     cursor: 'pointer',
@@ -975,16 +965,16 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   style={{
                     height: 44,
                     padding: '0 16px',
-                    borderRadius: 8,
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    backgroundColor: '#1C1D20',
-                    color: '#8E9696',
+                    borderRadius: RADIUS.md,
+                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    backgroundColor: ENCORE.bgSurface,
+                    color: ENCORE.textSecondary,
                     fontSize: 13,
                     fontWeight: 500,
                     cursor: 'pointer',
                   }}
                 >
-                  Try Again
+                  Try again
                 </button>
               )}
             </div>
@@ -1001,11 +991,11 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               gap: 12,
             }}
           >
-            <p style={{ margin: 0, fontSize: 13.5, color: '#E5E5E7', lineHeight: 1.5 }}>
-              Multiple matching verses — select the one you heard:
+            <p style={{ margin: 0, fontSize: 14, color: ENCORE.textPrimary, lineHeight: 1.5 }}>
+              Multiple matching verses. Select the one you heard.
             </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {orchestrator.candidates.map((cand: VerifiedMushafCandidate) => (
                 <button
                   key={cand.ayahKey}
@@ -1020,10 +1010,10 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: 10,
+                      gap: 12,
                     }}
                   >
-                    <span style={{ fontSize: 13.5, fontWeight: 600, color: '#E5E5E7' }}>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: ENCORE.textPrimary }}>
                       {cand.surahNameEn} · Ayah {cand.ayah}
                     </span>
                     <span
@@ -1032,7 +1022,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                       style={{
                         fontFamily: ARABIC_FONT,
                         fontSize: 15,
-                        color: '#8E9696',
+                        color: ENCORE.textSecondary,
                       }}
                     >
                       {cand.surahNameAr}
@@ -1047,7 +1037,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                       fontFamily: ARABIC_FONT,
                       fontSize: 19,
                       lineHeight: 1.85,
-                      color: '#E5E5E7',
+                      color: ENCORE.textPrimary,
                       textAlign: 'right',
                     }}
                   >
@@ -1058,15 +1048,15 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                     <div
                       style={{
                         width: '100%',
-                        paddingTop: 6,
-                        borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+                        paddingTop: 8,
+                        borderTop: `1px solid ${ENCORE.borderSubtle}`,
                         display: 'flex',
                         alignItems: 'baseline',
                         justifyContent: 'space-between',
-                        gap: 10,
+                        gap: 12,
                       }}
                     >
-                      <span style={{ fontSize: 11.5, color: '#8E9696', flexShrink: 0 }}>
+                      <span style={{ fontSize: 12, color: ENCORE.textSecondary, flexShrink: 0 }}>
                         Continues:
                       </span>
                       <span
@@ -1075,7 +1065,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                         style={{
                           fontFamily: ARABIC_FONT,
                           fontSize: 15,
-                          color: '#348888',
+                          color: ENCORE.textPrimary,
                           textAlign: 'right',
                         }}
                       >
@@ -1096,16 +1086,16 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   height: 40,
                   padding: '0 16px',
-                  borderRadius: 8,
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  backgroundColor: '#1C1D20',
-                  color: '#E5E5E7',
+                  borderRadius: RADIUS.md,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: ENCORE.bgSurface,
+                  color: ENCORE.textPrimary,
                   fontSize: 13,
                   fontWeight: 500,
                   cursor: 'pointer',
                 }}
               >
-                Listen Again
+                Listen again
               </button>
             </div>
           </div>
@@ -1116,10 +1106,10 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           <div
             data-testid="identify-state-not-in-ecosystem"
             style={{
-              backgroundColor: '#0A0B0C',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: 10,
-              padding: '22px 18px',
+              backgroundColor: ENCORE.bgCanvas,
+              border: `1px solid ${ENCORE.borderSubtle}`,
+              borderRadius: RADIUS.md,
+              padding: '24px 16px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -1127,14 +1117,13 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               gap: 12,
             }}
           >
-            <span style={{ fontSize: 15, fontWeight: 600, color: '#E5E5E7' }}>
+            <span style={{ fontSize: 16, fontWeight: 600, color: ENCORE.textPrimary }}>
               Not in Taffarus&apos;s library yet
             </span>
-            <p style={{ margin: 0, fontSize: 13, color: '#8E9696', lineHeight: 1.55 }}>
-              We heard the audio clearly, but no matching verified Quran verse, Naat, or Bayan was
-              found in Taffarus&apos;s catalog.
+            <p style={{ margin: 0, fontSize: 13, color: ENCORE.textSecondary, lineHeight: 1.55 }}>
+              No Quran verse, Naat, or Bayan in Taffarus matched this audio.
             </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingTop: 4 }}>
               <button
                 type="button"
                 data-testid="identify-not-in-eco-retry"
@@ -1143,16 +1132,16 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   height: 44,
                   padding: '0 20px',
-                  borderRadius: 8,
-                  border: '1px solid #348888',
-                  backgroundColor: '#162424',
-                  color: '#E5E5E7',
-                  fontSize: 13.5,
+                  borderRadius: RADIUS.md,
+                  border: `1px solid ${ENCORE.accentPrimary}`,
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
+                  fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Try Again
+                Try again
               </button>
               <button
                 type="button"
@@ -1162,11 +1151,11 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   height: 44,
                   padding: '0 16px',
-                  borderRadius: 8,
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  backgroundColor: '#1C1D20',
-                  color: '#8E9696',
-                  fontSize: 13.5,
+                  borderRadius: RADIUS.md,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: ENCORE.bgSurface,
+                  color: ENCORE.textSecondary,
+                  fontSize: 14,
                   fontWeight: 500,
                   cursor: 'pointer',
                 }}
@@ -1182,28 +1171,28 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           <div
             data-testid="identify-state-fallback"
             style={{
-              backgroundColor: '#0A0B0C',
-              border: '1px solid rgba(255, 255, 255, 0.06)',
-              borderRadius: 10,
-              padding: '22px 18px',
+              backgroundColor: ENCORE.bgCanvas,
+              border: `1px solid ${ENCORE.borderSubtle}`,
+              borderRadius: RADIUS.md,
+              padding: '24px 16px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               textAlign: 'center',
-              gap: 14,
+              gap: 16,
             }}
           >
             <p
               style={{
                 margin: 0,
                 fontSize: 14,
-                color: '#E5E5E7',
+                color: ENCORE.textPrimary,
                 lineHeight: 1.55,
               }}
             >
               {orchestrator.state === 'error' && orchestrator.error
                 ? orchestrator.error.message
-                : "Couldn't recognize the audio clearly — try holding closer to the sound"}
+                : "Couldn't recognize the audio. Hold closer to the sound."}
             </p>
 
             <div
@@ -1212,7 +1201,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexWrap: 'wrap',
-                gap: 10,
+                gap: 12,
               }}
             >
               {orchestrator.canTryCloudBoost ? (
@@ -1223,17 +1212,17 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   onClick={() => void tryCloudBoost()}
                   style={{
                     height: 44,
-                    padding: '0 18px',
-                    borderRadius: 8,
-                    border: '1px solid #348888',
-                    backgroundColor: '#162424',
-                    color: '#E5E5E7',
-                    fontSize: 13.5,
+                    padding: '0 16px',
+                    borderRadius: RADIUS.md,
+                    border: `1px solid ${ENCORE.accentPrimary}`,
+                    backgroundColor: ENCORE.accentPrimary,
+                    color: ENCORE.accentOnPrimary,
+                    fontSize: 14,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  Try Cloud Boost
+                  Try cloud boost
                 </button>
               ) : null}
               <button
@@ -1244,18 +1233,22 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   height: 44,
                   padding: '0 20px',
-                  borderRadius: 8,
+                  borderRadius: RADIUS.md,
                   border: orchestrator.canTryCloudBoost
-                    ? '1px solid rgba(255, 255, 255, 0.12)'
-                    : '1px solid #348888',
-                  backgroundColor: orchestrator.canTryCloudBoost ? '#1C1D20' : '#162424',
-                  color: '#E5E5E7',
-                  fontSize: 13.5,
+                    ? `1px solid ${ENCORE.borderHover}`
+                    : `1px solid ${ENCORE.accentPrimary}`,
+                  backgroundColor: orchestrator.canTryCloudBoost
+                    ? ENCORE.bgSurface
+                    : ENCORE.accentPrimary,
+                  color: orchestrator.canTryCloudBoost
+                    ? ENCORE.textPrimary
+                    : ENCORE.accentOnPrimary,
+                  fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Try Again
+                Try again
               </button>
               <button
                 type="button"
@@ -1265,11 +1258,11 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   height: 44,
                   padding: '0 16px',
-                  borderRadius: 8,
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
-                  backgroundColor: '#1C1D20',
-                  color: '#8E9696',
-                  fontSize: 13.5,
+                  borderRadius: RADIUS.md,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: ENCORE.bgSurface,
+                  color: ENCORE.textSecondary,
+                  fontSize: 14,
                   fontWeight: 500,
                   cursor: 'pointer',
                 }}

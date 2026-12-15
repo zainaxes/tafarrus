@@ -4,12 +4,13 @@ import { TadabburBridgeProvider } from './TadabburBridgeProvider';
 import type { TadabburBridge } from './bridge';
 import type { SurahPackContent } from './types';
 import {
-  TADABBUR_PALETTE,
   loadTadabburTheme,
   saveTadabburTheme,
   type TadabburColorScheme,
   type TadabburSpace,
 } from './tadabburState';
+import { applyWebThemeMode, getResolvedPalette } from '../../theme/tokens';
+import { useWebThemeMode } from '../../theme/useWebThemeMode';
 import { TadabburRouter } from './hub/TadabburRouter';
 import { TadabburQuranReader } from './TadabburQuranReader';
 import { TadabburHadithSpace } from './TadabburHadithSpace';
@@ -106,21 +107,22 @@ export const TadabburApp: React.FC<TadabburAppProps> = ({
     return parseTadabburSubPath(subPath, search);
   }, [subPath]);
   const [activeSpace, setActiveSpace] = useState<TadabburSpace>(parsed.space);
-  const [theme, setTheme] = useState<TadabburColorScheme>(() => loadTadabburTheme());
+  const webTheme = useWebThemeMode();
+  const [nativeTheme, setNativeTheme] = useState(loadTadabburTheme);
+  const theme = Platform.OS === 'web' ? webTheme : nativeTheme;
 
   useEffect(() => {
     setActiveSpace(parsed.space);
   }, [parsed.space]);
 
-  const palette = TADABBUR_PALETTE[theme];
+  const palette = getResolvedPalette(theme);
 
   const handleToggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next: TadabburColorScheme = prev === 'dark' ? 'light' : 'dark';
-      saveTadabburTheme(next);
-      return next;
-    });
-  }, []);
+    const next: TadabburColorScheme = theme === 'dark' ? 'light' : 'dark';
+    if (Platform.OS === 'web') applyWebThemeMode(next);
+    else setNativeTheme(next);
+    saveTadabburTheme(next);
+  }, [theme]);
 
   const handleSwitchSpace = useCallback(
     (space: TadabburSpace, path: string) => {
@@ -161,27 +163,39 @@ export const TadabburApp: React.FC<TadabburAppProps> = ({
   if (Platform.OS !== 'web') {
     return (
       <TadabburBridgeProvider bridge={bridge}>
-        <View style={{ flex: 1, backgroundColor: palette.bg }}>
+        <View style={{ flex: 1, backgroundColor: palette.bgCanvas }}>
           <View
             style={{
               height: 52,
               paddingHorizontal: 16,
               borderBottomWidth: 1,
-              borderBottomColor: palette.border,
+              borderBottomColor: palette.borderSubtle,
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}
           >
-            <Pressable onPress={handleBackToLawaih}>
+            <Pressable
+              onPress={handleBackToLawaih}
+              accessibilityRole="button"
+              accessibilityLabel="Back to Home"
+              hitSlop={8}
+            >
               <Text style={{ color: palette.textSecondary, fontSize: 13 }}>← Home</Text>
             </Pressable>
             <View style={{ flexDirection: 'row', gap: 16 }}>
               {SPACES.map((s) => (
-                <Pressable key={s.id} onPress={() => handleSwitchSpace(s.id, s.path)}>
+                <Pressable
+                  key={s.id}
+                  onPress={() => handleSwitchSpace(s.id, s.path)}
+                  accessibilityRole="button"
+                  accessibilityLabel={s.label}
+                  accessibilityState={{ selected: activeSpace === s.id }}
+                  hitSlop={8}
+                >
                   <Text
                     style={{
-                      color: activeSpace === s.id ? palette.text : palette.textMuted,
+                      color: activeSpace === s.id ? palette.textPrimary : palette.textSubdued,
                       fontWeight: activeSpace === s.id ? '600' : '400',
                       fontSize: 13,
                     }}
@@ -191,7 +205,12 @@ export const TadabburApp: React.FC<TadabburAppProps> = ({
                 </Pressable>
               ))}
             </View>
-            <Pressable onPress={handleToggleTheme}>
+            <Pressable
+              onPress={handleToggleTheme}
+              accessibilityRole="button"
+              accessibilityLabel={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              hitSlop={8}
+            >
               <Text style={{ color: palette.textSecondary, fontSize: 12 }}>
                 {theme === 'dark' ? 'Light' : 'Dark'}
               </Text>

@@ -88,7 +88,7 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
   onOpenSection,
 }) => {
   const { language, dir, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const localized = useLocalizedTadabburData('ibadah', language);
   const ibadah = useIbadahStore();
 
@@ -203,20 +203,27 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 height: 36,
-                paddingInline: 10,
+                paddingInline: 12,
                 borderRadius: 6,
                 border: '1px solid var(--paper-border-secondary)',
                 backgroundColor: 'var(--paper-surface)',
                 color: 'var(--paper-ink)',
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 whiteSpace: 'nowrap',
               }}
             >
               <span>{dict.ibadah}</span>
-              <span style={{ fontSize: 11, color: 'var(--paper-ink-muted)', fontWeight: 500 }}>
+              <span
+                style={{
+                  fontSize: 11,
+                  color: 'var(--paper-ink-muted)',
+                  fontWeight: 500,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
                 ({formatNumber(sections.length)})
               </span>
             </span>
@@ -273,8 +280,8 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                   display: 'grid',
                   gridTemplateColumns:
                     pagination.columns === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
-                  columnGap: 18,
-                  rowGap: 6,
+                  columnGap: 20,
+                  rowGap: 8,
                   alignContent: 'start',
                 }}
               >
@@ -300,7 +307,7 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                       style={{
                         width: '100%',
                         minHeight: isSearching ? 68 : 58,
-                        padding: '8px 10px',
+                        padding: '8px 12px',
                         borderRadius: 6,
                         border: 'none',
                         borderBottom: '1px solid var(--paper-border-secondary)',
@@ -310,12 +317,12 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        gap: 10,
+                        gap: 12,
                         textAlign: 'start',
                         fontFamily: 'inherit',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
                         <span
                           style={{
                             width: 28,
@@ -325,7 +332,8 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                             backgroundColor: 'var(--paper-surface)',
                             color: 'var(--paper-accent)',
                             fontSize: 12,
-                            fontWeight: 700,
+                            fontWeight: 600,
+                            fontVariantNumeric: 'tabular-nums',
                             display: 'inline-flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -337,7 +345,7 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div
                             style={{
-                              fontSize: 13.5,
+                              fontSize: 14,
                               fontWeight: 600,
                               color: 'var(--paper-ink)',
                               whiteSpace: 'nowrap',
@@ -350,7 +358,7 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                           {entry.secondaryTitle ? (
                             <div
                               style={{
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 color: 'var(--paper-ink-muted)',
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',

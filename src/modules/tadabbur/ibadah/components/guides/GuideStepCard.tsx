@@ -61,7 +61,7 @@ export const GuideStepCard: React.FC<GuideStepCardProps> = ({
     buttonIcon = <WifiOff size={14} strokeWidth={1.5} aria-hidden="true" />;
     buttonMode = 'offline';
   } else if (isLoadingThis) {
-    buttonText = 'Loading';
+    buttonText = 'Loading…';
     buttonAriaLabel = `Loading Step ${step.stepNo} clip`;
     buttonIcon = <Loader2 size={14} strokeWidth={1.75} className="ibadah-spin" aria-hidden="true" />;
     buttonMode = 'loading';
@@ -99,7 +99,11 @@ export const GuideStepCard: React.FC<GuideStepCardProps> = ({
     >
       <div className="ibadah-step-header">
         <div className="ibadah-step-badges">
-          <span className="ibadah-step-no" aria-label={`Step ${step.stepNo}`}>
+          <span
+            className="ibadah-step-no"
+            aria-label={`Step ${step.stepNo}`}
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          >
             {String(step.stepNo).padStart(2, '0')}
           </span>
           <span
@@ -126,7 +130,9 @@ export const GuideStepCard: React.FC<GuideStepCardProps> = ({
         >
           <span className="ibadah-clip-btn-content">
             {buttonIcon}
-            <span className="ibadah-clip-btn-label">{buttonText}</span>
+            <span className="ibadah-clip-btn-label" style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {buttonText}
+            </span>
           </span>
 
           {showInlineProgress ? (

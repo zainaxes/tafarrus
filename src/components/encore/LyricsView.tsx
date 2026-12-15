@@ -25,7 +25,7 @@ import {
   generateQuoteShareCard,
   ShareCardAspect,
 } from '../../services/shareCardGenerator';
-import { LAWAIH_TOKENS } from '../../theme/tokens';
+import { getResolvedPalette, LAWAIH_TOKENS } from '../../theme/tokens';
 import { Z_LOCAL } from '../../theme/zIndex';
 import { getApiOrigin } from '../../platform/detect';
 
@@ -339,12 +339,12 @@ async function exportSpotifyQuotePng(
 
   // Top header: Track + Scholar
   ctx.fillStyle = 'rgba(255,255,255,0.72)';
-  ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '600 28px "Inter", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(track.reciter?.name || 'Taffarus', 96, 140);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '800 38px "Inter", sans-serif';
   ctx.fillText(track.title.slice(0, 48), 96, 194);
 
   // Quote body
@@ -375,7 +375,7 @@ async function exportSpotifyQuotePng(
   for (const line of selectedLines.slice(0, 4)) {
     const mainFont = isRtl
       ? '700 46px "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", "Noto Nastaliq Urdu", serif'
-      : '800 44px "Plus Jakarta Sans", sans-serif';
+      : '800 44px "Inter", sans-serif';
     const wrapped = wrapText(line.text, maxWidth, mainFont);
     ctx.fillStyle = '#FFFFFF';
     ctx.font = mainFont;
@@ -388,7 +388,7 @@ async function exportSpotifyQuotePng(
     if (showTranslation) {
       const trans = lang === 'en' ? line.translationEn || line.translation : line.translation || line.translationEn;
       if (trans && y < H - 190) {
-        const transFont = '500 26px "Plus Jakarta Sans", "Noto Naskh Arabic", sans-serif';
+        const transFont = '500 26px "Inter", "Noto Naskh Arabic", sans-serif';
         const transWrapped = wrapText(trans, maxWidth, transFont);
         ctx.fillStyle = 'rgba(255,255,255,0.78)';
         ctx.font = transFont;
@@ -405,12 +405,12 @@ async function exportSpotifyQuotePng(
   // Footer brand stamp
   ctx.direction = 'ltr';
   ctx.textAlign = 'left';
-  ctx.fillStyle = LAWAIH_TOKENS.accentPrimary;
-  ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = getResolvedPalette('dark').accentPrimary;
+  ctx.font = '800 30px "Inter", sans-serif';
   ctx.fillText('TAFFARUS', 96, H - 96);
 
   ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '500 24px "Inter", sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText('taffarus.com · 100% Free & Ad-Free', W - 96, H - 96);
 
@@ -532,10 +532,10 @@ const MemoLyricLine: React.FC<MemoLyricLineProps> = React.memo(
           cursor: 'pointer',
           userSelect: 'text',
           borderRadius: 8,
-          paddingLeft: shareMode ? 14 : 0,
-          paddingRight: shareMode ? 14 : 0,
+          paddingLeft: shareMode ? 16 : 0,
+          paddingRight: shareMode ? 16 : 0,
           backgroundColor: shareMode && isSelected ? 'rgba(0, 0, 0, 0.36)' : 'transparent',
-          outline: shareMode && isSelected ? '1px solid rgba(255,255,255,0.55)' : 'none',
+          outline: shareMode && isSelected ? '1px solid rgba(255,255,255,0.55)' : undefined,
         }}
       >
         {Array.isArray(line.words) && line.words.length > 0 ? (
@@ -949,10 +949,10 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
           color: ENCORE.textSecondary,
-          fontSize: 15,
+          fontSize: 16,
         }}
       >
-        Play a recitation, naat, or bayan to open Synced Lyrics
+        Play a recitation, naat, or bayan to open synced lyrics.
       </div>
     );
   }
@@ -1001,7 +1001,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
         width: '100%',
         zIndex: compactMobileFullscreen ? Z_INDEX.DRAWER_PANEL : Z_INDEX.BASE,
         backgroundColor: bgColor,
-        transition: 'background-color 350ms ease',
+        transition: 'background-color 260ms cubic-bezier(0.2, 0, 0, 1)',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -1023,7 +1023,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
         }}
       >
         {compactMobileFullscreen ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
             <button
               type="button"
               aria-label="Close fullscreen lyrics"
@@ -1034,7 +1034,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 borderRadius: 9999,
                 backgroundColor: 'rgba(0,0,0,0.35)',
                 border: 'none',
-                color: LAWAIH_TOKENS.textPrimary,
+                color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1055,9 +1055,9 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               <div
                 dir="auto"
                 style={{
-                  color: LAWAIH_TOKENS.textPrimary,
+                  color: '#FFFFFF',
                   fontSize: 14,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -1079,24 +1079,24 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             </div>
           </div>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
             <span
               style={{
                 color: 'rgba(255,255,255,0.92)',
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 whiteSpace: 'nowrap',
               }}
             >
               {isQuranPayload
                 ? payload?.isQuranFollowAlong
-                  ? 'Verified Quran Text — Kanz-ul-Iman'
+                  ? 'Verified Quran text · Kanz-ul-Iman'
                   : 'Synced Mushaf · Kanz-ul-Iman'
                 : payload?.source === 'track_lyrics'
                 ? payload.poetName
-                  ? `Verified Kalam · ${payload.poetName}`
-                  : 'Verified Kalam & Lyrics'
-                : 'Synced Lyrics'}
+                  ? `Verified kalam · ${payload.poetName}`
+                  : 'Verified kalam & lyrics'
+                : 'Synced lyrics'}
             </span>
           </div>
         )}
@@ -1126,13 +1126,13 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                     onClick={() => setMushafLangPreference(mode)}
                     style={{
                       height: 28,
-                      padding: '0 11px',
+                      padding: '0 12px',
                       borderRadius: 9999,
                       border: 'none',
                       backgroundColor: active ? '#FFFFFF' : 'transparent',
-                      color: active ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
+                      color: active ? '#111111' : '#FFFFFF',
                       fontSize: 12,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
                     }}
@@ -1146,13 +1146,13 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 onClick={() => setMushafLangPreference(showTranslation ? 'off' : 'ur')}
                 style={{
                   height: 28,
-                  padding: '0 10px',
+                  padding: '0 12px',
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: !showTranslation ? '#FFFFFF' : 'transparent',
-                  color: !showTranslation ? LAWAIH_TOKENS.bgVoid : 'rgba(255,255,255,0.78)',
-                  fontSize: 11.5,
-                  fontWeight: 700,
+                  color: !showTranslation ? '#111111' : 'rgba(255,255,255,0.78)',
+                  fontSize: 12,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                 }}
@@ -1178,11 +1178,11 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   selectedLang !== 'original' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.42)',
                 color: '#FFFFFF',
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -1193,7 +1193,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   : transOpt?.nativeName || transOpt?.name || selectedLang}
               </span>
               {translating ? (
-                <ActivityIndicator size="small" color="#6FB3B3" />
+                <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <Ionicons
                   name={langMenuOpen ? 'chevron-up' : 'chevron-down'}
@@ -1214,11 +1214,11 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   width: 268,
                   maxHeight: 360,
                   overflowY: 'auto',
-                  backgroundColor: '#16181C',
-                  border: '1px solid rgba(255,255,255,0.14)',
+                  backgroundColor: ENCORE.bgFlyout,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
                   borderRadius: 12,
                   padding: 8,
-                  boxShadow: '0 16px 40px rgba(0,0,0,0.65)',
+                  boxShadow: ENCORE.shadowLg,
                   zIndex: Z_LOCAL.CHROME_TOP + 5,
                 }}
               >
@@ -1226,11 +1226,11 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   <div key={group.id} style={{ marginBottom: 8 }}>
                     <div
                       style={{
-                        fontSize: 10.5,
-                        fontWeight: 700,
+                        fontSize: 11,
+                        fontWeight: 600,
                         letterSpacing: '0.06em',
                         textTransform: 'uppercase',
-                        color: 'rgba(255,255,255,0.52)',
+                        color: ENCORE.textSubdued,
                         padding: '4px 8px',
                       }}
                     >
@@ -1245,19 +1245,19 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                             type="button"
                             onClick={() => handleSelectLanguage(opt.code)}
                             style={{
-                              padding: '5px 9px',
+                              padding: '4px 8px',
                               borderRadius: 8,
                               border: isPicked
-                                ? '1px solid #6FB3B3'
-                                : '1px solid rgba(255,255,255,0.08)',
+                                ? `1px solid ${ENCORE.accentPrimary}`
+                                : `1px solid ${ENCORE.borderSubtle}`,
                               backgroundColor: isPicked
-                                ? 'rgba(52, 136, 136, 0.28)'
-                                : 'rgba(255,255,255,0.05)',
-                              color: isPicked ? '#FFFFFF' : 'rgba(255,255,255,0.84)',
+                                ? ENCORE.accentPrimary
+                                : ENCORE.bgSurface,
+                              color: isPicked ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                               fontFamily:
-                                "'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Plus Jakarta Sans', sans-serif",
+                                "'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Inter', sans-serif",
                               fontSize: 12,
-                              fontWeight: isPicked ? 700 : 500,
+                              fontWeight: isPicked ? 600 : 500,
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -1266,7 +1266,12 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                           >
                             <span>{opt.nativeName}</span>
                             {opt.nativeName !== opt.name && opt.code !== 'original' ? (
-                              <span style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.55)' }}>
+                              <span
+                                style={{
+                                  fontSize: 11,
+                                  color: isPicked ? ENCORE.accentOnPrimary : ENCORE.textSubdued,
+                                }}
+                              >
                                 ({opt.name})
                               </span>
                             ) : null}
@@ -1330,13 +1335,13 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 borderRadius: 9999,
                 border: 'none',
                 backgroundColor: 'rgba(0,0,0,0.42)',
-                color: LAWAIH_TOKENS.textPrimary,
+                color: '#FFFFFF',
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 5,
+                gap: 4,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -1359,26 +1364,26 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               }}
               style={{
                 height: 32,
-                padding: '0 14px',
+                padding: '0 16px',
                 borderRadius: 9999,
                 border: 'none',
                 backgroundColor: shareMode ? '#FFFFFF' : 'rgba(0,0,0,0.42)',
-                color: shareMode ? LAWAIH_TOKENS.bgVoid : '#FFFFFF',
+                color: shareMode ? '#111111' : '#FFFFFF',
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 whiteSpace: 'nowrap',
               }}
             >
               <Ionicons
                 name="share-outline"
                 size={14}
-                color={shareMode ? LAWAIH_TOKENS.bgVoid : '#FFFFFF'}
+                color={shareMode ? '#111111' : '#FFFFFF'}
               />
-              <span>{shareMode ? 'Cancel' : 'Share Quote'}</span>
+              <span>{shareMode ? 'Cancel' : 'Share quote'}</span>
             </button>
           ) : null}
 
@@ -1441,8 +1446,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 }}
               >
                 {isProcessing
-                  ? 'Syncing & aligning words with audio...'
-                  : 'Loading synced lyrics...'}
+                  ? 'Aligning words with audio…'
+                  : 'Loading synced lyrics…'}
               </div>
               {[72, 88, 64, 92, 58, 84, 70].map((w, idx) => (
                 <div
@@ -1461,9 +1466,9 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             <div style={{ paddingTop: 48, textAlign: 'center' }}>
               <div
                 style={{
-                  color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 26,
-                  fontWeight: 700,
+                  color: '#FFFFFF',
+                  fontSize: 24,
+                  fontWeight: 600,
                   letterSpacing: '-0.02em',
                 }}
               >
@@ -1472,7 +1477,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               <div
                 style={{
                   color: 'rgba(255,255,255,0.72)',
-                  fontSize: 15,
+                  fontSize: 16,
                   marginTop: 12,
                   lineHeight: 1.6,
                 }}
@@ -1539,23 +1544,23 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             onClick={handleSyncToAudio}
             style={{
               height: 36,
-              padding: '0 18px',
+              padding: '0 16px',
               borderRadius: 9999,
               border: '1px solid rgba(255,255,255,0.18)',
               backgroundColor: 'rgba(18, 19, 21, 0.92)',
               color: '#FFFFFF',
               fontSize: 13,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
-              gap: 6,
+              gap: 8,
               whiteSpace: 'nowrap',
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+              boxShadow: ENCORE.shadowMd,
             }}
           >
             <Ionicons name="sync-outline" size={15} color="#FFFFFF" />
-            <span>Resume Sync</span>
+            <span>Resume sync</span>
           </button>
         </div>
       ) : null}
@@ -1573,7 +1578,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 10,
+            gap: 8,
             backgroundColor: 'rgba(0,0,0,0.88)',
             border: '1px solid rgba(255,255,255,0.14)',
             padding: '8px 16px',
@@ -1581,7 +1586,14 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             maxWidth: '94%',
           }}
         >
-          <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 12.5, fontWeight: 600 }}>
+          <span
+            style={{
+              color: '#FFFFFF',
+              fontSize: 13,
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
             {selectedIndices.length}/4 lines
           </span>
           <button
@@ -1589,17 +1601,17 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             onClick={() => setShareAspect((a) => (a === 'story' ? 'square' : 'story'))}
             style={{
               height: 30,
-              padding: '0 10px',
+              padding: '0 12px',
               borderRadius: 9999,
               border: '1px solid rgba(255,255,255,0.22)',
               backgroundColor: 'transparent',
-              color: LAWAIH_TOKENS.textPrimary,
+              color: '#FFFFFF',
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            {shareAspect === 'story' ? '9:16 Story' : '1:1 Square'}
+            {shareAspect === 'story' ? '9:16 story' : '1:1 square'}
           </button>
           <button
             type="button"
@@ -1612,17 +1624,17 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             }}
             style={{
               height: 30,
-              padding: '0 10px',
+              padding: '0 12px',
               borderRadius: 9999,
               border: 'none',
               backgroundColor: 'rgba(255,255,255,0.14)',
-              color: LAWAIH_TOKENS.textPrimary,
+              color: '#FFFFFF',
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            Copy Clip Link
+            Copy clip link
           </button>
           <button
             type="button"
@@ -1633,15 +1645,15 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               padding: '0 16px',
               borderRadius: 9999,
               border: 'none',
-              backgroundColor: LAWAIH_TOKENS.accentPrimary,
-              color: '#FFFFFF',
+              backgroundColor: '#FFFFFF',
+              color: '#111111',
               fontSize: 13,
-              fontWeight: 700,
-              cursor: selectedIndices.length > 0 ? 'pointer' : 'default',
-              opacity: selectedIndices.length > 0 ? 1 : 0.45,
+              fontWeight: 600,
+              cursor: selectedIndices.length > 0 && !exportingQuote ? 'pointer' : 'not-allowed',
+              opacity: selectedIndices.length > 0 && !exportingQuote ? 1 : 0.45,
             }}
           >
-            {exportingQuote ? 'Rendering…' : 'Share Card PNG'}
+            {exportingQuote ? 'Rendering…' : 'Share card PNG'}
           </button>
         </div>
       ) : null}
@@ -1650,7 +1662,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
       {compactMobileFullscreen ? (
         <div
           style={{
-            padding: '10px 20px 16px',
+            padding: '12px 20px 16px',
             backgroundColor: 'rgba(0,0,0,0.22)',
             flexShrink: 0,
           }}
@@ -1667,7 +1679,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             <div
               style={{
                 height: 4,
-                borderRadius: 2,
+                borderRadius: 4,
                 backgroundColor: 'rgba(255,255,255,0.28)',
                 overflow: 'hidden',
               }}
@@ -1694,7 +1706,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               ref={mobileTimeTextRef}
               style={{
                 color: 'rgba(255,255,255,0.75)',
-                fontSize: 11.5,
+                fontSize: 12,
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
@@ -1718,12 +1730,12 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               }}
             >
               {progressIsBuffering ? (
-                <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
+                <ActivityIndicator size="small" color="#111111" />
               ) : (
                 <Ionicons
                   name={playback.isPlaying ? 'pause' : 'play'}
                   size={22}
-                  color={LAWAIH_TOKENS.bgVoid}
+                  color="#111111"
                   style={playback.isPlaying ? undefined : { marginLeft: 2 }}
                 />
               )}
@@ -1732,7 +1744,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             <span
               style={{
                 color: 'rgba(255,255,255,0.75)',
-                fontSize: 11.5,
+                fontSize: 12,
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
@@ -1795,10 +1807,10 @@ export const MobileLyricsPreviewCard: React.FC<{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: 10,
+          marginBottom: 12,
         }}
       >
-        <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 15, fontWeight: 700 }}>
+        <span style={{ color: '#FFFFFF', fontSize: 16, fontWeight: 600 }}>
           Lyrics
         </span>
         <button
@@ -1813,13 +1825,13 @@ export const MobileLyricsPreviewCard: React.FC<{
             borderRadius: 9999,
             border: 'none',
             backgroundColor: 'rgba(0,0,0,0.35)',
-            color: LAWAIH_TOKENS.textPrimary,
+            color: '#FFFFFF',
             fontSize: 12,
-            fontWeight: 700,
+            fontWeight: 600,
             cursor: 'pointer',
           }}
         >
-          Expand ⤢
+          Expand
         </button>
       </div>
 
@@ -1829,7 +1841,7 @@ export const MobileLyricsPreviewCard: React.FC<{
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          gap: 10,
+          gap: 12,
         }}
       >
         {loading || payload?.status === 'processing' || payload?.status === 'generating' ? (
@@ -1849,12 +1861,12 @@ export const MobileLyricsPreviewCard: React.FC<{
           <div
             style={{
               color: 'rgba(255,255,255,0.72)',
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: 600,
               lineHeight: 1.5,
             }}
           >
-            Tap to open synced lyrics & transcript for this track.
+            Open synced lyrics and transcript.
           </div>
         ) : (
           previewLines.map((line, i) => {
@@ -1881,7 +1893,7 @@ export const MobileLyricsPreviewCard: React.FC<{
                       ? "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif"
                       : ENCORE.fontSans,
                     fontSize: isUrduPreview ? 18 : 20,
-                    fontWeight: isUrduPreview ? 500 : isRtl ? 400 : 700,
+                    fontWeight: isUrduPreview ? 500 : isRtl ? 400 : 600,
                     lineHeight: isUrduPreview ? 2.55 : isRtl ? 2.2 : 1.35,
                     letterSpacing: isRtl || isUrduPreview ? 0 : undefined,
                     fontSynthesis: isRtl || isUrduPreview ? 'none' : undefined,

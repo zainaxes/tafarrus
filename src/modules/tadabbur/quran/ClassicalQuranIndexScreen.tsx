@@ -49,7 +49,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
   onOpenSurah,
 }) => {
   const { language, dir, dict, formatNumber } = useTadabburLanguage();
-  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme('dark');
+  const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
 
   const [surahs, setSurahs] = useState<SurahMeta[]>([]);
   const [bundle, setBundle] = useState<FullQuranBundle | null>(null);
@@ -275,8 +275,8 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                   pagination.columns === 2
                     ? 'repeat(2, minmax(0, 1fr))'
                     : 'minmax(0, 1fr)',
-                columnGap: 18,
-                rowGap: 6,
+                columnGap: 20,
+                rowGap: 8,
                 width: '100%',
                 alignContent: 'start',
                 boxSizing: 'border-box',
@@ -310,27 +310,27 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       }}
                     >
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--paper-accent)' }}>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--paper-accent)' }}>
                           {dict.surah} {item.meta.name_en} · {dict.ayah}{' '}
                           {formatNumber(item.ayah)}
                         </div>
                         <div
                           style={{
-                            fontSize: 11.5,
+                            fontSize: 12,
                             color: 'var(--paper-ink-muted)',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          {formatNumber(item.surah)}:{formatNumber(item.ayah)} — {item.meta.meaning_en}
+                          {formatNumber(item.surah)}:{formatNumber(item.ayah)} · {item.meta.meaning_en}
                         </div>
                       </div>
                       <span
                         dir="rtl"
                         style={{
                           fontFamily: ARABIC_DISPLAY_FONT,
-                          fontSize: 19,
+                          fontSize: 20,
                           color: 'var(--paper-ink)',
                           flexShrink: 0,
                         }}
@@ -361,7 +361,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'center',
-                        gap: 3,
+                        gap: 4,
                         fontFamily: 'inherit',
                         textAlign: 'start',
                         boxSizing: 'border-box',
@@ -380,7 +380,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                         <span
                           style={{
                             fontSize: 12,
-                            fontWeight: 700,
+                            fontWeight: 600,
                             color: 'var(--paper-accent)',
                             whiteSpace: 'nowrap',
                           }}
@@ -391,7 +391,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                           dir="rtl"
                           style={{
                             fontFamily: ARABIC_DISPLAY_FONT,
-                            fontSize: 15,
+                            fontSize: 16,
                             color: 'var(--paper-ink)',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -428,7 +428,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                     style={{
                       height: 54,
                       padding: '0 8px',
-                      borderRadius: 5,
+                      borderRadius: 6,
                       border: 'none',
                       borderBottom: '1px solid var(--paper-highlight)',
                       backgroundColor: 'transparent',
@@ -437,7 +437,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: 10,
+                      gap: 12,
                       fontFamily: 'inherit',
                       textAlign: 'start',
                       boxSizing: 'border-box',
@@ -449,7 +449,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 10,
+                        gap: 12,
                         minWidth: 0,
                         flex: 1,
                       }}
@@ -463,7 +463,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                           backgroundColor: 'var(--paper-surface)',
                           color: 'var(--paper-accent)',
                           fontSize: 12,
-                          fontWeight: 700,
+                          fontWeight: 600,
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -477,7 +477,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div
                           style={{
-                            fontSize: 13.5,
+                            fontSize: 14,
                             fontWeight: 600,
                             color: 'var(--paper-ink)',
                             overflow: 'hidden',
@@ -507,7 +507,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       dir="rtl"
                       style={{
                         fontFamily: ARABIC_DISPLAY_FONT,
-                        fontSize: 19,
+                        fontSize: 20,
                         lineHeight: 1.2,
                         color: 'var(--paper-ink)',
                         flexShrink: 0,

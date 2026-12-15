@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Track } from '../types/catalog';
-import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../theme/tokens';
+import { LAWAIH_TOKENS, MOTION, TABULAR_NUMS_STYLE } from '../theme/tokens';
 import { formatDuration } from '../utils/formatDuration';
 import { getUiTextAlign, getUiTextDir } from '../constants/encoreTheme';
 import { SmartArtwork } from './SmartArtwork';
@@ -98,7 +98,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
   return (
     <section
       data-testid="compact-track-grid"
-      style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}
     >
       {/* Header Bar */}
       <div
@@ -113,8 +113,8 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
           style={{
             margin: 0,
             color: LAWAIH_TOKENS.textPrimary,
-            fontSize: width >= 768 ? 22 : 18,
-            fontWeight: 700,
+            fontSize: width >= 768 ? 20 : 18,
+            fontWeight: 600,
             letterSpacing: -0.4,
           }}
         >
@@ -130,18 +130,18 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                 height: 30,
                 padding: '0 12px',
                 borderRadius: 9999,
-                border: '1px solid rgba(229, 229, 231, 0.14)',
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 5,
+                gap: 4,
               }}
             >
-              <Ionicons name="play" size={12} color={LAWAIH_TOKENS.accentPrimaryHover} />
+              <Ionicons name="play" size={12} color={LAWAIH_TOKENS.accentPrimaryHover} aria-hidden={true} />
               <span>Play all</span>
             </button>
 
@@ -155,7 +155,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                     width: 30,
                     height: 30,
                     borderRadius: '50%',
-                    border: '1px solid rgba(229, 229, 231, 0.12)',
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
                     color: LAWAIH_TOKENS.textPrimary,
                     display: 'flex',
@@ -164,7 +164,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name="chevron-back" size={15} color="currentColor" />
+                  <Ionicons name="chevron-back" size={15} color="currentColor" aria-hidden={true} />
                 </button>
                 <button
                   type="button"
@@ -174,7 +174,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                     width: 30,
                     height: 30,
                     borderRadius: '50%',
-                    border: '1px solid rgba(229, 229, 231, 0.12)',
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
                     color: LAWAIH_TOKENS.textPrimary,
                     display: 'flex',
@@ -183,7 +183,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name="chevron-forward" size={15} color="currentColor" />
+                  <Ionicons name="chevron-forward" size={15} color="currentColor" aria-hidden={true} />
                 </button>
               </div>
             ) : null}
@@ -209,7 +209,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
               key={idx}
               style={{
                 height: 64,
-                padding: '8px 10px',
+                padding: '8px 12px',
                 borderRadius: 8,
                 backgroundColor: LAWAIH_TOKENS.bgCanvas,
                 display: 'flex',
@@ -228,7 +228,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                   flexShrink: 0,
                 }}
               />
-              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div
                   className="encore-skeleton"
                   style={{ height: 13, width: '78%', borderRadius: 4, backgroundColor: LAWAIH_TOKENS.bgSurface }}
@@ -309,7 +309,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                       width: 20,
                       textAlign: 'center',
                       fontSize: 12,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       color: idx < 3 ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSubdued,
                       flexShrink: 0,
                     }}
@@ -351,11 +351,11 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                       alignItems: 'center',
                       justifyContent: 'center',
                       opacity: isActive ? 1 : 0,
-                      transition: 'opacity 150ms ease',
+                      transition: `opacity ${MOTION.base}ms ${MOTION.easing}`,
                     }}
                   >
                     {isActivePlaying ? (
-                      <EqualizerBars color={LAWAIH_TOKENS.accentPrimary} />
+                      <EqualizerBars color="#FFFFFF" />
                     ) : (
                       <div
                         style={{
@@ -368,7 +368,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                           justifyContent: 'center',
                         }}
                       >
-                        <Ionicons name="play" size={14} color="#FFFFFF" style={{ marginLeft: 1.5 }} />
+                        <Ionicons name="play" size={14} color={LAWAIH_TOKENS.accentOnPrimary} aria-hidden={true} style={{ marginLeft: 1.5 }} />
                       </div>
                     )}
                   </div>
@@ -433,7 +433,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                     flexShrink: 0,
                   }}
                 >
-                  <Ionicons name="ellipsis-vertical" size={16} color="currentColor" />
+                  <Ionicons name="ellipsis-vertical" size={16} color="currentColor" aria-hidden={true} />
                 </button>
               </div>
             );

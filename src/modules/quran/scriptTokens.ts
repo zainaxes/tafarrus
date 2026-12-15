@@ -42,8 +42,8 @@ export interface ScriptTypographyToken {
 const ARABIC_STACK = "'Amiri Quran', 'KFGQPC Uthmanic Script HAFS', 'Scheherazade New', 'Noto Naskh Arabic', serif";
 const NASTALEEQ_STACK = "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Mehr Nastaliq Web', 'Noto Naskh Arabic', serif";
 const THAANA_STACK = "'Noto Sans Thaana', 'MV Boli', 'Faruma', sans-serif";
-const CYRILLIC_STACK = "'Plus Jakarta Sans', 'Inter', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif";
-const LATIN_STACK = "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+const CYRILLIC_STACK = "'Inter', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+const LATIN_STACK = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 
 export const SCRIPT_TYPOGRAPHY_MATRIX: Readonly<
   Record<GlobalQuranLanguageCode, ScriptTypographyToken>

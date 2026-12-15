@@ -1,4 +1,4 @@
-import { LAWAIH_TOKENS } from '../theme/tokens';
+import { getResolvedPalette } from '../theme/tokens';
 /**
  * Taffarus Phase 3 — High-Resolution Client-Side Share Card Generator
  *
@@ -77,15 +77,18 @@ function loadCorsImage(url: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function extractAmbientColors(img: HTMLImageElement | null, fallbackAccent: string = LAWAIH_TOKENS.accentPrimary): {
+function extractAmbientColors(
+  img: HTMLImageElement | null,
+  fallbackAccent: string = getResolvedPalette('dark').accentPrimary
+): {
   topRgb: string;
   bottomRgb: string;
   accentHex: string;
 } {
   if (!img || typeof document === 'undefined') {
     return {
-      topRgb: 'rgb(16, 46, 33)',
-      bottomRgb: 'rgb(7, 15, 12)',
+      topRgb: 'rgb(24, 24, 26)',
+      bottomRgb: 'rgb(15, 15, 16)',
       accentHex: fallbackAccent,
     };
   }
@@ -217,19 +220,19 @@ export async function generateQuoteShareCard(
 
   const proxiedUrl = toProxiedImageUrl(payload.artworkUrl);
   const artImg = proxiedUrl ? await loadCorsImage(proxiedUrl) : null;
-  const palette = extractAmbientColors(artImg, payload.accentOverride || LAWAIH_TOKENS.accentPrimary);
+  const palette = extractAmbientColors(artImg, payload.accentOverride || getResolvedPalette('dark').accentPrimary);
 
   // 1. Ambient gradient background
   const bgGrad = ctx.createLinearGradient(0, 0, width * 0.25, height);
   bgGrad.addColorStop(0, palette.topRgb);
-  bgGrad.addColorStop(0.55, '#0D1512');
+  bgGrad.addColorStop(0.55, '#121213');
   bgGrad.addColorStop(1, palette.bottomRgb);
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle emerald radial glow behind card
+  // Subtle monochrome radial glow behind card
   const glow = ctx.createRadialGradient(width * 0.5, height * 0.32, 40, width * 0.5, height * 0.32, width * 0.72);
-  glow.addColorStop(0, 'rgba(52, 136, 136, 0.16)');
+  glow.addColorStop(0, 'rgba(244, 244, 245, 0.12)');
   glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
@@ -261,10 +264,11 @@ export async function generateQuoteShareCard(
   if (artImg) {
     ctx.drawImage(artImg, innerX, headerY, artSize, artSize);
   } else {
-    ctx.fillStyle = '#1E3A2F';
+    const darkPal = getResolvedPalette('dark');
+    ctx.fillStyle = darkPal.bgElevated;
     ctx.fillRect(innerX, headerY, artSize, artSize);
-    ctx.fillStyle = LAWAIH_TOKENS.accentPrimary;
-    ctx.font = '700 44px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = darkPal.accentPrimary;
+    ctx.font = '700 44px "Inter", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('ل', innerX + artSize / 2, headerY + artSize / 2 + 4);
@@ -274,18 +278,18 @@ export async function generateQuoteShareCard(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 34px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 34px "Inter", sans-serif';
   const titleLines = wrapTextLines(ctx, payload.title, innerW - artSize - 28, 1);
   ctx.fillText(titleLines[0] || payload.title, innerX + artSize + 28, headerY + 12);
 
   ctx.fillStyle = '#B3B3B3';
-  ctx.font = '500 26px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '500 26px "Inter", sans-serif';
   const subLines = wrapTextLines(ctx, payload.subtitle, innerW - artSize - 28, 1);
   ctx.fillText(subLines[0] || payload.subtitle, innerX + artSize + 28, headerY + 58);
 
   if (payload.surahOrReference) {
     ctx.fillStyle = palette.accentHex;
-    ctx.font = '700 21px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 21px "Inter", sans-serif';
     ctx.fillText(payload.surahOrReference.toUpperCase(), innerX + artSize + 28, headerY + 94);
   }
 
@@ -331,7 +335,7 @@ export async function generateQuoteShareCard(
     const fontSize = rawArabic ? (aspect === 'story' ? 36 : 28) : (aspect === 'story' ? 46 : 36);
     ctx.font = isRtlSecondary
       ? `500 ${fontSize}px "Noto Nastaliq Urdu", "Noto Naskh Arabic", sans-serif`
-      : `600 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+      : `600 ${fontSize}px "Inter", sans-serif`;
     const wrapped = wrapTextLines(ctx, secondaryText, innerW, aspect === 'story' ? 7 : 4);
     const lineH = Math.round(fontSize * (isRtlSecondary ? 1.8 : 1.45));
     for (const ln of wrapped) {
@@ -353,8 +357,8 @@ export async function generateQuoteShareCard(
   ctx.arc(innerX + 22, footerY + 26, 22, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = LAWAIH_TOKENS.bgVoid;
-  ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = getResolvedPalette('dark').bgVoid;
+  ctx.font = '800 24px "Inter", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('L', innerX + 22, footerY + 27);
@@ -362,16 +366,16 @@ export async function generateQuoteShareCard(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '800 28px "Inter", sans-serif';
   ctx.fillText('Taffarus', innerX + 58, footerY + 2);
 
   ctx.fillStyle = '#A7B8AF';
-  ctx.font = '500 21px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '500 21px "Inter", sans-serif';
   ctx.fillText('100% Free · Zero Ads · Ahl-us-Sunnah Audio', innerX + 58, footerY + 34);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = palette.accentHex;
-  ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 22px "Inter", sans-serif';
   ctx.fillText('taffarus.com', innerX + innerW, footerY + 18);
 
   const dataUrl = canvas.toDataURL('image/png', 0.95);
@@ -398,15 +402,15 @@ export async function generateRecapStoryCard(
   const ctx = canvas.getContext('2d');
   if (!ctx) return { dataUrl: '', blob: null };
 
-  const accent = payload.accentHex || LAWAIH_TOKENS.accentPrimary;
+  const accent = payload.accentHex || getResolvedPalette('dark').accentPrimary;
   const proxiedUrl = toProxiedImageUrl(payload.artworkUrl);
   const artImg = proxiedUrl ? await loadCorsImage(proxiedUrl) : null;
   const palette = extractAmbientColors(artImg, accent);
 
   const grad = ctx.createLinearGradient(0, 0, width, height);
   grad.addColorStop(0, palette.topRgb);
-  grad.addColorStop(0.5, '#0B1210');
-  grad.addColorStop(1, '#040605');
+  grad.addColorStop(0.5, '#121213');
+  grad.addColorStop(1, '#0F0F10');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
@@ -416,12 +420,12 @@ export async function generateRecapStoryCard(
 
   // Period eyebrow
   ctx.fillStyle = accent;
-  ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '800 28px "Inter", sans-serif';
   ctx.fillText(payload.periodLabel.toUpperCase(), pad, 140);
 
   // Headline
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 68px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '800 68px "Inter", sans-serif';
   const headLines = wrapTextLines(ctx, payload.headline, width - pad * 2, 3);
   let y = 200;
   for (const ln of headLines) {
@@ -436,20 +440,20 @@ export async function generateRecapStoryCard(
   ctx.fillStyle = 'rgba(24, 24, 24, 0.90)';
   ctx.fill();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(52, 136, 136, 0.35)';
+  ctx.strokeStyle = 'rgba(244, 244, 245, 0.24)';
   ctx.stroke();
 
   ctx.fillStyle = accent;
-  ctx.font = '900 132px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '900 132px "Inter", sans-serif';
   ctx.fillText(payload.metricValue, pad + 56, boxY + 56);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 38px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 38px "Inter", sans-serif';
   ctx.fillText(payload.metricLabel, pad + 56, boxY + 220);
 
   if (payload.secondaryLine) {
     ctx.fillStyle = '#B3B3B3';
-    ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '500 28px "Inter", sans-serif';
     const secLines = wrapTextLines(ctx, payload.secondaryLine, width - pad * 2 - 112, 2);
     secLines.forEach((ln, idx) => {
       ctx.fillText(ln, pad + 56, boxY + 286 + idx * 42);
@@ -460,22 +464,22 @@ export async function generateRecapStoryCard(
   if (payload.badgeTitle && height >= 1600) {
     const bY = boxY + boxH + 72;
     drawRoundedRect(ctx, pad, bY, width - pad * 2, 220, 28);
-    ctx.fillStyle = 'rgba(52, 136, 136, 0.12)';
+    ctx.fillStyle = 'rgba(244, 244, 245, 0.08)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(52, 136, 136, 0.32)';
+    ctx.strokeStyle = 'rgba(244, 244, 245, 0.22)';
     ctx.stroke();
 
     ctx.fillStyle = accent;
-    ctx.font = '800 24px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '800 24px "Inter", sans-serif';
     ctx.fillText('SPIRITUAL LISTENING IDENTITY', pad + 44, bY + 36);
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '800 44px "Inter", sans-serif';
     ctx.fillText(payload.badgeTitle, pad + 44, bY + 80);
 
     if (payload.badgeSubtitle) {
       ctx.fillStyle = '#D2E2D8';
-      ctx.font = '500 26px "Plus Jakarta Sans", sans-serif';
+      ctx.font = '500 26px "Inter", sans-serif';
       const sub = wrapTextLines(ctx, payload.badgeSubtitle, width - pad * 2 - 88, 2);
       ctx.fillText(sub[0] || '', pad + 44, bY + 148);
     }
@@ -484,10 +488,10 @@ export async function generateRecapStoryCard(
   // Footer
   const footerY = height - 150;
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '800 32px "Inter", sans-serif';
   ctx.fillText('Taffarus Reflection Recap', pad, footerY);
   ctx.fillStyle = accent;
-  ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '700 26px "Inter", sans-serif';
   ctx.fillText('taffarus.com · 100% Free & Ad-Free', pad, footerY + 46);
 
   const dataUrl = canvas.toDataURL('image/png', 0.95);

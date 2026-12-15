@@ -9,6 +9,7 @@
  */
 
 import React from 'react';
+import { LAWAIH_TOKENS } from '../../../theme/tokens';
 import { translateAppKey, useAppT } from '../i18n/useAppT';
 import {
   getEnabledAppLanguages,
@@ -69,14 +70,14 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
       dir={dir}
       className={className}
       style={{
-        backgroundColor: '#141416',
-        border: '1px solid #242528',
-        borderRadius: 14,
-        padding: '20px 18px',
-        color: '#E5E5E7',
+        backgroundColor: LAWAIH_TOKENS.bgElevated,
+        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+        borderRadius: 12,
+        padding: '20px 16px',
+        color: LAWAIH_TOKENS.textPrimary,
         display: 'flex',
         flexDirection: 'column',
-        gap: 18,
+        gap: 16,
         boxSizing: 'border-box',
         ...style,
       }}
@@ -87,8 +88,8 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
         as="h2"
         style={{
           margin: 0,
-          color: '#E5E5E7',
-          fontWeight: 700,
+          color: LAWAIH_TOKENS.textHeading,
+          fontWeight: 600,
           fontSize: 16,
         }}
       >
@@ -103,7 +104,7 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
             role="control"
             as="span"
             id="lawaih-settings-app-lang-label"
-            style={{ color: '#E5E5E7', fontWeight: 600 }}
+            style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: 600 }}
           >
             {translateAppKey(appLanguage, 'settings.appLanguageTitle')}
           </LocalizedText>
@@ -111,7 +112,7 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
             domain="ui"
             role="badge"
             as="span"
-            style={{ color: '#8E9696', fontSize: 12 }}
+            style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12 }}
           >
             {translateAppKey(appLanguage, 'settings.appLanguageDescription')}
           </LocalizedText>
@@ -124,7 +125,7 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 10,
+            gap: 8,
           }}
         >
           {enabledAppLanguages.map((lang) => (
@@ -141,7 +142,7 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
 
       <div
         aria-hidden="true"
-        style={{ height: 1, width: '100%', backgroundColor: '#242528' }}
+        style={{ height: 1, width: '100%', backgroundColor: LAWAIH_TOKENS.borderSubtle }}
       />
 
       {/* Independent Section 2: Reading & Content Language */}
@@ -152,7 +153,7 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
             role="control"
             as="span"
             id="lawaih-settings-content-lang-label"
-            style={{ color: '#E5E5E7', fontWeight: 600 }}
+            style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: 600 }}
           >
             {translateAppKey(appLanguage, 'settings.contentLanguageTitle')}
           </LocalizedText>
@@ -160,7 +161,7 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
             domain="ui"
             role="badge"
             as="span"
-            style={{ color: '#8E9696', fontSize: 12 }}
+            style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12 }}
           >
             {translateAppKey(appLanguage, 'settings.contentLanguageDescription')}
           </LocalizedText>
@@ -173,7 +174,7 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 10,
+            gap: 8,
           }}
         >
           {enabledContentLanguages.map((lang) => (
@@ -196,7 +197,7 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
         data-testid="settings-override-note"
         style={{
           margin: 0,
-          color: '#8E9696',
+          color: LAWAIH_TOKENS.textSecondary,
           fontSize: 12,
         }}
       >

@@ -32,7 +32,7 @@ export const AlternativesStrip: React.FC<AlternativesStripProps> = ({
             dir={lang === 'ur' ? 'rtl' : 'ltr'}
             lang={lang}
           >
-            {lang === 'ur' ? 'مقامی متبادل (پاکستان)' : 'Local Alternatives (PK)'}
+            {lang === 'ur' ? 'مقامی متبادل (پاکستان)' : 'Local alternatives (PK)'}
           </div>
           <div className="hs-chip-row" role="list" aria-label="Local Alternatives Pakistan">
             {localAlternativesPk.map((alt) => (
@@ -56,7 +56,7 @@ export const AlternativesStrip: React.FC<AlternativesStripProps> = ({
             dir={lang === 'ur' ? 'rtl' : 'ltr'}
             lang={lang}
           >
-            {lang === 'ur' ? 'عالمی متبادل' : 'Global Alternatives'}
+            {lang === 'ur' ? 'عالمی متبادل' : 'Global alternatives'}
           </div>
           <div className="hs-chip-row" role="list" aria-label="Global Alternatives">
             {globalAlternatives.map((alt) => (

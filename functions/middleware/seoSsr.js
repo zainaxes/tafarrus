@@ -1533,7 +1533,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
             publisher: {
               '@type': 'Organization',
               '@id': `${SITE_URL}/#organization`,
-              name: 'Tafarrus',
+              name: 'Taffarus',
               url: SITE_URL,
               logo: { '@type': 'ImageObject', url: `${SITE_URL}/pwa-512x512.png` },
             },
@@ -1544,7 +1544,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
             isAccessibleForFree: true,
           },
           buildBreadcrumbSchema([
-            { name: 'Tafarrus', url: `${SITE_URL}/` },
+            { name: 'Taffarus', url: `${SITE_URL}/` },
             { name: catName, url: `${SITE_URL}${catHub.path}` },
             { name: trackTitle, url: canonical },
           ]),
@@ -1655,14 +1655,14 @@ export async function buildRouteSeo(url, env, ctx = null) {
                 publisher: {
                   '@type': 'Organization',
                   '@id': `${SITE_URL}/#organization`,
-                  name: 'Tafarrus',
+                  name: 'Taffarus',
                   url: SITE_URL,
                   logo: { '@type': 'ImageObject', url: `${SITE_URL}/pwa-512x512.png` },
                 },
                 isAccessibleForFree: true,
               },
               buildBreadcrumbSchema([
-                { name: 'Tafarrus', url: `${SITE_URL}/` },
+                { name: 'Taffarus', url: `${SITE_URL}/` },
                 { name: 'Clips', url: `${SITE_URL}/clips` },
                 { name: clipTitle, url: canonical },
               ]),

@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { LAWAIH_TOKENS } from '../theme/tokens';
 
 export interface ConfirmDialogProps {
   open: boolean;
@@ -27,13 +28,13 @@ export interface ConfirmDialogProps {
   testID?: string;
 }
 
-const SURFACE = '#141416';
-const SURFACE_ELEVATED = '#1C1D20';
-const BORDER = '#242528';
-const ACCENT = '#348888';
-const DESTRUCTIVE = '#C93B3B';
-const TEXT_PRIMARY = '#E5E5E7';
-const TEXT_MUTED = '#8E9696';
+const SURFACE = LAWAIH_TOKENS.bgBase;
+const SURFACE_ELEVATED = LAWAIH_TOKENS.bgSurface;
+const BORDER = LAWAIH_TOKENS.borderSubtle;
+const ACCENT = LAWAIH_TOKENS.accentPrimary;
+const DESTRUCTIVE = LAWAIH_TOKENS.stateDanger;
+const TEXT_PRIMARY = LAWAIH_TOKENS.textPrimary;
+const TEXT_MUTED = LAWAIH_TOKENS.textSecondary;
 
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
@@ -137,7 +138,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           position: 'fixed',
           inset: 0,
           zIndex: 9500,
-          backgroundColor: 'rgba(10, 11, 12, 0.78)',
+          backgroundColor: LAWAIH_TOKENS.bgOverlay,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -159,10 +160,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             border: `1px solid ${BORDER}`,
             borderRadius: 12,
             padding: 20,
-            boxShadow: '0 24px 64px rgba(0, 0, 0, 0.65)',
+            boxShadow: LAWAIH_TOKENS.shadowLg,
             display: 'flex',
             flexDirection: 'column',
-            gap: 14,
+            gap: 12,
             boxSizing: 'border-box',
           }}
         >
@@ -171,8 +172,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             style={{
               margin: 0,
               color: TEXT_PRIMARY,
-              fontSize: 17,
-              fontWeight: 700,
+              fontSize: 18,
+              fontWeight: 600,
               lineHeight: 1.35,
             }}
           >
@@ -185,7 +186,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               style={{
                 margin: 0,
                 color: TEXT_MUTED,
-                fontSize: 13.5,
+                fontSize: 14,
                 lineHeight: 1.55,
               }}
             >
@@ -194,12 +195,12 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           ) : null}
 
           {inputLabel ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <label
                 htmlFor={inputId}
                 style={{
                   color: TEXT_PRIMARY,
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 600,
                 }}
               >
@@ -238,8 +239,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-end',
-              gap: 10,
-              marginTop: 6,
+              gap: 8,
+              marginTop: 8,
             }}
           >
             <button
@@ -254,10 +255,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 border: `1px solid ${BORDER}`,
                 backgroundColor: SURFACE_ELEVATED,
                 color: TEXT_PRIMARY,
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: 600,
                 cursor: busy ? 'not-allowed' : 'pointer',
-                opacity: busy ? 0.6 : 1,
+                opacity: busy ? 0.5 : 1,
               }}
             >
               {cancelLabel}
@@ -271,16 +272,16 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 height: 38,
                 padding: '0 16px',
                 borderRadius: 8,
-                border: 'none',
-                backgroundColor: destructive ? DESTRUCTIVE : ACCENT,
-                color: '#FFFFFF',
-                fontSize: 13.5,
+                border: destructive ? `1px solid ${DESTRUCTIVE}` : 'none',
+                backgroundColor: destructive ? LAWAIH_TOKENS.stateDangerSurface : ACCENT,
+                color: destructive ? DESTRUCTIVE : LAWAIH_TOKENS.accentOnPrimary,
+                fontSize: 14,
                 fontWeight: 600,
                 cursor: canSubmit ? 'pointer' : 'not-allowed',
-                opacity: canSubmit ? 1 : 0.55,
+                opacity: canSubmit ? 1 : 0.5,
               }}
             >
-              {busy ? 'Working...' : confirmLabel}
+              {busy ? 'Working…' : confirmLabel}
             </button>
           </div>
         </div>
@@ -342,7 +343,9 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 !canSubmit && styles.disabledBtn,
               ]}
             >
-              <Text style={styles.confirmText}>{busy ? 'Working...' : confirmLabel}</Text>
+              <Text style={[styles.confirmText, destructive && styles.confirmDestructiveText]}>
+                {busy ? 'Working…' : confirmLabel}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -354,7 +357,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(10, 11, 12, 0.78)',
+    backgroundColor: LAWAIH_TOKENS.bgOverlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16,
@@ -371,20 +374,20 @@ const styles = StyleSheet.create({
   },
   title: {
     color: TEXT_PRIMARY,
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '600',
   },
   description: {
     color: TEXT_MUTED,
-    fontSize: 13.5,
+    fontSize: 14,
     lineHeight: 20,
   },
   inputWrap: {
-    gap: 6,
+    gap: 8,
   },
   inputLabel: {
     color: TEXT_PRIMARY,
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '600',
   },
   input: {
@@ -400,8 +403,8 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: 10,
-    marginTop: 6,
+    gap: 8,
+    marginTop: 8,
   },
   cancelBtn: {
     height: 38,
@@ -415,7 +418,7 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     color: TEXT_PRIMARY,
-    fontSize: 13.5,
+    fontSize: 14,
     fontWeight: '600',
   },
   confirmBtn: {
@@ -427,15 +430,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   confirmDestructive: {
-    backgroundColor: DESTRUCTIVE,
+    backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
+    borderWidth: 1,
+    borderColor: DESTRUCTIVE,
   },
   disabledBtn: {
-    opacity: 0.55,
+    opacity: 0.5,
   },
   confirmText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
+    color: LAWAIH_TOKENS.accentOnPrimary,
+    fontSize: 14,
     fontWeight: '600',
+  },
+  confirmDestructiveText: {
+    color: DESTRUCTIVE,
   },
 });
 

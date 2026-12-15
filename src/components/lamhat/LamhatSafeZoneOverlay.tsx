@@ -291,8 +291,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               ? {
                   width: 'min(calc((100dvh - 88px) * 9 / 16), 450px)',
                   height: 'min(calc(100dvh - 88px), 800px)',
-                  borderRadius: 18,
-                  boxShadow: '0 28px 80px rgba(0, 0, 0, 0.78)',
+                  borderRadius: 16,
+                  boxShadow: ENCORE.shadowLg,
                   border: '1px solid rgba(255, 255, 255, 0.08)',
                 }
               : {
@@ -352,7 +352,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                         width: '100%',
                         height: '100%',
                         objectFit: 'cover',
-                        transition: 'opacity 220ms ease',
+                        transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
                         pointerEvents: 'none',
                       }}
                     />
@@ -381,7 +381,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
             </>
           )}
 
-          {/* Subtle 2px Ceramic Teal top buffering bar during slow seeks/stalls */}
+          {/* Subtle 2px top buffering bar during slow seeks/stalls */}
           {isActive && isBuffering && !streamFailed ? (
             <div
               aria-hidden="true"
@@ -391,7 +391,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 left: 0,
                 right: 0,
                 height: 2,
-                backgroundColor: 'rgba(52, 136, 136, 0.22)',
+                backgroundColor: 'rgba(255, 255, 255, 0.22)',
                 overflow: 'hidden',
                 zIndex: Z_LOCAL.CONTENT_RAISED + 2,
                 pointerEvents: 'none',
@@ -421,16 +421,16 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  gap: 10,
-                  padding: '16px 22px',
-                  borderRadius: 14,
+                  gap: 12,
+                  padding: '16px 24px',
+                  borderRadius: 12,
                   backgroundColor: 'rgba(20, 20, 22, 0.9)',
                   border: '1px solid rgba(255, 255, 255, 0.1)',
-                  boxShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',
+                  boxShadow: ENCORE.shadowLg,
                 }}
               >
                 <span style={{ fontSize: 13, fontWeight: 600, color: '#E5E5E7' }}>
-                  Audio stream temporarily unavailable
+                  Audio stream unavailable
                 </span>
                 <button
                   type="button"
@@ -440,17 +440,17 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   }}
                   style={{
                     height: 34,
-                    padding: '0 18px',
+                    padding: '0 16px',
                     borderRadius: 9999,
                     border: 'none',
-                    backgroundColor: '#348888',
-                    color: '#FFFFFF',
+                    backgroundColor: '#FFFFFF',
+                    color: '#111111',
                     fontSize: 13,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  Retry Stream
+                  Retry stream
                 </button>
               </div>
             </div>
@@ -485,7 +485,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 6,
+                  gap: 8,
                   opacity: 0.78,
                   pointerEvents: 'none',
                   zIndex: Z_LOCAL.CONTENT_RAISED,
@@ -502,7 +502,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     width: 16,
                     height: 16,
                     objectFit: 'contain',
-                    borderRadius: 3,
+                    borderRadius: 4,
                     display: 'block',
                     flexShrink: 0,
                   }}
@@ -628,8 +628,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                         className={`lawaih-clip-translation ${transScriptClass}`}
                         dir={isUrduTrans || lyrics?.translation_is_rtl ? 'rtl' : 'ltr'}
                         style={{
-                          margin: '10px 0 0',
-                          fontSize: 'clamp(11.5px, 2.8cqi, 14px)',
+                          margin: '8px 0 0',
+                          fontSize: 'clamp(12px, 2.8cqi, 14px)',
                           fontWeight: 400,
                           color: 'rgba(229, 229, 231, 0.84)',
                           textShadow: '0 2px 14px rgba(0, 0, 0, 0.82)',
@@ -686,7 +686,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 transform: 'translate(-50%, -50%)',
                 width: 58,
                 height: 58,
-                borderRadius: '50%',
+                borderRadius: 9999,
                 backgroundColor: 'rgba(20, 20, 22, 0.72)',
                 backdropFilter: 'blur(10px)',
                 border: '1px solid rgba(229, 229, 231, 0.2)',
@@ -701,7 +701,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 name={tapPulse.mode === 'pause' ? 'pause' : 'play'}
                 size={24}
                 color="#FFFFFF"
-                style={tapPulse.mode === 'play' ? { marginLeft: 3 } : undefined}
+                style={tapPulse.mode === 'play' ? { marginLeft: 4 } : undefined}
               />
             </div>
           ) : null}
@@ -719,21 +719,21 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 left: '50%',
                 transform: 'translateX(-50%)',
                 zIndex: Z_LOCAL.CHROME,
-                padding: '7px 14px',
+                padding: '8px 16px',
                 borderRadius: 9999,
                 border: '1px solid rgba(229, 229, 231, 0.2)',
                 backgroundColor: 'rgba(20, 20, 22, 0.78)',
                 backdropFilter: 'blur(10px)',
                 color: '#FFFFFF',
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: 600,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
+                gap: 8,
                 cursor: 'pointer',
               }}
             >
-              <Ionicons name="volume-mute-outline" size={15} color="#FFFFFF" />
+              <Ionicons name="volume-mute-outline" size={15} color="#FFFFFF" aria-hidden={true} />
               <span>Tap for sound</span>
             </button>
           ) : null}
@@ -742,7 +742,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
           <div
             style={{
               opacity: cleanView ? 0 : 1,
-              transition: 'opacity 160ms ease',
+              transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
               pointerEvents: cleanView ? 'none' : 'auto',
             }}
           >
@@ -759,15 +759,15 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'flex-start',
-                gap: 6,
+                gap: 8,
               }}
             >
               <div
                 dir="auto"
                 style={{
                   color: '#FFFFFF',
-                  fontSize: 15,
-                  fontWeight: 700,
+                  fontSize: 16,
+                  fontWeight: 600,
                   lineHeight: 1.28,
                   textShadow: '0 1px 10px rgba(0, 0, 0, 0.8)',
                   display: '-webkit-box',
@@ -789,7 +789,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   padding: 0,
                   margin: 0,
                   color: 'rgba(229, 229, 231, 0.84)',
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 500,
                   textShadow: '0 1px 8px rgba(0, 0, 0, 0.8)',
                   cursor: 'pointer',
@@ -816,16 +816,14 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     backgroundColor: 'rgba(20, 20, 22, 0.72)',
                     backdropFilter: 'blur(10px)',
                     color: '#FFFFFF',
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: 600,
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 5,
                   }}
                 >
-                  <Ionicons name="musical-notes-outline" size={13} color="#348888" />
-                  <span>Listen Full Track</span>
+                  Listen full track
                 </button>
               ) : null}
             </div>
@@ -842,17 +840,21 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 14,
+                gap: 16,
               }}
             >
               <button
                 type="button"
                 aria-label="Like clip"
+                aria-pressed={isLiked}
                 onClick={() => onToggleLike(clip)}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
+                  justifyContent: 'center',
+                  minWidth: 44,
+                  minHeight: 44,
                   gap: 2,
                   background: 'transparent',
                   border: 'none',
@@ -865,7 +867,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 <Ionicons
                   name={isLiked ? 'heart' : 'heart-outline'}
                   size={25}
-                  color={isLiked ? '#348888' : '#FFFFFF'}
+                  color="#FFFFFF"
+                  aria-hidden={true}
                 />
                 <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11, fontWeight: 600 }}>
                   {formatCompactCount(likeCount)}
@@ -880,6 +883,9 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
+                  justifyContent: 'center',
+                  minWidth: 44,
+                  minHeight: 44,
                   gap: 2,
                   background: 'transparent',
                   border: 'none',
@@ -889,8 +895,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
                 }}
               >
-                <Ionicons name="share-social-outline" size={23} color="#FFFFFF" />
-                <span style={{ fontSize: 10.5, fontWeight: 600 }}>Share</span>
+                <Ionicons name="share-social-outline" size={23} color="#FFFFFF" aria-hidden={true} />
+                <span style={{ fontSize: 11, fontWeight: 600 }}>Share</span>
               </button>
 
               {!isNativeClip ? (
@@ -914,8 +920,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
                   }}
                 >
-                  <Ionicons name="language-outline" size={22} color="#FFFFFF" />
-                  <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em' }}>
+                  <Ionicons name="language-outline" size={22} color="#FFFFFF" aria-hidden={true} />
+                  <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}>
                     {activeLangLabel}
                   </span>
                 </button>
@@ -939,7 +945,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
                 }}
               >
-                <Ionicons name="ellipsis-vertical" size={21} color="#FFFFFF" />
+                <Ionicons name="ellipsis-vertical" size={21} color="#FFFFFF" aria-hidden={true} />
               </button>
             </div>
 
@@ -952,13 +958,13 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   bottom: isDesktop ? 22 : 'calc(22px + env(safe-area-inset-bottom, 0px))',
                   transform: 'translateX(-50%)',
                   zIndex: Z_LOCAL.CHROME,
-                  padding: '4px 10px',
+                  padding: '4px 12px',
                   borderRadius: 9999,
                   backgroundColor: 'rgba(14, 15, 17, 0.9)',
-                  border: '1px solid rgba(52, 136, 136, 0.45)',
+                  border: '1px solid rgba(255, 255, 255, 0.24)',
                   color: '#E5E5E7',
-                  fontSize: 11.5,
-                  fontWeight: 700,
+                  fontSize: 12,
+                  fontWeight: 600,
                   pointerEvents: 'none',
                   ...TABULAR_NUMS_STYLE,
                 }}
@@ -1037,7 +1043,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   style={{
                     height: '100%',
                     width: '0%',
-                    backgroundColor: '#348888',
+                    backgroundColor: '#FFFFFF',
                   }}
                 />
               </div>

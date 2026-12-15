@@ -35,10 +35,10 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
     return (
       <View style={{ flex: 1, backgroundColor: palette.surface, padding: 24, justifyContent: 'center', alignItems: 'center', gap: 12 }}>
         <Text style={{ color: palette.text, fontSize: 18, fontWeight: '600' }}>
-          This Masail entry is currently unavailable
+          This Masail entry is unavailable
         </Text>
         <Text style={{ color: palette.muted, fontSize: 14, textAlign: 'center', maxWidth: 520, lineHeight: 22 }}>
-          Draft, disputed, withdrawn, or dependency-quarantined rulings are never served publicly. Please consult a qualified Sunni Hanafi Mufti directly for personal guidance.
+          This ruling is not available for public viewing. Consult a qualified Sunni Hanafi Mufti for personal guidance.
         </Text>
         {onBack ? (
           <Pressable
@@ -81,17 +81,17 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
         </Pressable>
       ) : null}
 
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>
-          VERIFIED SUNNI HANAFI MASALA · {record.topic_category.toUpperCase()}
+          {record.topic_category.charAt(0).toUpperCase() + record.topic_category.slice(1)}
         </Text>
         <Text style={{ color: palette.text, fontSize: 20, fontWeight: '600', lineHeight: 28 }}>
           {record.original_question_sanitized}
         </Text>
       </View>
 
-      <View style={{ backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.border, borderRadius: 8, padding: 16, gap: 10 }}>
-        <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Reviewed Legal Conclusion</Text>
+      <View style={{ backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.border, borderRadius: 8, padding: 16, gap: 12 }}>
+        <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Reviewed legal conclusion</Text>
         <Text
           style={{
             color: palette.text,
@@ -105,21 +105,21 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
           {answerText}
         </Text>
 
-        <View style={{ borderTopWidth: 1, borderTopColor: palette.border, paddingTop: 10, gap: 4 }}>
-          <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>Conditions & Exceptions (Attached)</Text>
+        <View style={{ borderTopWidth: 1, borderTopColor: palette.border, paddingTop: 12, gap: 4 }}>
+          <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>Conditions &amp; exceptions</Text>
           <Text style={{ color: palette.text, fontSize: 14, lineHeight: 22 }}>
             Applies when: {record.applicability}
           </Text>
           <Text style={{ color: palette.text, fontSize: 14, lineHeight: 22 }}>
-            Exceptions / Disqualifying facts: {record.exceptions}
+            Exceptions: {record.exceptions}
           </Text>
         </View>
       </View>
 
-      <View style={{ backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.border, borderRadius: 8, padding: 16, gap: 6 }}>
-        <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Exact Source Locator</Text>
+      <View style={{ backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.border, borderRadius: 8, padding: 16, gap: 8 }}>
+        <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Exact source locator</Text>
         <Text style={{ color: palette.text, fontSize: 14 }}>
-          {record.citation.work_title} — {record.citation.publisher}
+          {record.citation.work_title}, {record.citation.publisher}
         </Text>
         <Text style={{ color: palette.muted, fontSize: 13 }}>
           Volume {record.citation.volume}
@@ -132,7 +132,7 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
 
       {/* Bidirectional evidence proof links */}
       <View style={{ backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.border, borderRadius: 8, padding: 16, gap: 8 }}>
-        <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Supporting & Contextual Evidence</Text>
+        <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Supporting &amp; contextual evidence</Text>
         {record.evidence_links.map((ev) => (
           <Pressable
             key={ev.evidence_id}
@@ -149,7 +149,7 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
             }}
           >
             <Text style={{ color: palette.text, fontSize: 13 }}>
-              [{ev.relation.toUpperCase()}] {ev.locator} (rev {ev.evidence_revision_id}) → Open proof
+              [{ev.relation.toUpperCase()}] {ev.locator} (rev {ev.evidence_revision_id}) · Open proof
             </Text>
           </Pressable>
         ))}

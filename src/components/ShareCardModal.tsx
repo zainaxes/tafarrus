@@ -11,9 +11,8 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../constants';
 import { isRtlText } from '../constants/encoreTheme';
-import { LAWAIH_TOKENS } from '../theme/tokens';
+import { getResolvedPalette, LAWAIH_TOKENS } from '../theme/tokens';
 
 const LAWAIH_LOGO = require('../assets/images/lawaih-logo.png');
 
@@ -25,9 +24,9 @@ interface ShareCardModalProps {
 }
 
 const ARABIC_URDU_FONT_STACK =
-  "'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Amiri', 'Plus Jakarta Sans', system-ui, sans-serif";
+  "'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Amiri', 'Inter', system-ui, sans-serif";
 const LATIN_FONT_STACK =
-  "'Plus Jakarta Sans', 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', system-ui, sans-serif";
+  "'Inter', 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', system-ui, sans-serif";
 
 /**
  * Clamps text cleanly at a whole-word boundary (never cuts mid-word like "more t").
@@ -44,7 +43,7 @@ function clampWords(raw: string, maxChars: number): string {
 }
 
 /**
- * Ensures Noto Naskh Arabic, Noto Nastaliq Urdu, and Plus Jakarta Sans are loaded
+ * Ensures Noto Naskh Arabic, Noto Nastaliq Urdu, and Inter are loaded
  * before drawing onto <canvas> so zero missing-glyph tofu boxes (▯▯▯▯▯) render.
  */
 async function ensureMultilingualCanvasFonts(): Promise<void> {
@@ -54,7 +53,7 @@ async function ensureMultilingualCanvasFonts(): Promise<void> {
       document.fonts.ready,
       document.fonts.load('600 42px "Noto Naskh Arabic"', 'تفرس بسم الله کنز الایمان'),
       document.fonts.load('400 42px "Noto Nastaliq Urdu"', 'کنز الایمان فتاوی رضویہ'),
-      document.fonts.load('700 42px "Plus Jakarta Sans"', 'Taffarus Sunni Kutub'),
+      document.fonts.load('700 42px "Inter"', 'Taffarus Sunni Kutub'),
     ];
     await Promise.race([
       Promise.allSettled(loads),
@@ -163,22 +162,23 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // Dull editorial dark ceramic-teal gradient
+        // Monochrome dark editorial card surface for PNG export
+        const pal = getResolvedPalette('dark');
         const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, LAWAIH_TOKENS.bgVoid);
-        grad.addColorStop(0.55, '#141819');
-        grad.addColorStop(1, LAWAIH_TOKENS.bgEditorial);
+        grad.addColorStop(0, pal.bgVoid);
+        grad.addColorStop(0.55, pal.bgBase);
+        grad.addColorStop(1, pal.bgElevated);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        ctx.strokeStyle = 'rgba(200, 169, 126, 0.36)';
+        ctx.strokeStyle = pal.borderHover;
         ctx.lineWidth = 3;
         ctx.strokeRect(52, 52, w - 104, h - 104);
 
-        // Quote typography with explicit Arabic/Urdu + Plus Jakarta Sans font stack
+        // Quote typography with explicit Arabic/Urdu + Inter font stack
         const quoteFontSize = hasRtlQuote ? 44 : 38;
         const quoteFont = `600 ${quoteFontSize}px ${hasRtlQuote ? ARABIC_URDU_FONT_STACK : LATIN_FONT_STACK}`;
-        ctx.fillStyle = LAWAIH_TOKENS.textPrimary;
+        ctx.fillStyle = pal.textPrimary;
         ctx.font = quoteFont;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -199,7 +199,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
 
         // Attribution wrapped cleanly at word boundary (up to 2 lines)
         const attrFont = `700 28px ${hasRtlAttr ? ARABIC_URDU_FONT_STACK : LATIN_FONT_STACK}`;
-        ctx.fillStyle = LAWAIH_TOKENS.accentWarm;
+        ctx.fillStyle = pal.textSecondary;
         ctx.font = attrFont;
         (ctx as any).direction = hasRtlAttr ? 'rtl' : 'ltr';
         const attrLines = wrapCanvasTextWithClamp(ctx, attribution, w - 220, 2);
@@ -223,7 +223,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
 
         // Brand footer with explicit Arabic font for "تفرس"
         (ctx as any).direction = 'ltr';
-        ctx.fillStyle = LAWAIH_TOKENS.accentPrimaryHover;
+        ctx.fillStyle = pal.textPrimary;
         ctx.font = `800 30px ${ARABIC_URDU_FONT_STACK}`;
         ctx.fillText('TAFFARUS · تفرس', w / 2, h - 76);
 
@@ -259,8 +259,13 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
       <Pressable style={styles.backdrop} onPress={onClose}>
         <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
           <View style={styles.topRow}>
-            <Text style={styles.modalTitle}>Share Taffarus Card</Text>
-            <TouchableOpacity onPress={onClose} accessibilityLabel="Close share card">
+            <Text style={styles.modalTitle}>Share Taffarus card</Text>
+            <TouchableOpacity
+              onPress={onClose}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Close share card"
+            >
               <Ionicons name="close" size={22} color={LAWAIH_TOKENS.textSubdued} />
             </TouchableOpacity>
           </View>
@@ -273,7 +278,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
               <Text
                 style={[
                   styles.fmtText,
-                  format === 'square' && { color: LAWAIH_TOKENS.textPrimary },
+                  format === 'square' && { color: LAWAIH_TOKENS.accentOnPrimary },
                 ]}
               >
                 Square (1080×1080)
@@ -286,10 +291,10 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
               <Text
                 style={[
                   styles.fmtText,
-                  format === 'story' && { color: LAWAIH_TOKENS.textPrimary },
+                  format === 'story' && { color: LAWAIH_TOKENS.accentOnPrimary },
                 ]}
               >
-                Status / Story (9:16)
+                Status / story (9:16)
               </Text>
             </TouchableOpacity>
           </View>
@@ -313,7 +318,7 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
                     lang={hasRtlQuote ? 'ur' : 'en'}
                     style={{
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: hasRtlQuote ? 16 : 14.5,
+                      fontSize: hasRtlQuote ? 16 : 14,
                       lineHeight: hasRtlQuote ? 1.75 : 1.55,
                       textAlign: 'center',
                       fontWeight: 600,
@@ -334,12 +339,12 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
                     lang={hasRtlAttr ? 'ur' : 'en'}
                     style={{
                       color: LAWAIH_TOKENS.accentWarm,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       lineHeight: hasRtlAttr ? 2.3 : 1.5,
                       letterSpacing: hasRtlAttr ? 0 : undefined,
                       fontSynthesis: hasRtlAttr ? 'none' : undefined,
                       unicodeBidi: 'isolate',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       textAlign: 'center',
                       fontFamily: hasRtlAttr ? ARABIC_URDU_FONT_STACK : LATIN_FONT_STACK,
                     }}
@@ -359,9 +364,9 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
                   {Platform.OS === 'web' ? (
                     <span
                       style={{
-                        color: LAWAIH_TOKENS.accentPrimaryHover,
+                        color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 13,
-                        fontWeight: 800,
+                        fontWeight: 600,
                         fontFamily: ARABIC_URDU_FONT_STACK,
                       }}
                     >
@@ -378,16 +383,16 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
           {statusMsg ? <Text style={styles.status}>{statusMsg}</Text> : null}
 
           <TouchableOpacity
-            style={[styles.shareBtn, exporting && { opacity: 0.65 }]}
+            style={[styles.shareBtn, exporting && { opacity: 0.5 }]}
             onPress={handleExportImage}
             disabled={exporting}
           >
-            <Ionicons name="share-social" size={18} color="#FFFFFF" />
+            <Ionicons name="share-social" size={18} color={LAWAIH_TOKENS.accentOnPrimary} />
             <Text style={styles.shareBtnText}>
               {exporting
-                ? 'Rendering PNG...'
+                ? 'Rendering PNG…'
                 : Platform.OS === 'web'
-                ? 'Download PNG Card'
+                ? 'Download PNG card'
                 : 'Share to WhatsApp / Status'}
             </Text>
           </TouchableOpacity>
@@ -400,16 +405,16 @@ export const ShareCardModal: React.FC<ShareCardModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.82)',
+    backgroundColor: LAWAIH_TOKENS.bgOverlay,
     justifyContent: 'center',
-    padding: 18,
+    padding: 16,
   },
   modalCard: {
-    backgroundColor: '#1C1D20',
+    backgroundColor: LAWAIH_TOKENS.bgFlyout,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(229, 229, 231, 0.08)',
-    padding: 18,
+    borderColor: LAWAIH_TOKENS.borderSubtle,
+    padding: 16,
     maxWidth: 460,
     width: '100%',
     alignSelf: 'center',
@@ -422,19 +427,19 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '600',
   },
   formatRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   fmtBtn: {
     flex: 1,
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
   },
   fmtBtnActive: {
@@ -443,7 +448,7 @@ const styles = StyleSheet.create({
   fmtText: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   previewWrap: {
     width: '100%',
@@ -459,24 +464,24 @@ const styles = StyleSheet.create({
   innerFrame: {
     flex: 1,
     borderWidth: 1,
-    borderColor: 'rgba(200, 169, 126, 0.35)',
-    borderRadius: 10,
+    borderColor: LAWAIH_TOKENS.borderHover,
+    borderRadius: 8,
     padding: 16,
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   quoteText: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 15,
+    fontSize: 16,
     lineHeight: 24,
     textAlign: 'center',
     fontWeight: '600',
     marginTop: 12,
   },
   attrText: {
-    color: colors.goldAccent,
-    fontSize: 12.5,
-    fontWeight: '700',
+    color: LAWAIH_TOKENS.textSecondary,
+    fontSize: 13,
+    fontWeight: '600',
     textAlign: 'center',
   },
   footerBrand: {
@@ -489,15 +494,15 @@ const styles = StyleSheet.create({
     height: 28,
   },
   footerBrandText: {
-    color: LAWAIH_TOKENS.accentPrimaryHover,
+    color: LAWAIH_TOKENS.textPrimary,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '600',
   },
   status: {
-    color: LAWAIH_TOKENS.accentPrimaryHover,
-    fontSize: 12.5,
+    color: LAWAIH_TOKENS.textSecondary,
+    fontSize: 13,
     textAlign: 'center',
-    marginTop: 10,
+    marginTop: 12,
   },
   shareBtn: {
     flexDirection: 'row',
@@ -505,13 +510,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: LAWAIH_TOKENS.accentPrimary,
-    borderRadius: 24,
+    borderRadius: 9999,
     paddingVertical: 12,
-    marginTop: 14,
+    marginTop: 16,
   },
   shareBtnText: {
-    color: '#FFFFFF',
+    color: LAWAIH_TOKENS.accentOnPrimary,
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '600',
   },
 });

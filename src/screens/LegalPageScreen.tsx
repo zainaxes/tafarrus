@@ -79,14 +79,14 @@ const PAGE_DATA: Record<
     ],
   },
   privacy: {
-    title: 'Privacy Policy — Tafarrus',
+    title: 'Privacy Policy — Taffarus',
     updated: 'Effective / Last Updated: December 11, 2026 · Maintained By: Zain Ul Abidin (ZainAxes) — Layyah, Pakistan',
-    lead: 'Tafarrus (taffarus.com) is a non-profit, non-commercial Islamic educational platform. Protecting user privacy is a core principle of the project. This Privacy Policy explains what data is processed, how third-party infrastructure supports the platform, and what choices you have.',
+    lead: 'Taffarus (taffarus.com) is a non-profit, non-commercial Islamic educational platform. Protecting user privacy is a core principle of the project. This Privacy Policy explains what data is processed, how third-party infrastructure supports the platform, and what choices you have.',
     sections: [
       {
         heading: '1. Zero Commercial Use or Data Selling',
         body: [
-          'Tafarrus never sells, rents, or trades your personal data to advertisers, data brokers, or marketers. Information is used exclusively to operate the platform, keep features working reliably, and maintain community safety.',
+          'Taffarus never sells, rents, or trades your personal data to advertisers, data brokers, or marketers. Information is used exclusively to operate the platform, keep features working reliably, and maintain community safety.',
         ],
       },
       {
@@ -102,13 +102,13 @@ const PAGE_DATA: Record<
         heading: '3. Voice Search and Camera (Barcode Scanner) Permissions',
         body: [
           'Voice Search: When you use voice search, audio input is transmitted solely for speech-to-text transcription and is not stored or retained afterward.',
-          'Camera and Barcode Scanning: Camera access is used exclusively to scan product barcodes locally on your device to run product lookups (such as via Open Food Facts). Tafarrus does not record, upload, or store camera images or video feeds.',
+          'Camera and Barcode Scanning: Camera access is used exclusively to scan product barcodes locally on your device to run product lookups (such as via Open Food Facts). Taffarus does not record, upload, or store camera images or video feeds.',
         ],
       },
       {
         heading: '4. Google Sign-In & Google API Services User Data Policy',
         body: [
-          'If you sign in with Google OAuth, Tafarrus requests only minimal identity scopes (openid, email, profile) to authenticate your account via Supabase Auth and sync your saved library across devices. Tafarrus strictly adheres to the Google API Services User Data Policy, including the Limited Use requirements.',
+          'If you sign in with Google OAuth, Taffarus requests only minimal identity scopes (openid, email, profile) to authenticate your account via Supabase Auth and sync your saved library across devices. Taffarus strictly adheres to the Google API Services User Data Policy, including the Limited Use requirements.',
         ],
       },
       {
@@ -124,7 +124,7 @@ const PAGE_DATA: Record<
       {
         heading: '6. Legal Compliance and Platform Safety',
         body: [
-          'While Tafarrus minimizes data collection, stored account details or technical logs may be accessed, preserved, or disclosed to security agencies or government authorities when required by applicable law, valid legal process, or when necessary to protect the safety of users and the platform.',
+          'While Taffarus minimizes data collection, stored account details or technical logs may be accessed, preserved, or disclosed to security agencies or government authorities when required by applicable law, valid legal process, or when necessary to protect the safety of users and the platform.',
         ],
       },
       {
@@ -136,62 +136,62 @@ const PAGE_DATA: Record<
       {
         heading: '8. Policy Updates and Contact',
         body: [
-          'This Privacy Policy may be updated as Tafarrus adds or refines features. Continued use of the platform indicates acceptance of the revised policy. For privacy questions or deletion requests, contact Zain Ul Abidin (ZainAxes) at contact@taffarus.com.',
+          'This Privacy Policy may be updated as Taffarus adds or refines features. Continued use of the platform indicates acceptance of the revised policy. For privacy questions or deletion requests, contact Zain Ul Abidin (ZainAxes) at contact@taffarus.com.',
         ],
       },
     ],
   },
   terms: {
-    title: 'Terms of Use — Tafarrus',
+    title: 'Terms of Use — Taffarus',
     updated: 'Effective / Last Updated: December 11, 2026 · Maintained By: Zain Ul Abidin (ZainAxes) — Layyah, Pakistan',
-    lead: 'By accessing or using Tafarrus (taffarus.com), you agree to these Terms of Use. If you do not agree, please discontinue use of the platform.',
+    lead: 'By accessing or using Taffarus (taffarus.com), you agree to these Terms of Use. If you do not agree, please discontinue use of the platform.',
     sections: [
       {
         heading: '1. Mission and Non-Commercial Framework',
         body: [
-          'Tafarrus is an independent, non-profit, non-commercial Islamic educational project maintained by Zain Ul Abidin in Layyah, Pakistan. Access is provided strictly for personal, educational, and non-commercial use. You may not commercially resell, exploit, or redistribute platform services without prior written consent.',
+          'Taffarus is an independent, non-profit, non-commercial Islamic educational project maintained by Zain Ul Abidin in Layyah, Pakistan. Access is provided strictly for personal, educational, and non-commercial use. You may not commercially resell, exploit, or redistribute platform services without prior written consent.',
         ],
       },
       {
         heading: '2. Ownership and Intellectual Property',
         body: [
-          'Tafarrus and ZainAxes Assets: Zain Ul Abidin / ZainAxes retains all rights, title, and interest in the Tafarrus name, logo, visual identity, interface design, and all self-built tools and proprietary software. You may not copy, alter, imitate, or misuse any brand assets without explicit permission.',
-          'Third-Party Educational Content: Books, audio, video, and other third-party materials indexed, embedded, or made accessible on Tafarrus remain the intellectual property of their respective authors, publishers, or rights holders and are surfaced strictly for educational benefit. Copyright concerns or takedown requests can be submitted to contact@taffarus.com.',
+          'Taffarus and ZainAxes Assets: Zain Ul Abidin / ZainAxes retains all rights, title, and interest in the Taffarus name, logo, visual identity, interface design, and all self-built tools and proprietary software. You may not copy, alter, imitate, or misuse any brand assets without explicit permission.',
+          'Third-Party Educational Content: Books, audio, video, and other third-party materials indexed, embedded, or made accessible on Taffarus remain the intellectual property of their respective authors, publishers, or rights holders and are surfaced strictly for educational benefit. Copyright concerns or takedown requests can be submitted to contact@taffarus.com.',
         ],
       },
       {
         heading: '3. Source Code Status',
         body: [
-          'Tafarrus is maintained as a closed-source project owned by Zain Ul Abidin / ZainAxes. Regardless of whether any component or repository is made publicly viewable at any point, Tafarrus reserves the unilateral right to keep code proprietary or transition any component between open-source and closed-source status at any time without prior notice.',
+          'Taffarus is maintained as a closed-source project owned by Zain Ul Abidin / ZainAxes. Regardless of whether any component or repository is made publicly viewable at any point, Taffarus reserves the unilateral right to keep code proprietary or transition any component between open-source and closed-source status at any time without prior notice.',
         ],
       },
       {
         heading: '4. Creator Uploads and Content Moderation',
         body: [
-          'Users who contribute or upload content represent that their submissions comply with applicable law and Tafarrus standards. All creator uploads are subject to automated pre-publication checks and community reporting.',
-          'Tafarrus reserves the sole right to reject, hide, or permanently remove any uploaded content—and to restrict, suspend, or terminate any account—at any time, with or without prior notice, to protect platform integrity and user safety.',
+          'Users who contribute or upload content represent that their submissions comply with applicable law and Taffarus standards. All creator uploads are subject to automated pre-publication checks and community reporting.',
+          'Taffarus reserves the sole right to reject, hide, or permanently remove any uploaded content—and to restrict, suspend, or terminate any account—at any time, with or without prior notice, to protect platform integrity and user safety.',
         ],
       },
       {
         heading: '5. Voluntary Support & Strict Islamic Charity Disclaimer (No Zakah or Sadaqah-e-Wajibah)',
         body: [
-          'Tafarrus operates as an independent technical and educational initiative, not a Zakah-distributing charity.',
-          'Strictly Prohibited: Tafarrus does not accept Zakah (Zakat) or any form of Sadaqah-e-Wajibah (including Kaffarah, Fidyah, Nazr, or Sadaqat al-Fitr). Do not send obligatory Islamic charity funds to this platform.',
+          'Taffarus operates as an independent technical and educational initiative, not a Zakah-distributing charity.',
+          'Strictly Prohibited: Taffarus does not accept Zakah (Zakat) or any form of Sadaqah-e-Wajibah (including Kaffarah, Fidyah, Nazr, or Sadaqat al-Fitr). Do not send obligatory Islamic charity funds to this platform.',
           'Permitted Support: Any financial contribution must strictly be a voluntary general contribution (non-obligatory support / Sadaqah Nafilah or personal gift) given without Zakah intention.',
-          'How Contributions Are Used: All voluntary funds are used at the sole discretion of Tafarrus / ZainAxes to sustain and grow the initiative, including covering platform expenses (servers, domains, hosting, APIs, and maintenance) as well as supporting and compensating the founder, developers, and contributors who build, moderate, and run Tafarrus.',
+          'How Contributions Are Used: All voluntary funds are used at the sole discretion of Taffarus / ZainAxes to sustain and grow the initiative, including covering platform expenses (servers, domains, hosting, APIs, and maintenance) as well as supporting and compensating the founder, developers, and contributors who build, moderate, and run Taffarus.',
         ],
       },
       {
         heading: '6. "As-Is" Service and Limitation of Liability',
         body: [
-          'Tafarrus, its tools, and all third-party content or product lookup data (including barcode scan results from Open Food Facts) are provided strictly on an "as-is" and "as-available" basis without warranties of any kind, express or implied.',
+          'Taffarus, its tools, and all third-party content or product lookup data (including barcode scan results from Open Food Facts) are provided strictly on an "as-is" and "as-available" basis without warranties of any kind, express or implied.',
           'To the fullest extent permitted by law, Zain Ul Abidin and ZainAxes carry no legal liability for service interruptions, data loss, inaccuracies in third-party educational or product information, or any direct, indirect, or incidental damages arising from your use of the platform.',
         ],
       },
       {
         heading: '7. Modifications and Contact',
         body: [
-          'Tafarrus may modify these Terms of Use at any time to reflect platform changes. Updated terms take effect upon posting on taffarus.com. For legal inquiries, takedown notices, or support, contact contact@taffarus.com.',
+          'Taffarus may modify these Terms of Use at any time to reflect platform changes. Updated terms take effect upon posting on taffarus.com. For legal inquiries, takedown notices, or support, contact contact@taffarus.com.',
         ],
       },
     ],
@@ -226,7 +226,7 @@ const PAGE_DATA: Record<
   },
   contact: {
     title: 'Contact',
-    lead: 'Reach Zain Ul Abidin (ZainAxes) for Tafarrus support, privacy/deletion requests, or content removal notices.',
+    lead: 'Reach Zain Ul Abidin (ZainAxes) for Taffarus support, privacy/deletion requests, or content removal notices.',
     sections: [
       {
         heading: 'Support, Legal & Account Deletion',
@@ -239,7 +239,7 @@ const PAGE_DATA: Record<
       {
         heading: 'Platform & Location',
         body: [
-          'Tafarrus — https://taffarus.com · Zain Ul Abidin (ZainAxes), Layyah, Pakistan',
+          'Taffarus — https://taffarus.com · Zain Ul Abidin (ZainAxes), Layyah, Pakistan',
         ],
       },
     ],
@@ -330,11 +330,11 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
-              marginRight: 6,
+              gap: 8,
+              marginRight: 8,
             }}
           >
-            <Ionicons name="arrow-back" size={14} color={ENCORE.textSecondary} />
+            <Ionicons name="arrow-back" size={14} color={ENCORE.textSecondary} aria-hidden={true} />
             Home
           </button>
 
@@ -350,10 +350,10 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                   padding: '0 12px',
                   borderRadius: 6,
                   border: 'none',
-                  backgroundColor: active ? ENCORE.accentGreen : 'transparent',
-                  color: active ? '#FFFFFF' : ENCORE.textSecondary,
+                  backgroundColor: active ? ENCORE.accentPrimary : 'transparent',
+                  color: active ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
                   fontSize: 13,
-                  fontWeight: active ? 700 : 500,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                 }}
               >
@@ -368,9 +368,9 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           style={{
             margin: 0,
             color: ENCORE.textPrimary,
-            fontSize: isDesktop ? 34 : 26,
-            fontWeight: 800,
-            letterSpacing: '-0.03em',
+            fontSize: isDesktop ? 32 : 24,
+            fontWeight: 600,
+            letterSpacing: '-0.02em',
             lineHeight: 1.15,
           }}
         >
@@ -381,7 +381,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           <div
             style={{
               color: ENCORE.textSecondary,
-              fontSize: 12.5,
+              fontSize: 13,
               marginTop: 8,
             }}
           >
@@ -392,8 +392,8 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
         <p
           style={{
             margin: '16px 0 28px',
-            color: '#E5E5E5',
-            fontSize: 15,
+            color: ENCORE.textPrimary,
+            fontSize: 16,
             lineHeight: 1.65,
           }}
         >
@@ -407,7 +407,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
               key={sec.heading}
               style={{
                 borderTop: `1px solid ${ENCORE.borderSubtle}`,
-                paddingTop: 18,
+                paddingTop: 16,
               }}
             >
               <h2
@@ -415,7 +415,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                   margin: '0 0 8px',
                   color: ENCORE.textPrimary,
                   fontSize: 16,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   letterSpacing: '-0.01em',
                 }}
               >
@@ -443,25 +443,25 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           <section
             style={{
               marginTop: 28,
-              paddingTop: 22,
+              paddingTop: 24,
               borderTop: `1px solid ${ENCORE.borderSubtle}`,
             }}
           >
             <h2
               style={{
-                margin: '0 0 14px',
+                margin: '0 0 16px',
                 color: ENCORE.textPrimary,
                 fontSize: 16,
-                fontWeight: 700,
+                fontWeight: 600,
               }}
             >
-              Send a Message
+              Send a message
             </h2>
 
             {contactSent ? (
               <div
                 style={{
-                  padding: '16px 18px',
+                  padding: '16px 20px',
                   borderRadius: 8,
                   backgroundColor: ENCORE.bgElevated,
                   border: `1px solid ${ENCORE.borderSubtle}`,
@@ -469,15 +469,15 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
               >
                 <div
                   style={{
-                    color: ENCORE.accentGreen,
+                    color: ENCORE.stateSuccess,
                     fontSize: 14,
-                    fontWeight: 700,
+                    fontWeight: 600,
                     marginBottom: 4,
                   }}
                 >
-                  Message Sent
+                  Message sent
                 </div>
-                <div style={{ color: ENCORE.textSecondary, fontSize: 13.5 }}>
+                <div style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
                   Your message has been delivered to contact@taffarus.com.
                 </div>
                 <button
@@ -486,17 +486,17 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                   style={{
                     marginTop: 12,
                     height: 32,
-                    padding: '0 14px',
+                    padding: '0 16px',
                     borderRadius: 6,
                     border: `1px solid ${ENCORE.borderSubtle}`,
                     backgroundColor: 'transparent',
                     color: ENCORE.textPrimary,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  Send Another
+                  Send another
                 </button>
               </div>
             ) : (
@@ -518,6 +518,9 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                 >
                   <input
                     type="text"
+                    name="name"
+                    autoComplete="name"
+                    aria-label="Your name"
                     required
                     placeholder="Your name"
                     value={contactName}
@@ -529,12 +532,15 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                       border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
-                      fontSize: 13.5,
-                      outline: 'none',
+                      fontSize: 14,
                     }}
                   />
                   <input
                     type="email"
+                    name="email"
+                    autoComplete="email"
+                    spellCheck={false}
+                    aria-label="Your email"
                     required
                     placeholder="Your email"
                     value={contactEmail}
@@ -546,13 +552,15 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                       border: `1px solid ${ENCORE.borderSubtle}`,
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
-                      fontSize: 13.5,
-                      outline: 'none',
+                      fontSize: 14,
                     }}
                   />
                 </div>
                 <input
                   type="text"
+                  name="subject"
+                  autoComplete="off"
+                  aria-label="Subject (optional)"
                   placeholder="Subject (optional)"
                   value={contactSubject}
                   onChange={(e) => setContactSubject(e.target.value)}
@@ -563,30 +571,30 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                     border: `1px solid ${ENCORE.borderSubtle}`,
                     backgroundColor: ENCORE.bgElevated,
                     color: ENCORE.textPrimary,
-                    fontSize: 13.5,
-                    outline: 'none',
+                    fontSize: 14,
                   }}
                 />
                 <textarea
+                  name="message"
+                  aria-label="Your message"
                   required
                   rows={4}
-                  placeholder="Write your message..."
+                  placeholder="Write your message…"
                   value={contactMessage}
                   onChange={(e) => setContactMessage(e.target.value)}
                   style={{
-                    padding: '10px 12px',
+                    padding: '12px 12px',
                     borderRadius: 6,
                     border: `1px solid ${ENCORE.borderSubtle}`,
                     backgroundColor: ENCORE.bgElevated,
                     color: ENCORE.textPrimary,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontFamily: 'inherit',
                     resize: 'vertical',
-                    outline: 'none',
                   }}
                 />
                 {contactError ? (
-                  <div style={{ color: '#F15E6C', fontSize: 12.5 }}>
+                  <div role="alert" style={{ color: ENCORE.stateDanger, fontSize: 13 }}>
                     {contactError}
                   </div>
                 ) : null}
@@ -599,15 +607,15 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                       padding: '0 20px',
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: ENCORE.accentGreen,
-                      color: LAWAIH_TOKENS.bgVoid,
-                      fontSize: 13.5,
-                      fontWeight: 700,
-                      cursor: contactSending ? 'wait' : 'pointer',
-                      opacity: contactSending ? 0.7 : 1,
+                      backgroundColor: ENCORE.accentPrimary,
+                      color: ENCORE.accentOnPrimary,
+                      fontSize: 14,
+                      fontWeight: 600,
+                      cursor: contactSending ? 'not-allowed' : 'pointer',
+                      opacity: contactSending ? 0.5 : 1,
                     }}
                   >
-                    {contactSending ? 'Sending...' : 'Send Message'}
+                    {contactSending ? 'Sending…' : 'Send message'}
                   </button>
                 </div>
               </form>
@@ -630,10 +638,10 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           <a
             href="mailto:contact@taffarus.com"
             style={{
-              color: ENCORE.accentGreen,
-              fontSize: 13.5,
+              color: ENCORE.textPrimary,
+              fontSize: 14,
               fontWeight: 600,
-              textDecoration: 'none',
+              textDecoration: 'underline',
             }}
           >
             contact@taffarus.com
@@ -642,10 +650,10 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           <a
             href="mailto:report@zainaxes.com"
             style={{
-              color: ENCORE.accentGreen,
-              fontSize: 13.5,
+              color: ENCORE.textPrimary,
+              fontSize: 14,
               fontWeight: 600,
-              textDecoration: 'none',
+              textDecoration: 'underline',
             }}
           >
             report@zainaxes.com
@@ -657,7 +665,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
             rel="noopener noreferrer"
             style={{
               color: ENCORE.textPrimary,
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: 600,
               textDecoration: 'none',
             }}
@@ -675,14 +683,14 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                 padding: '0 16px',
                 borderRadius: 9999,
                 border: 'none',
-                backgroundColor: ENCORE.accentGreen,
-                color: LAWAIH_TOKENS.bgVoid,
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
-              Submit Report
+              Submit report
             </button>
           ) : null}
         </div>
@@ -701,7 +709,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           style={nativeStyles.backBtn}
           onPress={() => onNavigate('/')}
         >
-          <Ionicons name="arrow-back" size={18} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={18} color={ENCORE.textPrimary} />
           <Text style={nativeStyles.backText}>Home</Text>
         </TouchableOpacity>
       </View>
@@ -751,10 +759,10 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
 
       {page === 'contact' ? (
         <View style={nativeStyles.section}>
-          <Text style={nativeStyles.heading}>Send a Message</Text>
+          <Text style={nativeStyles.heading}>Send a message</Text>
           {contactSent ? (
             <View style={nativeStyles.sentBox}>
-              <Text style={nativeStyles.sentTitle}>Message Sent</Text>
+              <Text style={nativeStyles.sentTitle}>Message sent</Text>
               <Text style={nativeStyles.body}>
                 Your message has been delivered to contact@taffarus.com.
               </Text>
@@ -762,7 +770,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                 style={nativeStyles.secondaryBtn}
                 onPress={() => setContactSent(false)}
               >
-                <Text style={nativeStyles.secondaryBtnText}>Send Another</Text>
+                <Text style={nativeStyles.secondaryBtnText}>Send another</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -792,7 +800,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
               />
               <TextInput
                 style={nativeStyles.textarea}
-                placeholder="Write your message..."
+                placeholder="Write your message…"
                 placeholderTextColor={ENCORE.textSubdued}
                 multiline
                 value={contactMessage}
@@ -807,9 +815,9 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                 disabled={contactSending}
               >
                 {contactSending ? (
-                  <ActivityIndicator color="#000" />
+                  <ActivityIndicator color={ENCORE.accentOnPrimary} />
                 ) : (
-                  <Text style={nativeStyles.reportBtnText}>Send Message</Text>
+                  <Text style={nativeStyles.reportBtnText}>Send message</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -838,7 +846,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
             style={nativeStyles.reportBtn}
             onPress={() => openReportModal(null)}
           >
-            <Text style={nativeStyles.reportBtnText}>Submit Report</Text>
+            <Text style={nativeStyles.reportBtnText}>Submit report</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -856,12 +864,12 @@ const nativeStyles = StyleSheet.create({
     paddingBottom: 120,
   },
   topBar: {
-    marginBottom: 14,
+    marginBottom: 16,
   },
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
     alignSelf: 'flex-start',
   },
   backText: {
@@ -875,12 +883,12 @@ const nativeStyles = StyleSheet.create({
   },
   tabBtn: {
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: 6,
     backgroundColor: ENCORE.bgElevated,
   },
   tabBtnActive: {
-    backgroundColor: ENCORE.accentGreen,
+    backgroundColor: ENCORE.accentPrimary,
   },
   tabText: {
     color: ENCORE.textSecondary,
@@ -888,76 +896,76 @@ const nativeStyles = StyleSheet.create({
     fontWeight: '600',
   },
   tabTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: ENCORE.accentOnPrimary,
+    fontWeight: '600',
   },
   title: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 26,
-    fontWeight: '800',
-    marginTop: 6,
+    fontSize: 24,
+    fontWeight: '700',
+    marginTop: 8,
   },
   updated: {
     color: ENCORE.textSecondary,
     fontSize: 12,
-    marginTop: 6,
+    marginTop: 8,
   },
   lead: {
-    color: '#E5E5E5',
-    fontSize: 14.5,
+    color: ENCORE.textPrimary,
+    fontSize: 14,
     lineHeight: 22,
-    marginTop: 14,
+    marginTop: 16,
     marginBottom: 20,
   },
   section: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: ENCORE.borderSubtle,
     paddingTop: 16,
-    marginBottom: 18,
+    marginBottom: 16,
   },
   heading: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 15.5,
-    fontWeight: '700',
-    marginBottom: 6,
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 8,
   },
   body: {
     color: ENCORE.textSecondary,
-    fontSize: 13.5,
-    lineHeight: 21,
+    fontSize: 14,
+    lineHeight: 20,
     marginTop: 4,
   },
   linksBox: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
-    paddingTop: 18,
-    gap: 10,
+    borderTopColor: ENCORE.borderSubtle,
+    paddingTop: 16,
+    gap: 12,
   },
   link: {
-    color: ENCORE.accentGreen,
+    color: ENCORE.textPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
   linkWhite: {
-    color: '#FFFFFF',
+    color: ENCORE.textPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
   reportBtn: {
     marginTop: 8,
-    backgroundColor: ENCORE.accentGreen,
-    borderRadius: 999,
-    paddingVertical: 11,
+    backgroundColor: ENCORE.accentPrimary,
+    borderRadius: 9999,
+    paddingVertical: 12,
     alignItems: 'center',
   },
   reportBtnText: {
-    color: LAWAIH_TOKENS.bgVoid,
+    color: ENCORE.accentOnPrimary,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   formBox: {
-    gap: 10,
-    marginTop: 6,
+    gap: 12,
+    marginTop: 8,
   },
   input: {
     backgroundColor: ENCORE.bgElevated,
@@ -967,7 +975,7 @@ const nativeStyles = StyleSheet.create({
     height: 42,
     fontSize: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: ENCORE.borderSubtle,
   },
   textarea: {
     backgroundColor: ENCORE.bgElevated,
@@ -978,37 +986,37 @@ const nativeStyles = StyleSheet.create({
     textAlignVertical: 'top',
     fontSize: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: ENCORE.borderSubtle,
   },
   errorText: {
-    color: '#F15E6C',
-    fontSize: 12.5,
+    color: ENCORE.stateDanger,
+    fontSize: 13,
   },
   sentBox: {
     backgroundColor: ENCORE.bgElevated,
     borderRadius: 8,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: ENCORE.borderSubtle,
   },
   sentTitle: {
-    color: ENCORE.accentGreen,
+    color: ENCORE.stateSuccess,
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     marginBottom: 4,
   },
   secondaryBtn: {
-    marginTop: 10,
+    marginTop: 12,
     alignSelf: 'flex-start',
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
+    borderColor: ENCORE.borderHover,
   },
   secondaryBtnText: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '600',
   },
 });

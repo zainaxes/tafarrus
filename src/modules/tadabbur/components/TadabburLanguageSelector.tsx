@@ -8,6 +8,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import type { TadabburLanguageCode } from '../language/tadabburLanguageRegistry';
 import type { TadabburColorScheme } from '../tadabburState';
@@ -102,16 +103,16 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
     };
   }, []);
 
-  const isLight = theme === 'light';
-  const canvasBg = isLight ? '#FAF9F6' : '#141416';
-  const panelBg = isLight ? '#FFFFFF' : '#162424';
-  const cardBg = isLight ? '#F7F5F0' : '#121E1E';
-  const cardHoverBg = isLight ? '#EFECE4' : '#1B2D2D';
-  const borderCol = isLight ? 'rgba(52, 136, 136, 0.25)' : 'rgba(52, 136, 136, 0.34)';
-  const subtleBorder = isLight ? 'rgba(17, 18, 18, 0.10)' : 'rgba(255, 255, 255, 0.09)';
-  const headingCol = isLight ? '#132020' : '#F2EFE9';
-  const subtitleCol = isLight ? '#516060' : '#A6B6B6';
-  const goldAccent = isLight ? '#9E7830' : '#C9AA6E';
+  void theme;
+  const canvasBg = ENCORE.bgCanvas;
+  const panelBg = ENCORE.bgElevated;
+  const cardBg = ENCORE.bgSurface;
+  const cardHoverBg = ENCORE.bgSurfaceHover;
+  const borderCol = ENCORE.borderStrong;
+  const subtleBorder = ENCORE.borderSubtle;
+  const headingCol = ENCORE.textPrimary;
+  const subtitleCol = ENCORE.textSecondary;
+  const crestStroke = ENCORE.textSecondary;
 
   const handlePick = (code: TadabburLanguageCode) => {
     if (fadingOut) return;
@@ -145,26 +146,26 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
         padding: 'clamp(16px, 4vw, 36px) clamp(14px, 3vw, 24px)',
         boxSizing: 'border-box',
         opacity: fadingOut ? 0 : 1,
-        transition: 'opacity 200ms ease-out',
+        transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
       }}
     >
       <style>{`
         .tadabbur-lang-gate-panel {
           width: 100%;
           max-width: 780px;
-          border-radius: 14px;
+          border-radius: 12px;
           padding: clamp(22px, 3.6vw, 36px) clamp(18px, 3.2vw, 32px);
           box-sizing: border-box;
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 22px;
+          gap: 24px;
         }
         .tadabbur-lang-gate-grid {
           width: 100%;
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 10px;
+          gap: 12px;
         }
         .tadabbur-lang-option-btn {
           display: flex;
@@ -173,20 +174,20 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
           justify-content: center;
           gap: 4px;
           min-height: 70px;
-          padding: 12px 10px;
-          border-radius: 10px;
+          padding: 12px;
+          border-radius: 8px;
           cursor: pointer;
           text-align: center;
-          transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), transform 180ms cubic-bezier(0.2, 0, 0, 1);
           box-sizing: border-box;
         }
         .tadabbur-lang-option-btn:hover {
           background-color: ${cardHoverBg} !important;
-          border-color: rgba(52, 136, 136, 0.72) !important;
+          border-color: ${ENCORE.borderHover} !important;
           transform: translateY(-2px);
         }
         .tadabbur-lang-option-btn:focus-visible {
-          outline: 2px solid #348888;
+          outline: 2px solid ${ENCORE.borderFocus};
           outline-offset: 2px;
         }
         @media (max-width: 640px) {
@@ -196,7 +197,7 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
           }
           .tadabbur-lang-option-btn {
             min-height: 64px;
-            padding: 10px 8px;
+            padding: 12px 8px;
           }
         }
       `}</style>
@@ -206,9 +207,7 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
         style={{
           backgroundColor: panelBg,
           border: `1px solid ${borderCol}`,
-          boxShadow: isLight
-            ? '0 14px 36px rgba(17, 24, 24, 0.08)'
-            : '0 22px 48px rgba(0, 0, 0, 0.42)',
+          boxShadow: ENCORE.shadowLg,
         }}
       >
         <div
@@ -216,17 +215,17 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: 10,
+            gap: 8,
             textAlign: 'center',
             maxWidth: 520,
           }}
         >
-          <ClassicalCrestSvg stroke={goldAccent} />
+          <ClassicalCrestSvg stroke={crestStroke} />
           <h1
             style={{
               margin: 0,
-              fontSize: 'clamp(20px, 2.8vw, 25px)',
-              fontWeight: 700,
+              fontSize: 'clamp(20px, 2.8vw, 24px)',
+              fontWeight: 600,
               letterSpacing: '-0.015em',
               color: headingCol,
               lineHeight: 1.25,
@@ -237,7 +236,7 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
           <p
             style={{
               margin: 0,
-              fontSize: 13.5,
+              fontSize: 14,
               lineHeight: 1.5,
               color: subtitleCol,
             }}
@@ -263,9 +262,9 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
                 onClick={() => handlePick(item.code)}
                 className="tadabbur-lang-option-btn"
                 style={{
-                  backgroundColor: isPicked ? 'rgba(52, 136, 136, 0.16)' : cardBg,
+                  backgroundColor: isPicked ? ENCORE.bgSurfaceHover : cardBg,
                   border: isPicked
-                    ? '1px solid #348888'
+                    ? `1px solid ${ENCORE.accentPrimary}`
                     : `1px solid ${subtleBorder}`,
                 }}
               >
@@ -274,7 +273,7 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
                   lang={item.code}
                   style={{
                     fontFamily: item.fontFamily,
-                    fontSize: item.dir === 'rtl' ? 18 : 15,
+                    fontSize: item.dir === 'rtl' ? 18 : 16,
                     fontWeight: 600,
                     color: headingCol,
                     lineHeight: item.script === 'nastaleeq' ? 1.55 : 1.25,
@@ -284,7 +283,7 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
                 </span>
                 <span
                   style={{
-                    fontSize: 11.5,
+                    fontSize: 12,
                     color: subtitleCol,
                     letterSpacing: '0.01em',
                   }}
@@ -327,13 +326,13 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
 
   if (!open) return null;
 
-  const isLight = theme === 'light';
-  const surfaceBg = isLight ? '#FFFFFF' : '#162424';
-  const itemBg = isLight ? '#F7F5F0' : '#111D1D';
-  const borderCol = isLight ? 'rgba(52, 136, 136, 0.28)' : 'rgba(52, 136, 136, 0.35)';
-  const subtleBorder = isLight ? 'rgba(17, 18, 18, 0.10)' : 'rgba(255, 255, 255, 0.08)';
-  const textPrimary = isLight ? '#132020' : '#F2EFE9';
-  const textMuted = isLight ? '#586666' : '#9AA9A9';
+  void theme;
+  const surfaceBg = ENCORE.bgFlyout;
+  const itemBg = ENCORE.bgSurface;
+  const borderCol = ENCORE.borderStrong;
+  const subtleBorder = ENCORE.borderSubtle;
+  const textPrimary = ENCORE.textPrimary;
+  const textMuted = ENCORE.textSecondary;
 
   return (
     <div
@@ -347,7 +346,7 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 1400,
-        backgroundColor: 'rgba(8, 12, 12, 0.72)',
+        backgroundColor: ENCORE.bgOverlay,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -364,11 +363,12 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
           maxHeight: '84vh',
           backgroundColor: surfaceBg,
           border: `1px solid ${borderCol}`,
-          borderRadius: 14,
+          borderRadius: 12,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: '0 24px 56px rgba(0, 0, 0, 0.48)',
+          overscrollBehavior: 'contain',
+          boxShadow: ENCORE.shadowLg,
         }}
       >
         <div
@@ -376,26 +376,23 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '15px 18px',
+            padding: 16,
             borderBottom: `1px solid ${subtleBorder}`,
             gap: 12,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <GlobeOutlineSvg color="#348888" size={16} />
-            <span style={{ fontSize: 15, fontWeight: 700, color: textPrimary }}>
-              {dict.changeLanguage}
-            </span>
-          </div>
+          <span style={{ fontSize: 16, fontWeight: 600, color: textPrimary }}>
+            {dict.changeLanguage}
+          </span>
           <button
             type="button"
             data-testid="tadabbur-lang-modal-close"
-            aria-label={dict.back}
+            aria-label={dict.close}
             onClick={onClose}
             style={{
               height: 30,
-              padding: '0 10px',
-              borderRadius: 7,
+              padding: '0 12px',
+              borderRadius: 6,
               border: `1px solid ${subtleBorder}`,
               backgroundColor: 'transparent',
               color: textMuted,
@@ -410,7 +407,7 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
 
         <div
           style={{
-            padding: 14,
+            padding: 16,
             overflowY: 'auto',
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(146px, 1fr))',
@@ -433,10 +430,10 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 8,
-                  padding: '10px 12px',
-                  borderRadius: 9,
-                  backgroundColor: active ? 'rgba(52, 136, 136, 0.18)' : itemBg,
-                  border: active ? '1px solid #348888' : `1px solid ${subtleBorder}`,
+                  padding: 12,
+                  borderRadius: 8,
+                  backgroundColor: active ? ENCORE.bgSurfaceHover : itemBg,
+                  border: active ? `1px solid ${ENCORE.accentPrimary}` : `1px solid ${subtleBorder}`,
                   cursor: 'pointer',
                   textAlign: 'start',
                 }}
@@ -455,11 +452,11 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
                   >
                     {item.nativeName}
                   </span>
-                  <span style={{ fontSize: 11.5, color: textMuted }}>
+                  <span style={{ fontSize: 12, color: textMuted }}>
                     {item.englishName}
                   </span>
                 </div>
-                {active ? <CheckMarkSvg color="#348888" /> : null}
+                {active ? <CheckMarkSvg color={ENCORE.accentPrimary} /> : null}
               </button>
             );
           })}
@@ -481,13 +478,13 @@ export const TadabburProfileLanguageCard: React.FC = () => {
       data-testid="profile-reading-language-card"
       aria-label="Reading Language Preferences"
       style={{
-        backgroundColor: '#141416',
-        border: '1px solid rgba(52, 136, 136, 0.28)',
+        backgroundColor: ENCORE.bgSurface,
+        border: `1px solid ${ENCORE.borderSubtle}`,
         borderRadius: 16,
         padding: 20,
         display: 'flex',
         flexDirection: 'column',
-        gap: 14,
+        gap: 16,
       }}
     >
       <div
@@ -500,22 +497,22 @@ export const TadabburProfileLanguageCard: React.FC = () => {
         }}
       >
         <div>
-          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>
-            Tadabbur Reading Language
+          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: ENCORE.textPrimary }}>
+            Tadabbur reading language
           </h2>
-          <p style={{ margin: '4px 0 0', fontSize: 12.5, color: '#8E9696' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: ENCORE.textSecondary }}>
             Applies across Quran, Ahadith, Fiqh, Ibadah, Names &amp; Books.
           </p>
         </div>
         <span
           data-testid="profile-reading-language-current"
           style={{
-            padding: '4px 10px',
+            padding: '4px 12px',
             borderRadius: 8,
-            backgroundColor: 'rgba(52, 136, 136, 0.16)',
-            border: '1px solid rgba(52, 136, 136, 0.45)',
-            color: '#9ED4D4',
-            fontSize: 12.5,
+            backgroundColor: ENCORE.bgSurfaceHover,
+            border: `1px solid ${ENCORE.borderStrong}`,
+            color: ENCORE.textPrimary,
+            fontSize: 13,
             fontWeight: 600,
           }}
         >
@@ -542,36 +539,36 @@ export const TadabburProfileLanguageCard: React.FC = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 6,
-                padding: '9px 11px',
-                borderRadius: 9,
-                backgroundColor: active ? 'rgba(52, 136, 136, 0.18)' : '#1B1D20',
+                gap: 8,
+                padding: '8px 12px',
+                borderRadius: 8,
+                backgroundColor: active ? ENCORE.bgSurfaceHover : ENCORE.bgElevated,
                 border: active
-                  ? '1px solid #348888'
-                  : '1px solid rgba(255,255,255,0.08)',
+                  ? `1px solid ${ENCORE.accentPrimary}`
+                  : `1px solid ${ENCORE.borderSubtle}`,
                 cursor: 'pointer',
                 textAlign: 'left',
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                 <span
                   dir={item.dir}
                   lang={item.code}
                   style={{
                     fontFamily: item.fontFamily,
-                    fontSize: item.dir === 'rtl' ? 15 : 13.5,
+                    fontSize: item.dir === 'rtl' ? 16 : 14,
                     fontWeight: 600,
-                    color: '#F4F4F5',
+                    color: ENCORE.textPrimary,
                     lineHeight: item.script === 'nastaleeq' ? 1.45 : 1.25,
                   }}
                 >
                   {item.nativeName}
                 </span>
-                <span style={{ fontSize: 11, color: '#8E9696' }}>
+                <span style={{ fontSize: 11, color: ENCORE.textSecondary }}>
                   {item.englishName}
                 </span>
               </div>
-              {active ? <CheckMarkSvg color="#348888" /> : null}
+              {active ? <CheckMarkSvg color={ENCORE.accentPrimary} /> : null}
             </button>
           );
         })}

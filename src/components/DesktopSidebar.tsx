@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors } from '../constants';
 import { useLawaih } from '../context/LawaihContext';
 import { CompanionRoute } from '../screens/LibraryScreen';
 import { LAWAIH_TOKENS } from '../theme/tokens';
@@ -84,10 +83,14 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.brandTitle}>Taffarus</Text>
-          <Text style={styles.brandSub}>100% Free · Halal</Text>
         </View>
-        <TouchableOpacity onPress={openSettings} style={styles.settingsBtn}>
-          <Ionicons name="settings-outline" size={19} color={colors.greyInactive} />
+        <TouchableOpacity
+          onPress={openSettings}
+          style={styles.settingsBtn}
+          accessibilityLabel="Settings"
+          accessibilityRole="button"
+        >
+          <Ionicons name="settings-outline" size={19} color={LAWAIH_TOKENS.textSubdued} />
         </TouchableOpacity>
       </View>
 
@@ -105,7 +108,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
               <Ionicons
                 name={active ? item.iconActive : item.icon}
                 size={21}
-                color={active ? colors.white : colors.greyInactive}
+                color={active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued}
               />
               <Text style={[styles.navLabel, active && styles.navLabelActive]}>
                 {item.label}
@@ -117,27 +120,27 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
       <View style={styles.divider} />
 
-      <Text style={styles.sectionHeader}>COMPANION</Text>
+      <Text style={styles.sectionHeader}>Companion</Text>
       <View style={styles.navBlock}>
         <TouchableOpacity
           style={styles.compItem}
           onPress={() => onOpenCompanion('salah')}
         >
-          <Ionicons name="compass-outline" size={17} color={colors.greyInactive} />
+          <Ionicons name="compass-outline" size={17} color={LAWAIH_TOKENS.textSubdued} />
           <Text style={styles.compLabel}>Salah & Qibla</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.compItem}
           onPress={() => onOpenCompanion('tasbih')}
         >
-          <Ionicons name="radio-button-on-outline" size={17} color={colors.greyInactive} />
+          <Ionicons name="radio-button-on-outline" size={17} color={LAWAIH_TOKENS.textSubdued} />
           <Text style={styles.compLabel}>Digital Tasbih</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.compItem}
           onPress={() => onOpenCompanion('hijri')}
         >
-          <Ionicons name="calendar-outline" size={17} color={colors.greyInactive} />
+          <Ionicons name="calendar-outline" size={17} color={LAWAIH_TOKENS.textSubdued} />
           <Text style={styles.compLabel}>Hijri Calendar</Text>
         </TouchableOpacity>
       </View>
@@ -145,7 +148,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       <View style={styles.divider} />
 
       {/* Dynamic Categories */}
-      <Text style={styles.sectionHeader}>CATEGORIES</Text>
+      <Text style={styles.sectionHeader}>Categories</Text>
       <ScrollView style={styles.catScroll} showsVerticalScrollIndicator={false}>
         <TouchableOpacity
           style={styles.catItem}
@@ -188,7 +191,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         style={styles.downloadAppBtn}
         onPress={() => Linking.openURL('https://store.zainaxes.com/app/lawaih')}
       >
-        <Ionicons name="phone-portrait-outline" size={16} color="#000" />
+        <Ionicons name="phone-portrait-outline" size={16} color={LAWAIH_TOKENS.accentOnPrimary} />
         <Text style={styles.downloadAppText}>Download Android APK</Text>
       </TouchableOpacity>
 
@@ -197,11 +200,11 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
         <View
           style={[
             styles.statusDot,
-            { backgroundColor: isOnline ? colors.brandPrimary : colors.goldAccent },
+            { backgroundColor: isOnline ? LAWAIH_TOKENS.stateSuccess : LAWAIH_TOKENS.stateWarning },
           ]}
         />
         <Text style={styles.statusText}>
-          {isOnline ? 'Connected · Free Forever' : 'Offline Mode Active'}
+          {isOnline ? 'Online' : 'Offline'}
         </Text>
       </View>
     </View>
@@ -213,7 +216,7 @@ const styles = StyleSheet.create({
     width: 256,
     backgroundColor: LAWAIH_TOKENS.bgVoid,
     paddingTop: 20,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingBottom: 16,
     borderRightWidth: 1,
     borderRightColor: LAWAIH_TOKENS.borderSubtle,
@@ -221,15 +224,15 @@ const styles = StyleSheet.create({
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 6,
-    marginBottom: 18,
+    gap: 8,
+    paddingHorizontal: 8,
+    marginBottom: 16,
   },
   logoFrame: {
     width: 42,
     height: 42,
-    borderRadius: 10,
-    backgroundColor: '#141414',
+    borderRadius: 8,
+    backgroundColor: LAWAIH_TOKENS.bgSurface,
     padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
@@ -239,27 +242,22 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   brandTitle: {
-    color: colors.white,
-    fontSize: 19,
-    fontWeight: '800',
+    color: LAWAIH_TOKENS.textPrimary,
+    fontSize: 20,
+    fontWeight: '600',
     letterSpacing: 0.3,
   },
-  brandSub: {
-    color: colors.brandPrimary,
-    fontSize: 11,
-    fontWeight: '600',
-  },
   settingsBtn: {
-    padding: 6,
+    padding: 8,
   },
   navBlock: {
-    gap: 3,
+    gap: 4,
   },
   navItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingVertical: 9,
+    gap: 12,
+    paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 8,
   },
@@ -267,79 +265,79 @@ const styles = StyleSheet.create({
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
   },
   navLabel: {
-    color: colors.greyInactive,
+    color: LAWAIH_TOKENS.textSubdued,
     fontSize: 14,
     fontWeight: '600',
   },
   navLabelActive: {
-    color: colors.white,
+    color: LAWAIH_TOKENS.textPrimary,
   },
   compItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 7,
+    paddingVertical: 8,
     paddingHorizontal: 12,
   },
   compLabel: {
-    color: colors.greyLight,
+    color: LAWAIH_TOKENS.textSecondary,
     fontSize: 13,
     fontWeight: '600',
   },
   divider: {
     height: 1,
-    backgroundColor: LAWAIH_TOKENS.bgElevated,
+    backgroundColor: LAWAIH_TOKENS.borderSubtle,
     marginVertical: 12,
   },
   sectionHeader: {
-    color: colors.greyInactive,
+    color: LAWAIH_TOKENS.textSubdued,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 1.1,
-    paddingHorizontal: 10,
-    marginBottom: 6,
+    paddingHorizontal: 12,
+    marginBottom: 8,
   },
   catScroll: {
     flex: 1,
   },
   catItem: {
-    paddingVertical: 7,
-    paddingHorizontal: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
     borderRadius: 6,
   },
   catText: {
-    color: colors.greyInactive,
+    color: LAWAIH_TOKENS.textSubdued,
     fontSize: 13,
     fontWeight: '500',
   },
   catTextActive: {
-    color: colors.brandPrimary,
-    fontWeight: '700',
+    color: LAWAIH_TOKENS.textPrimary,
+    fontWeight: '600',
   },
   downloadAppBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: colors.brandPrimary,
-    paddingVertical: 9,
-    borderRadius: 20,
-    marginTop: 10,
+    backgroundColor: LAWAIH_TOKENS.accentPrimary,
+    paddingVertical: 8,
+    borderRadius: 9999,
+    marginTop: 12,
   },
   downloadAppText: {
-    color: '#000',
-    fontSize: 12.5,
-    fontWeight: '800',
+    color: LAWAIH_TOKENS.accentOnPrimary,
+    fontSize: 13,
+    fontWeight: '600',
   },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#161616',
-    paddingVertical: 9,
+    backgroundColor: LAWAIH_TOKENS.bgSurface,
+    paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 8,
-    marginTop: 10,
+    marginTop: 12,
   },
   statusDot: {
     width: 8,
@@ -347,7 +345,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   statusText: {
-    color: colors.greyLight,
+    color: LAWAIH_TOKENS.textSecondary,
     fontSize: 12,
     fontWeight: '500',
   },

@@ -140,7 +140,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
     setSaving(false);
 
     if (res.error || !res.profile) {
-      setError(res.error || 'Could not save your Creator profile. Please try again.');
+      setError(res.error || 'Could not save your creator profile. Please try again.');
       return;
     }
     onCompleted(res.profile);
@@ -168,15 +168,15 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
           height: 68,
           padding: '0 24px',
           backgroundColor: LAWAIH_TOKENS.bgVoid,
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
+          borderBottom: `1px solid ${ENCORE.borderSubtle}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <LawaihMarkSvg size={26} />
-          <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: '-0.03em' }}>
+          <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em' }}>
             Taffarus for Creators
           </span>
         </div>
@@ -187,7 +187,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
             background: 'transparent',
             border: 'none',
             color: ENCORE.textSecondary,
-            fontSize: 13.5,
+            fontSize: 14,
             fontWeight: 600,
             cursor: 'pointer',
           }}
@@ -198,25 +198,13 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
 
       <main style={{ flex: 1, padding: '44px 20px 80px' }}>
         <div style={{ maxWidth: 660, margin: '0 auto' }}>
-          <div
-            style={{
-              color: ENCORE.accentGreen,
-              fontSize: 12,
-              fontWeight: 800,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              marginBottom: 10,
-            }}
-          >
-            Step 1 of 1 · Public Creator Identity
-          </div>
           <h1
             style={{
-              margin: '0 0 10px',
-              fontSize: 34,
-              lineHeight: 1.12,
-              fontWeight: 800,
-              letterSpacing: '-0.035em',
+              margin: '0 0 12px',
+              fontSize: 32,
+              lineHeight: 1.15,
+              fontWeight: 700,
+              letterSpacing: '-0.02em',
             }}
           >
             Claim your scholar & creator profile
@@ -225,24 +213,24 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
             style={{
               margin: '0 0 32px',
               color: ENCORE.textSecondary,
-              fontSize: 15,
+              fontSize: 14,
               lineHeight: 1.6,
             }}
           >
-            This profile appears live on <strong style={{ color: LAWAIH_TOKENS.textPrimary }}>taffarus.com</strong> using Taffarus&apos;s exact public scholar layout. You can edit it anytime from Studio.
+            This profile appears on <strong style={{ color: LAWAIH_TOKENS.textPrimary }}>taffarus.com</strong>. You can edit it anytime from Studio.
           </p>
 
           {error ? (
             <div
               role="alert"
               style={{
-                marginBottom: 22,
-                padding: '12px 14px',
+                marginBottom: 24,
+                padding: '12px 16px',
                 borderRadius: 8,
-                backgroundColor: 'rgba(233, 20, 41, 0.14)',
-                border: '1px solid rgba(233, 20, 41, 0.5)',
-                color: '#FFD2D6',
-                fontSize: 13.5,
+                backgroundColor: ENCORE.stateDangerSurface,
+                border: `1px solid ${ENCORE.stateDanger}`,
+                color: ENCORE.stateDanger,
+                fontSize: 14,
               }}
             >
               {error}
@@ -255,14 +243,14 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 borderRadius: 12,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: `1px solid ${ENCORE.borderSubtle}`,
                 padding: 20,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 18,
+                gap: 16,
               }}
             >
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 18 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
                 <div
                   style={{
                     width: 96,
@@ -273,7 +261,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    border: '1px solid rgba(255,255,255,0.12)',
+                    border: `1px solid ${ENCORE.borderSubtle}`,
                     flexShrink: 0,
                   }}
                 >
@@ -284,34 +272,32 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   ) : (
-                    <Ionicons name="person-outline" size={38} color={ENCORE.textSubdued} />
+                    <Ionicons name="person-outline" size={38} color={ENCORE.textSubdued} aria-hidden={true} />
                   )}
                 </div>
 
                 <div style={{ flex: 1, minWidth: 220 }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>
                     Profile portrait (1:1)
                   </div>
                   <div style={{ fontSize: 13, color: ENCORE.textSecondary, marginBottom: 12 }}>
-                    Auto-resized to 512×512 WebP (≤ 200 KB) in your browser.
+                    Auto-resized to 512×512 WebP (≤ 200 KB).
                   </div>
                   <label
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 8,
                       height: 36,
                       padding: '0 16px',
                       borderRadius: 9999,
                       border: `1px solid ${ENCORE.borderStrong}`,
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: 13.5,
-                      fontWeight: 700,
+                      fontSize: 14,
+                      fontWeight: 600,
                       cursor: uploadingAvatar ? 'wait' : 'pointer',
                     }}
                   >
-                    <Ionicons name="cloud-upload-outline" size={16} color="#FFFFFF" />
-                    <span>{uploadingAvatar ? 'Compressing WebP...' : avatarUrl ? 'Replace portrait' : 'Upload portrait'}</span>
+                    <span>{uploadingAvatar ? 'Compressing WebP…' : avatarUrl ? 'Replace portrait' : 'Upload portrait'}</span>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
@@ -323,31 +309,31 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
               </div>
 
               {/* Optional Header Banner */}
-              <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+              <div style={{ borderTop: `1px solid ${ENCORE.borderSubtle}`, paddingTop: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>Header banner (optional)</div>
-                    <div style={{ fontSize: 12.5, color: ENCORE.textSecondary }}>
-                      1600×400 WebP (≤ 350 KB) displayed subtly behind your scholar header.
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>Header banner (optional)</div>
+                    <div style={{ fontSize: 12, color: ENCORE.textSecondary }}>
+                      1600×400 WebP (≤ 350 KB) behind your scholar header.
                     </div>
                   </div>
                   <label
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 6,
+                      gap: 8,
                       height: 34,
-                      padding: '0 14px',
+                      padding: '0 16px',
                       borderRadius: 9999,
                       border: `1px solid ${ENCORE.borderStrong}`,
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: 12.5,
-                      fontWeight: 700,
+                      fontSize: 12,
+                      fontWeight: 600,
                       cursor: uploadingBanner ? 'wait' : 'pointer',
                       flexShrink: 0,
                     }}
                   >
-                    <span>{uploadingBanner ? 'Uploading...' : bannerUrl ? 'Change' : 'Add banner'}</span>
+                    <span>{uploadingBanner ? 'Uploading…' : bannerUrl ? 'Change' : 'Add banner'}</span>
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
@@ -369,17 +355,19 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
             </div>
 
             {/* Display Name & Public URL */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div>
                 <label
                   htmlFor="onboarding-display-name"
-                  style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 700 }}
+                  style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}
                 >
                   Public display name
                 </label>
                 <input
                   id="onboarding-display-name"
+                  name="display_name"
                   type="text"
+                  autoComplete="name"
                   required
                   minLength={2}
                   maxLength={80}
@@ -390,12 +378,12 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                   style={{
                     width: '100%',
                     height: 48,
-                    padding: '0 14px',
+                    padding: '0 16px',
                     borderRadius: 6,
                     border: `1px solid ${ENCORE.borderStrong}`,
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
                     color: LAWAIH_TOKENS.textPrimary,
-                    fontSize: 15,
+                    fontSize: 16,
                     boxSizing: 'border-box',
                   }}
                 />
@@ -404,7 +392,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
               <div>
                 <label
                   htmlFor="onboarding-slug"
-                  style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 700 }}
+                  style={{ display: 'block', marginBottom: 8, fontSize: 14, fontWeight: 600 }}
                 >
                   Permanent Taffarus URL
                 </label>
@@ -416,9 +404,9 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                     borderRadius: 6,
                     border:
                       slugStatus.available === false
-                        ? `1px solid ${ENCORE.accentLive}`
+                        ? `1px solid ${ENCORE.stateDanger}`
                         : slugStatus.available === true
-                        ? `1px solid ${ENCORE.accentGreen}`
+                        ? `1px solid ${ENCORE.stateSuccess}`
                         : `1px solid ${ENCORE.borderStrong}`,
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
                     overflow: 'hidden',
@@ -428,8 +416,8 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                     style={{
                       padding: '0 12px',
                       color: ENCORE.textSubdued,
-                      fontSize: 13.5,
-                      borderRight: '1px solid rgba(255,255,255,0.08)',
+                      fontSize: 14,
+                      borderRight: `1px solid ${ENCORE.borderSubtle}`,
                       height: '100%',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -440,7 +428,10 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                   </span>
                   <input
                     id="onboarding-slug"
+                    name="slug"
                     type="text"
+                    autoComplete="off"
+                    spellCheck={false}
                     required
                     value={slug}
                     onChange={(e) => {
@@ -454,23 +445,22 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                       height: '100%',
                       padding: '0 12px',
                       border: 'none',
-                      outline: 'none',
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: 14.5,
+                      fontSize: 14,
                       fontWeight: 600,
                     }}
                   />
                 </div>
-                <div style={{ marginTop: 6, fontSize: 12.5, minHeight: 18 }}>
+                <div style={{ marginTop: 8, fontSize: 12, minHeight: 18 }}>
                   {slugStatus.checking ? (
-                    <span style={{ color: ENCORE.textSecondary }}>Checking availability...</span>
+                    <span style={{ color: ENCORE.textSecondary }}>Checking availability…</span>
                   ) : slugStatus.available === true ? (
-                    <span style={{ color: ENCORE.accentGreen, fontWeight: 600 }}>
+                    <span style={{ color: ENCORE.stateSuccess, fontWeight: 600 }}>
                       Available · https://taffarus.com/scholar/{cleanSlugPreview}
                     </span>
                   ) : slugStatus.available === false ? (
-                    <span style={{ color: '#FF7C88', fontWeight: 600 }}>
+                    <span style={{ color: ENCORE.stateDanger, fontWeight: 600 }}>
                       {slugStatus.reason || 'Unavailable slug.'}
                     </span>
                   ) : (
@@ -483,26 +473,27 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
 
               {/* Creator Type */}
               <div>
-                <div style={{ marginBottom: 10, fontSize: 14, fontWeight: 700 }}>
+                <div style={{ marginBottom: 12, fontSize: 14, fontWeight: 600 }}>
                   Creator role
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {CREATOR_TYPES.map((roleOpt) => {
                     const active = creatorType === roleOpt;
                     return (
                       <button
                         key={roleOpt}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => setCreatorType(roleOpt)}
                         style={{
                           height: 40,
                           padding: '0 16px',
                           borderRadius: 9999,
-                          border: active ? `1.5px solid ${ENCORE.accentGreen}` : `1px solid ${ENCORE.borderStrong}`,
-                          backgroundColor: active ? 'rgba(52, 136, 136,0.14)' : LAWAIH_TOKENS.bgEditorial,
-                          color: active ? '#FFFFFF' : ENCORE.textSecondary,
-                          fontSize: 13.5,
-                          fontWeight: 700,
+                          border: active ? `1.5px solid ${ENCORE.accentPrimary}` : `1px solid ${ENCORE.borderStrong}`,
+                          backgroundColor: active ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgEditorial,
+                          color: active ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
+                          fontSize: 14,
+                          fontWeight: 600,
                           cursor: 'pointer',
                         }}
                       >
@@ -516,27 +507,28 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
               {/* Bio */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <label htmlFor="onboarding-bio" style={{ fontSize: 14, fontWeight: 700 }}>
+                  <label htmlFor="onboarding-bio" style={{ fontSize: 14, fontWeight: 600 }}>
                     Short biography (English, Arabic, or Urdu)
                   </label>
-                  <span style={{ fontSize: 12, color: ENCORE.textSubdued }}>{bio.length}/500</span>
+                  <span style={{ fontSize: 12, color: ENCORE.textSubdued, fontVariantNumeric: 'tabular-nums' }}>{bio.length}/500</span>
                 </div>
                 <textarea
                   id="onboarding-bio"
+                  name="bio"
                   rows={4}
                   maxLength={500}
                   dir="auto"
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder="Share your background, tradition, institution, or publishing focus..."
+                  placeholder="Share your background, tradition, institution, or publishing focus…"
                   style={{
                     width: '100%',
-                    padding: 14,
+                    padding: 12,
                     borderRadius: 6,
                     border: `1px solid ${ENCORE.borderStrong}`,
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
                     color: LAWAIH_TOKENS.textPrimary,
-                    fontSize: 14.5,
+                    fontSize: 14,
                     lineHeight: 1.65,
                     boxSizing: 'border-box',
                     resize: 'vertical',
@@ -545,7 +537,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
               </div>
             </div>
 
-            <div style={{ paddingTop: 8, display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ paddingTop: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
               <button
                 type="submit"
                 disabled={saving || slugStatus.checking || slugStatus.available === false}
@@ -554,15 +546,15 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                   padding: '0 32px',
                   borderRadius: 9999,
                   border: 'none',
-                  backgroundColor: ENCORE.accentGreen,
-                  color: LAWAIH_TOKENS.bgVoid,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  cursor: saving ? 'wait' : 'pointer',
-                  opacity: saving || slugStatus.available === false ? 0.6 : 1,
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
+                  fontSize: 16,
+                  fontWeight: 600,
+                  cursor: saving ? 'wait' : slugStatus.checking || slugStatus.available === false ? 'not-allowed' : 'pointer',
+                  opacity: saving || slugStatus.checking || slugStatus.available === false ? 0.5 : 1,
                 }}
               >
-                {saving ? 'Creating profile...' : 'Save profile & open Studio'}
+                {saving ? 'Creating profile…' : 'Save profile & open Studio'}
               </button>
             </div>
           </form>

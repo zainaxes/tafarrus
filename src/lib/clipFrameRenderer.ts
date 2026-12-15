@@ -78,8 +78,8 @@ export async function ensureClipFontsLoaded(opts: {
 
     const loads: Promise<unknown>[] = [
       document.fonts.ready,
-      document.fonts.load('500 42px "Plus Jakarta Sans"'),
-      document.fonts.load('700 33px "Plus Jakarta Sans"'),
+      document.fonts.load('500 42px "Inter"'),
+      document.fonts.load('700 33px "Inter"'),
     ];
     if (isUrdu) {
       loads.push(document.fonts.load('500 42px "Noto Nastaliq Urdu"'));
@@ -250,7 +250,7 @@ function drawTopMicroLockup(
   const markSize = Math.round(32 * scale);
   const text = 'Taffarus';
   const fontPx = Math.round(26 * scale);
-  ctx.font = `500 ${fontPx}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  ctx.font = `500 ${fontPx}px "Inter", system-ui, sans-serif`;
   setCanvasTextSpacing(ctx, `${(fontPx * 0.06).toFixed(1)}px`, '0px');
   const textW = ctx.measureText(text).width;
   const gap = Math.round(12 * scale);
@@ -405,7 +405,7 @@ export function drawClipFrame(opts: DrawClipFrameOptions): void {
       ? `500 ${mainFontPx}px "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Mehr Nastaliq Web", "Noto Naskh Arabic", serif`
       : isRtl
       ? `500 ${mainFontPx}px "Noto Naskh Arabic", "Amiri Quran", "Amiri", serif`
-      : `500 ${mainFontPx}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      : `500 ${mainFontPx}px "Inter", system-ui, sans-serif`;
     const primaryLineGap = Math.round(mainFontPx * (isUrdu ? 2.5 : isRtl ? 2.1 : 1.45));
     const primaryLetterSpacing = isUrdu || isRtl ? '0px' : `${(mainFontPx * 0.06).toFixed(1)}px`;
     const primaryWordSpacing = isUrdu
@@ -437,7 +437,7 @@ export function drawClipFrame(opts: DrawClipFrameOptions): void {
       ? `400 ${transFontPx}px "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Mehr Nastaliq Web", "Noto Naskh Arabic", serif`
       : transIsRtl
       ? `400 ${transFontPx}px "Noto Naskh Arabic", "Amiri Quran", "Amiri", serif`
-      : `400 ${transFontPx}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      : `400 ${transFontPx}px "Inter", system-ui, sans-serif`;
     const transLineGap = Math.round(transFontPx * (transIsUrdu ? 2.5 : transIsRtl ? 2.1 : 1.5));
     const transLetterSpacing =
       transIsUrdu || transIsRtl ? '0px' : `${(transFontPx * 0.07).toFixed(1)}px`;
@@ -596,13 +596,13 @@ export function drawClipFrame(opts: DrawClipFrameOptions): void {
   ctx.shadowBlur = Math.round(14 * scale);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `700 ${Math.round(33 * scale)}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  ctx.font = `700 ${Math.round(33 * scale)}px "Inter", system-ui, sans-serif`;
   const shortTitle = formatShortClipTitle(clip.title, clip.reciter_name, 45);
   const bottomTitle = wrapLines(ctx, shortTitle, safeWidth, 1)[0] || shortTitle;
   ctx.fillText(bottomTitle, metaX, metaY);
 
   ctx.fillStyle = 'rgba(229, 229, 231, 0.78)';
-  ctx.font = `500 ${Math.round(25 * scale)}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  ctx.font = `500 ${Math.round(25 * scale)}px "Inter", system-ui, sans-serif`;
   const bottomCreator = wrapLines(ctx, clip.reciter_name || 'Taffarus', safeWidth, 1)[0] || 'Taffarus';
   ctx.fillText(bottomCreator, metaX, metaY + Math.round(45 * scale));
   ctx.restore();

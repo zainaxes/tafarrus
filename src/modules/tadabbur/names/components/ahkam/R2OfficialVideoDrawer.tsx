@@ -12,7 +12,7 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Play, WifiOff, X } from 'lucide-react';
+import { Play, WifiOff } from 'lucide-react';
 import { resolveBabyNamesR2VideoUrl } from '../../data/ahkamAqiqahRegistry';
 import type { AhkamR2VideoItem, NamesLang } from '../../types/names.types';
 
@@ -93,7 +93,11 @@ const NativeR2VideoPlayer: React.FC<{
           >
             {titleText}
           </span>
-          <span className="nm-r2-drawer-scholar" dir="ltr">
+          <span
+            className="nm-r2-drawer-scholar"
+            dir="ltr"
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+          >
             {video.scholar} · {formatVideoDurationMmSs(video.durationSec)}
           </span>
         </div>
@@ -105,7 +109,6 @@ const NativeR2VideoPlayer: React.FC<{
           aria-label={`Close video ${video.title.en}`}
           data-testid={`r2-video-close-${video.id}`}
         >
-          <X size={15} aria-hidden="true" />
           <span>Close</span>
         </button>
       </div>
@@ -178,7 +181,7 @@ export const R2OfficialVideoDrawer: React.FC<R2OfficialVideoDrawerProps> = ({
                 data-offline="true"
               >
                 <WifiOff size={14} aria-hidden="true" />
-                <span>Offline — Video requires internet</span>
+                <span>Offline. Video requires internet.</span>
               </button>
             );
           }
@@ -193,7 +196,7 @@ export const R2OfficialVideoDrawer: React.FC<R2OfficialVideoDrawerProps> = ({
               data-testid={`r2-video-pill-${video.id}`}
             >
               <Play size={13} aria-hidden="true" />
-              <span>
+              <span style={{ fontVariantNumeric: 'tabular-nums' }}>
                 Watch · {video.scholar} ({duration})
               </span>
             </button>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from '../components/DecorativeIonicons';
 import { ENCORE } from '../constants/encoreTheme';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { LAWAIH_TOKENS } from '../theme/tokens';
@@ -84,13 +84,13 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
     return (
       <ScrollView
         style={{ flex: 1, backgroundColor: LAWAIH_TOKENS.bgVoid }}
-        contentContainerStyle={{ padding: 20, gap: 14 }}
+        contentContainerStyle={{ padding: 20, gap: 16 }}
       >
-        <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: '800' }}>
+        <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: '700' }}>
           Download Taffarus App
         </Text>
         <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
-          You are using the native Taffarus mobile experience.
+          You are using the Taffarus mobile app.
         </Text>
       </ScrollView>
     );
@@ -165,13 +165,13 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
           gap: 24,
         }}
       >
-        <header style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <header style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <h1
             style={{
               margin: 0,
               color: LAWAIH_TOKENS.textHeading,
-              fontSize: isDesktop ? 36 : 26,
-              fontWeight: 800,
+              fontSize: isDesktop ? 40 : 24,
+              fontWeight: 600,
               letterSpacing: -0.7,
             }}
           >
@@ -181,7 +181,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
             style={{
               margin: 0,
               color: ENCORE.textPrimary,
-              fontSize: 15,
+              fontSize: 16,
               lineHeight: 1.65,
               maxWidth: 660,
             }}
@@ -194,8 +194,8 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
         {primaryCard ? (
           <section
             style={{
-              backgroundColor: '#141416',
-              border: '1px solid rgba(52, 136, 136, 0.55)',
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
               borderRadius: 16,
               padding: '22px 24px',
               display: 'flex',
@@ -205,14 +205,14 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
               gap: 16,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <Ionicons name={primaryCard.icon} size={28} color="#348888" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <Ionicons name={primaryCard.icon} size={28} color={LAWAIH_TOKENS.accentPrimary} />
               <div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: '#6FB3B3', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.accentPrimary, textTransform: 'uppercase' }}>
                   Recommended for your device
                 </div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: '#FFFFFF' }}>{primaryCard.title}</div>
-                <div style={{ fontSize: 13, color: '#8E9696' }}>{primaryCard.subtitle}</div>
+                <div style={{ fontSize: 18, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>{primaryCard.title}</div>
+                <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSecondary }}>{primaryCard.subtitle}</div>
               </div>
             </div>
             <a
@@ -223,18 +223,16 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
                 height: 44,
                 padding: '0 22px',
                 borderRadius: 9999,
-                backgroundColor: '#348888',
-                color: '#FFFFFF',
+                backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                color: LAWAIH_TOKENS.accentOnPrimary,
                 fontSize: 14,
-                fontWeight: 700,
+                fontWeight: 600,
                 textDecoration: 'none',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 8,
               }}
             >
-              <Ionicons name="download-outline" size={17} color="#FFFFFF" />
-              <span>{primaryCard.cta}</span>
+              {primaryCard.cta}
             </a>
           </section>
         ) : null}
@@ -244,7 +242,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
           style={{
             display: 'grid',
             gridTemplateColumns: isDesktop ? 'repeat(2, minmax(0, 1fr))' : '1fr',
-            gap: 14,
+            gap: 16,
           }}
         >
           {platformCards.map((card) => (
@@ -254,17 +252,17 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 borderRadius: 12,
-                padding: 18,
+                padding: 20,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                gap: 14,
+                gap: 16,
               }}
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <Ionicons name={card.icon} size={20} color={LAWAIH_TOKENS.accentPrimaryHover} />
-                  <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 700 }}>
+                  <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 600 }}>
                     {card.title}
                   </h2>
                 </div>
@@ -281,19 +279,17 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
                   height: 36,
                   padding: '0 16px',
                   borderRadius: 9999,
-                  border: '1px solid rgba(52,136,136,0.45)',
-                  backgroundColor: '#1C1D20',
-                  color: '#E5E5E7',
+                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   textDecoration: 'none',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
                 }}
               >
-                <Ionicons name="download-outline" size={14} color="#6FB3B3" />
-                <span>{card.cta}</span>
+                {card.cta}
               </a>
             </div>
           ))}
@@ -303,23 +299,20 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
         <section
           style={{
             backgroundColor: LAWAIH_TOKENS.bgCanvas,
-            border: '1px solid rgba(52, 136, 136, 0.28)',
-            borderRadius: 14,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            borderRadius: 16,
             padding: isDesktop ? '22px 24px' : '18px 16px',
             display: 'flex',
             flexDirection: 'column',
             gap: 12,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Ionicons name="globe-outline" size={20} color={LAWAIH_TOKENS.accentPrimaryHover} />
-            <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 17, fontWeight: 700 }}>
-              Install Web App (PWA)
-            </h2>
-          </div>
+          <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
+            Web app
+          </h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
             {pwa.isInstalled ? (
-              <span style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 13.5, fontWeight: 700 }}>
+              <span style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 14, fontWeight: 600 }}>
                 Installed on this device
               </span>
             ) : pwa.isInstallable ? (
@@ -332,13 +325,13 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: '#FFFFFF',
-                  fontSize: 13.5,
-                  fontWeight: 700,
+                  color: LAWAIH_TOKENS.accentOnPrimary,
+                  fontSize: 14,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                Install Web App
+                Install web app
               </button>
             ) : (
               <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSubdued }}>
@@ -364,7 +357,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
               border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               backgroundColor: LAWAIH_TOKENS.bgSurface,
               color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: 600,
               cursor: 'pointer',
               display: 'inline-flex',
@@ -372,7 +365,7 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
               gap: 8,
             }}
           >
-            <Ionicons name="arrow-back" size={15} color="currentColor" />
+            <Ionicons aria-hidden={true} name="arrow-back" size={15} color="currentColor" />
             <span>Back to Taffarus Web Player</span>
           </button>
         </div>

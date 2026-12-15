@@ -273,14 +273,14 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               right: 8,
               bottom: 'calc(64px + env(safe-area-inset-bottom, 0px))',
               height: 58,
-              backgroundColor: '#141416',
-              border: '1px solid rgba(229, 229, 231, 0.08)',
-              borderRadius: 10,
-              boxShadow: '0 10px 28px rgba(0, 0, 0, 0.55)',
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              borderRadius: 12,
+              boxShadow: LAWAIH_TOKENS.shadowMd,
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
-              padding: '0 10px',
+              gap: 8,
+              padding: '0 12px',
               zIndex: Z_INDEX.PLAYER_BAR,
               overflow: 'hidden',
             }}
@@ -293,14 +293,14 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 left: 0,
                 right: 0,
                 height: 2,
-                backgroundColor: 'rgba(229, 229, 231, 0.14)',
+                backgroundColor: LAWAIH_TOKENS.borderSubtle,
               }}
             >
               <div
                 style={{
                   width: `${Math.round(progressRatio * 1000) / 10}%`,
                   height: '100%',
-                  backgroundColor: isLive ? '#E91429' : LAWAIH_TOKENS.accentPrimary,
+                  backgroundColor: isLive ? LAWAIH_TOKENS.accentLive : LAWAIH_TOKENS.accentPrimary,
                 }}
               />
             </div>
@@ -311,7 +311,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 10,
+                gap: 8,
                 flex: 1,
                 minWidth: 0,
                 background: 'transparent',
@@ -332,12 +332,12 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 />
               </div>
               <div style={{ minWidth: 0, flex: 1, maxWidth: 160 }}>
-                <MarqueeTitle title={track.title} fontSize={13.5} />
+                <MarqueeTitle title={track.title} fontSize={14} />
                 <div
                   dir="auto"
                   style={{
                     color: LAWAIH_TOKENS.textSubdued,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -468,7 +468,12 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             {track.reciter?.name || 'Taffarus'}
           </Text>
         </View>
-        <TouchableOpacity onPress={togglePlayPause} style={nativeStyles.miniPlayBtn}>
+        <TouchableOpacity
+          onPress={togglePlayPause}
+          style={nativeStyles.miniPlayBtn}
+          accessibilityLabel={playback.isPlaying ? 'Pause' : 'Play'}
+          accessibilityRole="button"
+        >
           {isBuffering ? (
             <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
           ) : (
@@ -517,13 +522,13 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             ),
             minWidth: 112,
             backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: '1px solid rgba(229, 229, 231, 0.12)',
-            borderRadius: 10,
-            padding: 6,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            borderRadius: 12,
+            padding: 8,
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
-            boxShadow: '0 14px 32px rgba(0, 0, 0, 0.65)',
+            boxShadow: LAWAIH_TOKENS.shadowLg,
             zIndex: Z_INDEX.POPOVER_MENU + 10,
           }
         : {
@@ -533,13 +538,13 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             transform: 'translateX(-50%)',
             minWidth: 112,
             backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: '1px solid rgba(229, 229, 231, 0.12)',
-            borderRadius: 10,
-            padding: 6,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            borderRadius: 12,
+            padding: 8,
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
-            boxShadow: '0 14px 32px rgba(0, 0, 0, 0.65)',
+            boxShadow: LAWAIH_TOKENS.shadowLg,
             zIndex: Z_INDEX.POPOVER_MENU + 10,
           };
 
@@ -563,20 +568,20 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 6,
-                padding: '6px 10px',
+                gap: 8,
+                padding: '8px 12px',
                 borderRadius: 6,
                 border: 'none',
-                backgroundColor: active ? 'rgba(52, 136, 136, 0.24)' : 'transparent',
-                color: active ? '#6FB3B3' : LAWAIH_TOKENS.textPrimary,
+                backgroundColor: active ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
+                color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
               }}
             >
               <span>{rate}x</span>
-              {active ? <Ionicons name="checkmark" size={14} color="#6FB3B3" /> : null}
+              {active ? <Ionicons name="checkmark" size={14} color={LAWAIH_TOKENS.accentPrimary} /> : null}
             </button>
           );
         })}
@@ -605,7 +610,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
           position: 'relative',
           height: 76,
           backgroundColor: LAWAIH_TOKENS.bgCanvas,
-          borderTop: '1px solid rgba(229, 229, 231, 0.08)',
+          borderTop: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
           display: 'grid',
           gridTemplateColumns: 'minmax(180px, 1fr) auto minmax(max-content, 1fr)',
           alignItems: 'center',
@@ -665,15 +670,15 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 bottom: 14,
                 left: `clamp(28px, ${Math.round((scrubPreviewRatio ?? hoverRatio ?? 0) * 1000) / 10}%, calc(100% - 28px))`,
                 transform: 'translateX(-50%)',
-                backgroundColor: '#1C1D20',
+                backgroundColor: LAWAIH_TOKENS.bgFlyout,
                 color: LAWAIH_TOKENS.textPrimary,
-                border: '1px solid rgba(229, 229, 231, 0.12)',
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 borderRadius: 6,
-                padding: '2px 7px',
+                padding: '2px 8px',
                 fontSize: 11,
                 fontWeight: 600,
                 pointerEvents: 'none',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.45)',
+                boxShadow: LAWAIH_TOKENS.shadowSm,
               }}
             >
               {formatPosition(Math.floor(((scrubPreviewRatio ?? hoverRatio ?? 0) * durationMillis) / 1000))}
@@ -686,8 +691,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               position: 'relative',
               width: '100%',
               height: scrubberHovering || scrubPreviewRatio !== null ? 4 : 2,
-              backgroundColor: 'rgba(229, 229, 231, 0.14)',
-              transition: 'height 120ms ease',
+              backgroundColor: LAWAIH_TOKENS.borderSubtle,
+              transition: `height ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
             }}
           >
             {/* A-B Loop Highlight Span + Point A / Point B Tick Markers */}
@@ -699,7 +704,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   bottom: 0,
                   left: `${abStartPct}%`,
                   width: `${abEndPct - abStartPct}%`,
-                  backgroundColor: 'rgba(52, 136, 136, 0.50)',
+                  backgroundColor: LAWAIH_TOKENS.accentRing,
                   zIndex: 1,
                 }}
               />
@@ -715,7 +720,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   width: 2,
                   height: 10,
                   borderRadius: 1,
-                  backgroundColor: '#6FB3B3',
+                  backgroundColor: LAWAIH_TOKENS.accentPrimary,
                   zIndex: 2,
                 }}
               />
@@ -731,7 +736,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   width: 2,
                   height: 10,
                   borderRadius: 1,
-                  backgroundColor: '#6FB3B3',
+                  backgroundColor: LAWAIH_TOKENS.accentPrimary,
                   zIndex: 2,
                 }}
               />
@@ -745,7 +750,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 bottom: 0,
                 left: 0,
                 width: `${Math.round(progressRatio * 1000) / 10}%`,
-                backgroundColor: isLive ? '#E91429' : LAWAIH_TOKENS.accentPrimary,
+                backgroundColor: isLive ? LAWAIH_TOKENS.accentLive : LAWAIH_TOKENS.accentPrimary,
               }}
             />
 
@@ -760,8 +765,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   width: 12,
                   height: 12,
                   borderRadius: '50%',
-                  backgroundColor: LAWAIH_TOKENS.accentPrimaryHover,
-                  boxShadow: '0 0 0 3px rgba(52, 136, 136, 0.25)',
+                  backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                  boxShadow: `0 0 0 3px ${LAWAIH_TOKENS.accentRing}`,
                 }}
               />
             ) : null}
@@ -790,9 +795,9 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   height: 44,
                   borderRadius: 6,
                   overflow: 'hidden',
-                  border: '1px solid rgba(229, 229, 231, 0.08)',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   padding: 0,
-                  background: '#1C1D20',
+                  background: LAWAIH_TOKENS.bgSurface,
                   cursor: 'pointer',
                   flexShrink: 0,
                 }}
@@ -827,7 +832,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 5,
+                    gap: 4,
                     color: LAWAIH_TOKENS.textSubdued,
                     fontSize: 12,
                     marginTop: 2,
@@ -878,8 +883,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   width: 44,
                   height: 44,
                   borderRadius: 6,
-                  backgroundColor: '#1C1D20',
-                  border: '1px solid rgba(229, 229, 231, 0.08)',
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -889,13 +894,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               >
                 <Ionicons name="musical-notes-outline" size={18} color="currentColor" />
               </div>
-              <div>
-                <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13.5, fontWeight: 600 }}>
-                  Select a recording
-                </div>
-                <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 12 }}>
-                  Quran · Naat · Bayan · Azkar
-                </div>
+              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}>
+                Select a recording
               </div>
             </div>
           )}
@@ -907,7 +907,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 10,
+            gap: 8,
             flexShrink: 0,
           }}
         >
@@ -926,11 +926,12 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   borderRadius: '50%',
                   border: 'none',
                   background: 'transparent',
-                  color: track ? LAWAIH_TOKENS.textPrimary : '#5E6666',
+                  color: track ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
+                  opacity: track ? 1 : 0.45,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  cursor: track ? 'pointer' : 'default',
+                  cursor: track ? 'pointer' : 'not-allowed',
                 }}
               >
                 <Ionicons name="play-skip-back" size={18} color="currentColor" />
@@ -952,9 +953,9 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   color: LAWAIH_TOKENS.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 3,
+                  gap: 4,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                 }}
@@ -976,10 +977,11 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   border: 'none',
                   backgroundColor: track ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.bgCharcoal,
                   color: track ? LAWAIH_TOKENS.bgVoid : LAWAIH_TOKENS.textSubdued,
+                  opacity: track ? 1 : 0.45,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  cursor: track ? 'pointer' : 'default',
+                  cursor: track ? 'pointer' : 'not-allowed',
                   flexShrink: 0,
                 }}
               >
@@ -1011,9 +1013,9 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   color: LAWAIH_TOKENS.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 3,
+                  gap: 4,
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                 }}
@@ -1035,11 +1037,12 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   borderRadius: '50%',
                   border: 'none',
                   background: 'transparent',
-                  color: track ? LAWAIH_TOKENS.textPrimary : '#5E6666',
+                  color: track ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
+                  opacity: track ? 1 : 0.45,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  cursor: track ? 'pointer' : 'default',
+                  cursor: track ? 'pointer' : 'not-allowed',
                 }}
               >
                 <Ionicons name="play-skip-forward" size={18} color="currentColor" />
@@ -1070,7 +1073,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     canUseTrackControl && playback.isShuffle
                       ? LAWAIH_TOKENS.accentPrimaryHover
                       : LAWAIH_TOKENS.textSubdued,
-                  opacity: canUseTrackControl ? 1 : 0.35,
+                  opacity: canUseTrackControl ? 1 : 0.45,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1105,11 +1108,12 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   borderRadius: '50%',
                   border: 'none',
                   background: 'transparent',
-                  color: track ? LAWAIH_TOKENS.textPrimary : '#5E6666',
+                  color: track ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
+                  opacity: track ? 1 : 0.45,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  cursor: track ? 'pointer' : 'default',
+                  cursor: track ? 'pointer' : 'not-allowed',
                 }}
               >
                 <Ionicons name="play-skip-back" size={18} color="currentColor" />
@@ -1128,10 +1132,11 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   border: 'none',
                   backgroundColor: track ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.bgCharcoal,
                   color: track ? LAWAIH_TOKENS.bgVoid : LAWAIH_TOKENS.textSubdued,
+                  opacity: track ? 1 : 0.45,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  cursor: track ? 'pointer' : 'default',
+                  cursor: track ? 'pointer' : 'not-allowed',
                   flexShrink: 0,
                 }}
               >
@@ -1160,11 +1165,12 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   borderRadius: '50%',
                   border: 'none',
                   background: 'transparent',
-                  color: track ? LAWAIH_TOKENS.textPrimary : '#5E6666',
+                  color: track ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
+                  opacity: track ? 1 : 0.45,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  cursor: track ? 'pointer' : 'default',
+                  cursor: track ? 'pointer' : 'not-allowed',
                 }}
               >
                 <Ionicons name="play-skip-forward" size={18} color="currentColor" />
@@ -1192,7 +1198,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     canUseTrackControl && playback.repeatMode !== 'off'
                       ? LAWAIH_TOKENS.accentPrimaryHover
                       : LAWAIH_TOKENS.textSubdued,
-                  opacity: canUseTrackControl ? 1 : 0.35,
+                  opacity: canUseTrackControl ? 1 : 0.45,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1206,8 +1212,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                       position: 'absolute',
                       top: 3,
                       right: 3,
-                      fontSize: 9,
-                      fontWeight: 800,
+                      fontSize: 11,
+                      fontWeight: 600,
                       color: LAWAIH_TOKENS.accentPrimaryHover,
                     }}
                   >
@@ -1237,7 +1243,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-end',
-            gap: 10,
+            gap: 8,
             flexShrink: 0,
             whiteSpace: 'nowrap',
           }}
@@ -1248,10 +1254,10 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 5,
-                color: '#E91429',
-                fontSize: 11.5,
-                fontWeight: 800,
+                gap: 4,
+                color: LAWAIH_TOKENS.accentLive,
+                fontSize: 12,
+                fontWeight: 600,
                 letterSpacing: 0.5,
               }}
             >
@@ -1260,7 +1266,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   width: 6,
                   height: 6,
                   borderRadius: '50%',
-                  backgroundColor: '#E91429',
+                  backgroundColor: LAWAIH_TOKENS.accentLive,
                 }}
               />
               LIVE
@@ -1297,7 +1303,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 borderRadius: 4,
                 overflow: 'hidden',
                 padding: 0,
-                border: '1px solid rgba(229, 229, 231, 0.14)',
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 cursor: 'pointer',
                 display: 'flex',
@@ -1323,7 +1329,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               alignItems: 'center',
               height: 30,
               backgroundColor: LAWAIH_TOKENS.bgSurface,
-              border: '1px solid rgba(229, 229, 231, 0.08)',
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               borderRadius: 9999,
               overflow: 'visible',
               flexShrink: 0,
@@ -1349,7 +1355,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 borderBottomLeftRadius: 9999,
                 background: 'transparent',
                 color: isLiked ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSecondary,
-                opacity: track ? 1 : 0.38,
+                opacity: track ? 1 : 0.45,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1358,7 +1364,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             >
               <Ionicons name={isLiked ? 'thumbs-up' : 'thumbs-up-outline'} size={14} color="currentColor" />
             </button>
-            <div style={{ width: 1, height: 14, backgroundColor: 'rgba(229, 229, 231, 0.1)' }} />
+            <div style={{ width: 1, height: 14, backgroundColor: LAWAIH_TOKENS.borderSubtle }} />
             <button
               type="button"
               aria-disabled={!track}
@@ -1379,7 +1385,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 borderBottomRightRadius: 9999,
                 background: 'transparent',
                 color: isDisliked ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
-                opacity: track ? 1 : 0.38,
+                opacity: track ? 1 : 0.45,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1407,8 +1413,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               !track
                 ? 'Play a track to use this control'
                 : catSlug === 'quran'
-                ? 'Synced Mushaf & Translation'
-                : 'Synced Lyrics'
+                ? 'Synced Mushaf & translation'
+                : 'Synced lyrics'
             }
             data-tooltip-pos="top"
             aria-label="Toggle Synced Mushaf or Lyrics"
@@ -1418,9 +1424,9 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               height: 30,
               borderRadius: '50%',
               border: 'none',
-              backgroundColor: lyricsOpen ? 'rgba(52, 136, 136, 0.2)' : 'transparent',
-              color: lyricsOpen ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSecondary,
-              opacity: track ? 1 : 0.38,
+              backgroundColor: lyricsOpen ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
+              color: lyricsOpen ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.textSecondary,
+              opacity: track ? 1 : 0.45,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1471,20 +1477,20 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 borderRadius: 9999,
                 border: `1px solid ${
                   canUseTrackControl && playback.playbackRate !== 1
-                    ? '#6FB3B3'
-                    : 'rgba(229, 229, 231, 0.10)'
+                    ? LAWAIH_TOKENS.accentPrimary
+                    : LAWAIH_TOKENS.borderSubtle
                 }`,
                 backgroundColor:
                   canUseTrackControl && playback.playbackRate !== 1
-                    ? 'rgba(52, 136, 136, 0.24)'
+                    ? LAWAIH_TOKENS.bgSurfaceHover
                     : 'transparent',
                 color:
                   canUseTrackControl && playback.playbackRate !== 1
-                    ? '#6FB3B3'
+                    ? LAWAIH_TOKENS.accentPrimary
                     : LAWAIH_TOKENS.textSecondary,
-                opacity: canUseTrackControl ? 1 : 0.38,
-                fontSize: 11.5,
-                fontWeight: 700,
+                opacity: canUseTrackControl ? 1 : 0.45,
+                fontSize: 12,
+                fontWeight: 600,
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
                 cursor: canUseTrackControl ? 'pointer' : 'not-allowed',
@@ -1509,7 +1515,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 8,
                   flexShrink: 0,
                 }}
               >
@@ -1622,20 +1628,20 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   right: 0,
                   minWidth: 210,
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  border: '1px solid rgba(229, 229, 231, 0.12)',
-                  borderRadius: 10,
-                  padding: 6,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  borderRadius: 12,
+                  padding: 8,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 2,
-                  boxShadow: '0 14px 32px rgba(0, 0, 0, 0.65)',
+                  boxShadow: LAWAIH_TOKENS.shadowLg,
                   zIndex: Z_INDEX.POPOVER_MENU,
                 }}
               >
                 {[
                   {
                     icon: 'musical-notes-outline' as const,
-                    label: 'Now Playing',
+                    label: 'Now playing',
                     active: rightPanelOpen && rightPanelMode === 'now-playing',
                     onPress: () => onToggleRightPanel('now-playing'),
                   },
@@ -1647,7 +1653,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   },
                   {
                     icon: 'radio-outline' as const,
-                    label: 'Broadcast · Halqah',
+                    label: 'Halqah broadcast',
                     active: false,
                     onPress: () => onNavigate('/halqah'),
                   },
@@ -1665,7 +1671,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     ? [
                         {
                           icon: 'car-outline' as const,
-                          label: 'Car Mode',
+                          label: 'Car mode',
                           active: false,
                           onPress: onOpenDriveMode,
                         },
@@ -1684,12 +1690,12 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                       width: '100%',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 10,
-                      padding: '8px 10px',
+                      gap: 8,
+                      padding: '8px 12px',
                       borderRadius: 6,
                       border: 'none',
-                      backgroundColor: item.active ? 'rgba(52, 136, 136, 0.2)' : 'transparent',
-                      color: item.active ? '#6FB3B3' : LAWAIH_TOKENS.textPrimary,
+                      backgroundColor: item.active ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
+                      color: item.active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
                       fontWeight: 500,
                       cursor: 'pointer',
@@ -1699,7 +1705,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     <Ionicons
                       name={item.icon}
                       size={16}
-                      color={item.active ? '#6FB3B3' : LAWAIH_TOKENS.textSecondary}
+                      color={item.active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.textSecondary}
                     />
                     <span>{item.label}</span>
                   </button>
@@ -1730,15 +1736,15 @@ const nativeStyles = StyleSheet.create({
   miniBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#141416',
+    backgroundColor: LAWAIH_TOKENS.bgElevated,
     marginHorizontal: 8,
     marginBottom: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(229,229,231,0.08)',
-    gap: 10,
+    borderColor: LAWAIH_TOKENS.borderSubtle,
+    gap: 8,
     overflow: 'hidden',
   },
   miniProgressTrack: {
@@ -1747,7 +1753,7 @@ const nativeStyles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 2,
-    backgroundColor: 'rgba(229,229,231,0.14)',
+    backgroundColor: LAWAIH_TOKENS.borderSubtle,
   },
   miniProgressFill: {
     height: 2,
@@ -1759,18 +1765,18 @@ const nativeStyles = StyleSheet.create({
   },
   miniTitle: {
     color: LAWAIH_TOKENS.textPrimary,
-    fontSize: 13.5,
+    fontSize: 14,
     fontWeight: '600',
   },
   miniSub: {
     color: LAWAIH_TOKENS.textSubdued,
-    fontSize: 11.5,
+    fontSize: 12,
     marginTop: 1,
   },
   miniPlayBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: 9999,
     backgroundColor: LAWAIH_TOKENS.textPrimary,
     alignItems: 'center',
     justifyContent: 'center',

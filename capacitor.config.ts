@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.zainaxes.tafarrus',
   appName: 'Taffarus',
   webDir: 'dist',
-  backgroundColor: '#121212',
+  backgroundColor: '#F4F4F2',
   server: {
     androidScheme: 'https',
     iosScheme: 'capacitor',
@@ -19,13 +19,13 @@ const config: CapacitorConfig = {
     ],
   },
   android: {
-    backgroundColor: '#121212',
+    backgroundColor: '#F4F4F2',
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
   },
   ios: {
-    backgroundColor: '#121212',
+    backgroundColor: '#F4F4F2',
     contentInset: 'automatic',
     allowsLinkPreview: false,
     scrollEnabled: true,
@@ -34,14 +34,14 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: {
       launchAutoHide: false,
-      backgroundColor: '#121212',
+      backgroundColor: '#F4F4F2',
       showSpinner: false,
       splashFullScreen: true,
       splashImmersive: true,
     },
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#121212',
+      backgroundColor: '#F4F4F2',
       overlaysWebView: false,
     },
     CapacitorUpdater: {
