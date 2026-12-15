@@ -81,6 +81,10 @@ const KNOWN_CATEGORY_SLUGS = new Set([
 export function parseAppPath(rawPath: string): ParsedRoute {
   const [pathOnly, queryString = ''] = rawPath.split('?');
   const normalized = pathOnly.replace(/\/+$/, '') || '/';
+  // Malformed links must still reach the normal recovery screen.
+  if (normalized.includes('%')) {
+    try { decodeURIComponent(normalized); } catch { return { name: 'notfound', path: normalized }; }
+  }
   const params = new URLSearchParams(queryString);
 
   // Dedicated subdomain: https://creator.taffarus.com/* (and legacy creators.*)
@@ -127,7 +131,7 @@ export function parseAppPath(rawPath: string): ParsedRoute {
   if (normalized.startsWith('/release/')) {
     return { name: 'release', slug: decodeURIComponent(normalized.slice('/release/'.length)) };
   }
-  if (normalized === '/about-us') return { name: 'landing', page: 'about' };
+  if (normalized === '/about-us') return { name: 'legal', page: 'about' };
   if (normalized === '/events') return { name: 'landing', page: 'events' };
   if (normalized === '/legal-notice') return { name: 'landing', page: 'legal' };
   if (

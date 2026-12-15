@@ -27,6 +27,7 @@ import {
   resetPlaybackProgress,
   setPlaybackProgress,
 } from '../store/playbackProgressStore';
+import { recordMeasuredPlayback } from '../utils/measuredListeningStats';
 
 const PLAYER_STATE_STORAGE_KEY = 'lawaih_player_state_v1';
 const VOLUME_STORAGE_KEY = 'taffarus_volume_v1';
@@ -53,6 +54,7 @@ interface PersistedPlayerState {
   isMuted: boolean;
   shuffle: boolean;
   repeatMode: 'off' | 'all' | 'one';
+  sourceLabel?: string;
   updatedAt: number;
 }
 
@@ -324,6 +326,11 @@ class MediaEngine {
           : restoredTrack?.duration_sec || 0;
       const clampedPosSec = rawDurSec > 0 ? Math.min(rawPosSec, rawDurSec) : rawPosSec;
 
+      const restoredSourceLabel =
+        typeof parsed.sourceLabel === 'string' && parsed.sourceLabel.trim()
+          ? parsed.sourceLabel.trim()
+          : restoredTrack?.category?.name || restoredTrack?.reciter?.name || 'Saved session';
+
       this.state = {
         ...this.state,
         currentTrack: restoredTrack,
@@ -338,6 +345,7 @@ class MediaEngine {
         isMuted,
         isShuffle,
         repeatMode,
+        sourceLabel: restoredSourceLabel,
         error: null,
       };
 
@@ -695,6 +703,18 @@ class MediaEngine {
     const next = { ...prev, ...partial };
     this.state = next;
 
+    if (
+      partial.positionMillis !== undefined &&
+      next.isPlaying &&
+      next.currentTrack &&
+      prev.currentTrack?.id === next.currentTrack.id
+    ) {
+      const deltaMs = next.positionMillis - prev.positionMillis;
+      if (deltaMs > 0 && deltaMs <= 5000) {
+        recordMeasuredPlayback(next.currentTrack, deltaMs);
+      }
+    }
+
     // AUD-PERF-001: Push high-frequency progress ticks straight into the external store
     const hasProgressField =
       partial.positionMillis !== undefined ||
@@ -790,6 +810,7 @@ class MediaEngine {
           isMuted: this.state.isMuted,
           shuffle: this.state.isShuffle,
           repeatMode: this.state.repeatMode,
+          sourceLabel: this.state.sourceLabel,
           updatedAt: now,
         };
         window.localStorage.setItem(PLAYER_STATE_STORAGE_KEY, JSON.stringify(payload));
@@ -809,6 +830,7 @@ class MediaEngine {
             isMuted: this.state.isMuted,
             shuffle: this.state.isShuffle,
             repeatMode: this.state.repeatMode,
+            sourceLabel: this.state.sourceLabel,
             updatedAt: now,
           };
           window.localStorage.setItem(PLAYER_STATE_STORAGE_KEY, JSON.stringify(compactPayload));

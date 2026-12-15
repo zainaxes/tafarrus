@@ -50,6 +50,39 @@ interface SearchScreenProps {
 }
 
 type SearchFilter = 'all' | 'knowledge' | 'tracks' | 'scholars' | 'books';
+type SourceLoadStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+interface BukhariShortcut {
+  path: string;
+  collectionPath: string;
+  title: string;
+  subtitle: string;
+  hadithNumber: string | null;
+}
+
+const SEARCH_EXAMPLES: Array<{ query: string; label: string }> = [
+  { query: 'الفاتحة', label: 'الفاتحة' },
+  { query: 'بخاری', label: 'بخاری' },
+  { query: 'Bukhari 6116', label: 'Bukhari 6116' },
+  { query: 'Surah Al-Kahf', label: 'Surah Al-Kahf' },
+];
+
+function detectBukhariShortcut(query: string): BukhariShortcut | null {
+  const clean = query.trim();
+  if (!clean) return null;
+  if (!/(bukh[aā]r[iy]|بخاری|البخاري)/i.test(clean)) return null;
+  const numMatch = clean.match(/\b(\d{1,4})\b/);
+  const num = numMatch ? numMatch[1] : null;
+  return {
+    path: num ? `/hadith/bukhari/${encodeURIComponent(num)}` : '/hadith/bukhari',
+    collectionPath: '/hadith/bukhari',
+    title: num ? `Sahih al-Bukhari #${num}` : 'Sahih al-Bukhari',
+    subtitle: num
+      ? 'Open narration in verified Hadith reader'
+      : 'Browse verified Sahih al-Bukhari collection',
+    hadithNumber: num,
+  };
+}
 
 interface UnifiedKnowledgeResults {
   topics: Array<{ id: number; slug: string; title_en: string; title_ur?: string | null; aeo_answer_en?: string | null }>;
@@ -106,7 +139,12 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
   const [remoteBooks, setRemoteBooks] = useState<Book[]>([]);
   const [booksHasMore, setBooksHasMore] = useState(false);
   const [loadingMoreBooks, setLoadingMoreBooks] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [tracksStatus, setTracksStatus] = useState<SourceLoadStatus>('idle');
+  const [booksStatus, setBooksStatus] = useState<SourceLoadStatus>('idle');
+  const [knowledgeStatus, setKnowledgeStatus] = useState<SourceLoadStatus>('idle');
+  const [tracksRetryNonce, setTracksRetryNonce] = useState(0);
+  const [booksRetryNonce, setBooksRetryNonce] = useState(0);
+  const [knowledgeRetryNonce, setKnowledgeRetryNonce] = useState(0);
   const [searchError, setSearchError] = useState<FetchFailure | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
@@ -234,118 +272,40 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     setFilter('all');
   }, [trimmed]);
 
-  // Unified local + remote search so tab counts (Tracks, Scholars, Books, Knowledge) settle atomically
+  // Independent per-source search: tracks, books, and knowledge settle and report errors independently
   useEffect(() => {
     if (!trimmed) {
       setTracks([]);
       setTracksHasMore(false);
-      setRemoteBooks([]);
-      setBooksHasMore(false);
-      setKnowledge(EMPTY_KNOWLEDGE);
-      setLoading(false);
+      setTracksStatus('idle');
       return;
     }
-
     let cancelled = false;
     const snap = catalogRef.current;
-
-    // Clear stale results from the previous query immediately while searching
-    setTracks([]);
-    setRemoteBooks([]);
-    setKnowledge(EMPTY_KNOWLEDGE);
-    setTracksHasMore(false);
-    setBooksHasMore(false);
-
-    const localSearch = snap
-      ? searchCatalogLocal(snap, trimmed)
-      : { tracks: [] as Track[], reciters: [] as Reciter[] };
-    const localTracks = Array.isArray(localSearch?.tracks) ? localSearch.tracks : [];
-    const localBooks = (snap?.books || [])
-      .map((b) => ({
-        book: b,
-        score: scoreIslamicMatch(
-          `${b.title} ${b.author?.name || ''} ${b.category || ''} ${b.language || ''}`,
-          trimmed
-        ),
-      }))
-      .filter((x) => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map((x) => x.book);
-
+    const localTracks = snap ? searchCatalogLocal(snap, trimmed).tracks || [] : [];
     const isOffline =
       Platform.OS === 'web' && typeof navigator !== 'undefined' && !navigator.onLine;
-    if (isOffline && snap) {
-      setTracks(localTracks.slice(0, 40));
-      setTracksHasMore(localTracks.length > 40);
-      setRemoteBooks(localBooks.slice(0, 24));
-      setBooksHasMore(localBooks.length > 24);
-      setLoading(false);
+
+    setTracks(localTracks.slice(0, 40));
+    setTracksHasMore(localTracks.length > 40);
+
+    if (isOffline) {
+      setTracksStatus(snap ? 'ready' : 'error');
       return;
     }
 
-    setLoading(true);
-    setSearchError(null);
+    setTracksStatus('loading');
     const timer = setTimeout(() => {
       const activeSnap = catalogRef.current;
-      Promise.allSettled([
-        searchTracksPaginated({
-          query: trimmed,
-          limit: 40,
-          offset: 0,
-          snapshot: activeSnap,
-        }),
-        searchBooksPaginated({
-          query: trimmed,
-          limit: 24,
-          offset: 0,
-          snapshot: activeSnap,
-        }),
-        Platform.OS === 'web'
-          ? fetch('/api/tadabbur/search/unified', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ query: trimmed, limit: 8 }),
-            })
-              .then((r) => (r.ok ? r.json() : EMPTY_KNOWLEDGE))
-              .catch(() => EMPTY_KNOWLEDGE)
-          : Promise.resolve(EMPTY_KNOWLEDGE),
-      ])
-        .then(([trackSettled, bookSettled, unifiedSettled]) => {
+      searchTracksPaginated({
+        query: trimmed,
+        limit: 40,
+        offset: 0,
+        snapshot: activeSnap,
+        throwOnRemoteError: true,
+      })
+        .then((trackRes) => {
           if (cancelled) return;
-          const trackFailed = trackSettled.status === 'rejected';
-          const bookFailed = bookSettled.status === 'rejected';
-          if (trackFailed && bookFailed) {
-            setSearchError(classifyFetchError(trackSettled.reason));
-          } else {
-            setSearchError(null);
-          }
-
-          const trackRes =
-            trackSettled.status === 'fulfilled'
-              ? trackSettled.value
-              : { tracks: localTracks.slice(0, 40), hasMore: localTracks.length > 40 };
-          const bookRes =
-            bookSettled.status === 'fulfilled'
-              ? bookSettled.value
-              : { books: localBooks.slice(0, 24), hasMore: localBooks.length > 24 };
-          const unifiedRes =
-            unifiedSettled.status === 'fulfilled' ? unifiedSettled.value : EMPTY_KNOWLEDGE;
-          if (unifiedRes && typeof unifiedRes === 'object') {
-            setKnowledge({
-              topics: Array.isArray((unifiedRes as UnifiedKnowledgeResults).topics)
-                ? (unifiedRes as UnifiedKnowledgeResults).topics
-                : [],
-              quran: Array.isArray((unifiedRes as UnifiedKnowledgeResults).quran)
-                ? (unifiedRes as UnifiedKnowledgeResults).quran
-                : [],
-              hadiths: Array.isArray((unifiedRes as UnifiedKnowledgeResults).hadiths)
-                ? (unifiedRes as UnifiedKnowledgeResults).hadiths
-                : [],
-              media: Array.isArray((unifiedRes as UnifiedKnowledgeResults).media)
-                ? (unifiedRes as UnifiedKnowledgeResults).media
-                : [],
-            });
-          }
           const qariMushafMatches = searchQariMushafCatalog(
             trimmed,
             activeSnap?.reciters || [],
@@ -364,26 +324,18 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
             seenTracks.add(t.id);
             mergedTracks.push(t);
           }
-
           mergedTracks.sort(
             (a, b) => rankTrackForSearch(b, trimmed) - rankTrackForSearch(a, trimmed)
           );
-
-          const seenBooks = new Set<string>();
-          const mergedBooks: Book[] = [];
-          for (const b of [...bookRes.books, ...localBooks]) {
-            if (!b?.id || seenBooks.has(b.id)) continue;
-            seenBooks.add(b.id);
-            mergedBooks.push(b);
-          }
-
           setTracks(mergedTracks.slice(0, 40));
           setTracksHasMore(Boolean(trackRes.hasMore) || mergedTracks.length > 40);
-          setRemoteBooks(mergedBooks.slice(0, 24));
-          setBooksHasMore(Boolean(bookRes.hasMore) || mergedBooks.length > 24);
+          setTracksStatus('ready');
+          setSearchError(null);
         })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
+        .catch((err) => {
+          if (cancelled) return;
+          setTracksStatus('error');
+          setSearchError((prev) => prev || classifyFetchError(err));
         });
     }, 120);
 
@@ -391,7 +343,129 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [trimmed, retryNonce]);
+  }, [trimmed, retryNonce, tracksRetryNonce]);
+
+  useEffect(() => {
+    if (!trimmed) {
+      setRemoteBooks([]);
+      setBooksHasMore(false);
+      setBooksStatus('idle');
+      return;
+    }
+    let cancelled = false;
+    const snap = catalogRef.current;
+    const localBooks = (snap?.books || [])
+      .map((b) => ({
+        book: b,
+        score: scoreIslamicMatch(
+          `${b.title} ${b.author?.name || ''} ${b.category || ''} ${b.language || ''}`,
+          trimmed
+        ),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.book);
+    const isOffline =
+      Platform.OS === 'web' && typeof navigator !== 'undefined' && !navigator.onLine;
+
+    setRemoteBooks(localBooks.slice(0, 24));
+    setBooksHasMore(localBooks.length > 24);
+
+    if (isOffline) {
+      setBooksStatus(snap ? 'ready' : 'error');
+      return;
+    }
+
+    setBooksStatus('loading');
+    const timer = setTimeout(() => {
+      const activeSnap = catalogRef.current;
+      searchBooksPaginated({
+        query: trimmed,
+        limit: 24,
+        offset: 0,
+        snapshot: activeSnap,
+        throwOnRemoteError: true,
+      })
+        .then((bookRes) => {
+          if (cancelled) return;
+          const seenBooks = new Set<string>();
+          const mergedBooks: Book[] = [];
+          for (const b of [...bookRes.books, ...localBooks]) {
+            if (!b?.id || seenBooks.has(b.id)) continue;
+            seenBooks.add(b.id);
+            mergedBooks.push(b);
+          }
+          setRemoteBooks(mergedBooks.slice(0, 24));
+          setBooksHasMore(Boolean(bookRes.hasMore) || mergedBooks.length > 24);
+          setBooksStatus('ready');
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setBooksStatus('error');
+        });
+    }, 120);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [trimmed, retryNonce, booksRetryNonce]);
+
+  useEffect(() => {
+    if (!trimmed) {
+      setKnowledge(EMPTY_KNOWLEDGE);
+      setKnowledgeStatus('idle');
+      return;
+    }
+    if (Platform.OS !== 'web') {
+      setKnowledge(EMPTY_KNOWLEDGE);
+      setKnowledgeStatus('ready');
+      return;
+    }
+    let cancelled = false;
+    const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+    if (isOffline) {
+      setKnowledgeStatus('error');
+      return;
+    }
+
+    setKnowledgeStatus('loading');
+    const timer = setTimeout(() => {
+      fetch('/api/tadabbur/search/unified', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: trimmed, limit: 8 }),
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then((unifiedRes) => {
+          if (cancelled) return;
+          setKnowledge({
+            topics: Array.isArray((unifiedRes as UnifiedKnowledgeResults)?.topics)
+              ? (unifiedRes as UnifiedKnowledgeResults).topics
+              : [],
+            quran: Array.isArray((unifiedRes as UnifiedKnowledgeResults)?.quran)
+              ? (unifiedRes as UnifiedKnowledgeResults).quran
+              : [],
+            hadiths: Array.isArray((unifiedRes as UnifiedKnowledgeResults)?.hadiths)
+              ? (unifiedRes as UnifiedKnowledgeResults).hadiths
+              : [],
+            media: Array.isArray((unifiedRes as UnifiedKnowledgeResults)?.media)
+              ? (unifiedRes as UnifiedKnowledgeResults).media
+              : [],
+          });
+          setKnowledgeStatus('ready');
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setKnowledgeStatus('error');
+        });
+    }, 120);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [trimmed, retryNonce, knowledgeRetryNonce]);
 
   const handleLoadMoreTracks = async () => {
     if (loadingMoreTracks || !tracksHasMore || !trimmed) return;
@@ -620,18 +694,31 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     return null;
   }, [trimmed, matchedReciters, tracks, matchedBooks]);
 
+  const bukhariShortcut = useMemo(() => detectBukhariShortcut(trimmed), [trimmed]);
   const knowledgeCount =
     knowledge.topics.length + knowledge.quran.length + knowledge.hadiths.length + knowledge.media.length;
-  const totalResults = tracks.length + matchedReciters.length + matchedBooks.length + knowledgeCount;
+  const totalResults =
+    tracks.length +
+    matchedReciters.length +
+    matchedBooks.length +
+    knowledgeCount +
+    (bukhariShortcut ? 1 : 0);
+  const anySourceLoading =
+    tracksStatus === 'loading' || booksStatus === 'loading' || knowledgeStatus === 'loading';
+  const allSourcesLoading =
+    tracksStatus === 'loading' && booksStatus === 'loading' && knowledgeStatus === 'loading';
+  const loading = allSourcesLoading;
+  const allSourcesFailed =
+    tracksStatus === 'error' && booksStatus === 'error' && knowledgeStatus === 'error';
 
   // Persist Recent Searches ONLY after confirming the query produced real results
   useEffect(() => {
-    if (loading || trimmed.length < 2 || totalResults === 0) return;
+    if (anySourceLoading || trimmed.length < 2 || totalResults === 0) return;
     const t = setTimeout(() => {
       saveRecentSearch(trimmed);
     }, 800);
     return () => clearTimeout(t);
-  }, [loading, trimmed, totalResults]);
+  }, [anySourceLoading, trimmed, totalResults]);
 
   const handlePlayTopResult = () => {
     if (!topResult) return;
@@ -706,12 +793,13 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               }}
             >
               <Ionicons name="search" size={20} color={LAWAIH_TOKENS.textPrimary} />
-              <input aria-label="Search"
+              <input aria-label="Search audio, books and references"
                 ref={mobileInputRef}
                 type="text"
+                dir="auto"
                 value={query}
                 onChange={(e) => onQueryChange(e.target.value)}
-                placeholder="What do you want to listen to?"
+                placeholder="Search audio, books and references…"
                 style={{
                   flex: 1,
                   minWidth: 0,
@@ -726,6 +814,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                 <button
                   type="button"
                   aria-label="Clear search"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => onQueryChange('')}
                   style={{
                     background: 'transparent',
@@ -741,6 +830,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               <button
                 type="button"
                 aria-label={voice.listening ? 'Stop voice search' : 'Voice search'}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   if (voice.listening) voice.stopVoiceSearch();
                   else void voice.startVoiceSearch();
@@ -788,9 +878,37 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
           </div>
         ) : null}
 
-        {/* Empty State: Smart Trending + Recent Searches + Browse All Grid */}
+        {/* Empty State: Multilingual Examples + Smart Trending + Recent Searches + Browse All Grid */}
         {!trimmed ? (
           <>
+            <section aria-label="Search examples" data-testid="search-examples" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <h2 style={{ margin: 0, color: ENCORE.textPrimary, fontSize: 16, fontWeight: 600 }}>
+                Try searching
+              </h2>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {SEARCH_EXAMPLES.map((ex) => (
+                  <button
+                    key={ex.query}
+                    type="button"
+                    dir="auto"
+                    onClick={() => onQueryChange(ex.query)}
+                    style={{
+                      minHeight: 36,
+                      padding: '6px 14px',
+                      borderRadius: 9999,
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      backgroundColor: LAWAIH_TOKENS.bgSurface,
+                      color: LAWAIH_TOKENS.textPrimary,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {ex.label}
+                  </button>
+                ))}
+              </div>
+            </section>
             {trendingTopics.top_searches.length > 0 || trendingTopics.recommended_for_you.length > 0 ? (
               <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {trendingTopics.top_searches.length > 0 ? (
@@ -1040,7 +1158,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
             </div>
           </section>
           </>
-        ) : loading ? (
+        ) : loading && totalResults === 0 ? (
           /* Loading State: 6 pulsing #242424 skeleton rows — NEVER "0 Results" */
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
@@ -1060,17 +1178,21 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               />
             ))}
           </div>
-        ) : searchError && totalResults === 0 ? (
+        ) : allSourcesFailed && totalResults === 0 ? (
           <InlineErrorRetry
-            code={searchError.code}
+            code={searchError?.code}
             title="Search could not complete"
-            message={searchError.message}
+            message={searchError?.message || 'Could not reach search services right now.'}
             onRetry={() => setRetryNonce((n) => n + 1)}
             onClearFilters={() => onQueryChange('')}
             testID="search-error-retry"
           />
-        ) : totalResults === 0 ? (
-          /* Genuine Filtered-Empty Search Result */
+        ) : !anySourceLoading &&
+          tracksStatus !== 'error' &&
+          booksStatus !== 'error' &&
+          knowledgeStatus !== 'error' &&
+          totalResults === 0 ? (
+          /* Genuine Filtered-Empty Search Result (only when all sources finished without error) */
           <InlineErrorRetry
             variant="filtered-empty"
             title={`No results found for "${trimmed}"`}
@@ -1085,7 +1207,105 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
         ) : (
           /* Results View */
           <>
-            {/* Filter Pills */}
+            {/* Per-Source Status / Partial Failure Recovery Strip */}
+            {(booksStatus === 'error' ||
+              tracksStatus === 'error' ||
+              knowledgeStatus === 'error' ||
+              anySourceLoading) ? (
+              <div
+                role="status"
+                data-testid="search-source-status"
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  padding: '10px 14px',
+                  borderRadius: 10,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  fontSize: 13,
+                  color: LAWAIH_TOKENS.textSecondary,
+                }}
+              >
+                <span>
+                  {anySourceLoading
+                    ? 'Searching remaining sources…'
+                    : [
+                        tracksStatus === 'error' ? 'Audio search unavailable' : null,
+                        booksStatus === 'error' ? 'Books search unavailable' : null,
+                        knowledgeStatus === 'error' ? 'Reference search unavailable' : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                </span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {tracksStatus === 'error' ? (
+                    <button
+                      type="button"
+                      data-testid="retry-tracks-button"
+                      onClick={() => setTracksRetryNonce((n) => n + 1)}
+                      style={{
+                        minHeight: 34,
+                        padding: '0 12px',
+                        borderRadius: 9999,
+                        border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                        backgroundColor: 'transparent',
+                        color: LAWAIH_TOKENS.textPrimary,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Retry audio
+                    </button>
+                  ) : null}
+                  {booksStatus === 'error' ? (
+                    <button
+                      type="button"
+                      data-testid="retry-books-button"
+                      onClick={() => setBooksRetryNonce((n) => n + 1)}
+                      style={{
+                        minHeight: 34,
+                        padding: '0 12px',
+                        borderRadius: 9999,
+                        border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                        backgroundColor: 'transparent',
+                        color: LAWAIH_TOKENS.textPrimary,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Retry books
+                    </button>
+                  ) : null}
+                  {knowledgeStatus === 'error' ? (
+                    <button
+                      type="button"
+                      data-testid="retry-knowledge-button"
+                      onClick={() => setKnowledgeRetryNonce((n) => n + 1)}
+                      style={{
+                        minHeight: 34,
+                        padding: '0 12px',
+                        borderRadius: 9999,
+                        border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                        backgroundColor: 'transparent',
+                        color: LAWAIH_TOKENS.textPrimary,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Retry references
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+
+            {/* Filter Pills (never show 0 for an unavailable or loading source) */}
             <div
               className="encore-no-scrollbar"
               style={{ display: 'flex', gap: 8, overflowX: 'auto' }}
@@ -1093,10 +1313,34 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               {(
                 [
                   { key: 'all', label: 'All' },
-                  { key: 'knowledge', label: `Quran, Hadith & topics (${knowledgeCount})` },
-                  { key: 'tracks', label: `Tracks (${tracks.length})` },
+                  {
+                    key: 'knowledge',
+                    label:
+                      knowledgeStatus === 'error'
+                        ? 'Quran, Hadith & topics (Unavailable)'
+                        : knowledgeStatus === 'loading'
+                        ? 'Quran, Hadith & topics (…)'
+                        : `Quran, Hadith & topics (${knowledgeCount + (bukhariShortcut ? 1 : 0)})`,
+                  },
+                  {
+                    key: 'tracks',
+                    label:
+                      tracksStatus === 'error' && tracks.length === 0
+                        ? 'Tracks (Unavailable)'
+                        : tracksStatus === 'loading' && tracks.length === 0
+                        ? 'Tracks (…)'
+                        : `Tracks (${tracks.length})`,
+                  },
                   { key: 'scholars', label: `Scholars (${matchedReciters.length})` },
-                  { key: 'books', label: `Books (${matchedBooks.length})` },
+                  {
+                    key: 'books',
+                    label:
+                      booksStatus === 'error' && matchedBooks.length === 0
+                        ? 'Books (Unavailable)'
+                        : booksStatus === 'loading' && matchedBooks.length === 0
+                        ? 'Books (…)'
+                        : `Books (${matchedBooks.length})`,
+                  },
                 ] as Array<{ key: SearchFilter; label: string }>
               ).map((pill) => {
                 const active = filter === pill.key;
@@ -1123,6 +1367,74 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                 );
               })}
             </div>
+
+            {/* Direct Sahih al-Bukhari Shortcut Card (alongside media matches) */}
+            {bukhariShortcut && (filter === 'all' || filter === 'knowledge') ? (
+              <section
+                aria-label="Sahih al-Bukhari shortcut"
+                data-testid="search-bukhari-shortcut"
+                style={{
+                  borderRadius: 12,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                  padding: '14px 16px',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                }}
+              >
+                <div style={{ minWidth: 0, flex: '1 1 220px' }}>
+                  <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 600 }}>
+                    {bukhariShortcut.title}
+                  </div>
+                  <div style={{ marginTop: 2, color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
+                    {bukhariShortcut.subtitle}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(bukhariShortcut.path)}
+                    style={{
+                      minHeight: 40,
+                      padding: '0 16px',
+                      borderRadius: 9999,
+                      border: 'none',
+                      backgroundColor: LAWAIH_TOKENS.textPrimary,
+                      color: LAWAIH_TOKENS.bgVoid,
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {bukhariShortcut.hadithNumber
+                      ? `Open Bukhari #${bukhariShortcut.hadithNumber}`
+                      : 'Open Sahih al-Bukhari'}
+                  </button>
+                  {bukhariShortcut.hadithNumber ? (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(bukhariShortcut.collectionPath)}
+                      style={{
+                        minHeight: 40,
+                        padding: '0 14px',
+                        borderRadius: 9999,
+                        border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                        backgroundColor: 'transparent',
+                        color: LAWAIH_TOKENS.textPrimary,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      All Bukhari chapters
+                    </button>
+                  ) : null}
+                </div>
+              </section>
+            ) : null}
 
             {/* Top Split: Responsive Top Result Card + Top 4 Tracks (stacks cleanly below 1024px) */}
             {filter === 'all' && topResult ? (
@@ -1412,10 +1724,10 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               </div>
             ) : null}
 
-            {/* Empty Tab Guard (if a user clicks a 0-count tab manually) */}
+            {/* Empty Tab Guard (distinguishes loading/error from genuine zero matches) */}
             {filter !== 'all' &&
             ((filter === 'tracks' && tracks.length === 0) ||
-              (filter === 'knowledge' && knowledgeCount === 0) ||
+              (filter === 'knowledge' && knowledgeCount === 0 && !bukhariShortcut) ||
               (filter === 'scholars' && matchedReciters.length === 0) ||
               (filter === 'books' && matchedBooks.length === 0)) ? (
               <div
@@ -1431,30 +1743,77 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   gap: 12,
                 }}
               >
-                <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
-                  No {filter} match &ldquo;{trimmed}&rdquo;
-                </div>
-                <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
-                  Try the All tab or a different search.
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setFilter('all')}
-                  style={{
-                    marginTop: 4,
-                    height: 34,
-                    padding: '0 16px',
-                    borderRadius: 9999,
-                    border: 'none',
-                    backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                    color: LAWAIH_TOKENS.accentOnPrimary,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  View all results
-                </button>
+                {((filter === 'books' && booksStatus === 'loading') ||
+                  (filter === 'tracks' && tracksStatus === 'loading') ||
+                  (filter === 'knowledge' && knowledgeStatus === 'loading')) ? (
+                  <div style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14 }}>
+                    Searching {filter}…
+                  </div>
+                ) : ((filter === 'books' && booksStatus === 'error') ||
+                  (filter === 'tracks' && tracksStatus === 'error') ||
+                  (filter === 'knowledge' && knowledgeStatus === 'error')) ? (
+                  <>
+                    <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
+                      Could not load {filter} results
+                    </div>
+                    <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
+                      Your query is preserved. Retry this source or view All results.
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (filter === 'books') setBooksRetryNonce((n) => n + 1);
+                        else if (filter === 'tracks') setTracksRetryNonce((n) => n + 1);
+                        else if (filter === 'knowledge') setKnowledgeRetryNonce((n) => n + 1);
+                      }}
+                      style={{
+                        marginTop: 4,
+                        height: 36,
+                        padding: '0 16px',
+                        borderRadius: 9999,
+                        border: 'none',
+                        backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                        color: LAWAIH_TOKENS.accentOnPrimary,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {filter === 'books'
+                        ? 'Retry books'
+                        : filter === 'tracks'
+                        ? 'Retry audio'
+                        : 'Retry references'}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
+                      No {filter} match &ldquo;{trimmed}&rdquo;
+                    </div>
+                    <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
+                      Try the All tab or a different search.
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setFilter('all')}
+                      style={{
+                        marginTop: 4,
+                        height: 34,
+                        padding: '0 16px',
+                        borderRadius: 9999,
+                        border: 'none',
+                        backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                        color: LAWAIH_TOKENS.accentOnPrimary,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      View all results
+                    </button>
+                  </>
+                )}
               </div>
             ) : null}
 
@@ -1744,8 +2103,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
           style={styles.nativeInput}
           value={query}
           onChangeText={onQueryChange}
-          placeholder="What do you want to listen to?"
-          accessibilityLabel="Search" placeholderTextColor={LAWAIH_TOKENS.textSecondary}
+          placeholder="Search audio, books and references…"
+          accessibilityLabel="Search audio, books and references" placeholderTextColor={LAWAIH_TOKENS.textSecondary}
         />
       </View>
       {!trimmed ? (

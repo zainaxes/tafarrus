@@ -46,8 +46,13 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
   const [captionPreview, setCaptionPreview] = useState<string>('');
   const [publishing, setPublishing] = useState<boolean>(false);
   const [creatorAccessToken, setCreatorAccessToken] = useState<string | null>(null);
+  const [authChecked, setAuthChecked] = useState<boolean>(false);
+  const [diagnosticsError, setDiagnosticsError] = useState<string | null>(null);
+  const [diagnosticsStatus, setDiagnosticsStatus] = useState<number | null>(null);
+  const [diagnosticsRetryNonce, setDiagnosticsRetryNonce] = useState<number>(0);
   const [studioTab, setStudioTab] = useState<'analytics' | 'payouts'>('analytics');
   const [payoutData, setPayoutData] = useState<{
+    scholar_id?: string | null;
     ledger: Array<{
       period_month: string;
       verified_organic_sec: number;
@@ -61,16 +66,32 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
     lifetime_patronage_cents: number;
   } | null>(null);
   const [payoutLoading, setPayoutLoading] = useState<boolean>(false);
+  const [payoutError, setPayoutError] = useState<string | null>(null);
+  const [payoutRestricted, setPayoutRestricted] = useState<boolean>(false);
+  const [payoutRetryNonce, setPayoutRetryNonce] = useState<number>(0);
 
   useEffect(() => {
+    let active = true;
     creatorSupabase.auth
       .getSession()
       .then(({ data }) => {
+        if (!active) return;
         setCreatorAccessToken(data.session?.access_token || null);
+        setAuthChecked(true);
       })
       .catch((err) => {
         console.warn('[CreatorStudio] Failed to restore creator session:', err);
+        if (active) setAuthChecked(true);
       });
+    const { data: sub } = creatorSupabase.auth.onAuthStateChange((_ev, nextSession) => {
+      if (!active) return;
+      setCreatorAccessToken(nextSession?.access_token || null);
+      setAuthChecked(true);
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -80,20 +101,31 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
   }, [scholars, selectedScholarId]);
 
   useEffect(() => {
-    if (!selectedScholarId) return;
+    if (!creatorAccessToken || !selectedScholarId) {
+      setDiagnostics(null);
+      setDiagnosticsError(null);
+      setDiagnosticsStatus(null);
+      setSelectedTrackId('');
+      setLoading(false);
+      return;
+    }
     let active = true;
     setLoading(true);
-    fetchStudioDiagnostics(selectedScholarId)
+    setDiagnosticsError(null);
+    setDiagnosticsStatus(null);
+    setSelectedTrackId('');
+    fetchStudioDiagnostics(selectedScholarId, creatorAccessToken)
       .then((res) => {
         if (!active) return;
-        setDiagnostics(res);
-        const firstTrack = res.tracks?.[0];
-        if (firstTrack) {
-          setSelectedTrackId(firstTrack.track_id);
-          setClipStartSec(firstTrack.top_hook_sec || 20);
-        } else {
-          setSelectedTrackId('');
+        if (!res.ok) {
+          setDiagnostics(null);
+          setDiagnosticsStatus(res.status || null);
+          setDiagnosticsError(res.error || 'Could not load studio diagnostics.');
+          return;
         }
+        setDiagnostics(res);
+        setDiagnosticsStatus(200);
+        setDiagnosticsError(null);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -101,34 +133,51 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
     return () => {
       active = false;
     };
-  }, [selectedScholarId]);
+  }, [creatorAccessToken, selectedScholarId, diagnosticsRetryNonce]);
 
   useEffect(() => {
     if (studioTab !== 'payouts' || !creatorAccessToken) return;
     let active = true;
     setPayoutLoading(true);
+    setPayoutError(null);
+    setPayoutRestricted(false);
     const qs = selectedScholarId ? `?scholarId=${encodeURIComponent(selectedScholarId)}` : '';
     fetch(`/api/v1/creator/payouts${qs}`, {
       headers: { Authorization: `Bearer ${creatorAccessToken}` },
     })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (active && json?.ok && json.data) {
-          setPayoutData(json.data);
+      .then(async (res) => {
+        if (!active) return;
+        const json = await res.json().catch(() => null);
+        if (res.status === 401 || res.status === 403) {
+          setPayoutData(null);
+          setPayoutRestricted(true);
+          setPayoutError(
+            json?.error || 'Payout statements require an authorized Creator or Admin account.'
+          );
+          return;
         }
+        if (!res.ok || !json?.ok) {
+          setPayoutData(null);
+          setPayoutError(json?.error || `Could not load payouts (HTTP ${res.status}).`);
+          return;
+        }
+        setPayoutData(json.data || null);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (active) setPayoutError('Network error loading monthly payouts.');
+      })
       .finally(() => {
         if (active) setPayoutLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [studioTab, creatorAccessToken, selectedScholarId]);
+  }, [studioTab, creatorAccessToken, selectedScholarId, payoutRetryNonce]);
 
   const selectedTrack: StudioTrackDiagnostic | null = useMemo(() => {
+    if (!selectedTrackId) return null;
     const list = diagnostics?.tracks || [];
-    return list.find((t) => t.track_id === selectedTrackId) || list[0] || null;
+    return list.find((t) => t.track_id === selectedTrackId) || null;
   }, [diagnostics?.tracks, selectedTrackId]);
 
   const handleSelectTrack = (t: StudioTrackDiagnostic) => {
@@ -162,11 +211,82 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
 
   if (Platform.OS !== 'web') return null;
 
+  if (!authChecked) {
+    return (
+      <div style={{ minHeight: '100%', padding: '24px 24px 120px', maxWidth: 1040, margin: '0 auto', color: ENCORE.textSecondary }}>
+        Checking Creator Studio session…
+      </div>
+    );
+  }
+
+  if (!creatorAccessToken) {
+    return (
+      <div style={{ minHeight: '100%', padding: '24px 24px 120px', maxWidth: 680, margin: '0 auto' }}>
+        <div
+          data-testid="studio-auth-gate"
+          style={{
+            backgroundColor: LAWAIH_TOKENS.bgEditorial,
+            border: `1px solid ${ENCORE.borderSubtle}`,
+            borderRadius: 16,
+            padding: 28,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 14,
+          }}
+        >
+          <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 700, margin: 0 }}>
+            Creator Studio
+          </h1>
+          <p style={{ color: ENCORE.textSecondary, fontSize: 14, lineHeight: 1.55, margin: 0 }}>
+            Private listener diagnostics, clip publishing tools, and monthly payout ledgers are restricted to signed-in creator accounts.
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              data-testid="studio-signin-button"
+              onClick={() => onNavigate('/creators')}
+              style={{
+                height: 40,
+                padding: '0 20px',
+                borderRadius: 9999,
+                border: 'none',
+                backgroundColor: ENCORE.accentPrimary,
+                color: ENCORE.accentOnPrimary,
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Sign in to Creator Studio
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/')}
+              style={{
+                height: 40,
+                padding: '0 18px',
+                borderRadius: 9999,
+                border: `1px solid ${ENCORE.borderSubtle}`,
+                backgroundColor: 'transparent',
+                color: ENCORE.textPrimary,
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const currentTier = diagnostics?.algorithmic_tier || 1;
-  const maxRewind = Math.max(
-    1,
-    ...(selectedTrack?.rewind_buckets || []).map((b) => b.rewind_count || 0)
+  const realBuckets = (selectedTrack?.rewind_buckets || []).filter(
+    (b) => Number.isFinite(Number(b?.bucket_sec))
   );
+  const maxRewind = Math.max(1, ...realBuckets.map((b) => Math.max(0, Number(b.rewind_count || 0))));
 
   return (
     <div style={{ minHeight: '100%', padding: '24px 24px 120px', maxWidth: 1040, margin: '0 auto' }}>
@@ -284,9 +404,62 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               Sign in via the Creator Portal to view your monthly statement.
             </div>
           ) : payoutLoading ? (
-            <div style={{ color: ENCORE.textSecondary, fontSize: 13 }}>Loading…</div>
+            <div style={{ color: ENCORE.textSecondary, fontSize: 13 }}>Loading payout statement…</div>
+          ) : payoutError ? (
+            <div
+              data-testid={payoutRestricted ? 'studio-payout-restricted' : 'studio-payout-error'}
+              role="alert"
+              style={{
+                padding: 16,
+                borderRadius: 8,
+                backgroundColor: LAWAIH_TOKENS.bgBase,
+                border: `1px solid ${payoutRestricted ? ENCORE.borderStrong : ENCORE.stateDanger}`,
+                color: payoutRestricted ? ENCORE.textSecondary : ENCORE.stateDanger,
+                fontSize: 13,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                flexWrap: 'wrap',
+              }}
+            >
+              <span>{payoutError}</span>
+              {!payoutRestricted ? (
+                <button
+                  type="button"
+                  onClick={() => setPayoutRetryNonce((n) => n + 1)}
+                  style={{
+                    height: 32,
+                    padding: '0 14px',
+                    borderRadius: 9999,
+                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    backgroundColor: ENCORE.bgSurface,
+                    color: ENCORE.textPrimary,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Retry
+                </button>
+              ) : null}
+            </div>
           ) : (
             <>
+              {!payoutData?.scholar_id ? (
+                <div
+                  data-testid="studio-payout-eligibility-notice"
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: 8,
+                    backgroundColor: LAWAIH_TOKENS.bgBase,
+                    color: ENCORE.textSecondary,
+                    fontSize: 13,
+                  }}
+                >
+                  Monthly payouts become eligible after your creator profile is linked to a verified scholar catalog entry.
+                </div>
+              ) : null}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
                 <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 16 }}>
                   <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>Total payout</div>
@@ -352,16 +525,60 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
       ) : null}
 
       {studioTab === 'analytics' ? (
+        diagnosticsError ? (
+          <div
+            data-testid={diagnosticsStatus === 403 ? 'studio-restricted-banner' : 'studio-diagnostics-error'}
+            role="alert"
+            style={{
+              backgroundColor: LAWAIH_TOKENS.bgEditorial,
+              border: `1px solid ${diagnosticsStatus === 403 ? ENCORE.borderStrong : ENCORE.stateDanger}`,
+              borderRadius: 12,
+              padding: 20,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+              marginBottom: 16,
+            }}
+          >
+            <div style={{ color: diagnosticsStatus === 403 ? ENCORE.textPrimary : ENCORE.stateDanger, fontSize: 14 }}>
+              {diagnosticsStatus === 403
+                ? 'Access restricted: metrics for this profile are limited to its verified owner or administrator.'
+                : diagnosticsError}
+            </div>
+            {diagnosticsStatus !== 403 ? (
+              <button
+                type="button"
+                data-testid="studio-diagnostics-retry"
+                onClick={() => setDiagnosticsRetryNonce((n) => n + 1)}
+                style={{
+                  height: 36,
+                  padding: '0 16px',
+                  borderRadius: 9999,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: ENCORE.bgSurface,
+                  color: ENCORE.textPrimary,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Retry
+              </button>
+            ) : null}
+          </div>
+        ) : (
         <>
           {/* Reach + 4 Metric Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
             <div style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 12, padding: 16 }}>
               <div style={{ color: ENCORE.textSecondary, fontSize: 12, fontWeight: 600 }}>Plays</div>
               <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 700, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
-                {loading ? '—' : (diagnostics?.summary?.total_plays || 0).toLocaleString()}
+                {loading ? '—' : (diagnostics?.summary?.total_plays ?? 0).toLocaleString()}
               </div>
               <div style={{ color: ENCORE.accentPrimary, fontSize: 12, fontWeight: 600, marginTop: 4 }}>
-                {REACH_LEVELS.find((l) => l.tier === currentTier)?.title || 'Catalog'} reach
+                {loading ? 'Pending metrics…' : `${REACH_LEVELS.find((l) => l.tier === currentTier)?.title || 'Catalog'} reach`}
               </div>
             </div>
 
@@ -393,6 +610,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                     <button
                       key={tr.track_id}
                       type="button"
+                      data-testid={`studio-release-${tr.track_id}`}
                       onClick={() => handleSelectTrack(tr)}
                       style={{
                         display: 'flex',
@@ -426,12 +644,37 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                   );
                 })}
                 {!loading && (diagnostics?.tracks || []).length === 0 ? (
-                  <div style={{ color: ENCORE.textSecondary, fontSize: 13 }}>No releases found.</div>
+                  <div
+                    data-testid="studio-empty-releases"
+                    style={{ color: ENCORE.textSecondary, fontSize: 13, display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 4 }}
+                  >
+                    <span>No published releases found for analytics yet.</span>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/upload')}
+                      style={{
+                        alignSelf: 'flex-start',
+                        height: 34,
+                        padding: '0 14px',
+                        borderRadius: 9999,
+                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        backgroundColor: ENCORE.bgSurface,
+                        color: ENCORE.textPrimary,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Submit recording
+                    </button>
+                  </div>
                 ) : null}
               </div>
             </div>
 
+            {selectedTrack ? (
             <div
+              data-testid="studio-clip-publisher"
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 borderRadius: 12,
@@ -446,52 +689,68 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                   Most replayed &amp; clip publisher
                 </div>
                 <div style={{ color: ENCORE.textSecondary, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
-                  {selectedTrack
-                    ? `${selectedTrack.title} · Peak ${formatSec(selectedTrack.top_hook_sec)}`
-                    : 'Select a track'}
+                  {selectedTrack.title} · Peak {formatSec(selectedTrack.top_hook_sec)}
                 </div>
               </div>
 
-              <div
-                style={{
-                  height: 108,
-                  backgroundColor: LAWAIH_TOKENS.bgBase,
-                  borderRadius: 8,
-                  padding: '12px 12px 8px',
-                  display: 'flex',
-                  alignItems: 'flex-end',
-                  gap: 4,
-                }}
-              >
-                {(selectedTrack?.rewind_buckets?.length
-                  ? selectedTrack.rewind_buckets
-                  : Array.from({ length: 16 }, (_, idx) => ({
-                      bucket_sec: idx * 10,
-                      rewind_count: idx === 2 ? 4 : 1,
-                    }))
-                ).map((bucket) => {
-                  const heightPct = Math.max(12, Math.round(((bucket.rewind_count || 0) / maxRewind) * 100));
-                  const isPeak = bucket.bucket_sec === (selectedTrack?.top_hook_sec ?? 20);
-                  return (
-                    <button
-                      key={bucket.bucket_sec}
-                      type="button"
-                      aria-label={`Set clip start to ${formatSec(bucket.bucket_sec)}`}
-                      title={`${formatSec(bucket.bucket_sec)}`}
-                      onClick={() => setClipStartSec(bucket.bucket_sec)}
-                      style={{
-                        flex: 1,
-                        height: `${heightPct}%`,
-                        borderRadius: '4px 4px 0 0',
-                        border: 'none',
-                        backgroundColor: isPeak ? ENCORE.accentPrimary : ENCORE.borderStrong,
-                        cursor: 'pointer',
-                        padding: 0,
-                      }}
-                    />
-                  );
-                })}
-              </div>
+              {realBuckets.length > 0 ? (
+                <div
+                  data-testid="studio-rewind-chart"
+                  style={{
+                    height: 108,
+                    backgroundColor: LAWAIH_TOKENS.bgBase,
+                    borderRadius: 8,
+                    padding: '12px 12px 8px',
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    gap: 4,
+                    overflow: 'hidden',
+                  }}
+                >
+                  {realBuckets.map((bucket) => {
+                    const count = Math.max(0, Number(bucket.rewind_count || 0));
+                    const heightPct = count > 0
+                      ? Math.min(100, Math.max(8, Math.round((count / maxRewind) * 100)))
+                      : 4;
+                    const isPeak = bucket.bucket_sec === selectedTrack.top_hook_sec && count > 0;
+                    return (
+                      <button
+                        key={bucket.bucket_sec}
+                        type="button"
+                        aria-label={`Set clip start to ${formatSec(bucket.bucket_sec)} (${count} replays)`}
+                        title={`${formatSec(bucket.bucket_sec)} · ${count} replays`}
+                        onClick={() => setClipStartSec(bucket.bucket_sec)}
+                        style={{
+                          flex: 1,
+                          height: `${heightPct}%`,
+                          maxHeight: '100%',
+                          borderRadius: '4px 4px 0 0',
+                          border: 'none',
+                          backgroundColor: isPeak ? ENCORE.accentPrimary : ENCORE.borderStrong,
+                          cursor: 'pointer',
+                          padding: 0,
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              ) : (
+                <div
+                  data-testid="studio-no-replay-buckets"
+                  style={{
+                    minHeight: 72,
+                    backgroundColor: LAWAIH_TOKENS.bgBase,
+                    borderRadius: 8,
+                    padding: 14,
+                    display: 'flex',
+                    alignItems: 'center',
+                    color: ENCORE.textSecondary,
+                    fontSize: 13,
+                  }}
+                >
+                  No listener replay segments recorded for this release yet. Choose a manual start time below.
+                </div>
+              )}
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <div style={{ display: 'flex', gap: 12 }}>
@@ -587,8 +846,29 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                 </button>
               </div>
             </div>
+            ) : (
+            <div
+              data-testid="studio-clip-select-prompt"
+              style={{
+                backgroundColor: LAWAIH_TOKENS.bgEditorial,
+                borderRadius: 12,
+                padding: 20,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: ENCORE.textSecondary,
+                fontSize: 13,
+                textAlign: 'center',
+              }}
+            >
+              {(diagnostics?.tracks || []).length > 0
+                ? 'Select a release from the left list to inspect replay peaks and publish an official clip.'
+                : 'Clip publishing tools unlock once at least one release is available.'}
+            </div>
+            )}
           </div>
         </>
+        )
       ) : null}
     </div>
   );

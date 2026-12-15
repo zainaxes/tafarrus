@@ -513,6 +513,10 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
           patch.category_slug = cats[0].slug;
         }
       }
+      if (body?.resubmit === true) {
+        patch.moderation_status = 'scanning';
+        patch.moderation_reason = null;
+      }
       const updRes = await supabaseServiceFetch(
         env,
         `tracks?id=eq.${encodeURIComponent(trackId)}`,
@@ -523,6 +527,14 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
         }
       );
       const updated = updRes.ok ? await updRes.json() : [];
+      if (body?.resubmit === true) {
+        const recheckWork = dispatchAutoModeration(env, trackId);
+        if (ctx && typeof ctx.waitUntil === 'function') {
+          ctx.waitUntil(recheckWork);
+        } else {
+          await recheckWork.catch(() => {});
+        }
+      }
       return v1Json(request, { ok: true, data: { track: updated[0] || null } });
     }
 

@@ -81,6 +81,7 @@ export function normalizeCanonicalPath(rawPathname: string): string {
   if (lower === '/listen' || lower === '/player') return '/';
   if (lower === '/lamhat') return '/clips';
   if (lower === '/radio' || lower === '/category/radio') return '/radios';
+  if (lower === '/about-us') return '/about';
   if (lower === '/privacy-policy') return '/privacy';
   if (lower === '/terms-and-conditions') return '/terms';
   if (lower === '/copyright' || lower === '/license') return '/dmca';

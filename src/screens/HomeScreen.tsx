@@ -39,9 +39,12 @@ import {
   resolveScholarAvatar,
   resolveScholarRole,
 } from '../utils/catalogHygiene';
-import { LAWAIH_TOKENS } from '../theme/tokens';
+import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../theme/tokens';
 import { Z_INDEX } from '../theme/zIndex';
 import { HOME_TADABBUR_MODULES } from '../utils/phase1ShellLogic';
+import { SmartArtwork } from '../components/SmartArtwork';
+import { usePlaybackProgress } from '../store/playbackProgressStore';
+import { formatDuration, formatPosition } from '../utils/formatDuration';
 
 const ObservedShelfSlot: React.FC<{
   track: Track;
@@ -151,6 +154,275 @@ function dedupeShelfTracks(
   return out;
 }
 
+function resolveSurahReadTarget(track?: Track | null): { path: string; label: string } {
+  if (track?.surah_number && track.surah_number >= 1 && track.surah_number <= 114) {
+    return { path: `/quran/${track.surah_number}`, label: 'Read Surah' };
+  }
+  if (track && /\b(surah\s+)?al[- ]?fatihah\b/i.test(track.title || '')) {
+    return { path: '/quran/1', label: 'Read Surah' };
+  }
+  return { path: '/tadabbur/quran', label: 'Read Quran' };
+}
+
+function selectStarterTrack(tracks: Track[]): Track | null {
+  const playable = tracks.filter(
+    (t) =>
+      t &&
+      !t.is_live_stream &&
+      Boolean(t.audio_64k_url || t.audio_320k_url) &&
+      !isGarbageTrack(t)
+  );
+  if (playable.length === 0) return null;
+
+  const isFatihah = (t: Track) =>
+    t.surah_number === 1 || /\b(surah\s+)?al[- ]?fatihah\b/i.test(t.title || '');
+  const fatihahQuran = playable.find(
+    (t) => isFatihah(t) && matchesCategoryHint(t, ['quran', 'tilawat'])
+  );
+  if (fatihahQuran) return fatihahQuran;
+  const fatihahAny = playable.find(isFatihah);
+  if (fatihahAny) return fatihahAny;
+
+  const surahTrack = playable.find(
+    (t) => Boolean(t.surah_number && t.surah_number >= 1 && t.surah_number <= 114) && t.duration_sec > 0
+  );
+  if (surahTrack) return surahTrack;
+
+  const curatedTrack = playable.find(
+    (t) => t.duration_sec > 0 && matchesCategoryHint(t, ['quran', 'tafsir', 'bayan'])
+  );
+  return curatedTrack || playable[0];
+}
+
+const HomeResumeRow: React.FC<{
+  track: Track;
+  isPlaying: boolean;
+  isDownloaded: boolean;
+  sourceLabel?: string;
+  isDesktop: boolean;
+  onToggleResume: () => void;
+  onNavigate: (path: string) => void;
+}> = ({
+  track,
+  isPlaying,
+  isDownloaded,
+  sourceLabel,
+  isDesktop,
+  onToggleResume,
+  onNavigate,
+}) => {
+  const progress = usePlaybackProgress();
+  const posSec = Math.max(0, Math.floor((progress.positionMillis || 0) / 1000));
+  const durMillis = progress.durationMillis || (track.duration_sec || 0) * 1000;
+  const durSec = Math.max(0, Math.floor(durMillis / 1000));
+  const remSec = durSec > 0 ? Math.max(0, durSec - posSec) : 0;
+  const pct = durSec > 0 ? Math.min(100, Math.max(0, (posSec / durSec) * 100)) : 0;
+
+  const sourceParts: string[] = [];
+  const pushUnique = (val?: string | null) => {
+    const clean = (val || '').trim();
+    if (!clean) return;
+    if (!sourceParts.some((p) => p.toLowerCase() === clean.toLowerCase())) {
+      sourceParts.push(clean);
+    }
+  };
+  pushUnique(track.reciter?.name);
+  pushUnique(track.album_or_collection || track.category?.name);
+  if (isDownloaded) {
+    pushUnique('Downloaded');
+  } else if (sourceLabel && sourceLabel !== 'Now Playing' && sourceLabel !== 'Saved session') {
+    pushUnique(sourceLabel);
+  }
+  const sourceText = sourceParts.join(' · ') || 'Saved recording';
+
+  const timingText =
+    durSec > 0
+      ? `${formatPosition(posSec)} of ${formatPosition(durSec)} · ${formatPosition(remSec)} left`
+      : posSec > 0
+      ? `At ${formatPosition(posSec)}`
+      : 'Ready to resume';
+
+  const readTarget = resolveSurahReadTarget(track);
+  const showReadSurah = readTarget.label === 'Read Surah';
+
+  return (
+    <section
+      aria-label="Continue listening"
+      data-testid="home-resume-row"
+      style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+    >
+      <h2
+        style={{
+          margin: 0,
+          color: LAWAIH_TOKENS.textHeading,
+          fontSize: isDesktop ? 20 : 18,
+          fontWeight: 600,
+          letterSpacing: '-0.02em',
+          lineHeight: 1.25,
+        }}
+      >
+        Continue listening
+      </h2>
+      <div
+        style={{
+          position: 'relative',
+          overflow: 'hidden',
+          borderRadius: 12,
+          backgroundColor: LAWAIH_TOKENS.bgSurface,
+          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+          padding: isDesktop ? '14px 16px 16px' : '12px 14px 14px',
+          display: 'flex',
+          flexWrap: isDesktop ? 'nowrap' : 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 220px' }}>
+          <SmartArtwork
+            uri={track.cover_url}
+            scholarAvatarUri={track.reciter?.avatar_url}
+            seedId={track.id}
+            variant="track"
+            title={track.title}
+            subtitle={track.reciter?.name}
+            categoryHint={track.category?.slug || track.category_slug}
+            size={56}
+            borderRadius={8}
+          />
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <button
+              type="button"
+              onClick={() => onNavigate(`/track/${encodeURIComponent(track.id)}`)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                padding: 0,
+                margin: 0,
+                textAlign: 'left',
+                color: LAWAIH_TOKENS.textPrimary,
+                fontSize: 15,
+                fontWeight: 600,
+                lineHeight: 1.3,
+                cursor: 'pointer',
+                display: 'block',
+                maxWidth: '100%',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+              title={track.title}
+            >
+              <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
+            </button>
+            <div
+              style={{
+                marginTop: 2,
+                color: LAWAIH_TOKENS.textSecondary,
+                fontSize: 13,
+                lineHeight: 1.35,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              <bdi style={{ unicodeBidi: 'isolate' }}>{sourceText}</bdi>
+            </div>
+            <div
+              style={{
+                ...TABULAR_NUMS_STYLE,
+                marginTop: 2,
+                color: LAWAIH_TOKENS.textSubdued,
+                fontSize: 12,
+                lineHeight: 1.35,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {timingText}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {showReadSurah ? (
+            <button
+              type="button"
+              onClick={() => onNavigate(readTarget.path)}
+              style={{
+                minHeight: 44,
+                padding: '0 14px',
+                borderRadius: 9999,
+                backgroundColor: 'transparent',
+                border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                color: LAWAIH_TOKENS.textPrimary,
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+              }}
+            >
+              {readTarget.label}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            data-testid="home-resume-button"
+            aria-label={isPlaying ? `Pause ${track.title}` : `Resume ${track.title}`}
+            onClick={onToggleResume}
+            style={{
+              minHeight: 44,
+              padding: '0 18px',
+              borderRadius: 9999,
+              border: 'none',
+              backgroundColor: LAWAIH_TOKENS.textPrimary,
+              color: LAWAIH_TOKENS.bgVoid,
+              fontSize: 13,
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              whiteSpace: 'nowrap',
+              cursor: 'pointer',
+            }}
+          >
+            <Ionicons
+              name={isPlaying ? 'pause' : 'play'}
+              size={15}
+              color="currentColor"
+              aria-hidden={true}
+            />
+            <span>{isPlaying ? 'Pause' : 'Resume'}</span>
+          </button>
+        </div>
+
+        {durSec > 0 ? (
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 3,
+              backgroundColor: LAWAIH_TOKENS.borderSubtle,
+            }}
+          >
+            <div
+              style={{
+                width: `${pct}%`,
+                height: '100%',
+                backgroundColor: LAWAIH_TOKENS.textPrimary,
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+};
+
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigate,
   onOpenMenu,
@@ -161,10 +433,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const {
     catalog,
     isCatalogLoading,
+    catalogError,
+    isOnline,
+    refreshCatalog,
     playback,
     playTrack,
     playLiveStream,
     togglePlayPause,
+    downloads,
     recentTrackIds,
     onboarding,
     personalizedFeed,
@@ -185,7 +461,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     if (refreshing) return;
     setRefreshing(true);
     setPullDistance(0);
-    setApiTrendingTracks(null);
     try {
       await refreshHomeFeed();
     } finally {
@@ -198,6 +473,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     () => (catalog?.tracks || []).filter((t) => !isGarbageTrack(t)),
     [catalog?.tracks]
   );
+  const resumeTrack = useMemo(() => {
+    if (playback.currentTrack && !playback.currentTrack.is_live_stream) {
+      return playback.currentTrack;
+    }
+    return null;
+  }, [playback.currentTrack]);
+  const starterTrack = useMemo(() => selectStarterTrack(allTracks), [allTracks]);
+  const isResumeDownloaded = useMemo(() => {
+    if (!resumeTrack) return false;
+    return downloads.some((d) => d.trackId === resumeTrack.id);
+  }, [downloads, resumeTrack]);
   const allReciters = useMemo(
     () => (catalog?.reciters || []).filter((r) => !isExcludedScholar(r.name, r.slug)),
     [catalog?.reciters]
@@ -797,6 +1083,234 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         >
           {activePill === 'all' ? (
             <>
+              {(catalogError || !isOnline) && allTracks.length > 0 ? (
+                <div
+                  role="status"
+                  data-testid="home-refresh-status"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    padding: '10px 14px',
+                    borderRadius: 10,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  }}
+                >
+                  <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
+                    {!isOnline
+                      ? 'Offline. Showing saved recordings.'
+                      : catalogError || 'Could not refresh catalog. Showing saved recordings.'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handlePullRefresh()}
+                    disabled={refreshing}
+                    style={{
+                      minHeight: 36,
+                      padding: '0 12px',
+                      borderRadius: 9999,
+                      border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                      backgroundColor: 'transparent',
+                      color: LAWAIH_TOKENS.textPrimary,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      whiteSpace: 'nowrap',
+                      cursor: refreshing ? 'wait' : 'pointer',
+                    }}
+                  >
+                    {refreshing ? 'Refreshing…' : 'Retry'}
+                  </button>
+                </div>
+              ) : null}
+
+              {resumeTrack ? (
+                <HomeResumeRow
+                  track={resumeTrack}
+                  isPlaying={playback.isPlaying}
+                  isDownloaded={isResumeDownloaded}
+                  sourceLabel={playback.sourceLabel}
+                  isDesktop={isDesktop}
+                  onToggleResume={() =>
+                    handleTrackPlay(
+                      resumeTrack,
+                      playback.queue.length > 0 ? playback.queue : [resumeTrack]
+                    )
+                  }
+                  onNavigate={onNavigate}
+                />
+              ) : starterTrack ? (
+                <section
+                  aria-label="Start here"
+                  data-testid="home-starter-card"
+                  style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+                >
+                  <h2
+                    style={{
+                      margin: 0,
+                      color: LAWAIH_TOKENS.textHeading,
+                      fontSize: isDesktop ? 20 : 18,
+                      fontWeight: 600,
+                      letterSpacing: '-0.02em',
+                      lineHeight: 1.25,
+                    }}
+                  >
+                    Start here
+                  </h2>
+                  <div
+                    style={{
+                      borderRadius: 12,
+                      backgroundColor: LAWAIH_TOKENS.bgSurface,
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      padding: isDesktop ? '14px 16px' : '12px 14px',
+                      display: 'flex',
+                      flexWrap: isDesktop ? 'nowrap' : 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        minWidth: 0,
+                        flex: '1 1 220px',
+                      }}
+                    >
+                      <SmartArtwork
+                        uri={starterTrack.cover_url}
+                        scholarAvatarUri={starterTrack.reciter?.avatar_url}
+                        seedId={starterTrack.id}
+                        variant="track"
+                        title={starterTrack.title}
+                        subtitle={starterTrack.reciter?.name}
+                        categoryHint={starterTrack.category?.slug || starterTrack.category_slug}
+                        size={56}
+                        borderRadius={8}
+                      />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onNavigate(`/track/${encodeURIComponent(starterTrack.id)}`)
+                          }
+                          style={{
+                            background: 'transparent',
+                            border: 'none',
+                            padding: 0,
+                            margin: 0,
+                            textAlign: 'left',
+                            color: LAWAIH_TOKENS.textPrimary,
+                            fontSize: 15,
+                            fontWeight: 600,
+                            lineHeight: 1.3,
+                            cursor: 'pointer',
+                            display: 'block',
+                            maxWidth: '100%',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                          title={starterTrack.title}
+                        >
+                          <bdi style={{ unicodeBidi: 'isolate' }}>{starterTrack.title}</bdi>
+                        </button>
+                        <div
+                          style={{
+                            ...TABULAR_NUMS_STYLE,
+                            marginTop: 3,
+                            color: LAWAIH_TOKENS.textSecondary,
+                            fontSize: 13,
+                            lineHeight: 1.35,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          <bdi style={{ unicodeBidi: 'isolate' }}>
+                            {[
+                              starterTrack.reciter?.name,
+                              starterTrack.duration_sec > 0
+                                ? formatDuration(starterTrack.duration_sec, false)
+                                : null,
+                              starterTrack.category?.name,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </bdi>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        data-testid="home-starter-listen"
+                        onClick={() =>
+                          handleTrackPlay(starterTrack, [
+                            starterTrack,
+                            ...trendingNowTracks.filter((t) => t.id !== starterTrack.id),
+                          ])
+                        }
+                        style={{
+                          minHeight: 44,
+                          padding: '0 18px',
+                          borderRadius: 9999,
+                          border: 'none',
+                          backgroundColor: LAWAIH_TOKENS.textPrimary,
+                          color: LAWAIH_TOKENS.bgVoid,
+                          fontSize: 13,
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          whiteSpace: 'nowrap',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <Ionicons
+                          name={
+                            playback.currentTrack?.id === starterTrack.id && playback.isPlaying
+                              ? 'pause'
+                              : 'play'
+                          }
+                          size={15}
+                          color="currentColor"
+                          aria-hidden={true}
+                        />
+                        <span>
+                          {playback.currentTrack?.id === starterTrack.id && playback.isPlaying
+                            ? 'Pause'
+                            : 'Listen'}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="home-starter-read"
+                        onClick={() => onNavigate(resolveSurahReadTarget(starterTrack).path)}
+                        style={{
+                          minHeight: 44,
+                          padding: '0 16px',
+                          borderRadius: 9999,
+                          backgroundColor: 'transparent',
+                          border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                          color: LAWAIH_TOKENS.textPrimary,
+                          fontSize: 13,
+                          fontWeight: 600,
+                          whiteSpace: 'nowrap',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {resolveSurahReadTarget(starterTrack).label}
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              ) : null}
+
               {/* 1. High-Density Weighted 3x4 Trending Now Shelf (Naats / Bayans / Quran) */}
               {isCatalogLoading && allTracks.length === 0 ? (
                 <>
@@ -832,7 +1346,103 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   onPlayTrack={handleTrackPlay}
                   onOpenMenu={onOpenMenu}
                 />
-              ) : null}
+              ) : (
+                <section
+                  aria-label="Catalog unavailable"
+                  data-testid="home-empty-state"
+                  style={{
+                    borderRadius: 12,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    padding: isDesktop ? '20px 22px' : '16px 16px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <h2
+                      style={{
+                        margin: 0,
+                        color: LAWAIH_TOKENS.textHeading,
+                        fontSize: 18,
+                        fontWeight: 600,
+                        lineHeight: 1.3,
+                      }}
+                    >
+                      {!isOnline ? 'You are offline' : 'Recordings unavailable'}
+                    </h2>
+                    <p
+                      style={{
+                        margin: 0,
+                        color: LAWAIH_TOKENS.textSecondary,
+                        fontSize: 14,
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      {!isOnline
+                        ? 'Reconnect to load audio recordings, or read Quran and Tadabbur below.'
+                        : 'Could not reach the catalog. Retry or open Quran and Tadabbur below.'}
+                    </p>
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    <button
+                      type="button"
+                      data-testid="home-empty-retry"
+                      onClick={() => void refreshCatalog()}
+                      style={{
+                        minHeight: 44,
+                        padding: '0 18px',
+                        borderRadius: 9999,
+                        border: 'none',
+                        backgroundColor: LAWAIH_TOKENS.textPrimary,
+                        color: LAWAIH_TOKENS.bgVoid,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Retry
+                    </button>
+                    {downloads.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('/library')}
+                        style={{
+                          minHeight: 44,
+                          padding: '0 16px',
+                          borderRadius: 9999,
+                          backgroundColor: 'transparent',
+                          border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                          color: LAWAIH_TOKENS.textPrimary,
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Open downloads
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/tadabbur/quran')}
+                      style={{
+                        minHeight: 44,
+                        padding: '0 16px',
+                        borderRadius: 9999,
+                        backgroundColor: 'transparent',
+                        border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                        color: LAWAIH_TOKENS.textPrimary,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Read Quran
+                    </button>
+                  </div>
+                </section>
+              )}
 
               {/* 3. Dynamic Temporal / Personalized Shelf */}
               {primaryRecShelf && primaryRecShelf.tracks.length >= minShelfItems ? (
@@ -1271,6 +1881,99 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         />
       }
     >
+      {resumeTrack ? (
+        <View
+          style={{
+            padding: 14,
+            borderRadius: 12,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            borderWidth: 1,
+            borderColor: LAWAIH_TOKENS.borderSubtle,
+            gap: 10,
+          }}
+        >
+          <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: '600' }}>
+            Continue listening
+          </Text>
+          <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }} numberOfLines={1}>
+            {resumeTrack.title}
+          </Text>
+          <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12 }} numberOfLines={1}>
+            {[resumeTrack.reciter?.name, resumeTrack.category?.name].filter(Boolean).join(' · ')}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <TouchableOpacity
+              onPress={() =>
+                handleTrackPlay(
+                  resumeTrack,
+                  playback.queue.length > 0 ? playback.queue : [resumeTrack]
+                )
+              }
+              style={{
+                minHeight: 44,
+                paddingHorizontal: 16,
+                borderRadius: 9999,
+                backgroundColor: LAWAIH_TOKENS.textPrimary,
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={{ color: LAWAIH_TOKENS.bgVoid, fontSize: 13, fontWeight: '600' }}>
+                {playback.isPlaying ? 'Pause' : 'Resume'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : starterTrack ? (
+        <View
+          style={{
+            padding: 14,
+            borderRadius: 12,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            borderWidth: 1,
+            borderColor: LAWAIH_TOKENS.borderSubtle,
+            gap: 10,
+          }}
+        >
+          <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: '600' }}>
+            Start here
+          </Text>
+          <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }} numberOfLines={1}>
+            {starterTrack.title}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <TouchableOpacity
+              onPress={() => handleTrackPlay(starterTrack, [starterTrack, ...trendingNowTracks])}
+              style={{
+                minHeight: 44,
+                paddingHorizontal: 16,
+                borderRadius: 9999,
+                backgroundColor: LAWAIH_TOKENS.textPrimary,
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={{ color: LAWAIH_TOKENS.bgVoid, fontSize: 13, fontWeight: '600' }}>
+                Listen
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => onNavigate(resolveSurahReadTarget(starterTrack).path)}
+              style={{
+                minHeight: 44,
+                paddingHorizontal: 16,
+                borderRadius: 9999,
+                borderWidth: 1,
+                borderColor: LAWAIH_TOKENS.borderHover,
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13, fontWeight: '600' }}>
+                {resolveSurahReadTarget(starterTrack).label}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : null}
+
       {trendingNowTracks.length > 0 ? (
         <TrendingNowShelf
           tracks={trendingNowTracks}
@@ -1321,7 +2024,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {allBooks.length > 0 ? (
         <HorizontalShelf
-          title="Sunni Kutub · Classical books"
+          title="Books"
           onShowAll={() => onNavigate('/books')}
         >
           {allBooks.slice(0, 10).map((book) => (

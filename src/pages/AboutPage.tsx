@@ -1,14 +1,15 @@
 import React from 'react';
-import { Platform, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { ENCORE } from '../constants/encoreTheme';
+import { installSummary } from '../../shared/installOptions';
+import { Linking, Platform, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 
 interface AboutPageProps {
   onNavigate: (path: string) => void;
 }
 
-const CANONICAL_ENTITY_DESCRIPTION =
-  'Taffarus is an Islamic knowledge and media platform founded in 2026 by Zain Ul Abidin under ZainAxes, headquartered in Layyah, Pakistan. Built as a single reliable reference for Muslims worldwide, Taffarus brings together authentic Islamic audio, Quran, books, and scholarly media in one ad-free place.';
+const INTRO = 'Taffarus brings Quran recitations, Bayans, Naats and classical books from the Ahl-us-Sunnah wal-Jama’ah tradition together in one free, ad-free library.';
+const SOURCES = 'The library includes works from public archives and creator submissions. Our publishing guidelines require accurate attribution to the scholar, author or reciter. Flagged submissions stay private during review.';
+const CORRECTIONS = 'If a name, recording or reference is wrong, send the item link, the timestamp or page, and the source for your correction.';
 
 const TILAWA_ATTRIBUTION =
   'On-device Quran recitation recognition powered by Tilawa (@tilawa/core, MIT) and Tilawa v2 acoustic models (CC BY 4.0).';
@@ -19,7 +20,6 @@ const ENTITY_FACTS = [
   { label: 'Founder', value: 'Zain Ul Abidin' },
   { label: 'Parent Organization', value: 'ZainAxes (zainaxes.com)' },
   { label: 'Headquarters', value: 'Layyah, Punjab, Pakistan' },
-  { label: 'Platforms', value: 'Web, Android, iOS' },
   { label: 'Official Website', value: 'https://taffarus.com' },
 ];
 
@@ -29,7 +29,6 @@ const HUB_LINKS = [
   { label: 'Bayans & Lectures', path: '/bayans' },
   { label: 'Naats & Nasheeds', path: '/naats' },
   { label: 'Islamic Books', path: '/books' },
-  { label: 'Download Taffarus App', path: '/download' },
   {
     label: 'Taffarus for Creators',
     path: 'https://creator.taffarus.com/',
@@ -51,8 +50,19 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           About Taffarus
         </Text>
         <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14, lineHeight: 22 }}>
-          {CANONICAL_ENTITY_DESCRIPTION}
+          {INTRO}
         </Text>
+        <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: '600' }}>
+          Sources and corrections
+        </Text>
+        <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, lineHeight: 24 }}>
+          {SOURCES} {CORRECTIONS}
+        </Text>
+        <TouchableOpacity accessibilityRole="link" onPress={() => onNavigate('/contact')} style={{ minHeight: 44 }}>
+          <Text style={{ color: LAWAIH_TOKENS.textPrimary, textDecorationLine: 'underline' }}>
+            Send a correction
+          </Text>
+        </TouchableOpacity>
         <View
           style={{
             backgroundColor: LAWAIH_TOKENS.bgCanvas,
@@ -72,10 +82,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </View>
           ))}
         </View>
+        <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16 }}>{installSummary}</Text>
+        <TouchableOpacity accessibilityRole="link" onPress={() => onNavigate('/download')} style={{ minHeight: 44 }}>
+          <Text style={{ color: LAWAIH_TOKENS.textPrimary, textDecorationLine: 'underline' }}>Download Taffarus</Text>
+        </TouchableOpacity>
         {HUB_LINKS.map((hub) => (
           <TouchableOpacity
             key={hub.label}
-            onPress={() => (hub.external ? undefined : onNavigate(hub.path))}
+            onPress={() => (hub.external ? Linking.openURL(hub.path) : onNavigate(hub.path))}
             style={{
               backgroundColor: LAWAIH_TOKENS.bgSurface,
               borderRadius: 12,
@@ -108,235 +122,90 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
     );
   }
 
-  return (
-    <div
-      style={{
-        minHeight: '100%',
-        backgroundColor: LAWAIH_TOKENS.bgVoid,
-        padding: isDesktop ? '48px 32px 84px' : '28px 16px 132px',
-        boxSizing: 'border-box',
+  const link = (label: string, path: string) => (
+    <a
+      key={path}
+      href={path}
+      onClick={event => {
+        if (!path.startsWith('/') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onNavigate(path);
       }}
     >
-      <div
-        style={{
-          maxWidth: 860,
-          margin: '0 auto',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 28,
-        }}
-      >
-        <header style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h1
-            style={{
-              margin: 0,
-              color: LAWAIH_TOKENS.textHeading,
-              fontSize: isDesktop ? 40 : 32,
-              fontWeight: 600,
-              letterSpacing: -0.8,
-            }}
-          >
-            About Taffarus
-          </h1>
-          <p
-            style={{
-              margin: 0,
-              color: ENCORE.textPrimary,
-              fontSize: 16,
-              lineHeight: 1.7,
-            }}
-          >
-            {CANONICAL_ENTITY_DESCRIPTION}
-          </p>
-        </header>
+      {label}
+    </a>
+  );
 
-        <section
-          aria-label="Taffarus Key Facts"
-          style={{
-            backgroundColor: LAWAIH_TOKENS.bgCanvas,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 12,
-            padding: isDesktop ? '24px 24px' : '16px 16px',
-          }}
-        >
-          <h2
-            style={{
-              margin: '0 0 16px',
-              color: LAWAIH_TOKENS.textHeading,
-              fontSize: 18,
-              fontWeight: 600,
-            }}
-          >
-            Organization &amp; platform facts
-          </h2>
-          <dl
-            style={{
-              margin: 0,
-              display: 'grid',
-              gridTemplateColumns: isDesktop ? '220px minmax(0, 1fr)' : '1fr',
-              gap: '12px 16px',
-            }}
-          >
-            {ENTITY_FACTS.map((fact) => (
-              <React.Fragment key={fact.label}>
-                <dt
-                  style={{
-                    color: LAWAIH_TOKENS.textSubdued,
-                    fontSize: 14,
-                    fontWeight: 600,
-                    margin: 0,
-                  }}
-                >
-                  {fact.label}
-                </dt>
-                <dd
-                  style={{
-                    color: LAWAIH_TOKENS.textPrimary,
-                    fontSize: 14,
-                    fontWeight: 500,
-                    margin: 0,
-                  }}
-                >
-                  {fact.value}
-                </dd>
-              </React.Fragment>
-            ))}
-          </dl>
-        </section>
-
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <h2
-            style={{
-              margin: 0,
-              color: LAWAIH_TOKENS.textHeading,
-              fontSize: 18,
-              fontWeight: 600,
-            }}
-          >
-            Taffarus hubs
-          </h2>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: isDesktop ? 'repeat(3, minmax(0, 1fr))' : '1fr',
-              gap: 12,
-            }}
-          >
-            {HUB_LINKS.map((hub) =>
-              hub.external ? (
-                <a
-                  key={hub.label}
-                  href={hub.path}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                    borderRadius: 12,
-                    padding: '12px 16px',
-                    color: LAWAIH_TOKENS.textPrimary,
-                    textDecoration: 'none',
-                    fontSize: 14,
-                    fontWeight: 600,
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  {hub.label}
-                </a>
-              ) : (
-                <button
-                  key={hub.label}
-                  type="button"
-                  onClick={() => onNavigate(hub.path)}
-                  style={{
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                    borderRadius: 12,
-                    padding: '12px 16px',
-                    color: LAWAIH_TOKENS.textPrimary,
-                    fontSize: 14,
-                    fontWeight: 600,
-                    display: 'flex',
-                    alignItems: 'center',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
-                >
-                  {hub.label}
-                </button>
-              )
-            )}
-          </div>
-        </section>
-
-        <section
-          aria-label="Credits"
-          style={{
-            backgroundColor: LAWAIH_TOKENS.bgCanvas,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 12,
-            padding: isDesktop ? '20px 24px' : '16px 16px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
-          <h2
-            style={{
-              margin: 0,
-              color: LAWAIH_TOKENS.textHeading,
-              fontSize: 18,
-              fontWeight: 600,
-            }}
-          >
-            Credits
-          </h2>
-          <p
-            style={{
-              margin: 0,
-              color: LAWAIH_TOKENS.textSubdued,
-              fontSize: 14,
-              lineHeight: 1.65,
-            }}
-          >
-            {TILAWA_ATTRIBUTION}
-          </p>
-        </section>
-
-        <footer
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 16,
-            paddingTop: 12,
-            borderTop: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-          }}
-        >
-          {[
-            { label: 'Privacy Policy', path: '/privacy' },
-            { label: 'Terms', path: '/terms' },
-            { label: 'Copyright & Removal', path: '/dmca' },
-            { label: 'Contact', path: '/contact' },
-          ].map((item) => (
-            <button
-              key={item.path}
-              type="button"
-              onClick={() => onNavigate(item.path)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: LAWAIH_TOKENS.textSubdued,
-                fontSize: 13,
-                cursor: 'pointer',
-                padding: 0,
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
-        </footer>
-      </div>
-    </div>
+  return (
+    <article
+      className="about-taffarus"
+      style={{
+        maxWidth: 792,
+        marginInline: 'auto',
+        padding: isDesktop ? '48px 36px 156px' : '32px 20px 196px',
+        color: LAWAIH_TOKENS.textPrimary,
+        lineHeight: 1.7,
+        fontSize: 16,
+        overflowWrap: 'anywhere',
+      }}
+    >
+      <style>{`
+        .about-taffarus :is(section, footer) {
+          border-top: 1px solid ${LAWAIH_TOKENS.borderSubtle}; margin-top: 32px; padding-top: 28px;
+        }
+        .about-taffarus :is(h1, h2) { letter-spacing: -.028em; font-weight: 600; margin: 0; line-height: 1.25; }
+        .about-taffarus h1 { font-size: clamp(32px, 5vw, 44px); }
+        .about-taffarus h2 { font-size: clamp(19px, 3vw, 23px); }
+        .about-taffarus p { margin: 14px 0 0; }
+        .about-taffarus a {
+          color: inherit; text-decoration: underline; text-underline-offset: .2em;
+          display: inline-flex; align-items: center; min-height: 44px;
+        }
+        .about-taffarus a:hover { text-decoration-thickness: 2px; }
+        .about-taffarus a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+        .about-taffarus nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 12px; }
+      `}</style>
+      <h1>About Taffarus</h1>
+      <p style={{ fontSize: 18, lineHeight: 1.6 }}>{INTRO}</p>
+      <section>
+        <h2>Sources and corrections</h2>
+        <p>{SOURCES}</p>
+        <p>{CORRECTIONS}</p>
+        <nav aria-label="Corrections and rights">
+          {link('Publishing guidelines', '/creator-guidelines')}
+          {link('Send a correction', '/contact')}
+          {link('Request removal', '/dmca')}
+        </nav>
+      </section>
+      <section>
+        <h2>Listen and study</h2>
+        <nav aria-label="Library and apps">
+          {HUB_LINKS.map(hub => link(hub.label, hub.path))}
+          {link('Tadabbur', '/tadabbur')}
+        </nav>
+      </section>
+      <section>
+        <h2>Use Taffarus on your devices</h2>
+        <p>{installSummary}</p>
+        {link('Download Taffarus', '/download')}
+      </section>
+      <section>
+        <h2>Who runs Taffarus?</h2>
+        <p>Zain Ul Abidin founded Taffarus in 2026 under ZainAxes in Layyah, Punjab, Pakistan.</p>
+        {link('Visit ZainAxes', 'https://zainaxes.com')}
+      </section>
+      <section>
+        <h2>Credits</h2>
+        <p>{TILAWA_ATTRIBUTION}</p>
+      </section>
+      <footer>
+        <nav aria-label="Legal and contact">
+          {link('Privacy', '/privacy')}
+          {link('Terms', '/terms')}
+          {link('Copyright', '/dmca')}
+          {link('Contact', '/contact')}
+        </nav>
+      </footer>
+    </article>
   );
 };

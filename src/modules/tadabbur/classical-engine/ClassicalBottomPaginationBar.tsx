@@ -143,6 +143,14 @@ export const ClassicalBottomPaginationBar: React.FC<
   const [jumpValue, setJumpValue] = useState(String(currentPage));
   const jumpRootRef = useRef<HTMLDivElement | null>(null);
   const jumpInputRef = useRef<HTMLInputElement | null>(null);
+  const jumpTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const closeJumpPopover = useCallback((restoreFocus = false) => {
+    setJumpOpen(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => jumpTriggerRef.current?.focus());
+    }
+  }, []);
 
   useEffect(() => {
     setJumpValue(String(currentPage));
@@ -155,11 +163,11 @@ export const ClassicalBottomPaginationBar: React.FC<
 
     const onPointerDown = (ev: PointerEvent) => {
       if (jumpRootRef.current && !jumpRootRef.current.contains(ev.target as Node)) {
-        setJumpOpen(false);
+        closeJumpPopover(false);
       }
     };
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') setJumpOpen(false);
+      if (ev.key === 'Escape') closeJumpPopover(true);
     };
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('keydown', onKeyDown);
@@ -167,7 +175,7 @@ export const ClassicalBottomPaginationBar: React.FC<
       window.removeEventListener('pointerdown', onPointerDown, true);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [jumpOpen]);
+  }, [jumpOpen, closeJumpPopover]);
 
   const canPrev = currentPage > 1;
   const canNext = currentPage < totalPages;
@@ -192,7 +200,7 @@ export const ClassicalBottomPaginationBar: React.FC<
     if (Number.isFinite(parsed)) {
       const clamped = Math.max(1, Math.min(totalPages, parsed));
       onGoToPage(clamped);
-      setJumpOpen(false);
+      closeJumpPopover(true);
     }
   };
 
@@ -268,6 +276,7 @@ export const ClassicalBottomPaginationBar: React.FC<
         }}
       >
         <button
+          ref={jumpTriggerRef}
           type="button"
           data-testid="pagination-medallion-trigger"
           aria-label={`${dict.goToPage} (${currentPage} / ${totalPages})`}

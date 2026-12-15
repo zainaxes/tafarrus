@@ -454,7 +454,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 </span>
               </div>
               <span style={{ fontSize: 12, color: ENCORE.textSecondary, lineHeight: 1.45 }}>
-                One-time download saved on your device. Works offline afterward.
+                One-time ~2.5 MB offline model saved on your device. Live microphone audio is analyzed locally and works offline afterward.
               </span>
             </div>
 
@@ -1250,6 +1250,26 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               >
                 Try again
               </button>
+              <a
+                href="/search?focus=1"
+                data-testid="identify-manual-search-link"
+                onClick={() => handleCloseClick()}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  height: 44,
+                  padding: '0 16px',
+                  borderRadius: RADIUS.md,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  backgroundColor: ENCORE.bgSurface,
+                  color: ENCORE.textPrimary,
+                  fontSize: 14,
+                  fontWeight: 500,
+                  textDecoration: 'none',
+                }}
+              >
+                Search manually
+              </a>
               <button
                 type="button"
                 data-testid="identify-dismiss-btn"

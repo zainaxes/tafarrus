@@ -405,6 +405,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                             color: textSecondary,
                             fontFamily: URDU_FONT,
                             fontWeight: 400,
+                            fontSynthesis: 'none',
                             letterSpacing: 0,
                             wordSpacing: '0.06em',
                             fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',

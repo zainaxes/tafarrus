@@ -1,15 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Platform } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from '../DecorativeIonicons';
 import { ENCORE, Z_INDEX } from '../../constants/encoreTheme';
 import { getPlatform, isTauriDesktop } from '../../platform/detect';
 import { useVoiceSearch } from '../../hooks/useVoiceSearch';
-import {
-  applyWebThemeMode,
-  LAWAIH_TOKENS,
-  TaffarusThemeMode,
-} from '../../theme/tokens';
-import { useWebThemeMode } from '../../theme/useWebThemeMode';
+import { LAWAIH_TOKENS } from '../../theme/tokens';
+import { ThemeToggle } from './ThemeToggle';
 
 const LAWAIH_MARK_NATIVE = require('../../assets/images/lawaih-logo.png');
 
@@ -96,13 +92,6 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
   onSignOut,
   compact = false,
 }) => {
-  const themeMode = useWebThemeMode();
-
-  const handleToggleTheme = () => {
-    const next: TaffarusThemeMode = themeMode === 'light' ? 'dark' : 'light';
-    applyWebThemeMode(next);
-  };
-
   if (Platform.OS !== 'web') return null;
 
   return (
@@ -118,8 +107,8 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
         onClick={onToggle}
         className="encore-home-btn lawaih-tooltip"
         style={{
-          width: compact ? 38 : 36,
-          height: compact ? 38 : 36,
+          width: compact ? 44 : 36,
+          height: compact ? 44 : 36,
           borderRadius: '50%',
           backgroundColor: isProfileOpen ? ENCORE.bgCharcoal : ENCORE.bgElevated,
           border: 'none',
@@ -564,13 +553,6 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [inputRef]);
 
-  const themeMode = useWebThemeMode();
-
-  const handleToggleTheme = () => {
-    const next: TaffarusThemeMode = themeMode === 'light' ? 'dark' : 'light';
-    applyWebThemeMode(next);
-  };
-
   if (Platform.OS !== 'web') return null;
 
   const isMacDesktop = isTauriDesktop() && getPlatform() === 'macos';
@@ -588,7 +570,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           : 'max(16px, env(safe-area-inset-left))',
         paddingRight: 'max(16px, env(safe-area-inset-right))',
         display: 'grid',
-        gridTemplateColumns: 'minmax(120px, 1fr) minmax(260px, 640px) minmax(120px, 1fr)',
+        gridTemplateColumns: 'minmax(130px, 1fr) minmax(0, 640px) minmax(max-content, 1fr)',
         alignItems: 'center',
         backgroundColor: LAWAIH_TOKENS.bgSidebar,
         flexShrink: 0,
@@ -733,8 +715,8 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             }}
             onBlur={() => setFocused(false)}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search audio, videos, books, or Tadabbur…"
-            aria-label="Search audio, videos, books, or Tadabbur"
+            placeholder="Search audio, books and references…"
+            aria-label="Search audio, books and references"
             style={{
               flex: 1,
               minWidth: 0,
@@ -840,33 +822,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           justifySelf: 'end',
         }}
       >
-        <button
-          type="button"
-          aria-label={themeMode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-          title={themeMode === 'light' ? 'Dark theme' : 'Light theme'}
-          onClick={handleToggleTheme}
-          className="encore-icon-hover"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 34,
-            height: 34,
-            borderRadius: '50%',
-            background: 'transparent',
-            border: `1px solid ${ENCORE.borderSubtle}`,
-            color: ENCORE.textSecondary,
-            cursor: 'pointer',
-            transition: `color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
-          }}
-        >
-          <Ionicons
-            name={themeMode === 'light' ? 'moon-outline' : 'sunny-outline'}
-            size={16}
-            color="currentColor"
-            aria-hidden={true}
-          />
-        </button>
+        <ThemeToggle />
 
         {!isInstalled ? (
           <button

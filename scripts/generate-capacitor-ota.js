@@ -30,8 +30,13 @@ function getVersion() {
   return `${base}-${runNum}-${sha}`;
 }
 
-function main() {
-  if (!fs.existsSync(DIST)) {
+function main(options = {}) {
+  const dryRun = Boolean(options.dryRun);
+  const distDir = options.distDir ? path.resolve(options.distDir) : DIST;
+  const skipPublicMirror = Boolean(options.skipPublicMirror);
+  const distOta = path.join(distDir, 'ota');
+
+  if (!dryRun && !fs.existsSync(distDir)) {
     throw new Error('dist/ does not exist; run expo export first.');
   }
 
@@ -39,10 +44,21 @@ function main() {
   const safeName = version.replace(/[^a-zA-Z0-9._-]/g, '_');
   const zipFileName = `lawaih-ota-${safeName}.zip`;
 
-  fs.rmSync(DIST_OTA, { recursive: true, force: true });
-  fs.mkdirSync(path.join(DIST_OTA, 'bundles'), { recursive: true });
+  if (dryRun) {
+    const manifest = {
+      version,
+      minNativeVersion: '1.0.0',
+      url: `https://taffarus.com/ota/bundles/${zipFileName}`,
+      sha256: '',
+      builtAt: new Date().toISOString(),
+    };
+    return { dryRun: true, manifest };
+  }
 
-  const zipPath = path.join(DIST_OTA, 'bundles', zipFileName);
+  fs.rmSync(distOta, { recursive: true, force: true });
+  fs.mkdirSync(path.join(distOta, 'bundles'), { recursive: true });
+
+  const zipPath = path.join(distOta, 'bundles', zipFileName);
   const pyScript = [
     'import os, sys, zipfile',
     'root = sys.argv[1]',
@@ -62,13 +78,13 @@ function main() {
   ].join('\n');
 
   try {
-    execFileSync('python3', ['-c', pyScript, DIST, zipPath], {
+    execFileSync('python3', ['-c', pyScript, distDir, zipPath], {
       cwd: ROOT,
       stdio: 'inherit',
     });
   } catch {
     execSync(
-      `cd "${DIST}" && zip -9 -r "${zipPath}" . -x "ota/*" "marketing/*" "wp-content/*" "wp-includes/*" "assets/aistudio/*"`,
+      `cd "${distDir}" && zip -9 -r "${zipPath}" . -x "ota/*" "marketing/*" "wp-content/*" "wp-includes/*" "assets/aistudio/*"`,
       { cwd: ROOT, stdio: 'inherit' }
     );
   }
@@ -90,18 +106,23 @@ function main() {
     builtAt: new Date().toISOString(),
   };
 
-  fs.writeFileSync(path.join(DIST_OTA, 'manifest.json'), JSON.stringify(manifest, null, 2));
+  fs.writeFileSync(path.join(distOta, 'manifest.json'), JSON.stringify(manifest, null, 2));
 
   // Only mirror into public/ota for local dev/native sync, not inside Cloudflare Pages CI builds
-  if (process.env.CF_PAGES !== '1') {
+  if (!skipPublicMirror && process.env.CF_PAGES !== '1') {
     fs.rmSync(PUBLIC_OTA, { recursive: true, force: true });
     fs.mkdirSync(PUBLIC_OTA, { recursive: true });
-    fs.cpSync(DIST_OTA, PUBLIC_OTA, { recursive: true });
+    fs.cpSync(distOta, PUBLIC_OTA, { recursive: true });
   }
 
   console.log(
     `[Capacitor OTA] Built ${zipFileName} (${(zipBuf.length / 1024 / 1024).toFixed(2)} MB, sha256=${sha256.slice(0, 12)}...)`
   );
+  return { dryRun: false, sizeBytes: zipBuf.length, manifest };
 }
 
-main();
+module.exports = { main };
+
+if (require.main === module) {
+  main();
+}

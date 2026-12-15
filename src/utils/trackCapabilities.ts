@@ -39,3 +39,31 @@ export function isLiveStream(track: TrackCapabilityInput | null | undefined): bo
 export function canDownloadTrack(track: TrackCapabilityInput | null | undefined): boolean {
   return Boolean(track) && !isLiveStream(track);
 }
+
+export function getTrackTextTabLabel(
+  track: (TrackCapabilityInput & { surah_number?: number | null }) | null | undefined
+): 'Mushaf' | 'Lyrics' | 'Transcript' | 'Notes' {
+  if (!track || isLiveStream(track)) return 'Notes';
+  const catSlug = (
+    typeof track.category === 'string'
+      ? track.category
+      : track.category?.slug || track.category_slug || ''
+  ).toLowerCase();
+  if (catSlug === 'quran' || catSlug === 'tilawat' || catSlug === 'recitation') {
+    return 'Mushaf';
+  }
+  if (
+    /naat|nasheed|hamd|manqabat|qawwali|poetry/.test(catSlug) ||
+    track.content_type === 'naat' ||
+    track.content_type === 'nasheed'
+  ) {
+    return 'Lyrics';
+  }
+  if (
+    track.surah_number != null &&
+    !/tafsir|bayan|dars|lecture|seerah|hadith|fiqh/.test(catSlug)
+  ) {
+    return 'Mushaf';
+  }
+  return 'Transcript';
+}

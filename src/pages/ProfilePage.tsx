@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { creatorSupabase, uploadCreatorImageAsset } from '../services/creatorService';
@@ -94,15 +94,37 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   } | null>(null);
 
   const [newPassword, setNewPassword] = useState('');
+  const [newPasswordError, setNewPasswordError] = useState<string | null>(null);
   const [savingPassword, setSavingPassword] = useState(false);
+
+  const [emailFieldError, setEmailFieldError] = useState<string | null>(null);
+  const [passwordFieldError, setPasswordFieldError] = useState<string | null>(null);
+  const [resetSending, setResetSending] = useState(false);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
 
   const [uploads, setUploads] = useState<MyUploadItem[]>([]);
   const [loadingUploads, setLoadingUploads] = useState(false);
+  const [uploadsError, setUploadsError] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<MyUploadItem | null>(null);
+  const [resubmitMode, setResubmitMode] = useState(false);
+  const [confirmDiscardEdit, setConfirmDiscardEdit] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editCategory, setEditCategory] = useState('naat');
+  const [openMoreId, setOpenMoreId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MyUploadItem | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  const restoreTriggerFocus = useCallback(() => {
+    const el = lastTriggerRef.current;
+    lastTriggerRef.current = null;
+    if (el && typeof el.focus === 'function') {
+      window.requestAnimationFrame(() => el.focus());
+    }
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -135,18 +157,44 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     }
 
     setLoadingUploads(true);
+    setUploadsError(null);
     try {
       const res = await fetch(`${getApiOrigin()}/api/uploads/mine`, {
         headers: { Authorization: `Bearer ${sess.access_token}` },
       });
-      const json = await res.json();
-      if (json?.ok && Array.isArray(json.data?.items)) {
+      if (res.status === 401) {
+        setUploadsError('Your session expired. Sign in again to manage uploads.');
+        await creatorSupabase.auth.signOut().catch(() => {});
+        return;
+      }
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.ok && Array.isArray(json.data?.items)) {
         setUploads(json.data.items);
+      } else {
+        setUploadsError(json?.error || `Could not load uploads (HTTP ${res.status}).`);
       }
     } catch {
-      // ignore network error
+      setUploadsError('Network error while loading your uploads.');
     } finally {
       setLoadingUploads(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const sp = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const oauthErr =
+      sp.get('error_description') ||
+      sp.get('error') ||
+      hashParams.get('error_description') ||
+      hashParams.get('error');
+    if (oauthErr) {
+      setAuthError(
+        /access_denied|cancel/i.test(oauthErr)
+          ? 'Sign-in was cancelled. You can try again below.'
+          : oauthErr
+      );
     }
   }, []);
 
@@ -234,11 +282,52 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const handlePasswordSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    setResetNotice(null);
+    const cleanedEmail = emailInput.trim();
+    let hasErr = false;
+    if (!cleanedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanedEmail)) {
+      setEmailFieldError('Enter a valid email address.');
+      hasErr = true;
+    } else {
+      setEmailFieldError(null);
+    }
+    if (!passwordInput) {
+      setPasswordFieldError('Enter your password.');
+      hasErr = true;
+    } else {
+      setPasswordFieldError(null);
+    }
+    if (hasErr) return;
+
     const { error } = await creatorSupabase.auth.signInWithPassword({
-      email: emailInput.trim(),
+      email: cleanedEmail,
       password: passwordInput,
     });
     if (error) setAuthError(error.message);
+  };
+
+  const handleForgotPassword = async () => {
+    setAuthError(null);
+    setResetNotice(null);
+    const cleanedEmail = emailInput.trim();
+    if (!cleanedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanedEmail)) {
+      setEmailFieldError('Enter your account email first to send a recovery link.');
+      return;
+    }
+    setEmailFieldError(null);
+    setResetSending(true);
+    try {
+      const { error } = await creatorSupabase.auth.resetPasswordForEmail(cleanedEmail, {
+        redirectTo: `${window.location.origin}/profile`,
+      });
+      if (error) {
+        setAuthError(error.message);
+      } else {
+        setResetNotice(`Password recovery link sent to ${cleanedEmail}. Check your inbox.`);
+      }
+    } finally {
+      setResetSending(false);
+    }
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -357,13 +446,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const handleSetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPassword || newPassword.length < 8) {
-      showToast('Password must be at least 8 characters');
+      setNewPasswordError('Password must be at least 8 characters.');
       return;
     }
+    setNewPasswordError(null);
     setSavingPassword(true);
     try {
       const { error } = await creatorSupabase.auth.updateUser({ password: newPassword });
-      if (error) showToast(error.message);
+      if (error) setNewPasswordError(error.message);
       else {
         setNewPassword('');
         showToast('Password updated for email sign-in');
@@ -373,39 +463,116 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     }
   };
 
+  const hasUnsavedEdit = editingItem
+    ? editTitle.trim() !== editingItem.title || editCategory !== (editingItem.category_slug || 'naat')
+    : false;
+
+  const requestCloseEdit = useCallback(() => {
+    if (!editingItem) return;
+    if (hasUnsavedEdit && !confirmDiscardEdit) {
+      setConfirmDiscardEdit(true);
+      return;
+    }
+    setEditingItem(null);
+    setResubmitMode(false);
+    setConfirmDiscardEdit(false);
+    setEditError(null);
+    restoreTriggerFocus();
+  }, [editingItem, hasUnsavedEdit, confirmDiscardEdit, restoreTriggerFocus]);
+
+  const closeDeleteModal = useCallback(() => {
+    setDeleteTarget(null);
+    restoreTriggerFocus();
+  }, [restoreTriggerFocus]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (deleteTarget) {
+        e.preventDefault();
+        closeDeleteModal();
+      } else if (editingItem) {
+        e.preventDefault();
+        requestCloseEdit();
+      } else if (openMoreId) {
+        setOpenMoreId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [deleteTarget, editingItem, openMoreId, closeDeleteModal, requestCloseEdit]);
+
   const handleSaveEditUpload = async () => {
     if (!session || !editingItem) return;
-    const res = await fetch(`${getApiOrigin()}/api/uploads/${encodeURIComponent(editingItem.id)}`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ title: editTitle.trim(), category_slug: editCategory }),
-    });
-    const json = await res.json();
-    if (json?.ok) {
-      setEditingItem(null);
-      showToast('Upload updated');
-      loadProfileAndUploads(session);
-    } else {
-      showToast(json?.error || 'Could not update upload');
+    if (!editTitle.trim()) {
+      setEditError('Title is required before saving.');
+      return;
+    }
+    setEditError(null);
+    setSavingEdit(true);
+    try {
+      const res = await fetch(`${getApiOrigin()}/api/uploads/${encodeURIComponent(editingItem.id)}`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: editTitle.trim(),
+          category_slug: editCategory,
+          ...(resubmitMode ? { resubmit: true } : {}),
+        }),
+      });
+      if (res.status === 401) {
+        setEditError('Session expired. Sign in again to save changes.');
+        return;
+      }
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.ok) {
+        const wasResubmit = resubmitMode;
+        setEditingItem(null);
+        setResubmitMode(false);
+        setConfirmDiscardEdit(false);
+        showToast(wasResubmit ? 'Resubmitted for moderation review' : 'Upload updated');
+        loadProfileAndUploads(session);
+        restoreTriggerFocus();
+      } else {
+        setEditError(json?.error || 'Could not update upload');
+      }
+    } catch {
+      setEditError('Network error while saving upload.');
+    } finally {
+      setSavingEdit(false);
     }
   };
 
   const handleConfirmDelete = async () => {
     if (!session || !deleteTarget) return;
-    const res = await fetch(`${getApiOrigin()}/api/uploads/${encodeURIComponent(deleteTarget.id)}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${session.access_token}` },
-    });
-    const json = await res.json();
-    if (json?.ok) {
-      setDeleteTarget(null);
-      setUploads((prev) => prev.filter((x) => x.id !== deleteTarget.id));
-      showToast('Upload deleted');
-    } else {
-      showToast(json?.error || 'Delete failed');
+    setDeletingId(deleteTarget.id);
+    try {
+      const res = await fetch(`${getApiOrigin()}/api/uploads/${encodeURIComponent(deleteTarget.id)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      if (res.status === 401) {
+        showToast('Session expired — sign in again to delete.');
+        closeDeleteModal();
+        return;
+      }
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.ok) {
+        const deletedId = deleteTarget.id;
+        setDeleteTarget(null);
+        lastTriggerRef.current = null;
+        setUploads((prev) => prev.filter((x) => x.id !== deletedId));
+        showToast('Upload deleted');
+      } else {
+        showToast(json?.error || 'Delete failed');
+      }
+    } catch {
+      showToast('Network error while deleting upload');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -512,10 +679,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             }}
           >
             <h1 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: LAWAIH_TOKENS.textPrimary }}>
-              Studio &amp; Profile
+              Account, Studio &amp; Preferences
             </h1>
             <p style={{ margin: 0, fontSize: 14, color: LAWAIH_TOKENS.textSecondary, lineHeight: 1.55 }}>
-              Sign in to manage your profile, creator studio, and uploads.
+              Sign in to sync your listener identity, creator profile, and uploads. Returns to /profile after sign-in with guest library saves preserved.
             </p>
 
             <button
@@ -543,6 +710,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
             {authError ? (
               <div
+                role="alert"
                 style={{
                   backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
                   border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
@@ -553,6 +721,22 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 }}
               >
                 {authError}
+              </div>
+            ) : null}
+
+            {resetNotice ? (
+              <div
+                role="status"
+                style={{
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  color: LAWAIH_TOKENS.textPrimary,
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  fontSize: 13,
+                }}
+              >
+                {resetNotice}
               </div>
             ) : null}
 
@@ -574,49 +758,99 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 gap: 12,
               }}
             >
-              <Ionicons aria-hidden={true} name="logo-google" size={18} color={LAWAIH_TOKENS.textPrimary} />
+              <Ionicons aria-hidden={true} name="logo-google" size={18} color="currentColor" />
               <span>Continue with Google</span>
             </button>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: LAWAIH_TOKENS.textSecondary, fontSize: 12 }}>
               <div style={{ flex: 1, height: 1, backgroundColor: LAWAIH_TOKENS.bgSurface }} />
-              <span>or email & password</span>
+              <span>or email &amp; password</span>
               <div style={{ flex: 1, height: 1, backgroundColor: LAWAIH_TOKENS.bgSurface }} />
             </div>
 
-            <form onSubmit={handlePasswordSignIn} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <input aria-label="Email" autoComplete="email" inputMode="email" spellCheck={false}
-                type="email"
-                placeholder="Email"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                required
-                style={{
-                  height: 42,
-                  borderRadius: 12,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  color: LAWAIH_TOKENS.textPrimary,
-                  padding: '0 12px',
-                  fontSize: 14,
-                }}
-              />
-              <input aria-label="Password" autoComplete="current-password"
-                type="password"
-                placeholder="Password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                required
-                style={{
-                  height: 42,
-                  borderRadius: 12,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  color: LAWAIH_TOKENS.textPrimary,
-                  padding: '0 12px',
-                  fontSize: 14,
-                }}
-              />
+            <form onSubmit={handlePasswordSignIn} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.textSecondary }}>
+                <span>Email address</span>
+                <input
+                  aria-label="Email"
+                  autoComplete="email"
+                  inputMode="email"
+                  spellCheck={false}
+                  type="email"
+                  placeholder="name@example.com"
+                  aria-invalid={Boolean(emailFieldError)}
+                  value={emailInput}
+                  onChange={(e) => {
+                    setEmailInput(e.target.value);
+                    if (emailFieldError) setEmailFieldError(null);
+                  }}
+                  style={{
+                    height: 42,
+                    borderRadius: 12,
+                    border: `1px solid ${emailFieldError ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.borderSubtle}`,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    color: LAWAIH_TOKENS.textPrimary,
+                    padding: '0 12px',
+                    fontSize: 14,
+                    fontWeight: 400,
+                  }}
+                />
+                {emailFieldError ? (
+                  <span role="alert" style={{ fontSize: 12, fontWeight: 500, color: LAWAIH_TOKENS.stateDanger }}>
+                    {emailFieldError}
+                  </span>
+                ) : null}
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.textSecondary }}>
+                <span>Password</span>
+                <input
+                  aria-label="Password"
+                  autoComplete="current-password"
+                  type="password"
+                  placeholder="Enter your password"
+                  aria-invalid={Boolean(passwordFieldError)}
+                  value={passwordInput}
+                  onChange={(e) => {
+                    setPasswordInput(e.target.value);
+                    if (passwordFieldError) setPasswordFieldError(null);
+                  }}
+                  style={{
+                    height: 42,
+                    borderRadius: 12,
+                    border: `1px solid ${passwordFieldError ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.borderSubtle}`,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    color: LAWAIH_TOKENS.textPrimary,
+                    padding: '0 12px',
+                    fontSize: 14,
+                    fontWeight: 400,
+                  }}
+                />
+                {passwordFieldError ? (
+                  <span role="alert" style={{ fontSize: 12, fontWeight: 500, color: LAWAIH_TOKENS.stateDanger }}>
+                    {passwordFieldError}
+                  </span>
+                ) : null}
+              </label>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  data-testid="profile-forgot-password-btn"
+                  disabled={resetSending}
+                  onClick={handleForgotPassword}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 0,
+                    color: LAWAIH_TOKENS.textSecondary,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    textDecoration: 'underline',
+                    cursor: resetSending ? 'wait' : 'pointer',
+                  }}
+                >
+                  {resetSending ? 'Sending recovery link…' : 'Forgot password?'}
+                </button>
+              </div>
               <button
                 type="submit"
                 style={{
@@ -633,7 +867,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 Sign In with Password
               </button>
             </form>
-            <div style={{ marginTop: 8 }}>
+            <div style={{ marginTop: 8, paddingTop: 12, borderTop: `1px solid ${LAWAIH_TOKENS.borderSubtle}` }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.textSecondary, marginBottom: 8 }}>
+                Reading preferences (saved locally on this device)
+              </div>
               <TadabburProfileLanguageCard />
             </div>
           </div>
@@ -666,10 +903,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 />
                 <div>
                   <h1 style={{ margin: 0, fontSize: 20, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>
-                    {displayName || 'Taffarus Creator'}
+                    {displayName || 'Taffarus Account'}
                   </h1>
                   <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSecondary }}>
-                    {slug ? `@${slug}` : session.user.email}
+                    Listener: {session.user.email || 'Signed in'}{slug ? ` · Creator: @${slug}` : ''}
                   </div>
                 </div>
               </div>
@@ -747,6 +984,43 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
             {activeTab === 'uploads' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {uploadsError ? (
+                  <div
+                    role="alert"
+                    data-testid="profile-uploads-error"
+                    style={{
+                      backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
+                      border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                      color: LAWAIH_TOKENS.stateDanger,
+                      borderRadius: 12,
+                      padding: '12px 14px',
+                      fontSize: 13,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                    }}
+                  >
+                    <span>{uploadsError}</span>
+                    <button
+                      type="button"
+                      onClick={() => session && loadProfileAndUploads(session)}
+                      style={{
+                        height: 32,
+                        padding: '0 12px',
+                        borderRadius: 9999,
+                        border: `1px solid ${LAWAIH_TOKENS.stateDanger}`,
+                        backgroundColor: 'transparent',
+                        color: LAWAIH_TOKENS.stateDanger,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : null}
                 {loadingUploads ? (
                   <div style={{ color: LAWAIH_TOKENS.textSecondary, padding: 20 }}>Loading your uploads...</div>
                 ) : uploads.length === 0 ? (
@@ -766,6 +1040,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   uploads.map((item) => (
                     <div
                       key={item.id}
+                      data-testid={`upload-row-${item.id}`}
                       style={{
                         backgroundColor: LAWAIH_TOKENS.bgElevated,
                         border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
@@ -776,6 +1051,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: 12,
+                        position: 'relative',
                       }}
                     >
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 220 }}>
@@ -789,52 +1065,142 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             {item.hot_play_count || 0} plays
                           </span>
                         </div>
-                        {item.moderation_status === 'rejected' && item.moderation_reason ? (
-                          <div style={{ fontSize: 12, color: LAWAIH_TOKENS.stateDanger }}>
-                            Reason: {item.moderation_reason}
+                        {item.moderation_status === 'rejected' ? (
+                          <div
+                            data-testid={`upload-rejection-reason-${item.id}`}
+                            style={{ fontSize: 12, color: LAWAIH_TOKENS.stateDanger }}
+                          >
+                            Reason: {item.moderation_reason || 'Did not meet publishing guidelines — update details and resubmit.'}
                           </div>
                         ) : null}
                       </div>
 
-                      <div style={{ display: 'flex', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, position: 'relative' }}>
+                        {item.moderation_status === 'rejected' ? (
+                          <button
+                            type="button"
+                            data-testid={`upload-fix-resubmit-${item.id}`}
+                            onClick={(e) => {
+                              lastTriggerRef.current = e.currentTarget;
+                              setOpenMoreId(null);
+                              setEditingItem(item);
+                              setResubmitMode(true);
+                              setConfirmDiscardEdit(false);
+                              setEditError(null);
+                              setEditTitle(item.title);
+                              setEditCategory(item.category_slug || 'naat');
+                            }}
+                            style={{
+                              height: 32,
+                              padding: '0 12px',
+                              borderRadius: 8,
+                              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                              backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                              color: LAWAIH_TOKENS.accentOnPrimary,
+                              fontSize: 12,
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Fix and resubmit
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid={`upload-edit-${item.id}`}
+                            onClick={(e) => {
+                              lastTriggerRef.current = e.currentTarget;
+                              setOpenMoreId(null);
+                              setEditingItem(item);
+                              setResubmitMode(false);
+                              setConfirmDiscardEdit(false);
+                              setEditError(null);
+                              setEditTitle(item.title);
+                              setEditCategory(item.category_slug || 'naat');
+                            }}
+                            style={{
+                              height: 32,
+                              padding: '0 12px',
+                              borderRadius: 8,
+                              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                              backgroundColor: LAWAIH_TOKENS.bgSurface,
+                              color: LAWAIH_TOKENS.textPrimary,
+                              fontSize: 12,
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Edit
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() => {
-                            setEditingItem(item);
-                            setEditTitle(item.title);
-                            setEditCategory(item.category_slug || 'naat');
+                          aria-label={`More actions for ${item.title}`}
+                          aria-haspopup="menu"
+                          aria-expanded={openMoreId === item.id}
+                          data-testid={`upload-more-${item.id}`}
+                          onClick={(e) => {
+                            lastTriggerRef.current = e.currentTarget;
+                            setOpenMoreId((prev) => (prev === item.id ? null : item.id));
                           }}
                           style={{
+                            width: 32,
                             height: 32,
-                            padding: '0 12px',
                             borderRadius: 8,
                             border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                             backgroundColor: LAWAIH_TOKENS.bgSurface,
                             color: LAWAIH_TOKENS.textPrimary,
-                            fontSize: 12,
-                            fontWeight: 600,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
                             cursor: 'pointer',
                           }}
                         >
-                          Edit
+                          <Ionicons name="ellipsis-horizontal" size={16} color="currentColor" aria-hidden={true} />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(item)}
-                          style={{
-                            height: 32,
-                            padding: '0 12px',
-                            borderRadius: 8,
-                            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
-                            backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
-                            color: LAWAIH_TOKENS.stateDanger,
-                            fontSize: 12,
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          Delete
-                        </button>
+                        {openMoreId === item.id ? (
+                          <div
+                            role="menu"
+                            data-testid={`upload-more-menu-${item.id}`}
+                            style={{
+                              position: 'absolute',
+                              right: 0,
+                              top: 38,
+                              minWidth: 140,
+                              backgroundColor: LAWAIH_TOKENS.bgSurface,
+                              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                              borderRadius: 10,
+                              padding: 4,
+                              zIndex: 50,
+                              boxShadow: '0 8px 20px rgba(0,0,0,0.28)',
+                            }}
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              data-testid={`upload-delete-${item.id}`}
+                              onClick={() => {
+                                setOpenMoreId(null);
+                                setDeleteTarget(item);
+                              }}
+                              style={{
+                                width: '100%',
+                                textAlign: 'left',
+                                height: 34,
+                                padding: '0 10px',
+                                borderRadius: 6,
+                                border: 'none',
+                                backgroundColor: 'transparent',
+                                color: LAWAIH_TOKENS.stateDanger,
+                                fontSize: 13,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Delete upload
+                            </button>
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                   ))
@@ -1025,6 +1391,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
                 <form
                   onSubmit={handleSetPassword}
+                  noValidate
                   style={{
                     backgroundColor: LAWAIH_TOKENS.bgElevated,
                     border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
@@ -1038,23 +1405,31 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>
                     Email Password
                   </h2>
-                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                    <input aria-label="New password" autoComplete="new-password"
-                      type="password"
-                      placeholder="New password (min 8 chars)"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      style={{
-                        flex: 1,
-                        minWidth: 220,
-                        height: 40,
-                        borderRadius: 12,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                        backgroundColor: LAWAIH_TOKENS.bgSurface,
-                        color: LAWAIH_TOKENS.textPrimary,
-                        padding: '0 12px',
-                      }}
-                    />
+                  <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                    <label style={{ flex: 1, minWidth: 220, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.textSecondary }}>
+                      <span>New password (minimum 8 characters)</span>
+                      <input
+                        aria-label="New password"
+                        autoComplete="new-password"
+                        type="password"
+                        placeholder="Minimum 8 characters"
+                        aria-invalid={Boolean(newPasswordError)}
+                        value={newPassword}
+                        onChange={(e) => {
+                          setNewPassword(e.target.value);
+                          if (newPasswordError) setNewPasswordError(null);
+                        }}
+                        style={{
+                          height: 40,
+                          borderRadius: 12,
+                          border: `1px solid ${newPasswordError ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.borderSubtle}`,
+                          backgroundColor: LAWAIH_TOKENS.bgSurface,
+                          color: LAWAIH_TOKENS.textPrimary,
+                          padding: '0 12px',
+                          fontWeight: 400,
+                        }}
+                      />
+                    </label>
                     <button
                       type="submit"
                       disabled={savingPassword}
@@ -1073,6 +1448,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       {savingPassword ? 'Updating...' : 'Set Password'}
                     </button>
                   </div>
+                  {newPasswordError ? (
+                    <div role="alert" style={{ fontSize: 12, color: LAWAIH_TOKENS.stateDanger }}>
+                      {newPasswordError}
+                    </div>
+                  ) : null}
                 </form>
               </div>
             )}
@@ -1145,9 +1525,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         </div>
       ) : null}
 
-      {/* Edit Modal */}
+      {/* Edit / Resubmit Modal */}
       {editingItem ? (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={resubmitMode ? 'Fix and resubmit upload' : 'Edit upload'}
+          data-testid="upload-edit-modal"
+          onClick={requestCloseEdit}
           style={{
             position: 'fixed',
             inset: 0,
@@ -1160,54 +1545,158 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           }}
         >
           <div
+            onClick={(e) => e.stopPropagation()}
             style={{
               backgroundColor: LAWAIH_TOKENS.bgElevated,
               border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
               borderRadius: 16,
               padding: 24,
-              maxWidth: 420,
+              maxWidth: 440,
               width: '100%',
               display: 'flex',
               flexDirection: 'column',
               gap: 12,
             }}
           >
-            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>Edit Upload</h3>
-            <input aria-label="Upload title"
-              type="text"
-              value={editTitle}
-              onChange={(e) => setEditTitle(e.target.value)}
-              style={{
-                height: 40,
-                borderRadius: 12,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                backgroundColor: LAWAIH_TOKENS.bgSurface,
-                color: LAWAIH_TOKENS.textPrimary,
-                padding: '0 12px',
-              }}
-            />
-            <select
-              value={editCategory}
-              onChange={(e) => setEditCategory(e.target.value)}
-              style={{
-                height: 40,
-                borderRadius: 12,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                backgroundColor: LAWAIH_TOKENS.bgSurface,
-                color: LAWAIH_TOKENS.textPrimary,
-                padding: '0 10px',
-              }}
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>
+              {resubmitMode ? 'Fix & Resubmit Upload' : 'Edit Upload'}
+            </h3>
+            {resubmitMode ? (
+              <div
+                style={{
+                  fontSize: 12,
+                  color: LAWAIH_TOKENS.stateDanger,
+                  backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
+                  padding: '8px 10px',
+                  borderRadius: 8,
+                }}
+              >
+                Rejection note: {editingItem.moderation_reason || 'Update title or category and resubmit for moderation review.'}
+              </div>
+            ) : null}
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.textSecondary }}>
+              <span>Upload title</span>
+              <input
+                aria-label="Upload title"
+                type="text"
+                autoFocus
+                value={editTitle}
+                onChange={(e) => {
+                  setEditTitle(e.target.value);
+                  setConfirmDiscardEdit(false);
+                  if (editError) setEditError(null);
+                }}
+                style={{
+                  height: 40,
+                  borderRadius: 12,
+                  border: `1px solid ${editError ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  color: LAWAIH_TOKENS.textPrimary,
+                  padding: '0 12px',
+                  fontWeight: 400,
+                }}
+              />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.textSecondary }}>
+              <span>Category</span>
+              <select
+                aria-label="Upload category"
+                value={editCategory}
+                onChange={(e) => {
+                  setEditCategory(e.target.value);
+                  setConfirmDiscardEdit(false);
+                }}
+                style={{
+                  height: 40,
+                  borderRadius: 12,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  color: LAWAIH_TOKENS.textPrimary,
+                  padding: '0 10px',
+                  fontWeight: 400,
+                }}
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {editError ? (
+              <div role="alert" style={{ fontSize: 12, color: LAWAIH_TOKENS.stateDanger }}>
+                {editError}
+              </div>
+            ) : null}
+            {confirmDiscardEdit ? (
+              <div
+                data-testid="upload-discard-confirm"
+                role="alert"
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  fontSize: 13,
+                  color: LAWAIH_TOKENS.textPrimary,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span>Discard unsaved changes?</span>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDiscardEdit(false)}
+                    style={{
+                      height: 30,
+                      padding: '0 10px',
+                      borderRadius: 9999,
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      backgroundColor: 'transparent',
+                      color: LAWAIH_TOKENS.textPrimary,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Keep editing
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="upload-discard-confirm-btn"
+                    onClick={() => {
+                      setEditingItem(null);
+                      setResubmitMode(false);
+                      setConfirmDiscardEdit(false);
+                      setEditError(null);
+                      restoreTriggerFocus();
+                    }}
+                    style={{
+                      height: 30,
+                      padding: '0 10px',
+                      borderRadius: 9999,
+                      border: 'none',
+                      backgroundColor: LAWAIH_TOKENS.stateDanger,
+                      color: LAWAIH_TOKENS.accentOnPrimary,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Discard
+                  </button>
+                </div>
+              </div>
+            ) : null}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
               <button
                 type="button"
-                onClick={() => setEditingItem(null)}
+                data-testid="upload-edit-cancel-btn"
+                onClick={requestCloseEdit}
                 style={{
                   height: 36,
                   padding: '0 14px',
@@ -1222,6 +1711,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               </button>
               <button
                 type="button"
+                data-testid="upload-edit-save-btn"
+                disabled={savingEdit}
                 onClick={handleSaveEditUpload}
                 style={{
                   height: 36,
@@ -1231,10 +1722,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
                   color: LAWAIH_TOKENS.accentOnPrimary,
                   fontWeight: 600,
-                  cursor: 'pointer',
+                  cursor: savingEdit ? 'wait' : 'pointer',
+                  opacity: savingEdit ? 0.65 : 1,
                 }}
               >
-                Save
+                {savingEdit ? 'Saving…' : resubmitMode ? 'Resubmit for review' : 'Save'}
               </button>
             </div>
           </div>
@@ -1244,6 +1736,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       {/* Dull-black Delete Confirmation Dialog */}
       {deleteTarget ? (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete upload confirmation"
+          data-testid="upload-delete-modal"
+          onClick={closeDeleteModal}
           style={{
             position: 'fixed',
             inset: 0,
@@ -1256,6 +1753,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           }}
         >
           <div
+            onClick={(e) => e.stopPropagation()}
             style={{
               backgroundColor: LAWAIH_TOKENS.bgElevated,
               border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
@@ -1277,7 +1775,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
               <button
                 type="button"
-                onClick={() => setDeleteTarget(null)}
+                data-testid="upload-delete-cancel-btn"
+                autoFocus
+                onClick={closeDeleteModal}
                 style={{
                   height: 36,
                   padding: '0 14px',
@@ -1292,6 +1792,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               </button>
               <button
                 type="button"
+                data-testid="upload-delete-confirm-btn"
+                disabled={Boolean(deletingId)}
                 onClick={handleConfirmDelete}
                 style={{
                   height: 36,
@@ -1301,10 +1803,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   backgroundColor: LAWAIH_TOKENS.stateDanger,
                   color: LAWAIH_TOKENS.accentOnPrimary,
                   fontWeight: 600,
-                  cursor: 'pointer',
+                  cursor: deletingId ? 'wait' : 'pointer',
                 }}
               >
-                Delete
+                {deletingId ? 'Deleting…' : 'Delete'}
               </button>
             </div>
           </div>
@@ -1313,6 +1815,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
       {toastMsg ? (
         <div
+          role="status"
+          aria-live="polite"
+          data-testid="profile-toast"
           style={{
             position: 'fixed',
             bottom: 92,

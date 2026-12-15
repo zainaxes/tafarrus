@@ -137,11 +137,22 @@ test('DEF-01: /releases/latest.json and missing .json routes return strict JSON 
   );
 
   const env = createMockAssetsEnv();
-  const res = await releasesOnRequest({
-    request: new Request('https://taffarus.com/releases/latest.json', { method: 'GET' }),
-    env,
-    waitUntil: () => {},
-  });
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ message: 'offline test mock' }), {
+      status: 503,
+      headers: { 'content-type': 'application/json' },
+    })) as typeof fetch;
+  let res: Response;
+  try {
+    res = await releasesOnRequest({
+      request: new Request('https://taffarus.com/releases/latest.json', { method: 'GET' }),
+      env,
+      waitUntil: () => {},
+    });
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type') || '', /application\/json/i);
   const body = await res.json();

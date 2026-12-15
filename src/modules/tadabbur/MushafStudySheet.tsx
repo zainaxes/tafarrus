@@ -627,6 +627,8 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
               fontFamily: ARABIC_FONT,
               fontSize: isSingleWord ? 34 : 26,
               lineHeight: 2.1,
+              fontSynthesis: 'none',
+              unicodeBidi: 'isolate',
               color: palette.text,
               textAlign: 'right',
               paddingBottom: 16,

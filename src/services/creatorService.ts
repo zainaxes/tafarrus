@@ -229,9 +229,11 @@ export async function getCreatorSession(): Promise<Session | null> {
   return data.session || null;
 }
 
-export async function signInWithGoogleOAuth(): Promise<{ error?: string }> {
+export async function signInWithGoogleOAuth(returnToUrl?: string): Promise<{ error?: string }> {
   const redirectTo =
-    isCapacitorNative() || isTauriDesktop()
+    returnToUrl && /^https?:\/\//i.test(returnToUrl)
+      ? returnToUrl
+      : isCapacitorNative() || isTauriDesktop()
       ? 'https://creator.taffarus.com/dashboard'
       : typeof window !== 'undefined'
       ? `${window.location.origin}${buildCreatorHref('/dashboard')}`

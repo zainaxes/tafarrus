@@ -10,7 +10,6 @@ interface NotFoundScreenProps {
 }
 
 export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
-  attemptedPath,
   onNavigate,
 }) => {
   const [query, setQuery] = useState('');
@@ -21,7 +20,7 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
         <Text style={styles.nativeCode}>404</Text>
         <Text style={styles.nativeTitle}>Page not found</Text>
         <Text style={styles.nativeSub}>
-          We could not find a recording, scholar, or book at {attemptedPath}.
+          This link may be incomplete or out of date.
         </Text>
         <TouchableOpacity style={styles.nativeBtn} onPress={() => onNavigate('/')}>
           <Text style={styles.nativeBtnText}>Back to home</Text>
@@ -63,7 +62,7 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             lineHeight: 1.1,
           }}
         >
-          We couldn&apos;t find that page
+          Page not found
         </h1>
 
         <p
@@ -74,7 +73,7 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             lineHeight: 1.6,
           }}
         >
-          The link <code style={{ color: ENCORE.textPrimary }}>{attemptedPath}</code> does not match an active recording, scholar, or Sunni Kutub volume.
+          This link may be incomplete or out of date. Search for a recording, scholar or book.
         </p>
 
         <form
@@ -91,9 +90,9 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             alignItems: 'center',
             gap: 8,
             backgroundColor: ENCORE.bgElevated,
-            border: `1px solid ${ENCORE.borderSubtle}`,
+            border: `1px solid ${ENCORE.textSubdued}`,
             borderRadius: 9999,
-            padding: '4px 8px 4px 16px',
+            padding: '4px 4px 4px 16px',
           }}
         >
           <Ionicons name="search" size={18} color={ENCORE.textSecondary} aria-hidden={true} />
@@ -103,22 +102,22 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Quran, Naats, Bayans, or Kutub…"
+            placeholder="Search Taffarus"
             aria-label="Search Taffarus catalog"
             style={{
               flex: 1,
               minWidth: 0,
-              height: 36,
+              height: 44,
               background: 'transparent',
               border: 'none',
               color: ENCORE.textPrimary,
-              fontSize: 14,
+              fontSize: 16,
             }}
           />
           <button
             type="submit"
             style={{
-              height: 34,
+              height: 44,
               padding: '0 16px',
               borderRadius: 9999,
               border: 'none',
@@ -143,57 +142,23 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             marginTop: 12,
           }}
         >
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            style={{
-              height: 40,
-              padding: '0 24px',
-              borderRadius: 9999,
-              border: 'none',
-              backgroundColor: ENCORE.accentPrimary,
-              color: ENCORE.accentOnPrimary,
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('/books')}
-            style={{
-              height: 40,
-              padding: '0 20px',
-              borderRadius: 9999,
-              border: `1px solid ${ENCORE.borderStrong}`,
-              backgroundColor: 'transparent',
-              color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Sunni Kutub
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('/scholars')}
-            style={{
-              height: 40,
-              padding: '0 20px',
-              borderRadius: 9999,
-              border: `1px solid ${ENCORE.borderStrong}`,
-              backgroundColor: 'transparent',
-              color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Scholars
-          </button>
+          {[
+            ['Home', '/'], ['Books', '/books'], ['Scholars', '/scholars'],
+          ].map(([label, href]) => (
+            <a
+              key={href}
+              href={href}
+              onClick={event => {
+                if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+                event.preventDefault();
+                onNavigate(href);
+              }}
+              style={{ display: 'inline-flex', alignItems: 'center', paddingInline: 6, minHeight: 44,
+                color: ENCORE.textPrimary, fontSize: 15, textDecoration: 'underline', textUnderlineOffset: 4 }}
+            >
+              {label}
+            </a>
+          ))}
         </div>
       </div>
     </div>

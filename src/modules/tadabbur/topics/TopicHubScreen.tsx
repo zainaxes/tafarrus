@@ -101,6 +101,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
   const [detail, setDetail] = useState<HubDetailPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [retryNonce, setRetryNonce] = useState<number>(0);
 
   useEffect(() => {
     let active = true;
@@ -110,7 +111,10 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
 
     if (!slug) {
       fetch(`${origin}/api/tadabbur/topics`)
-        .then((r) => r.json())
+        .then((r) => {
+          if (!r.ok) throw new Error('topics fetch failed');
+          return r.json();
+        })
         .then((data) => {
           if (active && Array.isArray(data?.topics)) {
             setTopics(data.topics);
@@ -124,7 +128,10 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
         });
     } else {
       fetch(`${origin}/api/tadabbur/topics/${encodeURIComponent(slug)}`)
-        .then((r) => r.json())
+        .then((r) => {
+          if (!r.ok) throw new Error('topic detail fetch failed');
+          return r.json();
+        })
         .then((data) => {
           if (active) {
             if (data?.ok && data?.hub) {
@@ -145,7 +152,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, retryNonce]);
 
   if (!slug) {
     return (
@@ -161,7 +168,26 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
         </Text>
 
         {loading && <Text style={{ color: LAWAIH_TOKENS.textSecondary }}>Loading topics…</Text>}
-        {errorMsg ? <Text style={{ color: LAWAIH_TOKENS.stateDanger }}>{errorMsg}</Text> : null}
+        {errorMsg ? (
+          <View style={{ padding: 14, borderRadius: 10, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 1, borderColor: LAWAIH_TOKENS.stateDanger, gap: 10 }}>
+            <Text style={{ color: LAWAIH_TOKENS.stateDanger, fontSize: 14 }}>{errorMsg}</Text>
+            <Pressable
+              accessibilityRole="button"
+              testID="topics-retry-button"
+              onPress={() => setRetryNonce((n) => n + 1)}
+              style={{
+                alignSelf: 'flex-start',
+                minHeight: 38,
+                paddingHorizontal: 16,
+                borderRadius: 9999,
+                backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={{ color: LAWAIH_TOKENS.accentOnPrimary, fontSize: 13, fontWeight: '600' }}>Retry</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
         <View style={{ gap: 12 }}>
           {topics.map((t) => (
@@ -203,7 +229,26 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
       <WebOrNativeLink href="/topics" label="All Topic Hubs" onNavigate={onNavigate} style={{ fontSize: 13 }} />
 
       {loading && <Text style={{ color: LAWAIH_TOKENS.textSecondary }}>Loading topic…</Text>}
-      {errorMsg ? <Text style={{ color: LAWAIH_TOKENS.stateDanger }}>{errorMsg}</Text> : null}
+      {errorMsg ? (
+        <View style={{ padding: 14, borderRadius: 10, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 1, borderColor: LAWAIH_TOKENS.stateDanger, gap: 10 }}>
+          <Text style={{ color: LAWAIH_TOKENS.stateDanger, fontSize: 14 }}>{errorMsg}</Text>
+          <Pressable
+            accessibilityRole="button"
+            testID="topic-detail-retry-button"
+            onPress={() => setRetryNonce((n) => n + 1)}
+            style={{
+              alignSelf: 'flex-start',
+              minHeight: 38,
+              paddingHorizontal: 16,
+              borderRadius: 9999,
+              backgroundColor: LAWAIH_TOKENS.accentPrimary,
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={{ color: LAWAIH_TOKENS.accentOnPrimary, fontSize: 13, fontWeight: '600' }}>Retry</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {detail?.hub && (
         <>

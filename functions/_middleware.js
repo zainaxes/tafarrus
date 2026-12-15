@@ -6,6 +6,8 @@
  *  - Real HTTP 404 + noindex (and no canonical) for unknown non-asset paths
  */
 
+import { installTitle, installSummary } from '../shared/installOptions.js';
+import { marketingRedirect } from '../shared/marketingRoutes.js';
 import { buildRouteSeo, buildCreatorRouteSeo, injectSeoHtml } from './middleware/seoSsr.js';
 import { handleCorsPreflight, withCors } from './_cors.js';
 
@@ -40,22 +42,6 @@ const CREATOR_PUBLIC_META = {
     description:
       'Share Quran Tilawat, Naat Sharif, Bayans, and Islamic PDF Books with listeners worldwide. 100% free, zero ads, verified scholar profiles.',
     breadcrumbs: [{ name: 'Taffarus for Creators', url: 'https://creator.taffarus.com/' }],
-  },
-  '/about-us': {
-    title: 'About Taffarus for Creators — ZainAxes',
-    description: 'Preserving authentic Ahl-us-Sunnah voices and Islamic Books permanently without ads or paywalls.',
-    breadcrumbs: [
-      { name: 'Taffarus for Creators', url: 'https://creator.taffarus.com/' },
-      { name: 'About Us', url: 'https://creator.taffarus.com/about-us' },
-    ],
-  },
-  '/events': {
-    title: 'Contributor Halqahs & Gatherings — Taffarus for Creators',
-    description: 'Collaborate on structured Mushaf word syncing, Nastaliq kalam, and classical Sunni archive curation.',
-    breadcrumbs: [
-      { name: 'Taffarus for Creators', url: 'https://creator.taffarus.com/' },
-      { name: 'Events', url: 'https://creator.taffarus.com/events' },
-    ],
   },
   '/legal-notice': {
     title: 'Legal & Publishing Notice — Taffarus for Creators',
@@ -144,14 +130,6 @@ const MAIN_STATIC_META = {
   '/clips': {
     title: 'Clips — Short Islamic Reflections · Taffarus',
     description: 'Discover short Quran Tilawat, Naat, and scholarly reflection clips on Taffarus.',
-  },
-  '/about-us': {
-    title: 'About Taffarus · ZainAxes',
-    description: 'Taffarus by ZainAxes — free, ad-free Ahl-us-Sunnah Islamic audio and books.',
-  },
-  '/events': {
-    title: 'Halqah & Gatherings · Taffarus',
-    description: 'Join live synchronized Quran and remembrance circles on Taffarus.',
   },
   '/legal-notice': {
     title: 'Legal Notice · Taffarus',
@@ -246,9 +224,9 @@ const MAIN_STATIC_META = {
     description: 'Contact ZainAxes at contact@zainaxes.com or report content to report@zainaxes.com.',
   },
   '/download': {
-    title: 'Download Taffarus — Android, iOS, Windows, macOS & Linux',
+    title: installTitle,
     description:
-      'Download Taffarus native desktop and mobile apps for Android, iPhone, iPadOS, Windows, macOS, and Linux.',
+      installSummary,
   },
   '/import': {
     title: 'Import from Spotify & YouTube · Taffarus',
@@ -298,7 +276,7 @@ function buildSecurityHeaders(allowFrameEmbed = false) {
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https: https://analytics.google.com https://www.google-analytics.com https://stats.g.doubleclick.net",
     "media-src 'self' blob: https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
+    "connect-src 'self' https://formsubmit.co/ajax/contact@taffarus.com https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
     "worker-src 'self' blob:",
     "frame-src 'self' https://challenges.cloudflare.com",
     allowFrameEmbed ? 'frame-ancestors *' : "frame-ancestors 'self'",
@@ -1005,11 +983,6 @@ const CREATOR_EXACT_REDIRECTS = new Map([
   ['/dmca', 'https://taffarus.com/dmca'],
   ['/copyright', 'https://taffarus.com/dmca'],
   ['/license', 'https://taffarus.com/dmca'],
-  ['/events', 'https://creator.taffarus.com/marketing/events/'],
-  ['/events/index.html', 'https://creator.taffarus.com/marketing/events/'],
-  ['/listen', 'https://creator.taffarus.com/marketing/events/'],
-  ['/about-us', 'https://creator.taffarus.com/marketing/about-us/'],
-  ['/about-us/index.html', 'https://creator.taffarus.com/marketing/about-us/'],
   ['/legal-notice', 'https://creator.taffarus.com/marketing/legal-notice/'],
   ['/legal-notice/index.html', 'https://creator.taffarus.com/marketing/legal-notice/'],
   ['/index.html', 'https://creator.taffarus.com/'],
@@ -1017,8 +990,7 @@ const CREATOR_EXACT_REDIRECTS = new Map([
 ]);
 
 const VALID_MARKETING_PAGES = new Set([
-  '/marketing/events/',
-  '/marketing/about-us/',
+  '/marketing/web-player/',
   '/marketing/legal-notice/',
 ]);
 
@@ -1124,10 +1096,8 @@ async function handleRequest(context) {
     return assetRes;
   }
 
-  // 0d. Permanent 301 redirect for legacy /marketing/listen -> /marketing/events/
-  if (normPath === '/marketing/listen') {
-    return Response.redirect(`https://creator.taffarus.com/marketing/events/${url.search}`, 301);
-  }
+  const redirect = marketingRedirect(request, url);
+  if (redirect) return redirect;
 
   // 0e. Creator marketing canonical redirects & static serving on creator.taffarus.com
   // Never intercept OAuth callbacks (?code=... or ?error=...)
@@ -1142,11 +1112,7 @@ async function handleRequest(context) {
     }
 
     // Enforce trailing slash on canonical /marketing/* subpages
-    if (
-      url.pathname === '/marketing/events' ||
-      url.pathname === '/marketing/about-us' ||
-      url.pathname === '/marketing/legal-notice'
-    ) {
+    if (url.pathname === '/marketing/legal-notice') {
       return Response.redirect(`${url.origin}${url.pathname}/${url.search}`, 301);
     }
 
@@ -1166,16 +1132,10 @@ async function handleRequest(context) {
 
   // 0f. Validate all /marketing/* routes strictly (valid pages, clean assets, or real HTTP 404)
   if (url.pathname === '/marketing' || url.pathname === '/marketing/' || url.pathname.startsWith('/marketing/')) {
-    if (url.pathname === '/marketing/events/index.html') {
-      return Response.redirect(`https://creator.taffarus.com/marketing/events/${url.search}`, 301);
-    }
-    if (url.pathname === '/marketing/about-us/index.html') {
-      return Response.redirect(`https://creator.taffarus.com/marketing/about-us/${url.search}`, 301);
-    }
     if (url.pathname === '/marketing/legal-notice/index.html') {
       return Response.redirect(`https://creator.taffarus.com/marketing/legal-notice/${url.search}`, 301);
     }
-    if (url.pathname === '/marketing/events' || url.pathname === '/marketing/about-us' || url.pathname === '/marketing/legal-notice') {
+    if (url.pathname === '/marketing/legal-notice') {
       return Response.redirect(`https://creator.taffarus.com${url.pathname}/${url.search}`, 301);
     }
     if (url.pathname === '/marketing' || url.pathname === '/marketing/' || url.pathname === '/marketing/index.html') {

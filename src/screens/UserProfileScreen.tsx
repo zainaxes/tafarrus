@@ -25,6 +25,8 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
   const { showToast } = useLawaih();
 
   const [loading, setLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
+  const [unavailable, setUnavailable] = useState(false);
   const [profile, setProfile] = useState<ListenerProfile | null>(null);
   const [myProfile, setMyProfile] = useState<ListenerProfile | null>(null);
   const [playlists, setPlaylists] = useState<
@@ -43,6 +45,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
     Promise.all([fetchPublicProfileByHandle(handle), fetchMyProfile()])
       .then(([res, me]) => {
         if (!active) return;
+        setUnavailable(Boolean(res.unavailable));
         setProfile(res.profile);
         setPlaylists(res.playlists);
         setMyProfile(me);
@@ -53,7 +56,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
     return () => {
       active = false;
     };
-  }, [handle]);
+  }, [handle, retry]);
 
   const handleToggleFollow = async () => {
     if (!profile) return;
@@ -85,7 +88,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
         }}
       >
         <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: '600' }}>
-          @{handle.replace(/^@+/, '')}
+          {loading ? 'Loading profile…' : profile ? '@' + profile.handle : 'Profile unavailable'}
         </Text>
         <TouchableOpacity onPress={() => onNavigate('/collection/profiles')} style={{ marginTop: 12 }}>
           <Text style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 14 }}>
@@ -130,16 +133,16 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
           }}
         >
           <h1 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 24, fontWeight: 700 }}>
-            Profile not found
+            Profile unavailable
           </h1>
           <p style={{ margin: 0, color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
-            @{handle.replace(/^@+/, '')} does not exist or is set to private.
+            {unavailable ? 'Check your connection and try again.' : 'This profile can’t be viewed with this link.'}
           </p>
           <button
             type="button"
-            onClick={() => onNavigate('/collection/profiles')}
+            onClick={() => unavailable ? setRetry(n => n + 1) : onNavigate('/collection/profiles')}
             style={{
-              height: 36,
+              height: 44,
               padding: '0 16px',
               borderRadius: 9999,
               border: 'none',
@@ -150,7 +153,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
               cursor: 'pointer',
             }}
           >
-            Back to profiles
+            {unavailable ? 'Try again' : 'Open profiles'}
           </button>
         </div>
       ) : (

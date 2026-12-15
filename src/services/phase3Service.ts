@@ -119,6 +119,7 @@ export interface StudioTrackDiagnostic {
 
 export interface StudioDiagnosticsResponse {
   ok: boolean;
+  status?: number;
   scholar?: {
     id: string;
     name: string;
@@ -251,13 +252,16 @@ export async function createBlendInvite(creatorName: string): Promise<{
 
 export async function fetchBlendByToken(token: string): Promise<{
   ok: boolean;
-  status?: 'pending' | 'accepted' | 'expired';
+  status?: 'pending' | 'accepted' | 'expired' | 'unavailable';
   invite?: { invite_token: string; creator_name: string; created_at?: string };
   blend?: BlendPlaylistData;
   error?: string;
 }> {
   try {
     const res = await fetch(`${API_BASE}/api/blend/${encodeURIComponent(token)}`);
+    if (res.status === 410) return { ok: false, status: 'expired' };
+    if (res.status === 404) return { ok: false, status: 'unavailable' };
+    if (!res.ok) return { ok: false };
     return await res.json();
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Network error' };
@@ -267,7 +271,7 @@ export async function fetchBlendByToken(token: string): Promise<{
 export async function acceptBlendInvite(
   inviteToken: string,
   userName: string
-): Promise<{ ok: boolean; blend?: BlendPlaylistData; error?: string }> {
+): Promise<{ ok: boolean; blend?: BlendPlaylistData; status?: 'expired'; error?: string }> {
   const userId = getPhase3UserId();
   try {
     const res = await fetch(`${API_BASE}/api/blend/accept`, {
@@ -302,12 +306,28 @@ export async function fetchUserRecap(
 // ---------------------------------------------------------------------------
 // 4. CREATOR STUDIO API
 // ---------------------------------------------------------------------------
-export async function fetchStudioDiagnostics(scholarId: string): Promise<StudioDiagnosticsResponse> {
+export async function fetchStudioDiagnostics(
+  scholarId: string,
+  accessToken?: string | null
+): Promise<StudioDiagnosticsResponse> {
   try {
+    const headers: Record<string, string> = {};
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
+    }
     const res = await fetch(
-      `${API_BASE}/api/studio/diagnostics?scholarId=${encodeURIComponent(scholarId)}`
+      `${API_BASE}/api/studio/diagnostics?scholarId=${encodeURIComponent(scholarId)}`,
+      { headers }
     );
-    return await res.json();
+    const json = await res.json().catch(() => null);
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        error: json?.error || `Diagnostics unavailable (HTTP ${res.status})`,
+      };
+    }
+    return json ? { ...json, status: res.status } : { ok: false, status: res.status, error: 'Empty diagnostics response' };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : 'Network error' };
   }

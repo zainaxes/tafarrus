@@ -118,6 +118,7 @@ async function resolveLatestVerifiedAndroidAsset(latestRelease, ghHeaders) {
       version_code: parseVersionCode(ver, latestRelease.id),
       version_name: ver,
       apk_url: directApk.browser_download_url,
+      apk_size: directApk.size,
       ...(directAab?.browser_download_url ? { aab_url: directAab.browser_download_url } : {}),
       verified: true,
     };
@@ -137,6 +138,7 @@ async function resolveLatestVerifiedAndroidAsset(latestRelease, ghHeaders) {
           version_code: parseVersionCode(ver, rel.id),
           version_name: ver,
           apk_url: apk.browser_download_url,
+          apk_size: apk.size,
           ...(aab?.browser_download_url ? { aab_url: aab.browser_download_url } : {}),
           verified: true,
         };
@@ -230,8 +232,24 @@ async function buildLiveGithubManifest(env) {
     };
   }
 
+  // Keep end-user installers distinct from archives used by the desktop updater.
+  const downloads = {};
+  function addInstaller(id, asset, assetVersion = version) {
+    if (!asset?.browser_download_url || !Number.isSafeInteger(asset.size) || asset.size <= 0) return;
+    const sig = assets.find(a => a?.name === asset.name + '.sig');
+    downloads[id] = {
+      url: asset.browser_download_url, bytes: asset.size, version: assetVersion,
+      ...(sig?.browser_download_url === asset.browser_download_url + '.sig' ? { signatureUrl: sig.browser_download_url } : {}),
+    };
+  }
+  addInstaller('android', { browser_download_url: androidInfo.apk_url, size: androidInfo.apk_size }, androidInfo.version_name);
+  addInstaller('windows', findAsset(/setup\.exe$/i) || winMsi);
+  addInstaller('macos', macDmg);
+  addInstaller('linux', findAsset(/\.AppImage$/i) || linuxDeb);
+
   return {
     version,
+    downloads,
     notes: String(release.body || `Taffarus ${tag} multi-platform release`).trim(),
     pub_date: release.published_at || new Date().toISOString(),
     android: androidInfo,
@@ -273,7 +291,7 @@ export async function onRequest(context) {
   const isHead = request.method === 'HEAD';
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const reqUrl = new URL(request.url);
-  const cacheKey = new Request(`${reqUrl.origin}/__edge_cache/releases_latest_v3`, { method: 'GET' });
+  const cacheKey = new Request(`${reqUrl.origin}/__edge_cache/releases_latest_v4`, { method: 'GET' });
 
   if (cache) {
     try {

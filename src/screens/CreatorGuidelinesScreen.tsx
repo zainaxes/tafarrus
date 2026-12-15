@@ -3,6 +3,7 @@ import { Linking, Platform, ScrollView, Text, TouchableOpacity, useWindowDimensi
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE } from '../constants/encoreTheme';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { GUIDELINES_AUDIO_SUMMARY } from '../constants/uploadSpec';
 
 interface CreatorGuidelinesScreenProps {
   onNavigate: (path: string) => void;
@@ -19,7 +20,7 @@ const GUIDELINE_SECTIONS: GuidelineSection[] = [
   {
     title: 'Accepted audio formats & mastering',
     items: [
-      'Supported formats: MP3, M4A (AAC), WAV, and FLAC.',
+      GUIDELINES_AUDIO_SUMMARY,
       'Recommended loudness target: -14 LUFS integrated with true peak at or below -1 dBTP for consistent listening.',
       'Minimum bitrate for lossy uploads: 128 kbps stereo or 96 kbps clear spoken-word mono; avoid clipped or heavily distorted masters.',
       'Vocal-only policy for Naats, Hamd, and Nasheeds: instrumental accompaniment and background music beds are not permitted.',

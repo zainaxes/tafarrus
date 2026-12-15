@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from '../DecorativeIonicons';
 import { ENCORE, getUiTextAlign, getUiTextDir, isRtlText } from '../../constants/encoreTheme';
 import { useLawaih } from '../../context/LawaihContext';
 import { detectSurahNumber, loadSyncedSurahAyahs } from '../../services/quranSyncService';
@@ -908,6 +908,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                       fontFamily: "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif",
                       fontSize: 22,
                       lineHeight: 2.05,
+                      fontSynthesis: 'none',
                       color: ENCORE.textPrimary,
                       textAlign: 'right',
                     }}
@@ -977,6 +978,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                       fontFamily: "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif",
                       fontSize: 22,
                       lineHeight: 2.05,
+                      fontSynthesis: 'none',
                       color: ENCORE.textPrimary,
                       textAlign: 'right',
                       cursor: 'pointer',

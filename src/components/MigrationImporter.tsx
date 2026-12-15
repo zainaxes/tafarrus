@@ -148,10 +148,15 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
     setRawCount(parsed.rawCount || parsed.items.length);
 
     const matched = await matchImportItems(parsed.items, catalog?.tracks || []);
-    setMatches(matched.matches || []);
+    const list = matched.matches || [];
+    setMatches(list);
     const initialSelected = new Set<number>();
-    (matched.matches || []).forEach((m) => {
-      if (m.matched_track_id) initialSelected.add(m.item_idx);
+    const seenTrackIds = new Set<string>();
+    list.forEach((m) => {
+      if (m.matched_track_id && !seenTrackIds.has(m.matched_track_id)) {
+        seenTrackIds.add(m.matched_track_id);
+        initialSelected.add(m.item_idx);
+      }
     });
     setSelectedIdxSet(initialSelected);
     setStage('review');
@@ -236,8 +241,19 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
 
   if (!visible) return null;
 
-  const exactCount = matches.filter((m) => m.match_tier === 'exact' || m.match_tier === 'fuzzy').length;
-  const semanticCount = matches.filter((m) => m.match_tier === 'semantic').length;
+  const exactCount = matches.filter((m) => m.match_tier === 'exact').length;
+  const ambiguousCount = matches.filter((m) => m.match_tier === 'fuzzy' || m.match_tier === 'semantic').length;
+  const duplicateCount = (() => {
+    const seen = new Set<string>();
+    let dups = 0;
+    for (const m of matches) {
+      if (!m.matched_track_id) continue;
+      if (seen.has(m.matched_track_id)) dups += 1;
+      else seen.add(m.matched_track_id);
+    }
+    return dups;
+  })();
+  const missingCount = matches.filter((m) => !m.matched_track_id).length;
 
   if (Platform.OS === 'web') {
     return (
@@ -583,10 +599,10 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                       }}
                     />
                   </div>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span
                       style={{
-                        padding: '4px 12px',
+                        padding: '4px 10px',
                         borderRadius: 8,
                         backgroundColor: ENCORE.bgSurface,
                         border: `1px solid ${ENCORE.borderSubtle}`,
@@ -596,30 +612,76 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
-                      {exactCount} direct
+                      {exactCount} matched
                     </span>
-                    <span
-                      style={{
-                        padding: '4px 12px',
-                        borderRadius: 8,
-                        backgroundColor: ENCORE.bgCharcoal,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
-                        color: ENCORE.textSecondary,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        fontVariantNumeric: 'tabular-nums',
-                      }}
-                    >
-                      {semanticCount} spiritual match
-                    </span>
+                    {ambiguousCount > 0 ? (
+                      <span
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: 8,
+                          backgroundColor: ENCORE.bgCharcoal,
+                          border: `1px solid ${ENCORE.borderSubtle}`,
+                          color: ENCORE.textSecondary,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {ambiguousCount} ambiguous
+                      </span>
+                    ) : null}
+                    {duplicateCount > 0 ? (
+                      <span
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: 8,
+                          backgroundColor: ENCORE.bgCharcoal,
+                          border: `1px solid ${ENCORE.borderSubtle}`,
+                          color: ENCORE.textSecondary,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {duplicateCount} duplicate
+                      </span>
+                    ) : null}
+                    {missingCount > 0 ? (
+                      <span
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: 8,
+                          backgroundColor: ENCORE.bgEditorial,
+                          border: `1px solid ${ENCORE.borderSubtle}`,
+                          color: ENCORE.textSubdued,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {missingCount} missing
+                      </span>
+                    ) : null}
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 320, overflowY: 'auto' }}>
-                  {matches.map((m) => {
-                    const checked = selectedIdxSet.has(m.item_idx);
-                    const hasMatch = Boolean(m.matched_track_id);
-                    return (
+                  {(() => {
+                    const seenTrackIds = new Set<string>();
+                    return matches.map((m) => {
+                      const checked = selectedIdxSet.has(m.item_idx);
+                      const hasMatch = Boolean(m.matched_track_id);
+                      const isDuplicate =
+                        Boolean(m.matched_track_id) && seenTrackIds.has(m.matched_track_id!);
+                      if (m.matched_track_id) seenTrackIds.add(m.matched_track_id);
+                      const statusLabel = !hasMatch
+                        ? 'Missing'
+                        : isDuplicate
+                        ? 'Duplicate'
+                        : m.match_tier === 'fuzzy' || m.match_tier === 'semantic'
+                        ? 'Ambiguous'
+                        : m.match_label || 'Matched';
+                      return (
                       <div
                         key={m.item_idx}
                         role="checkbox"
@@ -657,7 +719,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                           alignItems: 'center',
                           gap: 12,
                           cursor: hasMatch ? 'pointer' : 'default',
-                          opacity: hasMatch ? 1 : 0.55,
+                          opacity: hasMatch ? (isDuplicate ? 0.78 : 1) : 0.55,
                         }}
                       >
                         <Ionicons
@@ -712,11 +774,12 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                             color: hasMatch ? ENCORE.textPrimary : ENCORE.textSubdued,
                           }}
                         >
-                          {m.match_label}
+                          {statusLabel}
                         </span>
                       </div>
-                    );
-                  })}
+                      );
+                    });
+                  })()}
                 </div>
 
                 {errorMsg ? (

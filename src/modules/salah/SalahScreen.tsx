@@ -327,6 +327,17 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {state.location.pillLabel}
               </span>
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: 600,
+                  color: C.textMuted,
+                  borderLeft: `1px solid ${C.hairline}`,
+                  paddingLeft: 6,
+                }}
+              >
+                {state.location.source === 'gps' ? 'GPS' : 'City'}
+              </span>
               <ChevronDown
                 size={14}
                 strokeWidth={1.5}
@@ -463,9 +474,14 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               <circle cx="100" cy="100" r="5" fill={C.textPrimary} />
             </svg>
 
-            <div style={{ color: C.textMuted, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
-              {state.location.pillLabel} · {state.location.latitude.toFixed(2)}°N,{' '}
-              {state.location.longitude.toFixed(2)}°E
+            <div style={{ color: C.textMuted, fontSize: 12, fontVariantNumeric: 'tabular-nums', textAlign: 'center', lineHeight: 1.5 }}>
+              {state.location.source === 'gps' ? 'Detected GPS' : 'Selected city'}: {state.location.pillLabel} ({state.location.latitude.toFixed(2)}°N, {state.location.longitude.toFixed(2)}°E)
+            </div>
+            <div
+              data-testid="qibla-calibration-note"
+              style={{ color: C.textMuted, fontSize: 12, textAlign: 'center', maxWidth: 360, lineHeight: 1.5 }}
+            >
+              Bearing is relative to True North. If aligning by phone compass, move the device in a figure-8 away from magnets and verify location permissions in browser or OS settings.
             </div>
           </section>
         ) : (
@@ -667,7 +683,9 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               )}
 
               <div style={{ color: C.textMuted, fontSize: 12 }}>
-                Reminders fire 5 min before each time
+                {isAndroid
+                  ? 'Alarms & auto-silent sync 5 min before each time on Android'
+                  : 'Browser mode: 5-min reminders require notification permission and an open browser; full background alarms & DND sync on Android.'}
               </div>
             </section>
 

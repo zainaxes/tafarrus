@@ -564,6 +564,14 @@ export function toDisplayImageUri(
   ) {
     return Platform.OS === 'web' ? trimmed : `${LIVE_ORIGIN}${trimmed}`;
   }
+  if (
+    Platform.OS === 'web' &&
+    typeof window !== 'undefined' &&
+    window.location?.origin &&
+    trimmed.startsWith(`${window.location.origin}/`)
+  ) {
+    return trimmed.slice(window.location.origin.length);
+  }
   if (Platform.OS === 'web' && /^https?:\/\//i.test(trimmed)) {
     const reqW = opts?.width ? Math.max(64, Math.min(1200, Math.round(opts.width))) : null;
     const reqQ = opts?.quality ? Math.max(50, Math.min(90, Math.round(opts.quality))) : 75;

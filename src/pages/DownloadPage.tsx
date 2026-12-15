@@ -1,375 +1,140 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { DecorativeIonicons as Ionicons } from '../components/DecorativeIonicons';
-import { ENCORE } from '../constants/encoreTheme';
+import React, { useEffect, useState } from 'react';
+import { Platform, ScrollView, Text } from 'react-native';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { LAWAIH_TOKENS } from '../theme/tokens';
+import { LAWAIH_TOKENS as colors } from '../theme/tokens';
+import { appleWebLabel, installTitle } from '../../shared/installOptions';
+import {
+  detectDevice, devices, platforms, readInstallers, releases,
+  type Downloads, type InstallerPlatform,
+} from '../platform/installers';
 
-interface DownloadPageProps {
-  onNavigate: (path: string) => void;
-}
+const formats = { android: 'APK', windows: 'x64', macos: 'Apple silicon and Intel', linux: 'x64' };
 
-interface ReleaseManifest {
-  version?: string;
-  android?: { apk_url?: string; version_code?: number; version_name?: string };
-  platforms?: {
-    'windows-x86_64'?: { url?: string; installer_url?: string };
-    'darwin-universal'?: { url?: string; installer_url?: string };
-    'linux-x86_64'?: { url?: string; installer_url?: string; deb_url?: string };
-  };
-}
-
-const VERIFIED_ANDROID_FALLBACK_APK =
-  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.76/Taffarus-Android.apk';
-const VERIFIED_WINDOWS_FALLBACK =
-  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.76/Taffarus_1.0.76_x64-setup.exe';
-const VERIFIED_MACOS_FALLBACK =
-  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.76/Taffarus_1.0.76_universal.dmg';
-const VERIFIED_LINUX_FALLBACK =
-  'https://github.com/zainaxes/tafarrus/releases/download/v1.0.76/Taffarus_1.0.76_amd64.AppImage';
-
-type DetectedOS = 'android' | 'windows' | 'macos' | 'linux' | 'ios' | 'other';
-
-function detectVisitorOS(): DetectedOS {
-  if (typeof navigator === 'undefined') return 'other';
-  const ua = navigator.userAgent || '';
-  if (/Android/i.test(ua)) return 'android';
-  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
-  if (/Windows/i.test(ua)) return 'windows';
-  if (/Macintosh|Mac OS X/i.test(ua)) return 'macos';
-  if (/Linux/i.test(ua)) return 'linux';
-  return 'other';
-}
-
-export const DownloadPage: React.FC<DownloadPageProps> = ({ onNavigate }) => {
-  const { width } = useWindowDimensions();
-  const isDesktop = width >= 768;
+export function DownloadPage({ onNavigate }: { onNavigate: (path: string) => void }) {
   const pwa = usePWAInstall();
-  const [installFeedback, setInstallFeedback] = useState<string | null>(null);
-  const [manifest, setManifest] = useState<ReleaseManifest | null>(null);
-
-  const detectedOS = useMemo(() => detectVisitorOS(), []);
+  const [feedback, setFeedback] = useState('');
+  const [downloads, setDownloads] = useState<Downloads | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const device = typeof navigator === 'undefined' ? 'web' : detectDevice(navigator.userAgent, navigator.maxTouchPoints);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
+    const controller = new AbortController();
     let active = true;
-    fetch('/releases/latest.json', { headers: { Accept: 'application/json' } })
-      .then((r) => {
-        const ct = (r.headers.get('content-type') || '').toLowerCase();
-        return r.ok && ct.includes('json') ? r.json() : null;
-      })
-      .then((data) => {
-        if (active && data) setManifest(data);
-      })
-      .catch((err) => {
-        console.warn('[DownloadPage] Failed to load /releases/latest.json:', err);
-      });
+    const timer = setTimeout(() => controller.abort(), 12000);
+    fetch('/releases/latest.json', { signal: controller.signal, headers: { Accept: 'application/json' } })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => { if (active) setDownloads(readInstallers(data)); })
+      .catch(() => { if (active) setDownloads({}); })
+      .finally(() => clearTimeout(timer));
     return () => {
       active = false;
+      clearTimeout(timer);
+      controller.abort();
     };
-  }, []);
-
-  const handleInstallClick = async () => {
-    const result = await pwa.install();
-    if (result === 'accepted') {
-      setInstallFeedback('Taffarus has been installed to your device.');
-    } else if (result === 'dismissed') {
-      setInstallFeedback('Installation dismissed. You can install anytime from your browser menu.');
-    } else {
-      setInstallFeedback('Use your browser menu ("Install app" or "Add to Home Screen") to install Taffarus.');
-    }
-  };
+  }, [attempt]);
 
   if (Platform.OS !== 'web') {
     return (
-      <ScrollView
-        style={{ flex: 1, backgroundColor: LAWAIH_TOKENS.bgVoid }}
-        contentContainerStyle={{ padding: 20, gap: 16 }}
-      >
-        <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: '700' }}>
-          Download Taffarus App
-        </Text>
-        <Text style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14 }}>
-          You are using the Taffarus mobile app.
-        </Text>
+      <ScrollView style={{ flex: 1, backgroundColor: colors.bgVoid }} contentContainerStyle={{ padding: 20 }}>
+        <Text style={{ color: colors.textPrimary, fontSize: 20 }}>You’re using the Taffarus app.</Text>
       </ScrollView>
     );
   }
 
-  const androidUrl = manifest?.android?.apk_url || VERIFIED_ANDROID_FALLBACK_APK;
-  const windowsUrl =
-    manifest?.platforms?.['windows-x86_64']?.installer_url ||
-    manifest?.platforms?.['windows-x86_64']?.url ||
-    VERIFIED_WINDOWS_FALLBACK;
-  const macUrl =
-    manifest?.platforms?.['darwin-universal']?.installer_url ||
-    manifest?.platforms?.['darwin-universal']?.url ||
-    VERIFIED_MACOS_FALLBACK;
-  const linuxUrl =
-    manifest?.platforms?.['linux-x86_64']?.installer_url ||
-    manifest?.platforms?.['linux-x86_64']?.url ||
-    VERIFIED_LINUX_FALLBACK;
+  const offerWebInstall = async () => {
+    try {
+      const result = await pwa.install();
+      setFeedback(result === 'accepted' ? 'Installation requested.' :
+        result === 'dismissed' ? 'Installation cancelled.' : 'Check your browser menu for installation options.');
+    } catch {
+      setFeedback('The install prompt could not open. Try your browser menu.');
+    }
+  };
 
-  const platformCards = [
-    {
-      id: 'android' as const,
-      icon: 'logo-android' as const,
-      title: 'Android APK',
-      subtitle: 'Android 7.0+ · Lock-screen controls & 2 Home Widgets',
-      url: androidUrl,
-      cta: 'Download Signed APK',
-    },
-    {
-      id: 'windows' as const,
-      icon: 'logo-windows' as const,
-      title: 'Windows Desktop',
-      subtitle: 'Windows 10/11 (x64 Installer) · 1-Click Auto-Update',
-      url: windowsUrl,
-      cta: 'Download for Windows',
-    },
-    {
-      id: 'macos' as const,
-      icon: 'logo-apple' as const,
-      title: 'macOS Universal',
-      subtitle: 'Apple Silicon & Intel (.dmg) · 1-Click Auto-Update',
-      url: macUrl,
-      cta: 'Download for macOS',
-    },
-    {
-      id: 'linux' as const,
-      icon: 'terminal-outline' as const,
-      title: 'Linux Desktop',
-      subtitle: 'AppImage & .deb · 1-Click Auto-Update',
-      url: linuxUrl,
-      cta: 'Download for Linux',
-    },
-  ];
-
-  const primaryCard = platformCards.find((c) => c.id === detectedOS);
-
-  return (
-    <div
-      style={{
-        minHeight: '100%',
-        backgroundColor: LAWAIH_TOKENS.bgVoid,
-        padding: isDesktop ? '48px 32px 84px' : '28px 16px 132px',
-        boxSizing: 'border-box',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 860,
-          margin: '0 auto',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 24,
-        }}
-      >
-        <header style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <h1
-            style={{
-              margin: 0,
-              color: LAWAIH_TOKENS.textHeading,
-              fontSize: isDesktop ? 40 : 24,
-              fontWeight: 600,
-              letterSpacing: -0.7,
-            }}
-          >
-            Download Taffarus {manifest?.version ? `v${manifest.version}` : ''}
-          </h1>
-          <p
-            style={{
-              margin: 0,
-              color: ENCORE.textPrimary,
-              fontSize: 16,
-              lineHeight: 1.65,
-              maxWidth: 660,
-            }}
-          >
-            Free, ad-free Ahl-us-Sunnah Quran, Bayans, Naats, Clips, and Sunni Kutub across Android,
-            Windows, macOS, Linux, and Web.
-          </p>
-        </header>
-
-        {primaryCard ? (
-          <section
-            style={{
-              backgroundColor: LAWAIH_TOKENS.bgElevated,
-              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
-              borderRadius: 16,
-              padding: '22px 24px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 16,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <Ionicons name={primaryCard.icon} size={28} color={LAWAIH_TOKENS.accentPrimary} />
-              <div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.accentPrimary, textTransform: 'uppercase' }}>
-                  Recommended for your device
-                </div>
-                <div style={{ fontSize: 18, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>{primaryCard.title}</div>
-                <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSecondary }}>{primaryCard.subtitle}</div>
-              </div>
-            </div>
-            <a
-              href={primaryCard.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                height: 44,
-                padding: '0 22px',
-                borderRadius: 9999,
-                backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                color: LAWAIH_TOKENS.accentOnPrimary,
-                fontSize: 14,
-                fontWeight: 600,
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-              }}
-            >
-              {primaryCard.cta}
-            </a>
-          </section>
-        ) : null}
-
-        {/* All Platforms Grid */}
-        <section
-          style={{
-            display: 'grid',
-            gridTemplateColumns: isDesktop ? 'repeat(2, minmax(0, 1fr))' : '1fr',
-            gap: 16,
-          }}
-        >
-          {platformCards.map((card) => (
-            <div
-              key={card.id}
-              style={{
-                backgroundColor: LAWAIH_TOKENS.bgSurface,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                borderRadius: 12,
-                padding: 20,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: 16,
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Ionicons name={card.icon} size={20} color={LAWAIH_TOKENS.accentPrimaryHover} />
-                  <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 600 }}>
-                    {card.title}
-                  </h2>
-                </div>
-                <p style={{ margin: 0, color: LAWAIH_TOKENS.textSubdued, fontSize: 13, lineHeight: 1.5 }}>
-                  {card.subtitle}
-                </p>
-              </div>
-              <a
-                href={card.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  alignSelf: 'flex-start',
-                  height: 36,
-                  padding: '0 16px',
-                  borderRadius: 9999,
-                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  color: LAWAIH_TOKENS.textPrimary,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                }}
-              >
-                {card.cta}
-              </a>
-            </div>
-          ))}
-        </section>
-
-        {/* Web PWA Card */}
-        <section
-          style={{
-            backgroundColor: LAWAIH_TOKENS.bgCanvas,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 16,
-            padding: isDesktop ? '22px 24px' : '18px 16px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 12,
-          }}
-        >
-          <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
-            Web app
-          </h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-            {pwa.isInstalled ? (
-              <span style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 14, fontWeight: 600 }}>
-                Installed on this device
-              </span>
-            ) : pwa.isInstallable ? (
-              <button
-                type="button"
-                onClick={handleInstallClick}
-                style={{
-                  height: 40,
-                  padding: '0 20px',
-                  borderRadius: 9999,
-                  border: 'none',
-                  backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                  color: LAWAIH_TOKENS.accentOnPrimary,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Install web app
-              </button>
-            ) : (
-              <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSubdued }}>
-                {pwa.isIOS
-                  ? 'iOS Safari: Tap Share -> Add to Home Screen to install Taffarus.'
-                  : 'Open your browser menu and choose "Install Taffarus" anytime.'}
-              </div>
-            )}
-          </div>
-          {installFeedback ? (
-            <div style={{ color: LAWAIH_TOKENS.accentPrimaryHover, fontSize: 13 }}>{installFeedback}</div>
-          ) : null}
-        </section>
-
+  function renderInstaller(id: InstallerPlatform) {
+    const file = downloads?.[id];
+    if (!file) return null;
+    const format = file.url.split('.').pop()?.toUpperCase().replace('APPIMAGE', 'AppImage');
+    const label = id === 'android' ? formats.android : formats[id] + ' · ' + format;
+    return (
+      <section className="installer" key={id} data-platform={id}>
         <div>
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            style={{
-              height: 40,
-              padding: '0 20px',
-              borderRadius: 9999,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              backgroundColor: LAWAIH_TOKENS.bgSurface,
-              color: LAWAIH_TOKENS.textPrimary,
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
-            <Ionicons aria-hidden={true} name="arrow-back" size={15} color="currentColor" />
-            <span>Back to Taffarus Web Player</span>
-          </button>
+          <h2>{devices[id]}</h2>
+          <p>{label} · v{file.version} · <span style={{ whiteSpace: 'nowrap' }}>{(file.bytes / 1e6).toFixed(1)} MB</span></p>
         </div>
-      </div>
-    </div>
+        <div className="installer-actions">
+          <a className={id === device ? 'primary' : 'action'} href={file.url}>Download for {devices[id]}</a>
+          {file.signatureUrl && <a href={file.signatureUrl}>Signature for {devices[id]}</a>}
+        </div>
+      </section>
+    );
+  }
+
+  const apple = (
+    <section data-platform="ios">
+      <h2>{appleWebLabel}</h2>
+      {device === 'ios' && pwa.isInstalled ? <p>Installed on this device</p> : (
+        <p>Open Taffarus in Safari, tap Share, then choose Add to Home Screen. The web app updates when you reopen it online.</p>
+      )}
+    </section>
   );
-};
+  const web = (
+    <section data-platform="web">
+      <h2>Web app</h2>
+      <p>Use Taffarus in your browser. Reopen it online for updates.</p>
+      {pwa.isInstalled ? <p>Installed on this device</p> : pwa.isInstallable ?
+        <button type="button" className="primary" onClick={offerWebInstall}>Install web app</button> :
+        <p>If your browser supports installation, choose Install app in its menu.</p>}
+      <div role="status">{feedback}</div>
+    </section>
+  );
+  const recommended = device === 'ios' ? apple : device === 'web' ? web : renderInstaller(device);
+  const unavailable = platforms.filter(id => !downloads?.[id]);
+  return (
+    <article className="downloads">
+      <style>{`
+        .downloads { max-width: 760px; margin: auto; padding: clamp(32px,5vw,48px) 20px 196px;
+          font-size: 16px; line-height: 1.6; color: ${colors.textPrimary}; overflow-wrap: anywhere; }
+        .downloads :is(h1,h2) { margin: 0; line-height: 1.25; font-weight: 600; letter-spacing: -.025em; text-wrap: balance; }
+        .downloads h1 { font-size: clamp(32px,5vw,44px); margin-bottom: 24px; }
+        .downloads h2 { font-size: 20px; }
+        .downloads p { margin: 6px 0 0; color: ${colors.textSecondary}; }
+        .downloads [role="status"] { line-height: 1.5; }
+        .downloads section { padding-block: 24px; border-top: 1px solid ${colors.borderSubtle}; }
+        .downloads .installer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .downloads .installer-actions { display: flex; align-items: center; gap: 0 16px; flex-wrap: wrap; }
+        .downloads a, .downloads button { font: inherit; font-size: 15px; font-weight: 500; display: inline-flex;
+          align-items: center; min-height: 44px; color: inherit; text-underline-offset: .2em; }
+        .downloads button { background: none; padding: 0; border: 0; text-decoration: underline; cursor: pointer; }
+        .downloads :is(.primary,.action) { padding: 8px 18px; border: 1px solid ${colors.textPrimary};
+          border-radius: 24px; text-decoration: none; font-weight: 600; }
+        .downloads .primary { background: ${colors.textPrimary}; color: ${colors.textInverse}; }
+        .downloads :is(button,a):hover { text-decoration: underline; }
+        .downloads :focus-visible { outline: 2px solid ${colors.textPrimary}; outline-offset: 3px; }
+        .downloads [data-platform="web"] button { margin-top: 12px; }
+      `}</style>
+      <h1>{installTitle}</h1>
+      {recommended}
+      <div role="status">
+        {downloads === null ? 'Checking available installers…' : unavailable.length > 0 && (
+          <section>
+            <h2>Installer details unavailable</h2>
+            <p>We couldn’t confirm the current files for {unavailable.map(id => devices[id]).join(', ')}.</p>
+            <button type="button" onClick={() => { setDownloads(null); setAttempt(n => n + 1); }}>Try again</button>
+          </section>
+        )}
+      </div>
+      {platforms.filter(id => id !== device).map(renderInstaller)}
+      {device !== 'ios' && apple}
+      {device !== 'web' && device !== 'ios' && web}
+      <section>
+        <h2>Releases and updates</h2>
+        <p>Android and desktop apps check for updates when they open. You can also install a newer version from this page.</p>
+        <p>To verify an installer, use the signature for that exact file. A signature is a separate download ending in .sig.</p>
+        <a href={releases}>All releases and installation files</a>
+      </section>
+      <button type="button" onClick={() => onNavigate('/')}>Return to Taffarus</button>
+    </article>
+  );
+}

@@ -67,8 +67,7 @@ export async function onRequestGet(context) {
     const origin = 'https://creator.taffarus.com';
     const creatorPages = [
       { path: '/', freq: 'weekly', prio: '1.0' },
-      { path: '/marketing/events/', freq: 'weekly', prio: '0.9' },
-      { path: '/marketing/about-us/', freq: 'monthly', prio: '0.85' },
+      { path: '/marketing/web-player/', freq: 'weekly', prio: '0.9' },
       { path: '/marketing/legal-notice/', freq: 'monthly', prio: '0.5' },
       { path: '/get-started', freq: 'monthly', prio: '0.8' },
       { path: '/access', freq: 'monthly', prio: '0.8' },

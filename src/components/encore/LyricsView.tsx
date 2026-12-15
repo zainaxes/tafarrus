@@ -26,6 +26,7 @@ import {
   ShareCardAspect,
 } from '../../services/shareCardGenerator';
 import { getResolvedPalette, LAWAIH_TOKENS } from '../../theme/tokens';
+import { getTrackTextTabLabel } from '../../utils/trackCapabilities';
 import { Z_LOCAL } from '../../theme/zIndex';
 import { getApiOrigin } from '../../platform/detect';
 
@@ -1096,6 +1097,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 ? payload.poetName
                   ? `Verified kalam · ${payload.poetName}`
                   : 'Verified kalam & lyrics'
+                : getTrackTextTabLabel(track) === 'Transcript'
+                ? 'Transcript & notes'
                 : 'Synced lyrics'}
             </span>
           </div>
@@ -1206,7 +1209,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             {langMenuOpen ? (
               <div
                 role="menu"
-                aria-label="Lyrics language selector"
+                aria-label={`${getTrackTextTabLabel(track)} language selector`}
                 style={{
                   position: 'absolute',
                   right: 0,
@@ -1811,7 +1814,7 @@ export const MobileLyricsPreviewCard: React.FC<{
         }}
       >
         <span style={{ color: '#FFFFFF', fontSize: 16, fontWeight: 600 }}>
-          Lyrics
+          {getTrackTextTabLabel(track)}
         </span>
         <button
           type="button"

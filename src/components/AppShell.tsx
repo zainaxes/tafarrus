@@ -1,3 +1,4 @@
+import { installTitle, installSummary } from '../../shared/installOptions.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Platform,
@@ -29,16 +30,22 @@ import {
   shouldSuppressAutoOnboarding,
 } from '../utils/clientSeo';
 
+import { ThemeToggle } from './encore/ThemeToggle';
 import { GlobalTopBar, LawaihMarkSvg, ProfileDropdownButton } from './encore/GlobalTopBar';
 import { AppShellLayoutProvider, useAppShellLayout } from '../context/AppShellLayoutContext';
 import { TadabburLanguageProvider } from '../context/TadabburLanguageContext';
 import { resolveMasailRedirectPath } from '../utils/phase1ShellLogic';
 import { Sidebar } from './Sidebar';
 import { AppFooter } from './AppFooter';
-import { RightNowPlayingPanel } from './encore/RightNowPlayingPanel';
 import { EncorePlayerBar } from './encore/EncorePlayerBar';
-import { ContextMenuModal } from './encore/ContextMenuModal';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+
+const RightNowPlayingPanel = lazyWithRetry(() =>
+  import('./encore/RightNowPlayingPanel').then((m) => ({ default: m.RightNowPlayingPanel }))
+);
+const ContextMenuModal = lazyWithRetry(() =>
+  import('./encore/ContextMenuModal').then((m) => ({ default: m.ContextMenuModal }))
+);
 
 const LyricsView = lazyWithRetry(() =>
   import('./encore/LyricsView').then((m) => ({ default: m.LyricsView }))
@@ -155,12 +162,12 @@ const DownloadPage = lazyWithRetry(() =>
 const EmbedTrackPage = lazyWithRetry(() =>
   import('../pages/EmbedTrackPage').then((m) => ({ default: m.EmbedTrackPage }))
 );
-const UserCollectionScreen = UserCollectionModule;
-import {
-  LikedPageSkeleton,
-  UserCollectionScreen as UserCollectionModule,
-} from '../screens/UserCollectionScreen';
-import { AuthModal } from './AuthModal';
+const UserCollectionScreen = lazyWithRetry(() =>
+  import('../screens/UserCollectionScreen').then((m) => ({ default: m.UserCollectionScreen }))
+);
+const AuthModal = lazyWithRetry(() =>
+  import('./AuthModal').then((m) => ({ default: m.AuthModal }))
+);
 const ProfilePage = lazyWithRetry(() =>
   import('../pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
 );
@@ -378,8 +385,8 @@ const AppShellInner: React.FC = () => {
   const mainStageRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Inject Encore Google Fonts & CSS variables on web
-  useEffect(() => {
+  // Apply the complete palette before the first shell paint.
+  React.useLayoutEffect(() => {
     injectEncoreStyles();
   }, []);
 
@@ -1115,8 +1122,8 @@ const AppShellInner: React.FC = () => {
           desc: 'Preserving authentic Ahl-us-Sunnah audio and classical books with zero ads.',
         },
         events: {
-          title: 'Halqah & Gatherings · Taffarus',
-          desc: 'Synchronized Quran and remembrance circles across the Ummah.',
+          title: 'Listen on Taffarus · Web player',
+          desc: 'Explore recitations, Bayans, Naats and radio on the Taffarus web player.',
         },
         legal: {
           title: 'Legal & Publishing Notice · Taffarus',
@@ -1191,7 +1198,7 @@ const AppShellInner: React.FC = () => {
       desc =
         'Accepted audio and PDF formats, Ahl-us-Sunnah verification standards, metadata rules, and copyright policy for Taffarus Creators.';
     } else if (route.name === 'user_profile') {
-      title = `@${route.handle} · Taffarus`;
+      title = 'Listener profile · Taffarus';
     } else if (route.name === 'lamhat') {
       title = 'Clips — Short Islamic Reflections · Taffarus';
       desc = 'Discover short Quran Tilawat, Naat, and scholarly reflection clips on Taffarus.';
@@ -1206,8 +1213,8 @@ const AppShellInner: React.FC = () => {
     } else if (route.name === 'studio') {
       title = 'Taffarus Scholar & Creator Studio';
     } else if (route.name === 'download') {
-      title = 'Download Taffarus — Android, iOS, Windows, macOS & Linux';
-      desc = 'Download Taffarus native apps for Android, iPhone, iPad, Windows, macOS, and Linux.';
+      title = installTitle;
+      desc = installSummary;
     } else if (route.name === 'tool') {
       const toolMeta = {
         salah: {
@@ -1479,6 +1486,7 @@ const AppShellInner: React.FC = () => {
       case 'user_profile':
         return (
           <UserProfileScreen
+            key={route.handle}
             handle={route.handle}
             onNavigate={router.navigate}
           />
@@ -1516,7 +1524,7 @@ const AppShellInner: React.FC = () => {
       case 'halqah':
         return <HalqahRoom roomCode={route.code} onNavigate={router.navigate} />;
       case 'blend':
-        return <BlendView inviteToken={route.token} onNavigate={router.navigate} />;
+        return <BlendView key={route.token} inviteToken={route.token} onNavigate={router.navigate} />;
       case 'recap':
         return <RecapStories initialPeriod={route.period} onNavigate={router.navigate} />;
       case 'studio':
@@ -1807,7 +1815,7 @@ const AppShellInner: React.FC = () => {
                 zIndex: Z_INDEX.POPOVER_MENU,
               }}
             >
-              {/* Compact Top Row: Brand left, Search + Voice + Install + Profile right */}
+              {/* Compact Top Row: Brand left, Search + Voice + Theme + Install + Profile right */}
               <div
                 style={{
                   height: 48,
@@ -1819,34 +1827,38 @@ const AppShellInner: React.FC = () => {
                   gap: 8,
                 }}
               >
-                <button
-                  type="button"
-                  aria-label="Taffarus Home"
-                  onClick={() => router.navigate('/')}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    padding: 0,
-                    minHeight: 44,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    flexShrink: 0,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <LawaihMarkSvg size={30} />
-                  <span
+                <div className="taffarus-brand-slot">
+                  <button
+                    type="button"
+                    aria-label="Taffarus Home"
+                    onClick={() => router.navigate('/')}
                     style={{
-                      color: ENCORE.textPrimary,
-                      fontSize: 18,
-                      fontWeight: 600,
-                      letterSpacing: '-0.01em',
+                      background: 'transparent',
+                      border: 'none',
+                      padding: 0,
+                      minHeight: 44,
+                      minWidth: 44,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      flexShrink: 0,
+                      cursor: 'pointer',
                     }}
                   >
-                    Taffarus
-                  </span>
-                </button>
+                    <LawaihMarkSvg size={30} />
+                    <span
+                      className="taffarus-brand-text"
+                      style={{
+                        color: ENCORE.textPrimary,
+                        fontSize: 18,
+                        fontWeight: 600,
+                        letterSpacing: '-0.01em',
+                      }}
+                    >
+                      Taffarus
+                    </span>
+                  </button>
+                </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                   <button
@@ -1887,6 +1899,7 @@ const AppShellInner: React.FC = () => {
                   >
                     <Ionicons name="mic-outline" size={19} color={ENCORE.textPrimary} />
                   </button>
+                  <ThemeToggle />
                   {!pwa.isInstalled ? (
                     <button
                       type="button"
@@ -2095,20 +2108,16 @@ const AppShellInner: React.FC = () => {
               <>
                 <React.Suspense
                   fallback={
-                    router.route.name === 'user_collection' ? (
-                      <LikedPageSkeleton />
-                    ) : (
-                      <div
-                        style={{
-                          minHeight: '60vh',
-                          backgroundColor: ENCORE.bgBase,
-                          padding: isDesktop ? 24 : 16,
-                        }}
-                      >
-                        <div className="encore-skeleton" style={{ width: 180, height: 20, borderRadius: 4, marginBottom: 16 }} />
-                        <div className="encore-skeleton" style={{ width: '100%', height: 220, borderRadius: 8 }} />
-                      </div>
-                    )
+                    <div
+                      style={{
+                        minHeight: '60vh',
+                        backgroundColor: ENCORE.bgBase,
+                        padding: isDesktop ? 24 : 16,
+                      }}
+                    >
+                      <div className="encore-skeleton" style={{ width: 180, height: 20, borderRadius: 4, marginBottom: 16 }} />
+                      <div className="encore-skeleton" style={{ width: '100%', height: 220, borderRadius: 8 }} />
+                    </div>
                   }
                 >
                   {renderMainRoute()}
@@ -2123,22 +2132,24 @@ const AppShellInner: React.FC = () => {
           </main>
 
           {showRightPanel && !isRightPanelOverlay ? (
-            <RightNowPlayingPanel
-              mode={rightPanelMode}
-              onChangeMode={setRightPanelMode}
-              onClose={() => {
-                setRightPanelTouched(true);
-                setRightPanelOpen(false);
-              }}
-              onNavigate={router.navigate}
-              onOpenMushaf={() => {
-                if (isDesktop && playback.currentTrack) {
-                  setLyricsOpen(true);
-                } else {
-                  setMushafModalVisible(true);
-                }
-              }}
-            />
+            <React.Suspense fallback={null}>
+              <RightNowPlayingPanel
+                mode={rightPanelMode}
+                onChangeMode={setRightPanelMode}
+                onClose={() => {
+                  setRightPanelTouched(true);
+                  setRightPanelOpen(false);
+                }}
+                onNavigate={router.navigate}
+                onOpenMushaf={() => {
+                  if (isDesktop && playback.currentTrack) {
+                    setLyricsOpen(true);
+                  } else {
+                    setMushafModalVisible(true);
+                  }
+                }}
+              />
+            </React.Suspense>
           ) : null}
         </div>
 
@@ -2166,29 +2177,31 @@ const AppShellInner: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               style={{ height: '100%', display: 'flex' }}
             >
-              <RightNowPlayingPanel
-                mode={rightPanelMode}
-                isOverlay
-                onChangeMode={setRightPanelMode}
-                onClose={() => {
-                  setRightPanelTouched(true);
-                  setRightPanelOpen(false);
-                }}
-                onNavigate={(p) => {
-                  setRightPanelTouched(true);
-                  setRightPanelOpen(false);
-                  router.navigate(p);
-                }}
-                onOpenMushaf={() => {
-                  setRightPanelTouched(true);
-                  setRightPanelOpen(false);
-                  if (isDesktop && playback.currentTrack) {
-                    setLyricsOpen(true);
-                  } else {
-                    setMushafModalVisible(true);
-                  }
-                }}
-              />
+              <React.Suspense fallback={null}>
+                <RightNowPlayingPanel
+                  mode={rightPanelMode}
+                  isOverlay
+                  onChangeMode={setRightPanelMode}
+                  onClose={() => {
+                    setRightPanelTouched(true);
+                    setRightPanelOpen(false);
+                  }}
+                  onNavigate={(p) => {
+                    setRightPanelTouched(true);
+                    setRightPanelOpen(false);
+                    router.navigate(p);
+                  }}
+                  onOpenMushaf={() => {
+                    setRightPanelTouched(true);
+                    setRightPanelOpen(false);
+                    if (isDesktop && playback.currentTrack) {
+                      setLyricsOpen(true);
+                    } else {
+                      setMushafModalVisible(true);
+                    }
+                  }}
+                />
+              </React.Suspense>
             </div>
           </div>
         ) : null}
@@ -2549,17 +2562,19 @@ const AppShellInner: React.FC = () => {
         ) : null}
 
         {/* Global Overlays */}
-        <ContextMenuModal
-          track={contextMenu?.track || null}
-          coords={contextMenu?.coords || null}
-          source="row"
-          onClose={() => setContextMenu(null)}
-          onNavigate={router.navigate}
-          onToggleQueue={() => handleToggleRightPanel('queue')}
-          onOpenCarMode={() => setDriveModeOpen(true)}
-          onOpenConnect={() => setConnectOpen((v) => !v)}
-        />
         <React.Suspense fallback={null}>
+          {contextMenu ? (
+            <ContextMenuModal
+              track={contextMenu?.track || null}
+              coords={contextMenu?.coords || null}
+              source="row"
+              onClose={() => setContextMenu(null)}
+              onNavigate={router.navigate}
+              onToggleQueue={() => handleToggleRightPanel('queue')}
+              onOpenCarMode={() => setDriveModeOpen(true)}
+              onOpenConnect={() => setConnectOpen((v) => !v)}
+            />
+          ) : null}
           <SaveToPlaylistModal />
           <QualityPickerSheet />
           <ReportModal />
@@ -2852,22 +2867,26 @@ const AppShellInner: React.FC = () => {
           </div>
         ) : null}
 
-        <AuthModal
-          visible={Boolean(authModalMode)}
-          initialMode={authModalMode || 'signin'}
-          onClose={() => {
-            setAuthModalMode(null);
-            if (router.path === '/login') {
-              router.replace('/');
-            }
-          }}
-          onAuthenticated={() => {
-            showToast('Signed in to Taffarus');
-            if (router.path === '/login') {
-              router.replace('/');
-            }
-          }}
-        />
+        {authModalMode ? (
+          <React.Suspense fallback={null}>
+            <AuthModal
+              visible={Boolean(authModalMode)}
+              initialMode={authModalMode || 'signin'}
+              onClose={() => {
+                setAuthModalMode(null);
+                if (router.path === '/login') {
+                  router.replace('/');
+                }
+              }}
+              onAuthenticated={() => {
+                showToast('Signed in to Taffarus');
+                if (router.path === '/login') {
+                  router.replace('/');
+                }
+              }}
+            />
+          </React.Suspense>
+        ) : null}
 
         {/* Companion Tools Slide-Over Drawer (Salah & Qibla, Digital Tasbih, Hijri Calendar) */}
         {companionDrawerOpen ? (
@@ -3186,13 +3205,15 @@ const AppShellInner: React.FC = () => {
         </View>
       ) : null}
 
-      <ContextMenuModal
-        track={contextMenu?.track || null}
-        coords={null}
-        onClose={() => setContextMenu(null)}
-        onNavigate={router.navigate}
-      />
       <React.Suspense fallback={null}>
+        {contextMenu ? (
+          <ContextMenuModal
+            track={contextMenu?.track || null}
+            coords={null}
+            onClose={() => setContextMenu(null)}
+            onNavigate={router.navigate}
+          />
+        ) : null}
         <QualityPickerSheet />
         <ReportModal />
         <SettingsModal onNavigate={router.navigate} />

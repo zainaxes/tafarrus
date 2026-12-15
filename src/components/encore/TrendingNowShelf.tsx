@@ -199,8 +199,8 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             onOpenMenu(track, { x: rect.right, y: rect.bottom });
           }}
           style={{
-            width: 32,
-            height: 32,
+            width: 36,
+            height: 36,
             borderRadius: '50%',
             border: 'none',
             background: 'transparent',
@@ -211,7 +211,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             cursor: 'pointer',
             flexShrink: 0,
             marginLeft: 4,
-            opacity: 0,
+            opacity: isMobile ? 0.8 : 0.72,
             transition: 'opacity 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
           }}
         >

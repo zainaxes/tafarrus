@@ -9,7 +9,7 @@
       content="Privacy Policy for Taffarus (taffarus.com), maintained by Zain Ul Abidin (ZainAxes). Learn what data is processed, how Google Sign-In and third-party infrastructure are used, and your deletion rights."
     />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#0F1112" />
+    <meta name="theme-color" content="#F4F4F2" />
     <link rel="canonical" href="https://taffarus.com/privacy" />
     <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -21,360 +21,46 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://taffarus.com/privacy" />
     <meta property="og:image" content="https://taffarus.com/og-image.png" />
-    <style>
-      :root {
-        --bg-void: #0f1112;
-        --bg-canvas: #141416;
-        --bg-surface: #1c1d20;
-        --bg-editorial: #162424;
-        --bg-elevated: #1f3333;
-        --accent-primary: #348888;
-        --accent-primary-hover: #6fb3b3;
-        --accent-warm: #c8a97e;
-        --text-heading: #f4f4f5;
-        --text-primary: #e5e5e7;
-        --text-secondary: #b3baba;
-        --text-subdued: #8e9696;
-        --border-subtle: rgba(229, 229, 231, 0.09);
-        --border-teal: rgba(52, 136, 136, 0.34);
-      }
-
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-      }
-
-      html {
-        color-scheme: dark;
-        background-color: var(--bg-void);
-        scroll-behavior: smooth;
-      }
-
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background:
-          radial-gradient(1000px 420px at 50% -80px, rgba(52, 136, 136, 0.16), transparent 70%),
-          var(--bg-void);
-        color: var(--text-primary);
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-          Helvetica, Arial, sans-serif;
-        font-size: 16px;
-        line-height: 1.72;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      a {
-        color: var(--accent-primary-hover);
-        text-decoration: none;
-      }
-
-      a:hover {
-        text-decoration: underline;
-      }
-
-      header.topbar {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        background: rgba(15, 17, 18, 0.88);
-        border-bottom: 1px solid var(--border-subtle);
-      }
-
-      .topbar-inner {
-        max-width: 920px;
-        margin: 0 auto;
-        padding: 14px 20px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      .brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        color: var(--text-heading);
-        font-weight: 700;
-        font-size: 17px;
-        letter-spacing: -0.01em;
-      }
-
-      .brand:hover {
-        text-decoration: none;
-      }
-
-      .brand-mark {
-        width: 30px;
-        height: 30px;
-        border-radius: 8px;
-        background: linear-gradient(135deg, var(--bg-editorial), var(--accent-primary));
-        border: 1px solid var(--border-teal);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--text-heading);
-        font-size: 15px;
-        font-weight: 800;
-      }
-
-      nav.legal-nav {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-      }
-
-      nav.legal-nav a {
-        padding: 6px 13px;
-        border-radius: 999px;
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--text-secondary);
-        border: 1px solid var(--border-subtle);
-        background: var(--bg-canvas);
-        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-      }
-
-      nav.legal-nav a:hover {
-        color: var(--text-heading);
-        border-color: var(--border-teal);
-        text-decoration: none;
-      }
-
-      nav.legal-nav a.active {
-        background: var(--accent-primary);
-        color: var(--text-heading);
-        border-color: var(--accent-primary);
-      }
-
-      main {
-        max-width: 920px;
-        margin: 0 auto;
-        padding: 36px 20px 64px;
-      }
-
-      .hero-card {
-        background: linear-gradient(180deg, rgba(22, 36, 36, 0.72) 0%, var(--bg-canvas) 100%);
-        border: 1px solid var(--border-teal);
-        border-radius: 18px;
-        padding: 28px 26px;
-        margin-bottom: 24px;
-      }
-
-      .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--accent-warm);
-        margin-bottom: 10px;
-      }
-
-      h1 {
-        margin: 0 0 14px;
-        font-size: clamp(26px, 4vw, 36px);
-        line-height: 1.2;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: var(--text-heading);
-      }
-
-      .meta-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 10px;
-        margin: 16px 0 18px;
-        padding: 14px 16px;
-        background: rgba(15, 17, 18, 0.55);
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        font-size: 13.5px;
-      }
-
-      .meta-label {
-        display: block;
-        font-size: 11.5px;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--text-subdued);
-        margin-bottom: 2px;
-      }
-
-      .meta-value {
-        color: var(--text-heading);
-        font-weight: 600;
-      }
-
-      .lead {
-        margin: 0;
-        color: var(--text-secondary);
-        font-size: 16px;
-      }
-
-      section.policy-section {
-        background: var(--bg-canvas);
-        border: 1px solid var(--border-subtle);
-        border-radius: 16px;
-        padding: 22px 24px;
-        margin-bottom: 16px;
-      }
-
-      h2 {
-        margin: 0 0 12px;
-        font-size: 19px;
-        line-height: 1.35;
-        font-weight: 700;
-        color: var(--accent-primary-hover);
-      }
-
-      p {
-        margin: 0 0 12px;
-      }
-
-      p:last-child {
-        margin-bottom: 0;
-      }
-
-      ul {
-        margin: 8px 0 4px;
-        padding-left: 20px;
-      }
-
-      li {
-        margin: 8px 0;
-        color: var(--text-primary);
-      }
-
-      strong {
-        color: var(--text-heading);
-      }
-
-      .table-wrap {
-        width: 100%;
-        overflow-x: auto;
-        margin-top: 12px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        background: var(--bg-surface);
-      }
-
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 480px;
-        font-size: 14.5px;
-      }
-
-      th,
-      td {
-        text-align: left;
-        padding: 12px 16px;
-        border-bottom: 1px solid var(--border-subtle);
-        vertical-align: top;
-      }
-
-      th {
-        background: var(--bg-editorial);
-        color: var(--text-heading);
-        font-weight: 700;
-        font-size: 13px;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-
-      tr:last-child td {
-        border-bottom: none;
-      }
-
-      .callout {
-        margin-top: 12px;
-        padding: 14px 16px;
-        border-left: 3px solid var(--accent-warm);
-        background: rgba(200, 169, 126, 0.08);
-        border-radius: 0 10px 10px 0;
-        color: var(--text-primary);
-        font-size: 14.5px;
-      }
-
-      footer {
-        margin-top: 28px;
-        padding-top: 20px;
-        border-top: 1px solid var(--border-subtle);
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 12px;
-        color: var(--text-subdued);
-        font-size: 13.5px;
-      }
-
-      @media (max-width: 600px) {
-        main {
-          padding: 22px 14px 48px;
-        }
-        .hero-card,
-        section.policy-section {
-          padding: 18px 16px;
-        }
-        body {
-          font-size: 15px;
-        }
-      }
-    </style>
+    <script data-document src="/appearance.js"></script>
+    <link rel="stylesheet" href="/document.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="topbar-inner">
-        <a class="brand" href="https://taffarus.com/">
-          <span class="brand-mark" aria-hidden="true">T</span>
-          <span>Taffarus</span>
+    <a class="skip" href="#document">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/" aria-label="Taffarus Home">
+          <img src="/logo-mark.png" width="32" height="32" alt="" />
+          Taffarus
         </a>
-        <nav class="legal-nav" aria-label="Legal Navigation">
-          <a href="https://taffarus.com/">Home</a>
-          <a class="active" href="https://taffarus.com/privacy">Privacy Policy</a>
-          <a href="https://taffarus.com/terms">Terms of Use</a>
-          <a href="https://taffarus.com/dmca">DMCA</a>
-          <a href="https://taffarus.com/contact">Contact</a>
+        <nav aria-label="Legal and contact">
+          <a href="/privacy" aria-current="page">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/dmca">Copyright</a>
+          <a href="/contact">Contact</a>
         </nav>
+        <button type="button" class="theme" hidden>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path class="moon" d="M20.5 14.2A9 9 0 0 1 9.8 3.5a8.9 8.9 0 1 0 10.7 10.7Z" />
+            <g class="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </g>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <main>
-      <div class="hero-card">
-        <div class="eyebrow">Taffarus Legal &amp; Compliance</div>
-        <h1>Privacy Policy — Taffarus</h1>
-        <div class="meta-grid">
-          <div>
-            <span class="meta-label">Effective / Last Updated</span>
-            <span class="meta-value">December 11, 2026</span>
-          </div>
-          <div>
-            <span class="meta-label">Platform</span>
-            <span class="meta-value">Taffarus (taffarus.com)</span>
-          </div>
-          <div>
-            <span class="meta-label">Maintained By</span>
-            <span class="meta-value">Zain Ul Abidin (ZainAxes) — Layyah, Pakistan</span>
-          </div>
-        </div>
-        <p class="lead">
+    <main id="document" tabindex="-1">
+      <h1>Privacy Policy</h1>
+      <p class="updated">Effective and last updated <time datetime="2026-12-11">December 11, 2026</time></p>
+      <p class="lead">
           Taffarus is a non-profit, non-commercial Islamic educational platform. Protecting user
           privacy is a core principle of the project. This Privacy Policy explains what data is
           processed, how third-party infrastructure supports the platform, and what choices you
           have.
-        </p>
-      </div>
+      </p>
 
-      <section class="policy-section">
+      <section id="section-1">
         <h2>1. Zero Commercial Use or Data Selling</h2>
         <p>
           Taffarus never sells, rents, or trades your personal data to advertisers, data brokers, or
@@ -383,7 +69,7 @@
         </p>
       </section>
 
-      <section class="policy-section">
+      <section id="section-2">
         <h2>2. Information We Process</h2>
         <ul>
           <li>
@@ -408,7 +94,7 @@
         </ul>
       </section>
 
-      <section class="policy-section">
+      <section id="section-3">
         <h2>3. Voice Search and Camera (Barcode Scanner) Permissions</h2>
         <ul>
           <li>
@@ -423,7 +109,7 @@
         </ul>
       </section>
 
-      <section class="policy-section">
+      <section id="section-4">
         <h2>4. Google Sign-In &amp; Google API Services User Data Policy</h2>
         <p>
           If you choose to sign in using Google OAuth, Taffarus requests only minimal basic identity
@@ -446,18 +132,18 @@
         </div>
       </section>
 
-      <section class="policy-section">
+      <section id="section-5">
         <h2>5. Third-Party Infrastructure and Services</h2>
         <p>
           To operate reliably as a non-profit project, Taffarus relies on the following third-party
           providers, each governed by its own privacy policy:
         </p>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Services and their purposes">
           <table>
             <thead>
               <tr>
-                <th>Service</th>
-                <th>Purpose</th>
+                <th scope="col">Service</th>
+                <th scope="col">Purpose</th>
               </tr>
             </thead>
             <tbody>
@@ -486,7 +172,7 @@
         </div>
       </section>
 
-      <section class="policy-section">
+      <section id="section-6">
         <h2>6. Legal Compliance and Platform Safety</h2>
         <p>
           While Taffarus minimizes data collection, stored account details or technical logs may be
@@ -496,7 +182,7 @@
         </p>
       </section>
 
-      <section class="policy-section">
+      <section id="section-7">
         <h2>7. Data Retention and Account Deletion</h2>
         <p>
           Account data is kept only while your account remains active. You may request full account
@@ -506,7 +192,7 @@
         </p>
       </section>
 
-      <section class="policy-section">
+      <section id="section-8">
         <h2>8. Policy Updates and Contact</h2>
         <p>
           This Privacy Policy may be updated as Taffarus adds or refines features. Continued use of
@@ -517,11 +203,12 @@
       </section>
 
       <footer>
-        <span>Taffarus (taffarus.com) — Zain Ul Abidin (ZainAxes), Layyah, Pakistan</span>
-        <span>
-          <a href="https://taffarus.com/terms">Terms of Use</a> ·
+        Taffarus (taffarus.com) · Maintained by Zain Ul Abidin (ZainAxes) — Layyah, Pakistan
+        <div>
+          <a href="/">Return to Taffarus</a>
+          <a href="/terms">Terms of Use</a>
           <a href="mailto:contact@taffarus.com">contact@taffarus.com</a>
-        </span>
+        </div>
       </footer>
     </main>
   </body>

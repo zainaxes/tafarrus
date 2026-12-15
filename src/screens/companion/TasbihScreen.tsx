@@ -48,6 +48,8 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
   const [customInput, setCustomInput] = useState('');
   const [showCustom, setShowCustom] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [quietMode, setQuietMode] = useState(false);
+  const lastTapMsRef = useRef<number>(0);
 
   useEffect(() => {
     getTasbihState().then(setState);
@@ -59,12 +61,15 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
   }, []);
 
   const handleTap = useCallback(() => {
+    const nowMs = Date.now();
+    if (nowMs - lastTapMsRef.current < 120) return;
+    lastTapMsRef.current = nowMs;
     setConfirmReset(false);
     setState((prev) => {
       const nextCount = prev.count + 1;
       const hitTarget = prev.target > 0 && nextCount === prev.target;
 
-      if (Platform.OS !== 'web') {
+      if (!quietMode && Platform.OS !== 'web') {
         if (hitTarget) {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
         } else {
@@ -81,7 +86,7 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
       saveTasbihState(next).catch(() => {});
       return next;
     });
-  }, []);
+  }, [quietMode]);
 
   const handleTapRef = useRef(handleTap);
   handleTapRef.current = handleTap;
@@ -139,6 +144,24 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
           <Text style={styles.headerTitle}>Digital tasbih</Text>
           <Text style={styles.headerSub}>Today: {state.dailyTotal} total</Text>
         </View>
+        <TouchableOpacity
+          style={styles.resetBtn}
+          onPress={() => setQuietMode((q) => !q)}
+          accessibilityRole="button"
+          accessibilityLabel={quietMode ? 'Disable quiet mode' : 'Enable quiet mode'}
+        >
+          <Text style={styles.resetText}>{quietMode ? 'Quiet' : 'Haptics'}</Text>
+        </TouchableOpacity>
+        {confirmReset ? (
+          <TouchableOpacity
+            style={styles.resetBtn}
+            onPress={() => setConfirmReset(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Cancel reset"
+          >
+            <Text style={styles.resetText}>Cancel</Text>
+          </TouchableOpacity>
+        ) : null}
         <TouchableOpacity
           style={[styles.resetBtn, confirmReset && styles.resetBtnConfirm]}
           onPress={handleReset}
@@ -424,6 +447,8 @@ const styles = StyleSheet.create({
     fontSize: 40,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
+    minWidth: 112,
+    textAlign: 'center',
   },
   targetDenom: {
     color: ENCORE.textSecondary,

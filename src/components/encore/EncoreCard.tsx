@@ -228,6 +228,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
                 textAlign: uiAlign,
                 unicodeBidi: 'isolate',
                 fontFamily: "'Noto Naskh Arabic', 'Noto Nastaliq Urdu', sans-serif",
+                fontSynthesis: 'none',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',

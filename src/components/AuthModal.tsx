@@ -32,13 +32,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [otpError, setOtpError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+
+  const returnPathLabel =
+    typeof window !== 'undefined'
+      ? `${window.location.pathname}${window.location.search}` || '/'
+      : '/';
 
   useEffect(() => {
     if (!visible) return;
     setMode(initialMode);
     setStep('email');
     setError(null);
+    setEmailError(null);
+    setOtpError(null);
+    setGoogleLoading(false);
     setInfo(null);
     setOtp('');
   }, [visible, initialMode]);
@@ -58,8 +68,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const handleGoogle = async () => {
     setError(null);
+    setEmailError(null);
+    setOtpError(null);
     setGoogleLoading(true);
-    const res = await signInWithGoogleOAuth();
+    const returnUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}${window.location.pathname}${window.location.search}`
+        : undefined;
+    const res = await signInWithGoogleOAuth(returnUrl);
     if (res.error) {
       setError(res.error);
       setGoogleLoading(false);
@@ -69,17 +85,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = email.trim().toLowerCase();
-    if (!cleaned || !cleaned.includes('@')) {
-      setError('Enter a valid email address.');
+    if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      setEmailError('Enter a valid email address (for example name@domain.com).');
       return;
     }
+    setEmailError(null);
     setError(null);
     setInfo(null);
     setLoading(true);
     const res = await requestEmailOtp(cleaned);
     setLoading(false);
     if (res.error) {
-      setError(res.error);
+      setEmailError(res.error);
       return;
     }
     setStep('otp');
@@ -90,15 +107,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     e.preventDefault();
     const code = otp.replace(/\s+/g, '');
     if (code.length < 6) {
-      setError('Enter the 6-digit verification code.');
+      setOtpError('Enter the 6-digit verification code.');
       return;
     }
+    setOtpError(null);
     setError(null);
     setLoading(true);
     const res = await verifyEmailOtp(email, code);
     setLoading(false);
     if (res.error || !res.session) {
-      setError(res.error || 'Invalid or expired code.');
+      setOtpError(res.error || 'Invalid or expired code.');
       return;
     }
     await creatorSupabase.auth.getSession().catch(() => {});
@@ -145,11 +163,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: ENCORE.textPrimary }}>
                 {isSignup ? 'Create account' : 'Sign in'}
               </h2>
-              {isSignup ? (
-                <div style={{ fontSize: 12, color: ENCORE.textSecondary }}>
-                  Save likes, playlists, and reading progress across devices
-                </div>
-              ) : null}
+              <div style={{ fontSize: 12, color: ENCORE.textSecondary }}>
+                {isSignup
+                  ? 'Guest saves on this device stay preserved when signing in.'
+                  : `Return to ${returnPathLabel} after sign-in · guest saves preserved`}
+              </div>
             </div>
           </div>
           <button
@@ -248,20 +266,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 autoComplete="email"
                 spellCheck={false}
                 required
+                aria-invalid={Boolean(emailError)}
+                aria-describedby={emailError ? 'auth-email-error' : undefined}
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (emailError) setEmailError(null);
+                }}
                 placeholder="you@example.com"
                 autoFocus
                 style={{
                   height: 40,
                   borderRadius: 8,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  border: `1px solid ${emailError ? ENCORE.stateDanger : ENCORE.borderSubtle}`,
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: ENCORE.textPrimary,
                   padding: '0 12px',
                   fontSize: 14,
                 }}
               />
+              {emailError ? (
+                <span id="auth-email-error" role="alert" style={{ fontSize: 12, color: ENCORE.stateDanger }}>
+                  {emailError}
+                </span>
+              ) : null}
             </label>
             <button
               type="submit"
@@ -292,14 +320,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 autoComplete="one-time-code"
                 spellCheck={false}
                 required
+                aria-invalid={Boolean(otpError)}
+                aria-describedby={otpError ? 'auth-otp-error' : undefined}
                 value={otp}
-                onChange={(e) => setOtp(e.target.value)}
+                onChange={(e) => {
+                  setOtp(e.target.value);
+                  if (otpError) setOtpError(null);
+                }}
                 placeholder="6-digit code"
                 autoFocus
                 style={{
                   height: 40,
                   borderRadius: 8,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  border: `1px solid ${otpError ? ENCORE.stateDanger : ENCORE.borderSubtle}`,
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: ENCORE.textPrimary,
                   padding: '0 12px',
@@ -307,6 +340,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   letterSpacing: 3,
                 }}
               />
+              {otpError ? (
+                <span id="auth-otp-error" role="alert" style={{ fontSize: 12, color: ENCORE.stateDanger }}>
+                  {otpError}
+                </span>
+              ) : null}
             </label>
             <button
               type="submit"

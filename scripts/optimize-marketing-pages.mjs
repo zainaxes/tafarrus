@@ -15,8 +15,6 @@ const DEST_THEME = path.join(ROOT, 'public', 'marketing', 'assets', 'studio');
 
 const MARKETING_PAGES = [
   'public/marketing/index.html',
-  'public/marketing/about-us/index.html',
-  'public/marketing/events/index.html',
   'public/marketing/legal-notice/index.html',
 ];
 

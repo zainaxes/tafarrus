@@ -5,9 +5,56 @@ import { creatorSupabase } from '../services/creatorService';
 import { signInWithGooglePlatform } from '../platform/authAdapter';
 import { getApiOrigin } from '../platform/detect';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import {
+  CLIP_MAX_DURATION_SEC,
+  UPLOAD_FORMAT_SUMMARY,
+  UPLOAD_INPUT_ACCEPT,
+  validateMediaDurationSec,
+  validateMediaUploadFile,
+} from '../constants/uploadSpec';
 
 interface UploadPageProps {
   onNavigate: (path: string) => void;
+}
+
+const UPLOAD_DRAFT_STORAGE_KEY = 'taffarus_upload_draft_v1';
+
+interface UploadDraftState {
+  title: string;
+  categorySlug: string;
+  lastFileName?: string;
+  lastFileSize?: number;
+}
+
+function readUploadDraft(): UploadDraftState | null {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return null;
+    const raw = window.sessionStorage.getItem(UPLOAD_DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      title: typeof parsed.title === 'string' ? parsed.title : '',
+      categorySlug: typeof parsed.categorySlug === 'string' ? parsed.categorySlug : 'naat',
+      lastFileName: typeof parsed.lastFileName === 'string' ? parsed.lastFileName : undefined,
+      lastFileSize: typeof parsed.lastFileSize === 'number' ? parsed.lastFileSize : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeUploadDraft(draft: UploadDraftState | null): void {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return;
+    if (!draft) {
+      window.sessionStorage.removeItem(UPLOAD_DRAFT_STORAGE_KEY);
+    } else {
+      window.sessionStorage.setItem(UPLOAD_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    }
+  } catch {
+    // ignore storage limits
+  }
 }
 
 const CATEGORIES = [
@@ -33,15 +80,15 @@ async function probeMediaDuration(file: File, isVideo: boolean): Promise<number>
     return await new Promise<number>((resolve) => {
       const el = document.createElement(isVideo ? 'video' : 'audio');
       el.preload = 'metadata';
-      const timer = window.setTimeout(() => resolve(30), 4000);
+      const timer = window.setTimeout(() => resolve(0), 5000);
       el.onloadedmetadata = () => {
         window.clearTimeout(timer);
-        const d = Number(el.duration || 30);
-        resolve(Number.isFinite(d) && d > 0 ? Math.round(d) : 30);
+        const d = Number(el.duration || 0);
+        resolve(Number.isFinite(d) && d > 0 ? Math.round(d) : 0);
       };
       el.onerror = () => {
         window.clearTimeout(timer);
-        resolve(30);
+        resolve(0);
       };
       el.src = url;
     });
@@ -51,12 +98,20 @@ async function probeMediaDuration(file: File, isVideo: boolean): Promise<number>
 }
 
 export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
+  const initialDraft = readUploadDraft();
   const [session, setSession] = useState<Session | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [resolvedMime, setResolvedMime] = useState<string>('');
   const [isVideo, setIsVideo] = useState(false);
   const [durationSec, setDurationSec] = useState<number>(0);
-  const [title, setTitle] = useState('');
-  const [categorySlug, setCategorySlug] = useState('naat');
+  const [title, setTitle] = useState(initialDraft?.title || '');
+  const [categorySlug, setCategorySlug] = useState(initialDraft?.categorySlug || 'naat');
+  const [draftNotice, setDraftNotice] = useState<string | null>(
+    initialDraft?.lastFileName
+      ? `Draft restored: "${initialDraft.title || initialDraft.lastFileName}". Re-select "${initialDraft.lastFileName}" to resume upload.`
+      : null
+  );
+  const [rejectedBookHint, setRejectedBookHint] = useState(false);
   const [progress, setProgress] = useState<number>(0);
   const [uploading, setUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -110,33 +165,76 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
     };
   }, [committedTrack]);
 
+  useEffect(() => {
+    if (!title.trim() && !file && categorySlug === 'naat') return;
+    writeUploadDraft({
+      title,
+      categorySlug,
+      lastFileName: file?.name,
+      lastFileSize: file?.size,
+    });
+  }, [title, categorySlug, file]);
+
   const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0];
     if (!picked) return;
     setErrorMsg(null);
+    setRejectedBookHint(false);
     setCommittedTrack(null);
-    const mime = (picked.type || '').toLowerCase();
-    const videoFile = mime.startsWith('video/') || /\.(mp4|mov|webm)$/i.test(picked.name);
-    setFile(picked);
-    setIsVideo(videoFile);
-    if (!title.trim()) {
-      setTitle(picked.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120));
+    setDraftNotice(null);
+
+    const validation = validateMediaUploadFile(picked);
+    if (!validation.ok) {
+      setFile(null);
+      setResolvedMime('');
+      setIsVideo(false);
+      setDurationSec(0);
+      setErrorMsg(validation.message);
+      setRejectedBookHint(validation.reason === 'book');
+      return;
     }
-    const dur = await probeMediaDuration(picked, videoFile);
+
+    const nextTitle = title.trim()
+      ? title
+      : picked.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120);
+    if (!title.trim()) setTitle(nextTitle);
+
+    const dur = await probeMediaDuration(picked, validation.isVideo);
+    const durError = validateMediaDurationSec(dur);
+    if (durError) {
+      setFile(null);
+      setResolvedMime('');
+      setIsVideo(false);
+      setDurationSec(0);
+      setErrorMsg(durError);
+      return;
+    }
+
+    setFile(picked);
+    setResolvedMime(validation.mimeType);
+    setIsVideo(validation.isVideo);
     setDurationSec(dur);
   };
 
-  const handleUploadSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runUpload = async () => {
     if (!session || !file) return;
     setErrorMsg(null);
+    setRejectedBookHint(false);
     setUploading(true);
     setProgress(2);
 
     try {
+      const validation = validateMediaUploadFile(file);
+      if (!validation.ok) {
+        throw new Error(validation.message);
+      }
+      const durErr = validateMediaDurationSec(durationSec);
+      if (durErr) {
+        throw new Error(durErr);
+      }
+
       const sha256 = await computeFileSha256(file);
-      const mimeType =
-        file.type || (isVideo ? 'video/mp4' : 'audio/mpeg');
+      const mimeType = resolvedMime || validation.mimeType;
 
       const apiOrigin = getApiOrigin();
       const initRes = await fetch(`${apiOrigin}/api/uploads/init`, {
@@ -151,7 +249,10 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
           sha256,
         }),
       });
-      const initJson = await initRes.json();
+      const initJson = await initRes.json().catch(() => null);
+      if (initRes.status === 401) {
+        throw new Error('Your session expired. Sign in again to submit — your draft stays saved.');
+      }
       if (!initRes.ok || !initJson?.ok) {
         throw new Error(initJson?.error || 'Could not initialize upload');
       }
@@ -173,9 +274,11 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
         };
         xhr.onload = () => {
           if (xhr.status >= 200 && xhr.status < 300) resolve();
-          else reject(new Error(`Upload failed (HTTP ${xhr.status})`));
+          else if (xhr.status === 401) {
+            reject(new Error('Your session expired during upload. Sign in again and retry — your draft stays saved.'));
+          } else reject(new Error(`Upload failed (HTTP ${xhr.status}). Check your connection and retry.`));
         };
-        xhr.onerror = () => reject(new Error('Network upload error'));
+        xhr.onerror = () => reject(new Error('Network transfer interrupted. Your metadata is preserved — retry when ready.'));
         xhr.send(file);
       });
 
@@ -190,26 +293,33 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
           r2_key,
           title: title.trim(),
           category_slug: categorySlug,
-          duration_sec: durationSec || 30,
+          duration_sec: durationSec,
           media_type,
           sha256,
         }),
       });
-      const commitJson = await commitRes.json();
+      const commitJson = await commitRes.json().catch(() => null);
       if (!commitRes.ok || !commitJson?.ok) {
         throw new Error(commitJson?.error || 'Could not commit upload');
       }
 
       setProgress(100);
       setCommittedTrack(commitJson.data.track);
+      writeUploadDraft(null);
+      setDraftNotice(null);
     } catch (err: any) {
-      setErrorMsg(err?.message || 'Upload failed');
+      setErrorMsg(err?.message || 'Upload failed. Your form draft is saved.');
     } finally {
       setUploading(false);
     }
   };
 
-  const isShortClip = isVideo && durationSec > 0 && durationSec <= 45;
+  const handleUploadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runUpload();
+  };
+
+  const isShortClip = isVideo && durationSec > 0 && durationSec <= CLIP_MAX_DURATION_SEC;
 
   return (
     <div
@@ -307,6 +417,58 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
               gap: 16,
             }}
           >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                flexWrap: 'wrap',
+                padding: '10px 14px',
+                borderRadius: 12,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                fontSize: 13,
+                color: LAWAIH_TOKENS.textSecondary,
+              }}
+            >
+              <span>Submitting a classical PDF book manuscript?</span>
+              <button
+                type="button"
+                data-testid="upload-route-books-btn"
+                onClick={() => onNavigate('/creators/upload')}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 0,
+                  color: LAWAIH_TOKENS.accentPrimaryHover,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
+                }}
+              >
+                Upload books in Creator Portal
+              </button>
+            </div>
+
+            {draftNotice ? (
+              <div
+                data-testid="upload-draft-banner"
+                role="status"
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  fontSize: 13,
+                  color: LAWAIH_TOKENS.textPrimary,
+                }}
+              >
+                {draftNotice}
+              </div>
+            ) : null}
+
             <label
               style={{
                 border: `1px dashed ${LAWAIH_TOKENS.borderStrong}`,
@@ -326,11 +488,12 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                 {file ? file.name : 'Choose Audio or Video'}
               </span>
               <span style={{ fontSize: 12, color: LAWAIH_TOKENS.textSecondary }}>
-                MP3, M4A, OGG, WAV, MP4, MOV, WebM · Max 50 MB
+                {UPLOAD_FORMAT_SUMMARY}
               </span>
               <input
+                data-testid="upload-file-input"
                 type="file"
-                accept=".mp3,.m4a,.ogg,.wav,.mp4,.mov,.webm,audio/*,video/*"
+                accept={UPLOAD_INPUT_ACCEPT}
                 onChange={handleFileSelected}
                 style={{ display: 'none' }}
               />
@@ -348,44 +511,56 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                   fontWeight: 600,
                 }}
               >
-                Short video (≤45s) · Publishes to Clips
+                Short video (≤45s) · Eligible for Clips after review
               </div>
             ) : null}
 
-            <input aria-label="Title"
-              type="text"
-              placeholder="Title (e.g., Surah Al-Mulk or Naat)"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-              style={{
-                height: 42,
-                borderRadius: 12,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                backgroundColor: LAWAIH_TOKENS.bgSurface,
-                color: LAWAIH_TOKENS.textPrimary,
-                padding: '0 12px',
-              }}
-            />
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.textSecondary }}>
+              <span>Title</span>
+              <input
+                aria-label="Title"
+                type="text"
+                placeholder="e.g., Surah Al-Mulk or Naat"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                style={{
+                  height: 42,
+                  borderRadius: 12,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  color: LAWAIH_TOKENS.textPrimary,
+                  padding: '0 12px',
+                  fontSize: 14,
+                  fontWeight: 400,
+                }}
+              />
+            </label>
 
-            <select
-              value={categorySlug}
-              onChange={(e) => setCategorySlug(e.target.value)}
-              style={{
-                height: 42,
-                borderRadius: 12,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                backgroundColor: LAWAIH_TOKENS.bgSurface,
-                color: LAWAIH_TOKENS.textPrimary,
-                padding: '0 12px',
-              }}
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: LAWAIH_TOKENS.textSecondary }}>
+              <span>Category</span>
+              <select
+                aria-label="Category"
+                value={categorySlug}
+                onChange={(e) => setCategorySlug(e.target.value)}
+                style={{
+                  height: 42,
+                  borderRadius: 12,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  color: LAWAIH_TOKENS.textPrimary,
+                  padding: '0 12px',
+                  fontSize: 14,
+                  fontWeight: 400,
+                }}
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
 
             {uploading || progress > 0 ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -405,21 +580,68 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
 
             {errorMsg ? (
               <div
+                role="alert"
+                data-testid="upload-error-banner"
                 style={{
                   backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
                   border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
                   color: LAWAIH_TOKENS.stateDanger,
-                  padding: '10px 12px',
+                  padding: '12px 14px',
                   borderRadius: 12,
                   fontSize: 13,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  flexWrap: 'wrap',
                 }}
               >
-                {errorMsg}
+                <span>{errorMsg}</span>
+                {rejectedBookHint ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/creators/upload')}
+                    style={{
+                      height: 32,
+                      padding: '0 12px',
+                      borderRadius: 9999,
+                      border: `1px solid ${LAWAIH_TOKENS.stateDanger}`,
+                      backgroundColor: 'transparent',
+                      color: LAWAIH_TOKENS.stateDanger,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Open book upload
+                  </button>
+                ) : file ? (
+                  <button
+                    type="button"
+                    data-testid="upload-retry-button"
+                    onClick={runUpload}
+                    disabled={uploading}
+                    style={{
+                      height: 32,
+                      padding: '0 12px',
+                      borderRadius: 9999,
+                      border: `1px solid ${LAWAIH_TOKENS.stateDanger}`,
+                      backgroundColor: 'transparent',
+                      color: LAWAIH_TOKENS.stateDanger,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Retry upload
+                  </button>
+                ) : null}
               </div>
             ) : null}
 
             {committedTrack ? (
               <div
+                role="status"
                 style={{
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
@@ -433,12 +655,17 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                   ? 'Live on Taffarus'
                   : committedTrack.moderation_status === 'rejected'
                   ? `Rejected: ${committedTrack.moderation_reason || 'Policy check failed'}`
-                  : 'Review in progress…'}
+                  : 'Submitted for moderation review…'}
               </div>
             ) : null}
 
+            <div style={{ fontSize: 12, color: LAWAIH_TOKENS.textSecondary }}>
+              Submissions enter automated &amp; editorial moderation review before appearing publicly.
+            </div>
+
             <button
               type="submit"
+              data-testid="upload-submit-button"
               disabled={!file || !title.trim() || uploading}
               style={{
                 height: 44,
@@ -448,10 +675,11 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                 color: LAWAIH_TOKENS.accentOnPrimary,
                 fontSize: 14,
                 fontWeight: 600,
-                cursor: 'pointer',
+                cursor: !file || !title.trim() || uploading ? 'not-allowed' : 'pointer',
+                opacity: !file || !title.trim() || uploading ? 0.5 : 1,
               }}
             >
-              {uploading ? 'Uploading...' : 'Publish'}
+              {uploading ? 'Uploading…' : 'Submit for review'}
             </button>
           </form>
         )}

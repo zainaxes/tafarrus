@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T5PTHC2R"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    </script>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,viewport-fit=cover" />
@@ -25,7 +19,7 @@
     <meta name="twitter:description" content="Free, zero-ads Ahl-us-Sunnah wal-Jama'ah Islamic Audio, Quran Tilawat, Bayans, Naats, and Islamic Books streaming platform." />
     <meta name="twitter:image" content="https://taffarus.com/og-image.png" />
     <meta name="theme-color" content="#F4F4F2" />
-    <meta name="theme-color" content="#0F0F10" media="(prefers-color-scheme: dark)" />
+    <script src="/appearance.js"></script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -95,7 +89,11 @@
         --font-arabic: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
         --font-urdu: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
       }
-      html, body, #root {
+      :root[data-theme="dark"] {
+        --bg-void: #0F0F10;
+        --text-primary: #F4F4F5;
+      }
+      html, body {
         height: 100dvh;
         width: 100%;
         margin: 0;
@@ -108,15 +106,25 @@
         -moz-osx-font-smoothing: grayscale;
       }
       #root {
+        height: 100dvh;
+        width: 100%;
+        margin: 0;
+        padding: 0;
         display: flex;
         flex-direction: column;
+        overflow-x: clip;
+        overflow-y: auto;
+        background: var(--bg-void);
+        color: var(--text-primary);
       }
       :focus-visible {
         outline: 2px solid var(--taffarus-border-focus, rgba(17, 17, 17, 0.45));
         outline-offset: 2px;
         border-radius: 4px;
       }
-      .bidi-text,
+      .bidi-text {
+        unicode-bidi: isolate;
+      }
       [dir="auto"] {
         unicode-bidi: plaintext;
       }
@@ -218,6 +226,7 @@
         color: rgba(255, 255, 255, 0.88);
       }
       @media (prefers-reduced-motion: reduce) {
+        html, body, #root, .taffarus-theme-toggle { transition: none !important; }
         *,
         *::before,
         *::after {

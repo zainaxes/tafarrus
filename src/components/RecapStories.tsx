@@ -10,6 +10,7 @@ import {
   generateRecapStoryCard,
 } from '../services/shareCardGenerator';
 import { getResolvedPalette, LAWAIH_TOKENS } from '../theme/tokens';
+import { readMeasuredListeningStats } from '../utils/measuredListeningStats';
 
 interface RecapStoriesProps {
   initialPeriod?: string;
@@ -59,47 +60,40 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
       period_key: period,
       total_minutes: 0,
       format_minutes: { quran: 0, lecture: 0, naat: 0, book: 0 },
-      temporal_badge: 'Regular listener',
-      temporal_badge_subtitle: 'Quran & daily listening highlights',
-      longest_streak_days: 1,
+      temporal_badge: 'Your listening recap',
+      temporal_badge_subtitle: 'Measured from real listening sessions on Taffarus',
+      longest_streak_days: 0,
     };
 
-    if (base.total_minutes > 0 || recentTrackIds.length === 0) return base;
+    if (base.total_minutes > 0) return base;
 
-    const byId = new Map((catalog?.tracks || []).map((t) => [t.id, t]));
-    const localTracks = recentTrackIds
-      .map((id: string) => byId.get(id))
-      .filter((t): t is NonNullable<typeof t> => Boolean(t));
-    if (localTracks.length === 0) return base;
+    const measured = readMeasuredListeningStats();
+    const measuredMins = Math.floor(measured.totalSeconds / 60);
+    if (measuredMins < 1) return base;
 
-    const topTrack = localTracks[0];
-    const approxMins = Math.max(
-      12,
-      Math.round(localTracks.reduce((acc: number, t) => acc + (t.duration_sec || 300), 0) / 60)
-    );
-    const fmt = { quran: 0, lecture: 0, naat: 0, book: 0 };
-    localTracks.forEach((t) => {
-      const slug = (t.category?.slug || '').toLowerCase();
-      const m = Math.max(3, Math.round((t.duration_sec || 240) / 60));
-      if (slug.includes('quran')) fmt.quran += m;
-      else if (slug.includes('naat') || slug.includes('nasheed')) fmt.naat += m;
-      else fmt.lecture += m;
-    });
-
+    const sortedTracks = Object.values(measured.tracks).sort((a, b) => b.seconds - a.seconds);
+    const topMeasured = sortedTracks[0];
     return {
       ...base,
-      total_minutes: approxMins,
-      format_minutes: fmt,
-      top_reciter_name: base.top_reciter_name || topTrack.reciter?.name || 'Verified Qari',
-      top_reciter_avatar: base.top_reciter_avatar || topTrack.reciter?.avatar_url || null,
-      top_track_id: base.top_track_id || topTrack.id,
-      top_track_title: base.top_track_title || topTrack.title,
-      top_track_audio_url: base.top_track_audio_url || topTrack.audio_320k_url || topTrack.audio_64k_url || null,
-      top_track_cover_url: base.top_track_cover_url || topTrack.cover_url || null,
-      top_track_hook_sec: base.top_track_hook_sec ?? 20,
-      top_surah_title: base.top_surah_title || (topTrack.surah_number ? topTrack.title : null),
+      total_minutes: measuredMins,
+      format_minutes: {
+        quran: Math.floor(measured.quranSeconds / 60),
+        lecture: Math.floor(measured.lectureSeconds / 60),
+        naat: Math.floor(measured.naatSeconds / 60),
+        book: base.format_minutes.book || 0,
+      },
+      top_reciter_name: base.top_reciter_name || topMeasured?.reciterName || undefined,
+      top_reciter_avatar: base.top_reciter_avatar || topMeasured?.reciterAvatar || null,
+      top_track_id: base.top_track_id || topMeasured?.trackId || undefined,
+      top_track_title: base.top_track_title || topMeasured?.title || undefined,
+      top_track_cover_url: base.top_track_cover_url || topMeasured?.coverUrl || null,
     };
-  }, [recap, period, recentTrackIds, catalog?.tracks]);
+  }, [recap, period]);
+
+  const hasMeasuredRecapData =
+    hydratedRecap.total_minutes > 0 ||
+    Boolean(hydratedRecap.top_track_title) ||
+    Boolean(hydratedRecap.top_reciter_name);
 
   useEffect(() => {
     const el = previewAudioRef.current;
@@ -140,53 +134,52 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
   const periodLabel =
     PERIOD_OPTIONS.find((p) => p.key === period)?.label || period;
 
-  const slides = useMemo(
-    () => [
+  const slides = useMemo(() => {
+    const items = [
       {
         id: 'minutes',
-        headline: `${hydratedRecap.total_minutes.toLocaleString()} minutes`,
-        metric: 'Time listened' as string | null,
+        headline: `${hydratedRecap.total_minutes.toLocaleString()} ${hydratedRecap.total_minutes === 1 ? 'minute' : 'minutes'}`,
+        metric: 'Measured listening time' as string | null,
         accent: LAWAIH_TOKENS.textSecondary,
         bg: LAWAIH_TOKENS.bgElevated,
       },
-      {
+    ];
+    if (hydratedRecap.top_reciter_name) {
+      items.push({
         id: 'scholar',
-        headline: hydratedRecap.top_reciter_name || 'Your top reciter',
+        headline: hydratedRecap.top_reciter_name,
         metric: 'Top reciter' as string | null,
         accent: LAWAIH_TOKENS.textSecondary,
         bg: LAWAIH_TOKENS.bgSurface,
-      },
-      {
+      });
+    }
+    if (hydratedRecap.top_surah_title || hydratedRecap.top_track_title) {
+      items.push({
         id: 'track',
-        headline: hydratedRecap.top_surah_title || hydratedRecap.top_track_title || 'Surah Al-Kahf',
+        headline: (hydratedRecap.top_surah_title || hydratedRecap.top_track_title)!,
         metric: 'Most replayed' as string | null,
         accent: LAWAIH_TOKENS.textSecondary,
         bg: LAWAIH_TOKENS.bgElevated,
-      },
-      {
+      });
+    }
+    if (hydratedRecap.longest_streak_days > 0) {
+      items.push({
         id: 'streak',
         headline: `${hydratedRecap.longest_streak_days} ${hydratedRecap.longest_streak_days === 1 ? 'day' : 'days'}`,
         metric: 'Longest listening streak' as string | null,
         accent: LAWAIH_TOKENS.textSecondary,
         bg: LAWAIH_TOKENS.bgSurface,
-      },
-      {
-        id: 'identity',
-        headline: hydratedRecap.temporal_badge,
-        metric: null as string | null,
-        accent: LAWAIH_TOKENS.textSecondary,
-        bg: LAWAIH_TOKENS.bgElevated,
-      },
-      {
-        id: 'share',
-        headline: 'Share recap',
-        metric: `${hydratedRecap.total_minutes} min listened` as string | null,
-        accent: LAWAIH_TOKENS.textSecondary,
-        bg: LAWAIH_TOKENS.bgSurface,
-      },
-    ],
-    [hydratedRecap]
-  );
+      });
+    }
+    items.push({
+      id: 'share',
+      headline: 'Share recap',
+      metric: `${hydratedRecap.total_minutes} min measured` as string | null,
+      accent: LAWAIH_TOKENS.textSecondary,
+      bg: LAWAIH_TOKENS.bgSurface,
+    });
+    return items;
+  }, [hydratedRecap]);
 
   const activeSlide = slides[slideIdx] || slides[0];
 
@@ -321,6 +314,43 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
           <div style={{ color: ENCORE.textSecondary, fontSize: 14, textAlign: 'center', padding: 64 }}>
             Loading recap…
           </div>
+        ) : !hasMeasuredRecapData ? (
+          <div
+            data-testid="recap-empty-state"
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              justifyContent: 'center',
+              gap: 12,
+              padding: '24px 4px',
+            }}
+          >
+            <h2 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 700, margin: 0 }}>
+              No listening Recap yet
+            </h2>
+            <p style={{ color: ENCORE.textSecondary, fontSize: 14, lineHeight: 1.55, margin: 0 }}>
+              Play Quran recitations, bayans, or naats to build your Recap from actual measured listening time. Shareable time cards appear once you have at least 1 minute recorded.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('/explore')}
+              style={{
+                height: 40,
+                padding: '0 20px',
+                borderRadius: 9999,
+                border: 'none',
+                backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                color: LAWAIH_TOKENS.accentOnPrimary,
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Explore audio
+            </button>
+          </div>
         ) : (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
             {activeSlide.id === 'scholar' && (
@@ -432,65 +462,67 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
           </div>
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 24 }}>
-          <button
-            type="button"
-            disabled={slideIdx === 0}
-            onClick={() => setSlideIdx((i) => Math.max(0, i - 1))}
-            style={{
-              height: 36,
-              padding: '0 16px',
-              borderRadius: 9999,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              backgroundColor: LAWAIH_TOKENS.bgCharcoal,
-              color: LAWAIH_TOKENS.textPrimary,
-              opacity: slideIdx === 0 ? 0.45 : 1,
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: slideIdx === 0 ? 'not-allowed' : 'pointer',
-            }}
-          >
-            Back
-          </button>
+        {hasMeasuredRecapData ? (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 24 }}>
+            <button
+              type="button"
+              disabled={slideIdx === 0}
+              onClick={() => setSlideIdx((i) => Math.max(0, i - 1))}
+              style={{
+                height: 36,
+                padding: '0 16px',
+                borderRadius: 9999,
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                backgroundColor: LAWAIH_TOKENS.bgCharcoal,
+                color: LAWAIH_TOKENS.textPrimary,
+                opacity: slideIdx === 0 ? 0.45 : 1,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: slideIdx === 0 ? 'not-allowed' : 'pointer',
+              }}
+            >
+              Back
+            </button>
 
-          <button
-            type="button"
-            onClick={handleExportPng}
-            disabled={exporting}
-            style={{
-              height: 36,
-              padding: '0 16px',
-              borderRadius: 9999,
-              border: 'none',
-              backgroundColor: 'transparent',
-              color: LAWAIH_TOKENS.textSecondary,
-              opacity: exporting ? 0.5 : 1,
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: exporting ? 'not-allowed' : 'pointer',
-            }}
-          >
-            Save image
-          </button>
+            <button
+              type="button"
+              onClick={handleExportPng}
+              disabled={exporting}
+              style={{
+                height: 36,
+                padding: '0 16px',
+                borderRadius: 9999,
+                border: 'none',
+                backgroundColor: 'transparent',
+                color: LAWAIH_TOKENS.textSecondary,
+                opacity: exporting ? 0.5 : 1,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: exporting ? 'not-allowed' : 'pointer',
+              }}
+            >
+              Save image
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setSlideIdx((i) => (i + 1) % slides.length)}
-            style={{
-              height: 36,
-              padding: '0 16px',
-              borderRadius: 9999,
-              border: 'none',
-              backgroundColor: LAWAIH_TOKENS.accentPrimary,
-              color: LAWAIH_TOKENS.accentOnPrimary,
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            {slideIdx === slides.length - 1 ? 'Replay' : 'Next'}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setSlideIdx((i) => (i + 1) % slides.length)}
+              style={{
+                height: 36,
+                padding: '0 16px',
+                borderRadius: 9999,
+                border: 'none',
+                backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                color: LAWAIH_TOKENS.accentOnPrimary,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {slideIdx === slides.length - 1 ? 'Replay' : 'Next'}
+            </button>
+          </div>
+        ) : null}
       </div>
     </div>
   );

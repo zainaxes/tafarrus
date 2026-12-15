@@ -140,6 +140,8 @@ function readInitialOnboarding(): OnboardingState {
 interface LawaihContextValue {
   catalog: CatalogSnapshot | null;
   isCatalogLoading: boolean;
+  isCatalogRefreshing: boolean;
+  catalogError: string | null;
   userDataHydrated: boolean;
   isOnline: boolean;
   selectedCategorySlug: string;
@@ -281,7 +283,10 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [catalog, setCatalog] = useState<CatalogSnapshot | null>(null);
+  const catalogRef = useRef<CatalogSnapshot | null>(null);
   const [isCatalogLoading, setIsCatalogLoading] = useState(true);
+  const [isCatalogRefreshing, setIsCatalogRefreshing] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
   const [userDataHydrated, setUserDataHydrated] = useState(false);
   const [isOnline, setIsOnline] = useState(() => getInitialNetworkStatus() === 'online');
   const [selectedCategorySlug, setSelectedCategorySlug] = useState('all');
@@ -698,17 +703,57 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     [activeMood, catalog, likedTrackIds, recentTrackIds, followedScholarIds, isOnline, feedSeed]
   );
 
+  const refreshCatalog = useCallback(async () => {
+    const hasExisting = Boolean(catalogRef.current && catalogRef.current.tracks.length > 0);
+    if (hasExisting) {
+      setIsCatalogRefreshing(true);
+    } else {
+      setIsCatalogLoading(true);
+    }
+    let refreshFailed = false;
+    try {
+      await ensureCacheVersionFresh();
+      await loadCatalogSWR(
+        (snapshot, isFromCache) => {
+          catalogRef.current = snapshot;
+          setCatalog(snapshot);
+          setIsCatalogLoading(false);
+          if (!isFromCache) {
+            setCatalogError(null);
+          }
+        },
+        () => {
+          refreshFailed = true;
+        }
+      );
+      if (refreshFailed && catalogRef.current) {
+        setCatalogError('Could not refresh catalog. Showing saved content.');
+      }
+    } catch {
+      setCatalogError(
+        catalogRef.current
+          ? 'Could not refresh catalog. Showing saved content.'
+          : 'Unable to load catalog right now.'
+      );
+    } finally {
+      setIsCatalogLoading(false);
+      setIsCatalogRefreshing(false);
+    }
+  }, []);
+
   const refreshHomeFeed = useCallback(async () => {
     const nextSeed = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     setFeedSeed(nextSeed);
     clearCategoryFeedCache();
     await Promise.all([
+      refreshCatalog(),
       refreshHomeRecFeed(undefined, nextSeed),
       onboarding.scholarIds.length > 0 || onboarding.languages.length > 0
         ? fetchPersonalizedFeed(onboarding.scholarIds, onboarding.languages, nextSeed)
         : Promise.resolve(null),
     ]);
   }, [
+    refreshCatalog,
     refreshHomeRecFeed,
     fetchPersonalizedFeed,
     onboarding.scholarIds,
@@ -888,19 +933,6 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     }
     setOnboardingOpen(false);
   }, [onboarding.scholarIds, onboarding.languages]);
-
-  const refreshCatalog = useCallback(async () => {
-    setIsCatalogLoading(true);
-    try {
-      await ensureCacheVersionFresh();
-      await loadCatalogSWR((snapshot) => {
-        setCatalog(snapshot);
-        setIsCatalogLoading(false);
-      });
-    } catch {
-      setIsCatalogLoading(false);
-    }
-  }, []);
 
   const refreshDownloads = useCallback(async () => {
     const [tracks, books] = await Promise.all([
@@ -1394,6 +1426,8 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
       value={{
         catalog,
         isCatalogLoading,
+        isCatalogRefreshing,
+        catalogError,
         userDataHydrated,
         isOnline,
         selectedCategorySlug,

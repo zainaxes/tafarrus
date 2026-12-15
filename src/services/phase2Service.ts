@@ -418,7 +418,7 @@ export async function fetchClipsFeedPage(options: {
   preferredLanguages?: string[];
   limit?: number;
   fallbackTracks?: Track[];
-}): Promise<{ clips: LamhatClip[]; nextCursor: number; nextCursorRk?: number; hasMore: boolean }> {
+}): Promise<{ clips: LamhatClip[]; nextCursor: number; nextCursorRk?: number; hasMore: boolean; error?: string }> {
   const userId = telemetryService.getUserId();
   const limit = options.limit || 12;
   const cursor = Math.max(0, options.cursor ?? 0);
@@ -464,6 +464,7 @@ export async function fetchClipsFeedPage(options: {
   let serverClips: LamhatClip[] = [];
   let nextCursor = cursor + 1;
   let nextCursorRk: number | undefined;
+  let remoteError: string | undefined;
   try {
     const res = await fetch(`${API_BASE}/api/clips/feed?${qs.toString()}`, {
       headers: { 'X-Lawaih-User': userId },
@@ -475,9 +476,11 @@ export async function fetchClipsFeedPage(options: {
       if (Array.isArray(data?.clips) && data.clips.length > 0) {
         serverClips = normalizeServerClips(data.clips as LamhatClip[], cursor, recentSources);
       }
+    } else {
+      remoteError = `Clips service responded with HTTP ${res.status}.`;
     }
   } catch {
-    // Fall back cleanly to local verified catalog
+    remoteError = 'Could not load clips right now. Check your connection and retry.';
   }
 
   if (serverClips.length >= Math.min(limit, 8)) {
@@ -501,7 +504,8 @@ export async function fetchClipsFeedPage(options: {
       clips: localRes.clips,
       nextCursor,
       nextCursorRk: localRes.nextCursorRk,
-      hasMore: true,
+      hasMore: localRes.clips.length > 0,
+      error: localRes.clips.length === 0 ? remoteError : undefined,
     };
   }
 
@@ -939,27 +943,22 @@ export async function matchImportItems(
       };
     }
 
-    const themePool = audioTracks.filter(
-      (t) => (t.category_slug || t.category?.slug || '').toLowerCase() === it.inferred_category
-    );
-    const fallbackPool = themePool.length > 0 ? themePool : audioTracks;
-    const semanticPick = fallbackPool.length > 0 ? fallbackPool[it.idx % fallbackPool.length] : null;
-    if (semanticPick) {
+    if (best && bestScore >= 0.2) {
       return {
         item_idx: it.idx,
         raw_title: it.raw_title,
         raw_creator: it.raw_creator,
-        matched_track_id: semanticPick.id,
-        matched_title: semanticPick.title,
-        matched_reciter_id: semanticPick.reciter_id || semanticPick.reciter?.id || null,
-        matched_reciter_name: semanticPick.reciter?.name || 'Verified Sunni Scholar',
-        matched_category_slug: semanticPick.category_slug || semanticPick.category?.slug || 'quran',
-        matched_artwork_url: semanticPick.cover_url || semanticPick.reciter?.avatar_url || null,
-        matched_audio_url: getTrackAudioUrl(semanticPick),
-        matched_duration_sec: semanticPick.duration_sec || 180,
+        matched_track_id: best.id,
+        matched_title: best.title,
+        matched_reciter_id: best.reciter_id || best.reciter?.id || null,
+        matched_reciter_name: best.reciter?.name || 'Verified Sunni Scholar',
+        matched_category_slug: best.category_slug || best.category?.slug || 'quran',
+        matched_artwork_url: best.cover_url || best.reciter?.avatar_url || null,
+        matched_audio_url: getTrackAudioUrl(best),
+        matched_duration_sec: best.duration_sec || 180,
         match_tier: 'semantic',
-        confidence: 0.76,
-        match_label: 'Best Spiritual Match',
+        confidence: Number(bestScore.toFixed(2)),
+        match_label: 'Needs review',
       };
     }
 

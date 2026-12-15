@@ -1,13 +1,19 @@
-import { handleCorsPreflight, withCors } from '../../_cors.js';
+import { enforceStrictCors, handleCorsPreflight, withCors } from '../../_cors.js';
 
 const SUPABASE_ADMIN_FN = 'https://nnfziizfwyicqfddckyk.supabase.co/functions/v1/admin-ops';
 
 export async function onRequest(context) {
-  const { request, params } = context;
+  const { request, env, params } = context;
 
   if (request.method === 'OPTIONS') {
-    return handleCorsPreflight(request);
+    return handleCorsPreflight(request, env);
   }
+
+  const corsRejection = enforceStrictCors(request, env, {
+    isAuthenticated: true,
+    rejectDisallowedOnAllMethods: true,
+  });
+  if (corsRejection) return corsRejection;
 
   const incomingUrl = new URL(request.url);
   const subPath = Array.isArray(params?.path)

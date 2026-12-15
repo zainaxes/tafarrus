@@ -1,3 +1,4 @@
+import { marketingRedirect } from '../shared/marketingRoutes.js';
 import {
   handleAutoplayQueueApi,
   handleEmbedBackfillApi,
@@ -105,7 +106,7 @@ function buildHtmlSecurityHeaders(allowFrameEmbed = false) {
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https: https://analytics.google.com https://www.google-analytics.com https://stats.g.doubleclick.net",
     "media-src 'self' blob: https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
+    "connect-src 'self' https://formsubmit.co/ajax/contact@taffarus.com https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
     "worker-src 'self' blob:",
     "frame-src 'self' https://challenges.cloudflare.com",
     allowFrameEmbed ? 'frame-ancestors *' : "frame-ancestors 'self'",
@@ -1222,8 +1223,7 @@ async function handleSitemaps(pathname, env, hostname = '') {
       const creatorOrigin = 'https://creator.taffarus.com';
       const creatorPages = [
         { path: '/', changefreq: 'weekly', priority: '1.0' },
-        { path: '/marketing/events/', changefreq: 'weekly', priority: '0.9' },
-        { path: '/marketing/about-us/', changefreq: 'monthly', priority: '0.85' },
+        { path: '/marketing/web-player/', changefreq: 'weekly', priority: '0.9' },
         { path: '/marketing/legal-notice/', changefreq: 'monthly', priority: '0.5' },
         { path: '/get-started', changefreq: 'monthly', priority: '0.8' },
         { path: '/access', changefreq: 'monthly', priority: '0.8' },
@@ -2465,9 +2465,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       );
     }
 
-    if (normMarketingPath === '/marketing/listen') {
-      return Response.redirect(`https://creator.taffarus.com/marketing/events/${url.search}`, 301);
-    }
+    const redirect = marketingRedirect(request, url);
+    if (redirect) return redirect;
 
     // Serve the clean static marketing site & redirects on creator.taffarus.com
     if (
@@ -2484,11 +2483,6 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         '/dmca': 'https://taffarus.com/dmca',
         '/copyright': 'https://taffarus.com/dmca',
         '/license': 'https://taffarus.com/dmca',
-        '/events': 'https://creator.taffarus.com/marketing/events/',
-        '/events/index.html': 'https://creator.taffarus.com/marketing/events/',
-        '/listen': 'https://creator.taffarus.com/marketing/events/',
-        '/about-us': 'https://creator.taffarus.com/marketing/about-us/',
-        '/about-us/index.html': 'https://creator.taffarus.com/marketing/about-us/',
         '/legal-notice': 'https://creator.taffarus.com/marketing/legal-notice/',
         '/legal-notice/index.html': 'https://creator.taffarus.com/marketing/legal-notice/',
         '/index.html': 'https://creator.taffarus.com/',
@@ -2507,21 +2501,14 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       if (pathname === '/marketing' || pathname === '/marketing/' || pathname === '/marketing/index.html') {
         return Response.redirect('https://creator.taffarus.com/', 301);
       }
-      if (pathname === '/marketing/events/index.html') {
-        return Response.redirect(`https://creator.taffarus.com/marketing/events/${url.search}`, 301);
-      }
-      if (pathname === '/marketing/about-us/index.html') {
-        return Response.redirect(`https://creator.taffarus.com/marketing/about-us/${url.search}`, 301);
-      }
       if (pathname === '/marketing/legal-notice/index.html') {
         return Response.redirect(`https://creator.taffarus.com/marketing/legal-notice/${url.search}`, 301);
       }
-      if (pathname === '/marketing/events' || pathname === '/marketing/about-us' || pathname === '/marketing/legal-notice') {
+      if (pathname === '/marketing/legal-notice') {
         return Response.redirect(`https://creator.taffarus.com${pathname}/${url.search}`, 301);
       }
       const validMarketing = {
-        '/marketing/events/': '/marketing/events/',
-        '/marketing/about-us/': '/marketing/about-us/',
+        '/marketing/web-player/': '/marketing/web-player/',
         '/marketing/legal-notice/': '/marketing/legal-notice/',
       };
       if (validMarketing[pathname]) {

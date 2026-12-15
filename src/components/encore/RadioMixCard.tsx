@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { DecorativeIonicons as Ionicons } from '../DecorativeIonicons';
 import { ENCORE, Z_LAYERS, getUiTextAlign, getUiTextDir, isRtlText } from '../../constants/encoreTheme';
 import { SmartArtwork } from '../SmartArtwork';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
@@ -22,6 +22,7 @@ export interface RadioMixCardProps {
   categoryHint?: string | null;
   isLive?: boolean;
   isPlaying?: boolean;
+  connectionState?: 'idle' | 'connecting' | 'live' | 'error';
   compact?: boolean;
   onPress: () => void;
   onPlayPress: () => void;
@@ -42,6 +43,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
   categoryHint,
   isLive = false,
   isPlaying = false,
+  connectionState,
   compact = false,
   onPress,
   onPlayPress,
@@ -115,32 +117,54 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
             }}
           >
             {isLive ? (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  backgroundColor: ENCORE.stateDangerSurface,
-                  border: `1px solid ${ENCORE.stateDanger}`,
-                  color: ENCORE.stateDanger,
-                  borderRadius: 4,
-                  padding: '2px 8px',
-                  fontSize: 11,
-                  fontWeight: 600,
-                  letterSpacing: 0.6,
-                }}
-              >
+              connectionState === 'live' || (connectionState === undefined && isPlaying) ? (
                 <span
-                  className="encore-live-dot"
                   style={{
-                    width: 5,
-                    height: 5,
-                    borderRadius: '50%',
-                    backgroundColor: ENCORE.accentLive,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    backgroundColor: ENCORE.stateDangerSurface,
+                    border: `1px solid ${ENCORE.stateDanger}`,
+                    color: ENCORE.stateDanger,
+                    borderRadius: 4,
+                    padding: '2px 8px',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    letterSpacing: 0.6,
                   }}
-                />
-                LIVE
-              </span>
+                >
+                  <span
+                    className="encore-live-dot"
+                    style={{
+                      width: 5,
+                      height: 5,
+                      borderRadius: '50%',
+                      backgroundColor: ENCORE.accentLive,
+                    }}
+                  />
+                  LIVE
+                </span>
+              ) : (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    backgroundColor: ENCORE.bgElevated,
+                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    color: ENCORE.textSecondary,
+                    borderRadius: 4,
+                    padding: '2px 8px',
+                    fontSize: 11,
+                    fontWeight: 600,
+                  }}
+                >
+                  {connectionState === 'connecting'
+                    ? 'Connecting'
+                    : connectionState === 'error'
+                    ? 'Unavailable'
+                    : 'Stream'}
+                </span>
+              )
             ) : (
               <Ionicons name="radio-outline" size={14} color={LAWAIH_TOKENS.textSecondary} />
             )}

@@ -304,6 +304,34 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
           />
         </div>
       )}
+
+      <div
+        data-testid="halal-provenance-footer"
+        style={{
+          marginTop: 12,
+          paddingTop: 12,
+          borderTop: '1px solid rgba(128,128,128,0.2)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          fontSize: 12,
+          opacity: 0.85,
+        }}
+      >
+        <span>
+          {isUrdu
+            ? 'ماخذ: Open Food Facts اور حنفی فقہ ڈیٹا · مقامی پیکج اپڈیٹ: دسمبر 2026'
+            : 'Sources: Open Food Facts, E-code Hanafi Fiqh guide & brand registry · Reviewed Dec 2026'}
+        </span>
+        <a
+          href="/contact?topic=halal-scanner"
+          style={{ color: 'inherit', fontWeight: 600, textDecoration: 'underline' }}
+        >
+          {isUrdu ? 'تصحیح بھیجیں' : 'Report a correction'}
+        </a>
+      </div>
     </section>
   );
 };

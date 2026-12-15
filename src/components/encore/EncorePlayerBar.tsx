@@ -22,6 +22,7 @@ import { usePlaybackProgress } from '../../store/playbackProgressStore';
 import { SmartArtwork } from '../SmartArtwork';
 import { ContextMenuModal } from './ContextMenuModal';
 import { getScholarRoleLabel, resolveScholarRole } from '../../utils/catalogHygiene';
+import { getTrackTextTabLabel } from '../../utils/trackCapabilities';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 
 interface EncorePlayerBarProps {
@@ -1343,9 +1344,9 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 toggleLike(track.id);
               }}
               className="lawaih-tooltip"
-              data-tooltip={!track ? 'Play a track to use this control' : isLiked ? 'Remove like' : 'Like recording'}
+              data-tooltip={!track ? 'Play a track to use this control' : isLiked ? 'Remove like' : 'Like · More like this'}
               data-tooltip-pos="top"
-              aria-label={isLiked ? 'Remove like' : 'Like recording'}
+              aria-label={isLiked ? 'Remove like' : 'Like · More like this'}
               aria-pressed={isLiked}
               style={{
                 width: 30,
@@ -1373,9 +1374,9 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 toggleDislike(track.id);
               }}
               className="lawaih-tooltip"
-              data-tooltip={!track ? 'Play a track to use this control' : isDisliked ? 'Remove dislike' : 'Dislike recording'}
+              data-tooltip={!track ? 'Play a track to use this control' : isDisliked ? 'Remove dislike' : 'Dislike · Less like this'}
               data-tooltip-pos="top"
-              aria-label={isDisliked ? 'Remove dislike' : 'Dislike recording'}
+              aria-label={isDisliked ? 'Remove dislike' : 'Dislike · Less like this'}
               aria-pressed={isDisliked}
               style={{
                 width: 30,
@@ -1400,7 +1401,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             </button>
           </div>
 
-          {/* Item 4: Lyrics / Synced Mushaf */}
+          {/* Item 4: Companion text (Mushaf / Transcript / Lyrics) */}
           <button
             type="button"
             aria-disabled={!track}
@@ -1412,12 +1413,16 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             data-tooltip={
               !track
                 ? 'Play a track to use this control'
-                : catSlug === 'quran'
+                : getTrackTextTabLabel(track) === 'Mushaf'
                 ? 'Synced Mushaf & translation'
+                : getTrackTextTabLabel(track) === 'Transcript'
+                ? 'Transcript & notes'
                 : 'Synced lyrics'
             }
             data-tooltip-pos="top"
-            aria-label="Toggle Synced Mushaf or Lyrics"
+            aria-label={
+              track ? `Toggle ${getTrackTextTabLabel(track)}` : 'Toggle companion text'
+            }
             aria-pressed={lyricsOpen}
             style={{
               width: 30,

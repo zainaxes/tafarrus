@@ -15,7 +15,7 @@ function readMode(): TaffarusThemeMode {
   return mode === 'light' || mode === 'dark' ? mode : getStoredThemeMode();
 }
 
-// The header, account menu and Tadabbur can each change the same root theme.
+// The header and Tadabbur can each change the same root theme.
 export function useWebThemeMode(): TaffarusThemeMode {
   return useSyncExternalStore(subscribe, readMode, getStoredThemeMode);
 }

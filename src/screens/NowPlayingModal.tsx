@@ -24,7 +24,7 @@ import { SmartArtwork } from '../components/SmartArtwork';
 import { MostReplayedHeatmapBar } from '../components/MostReplayedHeatmapBar';
 import { LyricsView, MobileLyricsPreviewCard } from '../components/encore/LyricsView';
 import { LAWAIH_TOKENS } from '../theme/tokens';
-import { canDownloadTrack } from '../utils/trackCapabilities';
+import { canDownloadTrack, getTrackTextTabLabel } from '../utils/trackCapabilities';
 
 interface NowPlayingModalProps {
   visible: boolean;
@@ -81,6 +81,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
   if (!visible || !track) return null;
 
   const accent = getDominantAccent(track.title + (track.reciter?.name || ''));
+  const companionTextLabel = getTrackTextTabLabel(track);
   const isLiked = likedTrackIds.includes(track.id);
   const isDownloaded = downloads.some((d) => d.trackId === track.id);
   const isLive = Boolean(track.is_live_stream);
@@ -320,7 +321,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
 
             <button
               type="button"
-              aria-label={isLiked ? 'Remove from Liked' : 'Save to Liked'}
+              aria-label={isLiked ? 'Remove from Saved Library' : 'Save to Library'}
               onClick={() => toggleLike(track.id)}
               style={{
                 minWidth: 44,
@@ -607,7 +608,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
             {!isLive ? (
               <button
                 type="button"
-                aria-label="Open Lyrics"
+                aria-label={`Open ${companionTextLabel}`}
                 onClick={() => setFullscreenLyricsOpen(true)}
                 style={{
                   minHeight: 44,
@@ -624,7 +625,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                 }}
               >
                 <Ionicons aria-hidden={true} name="document-text-outline" size={16} color="currentColor" />
-                <span>Lyrics</span>
+                <span>{companionTextLabel}</span>
               </button>
             ) : null}
             <button

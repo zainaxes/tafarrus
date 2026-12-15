@@ -206,11 +206,11 @@ test('AUD-ERR-001: zero bare silent catch -> [] blocks in src/ (excluding locked
 
 test('AUD-ERR-001: InlineErrorRetry matches brand tokens, role=alert, zero emojis, and is wired into key screens', () => {
   const comp = readFile('src/components/InlineErrorRetry.tsx');
-  assert.match(comp, /#141416/);
-  assert.match(comp, /#242528/);
-  assert.match(comp, /#348888/);
-  assert.match(comp, /#E5E5E7/);
-  assert.match(comp, /#8E9696/);
+  assert.match(comp, /LAWAIH_TOKENS\.bgSurface/);
+  assert.match(comp, /LAWAIH_TOKENS\.bgElevated/);
+  assert.match(comp, /LAWAIH_TOKENS\.accentPrimary/);
+  assert.match(comp, /LAWAIH_TOKENS\.textPrimary/);
+  assert.match(comp, /LAWAIH_TOKENS\.textSecondary/);
   assert.match(comp, /role=\{isAlert \? 'alert' : 'status'\}/);
   assert.match(comp, /Clear filters/);
   assert.match(comp, /Retry/);

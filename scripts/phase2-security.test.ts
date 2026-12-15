@@ -371,7 +371,7 @@ test('AUD-DEPLOY-001: package.json overrides, workflow Bun parity, and Capacitor
   const otaScript = require('../scripts/generate-capacitor-ota.js');
   const dryRes = otaScript.main({ dryRun: true });
   assert.equal(dryRes.dryRun, true);
-  assert.ok(dryRes.manifest.url.startsWith('https://tafarrus.com/ota/bundles/'));
+  assert.ok(dryRes.manifest.url.startsWith('https://taffarus.com/ota/bundles/'));
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tafarrus-ota-test-'));
   try {
@@ -386,7 +386,7 @@ test('AUD-DEPLOY-001: package.json overrides, workflow Bun parity, and Capacitor
       fs.readFileSync(path.join(tmpDir, 'ota', 'manifest.json'), 'utf8')
     );
     assert.ok(manifestJson.sha256.length === 64);
-    assert.ok(manifestJson.url.startsWith('https://tafarrus.com/ota/bundles/'));
+    assert.ok(manifestJson.url.startsWith('https://taffarus.com/ota/bundles/'));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

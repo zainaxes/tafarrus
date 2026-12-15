@@ -34,6 +34,8 @@ type LibraryFilter = 'all' | 'liked' | 'playlists' | 'scholars' | 'offline';
 
 function formatBytesMB(bytes: number): string {
   if (!bytes || bytes <= 0) return '0 MB';
+  const gb = bytes / (1024 * 1024 * 1024);
+  if (gb >= 1) return `${gb.toFixed(2)} GB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
@@ -123,7 +125,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
       }));
   }, [downloads, pendingDeleteIds]);
 
-  const handleRequestRemoveDownload = (trackId: string, title: string) => {
+  const handleRequestRemoveDownload = (trackId: string, title: string, fileSizeBytes = 0) => {
     const existingTimer = deleteTimersRef.current.get(trackId);
     if (existingTimer) clearTimeout(existingTimer);
 
@@ -137,7 +139,8 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
 
     deleteTimersRef.current.set(trackId, timer);
 
-    showToast(`Removed "${cleanTrackTitle(title)}" from offline`, {
+    const reclaimedNote = fileSizeBytes > 0 ? ` · Reclaimed ${formatBytesMB(fileSizeBytes)}` : '';
+    showToast(`Removed "${cleanTrackTitle(title)}"${reclaimedNote}`, {
       actionLabel: 'Undo',
       durationMs: 5000,
       onAction: () => {
@@ -390,14 +393,6 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 </div>
               </>
             ) : null}
-
-            <MigrationImporter
-              visible={migrationOpen}
-              onClose={() => setMigrationOpen(false)}
-              onComplete={({ playlistId }) => {
-                onNavigate(`/playlist/${encodeURIComponent(playlistId)}`);
-              }}
-            />
           </div>
         </div>
 
@@ -409,12 +404,12 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
           {(
             [
               { key: 'all', label: 'All' },
-              { key: 'liked', label: `Liked (${likedTracks.length})` },
+              { key: 'liked', label: `Tracks (${likedTracks.length})` },
               { key: 'playlists', label: `Playlists (${playlists.length})` },
-              { key: 'scholars', label: `Scholars (${followedScholars.length})` },
+              { key: 'scholars', label: `Following (${followedScholars.length})` },
               {
                 key: 'offline',
-                label: `Offline (${downloads.length + offlineBooks.length})`,
+                label: `Downloads (${downloads.length + offlineBooks.length})`,
               },
             ] as Array<{ key: LibraryFilter; label: string }>
           ).map((chip) => {
@@ -695,18 +690,22 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         }}
                       />
                     </div>
-                    {storageEstimate?.quota ? (
-                      <div
-                        style={{
-                          color: ENCORE.textSecondary,
-                          fontSize: 12,
-                          marginTop: 4,
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
-                      >
-                        {formatBytesMB(storageEstimate.quota)} device quota available
-                      </div>
-                    ) : null}
+                    <div
+                      data-testid="library-storage-summary"
+                      style={{
+                        color: ENCORE.textSecondary,
+                        fontSize: 12,
+                        marginTop: 4,
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      This app: {formatBytesMB(totalOfflineBytes)}
+                      {storageEstimate?.quota && storageEstimate.quota > 0
+                        ? ` · Browser storage: ${formatBytesMB(storageEstimate.usage)} / ${formatBytesMB(
+                            storageEstimate.quota
+                          )} (${formatBytesMB(Math.max(0, storageEstimate.quota - storageEstimate.usage))} free)`
+                        : ' · Browser remaining capacity unknown'}
+                    </div>
                   </div>
                 );
               })()}
@@ -783,7 +782,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       aria-label="Remove offline track"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleRequestRemoveDownload(dl.trackId, dl.track.title);
+                        handleRequestRemoveDownload(dl.trackId, dl.track.title, dl.fileSizeBytes);
                       }}
                       style={{
                         background: 'transparent',
@@ -855,7 +854,11 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       aria-label="Remove offline book"
                       onClick={(e) => {
                         e.stopPropagation();
+                        const freed = formatBytesMB(ob.fileSizeBytes);
                         deleteBookDownload(ob.bookId);
+                        showToast(
+                          `Removed "${normalizeBookTitle(ob.book.title)}" · Reclaimed ${freed}`
+                        );
                       }}
                       style={{
                         background: 'transparent',

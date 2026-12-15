@@ -345,6 +345,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
                     textAlign: 'right',
                     unicodeBidi: 'isolate',
                     fontFamily: "'Noto Naskh Arabic', 'Noto Nastaliq Urdu', sans-serif",
+                    fontSynthesis: 'none',
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',

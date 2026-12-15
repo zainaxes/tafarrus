@@ -940,7 +940,7 @@ test('Phase A: Continue bridge reads Quran directly from ReadingProgressState an
   assert.equal(fresh.quran.label, 'Start · Surah Al-Fatihah');
   assert.equal(fresh.quran.relativePath, '/quran');
   assert.equal(fresh.hadith.label, 'Explore Sihah Sitta');
-  assert.equal(fresh.masail.label, 'Search Hanafi Masail');
+  assert.equal(fresh.masail.label, 'Search Hanafi Fiqh');
 
   // Set explicit Mark Stop in single-source-of-truth ReadingProgressState
   const marked = toggleExplicitStopAnchor(
@@ -983,7 +983,7 @@ test('Phase A: Continue bridge reads Quran directly from ReadingProgressState an
   assert.equal(populated.hadith.label, 'Sahih al-Bukhari · Hadith #12');
   assert.equal(populated.hadith.relativePath, '/hadith/bukhari/12');
   assert.equal(populated.masail.label, 'Bahar-e-Shariat · Vol 1, p. 982');
-  assert.equal(populated.masail.relativePath, '/masail/bs-v1-p5-m042');
+  assert.equal(populated.masail.relativePath, '/fiqh/bs-v1-p5-m042');
 });
 
 test('Phase A: Subpath-agnostic TadabburRouter parses Hub, Quran, Hadith, Masail, Saved vaults, and standalone root paths', () => {
@@ -1023,7 +1023,7 @@ test('Phase A: Subpath-agnostic TadabburRouter parses Hub, Quran, Hadith, Masail
   });
   assert.deepEqual(parseTadabburHubRoute('/hadith/bukhari/12'), {
     kind: 'hadith',
-    bookSlug: 'bukhari',
+    bookSlug: 'sahih-bukhari',
     hadithNumber: '12',
   });
   assert.deepEqual(parseTadabburHubRoute('/masail/bs-v1-p5-m042'), {

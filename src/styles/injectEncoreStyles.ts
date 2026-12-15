@@ -55,8 +55,8 @@ function renderPaletteVars(mode: 'light' | 'dark'): string {
 
 export function injectEncoreStyles(): void {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-  applyWebThemeMode(getStoredThemeMode());
   if (document.getElementById(STYLE_ELEMENT_ID)) return;
+  applyWebThemeMode(getStoredThemeMode(), false);
 
   const style = document.createElement('style');
   style.id = STYLE_ELEMENT_ID;
@@ -115,6 +115,38 @@ ${renderPaletteVars('dark')}
       outline-offset: 2px;
     }
 
+    .taffarus-theme-toggle {
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex: none;
+      padding: 0;
+      color: var(--taffarus-text-primary);
+      background: transparent;
+      border: 0;
+      border-radius: 50%;
+    }
+    .taffarus-theme-toggle:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .taffarus-theme-toggle:hover { background: var(--taffarus-bg-surface-hover); }
+    }
+    .taffarus-theme-toggle:active { background: var(--taffarus-border-hover); }
+    @media (prefers-reduced-motion: no-preference) {
+      .taffarus-theme-toggle { transition: background-color 120ms ease; }
+    }
+    .taffarus-brand-slot {
+      container-type: inline-size;
+      flex: 1;
+      min-width: 44px;
+    }
+    @container (max-width: 108px) {
+      .taffarus-brand-text { display: none; }
+    }
+
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
@@ -148,6 +180,25 @@ ${renderPaletteVars('dark')}
       }
       .encore-row:hover .encore-row-play {
         opacity: 1 !important;
+      }
+      .lawaih-trending-row:hover {
+        background-color: var(--taffarus-row-hover) !important;
+      }
+      .lawaih-trending-row:hover .lawaih-trending-scrim,
+      .lawaih-trending-row:focus-within .lawaih-trending-scrim {
+        opacity: 1 !important;
+      }
+      .lawaih-trending-row:hover .lawaih-trending-more,
+      .lawaih-trending-row:focus-within .lawaih-trending-more {
+        opacity: 1 !important;
+        color: var(--taffarus-text-primary) !important;
+      }
+      .lawaih-play-all-btn:hover {
+        background-color: var(--taffarus-bg-surface-hover) !important;
+      }
+      .encore-show-all:hover {
+        color: var(--taffarus-text-primary) !important;
+        text-decoration: underline;
       }
       .lawaih-borderless-card:hover {
         opacity: 0.92;

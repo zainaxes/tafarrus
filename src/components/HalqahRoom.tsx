@@ -514,11 +514,17 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             marginBottom: 24,
           }}
         >
+          <div style={{ fontSize: 12, fontWeight: 600, color: ENCORE.textSecondary, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 }}>
+            Listen together now
+          </div>
           <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 700, margin: '0 0 12px' }}>
             Taffarus Halqah
           </h1>
-          <p style={{ color: ENCORE.textSecondary, fontSize: 16, lineHeight: 1.6, maxWidth: 680, margin: '0 0 24px' }}>
+          <p style={{ color: ENCORE.textSecondary, fontSize: 16, lineHeight: 1.6, maxWidth: 680, margin: '0 0 8px' }}>
             Listen to Surah Al-Kahf on Fridays, Quran Tilawat, Bayans, or Naat Sharif in sync with family and friends. No login required.
+          </p>
+          <p data-testid="halqah-guest-notice" style={{ color: ENCORE.textSubdued, fontSize: 13, lineHeight: 1.5, maxWidth: 680, margin: '0 0 20px' }}>
+            Guest visibility: your display name and reactions are visible to listeners in the room. Want a shared playlist instead? Use <button type="button" onClick={() => onNavigate('/blend')} style={{ background: 'transparent', border: 'none', padding: 0, color: ENCORE.accentPrimary, fontWeight: 600, fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>Blend</button>.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>

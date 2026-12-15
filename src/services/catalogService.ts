@@ -970,7 +970,8 @@ export async function fetchRemoteCatalog(): Promise<CatalogSnapshot> {
 }
 
 export async function loadCatalogSWR(
-  onData: (snapshot: CatalogSnapshot, isFromCache: boolean) => void
+  onData: (snapshot: CatalogSnapshot, isFromCache: boolean) => void,
+  onRefreshError?: (err: unknown) => void
 ): Promise<void> {
   const cached = await getCachedCatalog();
   if (cached && cached.tracks.length > 0) {
@@ -980,6 +981,9 @@ export async function loadCatalogSWR(
     const fresh = await fetchRemoteCatalog();
     onData(fresh, false);
   } catch (err) {
+    if (onRefreshError) {
+      onRefreshError(err);
+    }
     if (!cached) {
       throw err;
     }
@@ -1064,6 +1068,7 @@ export async function searchTracksPaginated(params: {
   limit?: number;
   offset?: number;
   snapshot?: CatalogSnapshot | null;
+  throwOnRemoteError?: boolean;
 }): Promise<{ tracks: Track[]; hasMore: boolean }> {
   const limit = Math.max(1, Math.min(params.limit ?? 30, 100));
   const offset = Math.max(0, params.offset ?? 0);
@@ -1172,8 +1177,11 @@ export async function searchTracksPaginated(params: {
         }
       }
 
-      const { data, error } = await withTimeout(qb, 4500);
-      if (!error && Array.isArray(data) && (data.length > 0 || tier1Tracks.length > 0 || !cleanQuery)) {
+      const { data, error } = await withTimeout(qb, params.throwOnRemoteError ? 2500 : 4500);
+      if (error) {
+        throw error;
+      }
+      if (Array.isArray(data) && (data.length > 0 || tier1Tracks.length > 0 || !cleanQuery)) {
         const tier2Tracks = enforceExactCategory(
           deduplicateTracksList(
             data
@@ -1195,10 +1203,15 @@ export async function searchTracksPaginated(params: {
             hasMore: data.length >= limit,
           };
         }
+      } else if (Array.isArray(data) && data.length === 0 && cleanQuery) {
+        return { tracks: [], hasMore: false };
       }
-    } catch {
+    } catch (err) {
       if (tier1Tracks.length > 0) {
         return { tracks: tier1Tracks, hasMore: tier1Tracks.length >= limit };
+      }
+      if (params.throwOnRemoteError) {
+        throw err;
       }
       // fall through to local snapshot
     }
@@ -1339,6 +1352,7 @@ export async function searchBooksPaginated(params: {
   limit?: number;
   offset?: number;
   snapshot?: CatalogSnapshot | null;
+  throwOnRemoteError?: boolean;
 }): Promise<BooksSearchResult> {
   const limit = Math.max(1, Math.min(params.limit ?? 40, 100));
   const offset = Math.max(0, params.offset ?? 0);
@@ -1407,7 +1421,10 @@ export async function searchBooksPaginated(params: {
       }
     }
 
-    const [qbRes] = await Promise.all([withTimeout(qb, 8000), ensureBookDatasetsLoaded()]);
+    const [qbRes] = await Promise.all([
+      withTimeout(qb, params.throwOnRemoteError ? 2500 : 8000),
+      ensureBookDatasetsLoaded(),
+    ]);
     const { data, error, count } = qbRes;
     if (!error && Array.isArray(data) && (data.length > 0 || !cleanQuery)) {
       const books = filterLanguageStrict(
@@ -1441,28 +1458,30 @@ export async function searchBooksPaginated(params: {
 
   // Tier 2: RPC fallback (principally for multi-variant search terms)
   try {
-    const [rpcRes, exactCount] = await Promise.all([
-      withTimeout(
-        supabase.rpc('search_books_paginated', {
-          p_query: cleanQuery,
-          p_subject: cleanSubject,
-          p_language: cleanLang,
-          p_cursor_created_at: (params as any).cursorCreatedAt || null,
-          p_cursor_id: (params as any).cursorId || null,
-          p_limit: limit,
-        }),
-        6000
-      ),
-      offset === 0
-        ? fetchExactBooksCount({ query: cleanQuery, subject: cleanSubject, language: cleanLang })
-        : Promise.resolve(null),
-    ]);
+    const rpcRes = await withTimeout(
+      supabase.rpc('search_books_paginated', {
+        p_query: cleanQuery,
+        p_subject: cleanSubject,
+        p_language: cleanLang,
+        p_cursor_created_at: (params as any).cursorCreatedAt || null,
+        p_cursor_id: (params as any).cursorId || null,
+        p_limit: limit,
+      }),
+      params.throwOnRemoteError ? 3500 : 6000
+    );
     const { data, error } = rpcRes;
-    if (!error && Array.isArray(data)) {
+    if (error) {
+      throw error;
+    }
+    if (Array.isArray(data)) {
       const books = filterLanguageStrict(
         deduplicateBooksList(data.map((b: any) => sanitizeBook(b, authorsById)))
       );
       const hasMore = data.length >= limit;
+      const exactCount =
+        offset === 0 && hasMore
+          ? await fetchExactBooksCount({ query: cleanQuery, subject: cleanSubject, language: cleanLang })
+          : null;
       const resolvedTotal =
         offset === 0
           ? !hasMore
@@ -1483,7 +1502,10 @@ export async function searchBooksPaginated(params: {
       }
       return result;
     }
-  } catch {
+  } catch (err) {
+    if (params.throwOnRemoteError) {
+      throw err;
+    }
     // fall back to local snapshot
   }
 

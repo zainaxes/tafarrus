@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'taffarus-shell-v3';
+const SHELL_CACHE = 'taffarus-shell-v5';
 const FONT_CACHE = 'taffarus-fonts-v2';
 const ASSETS_CACHE = 'taffarus-assets-v3';
 const MAX_ASSET_ENTRIES = 40;
@@ -11,6 +11,8 @@ const IS_CREATOR_HOST =
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
+  '/appearance.js',
+  '/document.css',
   '/fonts/Ionicons.ttf',
   '/logo-mark.png',
   '/favicon.png',

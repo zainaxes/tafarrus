@@ -44,9 +44,7 @@ async function postToFormSubmit(
     const data = await res.json().catch(() => null);
     const isSuccess =
       res.ok &&
-      (data?.success === true ||
-        data?.success === 'true' ||
-        typeof data?.message === 'string');
+      (data?.success === true || data?.success === 'true');
 
     if (!isSuccess) {
       throw new Error(

@@ -48,7 +48,14 @@ function normalizeSearchStr(val: string): string {
 export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) => {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
-  const { catalog, followedScholarIds } = useLawaih();
+  const {
+    catalog,
+    isCatalogLoading,
+    catalogError,
+    isOnline,
+    refreshCatalog,
+    followedScholarIds,
+  } = useLawaih();
 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ScholarFilter>('all');
@@ -166,6 +173,8 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
     setQuery('');
     setFilter('all');
   };
+  const hasActiveFilters = filter !== 'all' || query.trim().length > 0;
+  const hasDirectoryFailure = Boolean(catalogError) || (!isOnline && allVerifiedReciters.length === 0);
 
   if (Platform.OS === 'web') {
     const avatarSize = isDesktop ? 132 : 104;
@@ -202,6 +211,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               Scholars &amp; Qaris
             </h1>
             <p
+              data-testid="scholars-directory-summary"
               style={{
                 margin: '4px 0 0',
                 color: ENCORE.textSecondary,
@@ -209,7 +219,23 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              {scholars.length} verified Ahl-us-Sunnah scholars, Quran Qaris &amp; Naat Khwans
+              {isCatalogLoading && allVerifiedReciters.length === 0
+                ? 'Loading directory…'
+                : hasDirectoryFailure && allVerifiedReciters.length === 0
+                ? 'Directory count unavailable while offline.'
+                : hasDirectoryFailure
+                ? `Showing ${scholars.length} cached scholars & Qaris (refresh unavailable)`
+                : `${scholars.length} Ahl-us-Sunnah scholars, Quran Qaris & Naat Khwans`}
+            </p>
+            <p
+              data-testid="scholars-verification-basis"
+              style={{
+                margin: '4px 0 0',
+                color: LAWAIH_TOKENS.textSubdued,
+                fontSize: 12,
+              }}
+            >
+              Inclusion and verified marks follow editorial review of scholarly credentials and catalog provenance.
             </p>
           </div>
 
@@ -267,13 +293,13 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {(
             [
-              { id: 'all', label: `All (${roleCounts.all})` },
-              { id: 'scholars', label: `Scholars & Khutaba (${roleCounts.scholars})` },
-              { id: 'qaris', label: `Quran Qaris (${roleCounts.qaris})` },
-              { id: 'naat_khwans', label: `Naat Khwans (${roleCounts.naat_khwans})` },
+              { id: 'all', label: hasDirectoryFailure && allVerifiedReciters.length === 0 ? 'All' : `All (${roleCounts.all})` },
+              { id: 'scholars', label: hasDirectoryFailure && allVerifiedReciters.length === 0 ? 'Scholars & Khutaba' : `Scholars & Khutaba (${roleCounts.scholars})` },
+              { id: 'qaris', label: hasDirectoryFailure && allVerifiedReciters.length === 0 ? 'Quran Qaris' : `Quran Qaris (${roleCounts.qaris})` },
+              { id: 'naat_khwans', label: hasDirectoryFailure && allVerifiedReciters.length === 0 ? 'Naat Khwans' : `Naat Khwans (${roleCounts.naat_khwans})` },
             ] as const
           ).map((pill) => {
             const active = filter === pill.id;
@@ -299,7 +325,69 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               </button>
             );
           })}
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              data-testid="scholars-clear-filters"
+              onClick={handleClearFilters}
+              style={{
+                height: 32,
+                padding: '0 14px',
+                borderRadius: 9999,
+                border: `1px solid ${ENCORE.borderSubtle}`,
+                backgroundColor: 'transparent',
+                color: ENCORE.textPrimary,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Clear
+            </button>
+          ) : null}
         </div>
+
+        {hasDirectoryFailure ? (
+          <div
+            role="status"
+            data-testid="scholars-error-banner"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              padding: '10px 14px',
+              borderRadius: 10,
+              backgroundColor: LAWAIH_TOKENS.bgSurface,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            }}
+          >
+            <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
+              {allVerifiedReciters.length > 0
+                ? 'Could not refresh directory. Showing last loaded scholars and Qaris.'
+                : 'Could not reach the directory right now.'}
+            </span>
+            <button
+              type="button"
+              data-testid="scholars-retry-button"
+              onClick={() => void refreshCatalog()}
+              style={{
+                minHeight: 36,
+                padding: '0 14px',
+                borderRadius: 9999,
+                border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                backgroundColor: 'transparent',
+                color: LAWAIH_TOKENS.textPrimary,
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Retry
+            </button>
+          </div>
+        ) : null}
 
         {scholars.length === 0 ? (
           <div
@@ -319,29 +407,54 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
             <div style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 600 }}>
               {query.trim()
                 ? `No creators match "${query.trim()}"`
+                : hasDirectoryFailure
+                ? 'Directory unavailable'
                 : 'No creators found in this category'}
             </div>
             <div style={{ color: ENCORE.textSecondary, fontSize: 14, maxWidth: 420 }}>
-              Try another spelling or reset your role filter to browse all verified Ahl-us-Sunnah scholars, Qaris, and Naat Khwans.
+              {hasActiveFilters
+                ? 'Try another spelling or reset your active filters.'
+                : 'Check your connection and retry loading the directory.'}
             </div>
-            <button
-              type="button"
-              onClick={handleClearFilters}
-              style={{
-                marginTop: 4,
-                height: 36,
-                padding: '0 16px',
-                borderRadius: 9999,
-                border: 'none',
-                backgroundColor: ENCORE.accentPrimary,
-                color: ENCORE.accentOnPrimary,
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Clear filter
-            </button>
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                style={{
+                  marginTop: 4,
+                  height: 36,
+                  padding: '0 16px',
+                  borderRadius: 9999,
+                  border: 'none',
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Clear
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void refreshCatalog()}
+                style={{
+                  marginTop: 4,
+                  height: 36,
+                  padding: '0 16px',
+                  borderRadius: 9999,
+                  border: 'none',
+                  backgroundColor: ENCORE.accentPrimary,
+                  color: ENCORE.accentOnPrimary,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Retry
+              </button>
+            )}
           </div>
         ) : (
           <>
@@ -392,9 +505,12 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                           color: ENCORE.textPrimary,
                           fontSize: 14,
                           fontWeight: 600,
-                          whiteSpace: 'nowrap',
+                          lineHeight: 1.3,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
                           overflow: 'hidden',
-                          textOverflow: 'ellipsis',
+                          minHeight: '2.6em',
                         }}
                       >
                         {rec.name}
@@ -414,6 +530,18 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                           ? `${roleLabel} · ${count} ${count === 1 ? 'track' : 'tracks'}`
                           : roleLabel}
                       </div>
+                      {rec.verified_badge ? (
+                        <div
+                          title="Verified against the Taffarus Ahl-us-Sunnah directory and catalog provenance"
+                          style={{
+                            color: LAWAIH_TOKENS.textSubdued,
+                            fontSize: 11,
+                            marginTop: 3,
+                          }}
+                        >
+                          Verified · Directory reviewed
+                        </div>
+                      ) : null}
                     </div>
                   </button>
                 );

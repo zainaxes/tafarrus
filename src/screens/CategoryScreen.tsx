@@ -21,6 +21,7 @@ import {
 import { getCategoryThumbnail } from '../data/categoryThumbnails';
 import { Category, Reciter, Track } from '../types/catalog';
 import { SmartArtwork } from '../components/SmartArtwork';
+import { InlineErrorRetry } from '../components/InlineErrorRetry';
 import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
 import { RadioMixCard } from '../components/encore/RadioMixCard';
 import { CategoryBrowseView } from '../components/CategoryBrowseView';
@@ -32,6 +33,7 @@ import {
 } from '../constants/canonicalCategories';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { SkeletonBlock } from '../components/ui/SkeletonBlock';
+import { usePlaybackProgress } from '../store/playbackProgressStore';
 
 type CategorySortKey = 'surah' | 'qari' | 'popular' | 'newest' | 'az' | 'duration';
 
@@ -162,11 +164,13 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
   const {
     catalog,
     isCatalogLoading,
+    isOnline,
     playback,
     playTrack,
     playLiveStream,
     togglePlayPause,
   } = useLawaih();
+  const progress = usePlaybackProgress();
 
   const categories = catalog?.categories || [];
   const resolved = useMemo(
@@ -285,9 +289,6 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
 
   const trimmedLiveInput = filterQuery.trim();
   const isFilterActive = debouncedFilter.length > 0;
-  const isInitialLoading =
-    !resolved.isRadio &&
-    (loading || isCatalogLoading || loadedKey !== activeFetchKey);
 
   const displayTracks = useMemo(() => {
     const map = new Map<string, Track>();
@@ -342,6 +343,11 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
     // 'popular': keep server featured/recency order
     return list;
   }, [localTracks, remoteTracks, isFilterActive, debouncedFilter, sortBy, isQuranCategory]);
+
+  const isInitialLoading =
+    !resolved.isRadio &&
+    displayTracks.length === 0 &&
+    (loading || isCatalogLoading || loadedKey !== activeFetchKey);
 
   const streams = catalog?.liveStreams || [];
   const categoryArtUri = getCategoryThumbnail(
@@ -452,10 +458,16 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
               marginTop: 24,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
               <button
                 type="button"
-                aria-label={`Play ${resolved.title}`}
+                aria-label={
+                  resolved.isRadio && streams[0]
+                    ? `Listen to ${streams[0].title}`
+                    : displayTracks[0]
+                    ? `Play ${displayTracks[0].title}`
+                    : `Play ${resolved.title}`
+                }
                 onClick={handlePlayAll}
                 className="encore-play-white"
                 style={{
@@ -468,6 +480,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
+                  flexShrink: 0,
                 }}
               >
                 <Ionicons
@@ -477,41 +490,73 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                   style={isPlayingFromList ? undefined : { marginLeft: 4 }}
                 />
               </button>
-              <span style={{ color: ENCORE.textSecondary, fontSize: 13, fontWeight: 600 }}>
-                {resolved.isRadio ? (
-                  isCatalogLoading && streams.length === 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ color: ENCORE.textPrimary, fontSize: 13, fontWeight: 600 }}>
+                  {resolved.isRadio && streams[0]
+                    ? `Start ${streams[0].title}`
+                    : displayTracks[0]
+                    ? `${isPlayingFromList ? 'Pause' : 'Play'} ${displayTracks[0].title}`
+                    : `Play ${resolved.title}`}
+                </span>
+                <span style={{ color: ENCORE.textSecondary, fontSize: 13, fontWeight: 500 }}>
+                  {resolved.isRadio ? (
+                    isCatalogLoading && streams.length === 0 ? (
+                      <span
+                        className="encore-skeleton"
+                        style={{
+                          display: 'inline-block',
+                          width: 112,
+                          height: 14,
+                          borderRadius: 9999,
+                          verticalAlign: 'middle',
+                        }}
+                      />
+                    ) : (
+                      `${streams.length} ${streams.length === 1 ? 'live channel' : 'live channels'}`
+                    )
+                  ) : isInitialLoading ? (
                     <span
                       className="encore-skeleton"
                       style={{
                         display: 'inline-block',
-                        width: 112,
+                        width: 132,
                         height: 14,
                         borderRadius: 9999,
                         verticalAlign: 'middle',
                       }}
                     />
+                  ) : isQuranCategory ? (
+                    `${displayTracks.length}${hasMore ? '+' : ''} recordings available · 114-Surah canon`
+                  ) : isFilterActive ? (
+                    `Showing ${displayTracks.length}${hasMore ? '+' : ''} matching ${
+                      displayTracks.length === 1 ? 'track' : 'tracks'
+                    }`
                   ) : (
-                    `${streams.length} live channels`
-                  )
-                ) : isInitialLoading ? (
-                  <span
-                    className="encore-skeleton"
-                    style={{
-                      display: 'inline-block',
-                      width: 132,
-                      height: 14,
-                      borderRadius: 9999,
-                      verticalAlign: 'middle',
-                    }}
-                  />
-                ) : isFilterActive ? (
-                  `Showing ${displayTracks.length}${hasMore ? '+' : ''} matching ${
-                    displayTracks.length === 1 ? 'track' : 'tracks'
-                  }`
-                ) : (
-                  `${displayTracks.length}${hasMore ? '+' : ''} verified tracks`
-                )}
-              </span>
+                    `${displayTracks.length}${hasMore ? '+' : ''} verified tracks`
+                  )}
+                </span>
+              </div>
+              {isQuranCategory ? (
+                <button
+                  type="button"
+                  data-testid="quran-audio-read-tadabbur"
+                  onClick={() => onNavigate('/tadabbur/quran')}
+                  style={{
+                    minHeight: 38,
+                    padding: '0 14px',
+                    borderRadius: 9999,
+                    border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                    backgroundColor: 'transparent',
+                    color: LAWAIH_TOKENS.textPrimary,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Read in Tadabbur
+                </button>
+              ) : null}
             </div>
 
             {!resolved.isRadio ? (
@@ -524,8 +569,8 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                   width: isDesktop ? 'auto' : '100%',
                 }}
               >
-                {/* Sort Selector (shown when searching/filtering) */}
-                {isFilterActive ? (
+                {/* Sort Selector (always accessible on Quran index and during search) */}
+                {(isFilterActive || isQuranCategory) ? (
                   <div
                     style={{
                       display: 'inline-flex',
@@ -632,15 +677,75 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
           }}
         >
           {resolved.isRadio ? (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: isDesktop
-                  ? 'repeat(auto-fill, minmax(184px, 1fr))'
-                  : 'repeat(2, minmax(0, 1fr))',
-                gap: 12,
-              }}
-            >
+            <>
+              {(playback.currentTrack?.is_live_stream || !isOnline || playback.error) ? (
+                <div
+                  role="status"
+                  data-testid="live-radio-status"
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    padding: '12px 16px',
+                    borderRadius: 12,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: '1 1 220px' }}>
+                    <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}>
+                      {playback.currentTrack?.is_live_stream
+                        ? playback.currentTrack.title
+                        : 'Live radio'}
+                    </div>
+                    <div style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13, marginTop: 2 }}>
+                      {!isOnline
+                        ? 'Offline — reconnect to stream live stations.'
+                        : playback.error
+                        ? playback.error
+                        : playback.isBuffering || progress.isBuffering
+                        ? 'Connecting to live broadcast…'
+                        : playback.isPlaying
+                        ? `Live · ${playback.currentTrack?.album_or_collection || playback.currentTrack?.reciter?.name || '24/7 Broadcast'}`
+                        : 'Paused'}
+                    </div>
+                  </div>
+                  {playback.error && playback.currentTrack?.is_live_stream ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const activeId = playback.currentTrack?.id?.replace(/^live-/, '');
+                        const matched = streams.find((s) => s.id === activeId);
+                        if (matched) playLiveStream(matched);
+                      }}
+                      style={{
+                        minHeight: 36,
+                        padding: '0 14px',
+                        borderRadius: 9999,
+                        border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                        backgroundColor: 'transparent',
+                        color: LAWAIH_TOKENS.textPrimary,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Reconnect
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: isDesktop
+                    ? 'repeat(auto-fill, minmax(184px, 1fr))'
+                    : 'repeat(2, minmax(0, 1fr))',
+                  gap: 12,
+                }}
+              >
               {isCatalogLoading && streams.length === 0
                 ? Array.from({ length: 8 }).map((_, idx) => (
                     <div
@@ -660,9 +765,20 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                     </div>
                   ))
                 : streams.map((stream, idx) => {
+                const isSelectedStream = playback.currentTrack?.id === `live-${stream.id}`;
+                const isBufferingThis =
+                  isSelectedStream && (playback.isBuffering || progress.isBuffering);
                 const isLivePlaying =
-                  playback.isPlaying &&
-                  playback.currentTrack?.id === `live-${stream.id}`;
+                  isSelectedStream && playback.isPlaying && !isBufferingThis;
+                const connectionState: 'idle' | 'connecting' | 'live' | 'error' = isSelectedStream
+                  ? playback.error
+                    ? 'error'
+                    : isBufferingThis
+                    ? 'connecting'
+                    : playback.isPlaying
+                    ? 'live'
+                    : 'idle'
+                  : 'idle';
                 const lower = `${stream.title} ${stream.subtitle || ''}`.toLowerCase();
                 const isMadinah = lower.includes('madinah') || lower.includes('nabawi');
                 const isMakkah = lower.includes('makkah') || lower.includes('haram');
@@ -689,7 +805,13 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                   <RadioMixCard
                     key={stream.id}
                     title={stream.title}
-                    subtitle={stream.subtitle || '24/7 Live Stream'}
+                    subtitle={
+                      connectionState === 'connecting'
+                        ? 'Connecting…'
+                        : connectionState === 'error'
+                        ? 'Connection failed'
+                        : stream.subtitle || '24/7 Broadcast'
+                    }
                     badge="LIVE"
                     colorIndex={idx}
                     imageUri={centerUri}
@@ -703,6 +825,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                     ]}
                     categoryHint={hint}
                     isLive
+                    connectionState={connectionState}
                     compact={!isDesktop}
                     isPlaying={isLivePlaying}
                     onPress={() => playLiveStream(stream)}
@@ -712,7 +835,8 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                   />
                 );
               })}
-            </div>
+              </div>
+            </>
           ) : !isFilterActive && strictCategorySlug ? (
             <CategoryBrowseView
               category={strictCategorySlug}
@@ -731,18 +855,16 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
               ))}
             </div>
           ) : displayTracks.length === 0 ? (
-            <div
-              style={{
-                padding: '48px 16px',
-                textAlign: 'center',
-                color: ENCORE.textSecondary,
-                fontSize: 14,
-              }}
-            >
-              {isFilterActive
-                ? `No tracks match "${debouncedFilter}" in ${resolved.title}.`
-                : 'No tracks are currently available in this category.'}
-            </div>
+            <InlineErrorRetry
+              variant={isFilterActive ? 'filtered-empty' : 'empty'}
+              title={isFilterActive ? `No tracks match "${debouncedFilter}"` : `No tracks in ${resolved.title}`}
+              message={
+                isFilterActive
+                  ? `Nothing matched "${debouncedFilter}" in ${resolved.title}.`
+                  : 'No tracks are currently available in this category.'
+              }
+              onClearFilters={isFilterActive ? () => setFilterQuery('') : undefined}
+            />
           ) : (
             <div>
               {/* Sticky Column Header */}

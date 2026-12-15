@@ -24,7 +24,19 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
   const [loadError, setLoadError] = useState<FetchFailure | null>(null);
   const [retryNonce, setRetryNonce] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
-  const [currentTime, setCurrentTime] = useState<number>(0);
+  const [autoplayBlocked, setAutoplayBlocked] = useState<boolean>(false);
+  const [startSec] = useState<number>(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return 0;
+    const rawT = new URLSearchParams(window.location.search).get('t');
+    const parsed = rawT ? Number.parseInt(rawT, 10) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  });
+  const [shouldAutoplay] = useState<boolean>(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('autoplay') === '1';
+  });
+  const appliedStartRef = useRef<boolean>(false);
+  const [currentTime, setCurrentTime] = useState<number>(startSec);
   const [duration, setDuration] = useState<number>(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -56,15 +68,26 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
   }
 
   const audioUrl = track?.audio_320k_url || track?.audio_64k_url || '';
-  const canonicalUrl = `https://taffarus.com/track/${encodeURIComponent(track?.id || trackId)}`;
+  const canonicalUrl = `https://taffarus.com/track/${encodeURIComponent(track?.id || trackId)}${
+    startSec > 0 ? `?t=${startSec}` : ''
+  }`;
   const effectiveDur = duration > 0 ? duration : track?.duration_sec || 0;
   const pct = effectiveDur > 0 ? Math.min(100, (currentTime / effectiveDur) * 100) : 0;
+
+  useEffect(() => {
+    appliedStartRef.current = false;
+    setAutoplayBlocked(false);
+    setCurrentTime(startSec);
+  }, [trackId, startSec]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
     if (!audio || !audioUrl) return;
     if (audio.paused) {
-      audio.play().catch(() => {});
+      setAutoplayBlocked(false);
+      audio.play().catch(() => {
+        setAutoplayBlocked(true);
+      });
     } else {
       audio.pause();
     }
@@ -126,30 +149,38 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
           </div>
         ) : (
           <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <SmartArtwork
-                uri={track.cover_url || track.reciter?.avatar_url}
-                seedId={track.id}
-                title={track.title}
-                categoryHint={track.category_slug || 'quran'}
-                size={60}
-                borderRadius={8}
-              />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+              <div style={{ flexShrink: 0 }}>
+                <SmartArtwork
+                  uri={track.cover_url || track.reciter?.avatar_url}
+                  seedId={track.id}
+                  title={track.title}
+                  categoryHint={track.category_slug || 'quran'}
+                  size={52}
+                  borderRadius={8}
+                />
+              </div>
 
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div
+                  dir="auto"
+                  data-testid="embed-track-title"
                   style={{
                     fontSize: 14,
                     fontWeight: 600,
                     color: LAWAIH_TOKENS.textHeading,
-                    whiteSpace: 'nowrap',
+                    lineHeight: 1.35,
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
                     overflow: 'hidden',
-                    textOverflow: 'ellipsis',
+                    unicodeBidi: 'plaintext',
                   }}
                 >
                   {track.title}
                 </div>
                 <div
+                  dir="auto"
                   style={{
                     fontSize: 12,
                     color: LAWAIH_TOKENS.textSubdued,
@@ -165,11 +196,12 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
 
               <button
                 type="button"
+                data-testid="embed-play-button"
                 aria-label={playing ? 'Pause' : 'Play'}
                 onClick={togglePlay}
                 style={{
-                  width: 40,
-                  height: 40,
+                  width: 44,
+                  height: 44,
                   borderRadius: '50%',
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
@@ -189,6 +221,15 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
                 />
               </button>
             </div>
+            {autoplayBlocked ? (
+              <div
+                role="status"
+                data-testid="embed-autoplay-blocked"
+                style={{ fontSize: 12, color: LAWAIH_TOKENS.textSecondary }}
+              >
+                Autoplay blocked by browser. Tap Play to listen.
+              </div>
+            ) : null}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 12, color: LAWAIH_TOKENS.textSubdued }}>
@@ -223,8 +264,10 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
             <div
               style={{
                 display: 'flex',
+                flexWrap: 'wrap',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                gap: 8,
                 fontSize: 12,
                 color: LAWAIH_TOKENS.textSubdued,
               }}
@@ -249,11 +292,27 @@ export const EmbedTrackPage: React.FC<EmbedTrackPageProps> = ({ trackId }) => {
                 ref={audioRef}
                 src={audioUrl}
                 preload="metadata"
-                onPlay={() => setPlaying(true)}
+                onPlay={() => {
+                  setAutoplayBlocked(false);
+                  setPlaying(true);
+                }}
                 onPause={() => setPlaying(false)}
                 onEnded={() => setPlaying(false)}
                 onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-                onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
+                onLoadedMetadata={(e) => {
+                  const dur = e.currentTarget.duration || 0;
+                  setDuration(dur);
+                  if (!appliedStartRef.current && startSec > 0 && (!dur || startSec < dur)) {
+                    appliedStartRef.current = true;
+                    e.currentTarget.currentTime = startSec;
+                    setCurrentTime(startSec);
+                  }
+                  if (shouldAutoplay && e.currentTarget.paused) {
+                    e.currentTarget.play().catch(() => {
+                      setAutoplayBlocked(true);
+                    });
+                  }
+                }}
               />
             ) : null}
           </>

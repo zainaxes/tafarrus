@@ -543,8 +543,10 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
             </div>
           ) : null}
 
-          {/* Toggleable Localized Translation directly beneath Arabic Matn */}
-          {showTranslation && translationText ? (
+          {/* Toggleable Localized Translation directly beneath Arabic Matn (suppressed when identical to Arabic matn) */}
+          {showTranslation &&
+          translationText &&
+          translationText.trim() !== (entry.text_arabic || '').trim() ? (
             <div
               dir={dir}
               data-testid={
@@ -562,7 +564,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 textAlign: 'start',
               }}
             >
-              {narratorText ? (
+              {narratorText &&
+              !translationText.trim().startsWith(narratorText.trim()) ? (
                 <div
                   style={{
                     fontSize: '0.88em',

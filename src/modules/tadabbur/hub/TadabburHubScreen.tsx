@@ -22,7 +22,6 @@ import { toCalculationConfig, useSalahStore } from '../../salah/salahStore';
 import { IdentifyTriggerButton } from '../identify/IdentifyQuranModal';
 import {
   GlobeOutlineSvg,
-  TadabburLanguageGate,
   TadabburLanguageModal,
 } from '../components/TadabburLanguageSelector';
 import { useUnifiedReadingProgress } from '../progress/useUnifiedReadingProgress';
@@ -140,6 +139,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
     isRtl,
     dict,
     hasSelectedLanguage,
+    selectLanguage,
     formatNumber,
   } = useTadabburLanguage();
   const { activePosition } = useUnifiedReadingProgress();
@@ -234,62 +234,6 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
   };
 
   const t = getHubTokens(theme);
-
-  // First-Time One-Time Language Onboarding Gate
-  if (!hasSelectedLanguage) {
-    return (
-      <div
-        data-testid="tadabbur-hub-gate-shell"
-        data-theme={theme}
-        style={{
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-          backgroundColor: t.canvas,
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          fontFamily: ENCORE.fontSans,
-        }}
-      >
-        {isEmbedded ? (
-          <div
-            style={{
-              padding: '16px clamp(16px, 4vw, 32px) 0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-start',
-            }}
-          >
-            <button
-              type="button"
-              data-testid="tadabbur-hub-back-explore"
-              aria-label={dict.home}
-              onClick={onBackToExplore}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                height: 36,
-                padding: '0 12px',
-                borderRadius: 8,
-                border: `1px solid ${t.border}`,
-                background: 'transparent',
-                color: t.textSecondary,
-                fontSize: 13,
-                fontWeight: 500,
-                cursor: 'pointer',
-              }}
-            >
-              <span aria-hidden="true">{isRtl ? '→' : '←'}</span>
-              <span>{dict.home}</span>
-            </button>
-          </div>
-        ) : null}
-        <TadabburLanguageGate theme={theme} />
-      </div>
-    );
-  }
 
   const books: ReadonlyArray<{
     id: TadabburBookId;
@@ -857,7 +801,8 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             <button
               type="button"
               data-testid="tadabbur-theme-toggle"
-              aria-label={theme === 'dark' ? dict.light : dict.dark}
+              aria-label={`Switch display mode (${theme === 'dark' ? dict.light : dict.dark})`}
+              title="Switch display mode"
               onClick={onToggleTheme}
               className="tadabbur-hub-ctrl-btn"
             >
@@ -878,6 +823,78 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           </div>
         </header>
 
+        {/* Non-blocking first-visit reading language bar (shelf stays visible) */}
+        {!hasSelectedLanguage ? (
+          <div
+            data-testid="tadabbur-first-visit-lang-banner"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+              padding: '12px 14px',
+              borderRadius: 10,
+              border: `1px solid ${t.borderTeal}`,
+              backgroundColor: t.surface,
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 180 }}>
+              <span style={{ color: t.heading, fontSize: 13, fontWeight: 600 }}>
+                Reading &amp; translation language
+              </span>
+              <span style={{ color: t.textSecondary, fontSize: 12 }}>
+                Choose your default or open any book now.
+              </span>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+              {(
+                [
+                  { code: 'en', label: 'English' },
+                  { code: 'ur', label: 'اردو' },
+                  { code: 'ar', label: 'العربية' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => selectLanguage(opt.code)}
+                  style={{
+                    height: 32,
+                    padding: '0 12px',
+                    borderRadius: 9999,
+                    border: `1px solid ${language === opt.code ? t.teal : t.border}`,
+                    backgroundColor: language === opt.code ? t.teal : 'transparent',
+                    color: language === opt.code ? ENCORE.accentOnPrimary : t.textPrimary,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setLangModalOpen(true)}
+                style={{
+                  height: 32,
+                  padding: '0 10px',
+                  borderRadius: 9999,
+                  border: `1px solid ${t.border}`,
+                  backgroundColor: 'transparent',
+                  color: t.textSecondary,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                All 13 languages
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         {/* Continue Reading Silk Ribbon — Rendered ONLY when last-read progress exists */}
         {activePosition ? (
           <button
@@ -891,7 +908,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
               <RibbonBookmarkSvg color={t.teal} />
               <span className="tadabbur-continue-ribbon-copy">
                 <span className="tadabbur-continue-ribbon-eyebrow">
-                  {dict.continueReading} · {activeModuleLabel}
+                  {dict.continueReading} · {activeModuleLabel} (Resume last position)
                 </span>
                 <span className="tadabbur-continue-ribbon-detail">
                   {formattedContinueSubtitle}

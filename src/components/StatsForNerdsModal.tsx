@@ -126,7 +126,7 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Stats for nerds"
+      aria-label="Playback details"
       onClick={onClose}
       style={{
         position: 'fixed',
@@ -163,11 +163,11 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
           }}
         >
           <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: 600 }}>
-            Stats for nerds
+            Playback details
           </span>
           <button
             type="button"
-            aria-label="Close Stats for nerds"
+            aria-label="Close Playback details"
             onClick={onClose}
             style={{
               width: 30,

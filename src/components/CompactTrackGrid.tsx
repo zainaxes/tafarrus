@@ -262,14 +262,24 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
             const isActive = currentTrackId === track.id;
             const isActivePlaying = isActive && isPlaying;
             const creatorName = track.reciter?.name || 'Taffarus';
+            const durText = track.duration_sec > 0 ? formatDuration(track.duration_sec, false) : null;
             const playsOrDur =
-              formatPlaysLabel(track.play_count) ||
-              (track.duration_sec > 0 ? formatDuration(track.duration_sec, false) : null);
+              durText || formatPlaysLabel(track.play_count);
+            const isAzkar =
+              categoryHint === 'azkar' ||
+              (track.category_slug || track.category?.slug || '').toLowerCase() === 'azkar';
+            const azkarTime = isAzkar
+              ? /sabah|morning/i.test(track.title)
+                ? 'Morning'
+                : /masaa?|evening/i.test(track.title)
+                ? 'Evening'
+                : null
+              : null;
             const surahPart =
               (categoryHint === 'quran' || track.category_slug === 'quran') && track.surah_number
                 ? `Surah ${track.surah_number}`
                 : null;
-            const metaLine = [surahPart, creatorName, playsOrDur].filter(Boolean).join(' · ');
+            const metaLine = [azkarTime, surahPart, creatorName, playsOrDur].filter(Boolean).join(' · ');
 
             return (
               <div

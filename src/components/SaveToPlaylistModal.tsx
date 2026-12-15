@@ -216,6 +216,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                 <button
                   key={pl.id}
                   type="button"
+                  aria-label={isIncluded ? `Remove from playlist ${pl.name}` : `Add to playlist ${pl.name}`}
                   aria-pressed={isIncluded}
                   onClick={() => handleTogglePlaylist(pl.id, isIncluded)}
                   style={{

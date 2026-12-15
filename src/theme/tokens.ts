@@ -133,7 +133,7 @@ export function getResolvedPalette(mode?: TaffarusThemeMode): ThemePalette {
   return THEME_PALETTES[resolvedMode];
 }
 
-export function applyWebThemeMode(mode: TaffarusThemeMode): void {
+export function applyWebThemeMode(mode: TaffarusThemeMode, persist = true): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   root.setAttribute('data-theme', mode);
@@ -142,6 +142,7 @@ export function applyWebThemeMode(mode: TaffarusThemeMode): void {
   if (metaTheme) {
     metaTheme.setAttribute('content', THEME_PALETTES[mode].bgVoid);
   }
+  if (!persist) return;
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, mode);
   } catch {

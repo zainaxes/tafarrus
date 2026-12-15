@@ -419,6 +419,7 @@ export async function upsertMyProfile(payload: {
 }
 
 export async function fetchPublicProfileByHandle(handle: string): Promise<{
+  unavailable?: boolean;
   profile: ListenerProfile | null;
   playlists: Array<{
     id: string;
@@ -442,10 +443,11 @@ export async function fetchPublicProfileByHandle(handle: string): Promise<{
         playlists: Array.isArray(data?.playlists) ? data.playlists : [],
       };
     }
+    if (res.status === 404 || res.status === 403) return { profile: null, playlists: [] };
   } catch {
-    // ignore
+    // Network failures do not establish visibility. Offer a retry.
   }
-  return { profile: null, playlists: [] };
+  return { profile: null, playlists: [], unavailable: true };
 }
 
 export async function toggleProfileFollow(

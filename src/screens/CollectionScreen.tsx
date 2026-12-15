@@ -22,6 +22,8 @@ import { fetchTrackByIdOrSlug, searchTracksPaginated } from '../services/catalog
 import { encodeSharedPlaylist } from '../services/playlistShare';
 import { Track } from '../types/catalog';
 import { SmartArtwork } from '../components/SmartArtwork';
+import { InlineErrorRetry } from '../components/InlineErrorRetry';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CoverMosaic } from '../components/encore/CoverMosaic';
 import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
 import { LAWAIH_TOKENS } from '../theme/tokens';
@@ -79,7 +81,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
   }, [deleteConfirmOpen]);
   const [hydratedTrack, setHydratedTrack] = useState<Track | null>(null);
   const [relatedRemoteTracks, setRelatedRemoteTracks] = useState<Track[]>([]);
-  const [hydratingTrack, setHydratingTrack] = useState(false);
+  const [hydratingTrack, setHydratingTrack] = useState(mode === 'track');
 
   const allTracks = catalog?.tracks || [];
 
@@ -300,29 +302,23 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
             gap: 16,
           }}
         >
-          <div style={{ color: ENCORE.textPrimary, fontSize: 20, fontWeight: 600 }}>
-            {mode === 'track' ? 'Recording not found' : 'Collection not found'}
+          <h1 style={{ margin: 0, color: ENCORE.textPrimary, fontSize: 28, fontWeight: 600 }}>
+            {mode === 'track' ? 'Recording unavailable' : 'Collection unavailable'}
+          </h1>
+          <p style={{ margin: 0, color: ENCORE.textSecondary, fontSize: 16, lineHeight: 1.6 }}>
+            This link may be out of date. Search for another title or return home.
+          </p>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => onNavigate('/search')}
+              style={{ minHeight: 44, padding: '0 20px', borderRadius: 24, border: 0,
+                background: ENCORE.accentPrimary, color: ENCORE.accentOnPrimary, fontSize: 15, fontWeight: 600 }}>
+              Search
+            </button>
+            <button type="button" onClick={() => onNavigate('/')}
+              style={{ minHeight: 44, border: 0, background: 'transparent', color: ENCORE.textPrimary, fontSize: 15 }}>
+              Home
+            </button>
           </div>
-          <div style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
-            This item may have been removed or the link is no longer valid.
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            style={{
-              height: 36,
-              padding: '0 18px',
-              borderRadius: 9999,
-              border: 'none',
-              backgroundColor: ENCORE.textPrimary,
-              color: ENCORE.bgBlack,
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Back to Home
-          </button>
         </div>
       );
     }
@@ -470,7 +466,13 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   await renamePlaylist(resolved.playlistId!, draftName);
                   setEditingName(false);
                 }}
-                style={{ display: 'flex', gap: 8, alignItems: 'center' }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    e.preventDefault();
+                    setEditingName(false);
+                  }
+                }}
+                style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}
               >
                 <input aria-label="Collection name"
                   type="text"
@@ -502,6 +504,22 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   }}
                 >
                   Save
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingName(false)}
+                  style={{
+                    height: 36,
+                    padding: '0 16px',
+                    borderRadius: 9999,
+                    backgroundColor: 'transparent',
+                    color: ENCORE.textSecondary,
+                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancel
                 </button>
               </form>
             ) : (
@@ -773,7 +791,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  Delete
+                  Delete playlist
                 </button>
               </>
             ) : null}
@@ -846,30 +864,26 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
           ) : null}
 
           {filteredTracks.length === 0 ? (
-            <div
-              style={{
-                padding: '44px 24px',
-                borderRadius: 12,
-                backgroundColor: LAWAIH_TOKENS.bgSurface,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 12,
-              }}
-            >
-              <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
-                {resolved.tracks.length === 0
-                  ? 'No tracks in this playlist yet'
-                  : 'No tracks match your filter'}
-              </div>
-              <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14, maxWidth: 380 }}>
-                {resolved.tracks.length === 0
-                  ? 'Explore verified Quran recitations, scholarly bayans, and Naats to start building this list.'
-                  : 'Try clearing the filter text to see all tracks in this collection.'}
-              </div>
-              {resolved.tracks.length === 0 ? (
+            resolved.tracks.length === 0 ? (
+              <div
+                style={{
+                  padding: '44px 24px',
+                  borderRadius: 12,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  textAlign: 'center',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+                <div style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: 600 }}>
+                  {mode === 'playlist' ? 'No tracks in this playlist yet' : 'No tracks available'}
+                </div>
+                <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14, maxWidth: 380 }}>
+                  Explore verified Quran recitations, scholarly bayans, and Naats to start building this list.
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8, flexWrap: 'wrap' }}>
                   <button
                     type="button"
@@ -890,7 +904,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onNavigate('/search')}
+                    onClick={() => onNavigate('/search?focus=1')}
                     style={{
                       height: 36,
                       padding: '0 18px',
@@ -903,11 +917,18 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                       cursor: 'pointer',
                     }}
                   >
-                    Search Catalog
+                    {mode === 'playlist' ? 'Add tracks' : 'Search Catalog'}
                   </button>
                 </div>
-              ) : null}
-            </div>
+              </div>
+            ) : (
+              <InlineErrorRetry
+                variant="filtered-empty"
+                title="No tracks match your filter"
+                message="Try clearing the filter text to see all tracks in this collection."
+                onClearFilters={() => setFilterQuery('')}
+              />
+            )
           ) : (
             filteredTracks.map((track, idx) => (
               <EncoreTrackRow
@@ -1012,86 +1033,22 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
           ) : null}
         </div>
 
-        {deleteConfirmOpen && mode === 'playlist' && resolved.playlistId ? (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Delete playlist confirmation"
-            onClick={() => setDeleteConfirmOpen(false)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              backgroundColor: LAWAIH_TOKENS.bgOverlay,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 16,
-              zIndex: Z_INDEX.MODAL_CONTENT,
-            }}
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                width: '100%',
-                maxWidth: 400,
-                backgroundColor: LAWAIH_TOKENS.bgElevated,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                borderRadius: 12,
-                padding: 20,
-                boxShadow: LAWAIH_TOKENS.shadowMd,
-              }}
-            >
-              <div style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: 600 }}>
-                Delete playlist?
-              </div>
-              <div style={{ color: ENCORE.textSecondary, fontSize: 14, marginTop: 8, lineHeight: 1.5 }}>
-                Delete &lsquo;{resolved.title}&rsquo;? This cannot be undone.
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 20 }}>
-                <button
-                  type="button"
-                  onClick={() => setDeleteConfirmOpen(false)}
-                  style={{
-                    height: 34,
-                    padding: '0 16px',
-                    borderRadius: 9999,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
-                    backgroundColor: 'transparent',
-                    color: ENCORE.textPrimary,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const pid = resolved.playlistId!;
-                    setDeleteConfirmOpen(false);
-                    await deletePlaylist(pid);
-                    showToast(`Deleted "${resolved.title}"`);
-                    onNavigate('/library');
-                  }}
-                  style={{
-                    height: 34,
-                    padding: '0 18px',
-                    borderRadius: 9999,
-                    border: 'none',
-                    backgroundColor: LAWAIH_TOKENS.stateDanger,
-                    color: LAWAIH_TOKENS.accentOnPrimary,
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
+        <ConfirmDialog
+          open={Boolean(deleteConfirmOpen && mode === 'playlist' && resolved.playlistId)}
+          title="Delete playlist?"
+          description={`Delete '${resolved.title}'? This cannot be undone.`}
+          confirmLabel="Delete playlist"
+          cancelLabel="Cancel"
+          destructive
+          onCancel={() => setDeleteConfirmOpen(false)}
+          onConfirm={async () => {
+            const pid = resolved.playlistId!;
+            setDeleteConfirmOpen(false);
+            await deletePlaylist(pid);
+            showToast(`Deleted "${resolved.title}"`);
+            onNavigate('/library');
+          }}
+        />
       </div>
     );
   }

@@ -108,7 +108,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>{todayHijri.formatted}</Text>
             <Text style={styles.headerSub}>
-              {todayGregorianLabel} · Moon-sighting adjustment
+              {todayGregorianLabel} · Local date adjustment ({offsetDays > 0 ? `+${offsetDays}` : offsetDays}d)
             </Text>
           </View>
           <View style={styles.stepper}>
@@ -197,7 +197,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
                     isSelected && styles.daySelected,
                   ]}
                   onPress={() => setSelectedCell(cell)}
-                  accessibilityLabel={`Hijri day ${cell.hijriDay}${cell.occasion ? `, ${cell.occasion.title}` : ''}`}
+                  accessibilityLabel={`Hijri day ${cell.hijriDay}${cell.isToday ? ', Today' : ''}${cell.isFriday ? ', Friday' : ''}${cell.occasion ? `, ${cell.occasion.title}` : ''}`}
                   accessibilityRole="button"
                 >
                   <Text
@@ -209,13 +209,17 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
                   >
                     {cell.hijriDay}
                   </Text>
-                  {hasOccasion ? (
-                    <View
-                      style={[
-                        styles.goldDot,
-                        isSelected && { backgroundColor: ENCORE.accentOnPrimary },
-                      ]}
-                    />
+                  {cell.isToday || hasOccasion ? (
+                    <Text
+                      style={{
+                        fontSize: 9,
+                        lineHeight: 10,
+                        fontWeight: '600',
+                        color: isSelected ? ENCORE.accentOnPrimary : ENCORE.textSubdued,
+                      }}
+                    >
+                      {cell.isToday ? 'Today' : '• Marked'}
+                    </Text>
                   ) : null}
                 </TouchableOpacity>
               );
@@ -251,7 +255,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
             </>
           ) : (
             <Text style={styles.noOcc}>
-              Select a Friday or gold-marked date above to view recommended
+              Select a Friday or a marked date above to view recommended
               recitations and Kalam.
             </Text>
           )}

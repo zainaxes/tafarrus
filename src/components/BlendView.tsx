@@ -45,7 +45,9 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
   });
   const [creating, setCreating] = useState(false);
   const [createdShareUrl, setCreatedShareUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(Boolean(inviteToken));
+  const [failure, setFailure] = useState<'expired' | 'unavailable' | 'offline' | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [inviteInfo, setInviteInfo] = useState<{ invite_token: string; creator_name: string } | null>(null);
   const [blend, setBlend] = useState<BlendPlaylistData | null>(null);
   const [accepting, setAccepting] = useState(false);
@@ -66,15 +68,22 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
     }
     let active = true;
     setLoading(true);
+    setFailure(null);
+    setInviteInfo(null);
+    setBlend(null);
     fetchBlendByToken(inviteToken)
       .then((res) => {
         if (!active) return;
-        if (res.ok && res.blend) {
+        if (res.status === 'expired' || res.status === 'unavailable') {
+          setFailure(res.status);
+        } else if (res.ok && res.blend) {
           setBlend(res.blend);
           setInviteInfo(null);
-        } else if (res.ok && res.invite) {
+        } else if (res.ok && res.status === 'pending' && res.invite) {
           setInviteInfo(res.invite);
           setBlend(null);
+        } else {
+          setFailure('offline');
         }
       })
       .finally(() => {
@@ -83,7 +92,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
     return () => {
       active = false;
     };
-  }, [inviteToken]);
+  }, [inviteToken, attempt]);
 
   const handleCreateInvite = async () => {
     setCreating(true);
@@ -121,6 +130,9 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
       setBlend(res.blend);
       setInviteInfo(null);
       showToast(`Taffarus Blend created (${res.blend.harmony_pct}% harmony).`);
+    } else if (res.status === 'expired') {
+      setInviteInfo(null);
+      setFailure('expired');
     } else {
       showToast(res.error || 'Could not generate Blend');
     }
@@ -203,11 +215,17 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
             boxShadow: ENCORE.shadowSm,
           }}
         >
+          <div style={{ fontSize: 12, fontWeight: 600, color: ENCORE.textSecondary, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 }}>
+            Make a shared playlist
+          </div>
           <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 700, margin: '0 0 12px' }}>
             Blend your listening with a friend
           </h1>
-          <p style={{ color: ENCORE.textSecondary, fontSize: 14, lineHeight: 1.65, maxWidth: 640, margin: '0 0 24px' }}>
+          <p style={{ color: ENCORE.textSecondary, fontSize: 14, lineHeight: 1.65, maxWidth: 640, margin: '0 0 8px' }}>
             Send an invite link to a friend or spouse. Taffarus combines your favorite Qaris, scholars, and Naat Khawans into a 50/50 playlist with your harmony score.
+          </p>
+          <p data-testid="blend-guest-notice" style={{ color: ENCORE.textSubdued, fontSize: 13, lineHeight: 1.5, maxWidth: 640, margin: '0 0 20px' }}>
+            Guest visibility: your first name and shared mix are visible only to people with this invite link. Want to listen live together instead? Use <button type="button" onClick={() => onNavigate('/halqah')} style={{ background: 'transparent', border: 'none', padding: 0, color: ENCORE.accentPrimary, fontWeight: 600, fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>Halqah</button>.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
@@ -620,16 +638,23 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
           </div>
         </div>
       ) : (
-        <div style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
-          This Blend invite could not be found.{' '}
+        <section aria-live="polite" style={{ maxWidth: 480, margin: '8vh auto', color: ENCORE.textPrimary }}>
+          <h1 style={{ fontSize: 28, lineHeight: 1.2, margin: 0 }}>
+            {failure === 'expired' ? 'Invite expired' : 'Blend unavailable'}
+          </h1>
+          <p style={{ color: ENCORE.textSecondary, lineHeight: 1.6 }}>
+            {failure === 'offline' ? 'We couldn’t load this Blend. Check your connection and try again.'
+              : 'Ask the sender for a new link or create your own Blend.'}
+          </p>
           <button
             type="button"
-            onClick={() => onNavigate('/blend')}
-            style={{ background: 'transparent', border: 'none', color: ENCORE.accentPrimary, cursor: 'pointer', fontWeight: 600 }}
+            onClick={() => failure === 'offline' ? setAttempt(n => n + 1) : onNavigate('/blend')}
+            style={{ minHeight: 44, border: 0, borderRadius: 24, padding: '0 20px', fontSize: 15,
+              background: ENCORE.accentPrimary, color: ENCORE.accentOnPrimary, fontWeight: 600 }}
           >
-            Create a new Taffarus Blend
+            {failure === 'offline' ? 'Try again' : 'Create a Blend'}
           </button>
-        </div>
+        </section>
       )}
 
       {/* Optional Embedded Spotify / YouTube Importer for non-Lawaih friends */}

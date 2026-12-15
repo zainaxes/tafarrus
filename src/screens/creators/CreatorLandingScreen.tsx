@@ -21,8 +21,8 @@ interface CreatorLandingScreenProps {
 
 const PAGE_TO_PATH: Record<MarketingPageKey, string> = {
   home: '/marketing/',
-  about: '/marketing/about-us/',
-  events: '/marketing/events/',
+  about: 'https://taffarus.com/about',
+  events: 'https://creator.taffarus.com/marketing/web-player/',
   legal: '/marketing/legal-notice/',
   'get-started': '/marketing/',
   access: '/marketing/',

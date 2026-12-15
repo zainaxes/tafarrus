@@ -375,6 +375,25 @@ export async function handleHalqahApi(request, env, pathname) {
 // ============================================================================
 // 2. TAFFARUS BLEND ROUTES (/api/blend/*)
 // ============================================================================
+// Only show an invitation that still exists. An expired record must never
+// expose its creator or be mistaken for a pending invite on an older client.
+function blendUnavailable() {
+  return p3Json({ ok: false, error: 'Blend is temporarily unavailable. Try again.' }, 503);
+}
+
+async function lookupInvite(env, token) {
+  const result = await sbFetch(env, `blend_invites?invite_token=eq.${encodeURIComponent(token)}&limit=1`, {
+    useService: true,
+  });
+  if (!result.ok || !Array.isArray(result.data)) return { error: blendUnavailable() };
+  const invite = result.data[0];
+  if (!invite) return { error: p3Json({ ok: false, error: 'Invitation unavailable' }, 404) };
+  if (invite.status === 'expired') {
+    return { error: p3Json({ ok: false, status: 'expired', error: 'Invitation expired' }, 410) };
+  }
+  return { invite };
+}
+
 export async function handleBlendApi(request, env, pathname) {
   // POST /api/blend/invite -> Create 1-to-1 invite link
   if (pathname === '/api/blend/invite' && request.method === 'POST') {
@@ -389,21 +408,13 @@ export async function handleBlendApi(request, env, pathname) {
     const creatorName = sanitizeLabel(body.creatorName, 40, 'A Friend');
     const token = `bld_${randomShortCode(10)}`;
 
-    if (env.SUPABASE_SERVICE_ROLE_KEY) {
-      await sbFetch(env, 'blend_invites', {
-        method: 'POST',
-        body: [
-          {
-            invite_token: token,
-            creator_user_id: creatorUserId,
-            creator_name: creatorName,
-            status: 'pending',
-          },
-        ],
-        useService: true,
-        prefer: 'return=minimal',
-      });
-    }
+    const saved = await sbFetch(env, 'blend_invites', {
+      method: 'POST',
+      body: [{ invite_token: token, creator_user_id: creatorUserId, creator_name: creatorName, status: 'pending' }],
+      useService: true,
+      prefer: 'return=minimal',
+    });
+    if (!saved.ok) return blendUnavailable();
 
     return p3Json({
       ok: true,
@@ -428,103 +439,47 @@ export async function handleBlendApi(request, env, pathname) {
     }
     const userBName = sanitizeLabel(body.userName, 40, 'You');
 
-    let userA = sanitizeUserId(body.creatorUserId) || 'lawaih_seed_a';
-    let userAName = sanitizeLabel(body.creatorName, 40, 'Your Friend');
-
-    if (env.SUPABASE_SERVICE_ROLE_KEY) {
-      const invRes = await sbFetch(env, `blend_invites?invite_token=eq.${encodeURIComponent(token)}&limit=1`, {
-        useService: true,
-      });
-      const inv = Array.isArray(invRes.data) ? invRes.data[0] : null;
-      if (inv) {
-        userA = inv.creator_user_id;
-        userAName = inv.creator_name || userAName;
-      }
-
-      const blendRes = await sbFetch(env, 'rpc/generate_blend_playlist', {
-        method: 'POST',
-        body: {
-          p_user_a: userA,
-          p_user_b: userB,
-          p_user_a_name: userAName,
-          p_user_b_name: userBName,
-          p_invite_token: token,
-        },
-        useService: true,
-      });
-
-      if (blendRes.ok && blendRes.data) {
-        await sbFetch(env, `blend_invites?invite_token=eq.${encodeURIComponent(token)}`, {
-          method: 'PATCH',
-          body: {
-            accepted_by_user_id: userB,
-            accepted_by_name: userBName,
-            blend_playlist_id: blendRes.data.id || null,
-            status: 'accepted',
-            accepted_at: new Date().toISOString(),
-          },
-          useService: true,
-          prefer: 'return=minimal',
-        });
-        return p3Json({ ok: true, blend: blendRes.data });
-      }
-    }
-
-    return p3Json({
-      ok: true,
-      blend: {
-        invite_token: token,
-        user_a: userA,
-        user_b: userB,
-        user_a_name: userAName,
-        user_b_name: userBName,
-        harmony_pct: 84,
-        shared_top_reciter_name: 'Verified Sunni Voices',
-        tracks: [],
-      },
+    const result = await sbFetch(env, 'rpc/accept_blend_invite', {
+      method: 'POST',
+      body: { p_user_b: userB, p_user_b_name: userBName, p_invite_token: token },
+      useService: true,
     });
+    if (!result.ok) return blendUnavailable();
+    switch (result.data?.status) {
+      case 'created':
+        return result.data.blend?.id ? p3Json({ ok: true, blend: result.data.blend }) : blendUnavailable();
+      case 'missing':
+        return p3Json({ ok: false, error: 'Invitation unavailable' }, 404);
+      case 'expired':
+        return p3Json({ ok: false, status: 'expired', error: 'Invitation expired' }, 410);
+      case 'accepted':
+        return p3Json({ ok: false, error: 'This invitation has already been used.' }, 409);
+      default:
+        return blendUnavailable();
+    }
   }
 
   // GET /api/blend/:token -> Fetch existing invite or live Blend playlist
   const parts = pathname.split('/').filter(Boolean);
   const token = parts[2] || '';
   if (request.method === 'GET' && TOKEN_RE.test(token)) {
-    if (env.SUPABASE_SERVICE_ROLE_KEY) {
-      const plRes = await sbFetch(env, `blend_playlists?invite_token=eq.${encodeURIComponent(token)}&limit=1`, {
-        useService: true,
+    const { invite, error } = await lookupInvite(env, token);
+    if (error) return error;
+    if (invite.status === 'pending') {
+      return p3Json({
+        ok: true, status: 'pending',
+        invite: { invite_token: token, creator_name: invite.creator_name, created_at: invite.created_at },
       });
-      const pl = Array.isArray(plRes.data) ? plRes.data[0] : null;
-      if (pl) {
-        return p3Json({
-          ok: true,
-          status: 'accepted',
-          blend: {
-            ...pl,
-            tracks: Array.isArray(pl.track_entries) ? pl.track_entries : [],
-          },
-        });
-      }
-
-      const invRes = await sbFetch(env, `blend_invites?invite_token=eq.${encodeURIComponent(token)}&limit=1`, {
-        useService: true,
-      });
-      const inv = Array.isArray(invRes.data) ? invRes.data[0] : null;
-      if (inv) {
-        return p3Json({
-          ok: true,
-          status: inv.status,
-          invite: {
-            invite_token: inv.invite_token,
-            creator_name: inv.creator_name,
-            created_at: inv.created_at,
-          },
-        });
-      }
     }
+    if (invite.status !== 'accepted') return blendUnavailable();
+    const result = await sbFetch(env, `blend_playlists?invite_token=eq.${encodeURIComponent(token)}&limit=1`, {
+      useService: true,
+    });
+    const playlist = result.ok && Array.isArray(result.data) && result.data[0];
+    if (!playlist) return blendUnavailable();
     return p3Json({
-      ok: true,
-      status: 'pending',
-      invite: { invite_token: token, creator_name: 'A Taffarus Listener' },
+      ok: true, status: 'accepted',
+      blend: { ...playlist, tracks: Array.isArray(playlist.track_entries) ? playlist.track_entries : [] },
     });
   }
 

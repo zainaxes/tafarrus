@@ -1801,6 +1801,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   const [refreshSeed, setRefreshSeed] = useState<string>(makeSeed);
   const [clips, setClips] = useState<LamhatClip[]>(() => initialPrewarmClipsRef.current || []);
   const [loading, setLoading] = useState<boolean>(() => !hasInitialPrewarm);
+  const [feedError, setFeedError] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(false);
@@ -2042,6 +2043,8 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     prefetchingRef.current = false;
     seenClipIdsRef.current.clear();
 
+    setLoading(true);
+    setFeedError(null);
     fetchClipsFeedPage({
       category: activeMood || undefined,
       cursor: 0,
@@ -2067,9 +2070,15 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           });
         }
         setClips(page.clips);
+        setFeedError(page.clips.length === 0 && page.error ? page.error : null);
         setActiveIndex(0);
         activeIndexRef.current = 0;
         if (feedContainerRef.current) feedContainerRef.current.scrollTop = 0;
+      })
+      .catch(() => {
+        if (!alive) return;
+        setFeedError('Could not load clips right now. Check your connection and retry.');
+        setClips([]);
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -3725,6 +3734,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         </div>
       ) : clips.length === 0 ? (
         <div
+          data-testid="clips-empty-or-error"
           style={{
             height: '100dvh',
             width: '100%',
@@ -3733,33 +3743,92 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 12,
+            padding: '0 24px',
+            textAlign: 'center',
             backgroundColor: '#0A0B0C',
             color: 'rgba(229, 229, 231, 0.72)',
           }}
         >
           <span style={{ fontSize: 16, fontWeight: 600, color: '#FFFFFF' }}>
-            No clips available right now
+            {feedError ? 'Could not load clips' : 'No clips available right now'}
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveMood('');
-              setRefreshSeed(makeSeed());
-            }}
-            style={{
-              height: 36,
-              padding: '0 16px',
-              borderRadius: 9999,
-              border: 'none',
-              backgroundColor: '#FFFFFF',
-              color: '#111111',
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            Back to For You
-          </button>
+          {feedError ? (
+            <span style={{ fontSize: 13, color: 'rgba(229, 229, 231, 0.72)', maxWidth: 320 }}>
+              {feedError}
+            </span>
+          ) : null}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+            {feedError ? (
+              <button
+                type="button"
+                data-testid="clips-retry-button"
+                onClick={() => {
+                  setFeedError(null);
+                  setLoading(true);
+                  setRefreshSeed(makeSeed());
+                }}
+                style={{
+                  minHeight: 40,
+                  padding: '0 18px',
+                  borderRadius: 9999,
+                  border: 'none',
+                  backgroundColor: '#FFFFFF',
+                  color: '#111111',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Retry
+              </button>
+            ) : null}
+            {activeMood || !feedError ? (
+              <button
+                type="button"
+                data-testid="clips-back-for-you"
+                onClick={() => {
+                  setActiveMood('');
+                  setFeedError(null);
+                  setRefreshSeed(makeSeed());
+                }}
+                style={{
+                  minHeight: 40,
+                  padding: '0 16px',
+                  borderRadius: 9999,
+                  border: feedError ? '1px solid rgba(255,255,255,0.28)' : 'none',
+                  backgroundColor: feedError ? 'transparent' : '#FFFFFF',
+                  color: feedError ? '#FFFFFF' : '#111111',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Back to For You
+              </button>
+            ) : null}
+            <button
+              type="button"
+              data-testid="clips-exit-button"
+              onClick={() => {
+                if (onClose) onClose();
+                else if (onNavigate) onNavigate('/');
+                else if (typeof window !== 'undefined') window.location.assign('/');
+              }}
+              style={{
+                minHeight: 40,
+                padding: '0 16px',
+                borderRadius: 9999,
+                border: '1px solid rgba(255,255,255,0.28)',
+                backgroundColor: 'transparent',
+                color: '#FFFFFF',
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Exit
+            </button>
+          </div>
         </div>
       ) : (
         <div

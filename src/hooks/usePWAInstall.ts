@@ -1,3 +1,4 @@
+import { detectDevice } from '../platform/installers';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
@@ -26,7 +27,7 @@ export function usePWAInstall() {
     setIsInstalled(Boolean(standalone));
 
     const ua = (window.navigator.userAgent || '').toLowerCase();
-    setIsIOS(/iphone|ipad|ipod/.test(ua));
+    setIsIOS(detectDevice(ua, navigator.maxTouchPoints) === 'ios');
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();

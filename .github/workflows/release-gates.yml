@@ -31,14 +31,10 @@ jobs:
       - name: TypeScript Strict Typecheck
         run: bun run typecheck
 
-      - name: Run Unit Test Suites (Phases 1–5 + Core Engines)
+      - name: Run Unit Test Suites (Phases 1–5 + Launch & Core Engines)
         run: |
           bun run scripts/phase5-architecture-scale.test.ts
-          bun run scripts/phase4-nastaleeq-err-a11y.test.ts
-          bun run scripts/phase2-security.test.ts
-          bun run scripts/tadabbur.test.ts
-          bun run scripts/hadith-r2-phase0.test.ts
-          bun run scripts/salah-engine.test.ts
+          bun test scripts/phase1-security.test.ts scripts/phase2-security.test.ts scripts/phase4-nastaleeq-err-a11y.test.ts scripts/tadabbur.test.ts scripts/hadith-r2-phase0.test.ts scripts/salah-engine.test.ts scripts/about-routes.test.ts scripts/installers.test.ts scripts/invite.test.ts scripts/profile-visibility.test.ts scripts/seo-indexing.test.ts scripts/clip-export.test.ts
 
       - name: Production Web Build
         run: bun run build

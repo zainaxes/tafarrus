@@ -256,33 +256,35 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
             whiteSpace: 'nowrap',
           }}
         >
-          <button
-            type="button"
-            aria-label={isLiked ? 'Remove from Liked' : 'Save to Liked'}
-            className="encore-icon-hover"
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleLike(track.id);
-            }}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              padding: 4,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: isLiked ? ENCORE.accentPrimary : ENCORE.textSecondary,
-            }}
-          >
-            <Ionicons
-              name={isLiked ? 'heart' : 'heart-outline'}
-              size={16}
-              color={isLiked ? ENCORE.accentPrimary : ENCORE.textSecondary}
-            />
-          </button>
+          {!(compact && onOpenMenu) ? (
+            <button
+              type="button"
+              aria-label={isLiked ? 'Remove from Liked' : 'Save to Liked'}
+              className="encore-icon-hover"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleLike(track.id);
+              }}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                padding: 4,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: isLiked ? ENCORE.accentPrimary : ENCORE.textSecondary,
+              }}
+            >
+              <Ionicons
+                name={isLiked ? 'heart' : 'heart-outline'}
+                size={16}
+                color={isLiked ? ENCORE.accentPrimary : ENCORE.textSecondary}
+              />
+            </button>
+          ) : null}
 
-          {canDownloadTrack(track) ? (
+          {!(compact && onOpenMenu) && canDownloadTrack(track) ? (
             <button
               type="button"
               aria-label="Download track"

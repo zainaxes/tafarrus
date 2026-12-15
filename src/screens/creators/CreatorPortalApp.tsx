@@ -63,8 +63,8 @@ const ROUTE_META: Record<string, { title: string; desc: string }> = {
     desc: 'Preserving authentic Ahl-us-Sunnah voices and classical Sunni Kutub permanently without ads or paywalls.',
   },
   '/events': {
-    title: 'Contributor Halqahs & Gatherings — Taffarus for Creators',
-    desc: 'Collaborate on structured Mushaf word syncing, Nastaliq kalam, and classical Sunni archive curation.',
+    title: 'Listen on Taffarus · Web player',
+    desc: 'Explore recitations, Bayans, Naats and radio on the Taffarus web player.',
   },
   '/legal-notice': {
     title: 'Legal & Publishing Notice — Taffarus for Creators',

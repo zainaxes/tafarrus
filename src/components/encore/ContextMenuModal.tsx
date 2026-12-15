@@ -373,7 +373,15 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           isLiked ? 'heart' : 'heart-outline',
           isLiked ? 'Remove from library' : 'Add to library',
           () => {
-            toggleLike(track.id);
+            const wasLiked = isLiked;
+            const targetId = track.id;
+            toggleLike(targetId);
+            if (wasLiked) {
+              showToast('Removed from library', {
+                actionLabel: 'Undo',
+                onAction: () => toggleLike(targetId),
+              });
+            }
             onClose();
           },
           { active: isLiked }
@@ -721,7 +729,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
             </label>
           ) : null}
         </div>
-        {renderRow('analytics-outline', 'Stats for nerds', () => {
+        {renderRow('analytics-outline', 'Playback details', () => {
           const target = track;
           onClose();
           if (onOpenStatsForNerds) {

@@ -755,6 +755,7 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                         style={{
                           fontFamily: isAr ? MASAIL_ARABIC_FONT : MASAIL_URDU_FONT,
                           fontWeight: 400,
+                          fontSynthesis: 'none',
                           letterSpacing: 0,
                           wordSpacing: isAr ? undefined : '0.06em',
                           fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',

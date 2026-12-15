@@ -246,6 +246,17 @@ const PAGE_DATA: Record<
   },
 };
 
+function legalLinks(text: string) {
+  const links: Record<string, string> = {
+    'contact@taffarus.com': 'mailto:contact@taffarus.com',
+    'report@zainaxes.com': 'mailto:report@zainaxes.com',
+    'https://taffarus.com': '/',
+    'Google API Services User Data Policy': 'https://developers.google.com/terms/api-services-user-data-policy',
+  };
+  return text.split(/(contact@taffarus\.com|report@zainaxes\.com|https:\/\/taffarus\.com|Google API Services User Data Policy)/g)
+    .map((part, i) => i % 2 ? <a href={links[part]} key={i}>{part}</a> : part);
+}
+
 export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
   page,
   onNavigate,
@@ -265,6 +276,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
 
   const handleContactSubmit = async (e?: any) => {
     if (e?.preventDefault) e.preventDefault();
+    if (contactSending) return;
     setContactSending(true);
     setContactError(null);
     try {
@@ -290,99 +302,75 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
 
   if (Platform.OS === 'web') {
     return (
-      <div
+      <article
+        className="legal-document"
         style={{
-          minHeight: '100%',
-          backgroundColor: ENCORE.bgBase,
-          paddingTop: isDesktop ? 28 : 20,
-          paddingLeft: isDesktop ? 36 : 16,
-          paddingRight: isDesktop ? 36 : 16,
+          marginInline: 'auto',
+          paddingInline: isDesktop ? 36 : 20,
           paddingBottom: isDesktop
             ? 'calc(var(--player-bar-height, 88px) + 48px)'
             : 'calc(var(--player-bar-height, 88px) + 96px)',
-          maxWidth: 820,
+          maxWidth: 792,
+          color: ENCORE.textPrimary,
+          overflowWrap: 'anywhere',
         }}
       >
-        {/* Top Legal Nav */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 8,
-            marginBottom: 24,
-            paddingBottom: 16,
-            borderBottom: `1px solid ${ENCORE.borderSubtle}`,
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            style={{
-              height: 32,
-              padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${ENCORE.borderSubtle}`,
-              backgroundColor: 'transparent',
-              color: ENCORE.textSecondary,
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              marginRight: 8,
-            }}
-          >
-            <Ionicons name="arrow-back" size={14} color={ENCORE.textSecondary} aria-hidden={true} />
-            Home
-          </button>
-
-          {NAV_TABS.map((tab) => {
-            const active = tab.key === page;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => onNavigate(tab.path)}
-                style={{
-                  height: 32,
-                  padding: '0 12px',
-                  borderRadius: 6,
-                  border: 'none',
-                  backgroundColor: active ? ENCORE.accentPrimary : 'transparent',
-                  color: active ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
-                  fontSize: 13,
-                  fontWeight: active ? 600 : 500,
-                  cursor: 'pointer',
-                }}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <style>{`
+          .legal-document a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+          .legal-document :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+          .legal-document nav {
+            display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;
+            border-bottom: 1px solid ${ENCORE.borderSubtle}; margin-bottom: 32px; padding-block: 4px;
+          }
+          .legal-document nav a {
+            display: inline-flex; align-items: center; min-height: 44px; color: ${ENCORE.textSecondary};
+            font-size: 14px; font-weight: 500; text-decoration: none;
+          }
+          .legal-document nav a[aria-current], .legal-document nav a:hover {
+            color: ${ENCORE.textPrimary}; text-decoration: underline 2px; text-underline-offset: .55em;
+          }
+          .legal-document label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; min-width: 0; }
+          .legal-document :is(input, textarea) { min-width: 0; width: 100%; font-family: inherit; }
+          .legal-document :is(input, textarea, button) { scroll-margin-block: 90px 176px; }
+        `}</style>
+        <nav aria-label="Legal and contact">
+          {NAV_TABS.filter(tab => tab.key !== 'about').map(tab => (
+            <a
+              key={tab.key}
+              href={tab.path}
+              aria-current={tab.key === page ? 'page' : undefined}
+              onClick={event => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                event.preventDefault();
+                onNavigate(tab.path);
+              }}
+            >
+              {tab.key === 'dmca' ? 'Copyright' : tab.label}
+            </a>
+          ))}
+        </nav>
 
         {/* Heading */}
         <h1
           style={{
             margin: 0,
             color: ENCORE.textPrimary,
-            fontSize: isDesktop ? 32 : 24,
+            fontSize: isDesktop ? 44 : 32,
             fontWeight: 600,
             letterSpacing: '-0.02em',
             lineHeight: 1.15,
           }}
         >
-          {content.title}
+          {content.title.replace(' — Taffarus', '')}
         </h1>
 
         {content.updated ? (
           <div
             style={{
               color: ENCORE.textSecondary,
-              fontSize: 13,
-              marginTop: 8,
+              fontSize: 14,
+              lineHeight: 1.6,
+              marginTop: 12,
             }}
           >
             {content.updated}
@@ -391,30 +379,31 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
 
         <p
           style={{
-            margin: '16px 0 28px',
+            margin: '24px 0 32px',
             color: ENCORE.textPrimary,
-            fontSize: 16,
-            lineHeight: 1.65,
+            fontSize: 18,
+            lineHeight: 1.6,
           }}
         >
           {content.lead}
         </p>
 
         {/* Sections */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
           {content.sections.map((sec) => (
             <section
               key={sec.heading}
               style={{
                 borderTop: `1px solid ${ENCORE.borderSubtle}`,
-                paddingTop: 16,
+                paddingTop: 28,
               }}
             >
               <h2
                 style={{
                   margin: '0 0 8px',
                   color: ENCORE.textPrimary,
-                  fontSize: 16,
+                  fontSize: isDesktop ? 23 : 19,
+                  lineHeight: 1.32,
                   fontWeight: 600,
                   letterSpacing: '-0.01em',
                 }}
@@ -426,12 +415,12 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                   key={idx}
                   style={{
                     margin: idx === 0 ? 0 : '8px 0 0',
-                    color: ENCORE.textSecondary,
-                    fontSize: 14,
+                    color: ENCORE.textPrimary,
+                    fontSize: 16,
                     lineHeight: 1.65,
                   }}
                 >
-                  {para}
+                  {legalLinks(para)}
                 </p>
               ))}
             </section>
@@ -451,7 +440,8 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
               style={{
                 margin: '0 0 16px',
                 color: ENCORE.textPrimary,
-                fontSize: 16,
+                fontSize: isDesktop ? 23 : 19,
+                lineHeight: 1.32,
                 fontWeight: 600,
               }}
             >
@@ -460,6 +450,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
 
             {contactSent ? (
               <div
+                role="status"
                 style={{
                   padding: '16px 20px',
                   borderRadius: 8,
@@ -478,14 +469,14 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                   Message sent
                 </div>
                 <div style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
-                  Your message has been delivered to contact@taffarus.com.
+                  Your message was submitted for delivery to contact@taffarus.com.
                 </div>
                 <button
                   type="button"
                   onClick={() => setContactSent(false)}
                   style={{
                     marginTop: 12,
-                    height: 32,
+                    minHeight: 44,
                     padding: '0 16px',
                     borderRadius: 6,
                     border: `1px solid ${ENCORE.borderSubtle}`,
@@ -512,90 +503,99 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: isDesktop ? '1fr 1fr' : '1fr',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
                     gap: 12,
                   }}
                 >
+                  <label>
+                    Your name
+                    <input
+                      type="text"
+                      name="name"
+                      autoComplete="name"
+                      maxLength={120}
+                      required
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      style={{
+                        minHeight: 44,
+                        padding: '0 12px',
+                        borderRadius: 6,
+                        border: `1px solid ${ENCORE.textSubdued}`,
+                        backgroundColor: ENCORE.bgElevated,
+                        color: ENCORE.textPrimary,
+                        fontSize: 16,
+                      }}
+                    />
+                  </label>
+                  <label>
+                    Your email
+                    <input
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      spellCheck={false}
+                      maxLength={160}
+                      required
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      style={{
+                        minHeight: 44,
+                        padding: '0 12px',
+                        borderRadius: 6,
+                        border: `1px solid ${ENCORE.textSubdued}`,
+                        backgroundColor: ENCORE.bgElevated,
+                        color: ENCORE.textPrimary,
+                        fontSize: 16,
+                      }}
+                    />
+                  </label>
+                </div>
+                <label>
+                  Subject (optional)
                   <input
                     type="text"
-                    name="name"
-                    autoComplete="name"
-                    aria-label="Your name"
-                    required
-                    placeholder="Your name"
-                    value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
+                    name="subject"
+                    autoComplete="off"
+                    maxLength={160}
+                    value={contactSubject}
+                    onChange={(e) => setContactSubject(e.target.value)}
                     style={{
-                      height: 40,
+                      minHeight: 44,
                       padding: '0 12px',
                       borderRadius: 6,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      border: `1px solid ${ENCORE.textSubdued}`,
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
-                      fontSize: 14,
+                      fontSize: 16,
                     }}
                   />
-                  <input
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    spellCheck={false}
-                    aria-label="Your email"
+                </label>
+                <label>
+                  Your message
+                  <textarea
+                    name="message"
+                    maxLength={3000}
                     required
-                    placeholder="Your email"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
+                    rows={4}
+                    value={contactMessage}
+                    onChange={(e) => setContactMessage(e.target.value)}
                     style={{
-                      height: 40,
-                      padding: '0 12px',
+                      padding: '12px 12px',
                       borderRadius: 6,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      border: `1px solid ${ENCORE.textSubdued}`,
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
-                      fontSize: 14,
+                      fontSize: 16,
+                      fontFamily: 'inherit',
+                      resize: 'vertical',
                     }}
                   />
-                </div>
-                <input
-                  type="text"
-                  name="subject"
-                  autoComplete="off"
-                  aria-label="Subject (optional)"
-                  placeholder="Subject (optional)"
-                  value={contactSubject}
-                  onChange={(e) => setContactSubject(e.target.value)}
-                  style={{
-                    height: 40,
-                    padding: '0 12px',
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
-                    backgroundColor: ENCORE.bgElevated,
-                    color: ENCORE.textPrimary,
-                    fontSize: 14,
-                  }}
-                />
-                <textarea
-                  name="message"
-                  aria-label="Your message"
-                  required
-                  rows={4}
-                  placeholder="Write your message…"
-                  value={contactMessage}
-                  onChange={(e) => setContactMessage(e.target.value)}
-                  style={{
-                    padding: '12px 12px',
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
-                    backgroundColor: ENCORE.bgElevated,
-                    color: ENCORE.textPrimary,
-                    fontSize: 14,
-                    fontFamily: 'inherit',
-                    resize: 'vertical',
-                  }}
-                />
+                </label>
                 {contactError ? (
                   <div role="alert" style={{ color: ENCORE.stateDanger, fontSize: 13 }}>
-                    {contactError}
+                    {contactError} Your draft is still here. Try again or{' '}
+                    <a href="mailto:contact@taffarus.com">email support</a>.
                   </div>
                 ) : null}
                 <div>
@@ -603,7 +603,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                     type="submit"
                     disabled={contactSending}
                     style={{
-                      height: 38,
+                      minHeight: 44,
                       padding: '0 20px',
                       borderRadius: 9999,
                       border: 'none',
@@ -635,6 +635,14 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
             gap: 12,
           }}
         >
+          <a href="/" onClick={event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            onNavigate('/');
+          }} style={{ fontSize: 14, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+            Return to Taffarus
+          </a>
+          <a href="/about" style={{ fontSize: 14 }}>About</a>
           <a
             href="mailto:contact@taffarus.com"
             style={{
@@ -667,7 +675,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
               color: ENCORE.textPrimary,
               fontSize: 14,
               fontWeight: 600,
-              textDecoration: 'none',
+              textDecoration: 'underline',
             }}
           >
             zainaxes.com
@@ -679,7 +687,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
               onClick={() => openReportModal(null)}
               style={{
                 marginLeft: 'auto',
-                height: 36,
+                minHeight: 44,
                 padding: '0 16px',
                 borderRadius: 9999,
                 border: 'none',
@@ -694,7 +702,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
             </button>
           ) : null}
         </div>
-      </div>
+      </article>
     );
   }
 

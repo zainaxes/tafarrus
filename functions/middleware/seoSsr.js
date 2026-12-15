@@ -7,6 +7,7 @@
  * and emits connected Schema.org JSON-LD.
  */
 
+import { installTitle, installSummary } from '../../shared/installOptions.js';
 import {
   buildKnowledgeRouteSeo,
   fetchTrackEnrichmentFromD1,
@@ -925,6 +926,10 @@ export async function buildRouteSeo(url, env, ctx = null) {
   <h1>About Taffarus</h1>
   <p>${escapeHtml(CANONICAL_DESCRIPTION)}</p>
   <section>
+    <h2>Sources and corrections</h2>
+    <p>See the <a href="/creator-guidelines">publishing guidelines</a>. To <a href="/contact">send a correction</a>, include a link to the item, the page or timestamp and the source for your correction. For copyright issues, <a href="/dmca">request removal</a>.</p>
+  </section>
+  <section>
     <h2>Our Mission &amp; Editorial Principles</h2>
     <p>Taffarus curates verified Ahl-us-Sunnah wal-Jama’ah Quran Tilawat, scholarly Bayans, vocals-only Naat Sharif and Nasheeds without musical instruments, 24/7 Haramain live radios, and over 10,000 classical Islamic PDF books. Everything is 100% free forever with zero advertisements.</p>
   </section>
@@ -935,7 +940,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
       <dt>Founder</dt><dd>Zain Ul Abidin</dd>
       <dt>Parent Organization</dt><dd>ZainAxes</dd>
       <dt>Headquarters</dt><dd>Layyah, Punjab, Pakistan</dd>
-      <dt>Platforms</dt><dd>Web PWA, Android, iOS, Windows, macOS, Linux</dd>
+      <dt>Platforms</dt><dd>${escapeHtml(installSummary)}</dd>
       <dt>Official Website</dt><dd><a href="${SITE_URL}/">${SITE_URL}/</a></dd>
       <dt>Creator Portal</dt><dd><a href="${CREATOR_URL}/">${CREATOR_URL}/</a></dd>
     </dl>
@@ -1092,9 +1097,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
   if (pathname === '/download') {
     return {
       status: 200,
-      title: 'Download Taffarus App — Web, Android, iOS & Desktop',
+      title: installTitle,
       description:
-        'Install the Taffarus Web PWA or native apps for Android, iOS, Windows, macOS, and Linux — 100% free and ad-free Islamic audio and books.',
+        installSummary,
       canonical: `${SITE_URL}/download`,
       ogType: 'website',
       ogImage: defaultImage,
@@ -1106,7 +1111,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
             '@type': 'SoftwareApplication',
             name: 'Taffarus',
             applicationCategory: 'MultimediaApplication',
-            operatingSystem: 'Web, Android, iOS, Windows, macOS, Linux',
+            operatingSystem: 'Android, Windows, macOS, Linux',
             url: `${SITE_URL}/`,
             downloadUrl: `${SITE_URL}/download`,
             author: { '@id': `${SITE_URL}/#organization` },
@@ -1122,7 +1127,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
   ${navHtml}
   <nav aria-label="Breadcrumb"><a href="/">Taffarus Home</a> / Download</nav>
   <h1>Download Taffarus App</h1>
-  <p>Install the Taffarus Progressive Web App (PWA) directly in your browser on desktop or mobile for offline listening, background Quran playback, and rapid access to over 10,000 classical Islamic books. Native Android, iOS, Windows, macOS, and Linux builds by ZainAxes keep your listening completely ad-free.</p>
+  <p>${escapeHtml(installSummary)}</p>
   <section>
     <h2>Key App Features</h2>
     <ul>

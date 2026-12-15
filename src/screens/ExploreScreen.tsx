@@ -18,7 +18,9 @@ import {
   fetchExploreHome,
   fetchMoodDetail,
   fetchNewReleases,
+  fetchReleaseDetail,
 } from '../services/exploreAndPlaylistService';
+import { isRtlText } from '../constants/encoreTheme';
 import {
   Book,
   ChartCountryOption,
@@ -52,6 +54,104 @@ const RELEASE_TYPE_LABELS: Record<string, string> = {
   series: 'Lecture series',
   album: 'Album',
   kitab_audio: 'Audio kitab',
+};
+
+const LAST_EXPLORE_MOOD_KEY = 'taffarus_last_explore_mood';
+
+function formatReleaseDateLabel(publishedAt?: string | null, year?: number | null): string | null {
+  if (publishedAt) {
+    const ms = Date.parse(publishedAt);
+    if (Number.isFinite(ms)) {
+      return new Date(ms).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+    }
+  }
+  if (typeof year === 'number' && Number.isFinite(year) && year > 1900) {
+    return String(year);
+  }
+  return null;
+}
+
+function formatChartTimestamp(iso?: string | null): string | null {
+  if (!iso) return null;
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return null;
+  return new Date(ms).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+const ReleaseFallbackCover: React.FC<{ release: Release }> = ({ release }) => {
+  const rtl = isRtlText(release.title || '');
+  const typeLabel = RELEASE_TYPE_LABELS[release.release_type] || 'Release';
+  const attribution = release.creator?.name || release.language || 'Taffarus';
+  return (
+    <div
+      data-testid="release-fallback-cover"
+      style={{
+        width: '100%',
+        height: '100%',
+        backgroundColor: LAWAIH_TOKENS.bgElevated,
+        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+        borderRadius: 8,
+        padding: 14,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        boxSizing: 'border-box',
+        textAlign: rtl ? 'right' : 'left',
+      }}
+    >
+      <span
+        dir={rtl ? 'rtl' : 'ltr'}
+        style={{
+          color: LAWAIH_TOKENS.textSubdued,
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: 0.4,
+          textTransform: 'uppercase',
+        }}
+      >
+        {typeLabel}
+      </span>
+      <span
+        dir="auto"
+        style={{
+          color: LAWAIH_TOKENS.textHeading,
+          fontSize: rtl ? 15 : 14,
+          fontWeight: 600,
+          lineHeight: rtl ? 1.5 : 1.28,
+          unicodeBidi: 'plaintext',
+          display: '-webkit-box',
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+        }}
+      >
+        <bdi style={{ unicodeBidi: 'isolate' }}>{release.title}</bdi>
+      </span>
+      <span
+        dir="auto"
+        style={{
+          color: LAWAIH_TOKENS.textSecondary,
+          fontSize: 12,
+          fontWeight: 500,
+          paddingInlineEnd: 42,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        <bdi style={{ unicodeBidi: 'isolate' }}>{attribution}</bdi>
+      </span>
+    </div>
+  );
 };
 
 export const ExploreScreen: React.FC<ExploreScreenProps> = ({
@@ -89,11 +189,29 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   const [chartTrackItems, setChartTrackItems] = useState<ChartTrackEntry[]>([]);
   const [chartCreatorItems, setChartCreatorItems] = useState<ChartCreatorEntry[]>([]);
   const [chartIsGlobalFallback, setChartIsGlobalFallback] = useState(false);
+  const [chartComputedAt, setChartComputedAt] = useState<string | null>(null);
+  const [chartDisplayedScope, setChartDisplayedScope] = useState<{
+    period: 'daily' | 'weekly' | 'monthly';
+    country: string;
+    type: 'tracks' | 'creators';
+  } | null>(null);
   const [chartsLoading, setChartsLoading] = useState(false);
+  const [chartsError, setChartsError] = useState<string | null>(null);
 
-  // Mood detail state
+  // Mood detail & preserved selection state
   const [moodDetail, setMoodDetail] = useState<{ tag: ExploreTag; tracks: Track[] } | null>(null);
   const [moodLoading, setMoodLoading] = useState(false);
+  const [lastSelectedMood, setLastSelectedMood] = useState<string | null>(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      try {
+        return window.sessionStorage.getItem(LAST_EXPLORE_MOOD_KEY);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
+  const [playingReleaseSlug, setPlayingReleaseSlug] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -133,6 +251,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     let active = true;
     if (mode === 'charts') {
       setChartsLoading(true);
+      setChartsError(null);
       fetchCharts({ period: chartPeriod, country: chartCountry, type: chartType }, catalog)
         .then((res) => {
           if (!active) return;
@@ -140,6 +259,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           setChartTrackItems(res.trackItems);
           setChartCreatorItems(res.creatorItems);
           setChartIsGlobalFallback(Boolean(res.is_global_fallback));
+          setChartComputedAt(res.computed_at || null);
+          setChartDisplayedScope({
+            period: res.period || chartPeriod,
+            country: res.country || chartCountry,
+            type: res.type || chartType,
+          });
+        })
+        .catch(() => {
+          if (active) {
+            setChartsError('Could not update chart right now.');
+          }
         })
         .finally(() => {
           if (active) setChartsLoading(false);
@@ -153,6 +283,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   useEffect(() => {
     let active = true;
     if (mode === 'mood-detail' && moodSlug) {
+      setLastSelectedMood(moodSlug);
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        try {
+          window.sessionStorage.setItem(LAST_EXPLORE_MOOD_KEY, moodSlug);
+        } catch {
+          // ignore
+        }
+      }
       setMoodLoading(true);
       fetchMoodDetail(moodSlug, catalog)
         .then((res) => {
@@ -203,161 +341,246 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     </div>
   );
 
-  const renderMoodTile = (tag: ExploreTag) => (
-    <button
-      key={tag.slug}
-      type="button"
-      onClick={() => onNavigate(`/explore/moods/${encodeURIComponent(tag.slug)}`)}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        height: 48,
-        backgroundColor: LAWAIH_TOKENS.bgSurface,
-        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-        borderRadius: 8,
-        overflow: 'hidden',
-        padding: 0,
-        cursor: 'pointer',
-        textAlign: 'left',
-        transition: 'background-color 120ms ease',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgCharcoal;
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurface;
-      }}
-    >
-      <span
-        dir="auto"
-        style={{
-          padding: '0 12px',
-          color: LAWAIH_TOKENS.textPrimary,
-          fontSize: 14,
-          fontWeight: 600,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {tag.label}
-      </span>
-    </button>
-  );
+  const handlePlayRelease = async (rel: Release) => {
+    if (playingReleaseSlug === rel.slug) return;
+    setPlayingReleaseSlug(rel.slug);
+    try {
+      const detail = await fetchReleaseDetail(rel.slug, catalog);
+      if (detail && detail.tracks.length > 0) {
+        await playTrack(detail.tracks[0], detail.tracks);
+        return;
+      }
+      onNavigate(`/release/${encodeURIComponent(rel.slug)}`);
+    } finally {
+      setPlayingReleaseSlug(null);
+    }
+  };
 
-  const renderReleaseCard = (rel: Release) => (
-    <button
-      key={rel.id || rel.slug}
-      type="button"
-      data-testid="explore-release-card"
-      className="lawaih-borderless-card"
-      onClick={() => onNavigate(`/release/${encodeURIComponent(rel.slug)}`)}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        backgroundColor: 'transparent',
-        border: 'none',
-        padding: 0,
-        textAlign: getUiTextAlign(),
-        cursor: 'pointer',
-        minWidth: 0,
-      }}
-    >
-      <div
+  const renderMoodTile = (tag: ExploreTag) => {
+    const isSelected = lastSelectedMood === tag.slug;
+    return (
+      <button
+        key={tag.slug}
+        type="button"
+        aria-pressed={isSelected}
+        data-selected={isSelected ? 'true' : 'false'}
+        onClick={() => {
+          setLastSelectedMood(tag.slug);
+          if (Platform.OS === 'web' && typeof window !== 'undefined') {
+            try {
+              window.sessionStorage.setItem(LAST_EXPLORE_MOOD_KEY, tag.slug);
+            } catch {
+              // ignore
+            }
+          }
+          onNavigate(`/explore/moods/${encodeURIComponent(tag.slug)}`);
+        }}
         style={{
-          position: 'relative',
-          width: '100%',
-          aspectRatio: '1 / 1',
+          display: 'flex',
+          alignItems: 'center',
+          minHeight: 48,
+          height: 'auto',
+          backgroundColor: isSelected ? LAWAIH_TOKENS.bgSurfaceHover : LAWAIH_TOKENS.bgSurface,
+          border: `1px solid ${isSelected ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.borderSubtle}`,
           borderRadius: 8,
-          overflow: 'hidden',
-          marginBottom: 12,
-          backgroundColor: LAWAIH_TOKENS.bgSurface,
+          padding: '10px 12px',
+          cursor: 'pointer',
+          textAlign: 'left',
+          transition: 'background-color 120ms ease, border-color 120ms ease',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgCharcoal;
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = isSelected
+            ? LAWAIH_TOKENS.bgSurfaceHover
+            : LAWAIH_TOKENS.bgSurface;
         }}
       >
-        <SmartArtwork
-          uri={rel.cover_url || rel.creator?.avatar_url}
-          title={rel.title}
-          subtitle={rel.creator?.name}
-          categoryHint={
-            rel.release_type === 'mushaf'
-              ? 'quran'
-              : rel.release_type === 'series'
-              ? 'bayans'
-              : 'naats'
-          }
-          size={180}
-          fill
-          borderRadius={8}
-          suppressFallbackText
-        />
-        <div
-          className="lawaih-art-scrim"
+        <span
+          dir="auto"
           style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            opacity: 0,
-            transition: 'opacity 180ms ease',
-            pointerEvents: 'none',
-          }}
-        />
-        <div
-          className="encore-card-fab play-btn"
-          style={{
-            position: 'absolute',
-            right: 12,
-            bottom: 12,
-            width: 40,
-            height: 40,
-            borderRadius: '50%',
-            backgroundColor: LAWAIH_TOKENS.accentPrimary,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: LAWAIH_TOKENS.shadowMd,
-            zIndex: Z_LAYERS.cardOverlay,
+            color: LAWAIH_TOKENS.textPrimary,
+            fontSize: 14,
+            fontWeight: 600,
+            lineHeight: 1.3,
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+            wordBreak: 'break-word',
           }}
         >
-          <Ionicons name="play" size={16} color={LAWAIH_TOKENS.accentOnPrimary} style={{ marginLeft: 2 }} />
+          {tag.label}
+        </span>
+      </button>
+    );
+  };
+
+  const renderReleaseCard = (rel: Release) => {
+    const artUri = rel.cover_url || rel.creator?.avatar_url || null;
+    const typeLabel = RELEASE_TYPE_LABELS[rel.release_type] || 'Release';
+    const dateLabel = formatReleaseDateLabel(rel.published_at, rel.release_year);
+    const metaRow = [typeLabel, dateLabel].filter(Boolean).join(' · ');
+    const attribution = rel.creator?.name || 'Taffarus';
+    const isPlayingRel = playingReleaseSlug === rel.slug;
+
+    return (
+      <div
+        key={rel.id || rel.slug}
+        data-testid="explore-release-card"
+        className="lawaih-borderless-card"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          textAlign: getUiTextAlign(),
+          minWidth: 0,
+        }}
+      >
+        <div
+          style={{
+            position: 'relative',
+            width: '100%',
+            aspectRatio: '1 / 1',
+            borderRadius: 8,
+            overflow: 'hidden',
+            marginBottom: 10,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+          }}
+        >
+          <button
+            type="button"
+            aria-label={`Open ${rel.title}`}
+            onClick={() => onNavigate(`/release/${encodeURIComponent(rel.slug)}`)}
+            style={{
+              width: '100%',
+              height: '100%',
+              padding: 0,
+              border: 'none',
+              background: 'transparent',
+              cursor: 'pointer',
+              display: 'block',
+            }}
+          >
+            {artUri ? (
+              <SmartArtwork
+                uri={artUri}
+                title={rel.title}
+                subtitle={rel.creator?.name}
+                categoryHint={
+                  rel.release_type === 'mushaf'
+                    ? 'quran'
+                    : rel.release_type === 'series'
+                    ? 'bayans'
+                    : 'naats'
+                }
+                size={180}
+                fill
+                borderRadius={8}
+              />
+            ) : (
+              <ReleaseFallbackCover release={rel} />
+            )}
+          </button>
+          <button
+            type="button"
+            data-testid="release-play-button"
+            aria-label={`Play ${rel.title}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              void handlePlayRelease(rel);
+            }}
+            className="encore-card-fab play-btn"
+            style={{
+              position: 'absolute',
+              right: 10,
+              bottom: 10,
+              width: 40,
+              height: 40,
+              borderRadius: '50%',
+              border: 'none',
+              backgroundColor: LAWAIH_TOKENS.accentPrimary,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: LAWAIH_TOKENS.shadowMd,
+              zIndex: Z_LAYERS.cardOverlay,
+              cursor: isPlayingRel ? 'wait' : 'pointer',
+            }}
+          >
+            <Ionicons
+              name={isPlayingRel ? 'hourglass-outline' : 'play'}
+              size={16}
+              color={LAWAIH_TOKENS.accentOnPrimary}
+              style={{ marginLeft: isPlayingRel ? 0 : 2 }}
+              aria-hidden={true}
+            />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate(`/release/${encodeURIComponent(rel.slug)}`)}
+          style={{
+            background: 'transparent',
+            border: 'none',
+            padding: 0,
+            margin: 0,
+            textAlign: getUiTextAlign(),
+            cursor: 'pointer',
+            width: '100%',
+          }}
+        >
+          <div
+            dir={getUiTextDir()}
+            style={{
+              color: LAWAIH_TOKENS.textHeading,
+              fontSize: 14,
+              fontWeight: 600,
+              lineHeight: 1.3,
+              textAlign: getUiTextAlign(),
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              width: '100%',
+            }}
+          >
+            <bdi style={{ unicodeBidi: 'isolate' }}>{rel.title}</bdi>
+          </div>
+        </button>
+        <div
+          dir={getUiTextDir()}
+          style={{
+            color: LAWAIH_TOKENS.textSecondary,
+            fontSize: 12,
+            marginTop: 3,
+            textAlign: getUiTextAlign(),
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            width: '100%',
+          }}
+        >
+          <bdi style={{ unicodeBidi: 'isolate' }}>{attribution}</bdi>
+        </div>
+        <div
+          style={{
+            ...TABULAR_NUMS_STYLE,
+            color: LAWAIH_TOKENS.textSubdued,
+            fontSize: 12,
+            marginTop: 2,
+            textAlign: getUiTextAlign(),
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            width: '100%',
+          }}
+        >
+          {metaRow}
         </div>
       </div>
-      <div
-        dir={getUiTextDir()}
-        style={{
-          color: LAWAIH_TOKENS.textHeading,
-          fontSize: 14,
-          fontWeight: 600,
-          lineHeight: 1.3,
-          textAlign: getUiTextAlign(),
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-          width: '100%',
-        }}
-      >
-        <bdi style={{ unicodeBidi: 'isolate' }}>{rel.title}</bdi>
-      </div>
-      <div
-        dir={getUiTextDir()}
-        style={{
-          color: LAWAIH_TOKENS.textSubdued,
-          fontSize: 12,
-          marginTop: 4,
-          textAlign: getUiTextAlign(),
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          width: '100%',
-        }}
-      >
-        <bdi style={{ unicodeBidi: 'isolate' }}>
-          {RELEASE_TYPE_LABELS[rel.release_type] || 'Release'}
-          {rel.creator?.name ? ` · ${rel.creator.name}` : ''}
-        </bdi>
-      </div>
-    </button>
-  );
+    );
+  };
 
   // ==========================================================================
   // VIEW 1: EXPLORE HOME (/explore)
@@ -371,120 +594,66 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     return (
       <div style={{ minHeight: '100%', backgroundColor: LAWAIH_TOKENS.bgCanvas, padding: pagePadding }}>
         <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-          <h1
-            style={{
-              margin: '0 0 20px',
-              color: LAWAIH_TOKENS.textHeading,
-              fontSize: isDesktop ? 32 : 24,
-              fontWeight: 600,
-              letterSpacing: -0.5,
-            }}
-          >
-            Explore
-          </h1>
-
-          {/* Clean Unboxed Top Entry Cards (4 discovery shortcuts — Tadabbur lives in Sidebar) */}
           <div
-            data-testid="explore-shortcut-grid"
             style={{
-              display: 'grid',
-              gridTemplateColumns:
-                width >= 1024
-                  ? 'repeat(4, minmax(0, 1fr))'
-                  : width >= 640
-                  ? 'repeat(2, minmax(0, 1fr))'
-                  : '1fr',
-              gap: 16,
-              marginBottom: 32,
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              marginBottom: 16,
             }}
           >
-            {[
-              {
-                title: 'New releases',
-                path: '/explore/new-releases',
-                soon: false,
-              },
-              {
-                title: 'Charts',
-                path: '/explore/charts',
-                soon: false,
-              },
-              {
-                title: 'Moods & genres',
-                path: '/explore/moods',
-                soon: false,
-              },
-              {
-                title: 'Courses',
-                path: '/courses',
-                soon: true,
-              },
-            ].map((card) => (
-              <button
-                key={card.path}
-                type="button"
-                data-testid="explore-shortcut-card"
-                onClick={() => onNavigate(card.path)}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                  minHeight: 56,
-                  height: '100%',
-                  padding: '14px 16px',
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  borderRadius: 12,
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  minWidth: 0,
-                  boxSizing: 'border-box',
-                  transition: 'background-color 120ms ease, border-color 120ms ease',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurfaceHover;
-                  e.currentTarget.style.borderColor = LAWAIH_TOKENS.borderHover;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurface;
-                  e.currentTarget.style.borderColor = LAWAIH_TOKENS.borderSubtle;
-                }}
-              >
-                <span
+            <h1
+              style={{
+                margin: 0,
+                color: LAWAIH_TOKENS.textHeading,
+                fontSize: isDesktop ? 32 : 24,
+                fontWeight: 600,
+                letterSpacing: -0.5,
+              }}
+            >
+              Explore
+            </h1>
+
+            {/* Compressed Section Navigation Strip (keeps playable releases above the fold on mobile) */}
+            <nav
+              aria-label="Explore sections"
+              data-testid="explore-shortcut-grid"
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              {[
+                { title: 'New releases', path: '/explore/new-releases' },
+                { title: 'Charts', path: '/explore/charts' },
+                { title: 'Moods & genres', path: '/explore/moods' },
+              ].map((link) => (
+                <button
+                  key={link.path}
+                  type="button"
+                  data-testid="explore-shortcut-card"
+                  onClick={() => onNavigate(link.path)}
                   style={{
+                    minHeight: 36,
+                    padding: '6px 14px',
+                    borderRadius: 9999,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                     color: LAWAIH_TOKENS.textPrimary,
-                    fontSize: 16,
+                    fontSize: 13,
                     fontWeight: 600,
-                    letterSpacing: '-0.015em',
+                    cursor: 'pointer',
                     whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    minWidth: 0,
-                    flex: 1,
                   }}
                 >
-                  {card.title}
-                </span>
-                {card.soon ? (
-                  <span
-                    style={{
-                      padding: '2px 8px',
-                      borderRadius: 9999,
-                      backgroundColor: LAWAIH_TOKENS.bgSurface,
-                      border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
-                      color: LAWAIH_TOKENS.accentPrimary,
-                      fontSize: 11,
-                      fontWeight: 600,
-                      flexShrink: 0,
-                    }}
-                  >
-                    Soon
-                  </span>
-                ) : null}
-              </button>
-            ))}
+                  {link.title}
+                </button>
+              ))}
+            </nav>
           </div>
 
           {/* Section: New Albums, Mushafs & Lecture Series */}
@@ -638,7 +807,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
           {/* Section: Books */}
           {books.length > 0 ? (
-            <section>
+            <section style={{ marginBottom: 32 }}>
               <div
                 style={{
                   display: 'flex',
@@ -761,6 +930,50 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </div>
             </section>
           ) : null}
+
+          {/* Courses Waitlist Link (placed below available content per S02) */}
+          <section
+            aria-label="Courses waitlist"
+            data-testid="explore-courses-waitlist"
+            style={{
+              borderRadius: 12,
+              backgroundColor: LAWAIH_TOKENS.bgSurface,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              padding: '16px 18px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <div>
+              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 600 }}>
+                Courses
+              </h2>
+              <div style={{ marginTop: 4, color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
+                Structured classes are in preparation. Get an email when courses open.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('/courses')}
+              style={{
+                minHeight: 40,
+                padding: '0 16px',
+                borderRadius: 9999,
+                border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                backgroundColor: 'transparent',
+                color: LAWAIH_TOKENS.textPrimary,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Get email updates
+            </button>
+          </section>
         </div>
       </div>
     );
@@ -1165,16 +1378,101 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </div>
           </div>
 
-          {/* Chart Body */}
-          <div
-            style={{
-              backgroundColor: LAWAIH_TOKENS.bgElevated,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              borderRadius: 12,
-              overflow: 'hidden',
-            }}
-          >
-            {chartsLoading ? (
+          {/* Chart Scope, Update Time & Plain Ranking Explanation */}
+          {(() => {
+            const scopeToDescribe = chartDisplayedScope || {
+              period: chartPeriod,
+              country: chartCountry,
+              type: chartType,
+            };
+            const scopeCountryLabel =
+              chartCountries.find((c) => c.code === scopeToDescribe.country)?.label ||
+              scopeToDescribe.country;
+            const requestedCountryLabel =
+              chartCountries.find((c) => c.code === chartCountry)?.label || chartCountry;
+            const periodLabel =
+              scopeToDescribe.period.charAt(0).toUpperCase() + scopeToDescribe.period.slice(1);
+            const typeLabel =
+              scopeToDescribe.type === 'creators' ? 'Top creators' : 'Top 100 tracks';
+            const updatedLabel = formatChartTimestamp(chartComputedAt);
+            const hasExistingItems =
+              chartType === 'tracks'
+                ? chartTrackItems.length > 0
+                : chartCreatorItems.length > 0;
+            const isShowingStaleScope =
+              chartsLoading &&
+              chartDisplayedScope &&
+              (chartDisplayedScope.period !== chartPeriod ||
+                chartDisplayedScope.country !== chartCountry ||
+                chartDisplayedScope.type !== chartType);
+
+            return (
+              <>
+                <div
+                  data-testid="explore-charts-meta"
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    marginBottom: 12,
+                    color: LAWAIH_TOKENS.textSecondary,
+                    fontSize: 13,
+                  }}
+                >
+                  <span>
+                    Scope: <strong style={{ color: LAWAIH_TOKENS.textPrimary }}>{scopeCountryLabel} · {periodLabel} · {typeLabel}</strong>
+                    {updatedLabel ? ` · Updated ${updatedLabel}` : ''}
+                  </span>
+                  <span>Ranked by verified completions and listener reach.</span>
+                </div>
+
+                {isShowingStaleScope ? (
+                  <div
+                    role="status"
+                    data-testid="explore-charts-updating"
+                    style={{
+                      marginBottom: 12,
+                      padding: '10px 14px',
+                      borderRadius: 10,
+                      backgroundColor: LAWAIH_TOKENS.bgSurface,
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      color: LAWAIH_TOKENS.textPrimary,
+                      fontSize: 13,
+                    }}
+                  >
+                    Updating chart for {requestedCountryLabel} · {chartPeriod} · {chartType === 'creators' ? 'Top creators' : 'Top 100 tracks'}. Showing last completed {scopeCountryLabel} · {scopeToDescribe.period} chart below.
+                  </div>
+                ) : chartsError ? (
+                  <div
+                    role="alert"
+                    style={{
+                      marginBottom: 12,
+                      padding: '10px 14px',
+                      borderRadius: 10,
+                      backgroundColor: LAWAIH_TOKENS.bgSurface,
+                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      color: LAWAIH_TOKENS.stateDanger,
+                      fontSize: 13,
+                    }}
+                  >
+                    {chartsError}
+                  </div>
+                ) : null}
+
+                {/* Chart Body (keeps last completed chart visible while changing filters) */}
+                <div
+                  style={{
+                    backgroundColor: LAWAIH_TOKENS.bgElevated,
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    borderRadius: 12,
+                    overflow: 'hidden',
+                    opacity: isShowingStaleScope ? 0.72 : 1,
+                    transition: 'opacity 150ms ease',
+                  }}
+                >
+                  {chartsLoading && !hasExistingItems ? (
               <div
                 data-testid="explore-charts-skeleton"
                 style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}
@@ -1416,7 +1714,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 );
               })
             )}
-          </div>
+                </div>
+              </>
+            );
+          })()}
         </div>
       </div>
     );
@@ -1426,9 +1727,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   // VIEW 4: ALL MOODS & GENRES (/explore/moods)
   // ==========================================================================
   if (mode === 'moods') {
-    const groups: { title: string; items: ExploreTag[] }[] = [
-      { title: 'Moods & spiritual states', items: groupedTags.mood },
-      { title: 'Islamic occasions', items: groupedTags.occasion },
+    const groups: { title: string; note?: string; items: ExploreTag[] }[] = [
+      {
+        title: 'Listening goals',
+        note: 'Choose a focus or spiritual state for your session.',
+        items: groupedTags.mood,
+      },
+      {
+        title: 'Islamic occasions',
+        note: 'Recordings organized for specific days and seasons.',
+        items: groupedTags.occasion,
+      },
       { title: 'Genres & categories', items: groupedTags.genre },
       { title: 'Languages', items: groupedTags.language },
     ];
@@ -1438,14 +1747,21 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           {renderBreadcrumb('Moods & genres')}
           <h1 style={{ margin: '0 0 24px', color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 600 }}>
-            Moods & genres
+            Moods &amp; genres
           </h1>
 
           {groups.map((grp) => (
             <section key={grp.title} style={{ marginBottom: 28 }}>
-              <h2 style={{ margin: '0 0 12px', color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: 600 }}>
+              <h2 style={{ margin: '0 0 4px', color: LAWAIH_TOKENS.textPrimary, fontSize: 18, fontWeight: 600 }}>
                 {grp.title}
               </h2>
+              {grp.note ? (
+                <p style={{ margin: '0 0 12px', color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
+                  {grp.note}
+                </p>
+              ) : (
+                <div style={{ marginBottom: 12 }} />
+              )}
               <div
                 style={{
                   display: 'grid',

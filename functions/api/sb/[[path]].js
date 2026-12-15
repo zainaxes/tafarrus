@@ -1,4 +1,4 @@
-import { handleCorsPreflight, withCors } from '../../_cors.js';
+import { enforceStrictCors, handleCorsPreflight, withCors } from '../../_cors.js';
 
 const SUPABASE_ORIGIN = 'https://nnfziizfwyicqfddckyk.supabase.co';
 
@@ -64,11 +64,17 @@ function validateSupabasePath(rawPath) {
  * DNS resolver drops direct TLS connections to *.supabase.co.
  */
 export async function onRequest(context) {
-  const { request, params } = context;
+  const { request, env, params } = context;
 
   if (request.method === 'OPTIONS') {
-    return handleCorsPreflight(request);
+    return handleCorsPreflight(request, env);
   }
+
+  const corsRejection = enforceStrictCors(request, env, {
+    isAuthenticated: true,
+    rejectDisallowedOnAllMethods: true,
+  });
+  if (corsRejection) return corsRejection;
 
   const incomingUrl = new URL(request.url);
   const rawSegments = Array.isArray(params?.path)

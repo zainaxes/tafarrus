@@ -29,6 +29,7 @@ export interface MasailCardProps {
 const URDU_STYLE_BASE: React.CSSProperties = {
   fontFamily: MASAIL_URDU_FONT,
   fontWeight: 400,
+  fontSynthesis: 'none',
   letterSpacing: 0,
   wordSpacing: '0.06em',
   fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
@@ -39,6 +40,7 @@ const URDU_STYLE_BASE: React.CSSProperties = {
 const ARABIC_STYLE_BASE: React.CSSProperties = {
   fontFamily: MASAIL_ARABIC_FONT,
   fontWeight: 400,
+  fontSynthesis: 'none',
   letterSpacing: 0,
   fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
   paddingBlock: 2,
