@@ -1,15 +1,8 @@
-import type { LyricsPayload } from '../services/lyricsService';
 import type { LamhatClip } from '../services/phase2Service';
 import { isCapacitorNative, isTauriDesktop } from '../platform/detect';
 import { buildShortShareMeta } from '../utils/clipTitleFormat';
 
-export type ExportJobStatus =
-  | 'queued'
-  | 'fetching'
-  | 'rendering'
-  | 'saving'
-  | 'ready'
-  | 'error';
+export type ExportJobStatus = 'queued' | 'fetching' | 'rendering' | 'saving' | 'ready' | 'error';
 
 export interface ExportJob {
   clipId: string;
@@ -20,8 +13,6 @@ export interface ExportJob {
   blob?: Blob;
   filename?: string;
   mimeType?: string;
-  isImageFallback?: boolean;
-  isWebmFallback?: boolean;
   error?: string;
   savedNativePath?: string;
   shareTitle?: string;
@@ -34,10 +25,6 @@ export interface EnqueueExportOptions {
   audioUrl: string;
   backdropVideoUrl?: string | null;
   backdropPosterUrl?: string | null;
-  lyrics?: LyricsPayload | null;
-  activeCaption?: string | null;
-  showTranslation?: boolean;
-  translationLang?: string;
   audioCtx?: AudioContext | null;
   mode: 'share' | 'download';
   autoTriggerIfOnClips?: () => boolean;
@@ -74,9 +61,11 @@ export function dismissExportJob(clipId: string) {
 
 async function acquireWakeLock(): Promise<{ release: () => Promise<void> } | null> {
   if (typeof navigator === 'undefined') return null;
-  const wl = (navigator as unknown as {
-    wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
-  }).wakeLock;
+  const wl = (
+    navigator as unknown as {
+      wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+    }
+  ).wakeLock;
   if (!wl?.request) return null;
   try {
     return await wl.request('screen');
@@ -101,7 +90,11 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
   const clipId = opts.clip.clip_id || opts.clip.track_id;
   if (!clipId) return;
   const existingStatus = jobs.get(clipId)?.status;
-  if (existingStatus === 'fetching' || existingStatus === 'rendering' || existingStatus === 'saving') {
+  if (
+    existingStatus === 'fetching' ||
+    existingStatus === 'rendering' ||
+    existingStatus === 'saving'
+  ) {
     return;
   }
 
@@ -134,19 +127,30 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
   updateJob({ status: 'fetching', progress: 0.04, error: undefined, mode: opts.mode });
 
   const wakeLock = await acquireWakeLock();
-  const capPlugins = (window as unknown as {
-    Capacitor?: {
-      Plugins?: {
-        LawaihExport?: {
-          startForeground?: (o: { title: string; progress: number }) => Promise<void>;
-          updateProgress?: (o: { title: string; progress: number }) => Promise<void>;
-          saveToMovies?: (o: { base64: string; filename: string; title: string }) => Promise<{ uri?: string }>;
-          shareVideo?: (o: { uri: string; title?: string; text?: string }) => Promise<void>;
-          stopForeground?: () => Promise<void>;
+  const capPlugins = (
+    window as unknown as {
+      Capacitor?: {
+        Plugins?: {
+          LawaihExport?: {
+            startForeground?: (o: { title: string; progress: number }) => Promise<void>;
+            updateProgress?: (o: { title: string; progress: number }) => Promise<void>;
+            saveToMovies?: (o: {
+              base64: string;
+              filename: string;
+              title: string;
+            }) => Promise<{ uri?: string }>;
+            shareVideo?: (o: {
+              uri: string;
+              mimeType: string;
+              title?: string;
+              text?: string;
+            }) => Promise<void>;
+            stopForeground?: () => Promise<void>;
+          };
         };
       };
-    };
-  }).Capacitor?.Plugins;
+    }
+  ).Capacitor?.Plugins;
 
   if (isCapacitorNative() && capPlugins?.LawaihExport?.startForeground) {
     capPlugins.LawaihExport.startForeground({ title: shortTitle, progress: 5 }).catch(() => {});
@@ -156,89 +160,31 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
     const fastMod = await import('./clipExporter');
     const legacyMod = await import('../utils/lamhatVideoExporter');
 
-    let result: {
-      blob: Blob;
-      filename: string;
-      mimeType: string;
-      isWebmFallback?: boolean;
-      isImageFallback?: boolean;
-    };
     const onProgress = (ratio: number) => {
       const pct = Math.round(ratio * 100);
       updateJob({ status: 'rendering', progress: ratio });
       if (isCapacitorNative() && capPlugins?.LawaihExport?.updateProgress) {
-        capPlugins.LawaihExport.updateProgress({ title: shortTitle, progress: pct }).catch(() => {});
+        capPlugins.LawaihExport.updateProgress({ title: shortTitle, progress: pct }).catch(
+          () => {}
+        );
       }
     };
 
-    let primaryErr: unknown = null;
-    if (fastMod.supportsWebCodecsMp4()) {
-      try {
-        result = await fastMod.exportFastWebCodecsMp4({
-          ...opts,
-          onProgress,
-          signal: ctrl.signal,
-        });
-      } catch (err) {
-        if (ctrl.signal.aborted) throw err;
-        primaryErr = err;
-        try {
-          result = await legacyMod.exportLamhatClipVideo({
-            ...opts,
-            onProgress,
-            signal: ctrl.signal,
-          });
-        } catch (fallbackErr) {
-          if (ctrl.signal.aborted) throw fallbackErr;
-          try {
-            result = await legacyMod.exportQuoteCardPng({
-              clip: opts.clip,
-              backdropPosterUrl: opts.backdropPosterUrl,
-              lyrics: opts.lyrics,
-              activeCaption: opts.activeCaption,
-              showTranslation: opts.showTranslation,
-              translationLang: opts.translationLang,
-            });
-          } catch {
-            throw fallbackErr || primaryErr;
-          }
-        }
-      }
-    } else {
-      try {
-        result = await legacyMod.exportLamhatClipVideo({
-          ...opts,
-          onProgress,
-          signal: ctrl.signal,
-        });
-      } catch (fallbackErr) {
-        if (ctrl.signal.aborted) throw fallbackErr;
-        try {
-          result = await legacyMod.exportQuoteCardPng({
-            clip: opts.clip,
-            backdropPosterUrl: opts.backdropPosterUrl,
-            lyrics: opts.lyrics,
-            activeCaption: opts.activeCaption,
-            showTranslation: opts.showTranslation,
-            translationLang: opts.translationLang,
-          });
-        } catch {
-          throw fallbackErr;
-        }
-      }
-    }
+    const input = { ...opts, onProgress, signal: ctrl.signal };
+    const record = () => legacyMod.exportLamhatClipVideo(input);
+    const result = fastMod.supportsWebCodecsMp4()
+      ? await fastMod.exportFastWebCodecsMp4(input).catch((err) => {
+          if (ctrl.signal.aborted) throw err;
+          return record();
+        })
+      : await record();
 
     updateJob({ status: 'saving', progress: 0.98 });
-
-    const cleanMime = legacyMod.normalizeShareMimeType(
-      result.mimeType || result.blob.type,
-      result.isImageFallback ? 'image/png' : 'video/mp4'
-    );
-    const cleanBlob =
-      result.blob.type === cleanMime ? result.blob : new Blob([result.blob], { type: cleanMime });
+    const cleanMime = legacyMod.normalizeShareMimeType(result.mimeType);
+    const cleanBlob = result.blob;
 
     // Platform-specific background save guarantees
-    if (isCapacitorNative() && capPlugins?.LawaihExport?.saveToMovies && !result.isImageFallback) {
+    if (isCapacitorNative() && capPlugins?.LawaihExport?.saveToMovies) {
       const base64 = await blobToBase64(cleanBlob);
       const saved = await capPlugins.LawaihExport.saveToMovies({
         base64,
@@ -252,13 +198,12 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
         blob: cleanBlob,
         filename: result.filename,
         mimeType: cleanMime,
-        isImageFallback: result.isImageFallback,
-        isWebmFallback: false,
         savedNativePath: savedUri,
       });
       if (opts.mode === 'share' && capPlugins.LawaihExport.shareVideo && saved?.uri) {
         await capPlugins.LawaihExport.shareVideo({
           uri: saved.uri,
+          mimeType: cleanMime,
           title: shareTitle,
           text: shareText,
         }).catch(() => {});
@@ -270,7 +215,9 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
       try {
         const fsMod = await import('@tauri-apps/plugin-fs');
         const bytes = new Uint8Array(await cleanBlob.arrayBuffer());
-        await fsMod.mkdir('Taffarus', { baseDir: fsMod.BaseDirectory.Download, recursive: true }).catch(() => {});
+        await fsMod
+          .mkdir('Taffarus', { baseDir: fsMod.BaseDirectory.Download, recursive: true })
+          .catch(() => {});
         await fsMod.writeFile(`Taffarus/${result.filename}`, bytes, {
           baseDir: fsMod.BaseDirectory.Download,
         });
@@ -280,8 +227,6 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
           blob: cleanBlob,
           filename: result.filename,
           mimeType: cleanMime,
-          isImageFallback: result.isImageFallback,
-          isWebmFallback: false,
           savedNativePath: `Downloads/Taffarus/${result.filename}`,
         });
         return;
@@ -296,8 +241,6 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
       blob: cleanBlob,
       filename: result.filename,
       mimeType: cleanMime,
-      isImageFallback: result.isImageFallback,
-      isWebmFallback: false,
     });
 
     // On Web: download mode can trigger <a download> immediately;
@@ -320,10 +263,7 @@ export async function enqueueBackgroundClipExport(opts: EnqueueExportOptions): P
   } finally {
     controllers.delete(clipId);
     wakeLock?.release().catch(() => {});
-    if (
-      opts.audioCtx &&
-      opts.audioCtx.state !== 'closed'
-    ) {
+    if (opts.audioCtx && opts.audioCtx.state !== 'closed') {
       opts.audioCtx.close().catch(() => {});
     }
   }

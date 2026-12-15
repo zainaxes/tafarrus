@@ -3288,14 +3288,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     [activeIndex, clips, onClose, onHandoffToFullTrack, playTrack]
   );
 
-  // Lazy-imported 9:16 video / quote-card exporter (0 KB until user clicks Share/Download)
+  // Lazy-imported 9:16 video exporter (0 KB until user clicks Share/Download)
   const runVirtualClipExport = useCallback(
     async (clip: LamhatClip, mode: 'share' | 'download') => {
       if (exportState) return;
-      const srcUrl =
-        Platform.OS === 'web' && clip.track_id
-          ? `/api/stream/${encodeURIComponent(clip.track_id)}`
-          : clip.r2_audio_url || clip.audio_url;
+      const srcUrl = clip.track_id
+        ? `${getApiOrigin()}/api/stream/${encodeURIComponent(clip.track_id)}`
+        : clip.r2_audio_url || clip.audio_url;
       if (!srcUrl) {
         showToast('No audio source available for export');
         return;
@@ -3307,18 +3306,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
 
       const slideIdx = clips.findIndex((c) => (c.clip_id || c.track_id) === (clip.clip_id || clip.track_id));
       const bd = slideIdx >= 0 ? resolvedBackdrops[slideIdx] : undefined;
-      const clipLyrics =
-        resolveLyricsForTrack(
-          lyricsByKey,
-          clip.track_id,
-          requestedTransLang,
-          activeClipWindow.startSec,
-          activeClipWindow.endSec,
-          clip.duration_sec
-        ) || null;
-      const caption = clipLyrics?.lines?.[0]?.text || clip.caption_preview;
-
-      showToast(mode === 'share' ? 'Preparing 9:16 MP4 to share…' : 'Preparing 9:16 MP4…');
+      showToast(mode === 'share' ? 'Preparing 9:16 video to share…' : 'Preparing 9:16 video…');
       enqueueBackgroundClipExport({
         clip: {
           ...clip,
@@ -3327,11 +3315,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         },
         audioUrl: srcUrl,
         backdropVideoUrl: bd?.item?.url || null,
-        backdropPosterUrl: bd?.item?.posterUrl || clip.artwork_url,
-        lyrics: clipLyrics,
-        activeCaption: caption,
-        showTranslation: translationLang !== 'off',
-        translationLang: effectiveLyricsLang,
+        backdropPosterUrl: bd?.item?.posterUrl || null,
         audioCtx: unlockedAudioCtx,
         mode,
         autoTriggerIfOnClips: () =>
@@ -3344,13 +3328,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
       activeClipWindow.endSec,
       activeClipWindow.startSec,
       clips,
-      effectiveLyricsLang,
       exportState,
-      lyricsByKey,
-      requestedTransLang,
       resolvedBackdrops,
       showToast,
-      translationLang,
     ]
   );
 
@@ -3924,8 +3904,6 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               <span style={{ whiteSpace: 'nowrap' }}>
                 {activeExportJob.savedNativePath
                   ? `Saved · ${activeExportJob.savedNativePath}`
-                  : activeExportJob.isImageFallback
-                  ? 'Quote card ready'
                   : 'Clip ready'}
               </span>
               {activeExportJob.blob && activeExportJob.filename ? (
@@ -3944,9 +3922,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       } else if (outcome === 'unsupported') {
                         // Never silently trigger a download when Share is tapped
                         showToast(
-                          activeExportJob.isImageFallback
-                            ? 'Direct file share unavailable. Tap Save PNG.'
-                            : 'Direct video share unavailable. Tap Save MP4.'
+                          'Direct video share unavailable. Tap Save video.'
                         );
                       }
                     }}
@@ -3962,7 +3938,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {activeExportJob.isImageFallback ? 'Share card' : 'Share video'}
+                    Share video
                   </button>
                   <button
                     type="button"
@@ -3983,7 +3959,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {activeExportJob.isImageFallback ? 'Save PNG' : 'Save MP4'}
+                    Save video
                   </button>
                 </>
               ) : null}
@@ -4029,7 +4005,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           ) : (
             <>
               <span style={TABULAR_NUMS_STYLE}>
-                Preparing 9:16 MP4 · {Math.round(Math.max(0, Math.min(1, activeExportJob.progress)) * 100)}%
+                Preparing 9:16 video · {Math.round(Math.max(0, Math.min(1, activeExportJob.progress)) * 100)}%
               </span>
               <button
                 type="button"

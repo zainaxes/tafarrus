@@ -342,7 +342,7 @@ public class LawaihNativePlugins {
             String filename = call.getString("filename", "taffarus-clip.mp4");
             String title = call.getString("title", "Taffarus Clip");
             if (base64 == null || base64.isEmpty()) {
-                call.reject("Missing MP4 payload");
+                call.reject("Missing video payload");
                 return;
             }
             try {
@@ -351,7 +351,8 @@ public class LawaihNativePlugins {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     android.content.ContentValues values = new android.content.ContentValues();
                     values.put(android.provider.MediaStore.Video.Media.DISPLAY_NAME, filename);
-                    values.put(android.provider.MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+                    values.put(android.provider.MediaStore.Video.Media.MIME_TYPE,
+                            filename.endsWith(".webm") ? "video/webm" : "video/mp4");
                     values.put(
                         android.provider.MediaStore.Video.Media.RELATIVE_PATH,
                         android.os.Environment.DIRECTORY_MOVIES + "/Taffarus"
@@ -413,7 +414,7 @@ public class LawaihNativePlugins {
                     );
                 }
                 Intent intent = new Intent(Intent.ACTION_SEND);
-                intent.setType("video/mp4");
+                intent.setType(call.getString("mimeType", "video/mp4"));
                 intent.putExtra(Intent.EXTRA_STREAM, shareUri);
                 if (title != null && !title.isEmpty()) {
                     intent.putExtra(Intent.EXTRA_SUBJECT, title);

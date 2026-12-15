@@ -970,7 +970,7 @@ function buildMarketingNotFoundResponse(method) {
   <title>404 — Page Not Found | Taffarus</title>
   <meta name="robots" content="noindex, follow" />
   <meta name="theme-color" content="#162424" />
-  <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/logo-mark.png" />
   <link rel="stylesheet" href="/marketing/assets/marketing.css" />
 </head>
 <body>

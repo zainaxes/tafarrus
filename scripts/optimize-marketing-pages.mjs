@@ -155,7 +155,7 @@ for (const relPage of MARKETING_PAGES) {
   if (!html.includes('rel="manifest"')) {
     html = html.replace(
       /<\/head>/i,
-      '  <link rel="manifest" href="/manifest.json" />\n  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />\n  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />\n</head>'
+      '  <link rel="manifest" href="/manifest.json" />\n  <link rel="icon" type="image/png" sizes="512x512" href="/logo-mark.png" />\n  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />\n</head>'
     );
   }
 

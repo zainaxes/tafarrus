@@ -1,9 +1,7 @@
-import type { LyricsPayload } from '../services/lyricsService';
 import type { LamhatClip } from '../services/phase2Service';
 import { buildShortClipFilename } from '../utils/clipTitleFormat';
 import {
   drawClipFrame,
-  ensureClipFontsLoaded,
   toImageCorsUrl,
   toSameOriginOrCorsUrl,
 } from './clipFrameRenderer';
@@ -13,10 +11,6 @@ export interface FastExportInput {
   audioUrl: string;
   backdropVideoUrl?: string | null;
   backdropPosterUrl?: string | null;
-  lyrics?: LyricsPayload | null;
-  activeCaption?: string | null;
-  showTranslation?: boolean;
-  translationLang?: string;
   audioCtx?: AudioContext | null;
   onProgress?: (ratio: number) => void;
   signal?: AbortSignal;
@@ -543,10 +537,6 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
     audioUrl,
     backdropVideoUrl,
     backdropPosterUrl,
-    lyrics,
-    activeCaption,
-    showTranslation = true,
-    translationLang,
     audioCtx: providedAudioCtx,
     onProgress,
     signal,
@@ -557,14 +547,18 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
   const FPS = 30;
   const FRAME_DURATION_US = Math.round(1_000_000 / FPS);
   const clipStart = Math.max(0, Number(clip.clip_start_sec) || 0);
-  const rawEnd = Math.max(clipStart + 15, Number(clip.clip_end_sec) || clipStart + 20);
-  const durationSec = Math.min(25, Math.max(15, rawEnd - clipStart));
+  const rawEnd = Number(clip.clip_end_sec) || clipStart + 15;
+  const durationSec = Math.min(57, Math.max(3, rawEnd - clipStart));
   const totalFrames = Math.round(durationSec * FPS);
 
   onProgress?.(0.05);
 
-  const [videoConfig, audioResult, bgPosterBitmap, logoBitmap] = await Promise.all([
+  // Check both encoders before fetching or decoding a potentially hour-long track.
+  const [videoConfig] = await Promise.all([
     selectSupportedVideoConfig(W, H, FPS, 3_000_000),
+    selectSupportedAacAudioConfig(2, 48_000),
+  ]);
+  const [audioResult, bgPosterBitmap, logoBitmap] = await Promise.all([
     decodeClipAudioSlice({
       audioUrl,
       clipStart,
@@ -575,7 +569,6 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
     }),
     fetchImageBitmap(backdropPosterUrl, signal),
     fetchImageBitmap('/logo-mark.png', signal),
-    ensureClipFontsLoaded({ clip, lyrics, activeCaption, translationLang }),
   ]);
 
   if (signal?.aborted) throw new Error('Export cancelled');
@@ -693,7 +686,7 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
       if (signal?.aborted) throw new Error('Export cancelled');
       if (encoderError) throw encoderError;
       const elapsedSec = f / FPS;
-      if (bgVideoEl) {
+      if (bgVideoEl && !bgVideoEl.error) {
         const targetBgTime = elapsedSec % bgDur;
         if (Math.abs(bgVideoEl.currentTime - targetBgTime) > 0.04) {
           bgVideoEl.currentTime = targetBgTime;
@@ -711,17 +704,10 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
         ctx,
         W,
         H,
-        clip,
-        clipTimeSec: clipStart + elapsedSec,
-        elapsedSec,
-        renderDurationSec: durationSec,
+        progress: f / totalFrames,
         backdropVideo: bgVideoEl,
         backdropPosterImg: bgPosterBitmap,
         logoImg: logoBitmap,
-        lyrics,
-        activeCaption,
-        showTranslation,
-        translationLang,
       });
 
       const vf = new VideoFrame(canvas, {

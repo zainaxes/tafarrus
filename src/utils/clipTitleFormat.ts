@@ -158,7 +158,7 @@ export function formatShortClipTitle(
  */
 export function buildShortClipFilename(
   rawTitle?: string | null,
-  ext: 'mp4' | 'png' = 'mp4',
+  ext: 'mp4' | 'webm' = 'mp4',
   reciterName?: string | null,
   maxSlugLen = 24
 ): string {
