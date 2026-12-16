@@ -95,7 +95,9 @@ export function readDualLanguages(
   if (store) {
     try {
       const unifiedRaw =
-        store.getItem('tafarrus_lang_prefs_v1') || store.getItem('lawaih_lang_prefs_v1');
+        store.getItem('taffarus_lang_prefs_v1') ||
+        store.getItem('tafarrus_lang_prefs_v1') ||
+        store.getItem('lawaih_lang_prefs_v1');
       if (unifiedRaw) {
         const parsed = JSON.parse(unifiedRaw);
         if (typeof parsed?.appLanguage === 'string' && parsed.appLanguage.trim()) {

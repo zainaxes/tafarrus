@@ -20,6 +20,8 @@ import { Track } from '../../types/catalog';
 import { SmartArtwork } from '../SmartArtwork';
 import { EqualizerBars } from './EqualizerBars';
 import { canDownloadTrack } from '../../utils/trackCapabilities';
+import type { TrafficSource } from '../../../shared/telemetry';
+import { useImpressionTracker } from '../../telemetry/useImpressionTracker';
 
 interface EncoreTrackRowProps {
   track: Track;
@@ -27,6 +29,7 @@ interface EncoreTrackRowProps {
   queue?: Track[];
   showCategory?: boolean;
   compact?: boolean;
+  trafficSource?: TrafficSource;
   onPress?: () => void;
   onScholarPress?: (slug: string) => void;
   onTrackLinkPress?: (track: Track) => void;
@@ -39,6 +42,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
   queue,
   showCategory = false,
   compact = false,
+  trafficSource = 'home_browse',
   onPress,
   onScholarPress,
   onTrackLinkPress,
@@ -55,6 +59,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
     toggleLike,
   } = useLawaih();
 
+  const { ref: impressionRef, onTrackClick } = useImpressionTracker(track.id, trafficSource);
   const isActive = playback.currentTrack?.id === track.id;
   const isPlayingThis = isActive && playback.isPlaying;
   const isLiked = likedTrackIds.includes(track.id);
@@ -62,6 +67,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
   const dlProgress = downloadProgress[track.id];
 
   const handleRowPlay = () => {
+    onTrackClick();
     if (onPress) {
       onPress();
       return;
@@ -84,6 +90,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
 
     return (
       <div
+        ref={impressionRef}
         className="encore-track-row"
         role="row"
         onClick={handleRowPlay}

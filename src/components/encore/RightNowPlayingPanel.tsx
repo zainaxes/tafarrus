@@ -10,6 +10,14 @@ import { AyahSegment } from '../../types/catalog';
 import { SmartArtwork } from '../SmartArtwork';
 import { getCanonicalScholarAvatar } from '../../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
+import { creatorSupabase } from '../../services/creatorService';
+import {
+  ConcurrentBadge,
+  LiveCounter,
+  ShareSheet,
+  TrackCommentsSection,
+  useTrackRealtimeCounters,
+} from '../social';
 
 interface RightNowPlayingPanelProps {
   mode: 'now-playing' | 'queue';
@@ -66,6 +74,9 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
   const [ayahs, setAyahs] = useState<AyahSegment[]>([]);
   const [syncedLines, setSyncedLines] = useState<SyncedLyricLine[]>([]);
   const [mushafLang, setMushafLang] = useState<'ur' | 'en'>('ur');
+  const [shareSheetOpen, setShareSheetOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const track = playback.currentTrack;
   const surahNum = track ? detectSurahNumber(track) : null;
   const effectiveDurationMs =
@@ -74,6 +85,22 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
       : track && track.duration_sec > 0
       ? track.duration_sec * 1000
       : 0;
+
+  useTrackRealtimeCounters(track?.id ?? null);
+
+  useEffect(() => {
+    let active = true;
+    creatorSupabase.auth.getSession().then(({ data }) => {
+      if (active) setCurrentUserId(data.session?.user?.id ?? null);
+    });
+    const { data: sub } = creatorSupabase.auth.onAuthStateChange((_ev, s) => {
+      if (active) setCurrentUserId(s?.user?.id ?? null);
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     return mediaEngine.subscribeRecentlyPlayed(setRecentHistory);
@@ -796,7 +823,22 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+              <button
+                type="button"
+                aria-label="Share track"
+                onClick={() => setShareSheetOpen(true)}
+                className="encore-icon-hover"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 8,
+                  cursor: 'pointer',
+                  color: ENCORE.textSecondary,
+                }}
+              >
+                <Ionicons name="share-social-outline" size={18} color="currentColor" />
+              </button>
               <button
                 type="button"
                 aria-label="Copy track link"
@@ -831,6 +873,61 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               </button>
             </div>
           </div>
+
+          {/* Live Presence & Real-Time Engagement Counters */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 10,
+              marginTop: 10,
+              paddingBottom: 10,
+              borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+            }}
+          >
+            <ConcurrentBadge trackId={track.id} joinPresence={playback.isPlaying} />
+            <LiveCounter trackId={track.id} metric="views" suffix="views" />
+            <span style={{ color: ENCORE.textSubdued, fontSize: 11 }}>·</span>
+            <LiveCounter trackId={track.id} metric="likes" suffix="likes" />
+            <button
+              type="button"
+              onClick={() => setCommentsOpen((v) => !v)}
+              style={{
+                marginLeft: 'auto',
+                background: 'transparent',
+                border: `1px solid ${ENCORE.borderSubtle}`,
+                borderRadius: 6,
+                padding: '3px 8px',
+                color: commentsOpen ? ENCORE.textPrimary : ENCORE.textSecondary,
+                fontSize: 11,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {commentsOpen ? 'Hide comments' : 'Comments'}
+            </button>
+          </div>
+
+          {commentsOpen ? (
+            <div style={{ marginTop: 12 }}>
+              <TrackCommentsSection
+                trackId={track.id}
+                currentUserId={currentUserId}
+                onSeekToSecond={(sec) => seekTo(sec * 1000)}
+              />
+            </div>
+          ) : null}
+
+          <ShareSheet
+            visible={shareSheetOpen}
+            trackId={track.id}
+            trackTitle={track.title}
+            creatorName={track.reciter?.name || 'Taffarus'}
+            currentSeconds={Math.floor((playback.positionMillis || 0) / 1000)}
+            trafficSource="direct"
+            onClose={() => setShareSheetOpen(false)}
+          />
 
           {/* Synced Mushaf Card (for Quran tracks) */}
           {surahNum ? (

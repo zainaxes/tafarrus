@@ -88,9 +88,6 @@ const BlendView = lazyWithRetry(() =>
 const RecapStories = lazyWithRetry(() =>
   import('./RecapStories').then((m) => ({ default: m.RecapStories }))
 );
-const StudioApp = lazyWithRetry(() =>
-  import('../studio/StudioApp').then((m) => ({ default: m.StudioApp }))
-);
 const LawaihPlusModal = lazyWithRetry(() =>
   import('./LawaihPlusModal').then((m) => ({ default: m.LawaihPlusModal }))
 );
@@ -1560,8 +1557,6 @@ const AppShellInner: React.FC = () => {
         return <BlendView key={route.token} inviteToken={route.token} onNavigate={router.navigate} />;
       case 'recap':
         return <RecapStories initialPeriod={route.period} onNavigate={router.navigate} />;
-      case 'studio':
-        return <StudioApp subPath={route.subPath} onNavigate={router.navigate} />;
       case 'download':
         return <DownloadPage onNavigate={router.navigate} />;
       case 'admin_mlops':
@@ -1672,13 +1667,19 @@ const AppShellInner: React.FC = () => {
       );
     }
 
-    if (router.route.name === 'creators') {
+    if (router.route.name === 'creators' || router.route.name === 'studio') {
+      const portalSubPath =
+        router.route.name === 'studio'
+          ? !router.route.subPath || router.route.subPath === '/'
+            ? '/dashboard'
+            : router.route.subPath
+          : router.route.subPath;
       return (
         <React.Suspense
           fallback={<div style={{ minHeight: '100dvh', backgroundColor: ENCORE.bgBlack }} />}
         >
           <CreatorPortalApp
-            subPath={router.route.subPath}
+            subPath={portalSubPath}
             onNavigateAppPath={router.navigate}
           />
         </React.Suspense>

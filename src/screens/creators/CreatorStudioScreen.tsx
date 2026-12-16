@@ -28,7 +28,22 @@ import {
   uploadMediaViaEdgeFunction,
 } from '../../services/creatorService';
 import { ImageCropModal } from '../../components/ImageCropModal';
+import { NotificationCenter } from '../../components/NotificationCenter';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
+import type { StudioDateRange } from '../../../shared/telemetry';
+import {
+  fetchStudioAudience,
+  fetchStudioOverview,
+  type StudioAudiencePayload,
+  type StudioOverviewPayload,
+} from '../../studio/studioApi';
+import { getStudioPalette, type StudioThemeMode } from '../../studio/studioTheme';
+import { downloadAnalyticsExport } from '../../studio/utils/exportAnalytics';
+import { OverviewPage } from '../../studio/pages/OverviewPage';
+import { ContentManagerPage } from '../../studio/pages/ContentManagerPage';
+import { TrackAnalyticsPage } from '../../studio/pages/TrackAnalyticsPage';
+import { AudiencePage } from '../../studio/pages/AudiencePage';
+import { CommunityPage } from '../../studio/pages/CommunityPage';
 
 import {
   AUDIO_CATEGORIES,
@@ -41,8 +56,17 @@ import {
 
 export type { StudioSection };
 
+const STUDIO_RANGES: Array<{ value: StudioDateRange; label: string }> = [
+  { value: '7d', label: 'Last 7 days' },
+  { value: '28d', label: 'Last 28 days' },
+  { value: '90d', label: 'Last 90 days' },
+  { value: '365d', label: 'Last 365 days' },
+  { value: 'lifetime', label: 'Lifetime' },
+];
+
 interface CreatorStudioScreenProps {
   section: StudioSection;
+  analyticsTrackId?: string | null;
   session: Session;
   profile: CreatorProfile;
   onProfileUpdated: (updated: CreatorProfile) => void;
@@ -52,6 +76,7 @@ interface CreatorStudioScreenProps {
 
 export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
   section,
+  analyticsTrackId = null,
   session,
   profile,
   onProfileUpdated,
@@ -79,9 +104,95 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
     setLoadingUploads(false);
   }, [profile.id]);
 
+  const [studioRange, setStudioRange] = useState<StudioDateRange>(() => {
+    if (typeof window !== 'undefined') {
+      const r = new URLSearchParams(window.location.search).get('range') as StudioDateRange | null;
+      if (r && STUDIO_RANGES.some((item) => item.value === r)) return r;
+    }
+    return '28d';
+  });
+  const [studioTheme, setStudioTheme] = useState<StudioThemeMode>(() => {
+    try {
+      const stored =
+        typeof window !== 'undefined' ? window.localStorage.getItem('taffarus_studio_theme') : null;
+      return stored === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+  const studioPalette = useMemo(() => getStudioPalette(studioTheme), [studioTheme]);
+
+  const [overviewData, setOverviewData] = useState<StudioOverviewPayload | null>(null);
+  const [overviewLoading, setOverviewLoading] = useState(false);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
+
+  const [audienceData, setAudienceData] = useState<StudioAudiencePayload | null>(null);
+  const [audienceLoading, setAudienceLoading] = useState(false);
+  const [audienceError, setAudienceError] = useState<string | null>(null);
+  const [contentViewMode, setContentViewMode] = useState<'analytics' | 'catalog'>('analytics');
+
+  const handleStudioRangeChange = useCallback((nextRange: StudioDateRange) => {
+    setStudioRange(nextRange);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('range', nextRange);
+      window.history.replaceState(null, '', `${url.pathname}${url.search}`);
+    }
+  }, []);
+
+  const toggleStudioTheme = useCallback(() => {
+    setStudioTheme((prev) => {
+      const next: StudioThemeMode = prev === 'dark' ? 'light' : 'dark';
+      try {
+        window.localStorage.setItem('taffarus_studio_theme', next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const loadStudioOverview = useCallback(async () => {
+    if (!session?.access_token) return;
+    setOverviewLoading(true);
+    setOverviewError(null);
+    const res = await fetchStudioOverview(session.access_token, studioRange);
+    if (!res.ok || !res.data) {
+      setOverviewError(res.error || 'Could not load real-time analytics overview');
+    } else {
+      setOverviewData(res.data);
+    }
+    setOverviewLoading(false);
+  }, [session?.access_token, studioRange]);
+
+  const loadStudioAudience = useCallback(async () => {
+    if (!session?.access_token) return;
+    setAudienceLoading(true);
+    setAudienceError(null);
+    const res = await fetchStudioAudience(session.access_token, studioRange);
+    if (!res.ok || !res.data) {
+      setAudienceError(res.error || 'Could not load audience analytics');
+    } else {
+      setAudienceData(res.data);
+    }
+    setAudienceLoading(false);
+  }, [session?.access_token, studioRange]);
+
   useEffect(() => {
     loadUploads();
   }, [loadUploads]);
+
+  useEffect(() => {
+    if (section === 'dashboard' || section === 'analytics') {
+      void loadStudioOverview();
+    }
+  }, [section, loadStudioOverview]);
+
+  useEffect(() => {
+    if (section === 'audience') {
+      void loadStudioAudience();
+    }
+  }, [section, loadStudioAudience]);
 
   useEffect(() => {
     let active = true;
@@ -551,10 +662,33 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
 
   const navItems: Array<{ id: StudioSection; label: string; icon: any; path: string }> = [
     { id: 'dashboard', label: 'Overview', icon: 'grid-outline', path: '/dashboard' },
+    { id: 'content', label: 'Content', icon: 'albums-outline', path: '/content' },
+    { id: 'analytics', label: 'Analytics', icon: 'bar-chart-outline', path: '/analytics' },
+    { id: 'audience', label: 'Audience', icon: 'people-outline', path: '/audience' },
+    { id: 'community', label: 'Community', icon: 'chatbubbles-outline', path: '/community' },
     { id: 'upload', label: 'Upload', icon: 'cloud-upload-outline', path: '/upload' },
-    { id: 'content', label: 'My content', icon: 'albums-outline', path: '/content' },
     { id: 'profile', label: 'Profile', icon: 'person-circle-outline', path: '/profile' },
   ];
+
+  const isAnalyticsSection =
+    section === 'dashboard' ||
+    section === 'content' ||
+    section === 'analytics' ||
+    section === 'audience' ||
+    section === 'community';
+
+  const openTrackAnalytics = useCallback(
+    (trackId: string) => {
+      onNavigateCreator(`/analytics/track/${encodeURIComponent(trackId)}`);
+    },
+    [onNavigateCreator]
+  );
+
+  const openPublicTrack = useCallback((trackId: string) => {
+    if (typeof window !== 'undefined') {
+      window.location.assign(buildMainSiteHref(`/track/${encodeURIComponent(trackId)}`));
+    }
+  }, []);
 
   return (
     <div
@@ -895,9 +1029,141 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
           </div>
         ) : null}
 
-        {/* ==================== DASHBOARD ==================== */}
+        {/* Creator Studio Analytics Utility Bar (Date Range, Export, Notifications, Theme) */}
+        {isAnalyticsSection ? (
+          <div
+            data-testid="creator-studio-analytics-toolbar"
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+              marginBottom: 20,
+              padding: '10px 14px',
+              borderRadius: 8,
+              backgroundColor: studioPalette.surface1,
+              border: `1px solid ${studioPalette.border}`,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: studioPalette.textSecondary,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                }}
+              >
+                Taffarus Creator Analytics
+              </span>
+              <select
+                aria-label="Analytics date range"
+                value={studioRange}
+                onChange={(e) => handleStudioRangeChange(e.target.value as StudioDateRange)}
+                style={{
+                  height: 32,
+                  padding: '0 10px',
+                  borderRadius: 6,
+                  border: `1px solid ${studioPalette.border}`,
+                  backgroundColor: studioPalette.surface2,
+                  color: studioPalette.textPrimary,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {STUDIO_RANGES.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                aria-label="Export CSV"
+                onClick={() =>
+                  downloadAnalyticsExport('csv', {
+                    range: studioRange,
+                    overview: overviewData,
+                    audience: audienceData,
+                  })
+                }
+                style={{
+                  height: 32,
+                  padding: '0 10px',
+                  borderRadius: 6,
+                  border: `1px solid ${studioPalette.border}`,
+                  backgroundColor: studioPalette.surface2,
+                  color: studioPalette.textPrimary,
+                  fontSize: 12,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                Export CSV
+              </button>
+              <button
+                type="button"
+                aria-label="Export JSON"
+                onClick={() =>
+                  downloadAnalyticsExport('json', {
+                    range: studioRange,
+                    overview: overviewData,
+                    audience: audienceData,
+                  })
+                }
+                style={{
+                  height: 32,
+                  padding: '0 10px',
+                  borderRadius: 6,
+                  border: `1px solid ${studioPalette.border}`,
+                  backgroundColor: studioPalette.surface2,
+                  color: studioPalette.textSecondary,
+                  fontSize: 12,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                JSON
+              </button>
+              <NotificationCenter
+                userId={profile.id}
+                palette={studioPalette}
+                onNavigate={(p) => {
+                  if (p === '/studio/community') onNavigateCreator('/community');
+                  else if (typeof window !== 'undefined') window.location.assign(buildMainSiteHref(p));
+                }}
+              />
+              <button
+                type="button"
+                aria-label="Switch Studio analytics theme"
+                onClick={toggleStudioTheme}
+                style={{
+                  height: 32,
+                  padding: '0 10px',
+                  borderRadius: 6,
+                  border: `1px solid ${studioPalette.border}`,
+                  backgroundColor: studioPalette.surface2,
+                  color: studioPalette.textPrimary,
+                  fontSize: 12,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                {studioTheme === 'dark' ? 'Light' : 'Dark'}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {/* ==================== DASHBOARD (REAL-TIME OVERVIEW) ==================== */}
         {section === 'dashboard' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
               <div>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
@@ -969,7 +1235,20 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               </div>
             </div>
 
-            {/* KPI Strip */}
+            {/* Real-Time Monochrome Studio Overview (60m/48h Pulse, KPIs, Comparison Chart, Top Tracks) */}
+            <div data-testid="creator-studio-overview-analytics">
+              <OverviewPage
+                palette={studioPalette}
+                creatorId={profile.id}
+                data={overviewData}
+                loading={overviewLoading}
+                error={overviewError}
+                onRetry={() => void loadStudioOverview()}
+                onOpenTrackAnalytics={openTrackAnalytics}
+              />
+            </div>
+
+            {/* Catalog & Daily Quota Strip */}
             <div
               style={{
                 display: 'grid',
@@ -1933,20 +2212,64 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         {section === 'content' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-              <h1 style={{ margin: 0, fontSize: 32, fontWeight: 700, letterSpacing: '-0.02em' }}>
-                My content
-              </h1>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <h1 style={{ margin: 0, fontSize: 28, fontWeight: 700, letterSpacing: '-0.02em' }}>
+                  My content
+                </h1>
+                <div
+                  role="tablist"
+                  aria-label="Content view mode"
+                  style={{
+                    display: 'inline-flex',
+                    backgroundColor: studioPalette.surface1,
+                    border: `1px solid ${studioPalette.border}`,
+                    borderRadius: 8,
+                    padding: 2,
+                  }}
+                >
+                  {(
+                    [
+                      { id: 'analytics', label: 'Track Analytics Table' },
+                      { id: 'catalog', label: `Releases & Sunni Kutub (${tracks.length + books.length})` },
+                    ] as const
+                  ).map((mode) => {
+                    const active = contentViewMode === mode.id;
+                    return (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setContentViewMode(mode.id)}
+                        style={{
+                          height: 30,
+                          padding: '0 12px',
+                          borderRadius: 6,
+                          border: 'none',
+                          backgroundColor: active ? studioPalette.surface2 : 'transparent',
+                          color: active ? studioPalette.textPrimary : studioPalette.textSecondary,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {mode.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => onNavigateCreator('/upload')}
                 style={{
-                  height: 42,
+                  height: 40,
                   padding: '0 20px',
                   borderRadius: 9999,
                   border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -1954,6 +2277,21 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 + New upload
               </button>
             </div>
+
+            {contentViewMode === 'analytics' ? (
+              <div data-testid="creator-studio-content-analytics">
+                <ContentManagerPage
+                  palette={studioPalette}
+                  creatorId={profile.id}
+                  accessToken={session.access_token}
+                  onOpenTrackAnalytics={openTrackAnalytics}
+                  onOpenPublicTrack={openPublicTrack}
+                />
+              </div>
+            ) : null}
+
+            {contentViewMode === 'catalog' ? (
+            <>
 
             {contentNotice ? (
               <div
@@ -2377,6 +2715,114 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 </form>
               </div>
             ) : null}
+            </>
+            ) : null}
+          </div>
+        ) : null}
+
+        {/* ==================== TRACK ANALYTICS ==================== */}
+        {section === 'analytics' ? (
+          <div data-testid="creator-studio-track-analytics" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {analyticsTrackId ? (
+              <TrackAnalyticsPage
+                palette={studioPalette}
+                trackId={analyticsTrackId}
+                creatorId={profile.id}
+                accessToken={session.access_token}
+                initialRange={studioRange}
+                onBack={() => onNavigateCreator('/analytics')}
+              />
+            ) : (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                  <div>
+                    <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>
+                      Deep Track Analytics
+                    </h1>
+                    <div style={{ fontSize: 13, color: studioPalette.textSecondary, marginTop: 4 }}>
+                      Select any track below to inspect its 100-bucket retention curve, replay spikes, CTR funnel, and geo breakdown.
+                    </div>
+                  </div>
+                </div>
+
+                {tracks.length > 0 ? (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: isDesktop ? 'repeat(2, minmax(0, 1fr))' : '1fr',
+                      gap: 10,
+                    }}
+                  >
+                    {tracks.slice(0, 12).map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => openTrackAnalytics(t.id)}
+                        style={{
+                          padding: '12px 14px',
+                          borderRadius: 8,
+                          border: `1px solid ${studioPalette.border}`,
+                          backgroundColor: studioPalette.surface1,
+                          color: studioPalette.textPrimary,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 12,
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {t.title}
+                          </div>
+                          <div style={{ fontSize: 11, color: studioPalette.textSecondary, marginTop: 2 }}>
+                            {t.album_or_collection || t.status || 'Audio'} · {t.language || 'Arabic/Urdu'}
+                          </div>
+                        </div>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: studioPalette.accent, flexShrink: 0 }}>
+                          Inspect →
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+
+                <OverviewPage
+                  palette={studioPalette}
+                  creatorId={profile.id}
+                  data={overviewData}
+                  loading={overviewLoading}
+                  error={overviewError}
+                  onRetry={() => void loadStudioOverview()}
+                  onOpenTrackAnalytics={openTrackAnalytics}
+                />
+              </>
+            )}
+          </div>
+        ) : null}
+
+        {/* ==================== AUDIENCE INSIGHTS ==================== */}
+        {section === 'audience' ? (
+          <div data-testid="creator-studio-audience-analytics">
+            <AudiencePage
+              palette={studioPalette}
+              data={audienceData}
+              loading={audienceLoading}
+              error={audienceError}
+              onRetry={() => void loadStudioAudience()}
+            />
+          </div>
+        ) : null}
+
+        {/* ==================== COMMUNITY MODERATION ==================== */}
+        {section === 'community' ? (
+          <div data-testid="creator-studio-community-inbox">
+            <CommunityPage
+              palette={studioPalette}
+              creatorId={profile.id}
+              onOpenTrackAnalytics={openTrackAnalytics}
+            />
           </div>
         ) : null}
 
@@ -2670,37 +3116,39 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             backgroundColor: ENCORE.bgVoid,
             borderTop: `1px solid ${ENCORE.borderSubtle}`,
             display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
+            gridTemplateColumns: 'repeat(5, 1fr)',
             zIndex: Z_INDEX.PLAYER_BAR,
           }}
         >
-          {navItems.map((item) => {
-            const active = section === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={active ? 'page' : undefined}
-                onClick={() => onNavigateCreator(item.path)}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 4,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                <Ionicons name={item.icon} size={20} color="currentColor" aria-hidden={true} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+          {navItems
+            .filter((item) => ['dashboard', 'content', 'analytics', 'audience', 'upload'].includes(item.id))
+            .map((item) => {
+              const active = section === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => onNavigateCreator(item.path)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 4,
+                    fontSize: 10,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Ionicons name={item.icon} size={19} color="currentColor" aria-hidden={true} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
         </nav>
       ) : null}
       <ImageCropModal

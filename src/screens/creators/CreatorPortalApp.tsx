@@ -120,7 +120,19 @@ const ROUTE_META: Record<string, { title: string; desc: string }> = {
   },
   '/content': {
     title: 'My Content — Taffarus for Creators',
-    desc: 'Edit metadata or remove your published Taffarus releases.',
+    desc: 'Edit metadata, monitor CTR and retention, or remove your published Taffarus releases.',
+  },
+  '/analytics': {
+    title: 'Track Analytics — Taffarus for Creators',
+    desc: 'Real-time views, watch time, retention curves, traffic sources, and geo analytics.',
+  },
+  '/audience': {
+    title: 'Audience Insights — Taffarus for Creators',
+    desc: 'Returning vs new listeners, active hours heatmap, and country-to-city audience breakdown.',
+  },
+  '/community': {
+    title: 'Community & Comments — Taffarus for Creators',
+    desc: 'Moderate listener comments, reply, pin, heart, and manage blocked users.',
   },
   '/profile': {
     title: 'Public Profile — Taffarus for Creators',
@@ -204,7 +216,11 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
   // Dynamic <title>, <meta name="description">, canonical, OG & robots for Creator Portal routes
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    const key = normalizedSub.startsWith('/admin') ? '/admin' : normalizedSub;
+    const key = normalizedSub.startsWith('/admin')
+      ? '/admin'
+      : normalizedSub.startsWith('/analytics')
+        ? '/analytics'
+        : normalizedSub;
     const meta = ROUTE_META[key] || ROUTE_META['/'];
     document.title = meta.title;
     const descEl = document.querySelector('meta[name="description"]');
@@ -279,6 +295,10 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
     normalizedSub === '/auth/callback' ||
     normalizedSub === '/upload' ||
     normalizedSub === '/content' ||
+    normalizedSub === '/analytics' ||
+    normalizedSub.startsWith('/analytics/track/') ||
+    normalizedSub === '/audience' ||
+    normalizedSub === '/community' ||
     normalizedSub === '/profile';
 
   const isAdminRoute =
@@ -621,6 +641,10 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
         );
       }
 
+      const analyticsTrackId = normalizedSub.startsWith('/analytics/track/')
+        ? decodeURIComponent(normalizedSub.slice('/analytics/track/'.length).split('/')[0] || '') || null
+        : null;
+
       const sectionMap: Record<string, StudioSection> = {
         '/dashboard': 'dashboard',
         '/studio': 'dashboard',
@@ -628,11 +652,19 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
         '/auth/callback': 'dashboard',
         '/upload': 'upload',
         '/content': 'content',
+        '/analytics': 'analytics',
+        '/audience': 'audience',
+        '/community': 'community',
         '/profile': 'profile',
       };
+      const resolvedSection: StudioSection = analyticsTrackId
+        ? 'analytics'
+        : sectionMap[normalizedSub] || 'dashboard';
+
       return (
         <CreatorStudioScreen
-          section={sectionMap[normalizedSub] || 'dashboard'}
+          section={resolvedSection}
+          analyticsTrackId={analyticsTrackId}
           session={session}
           profile={profile}
           onProfileUpdated={setProfile}

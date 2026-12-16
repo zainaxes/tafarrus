@@ -1038,7 +1038,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           style={{
             position: 'sticky',
             top: 0,
-            zIndex: Z_INDEX.STICKY_HEADER,
+            zIndex: Z_INDEX.STICKY_SUBHEADER,
             backgroundColor: ENCORE.bgCanvas,
             borderBottom: `1px solid ${ENCORE.borderSubtle}`,
             paddingTop: isDesktop ? 12 : 8,

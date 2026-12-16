@@ -595,7 +595,7 @@ test('Adversarial Gate: 20 parallel like/telemetry abuse requests & IDOR/CORS/Ca
   }
 });
 
-test('Placement Constraint Audit: Analytics & Studio live strictly in Profile / Studio routes, ZERO on HomeScreen', () => {
+test('Placement & Regression Audit: Analytics live strictly in Creator Studio (never Home or Web Player Profile), z-index overlap fixed, social & impressions wired', () => {
   const homeSrc = fs.readFileSync(path.join(ROOT, 'src/screens/HomeScreen.tsx'), 'utf8');
   const forbiddenInHome = [
     'StudioApp',
@@ -613,9 +613,40 @@ test('Placement Constraint Audit: Analytics & Studio live strictly in Profile / 
       `HomeScreen.tsx must NOT contain analytics/studio symbol: ${token}`
     );
   }
+  assert.ok(
+    homeSrc.includes('zIndex: Z_INDEX.STICKY_SUBHEADER'),
+    'HomeScreen sticky category strip must use Z_INDEX.STICKY_SUBHEADER so it never overlaps header dropdowns'
+  );
 
   const profileSrc = fs.readFileSync(path.join(ROOT, 'src/pages/ProfilePage.tsx'), 'utf8');
-  assert.ok(profileSrc.includes('StudioApp'), 'ProfilePage.tsx must host StudioApp');
-  assert.ok(profileSrc.includes('NotificationCenter'), 'ProfilePage.tsx must host NotificationCenter');
-  assert.ok(profileSrc.includes('profile-studio-analytics-panel'), 'ProfilePage.tsx must expose Analytics & Studio tab');
+  assert.equal(profileSrc.includes('StudioApp'), false, 'Web player ProfilePage.tsx must NOT embed StudioApp analytics');
+  assert.equal(profileSrc.includes('profile-studio-analytics-panel'), false, 'Web player ProfilePage.tsx must NOT render embedded analytics panel');
+  assert.ok(profileSrc.includes("buildCreatorHref('/dashboard')"), 'ProfilePage.tsx must link to dedicated Creator Studio');
+
+  const creatorStudioSrc = fs.readFileSync(path.join(ROOT, 'src/screens/creators/CreatorStudioScreen.tsx'), 'utf8');
+  for (const symbol of ['OverviewPage', 'ContentManagerPage', 'TrackAnalyticsPage', 'AudiencePage', 'CommunityPage', 'NotificationCenter']) {
+    assert.ok(creatorStudioSrc.includes(symbol), `CreatorStudioScreen.tsx must host ${symbol}`);
+  }
+
+  const creatorPortalSrc = fs.readFileSync(path.join(ROOT, 'src/screens/creators/CreatorPortalApp.tsx'), 'utf8');
+  for (const route of ["'/analytics'", "'/audience'", "'/community'", "'/analytics/track/'"]) {
+    assert.ok(creatorPortalSrc.includes(route), `CreatorPortalApp.tsx must route ${route}`);
+  }
+
+  const topBarSrc = fs.readFileSync(path.join(ROOT, 'src/components/encore/GlobalTopBar.tsx'), 'utf8');
+  assert.ok(
+    topBarSrc.includes('isProfileOpen ? Z_INDEX.POPOVER_MENU : Z_INDEX.STICKY_HEADER'),
+    'GlobalTopBar must elevate zIndex to POPOVER_MENU when profile dropdown is open'
+  );
+
+  const compactGridSrc = fs.readFileSync(path.join(ROOT, 'src/components/CompactTrackGrid.tsx'), 'utf8');
+  assert.ok(compactGridSrc.includes('useImpressionTracker'), 'CompactTrackGrid must wire Phase 3 impression tracking');
+
+  const trackRowSrc = fs.readFileSync(path.join(ROOT, 'src/components/encore/EncoreTrackRow.tsx'), 'utf8');
+  assert.ok(trackRowSrc.includes('useImpressionTracker'), 'EncoreTrackRow must wire Phase 3 impression tracking');
+
+  const rightPanelSrc = fs.readFileSync(path.join(ROOT, 'src/components/encore/RightNowPlayingPanel.tsx'), 'utf8');
+  for (const sym of ['ConcurrentBadge', 'LiveCounter', 'ShareSheet', 'TrackCommentsSection']) {
+    assert.ok(rightPanelSrc.includes(sym), `RightNowPlayingPanel must wire ${sym}`);
+  }
 });

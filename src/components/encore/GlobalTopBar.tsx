@@ -6,6 +6,7 @@ import { getPlatform, isTauriDesktop } from '../../platform/detect';
 import { useVoiceSearch } from '../../hooks/useVoiceSearch';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 import { ThemeToggle } from './ThemeToggle';
+import { buildCreatorHref } from '../../services/creatorService';
 
 const LAWAIH_MARK_NATIVE = require('../../assets/images/lawaih-logo.png');
 
@@ -187,6 +188,33 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
             <div style={{ fontSize: 13, fontWeight: 600 }}>Upload</div>
           </button>
 
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="profile-menu-creator-studio"
+            onClick={() => {
+              onClose();
+              onNavigate?.(buildCreatorHref('/dashboard'));
+            }}
+            className="encore-sidebar-row"
+            style={{
+              width: '100%',
+              padding: '8px 12px',
+              borderRadius: 4,
+              border: 'none',
+              background: 'transparent',
+              color: ENCORE.textPrimary,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              textAlign: 'left',
+              cursor: 'pointer',
+            }}
+          >
+            <Ionicons name="analytics-outline" size={17} color={ENCORE.textPrimary} aria-hidden={true} />
+            <div style={{ fontSize: 13, fontWeight: 600 }}>Creator Studio</div>
+          </button>
+
           {!isSignedIn ? (
             <>
               <button
@@ -266,7 +294,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 }}
               >
                 <Ionicons name="person-circle-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
-                <div style={{ fontSize: 13, fontWeight: 600 }}>Profile &amp; studio</div>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Profile</div>
               </button>
 
               <div style={{ height: 1, backgroundColor: ENCORE.borderSubtle, margin: '4px 8px' }} />
@@ -353,7 +381,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 }}
               >
                 <Ionicons name="person-circle-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
-                <div style={{ fontSize: 13, fontWeight: 600 }}>Profile &amp; studio</div>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Profile</div>
               </button>
 
               <button
@@ -576,7 +604,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
         flexShrink: 0,
         gap: 12,
         position: 'relative',
-        zIndex: Z_INDEX.STICKY_HEADER,
+        zIndex: isProfileOpen ? Z_INDEX.POPOVER_MENU : Z_INDEX.STICKY_HEADER,
       }}
     >
       {/* Left Zone: Brand Logo + History Arrows (< >) */}

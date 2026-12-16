@@ -29,6 +29,14 @@ import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { Z_INDEX } from '../theme/zIndex';
 import { canDownloadTrack } from '../utils/trackCapabilities';
+import { creatorSupabase } from '../services/creatorService';
+import {
+  ConcurrentBadge,
+  LiveCounter,
+  ShareSheet,
+  TrackCommentsSection,
+  useTrackRealtimeCounters,
+} from '../components/social';
 
 interface CollectionScreenProps {
   mode: 'collection' | 'playlist' | 'track';
@@ -53,6 +61,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
     isCatalogLoading,
     playback,
     playTrack,
+    seekTo,
     togglePlayPause,
     playlists,
     renamePlaylist,
@@ -70,6 +79,24 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState('');
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [shareSheetOpen, setShareSheetOpen] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  useTrackRealtimeCounters(mode === 'track' ? slugOrId : null);
+
+  useEffect(() => {
+    let active = true;
+    creatorSupabase.auth.getSession().then(({ data }) => {
+      if (active) setCurrentUserId(data.session?.user?.id ?? null);
+    });
+    const { data: sub } = creatorSupabase.auth.onAuthStateChange((_ev, s) => {
+      if (active) setCurrentUserId(s?.user?.id ?? null);
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     if (!deleteConfirmOpen || Platform.OS !== 'web') return;
@@ -837,7 +864,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
               style={{
                 position: 'sticky',
                 top: 0,
-                zIndex: Z_INDEX.STICKY_HEADER,
+                zIndex: Z_INDEX.STICKY_SUBHEADER,
                 backgroundColor: ENCORE.bgBase,
                 height: 36,
                 padding: '0 16px',
@@ -944,6 +971,85 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
               />
             ))
           )}
+
+          {mode === 'track' && resolved.primaryTrack ? (
+            <section
+              data-testid="track-detail-social-section"
+              style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 14 }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 12,
+                  padding: '10px 14px',
+                  borderRadius: 8,
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
+                  border: `1px solid ${ENCORE.borderSubtle}`,
+                }}
+              >
+                <ConcurrentBadge
+                  trackId={resolved.primaryTrack.id}
+                  joinPresence={playback.currentTrack?.id === resolved.primaryTrack.id && playback.isPlaying}
+                />
+                <LiveCounter trackId={resolved.primaryTrack.id} metric="views" suffix="views" />
+                <span style={{ color: ENCORE.textSubdued, fontSize: 12 }}>·</span>
+                <LiveCounter trackId={resolved.primaryTrack.id} metric="likes" suffix="likes" />
+                <span style={{ color: ENCORE.textSubdued, fontSize: 12 }}>·</span>
+                <LiveCounter trackId={resolved.primaryTrack.id} metric="shares" suffix="shares" />
+                <button
+                  type="button"
+                  onClick={() => setShareSheetOpen(true)}
+                  style={{
+                    marginLeft: 'auto',
+                    height: 30,
+                    padding: '0 12px',
+                    borderRadius: 6,
+                    border: `1px solid ${ENCORE.borderStrong}`,
+                    backgroundColor: ENCORE.bgSurface,
+                    color: ENCORE.textPrimary,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <Ionicons name="share-social-outline" size={14} color="currentColor" />
+                  <span>Share</span>
+                </button>
+              </div>
+
+              <TrackCommentsSection
+                trackId={resolved.primaryTrack.id}
+                currentUserId={currentUserId}
+                onSeekToSecond={(sec) => {
+                  if (playback.currentTrack?.id === resolved.primaryTrack?.id) {
+                    seekTo(sec * 1000);
+                  } else {
+                    playTrack(resolved.primaryTrack!, filteredTracks);
+                    window.setTimeout(() => seekTo(sec * 1000), 350);
+                  }
+                }}
+              />
+
+              <ShareSheet
+                visible={shareSheetOpen}
+                trackId={resolved.primaryTrack.id}
+                trackTitle={resolved.primaryTrack.title}
+                creatorName={resolved.primaryTrack.reciter?.name || 'Taffarus'}
+                currentSeconds={
+                  playback.currentTrack?.id === resolved.primaryTrack.id
+                    ? Math.floor((playback.positionMillis || 0) / 1000)
+                    : 0
+                }
+                trafficSource="direct"
+                onClose={() => setShareSheetOpen(false)}
+              />
+            </section>
+          ) : null}
 
           {mode === 'track' && resolved.collectionTitle && resolved.fromCollectionTracks.length > 0 ? (
             <section style={{ marginTop: 32 }}>

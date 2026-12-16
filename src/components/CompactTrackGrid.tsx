@@ -7,6 +7,8 @@ import { formatDuration } from '../utils/formatDuration';
 import { getUiTextAlign, getUiTextDir } from '../constants/encoreTheme';
 import { SmartArtwork } from './SmartArtwork';
 import { EqualizerBars } from './encore/EqualizerBars';
+import type { TrafficSource } from '../../shared/telemetry';
+import { useImpressionTracker } from '../telemetry/useImpressionTracker';
 
 interface CompactTrackGridProps {
   title: string;
@@ -14,8 +16,24 @@ interface CompactTrackGridProps {
   loading?: boolean;
   showRank?: boolean;
   categoryHint?: string;
+  trafficSource?: TrafficSource;
   currentTrackId?: string | null;
   isPlaying: boolean;
+  onPlayTrack: (track: Track, queue: Track[]) => void;
+  onOpenMenu: (track: Track, coords?: { x: number; y: number }) => void;
+}
+
+interface TrackedCompactRowProps {
+  track: Track;
+  idx: number;
+  tracks: Track[];
+  showRank: boolean;
+  categoryHint?: string;
+  trafficSource: TrafficSource;
+  currentTrackId?: string | null;
+  isPlaying: boolean;
+  uiDir: 'ltr' | 'rtl';
+  uiAlign: 'left' | 'right';
   onPlayTrack: (track: Track, queue: Track[]) => void;
   onOpenMenu: (track: Track, coords?: { x: number; y: number }) => void;
 }
@@ -28,12 +46,219 @@ function formatPlaysLabel(playCount?: number | null): string | null {
   return `${Math.round(n)} plays`;
 }
 
+const TrackedCompactRow: React.FC<TrackedCompactRowProps> = React.memo(function TrackedCompactRow({
+  track,
+  idx,
+  tracks,
+  showRank,
+  categoryHint,
+  trafficSource,
+  currentTrackId,
+  isPlaying,
+  uiDir,
+  uiAlign,
+  onPlayTrack,
+  onOpenMenu,
+}) {
+  const { ref, onTrackClick } = useImpressionTracker(track.id, trafficSource);
+  const isActive = currentTrackId === track.id;
+  const isActivePlaying = isActive && isPlaying;
+  const creatorName = track.reciter?.name || 'Taffarus';
+  const durText = track.duration_sec > 0 ? formatDuration(track.duration_sec, false) : null;
+  const playsOrDur = durText || formatPlaysLabel(track.play_count);
+  const isAzkar =
+    categoryHint === 'azkar' ||
+    (track.category_slug || track.category?.slug || '').toLowerCase() === 'azkar';
+  const azkarTime = isAzkar
+    ? /sabah|morning/i.test(track.title)
+      ? 'Morning'
+      : /masaa?|evening/i.test(track.title)
+      ? 'Evening'
+      : null
+    : null;
+  const surahPart =
+    (categoryHint === 'quran' || track.category_slug === 'quran') && track.surah_number
+      ? `Surah ${track.surah_number}`
+      : null;
+  const metaLine = [azkarTime, surahPart, creatorName, playsOrDur].filter(Boolean).join(' · ');
+
+  const handleActivate = () => {
+    onTrackClick();
+    onPlayTrack(track, tracks);
+  };
+
+  return (
+    <div
+      ref={ref}
+      role="button"
+      tabIndex={0}
+      className="lawaih-trending-row"
+      onClick={handleActivate}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleActivate();
+        }
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onOpenMenu(track, { x: e.clientX, y: e.clientY });
+      }}
+      style={{
+        height: 64,
+        padding: '8px 8px',
+        borderRadius: 8,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        cursor: 'pointer',
+        minWidth: 0,
+        boxSizing: 'border-box',
+        scrollSnapAlign: idx % 4 === 0 ? 'start' : undefined,
+        backgroundColor: isActive ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
+      }}
+    >
+      {showRank && idx < 12 ? (
+        <span
+          style={{
+            ...TABULAR_NUMS_STYLE,
+            width: 20,
+            textAlign: 'center',
+            fontSize: 12,
+            fontWeight: 600,
+            color: idx < 3 ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSubdued,
+            flexShrink: 0,
+          }}
+        >
+          {idx + 1}
+        </span>
+      ) : null}
+
+      <div
+        data-testid="track-row-thumb"
+        style={{
+          position: 'relative',
+          width: 48,
+          height: 48,
+          borderRadius: 6,
+          overflow: 'hidden',
+          backgroundColor: LAWAIH_TOKENS.bgSurface,
+          flexShrink: 0,
+        }}
+      >
+        <SmartArtwork
+          uri={track.cover_url || track.reciter?.avatar_url}
+          seedId={track.id}
+          title={track.title}
+          categoryHint={track.category_slug || categoryHint || 'quran'}
+          size={48}
+          borderRadius={6}
+        />
+        <div
+          className="lawaih-row-play-overlay"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundColor: isActivePlaying
+              ? 'rgba(10, 11, 12, 0.62)'
+              : 'rgba(10, 11, 12, 0.56)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: isActive ? 1 : 0,
+            transition: `opacity ${MOTION.base}ms ${MOTION.easing}`,
+          }}
+        >
+          {isActivePlaying ? (
+            <EqualizerBars color="#FFFFFF" />
+          ) : (
+            <div
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name="play" size={14} color={LAWAIH_TOKENS.accentOnPrimary} aria-hidden={true} style={{ marginLeft: 1.5 }} />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <div
+          data-testid="track-row-title"
+          dir={uiDir}
+          style={{
+            color: isActive ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
+            fontSize: 14,
+            fontWeight: 500,
+            lineHeight: 1.35,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            textAlign: uiAlign,
+          }}
+        >
+          <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
+        </div>
+        <div
+          dir={uiDir}
+          style={{
+            ...TABULAR_NUMS_STYLE,
+            color: LAWAIH_TOKENS.textSubdued,
+            fontSize: 12,
+            fontWeight: 400,
+            lineHeight: 1.3,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            textAlign: uiAlign,
+          }}
+        >
+          <bdi style={{ unicodeBidi: 'isolate' }}>{metaLine}</bdi>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        aria-label={`More actions for ${track.title}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          const rect = e.currentTarget.getBoundingClientRect();
+          onOpenMenu(track, { x: rect.left, y: rect.bottom + 4 });
+        }}
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: '50%',
+          border: 'none',
+          backgroundColor: 'transparent',
+          color: LAWAIH_TOKENS.textSubdued,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          flexShrink: 0,
+        }}
+      >
+        <Ionicons name="ellipsis-vertical" size={16} color="currentColor" aria-hidden={true} />
+      </button>
+    </div>
+  );
+});
+
 export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
   title,
   tracks,
   loading = false,
   showRank = false,
   categoryHint,
+  trafficSource = 'home_browse',
   currentTrackId,
   isPlaying,
   onPlayTrack,
@@ -258,196 +483,23 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
             paddingBottom: 2,
           }}
         >
-          {tracks.map((track, idx) => {
-            const isActive = currentTrackId === track.id;
-            const isActivePlaying = isActive && isPlaying;
-            const creatorName = track.reciter?.name || 'Taffarus';
-            const durText = track.duration_sec > 0 ? formatDuration(track.duration_sec, false) : null;
-            const playsOrDur =
-              durText || formatPlaysLabel(track.play_count);
-            const isAzkar =
-              categoryHint === 'azkar' ||
-              (track.category_slug || track.category?.slug || '').toLowerCase() === 'azkar';
-            const azkarTime = isAzkar
-              ? /sabah|morning/i.test(track.title)
-                ? 'Morning'
-                : /masaa?|evening/i.test(track.title)
-                ? 'Evening'
-                : null
-              : null;
-            const surahPart =
-              (categoryHint === 'quran' || track.category_slug === 'quran') && track.surah_number
-                ? `Surah ${track.surah_number}`
-                : null;
-            const metaLine = [azkarTime, surahPart, creatorName, playsOrDur].filter(Boolean).join(' · ');
-
-            return (
-              <div
-                key={track.id}
-                role="button"
-                tabIndex={0}
-                className="lawaih-trending-row"
-                onClick={() => onPlayTrack(track, tracks)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onPlayTrack(track, tracks);
-                  }
-                }}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  onOpenMenu(track, { x: e.clientX, y: e.clientY });
-                }}
-                style={{
-                  height: 64,
-                  padding: '8px 8px',
-                  borderRadius: 8,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  cursor: 'pointer',
-                  minWidth: 0,
-                  boxSizing: 'border-box',
-                  scrollSnapAlign: idx % 4 === 0 ? 'start' : undefined,
-                  backgroundColor: isActive ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
-                }}
-              >
-                {showRank && idx < 12 ? (
-                  <span
-                    style={{
-                      ...TABULAR_NUMS_STYLE,
-                      width: 20,
-                      textAlign: 'center',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: idx < 3 ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSubdued,
-                      flexShrink: 0,
-                    }}
-                  >
-                    {idx + 1}
-                  </span>
-                ) : null}
-
-                {/* 48x48 Artwork + Hover/Active Play Overlay */}
-                <div
-                  data-testid="track-row-thumb"
-                  style={{
-                    position: 'relative',
-                    width: 48,
-                    height: 48,
-                    borderRadius: 6,
-                    overflow: 'hidden',
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    flexShrink: 0,
-                  }}
-                >
-                  <SmartArtwork
-                    uri={track.cover_url || track.reciter?.avatar_url}
-                    seedId={track.id}
-                    title={track.title}
-                    categoryHint={track.category_slug || categoryHint || 'quran'}
-                    size={48}
-                    borderRadius={6}
-                  />
-                  <div
-                    className="lawaih-row-play-overlay"
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      backgroundColor: isActivePlaying
-                        ? 'rgba(10, 11, 12, 0.62)'
-                        : 'rgba(10, 11, 12, 0.56)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      opacity: isActive ? 1 : 0,
-                      transition: `opacity ${MOTION.base}ms ${MOTION.easing}`,
-                    }}
-                  >
-                    {isActivePlaying ? (
-                      <EqualizerBars color="#FFFFFF" />
-                    ) : (
-                      <div
-                        style={{
-                          width: 28,
-                          height: 28,
-                          borderRadius: '50%',
-                          backgroundColor: LAWAIH_TOKENS.accentPrimary,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <Ionicons name="play" size={14} color={LAWAIH_TOKENS.accentOnPrimary} aria-hidden={true} style={{ marginLeft: 1.5 }} />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Single-line Title & Metadata */}
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <div
-                    data-testid="track-row-title"
-                    dir={uiDir}
-                    style={{
-                      color: isActive ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
-                      fontSize: 14,
-                      fontWeight: 500,
-                      lineHeight: 1.35,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      textAlign: uiAlign,
-                    }}
-                  >
-                    <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
-                  </div>
-                  <div
-                    dir={uiDir}
-                    style={{
-                      ...TABULAR_NUMS_STYLE,
-                      color: LAWAIH_TOKENS.textSubdued,
-                      fontSize: 12,
-                      fontWeight: 400,
-                      lineHeight: 1.3,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      textAlign: uiAlign,
-                    }}
-                  >
-                    <bdi style={{ unicodeBidi: 'isolate' }}>{metaLine}</bdi>
-                  </div>
-                </div>
-
-                {/* More Menu */}
-                <button
-                  type="button"
-                  aria-label={`More actions for ${track.title}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    onOpenMenu(track, { x: rect.left, y: rect.bottom + 4 });
-                  }}
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: '50%',
-                    border: 'none',
-                    backgroundColor: 'transparent',
-                    color: LAWAIH_TOKENS.textSubdued,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Ionicons name="ellipsis-vertical" size={16} color="currentColor" aria-hidden={true} />
-                </button>
-              </div>
-            );
-          })}
+          {tracks.map((track, idx) => (
+            <TrackedCompactRow
+              key={track.id}
+              track={track}
+              idx={idx}
+              tracks={tracks}
+              showRank={showRank}
+              categoryHint={categoryHint}
+              trafficSource={trafficSource}
+              currentTrackId={currentTrackId}
+              isPlaying={isPlaying}
+              uiDir={uiDir}
+              uiAlign={uiAlign}
+              onPlayTrack={onPlayTrack}
+              onOpenMenu={onOpenMenu}
+            />
+          ))}
         </div>
       )}
     </section>

@@ -6,7 +6,14 @@ import React from 'react';
 import { DecorativeIonicons as Ionicons } from '../../../components/DecorativeIonicons';
 import { ENCORE } from '../../../constants/encoreTheme';
 
-export type StudioSection = 'dashboard' | 'upload' | 'content' | 'profile';
+export type StudioSection =
+  | 'dashboard'
+  | 'content'
+  | 'analytics'
+  | 'audience'
+  | 'community'
+  | 'upload'
+  | 'profile';
 
 export const AUDIO_CATEGORIES = [
   { slug: 'quran', label: 'Quran Tilawat' },
