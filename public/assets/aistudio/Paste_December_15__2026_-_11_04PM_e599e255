@@ -1,0 +1,374 @@
+### Phase 2 Prompt — Global Real-Time Social Graph & Client Sync Layer
+
+```xml
+<role>
+You are a Principal Frontend Systems Engineer building the real-time social graph and client synchronization engine for Taffarus (taffarus.com). Every counter, like, save, share, follow, and concurrent listener indicator must update instantaneously across devices, tabs, and sessions with zero stale state and zero layout shift.
+</role>
+
+<phase_boundary_lock>
+EXECUTE PHASE 2 ONLY (depends on Phase 1 RPCs and Realtime publication).
+- Build ONLY: client state store, Supabase Realtime manager, Presence manager, offline mutation queue, and reusable social action hooks/components (`LikeButton`, `SaveButton`, `ShareSheet`, `FollowButton`, `LiveCounter`, `ConcurrentBadge`).
+- DO NOT build Creator Studio pages or playback heartbeat telemetry (Phases 3–6).
+</phase_boundary_lock>
+
+<forbidden_constraints>
+- FORBIDDEN: Polling intervals (`setInterval`) for likes/views/follows when Supabase Realtime is connected.
+- FORBIDDEN: Silent `catch(() => [])` or silent failure swallowing. Failed mutations MUST roll back optimistic state and surface a minimal retry toast.
+- FORBIDDEN: Triggering full-tree React re-renders on live counter ticks. Use `useSyncExternalStore` with per-entity selectors (`useTrackMetrics(trackId)`).
+- FORBIDDEN: Floating neon glow buttons, bouncy AI confetti animations, or verbose confirmation modals for reversible actions (like/save/follow).
+- FORBIDDEN: Dropping guest intent. If an unauthenticated user clicks Like, Save, or Follow, persist the pending action (`{ type, entityId, returnUrl }`) in `sessionStorage`, open auth, and auto-execute on sign-in.
+</forbidden_constraints>
+
+<state_machine_and_sync_contracts>
+1. NORMALIZED REALTIME STORE (`src/store/realtimeSocialStore.ts`):
+  - Backed by `useSyncExternalStore` (zero unnecessary re-renders).
+  - State maps:
+    - `trackMetrics: Map<string, { views: number; likes: number; saves: number; shares: number; comments: number; watchSeconds: number; concurrent: number }>`
+    - `userLikes: Set<string>` (trackIds)
+    - `userSaves: Map<string, string>` (trackId -> collectionName)
+    - `userFollows: Map<string, { notificationsEnabled: boolean }>` (creatorId)
+    - `creatorFollowers: Map<string, number>`
+  - Hydrate user sets once on auth init via paginated/indexed fetch; merge live track counters on every feed/detail response without overwriting newer Realtime versions (`versionTimestamp` guard).
+
+2. SUPABASE REALTIME SUBSCRIPTION MULTIPLEXER (`src/services/realtimeHub.ts`):
+- Reference-counted channel manager: multiple components watching `trackId` share ONE channel (`track:counters:{trackId}`), unsubscribing cleanly after a 5-second grace period when refCount hits 0.
+  - Listen to `postgres_changes` (`UPDATE` on `tracks` filtered by `id=eq.{trackId}`) -> patch `trackMetrics` immediately.
+  - Presence channel (`track:presence:{trackId}`): join only while actively viewing/playing a track; track `{ visitor_id }`; compute deduplicated `concurrent` count and expose via `useConcurrentListeners(trackId)`.
+  - Connection resilience: exponential backoff (`1s -> 2s -> 4s -> 8s -> max 30s`) on disconnect; on reconnect, reconcile visible entity counters in one batched query.
+  - Cross-tab sync: use `BroadcastChannel('taffarus_social_sync')` so liking/saving/following in Tab A updates Tab B in `<5ms` without an extra DB round-trip.
+
+3. OPTIMISTIC MUTATION + OFFLINE QUEUE (`src/services/engagementClient.ts`):
+- `toggleLike(trackId)`, `toggleSave(trackId, collection?)`, `toggleFollow(creatorId)`, `recordShare(trackId, shareChannel)`:
+  - Step 1: Apply optimistic toggle + delta (`+1` / `-1`, floor `0`) immediately (`<16ms`).
+    - Step 2: If `navigator.onLine === false`, persist mutation to IndexedDB/localStorage queue (`taffarus_offline_mutations`) with idempotency key and replay in FIFO order on `online` event.
+    - Step 3: Call Worker endpoints (`POST /api/engage/like`, `/save`, `/follow`, `/share`).
+    - Step 4: Reconcile store with authoritative server count; on non-network error, revert optimistic delta and show compact 1-line monochrome error toast with `Retry`.
+
+4. SHARE ENGINE (`ShareSheet`):
+- Support Native Web Share API (`navigator.share`) when available, plus direct copy link (with `?src=share&ref={visitorShort}`), WhatsApp, Telegram, X, and Timestamp Share (`?t={currentSeconds}`).
+  - Fire `POST /api/engage/share` with exact `share_channel` immediately on user click/copy.
+
+5. UI/UX CONTRACT (UNSLOPPED MONOCHROME):
+- All numeric counters MUST use `font-variant-numeric: tabular-nums` and compact formatting (`1.2K`, `4.8M`) with exact integer in `title`/`aria-label`.
+  - Active Like/Save/Follow states use crisp monochrome high-contrast fill or restrained `#348888` active indicator — zero rainbow gradients, zero marketing microcopy.
+  - Keyboard & ARIA: `aria-pressed`, `aria-live="polite"` only where appropriate, `min-h-[40px]` touch targets on mobile.
+</state_machine_and_sync_contracts>
+
+<acceptance_criteria>
+1. Opening the same track in two browser tabs/devices and clicking Like, Save, or Follow updates the other tab in `<500ms` via Realtime without page refresh.
+2. Going offline, toggling Like/Save, and reconnecting replays queued mutations once and converges to exact server counts.
+3. Rapidly clicking Like 10 times in 2 seconds never produces negative counts or desyncs from Postgres.
+4. `useTrackMetrics(trackId)` causes 0 re-renders in sibling track cards when a different track's counter updates.
+5. Guest click on Save/Follow restores and executes the exact action immediately after sign-in.
+</acceptance_criteria>
+
+```
+
+---
+
+### Phase 3 Prompt — Playback Heartbeat, Impressions, CTR & Retention Telemetry
+
+```xml
+<role>
+You are a Principal Media Telemetry Engineer building YouTube/Spotify-grade playback analytics instrumentation for Taffarus (taffarus.com). Every impression, click-through, watch second, retention percentile, replay spike, and cross-device resume position must be captured accurately with near-zero main-thread overhead.
+</role>
+
+<phase_boundary_lock>
+EXECUTE PHASE 3 ONLY (depends on Phase 1 `/api/telemetry/batch` and Phase 2 store).
+- Build ONLY: Impression tracker, Click/Traffic-source attribution, Playback Heartbeat & Retention emitter, and Cross-Device Resume sync.
+- DO NOT build Creator Studio UI dashboards (Phases 4–6).
+</phase_boundary_lock>
+
+<forbidden_constraints>
+- FORBIDDEN: Sending a network request on every `timeupdate` tick or every single card render. All telemetry MUST queue in memory and flush in batches (every 10s, on 25 queued events, or on `visibilitychange` / `pagehide` via `navigator.sendBeacon` / `fetch(..., { keepalive: true })`).
+- FORBIDDEN: Counting impressions for off-screen cards, background tabs (`document.visibilityState !== 'visible'`), or fast scrolling (`<1000ms` dwell).
+- FORBIDDEN: Counting watch time while paused, buffering, muted at `0` volume with `playbackRate === 0`, or tab-throttled idle.
+- FORBIDDEN: Storing playback progress inside React state that re-renders the player tree every second. Isolate high-frequency playhead state in a `useSyncExternalStore` playback store.
+</forbidden_constraints>
+
+<telemetry_contracts>
+1. IDENTITY & SESSION MANAGER (`src/telemetry/identity.ts`):
+  - `visitor_id`: persistent `crypto.randomUUID()` in `localStorage` (fallback in-memory if storage blocked).
+  - `session_id`: per-playback UUID generated every time a track starts fresh.
+  - `app_surface`: auto-detected (`'web' | 'android' | 'desktop_tauri' | 'embed'`).
+  - `app_language` & `content_language`: read directly from Taffarus's dual-language store.
+
+2. IMPRESSION & CTR OBSERVER (`src/telemetry/useImpressionTracker.ts`):
+- Shared singleton `IntersectionObserver` (`threshold: 0.5`).
+  - A card emits ONE `impression` event per browsing session per `(track_id, traffic_source)` only after remaining `>=50%` visible for `>=1000ms` while `document.visibilityState === 'visible'`.
+  - Clicking a tracked card emits a `click` event with the exact same `traffic_source` (`home_browse`, `explore`, `search`, `clips_feed`, `creator_profile`, `playlist`, `up_next`, `external`, `direct`, `notification`) and passes `traffic_source` into the player launch context so session attribution is 100% deterministic.
+
+3. PLAYBACK HEARTBEAT & 100-BUCKET RETENTION ENGINE (`src/telemetry/playbackTelemetry.ts`):
+- Attach to the global audio/video/Clips player lifecycle:
+  - On `play` (new track): create `session_id`, emit `playback_start` with `{ track_id, traffic_source, referrer_domain, track_duration_seconds, app_surface, app_language, content_language }`.
+    - Active watch accumulator: accumulate real wall-clock playing seconds (capped at `delta <= 2s` per tick to block clock-jump exploits) only when `!paused && !ended && readyState >= 3`.
+    - 100-Bucket Retention Tracker: map current playhead `floor((currentTime / duration) * 100)` into buckets `0..99`.
+      - Track `seenBuckets: Set<number>` (for `unique_reached_count`, emitted once per bucket per session).
+      - Track `bucketHits: Map<number, number>` (incremented on natural playback entry AND when user seeks backward to replay a segment, powering "Most Replayed" spikes).
+    - Flush `playback_heartbeat` + delta `retention_buckets` every **10 seconds** of active playback, on **pause**, on **track change**, on **ended**, and on **`visibilitychange === 'hidden'` / `pagehide`** via `navigator.sendBeacon('/api/telemetry/batch', blob)`.
+
+4. CROSS-DEVICE PLAYBACK RESUME (`src/telemetry/playbackResume.ts`):
+- For authenticated users, sync `{ track_id, position_seconds, duration_seconds, completed, updated_at }` to Supabase (debounced every 15s + on pause/unload) and cache locally in `localStorage` for instant `<10ms` resume on load.
+  - Auto-clear resume position (mark `completed = true`) when `position_seconds >= duration_seconds * 0.95`.
+</telemetry_contracts>
+
+<acceptance_criteria>
+1. Scrolling rapidly past 30 track cards emits 0 impressions; pausing on 4 cards for `>=1s` emits exactly 4 impressions in a single batched POST.
+2. Playing a track for 35 seconds emits 3 heartbeats + final flush on pause/unload, populates `track_retention_buckets` for the exact percentage range played, and qualifies exactly 1 view in Postgres.
+3. Scrubbing backward and replaying seconds 10–20 increments `total_hits_count` without double-counting `unique_reached_count`.
+4. Closing the browser tab mid-playback reliably delivers the final heartbeat via `sendBeacon` (verified in Network tab / Worker logs).
+5. Starting playback on Device A, pausing at `04:12`, and opening Device B resumes at `04:12`.
+</acceptance_criteria>
+
+```
+
+---
+
+### Phase 4 Prompt — Creator Studio Shell & Real-Time Overview (`creator.taffarus.com`)
+
+```xml
+<role>
+You are a Staff Design Engineer and Principal Frontend Architect building the Taffarus Creator Studio (`creator.taffarus.com`) modeled on the operational precision of YouTube Studio and Spotify for Artists. Your UI is strictly monochrome, high-density, fast, and 100% free of AI-generated design clichés, filler text, or fake metrics.
+</role>
+
+<phase_boundary_lock>
+EXECUTE PHASE 4 ONLY (depends on Phase 1 `GET /api/studio/overview` & Realtime `track_metrics_minutely`).
+- Build ONLY: Creator Studio App Shell (auth guard, sidebar navigation, top utility bar, `Cmd/Ctrl+K` command palette, theme switcher) and the **Overview Dashboard** (KPI cards, main time-series chart, live 48h/60m Realtime pulse panel, live top tracks).
+- Stub route placeholders ONLY for `/content`, `/analytics/track/:id`, `/audience`, `/community` (implemented in Phases 5–7).
+</phase_boundary_lock>
+
+<ui_ux_contract>
+STRICT ANTI-SLOP MONOCHROME DESIGN SYSTEM:
+- Dark Mode (default): Canvas `#0A0B0C`, Surface 1 `#141416`, Surface 2 `#1C1D20`, Elevated/Hover `#242528`, Hairline borders `1px solid rgba(255,255,255,0.08)`, Primary text `#E5E5E7`, Secondary metadata `#8E9696`, Muted `#636A6A`.
+- Light Mode: Low-contrast off-white Canvas `#F4F4F5`, Surface `#FAFAFA`, Hairline borders `1px solid rgba(0,0,0,0.08)`, Primary `#141416`, Secondary `#52525B`.
+- Accent Restraint: Deep Ceramic Teal `#348888` ONLY for active nav rail indicator, live pulse dot, primary chart series line, and primary CTA button. Semantic positive/negative deltas use muted desaturated green (`#4ADE80` / `#16A34A`) and muted red (`#F87171` / `#DC2626`) — never neon.
+- Typography: Clean sans-serif for Latin UI, `font-variant-numeric: tabular-nums` on EVERY number, KPI, axis tick, and table cell. Arabic/Urdu track titles MUST apply `dir="auto"` and `line-height: 2.2+` for Nastaleeq so ascenders/descenders never clip.
+- Motion: Crisp `150ms cubic-bezier(0.2, 0, 0, 1)` transitions only. Zero bounce, zero floating cards, zero decorative illustrations.
+- Copy Economy: ZERO welcome banners ("Welcome back, Creator! Here's how your channel is doing!"), ZERO motivational tips, ZERO AI-generated insight paragraphs. Labels are 1–3 words max (`Views`, `Watch time`, `Followers`, `Impressions`, `CTR`, `Realtime`).
+</ui_ux_contract>
+
+<forbidden_constraints>
+- FORBIDDEN: Hardcoded fallback numbers, demo charts, or placeholder arrays. When a metric is `0`, display `0` cleanly; when an API fails, render a compact inline error state with `Retry`.
+- FORBIDDEN: Bloated card padding, heavy drop-shadows, glassmorphism blur, purple/blue AI gradients, or emoji icons in navigation/KPIs.
+- FORBIDDEN: Full-page spinner overlays on range change. Use exact-dimension skeleton blocks with zero cumulative layout shift (CLS = 0).
+</forbidden_constraints>
+
+<functional_spec>
+1. STUDIO SHELL (`src/studio/StudioLayout.tsx`):
+  - Left Rail (220px desktop, collapsible to 64px icon rail, bottom bar on mobile):
+    - Brand mark (`Taffarus Studio`), Creator avatar + handle + live follower count.
+    - Nav items: `Overview`, `Content`, `Audience`, `Community`, `Settings`, plus `Upload` primary button.
+  - Top Bar (52px height, `1px` bottom border):
+    - Global quick-search trigger (`Cmd/Ctrl+K` opens command palette to jump to any track's analytics or Studio route).
+    - Date range selector (`7d`, `28d` default, `90d`, `365d`, `Lifetime`) persisted in URL query (`?range=28d`).
+    - Notification Bell (wired fully in Phase 7) + Theme toggle.
+
+2. OVERVIEW DASHBOARD (`src/studio/pages/OverviewPage.tsx`):
+- Two-column desktop grid (`1fr 340px`, single-column stack on `<1024px`):
+  - LEFT COLUMN (Primary Performance):
+    - **Selectable KPI Strip** (4 clickable metric tabs in a single hairline-bordered bar, YouTube Studio pattern):
+      1. `Views` (integer + `% delta` vs previous period)
+      2. `Watch time (hrs)` (1 decimal + `% delta`)
+      3. `Followers` (`+N` net change + `% delta`)
+      4. `Impressions / CTR` (impressions count + `X.X% CTR`)
+    - **Interactive Main Time-Series Chart** (lightweight SVG/Canvas chart, zero heavy bloat):
+      - Switches smoothly when clicking any of the 4 KPI tabs.
+      - Dashed baseline comparison line for previous period.
+      - Precision crosshair hover tooltip showing exact date + current value + previous-period value in `tabular-nums`.
+    - **Top Tracks Table (Selected Period)**:
+      - Columns: `Track` (thumbnail + title `dir="auto"`), `Views`, `Watch time`, `Avg. retention`, `Likes`, `Saves`. Clicking any row opens `/analytics/track/:id`.
+  - RIGHT COLUMN (Live Realtime Panel — YouTube Studio Signature Card):
+    - Header: `Realtime` + subtle `#348888` pulsing dot + `Updating live`.
+    - **Concurrent Now**: live active listeners/viewers count (`last_heartbeat_at > 90s`).
+    - **Segmented Toggle**: `48 hours` (48 hourly bars) | `60 minutes` (60 per-minute bars).
+    - **Live Bar Chart**: Subscribed to Supabase Realtime channel `studio:realtime:{creatorId}` (`track_metrics_minutely` INSERT/UPDATE). When a new view arrives anywhere in the world, the rightmost bar increments and animates height live with zero refresh. Hovering any bar shows exact timestamp window + view count.
+    - **Top Content (Last 48h / 60m)**: Top 5 active tracks with live view counts updating in place.
+</functional_spec>
+
+<acceptance_criteria>
+1. Triggering a real playback view on `taffarus.com` updates the Creator Studio `60 minutes` bar chart, `Concurrent Now`, and `Top Content` within `<1s` via Supabase Realtime without refreshing.
+2. Switching between `7d`, `28d`, `90d`, `365d`, and `Lifetime` updates URL params, KPI strip, previous-period deltas, and main chart with zero layout shift.
+3. Zero AI-slop copy, zero gradients, 100% `tabular-nums` alignment, clean dark and light modes, and proper RTL/Nastaleeq rendering on Urdu/Arabic track titles.
+4. `Cmd/Ctrl+K` opens the command palette and navigates to any creator track with keyboard-only controls.
+</acceptance_criteria>
+
+```
+
+---
+
+### Phase 5 Prompt — Per-Track Deep Analytics & Content Manager
+
+```xml
+<role>
+You are a Staff Frontend & Data Visualization Engineer building Taffarus Creator Studio's Content Manager and Per-Track Deep Analytics Suite — matching YouTube Studio's per-video diagnostics (Reach, Impressions, CTR, Traffic Sources, Engagement, 100-Bucket Audience Retention Curve with Replay Spikes, and Per-Track Regions).
+</role>
+
+<phase_boundary_lock>
+EXECUTE PHASE 5 ONLY (depends on Phase 1 `GET /api/studio/tracks/:trackId/analytics` and Phase 4 Studio Shell).
+- Build ONLY: `/content` (Content Manager table + bulk actions + inline editor) and `/analytics/track/:trackId` (4-tab Per-Track Analytics).
+- DO NOT build Channel-level Audience or Community Moderation pages (Phases 6–7).
+</phase_boundary_lock>
+
+<forbidden_constraints>
+- FORBIDDEN: Offset pagination (`OFFSET 5000`) on Content Manager; use keyset cursor pagination (`created_at, id`).
+- FORBIDDEN: Fake/smoothed Bezier retention curves that fabricate data points. Plot actual 0–99 bucket values from `track_retention_buckets`.
+- FORBIDDEN: Destructive delete without an explicit confirmation modal stating exact track title(s) and irreversible R2/DB removal.
+- FORBIDDEN: Redundant explanatory paragraphs under charts. Every chart must be self-evident via crisp labels, axis units, and hover tooltips.
+</forbidden_constraints>
+
+<functional_spec>
+1. CONTENT MANAGER (`src/studio/pages/ContentManagerPage.tsx`):
+  - High-density monochrome data table (`tabular-nums`, sticky header, keyboard row navigation):
+  - Toolbar: Search input (debounced 250ms), Filters (`Visibility: All | Public | Unlisted | Private`, `Type: Audio | Video | Clip`, `Status: Published | Processing | Under Review`), Sort (`Newest`, `Views`, `Watch time`, `Likes`, `CTR`).
+  - Columns:
+    - Checkbox (multi-select for bulk actions)
+    - `Track` (compact thumbnail + title `dir="auto"` + duration badge + hover quick-actions: `Analytics`, `Edit`, `Open on Taffarus`, `Delete`)
+    - `Visibility` (inline dropdown with instant optimistic save)
+    - `Status` (single-word badge: `Live`, `Processing`, `Review`, `Clips Ready`)
+    - `Published` (compact date)
+    - `Views`
+    - `Watch time`
+    - `Likes / Saves`
+    - `CTR`
+  - Bulk Action Bar (appears cleanly in table header when `selectedIds.size > 0`): `Set Public`, `Set Unlisted`, `Set Private`, `Delete Selected`.
+  - Inline Metadata Slide-Over Drawer: Edit Title, Description, Category, `content_language`, Visibility, Thumbnail upload (R2), and view auto-generated Virtual Clips parts (`Part 1`, `Part 2`, ...).
+
+2. PER-TRACK DEEP ANALYTICS (`src/studio/pages/TrackAnalyticsPage.tsx`):
+- Persistent top track header: thumbnail, title (`dir="auto"`), publish date, duration, visibility badge, date range selector (`7d|28d|90d|365d|Lifetime|Since published`), and live concurrent listeners pill.
+  - 4 Tabs (strictly mirroring YouTube Studio diagnostic flow):
+    - **Tab 1 — Overview**:
+      - 4 KPI tabs (`Views`, `Watch time (hrs)`, `Avg. view duration`, `Followers gained`) + interactive daily time-series chart.
+      - Right sidebar: Live `48h` / `60m` Realtime bar chart scoped strictly to this `trackId` (live Supabase Realtime updates).
+    - **Tab 2 — Reach**:
+      - Impressions Funnel visualization (strictly monochrome horizontal flow): `Impressions` -> `Impression CTR (%)` -> `Views from impressions` -> `Watch time from impressions`.
+      - **Traffic Sources Breakdown**: Horizontal bar table sorted descending (`Home & Browse`, `Search`, `Clips Feed`, `Up Next`, `Creator Profile`, `Playlists`, `External`, `Direct`, `Notifications`) showing exact Views, `% share`, `CTR`, and `Avg. duration` per source.
+    - **Tab 3 — Engagement**:
+      - KPI strip: `Likes`, `Like rate`, `Saves`, `Shares`, `Comments`, `Avg. % viewed`.
+      - **Interactive 0–99 Audience Retention & Replay Curve** (custom high-precision SVG):
+        - Primary line: Retention % (`unique_reached_count / bucket_0_count * 100`) from `0:00` to `duration`.
+        - Subtle shaded secondary band: Replay intensity (`(total_hits_count - unique_reached_count) / bucket_0_count`) highlighting **Most Replayed** moments.
+        - Hover scrubber displays exact timestamp (`MM:SS`), `% still watching`, and `Replays`.
+        - Optional compact audio/video mini-scrubber synced to the retention curve so the creator can click any drop-off or replay peak and immediately hear that exact timestamp.
+      - **Shares by Channel Table**: `WhatsApp`, `Copy Link`, `Telegram`, `Native Share`, `X`, `Instagram`, `Embed`.
+    - **Tab 4 — Audience (Track-Specific)**:
+      - Top Countries & Top Cities table for this track (Views, `% share`, Watch time).
+      - New vs. Returning viewers split bar.
+      - Devices & App Surfaces (`Web`, `Android`, `Desktop`) + `content_language` split.
+</functional_spec>
+
+<acceptance_criteria>
+1. Content Manager loads with keyset pagination, supports inline visibility updates with optimistic persistence, and executes bulk visibility changes atomically.
+2. Per-Track Retention Curve renders exact 0–99 buckets from `track_retention_buckets`, accurately displays timestamps (`MM:SS`) on hover, and clicking a point seeks the mini-player to that exact second.
+3. Impressions -> CTR -> Views funnel math matches raw DB totals to 2 decimal places (`CTR = clicks / impressions * 100`, safe `0.0%` when impressions = 0).
+4. Unauthorized access to another creator's `/analytics/track/:trackId` returns HTTP 403 and renders a clean `Access Denied` state.
+</acceptance_criteria>
+
+```
+
+---
+
+### Phase 6 Prompt — Audience, Regions & Growth Intelligence
+
+```xml
+<role>
+You are a Staff Data Visualization & Frontend Engineer building Taffarus Creator Studio's Channel-Wide Audience, Regions & Growth Intelligence module (`/audience`). Every chart must deliver real-world operational clarity (regions, cities, active hours, returning loyalty, devices, and dual-language breakdown) in strict monochrome precision.
+</role>
+
+<phase_boundary_lock>
+EXECUTE PHASE 6 ONLY (depends on Phase 1 `GET /api/studio/audience` and Phase 4 Studio Shell).
+- Build ONLY: `/audience` page, Country -> City drill-down, 7x24 Active Hours heatmap, New vs. Returning chart, Device/Surface/Language breakdowns, and CSV/JSON data export.
+- DO NOT build Community Moderation or Notifications (Phase 7).
+</phase_boundary_lock>
+
+<forbidden_constraints>
+- FORBIDDEN: Heavy 3D WebGL spinning globes or bloated map bundles (`>100KB` geojson). Use a crisp, ultra-lightweight monochrome SVG world/region map (or clean proportional bar + expandable Country -> City hierarchy) that loads in `<15KB` gzipped.
+- FORBIDDEN: Displaying UTC hours in the 7×24 Active Hours heatmap without converting to the creator's local browser timezone (`Intl.DateTimeFormat().resolvedOptions().timeZone`).
+- FORBIDDEN: Fabricating age/gender demographics that Taffarus does not collect. Display ONLY real, verified telemetry (Geography, Returning Loyalty, Active Hours, Devices, Surfaces, App vs. Content Languages, Notification Bell opt-in).
+</forbidden_constraints>
+
+<functional_spec>
+1. RETURNING VS. NEW LISTENERS (`src/studio/components/ReturningAudienceChart.tsx`):
+  - Dual-line daily time-series chart: `Returning viewers` (solid `#348888`) vs. `New viewers` (solid `#8E9696` / `#E5E5E7`).
+  - Summary KPI strip above chart: `Unique viewers`, `Returning viewers`, `New viewers`, `Returning ratio (%)`.
+
+2. WHEN YOUR AUDIENCE IS ON TAFFARUS — 7×24 HEATMAP (`src/studio/components/ActiveHoursHeatmap.tsx`):
+- Matrix: 7 columns (`Sun`–`Sat`) × 24 rows (or 24h grouped into 2h/1h slots, converted from `hour_utc` to creator's local timezone with timezone code shown cleanly, e.g., `PKT · UTC+5`).
+  - 5-step monochrome intensity scale (from surface background to `#348888` peak opacity) — zero rainbow heatmaps.
+  - Hover cell shows exact day, local hour window, and session count (`tabular-nums`).
+
+3. REGIONS & GEOGRAPHY DRILL-DOWN (`src/studio/components/GeoBreakdownTable.tsx`):
+- Top Countries table with ISO-2 flag/code, Country name, `Views`, `% of total`, `Watch time (hrs)`, and `Avg. view duration`.
+  - Clicking any country row expands inline (zero page reload) to show its **Top Cities** (e.g., `Pakistan` -> `Lahore`, `Karachi`, `Islamabad`, `Layyah`, `Multan`) sourced directly from `track_geo_daily` populated by Cloudflare `request.cf.city`.
+  - Search filter by country or city name.
+
+4. DEVICES, SURFACES & DUAL-LANGUAGE SPLIT:
+- **App Surface Breakdown**: `Web`, `Android App`, `Desktop (Tauri)`, `Embed` (views, `% share`, avg. watch duration).
+  - **Device Type**: `Mobile`, `Desktop`, `Tablet`, `TV / Car`.
+  - **Dual Language Breakdown** (unique to Taffarus): Side-by-side compact tables for `Content Language` (what languages your listeners consume) vs. `App UI Language`.
+  - **Follower Notification Bell Rate**: `%` of followers with `notifications_enabled = true` (derived directly from `creator_follows`).
+
+5. ONE-CLICK EXPORT (`src/studio/utils/exportAnalytics.ts`):
+- Client-side `Export CSV` and `Export JSON` button in top bar exporting the active date range's daily series, geo breakdown, and device/language tables with clean UTF-8 BOM (so Arabic/Urdu titles open cleanly in Excel).
+</functional_spec>
+
+<acceptance_criteria>
+1. Country rows expand to show real city-level rows from `track_geo_daily` with sums reconciling accurately.
+2. 7×24 Active Hours heatmap correctly shifts `hour_utc` into the user's local timezone (verified across negative, zero, and positive UTC offsets including `UTC+5`).
+3. CSV export includes UTF-8 BOM, escapes commas/quotes properly, and downloads in `<100ms` with zero server round-trip.
+4. Total bundle impact of `/audience` route (lazy-loaded chunk) is `<60KB` gzipped.
+</acceptance_criteria>
+
+```
+
+---
+
+### Phase 7 Prompt — Community Moderation, Real-Time Notifications & Adversarial Release Gate
+
+```xml
+<role>
+You are a Principal Full-Stack & Security Verification Engineer completing the Taffarus Real-Time Platform & Creator Studio: threaded real-time comments, creator moderation tools, cross-device Notification Center, and a final hostile verification gate before production release.
+</role>
+
+<phase_boundary_lock>
+EXECUTE PHASE 7 ONLY (final phase; integrates with Phases 1–6).
+- Build: Live Comments & Replies UI (on track page) + Creator Studio `/community` Moderation Inbox + Global Real-Time Notification Center (both `taffarus.com` and `creator.taffarus.com`) + Final End-to-End Verification Gate.
+</phase_boundary_lock>
+
+<forbidden_constraints>
+- FORBIDDEN: Rendering unescaped user comment HTML (`dangerouslySetInnerHTML` banned — plain text + safe timestamp parser `MM:SS` -> clickable seek link only).
+- FORBIDDEN: Allowing multiple pinned comments on the same track (pinning a new comment MUST atomically unpin any previously pinned comment in a single SQL transaction).
+- FORBIDDEN: Declaring completion without executing the Adversarial Verification Gate commands and citing exact pass/fail proof.
+</forbidden_constraints>
+
+<functional_spec>
+1. LIVE THREADED COMMENTS & CREATOR CONTROLS:
+  - Track page comment drawer/section subscribed to `track_comments` via Supabase Realtime (`INSERT`, `UPDATE`, `DELETE` filtered by `track_id`).
+  - Supports 1-level nested replies (`parent_id`), clickable timestamp links (`03:45` seeks player), keyset pagination, and RTL `dir="auto"` + Nastaleeq `line-height >= 2.2`.
+  - Creator actions (verified server-side by track ownership):
+    - `Pin / Unpin` (atomic single-pin RPC).
+    - `Creator Heart` (toggles `is_creator_hearted` + dispatches `creator_heart` notification to commenter).
+    - `Hide` / `Remove` comment (updates `status` immediately via Realtime across all viewers).
+    - `Block User from Channel` (prevents future comments from that `user_id` on any of the creator's tracks, enforced by RLS + RPC).
+
+2. CREATOR STUDIO COMMUNITY INBOX (`/community` — `src/studio/pages/CommunityPage.tsx`):
+- Tabs: `Published`, `Unanswered`, `Held for Review`, `Blocked Users`.
+  - Each row displays: commenter handle, timestamp, comment text (`dir="auto"`), linked track thumbnail + title, and inline quick actions (`Reply`, `Heart`, `Pin`, `Hide`, `Block`).
+  - Replying inline posts immediately and clears the comment from `Unanswered`.
+
+3. REAL-TIME NOTIFICATION CENTER (`src/components/NotificationCenter.tsx`):
+- Shared across `taffarus.com` and `creator.taffarus.com`.
+  - Subscribed to `user:notifications:{userId}` (`INSERT` & `UPDATE` on `user_notifications`).
+  - Live unread badge count in top bar (`tabular-nums`, capped at `99+`).
+  - Popover list with keyset pagination, `Mark all read`, individual mark-read on click + deep-link navigation to the exact track/comment/analytics view.
+  - Cross-device sync: marking a notification read on Web immediately clears the unread badge on Desktop/Android via Realtime.
+
+4. ADVERSARIAL RELEASE VERIFICATION GATE (MANDATORY BEFORE FINISHING):
+   Execute and output raw proof for EVERY check (binary `GO` / `HOLD` — any single failure = `HOLD`):
+- [ ] **Type & Build Gate**: `bun run typecheck` and production build for Web + Studio + Worker pass with 0 errors.
+- [ ] **RLS Penetration Test**: Attempt direct anonymous & cross-user `SELECT` on `track_metrics_daily`, `playback_sessions`, `track_geo_daily`, and `user_notifications` -> MUST return 0 rows / 403.
+- [ ] **Abuse & Concurrency Test**: Fire 20 parallel `POST /api/engage/like` requests from the same user and 20 parallel `POST /api/telemetry/batch` view events from the same `visitor_hash` -> verify `likes_count` changes by at most 1 and `views_count` increments by exactly 1 (30-min dedupe holds).
+- [ ] **Realtime Latency Check**: Verify WebSocket event propagation from write to Studio/Client UI is `<1000ms` with zero polling requests in Network log.
+- [ ] **Anti-Slop & Accessibility Audit**: Confirm 0 placeholder/mock numbers, 0 AI-fluff copy blocks, `tabular-nums` on all metric cells, `dir="auto"` + `line-height >= 2.2` on Urdu/Arabic text, zero console errors, and CLS = 0 across Overview, Content, Track Analytics, Audience, and Community.
+</functional_spec>
+
+```

@@ -28,6 +28,8 @@ import {
   setPlaybackProgress,
 } from '../store/playbackProgressStore';
 import { recordMeasuredPlayback } from '../utils/measuredListeningStats';
+import { playbackTelemetry } from '../telemetry/playbackTelemetry';
+import { playbackResume } from '../telemetry/playbackResume';
 
 const PLAYER_STATE_STORAGE_KEY = 'lawaih_player_state_v1';
 const VOLUME_STORAGE_KEY = 'taffarus_volume_v1';
@@ -1208,6 +1210,10 @@ class MediaEngine {
         is_muted: this.state.isMuted,
         source_surface: this.state.sourceLabel || 'player',
       });
+      playbackTelemetry.startSession({
+        trackId: track.id,
+        durationSec: Number(track.duration_sec) || 0,
+      });
     }
 
     await this.unloadCurrent();
@@ -1768,6 +1774,26 @@ class MediaEngine {
       );
       this.checkABLoopAndSleep(effectivePosMillis);
       this.updateTelemetryAndPrefetch(effectivePosMillis, durMillis, isPlaying);
+      if (this.state.currentTrack && !isLive) {
+        playbackTelemetry.tick({
+          trackId: this.state.currentTrack.id,
+          currentTimeSec: effectivePosMillis / 1000,
+          durationSec: durMillis / 1000,
+          paused: mediaEl.paused,
+          ended: mediaEl.ended,
+          readyState: mediaEl.readyState,
+          volume: mediaEl.volume,
+          muted: mediaEl.muted,
+          playbackRate: mediaEl.playbackRate,
+        });
+        if (isPlaying && durMillis > 0) {
+          void playbackResume.saveProgress(
+            this.state.currentTrack.id,
+            effectivePosMillis / 1000,
+            durMillis / 1000
+          );
+        }
+      }
       if (isPlaying) {
         this.persistResumeIfNeeded(false);
       }
@@ -1796,6 +1822,17 @@ class MediaEngine {
 
   private async handleTrackEnded() {
     this.evaluatePreviousTrackTelemetry('ended');
+    if (this.state.currentTrack && !this.state.currentTrack.is_live_stream) {
+      playbackTelemetry.onEnded(this.state.currentTrack.id);
+      if (this.state.durationMillis > 0) {
+        void playbackResume.saveProgress(
+          this.state.currentTrack.id,
+          this.state.durationMillis / 1000,
+          this.state.durationMillis / 1000,
+          { immediate: true }
+        );
+      }
+    }
     if (this.state.sleepTimerEndOfTrack) {
       this.setSleepTimer(null);
       this.emit({ isPlaying: false });
@@ -1892,6 +1929,17 @@ class MediaEngine {
 
   public async pause() {
     this.persistResumeIfNeeded(true);
+    if (this.state.currentTrack && !this.state.currentTrack.is_live_stream) {
+      playbackTelemetry.onPause(this.state.currentTrack.id);
+      if (this.state.durationMillis > 0) {
+        void playbackResume.saveProgress(
+          this.state.currentTrack.id,
+          this.state.positionMillis / 1000,
+          this.state.durationMillis / 1000,
+          { immediate: true }
+        );
+      }
+    }
     if (Platform.OS === 'web') {
       const el = this.state.mode === 'video' ? this.webVideo : this.webAudio;
       if (el) {
@@ -1942,6 +1990,9 @@ class MediaEngine {
       );
     }
 
+    if (this.state.currentTrack) {
+      playbackTelemetry.recordSeek(this.state.currentTrack.id, clamped / 1000);
+    }
     this.emit({ positionMillis: clamped });
     this.persistResumeIfNeeded(true);
 

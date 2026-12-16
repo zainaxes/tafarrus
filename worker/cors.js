@@ -83,6 +83,13 @@ function appendVary(headers, token) {
   headers.set('Vary', parts.join(', '));
 }
 
+const STRICT_AUTH_PREFIXES = ['/api/studio', '/api/engage', '/api/v1'];
+
+function isStrictAuthPath(pathname) {
+  const p = String(pathname || '');
+  return STRICT_AUTH_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));
+}
+
 export function applyCorsHeaders(request, headers, pathname = null) {
   const origin = request?.headers?.get?.('Origin') || '';
   const path = pathname || new URL(request.url).pathname;
@@ -99,7 +106,7 @@ export function applyCorsHeaders(request, headers, pathname = null) {
   } else if (isPublicReadPath(path)) {
     headers.set('Access-Control-Allow-Origin', '*');
     headers.delete('Access-Control-Allow-Credentials');
-  } else if (origin) {
+  } else if (origin || isStrictAuthPath(path)) {
     headers.delete('Access-Control-Allow-Origin');
     headers.delete('Access-Control-Allow-Credentials');
   } else {

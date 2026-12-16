@@ -38,6 +38,14 @@ import { resolveMasailRedirectPath } from '../utils/phase1ShellLogic';
 import { Sidebar } from './Sidebar';
 import { AppFooter } from './AppFooter';
 import { EncorePlayerBar } from './encore/EncorePlayerBar';
+import {
+  SocialErrorToast,
+  realtimeSocialStore,
+  registerAuthPromptOpener,
+  initEngagementOfflineSync,
+  executePendingSocialAuthIntent,
+  flushOfflineMutationQueue,
+} from './social';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const RightNowPlayingPanel = lazyWithRetry(() =>
@@ -80,8 +88,8 @@ const BlendView = lazyWithRetry(() =>
 const RecapStories = lazyWithRetry(() =>
   import('./RecapStories').then((m) => ({ default: m.RecapStories }))
 );
-const CreatorStudio = lazyWithRetry(() =>
-  import('./CreatorStudio').then((m) => ({ default: m.CreatorStudio }))
+const StudioApp = lazyWithRetry(() =>
+  import('../studio/StudioApp').then((m) => ({ default: m.StudioApp }))
 );
 const LawaihPlusModal = lazyWithRetry(() =>
   import('./LawaihPlusModal').then((m) => ({ default: m.LawaihPlusModal }))
@@ -422,6 +430,31 @@ const AppShellInner: React.FC = () => {
       cleanupUpdater?.();
     };
   }, []);
+
+  // Phase 2 Real-Time Social Graph: register guest auth opener & offline replay listener
+  const prevSocialAuthUidRef = useRef<string | null>(null);
+  useEffect(() => {
+    initEngagementOfflineSync();
+    registerAuthPromptOpener((mode) => setAuthModalMode(mode));
+    return () => {
+      registerAuthPromptOpener(null);
+    };
+  }, []);
+
+  useEffect(() => {
+    const uid = authSession?.user?.id ?? null;
+    if (uid) {
+      prevSocialAuthUidRef.current = uid;
+      void realtimeSocialStore
+        .hydrateUserSocialState(uid)
+        .then(() => executePendingSocialAuthIntent())
+        .catch(() => {});
+      void flushOfflineMutationQueue().catch(() => {});
+    } else if (prevSocialAuthUidRef.current) {
+      prevSocialAuthUidRef.current = null;
+      realtimeSocialStore.resetUserState();
+    }
+  }, [authSession?.user?.id]);
 
   // Native mobile & desktop bootstrap: status bar, splash screen, OAuth deep links, hardware back
   useEffect(() => {
@@ -1528,7 +1561,7 @@ const AppShellInner: React.FC = () => {
       case 'recap':
         return <RecapStories initialPeriod={route.period} onNavigate={router.navigate} />;
       case 'studio':
-        return <CreatorStudio onNavigate={router.navigate} />;
+        return <StudioApp subPath={route.subPath} onNavigate={router.navigate} />;
       case 'download':
         return <DownloadPage onNavigate={router.navigate} />;
       case 'admin_mlops':
@@ -3141,6 +3174,8 @@ const AppShellInner: React.FC = () => {
             ) : null}
           </div>
         ) : null}
+
+        <SocialErrorToast />
       </div>
     );
   }
@@ -3226,6 +3261,8 @@ const AppShellInner: React.FC = () => {
         ) : null}
         {onboardingOpen ? <OnboardingFlow onNavigate={router.navigate} /> : null}
       </React.Suspense>
+
+      <SocialErrorToast />
     </SafeAreaView>
   );
 };

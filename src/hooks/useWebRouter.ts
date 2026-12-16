@@ -39,7 +39,7 @@ export type ParsedRoute =
   | { name: 'halqah'; code?: string }
   | { name: 'blend'; token?: string }
   | { name: 'recap'; period?: string }
-  | { name: 'studio' }
+  | { name: 'studio'; subPath?: string }
   | { name: 'admin_mlops' }
   | { name: 'download' }
   | { name: 'import' }
@@ -217,7 +217,10 @@ export function parseAppPath(rawPath: string): ParsedRoute {
   if (normalized.startsWith('/recap/')) {
     return { name: 'recap', period: decodeURIComponent(normalized.slice(7)) };
   }
-  if (normalized === '/studio') return { name: 'studio' };
+  if (normalized === '/studio' || normalized.startsWith('/studio/')) {
+    const sub = normalized.slice('/studio'.length) || '/';
+    return { name: 'studio', subPath: sub };
+  }
   if (normalized === '/admin/mlops') return { name: 'admin_mlops' };
   if (normalized === '/tadabbur' || normalized.startsWith('/tadabbur/')) {
     const sub = normalized.slice('/tadabbur'.length) || '/';

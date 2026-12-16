@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { creatorSupabase, uploadCreatorImageAsset } from '../services/creatorService';
@@ -8,8 +8,13 @@ import {
 } from '../platform/authAdapter';
 import { getApiOrigin } from '../platform/detect';
 import { ImageCropModal } from '../components/ImageCropModal';
+import { NotificationCenter } from '../components/NotificationCenter';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { TadabburProfileLanguageCard } from '../modules/tadabbur/components/TadabburLanguageSelector';
+
+const StudioApp = lazy(() =>
+  import('../studio/StudioApp').then((m) => ({ default: m.StudioApp }))
+);
 
 interface ProfilePageProps {
   onNavigate: (path: string) => void;
@@ -78,7 +83,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
 
-  const [activeTab, setActiveTab] = useState<'uploads' | 'profile'>('uploads');
+  const [activeTab, setActiveTab] = useState<'uploads' | 'analytics' | 'profile'>(() => {
+    if (typeof window !== 'undefined') {
+      const t = new URLSearchParams(window.location.search).get('tab');
+      if (t === 'analytics' || t === 'studio') return 'analytics';
+      if (t === 'profile') return 'profile';
+    }
+    return 'uploads';
+  });
   const [displayName, setDisplayName] = useState('');
   const [slug, setSlug] = useState('');
   const [bio, setBio] = useState('');
@@ -662,7 +674,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         padding: '28px 18px 120px',
       }}
     >
-      <div style={{ maxWidth: 820, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div
+        style={{
+          maxWidth: activeTab === 'analytics' && session ? 1280 : 820,
+          margin: '0 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 20,
+          transition: 'max-width 180ms ease',
+        }}
+      >
         {!session ? (
           <div
             style={{
@@ -911,7 +932,30 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                <NotificationCenter userId={session.user.id} onNavigate={onNavigate} />
+                <button
+                  type="button"
+                  data-testid="profile-open-analytics-btn"
+                  onClick={() => setActiveTab('analytics')}
+                  style={{
+                    height: 38,
+                    padding: '0 14px',
+                    borderRadius: 9999,
+                    border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                    backgroundColor: activeTab === 'analytics' ? LAWAIH_TOKENS.bgSurfaceHover : LAWAIH_TOKENS.bgSurface,
+                    color: LAWAIH_TOKENS.textPrimary,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <Ionicons aria-hidden={true} name="bar-chart-outline" size={15} color={LAWAIH_TOKENS.textPrimary} />
+                  <span>Analytics</span>
+                </button>
                 <button
                   type="button"
                   data-testid="profile-page-upload-btn"
@@ -932,7 +976,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   }}
                 >
                   <Ionicons aria-hidden={true} name="cloud-upload-outline" size={16} color={LAWAIH_TOKENS.accentOnPrimary} />
-                  <span>Upload / Creator Studio</span>
+                  <span>Upload</span>
                 </button>
                 <button
                   type="button"
@@ -954,13 +998,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               </div>
             </header>
 
-            <div style={{ display: 'flex', gap: 8 }}>
-              {(['uploads', 'profile'] as const).map((tab) => {
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {(['uploads', 'analytics', 'profile'] as const).map((tab) => {
                 const selected = activeTab === tab;
                 return (
                   <button
                     key={tab}
                     type="button"
+                    data-testid={`profile-tab-${tab}`}
                     onClick={() => setActiveTab(tab)}
                     style={{
                       height: 36,
@@ -976,7 +1021,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       cursor: 'pointer',
                     }}
                   >
-                    {tab === 'uploads' ? `My Uploads (${uploads.length})` : 'Profile & Password'}
+                    {tab === 'uploads'
+                      ? `My Uploads (${uploads.length})`
+                      : tab === 'analytics'
+                        ? 'Analytics & Studio'
+                        : 'Profile & Password'}
                   </button>
                 );
               })}
@@ -1205,6 +1254,32 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                     </div>
                   ))
                 )}
+              </div>
+            ) : activeTab === 'analytics' ? (
+              <div
+                data-testid="profile-studio-analytics-panel"
+                style={{
+                  borderRadius: 12,
+                  overflow: 'hidden',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                }}
+              >
+                <Suspense
+                  fallback={
+                    <div
+                      style={{
+                        padding: 32,
+                        backgroundColor: '#0A0B0C',
+                        color: '#8E9696',
+                        fontSize: 13,
+                      }}
+                    >
+                      Loading Studio Analytics…
+                    </div>
+                  }
+                >
+                  <StudioApp embeddedInProfile onNavigate={onNavigate} />
+                </Suspense>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

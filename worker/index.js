@@ -67,6 +67,10 @@ import {
   isCleanScholarSlug,
 } from './middleware/seoSsr.js';
 import { handleStudioUploadsRoutes } from './routes/studioUploads.js';
+import {
+  handleTelemetryStudioRoutes,
+  runTelemetryMaintenanceCron,
+} from './routes/telemetryStudio.js';
 import { handleContentReportApi } from './routes/moderation.js';
 import { handleTelegramWebhook } from './routes/telegramAdmin.js';
 import { handleVoiceSearchApi } from './routes/voiceSearch.js';
@@ -2105,7 +2109,9 @@ export default {
         pathname.startsWith('/api/v1/') ||
         pathname === '/api/search/voice' ||
         pathname === '/api/reports' ||
-        pathname === '/api/studio/diagnostics'
+        pathname === '/api/telemetry/batch' ||
+        pathname.startsWith('/api/engage/') ||
+        pathname.startsWith('/api/studio/')
       ) {
         return handleV1Preflight(request);
       }
@@ -2198,6 +2204,7 @@ export default {
     // 6-hour Trend Radar + Hijri Context + Charts Recompute + Embedding Backfill + Nightly Maintenance
     if (cron === '0 */6 * * *' || cron === '0 3 * * *' || !cron) {
       ctx.waitUntil(runTrendAndMaintenanceCron(env, cron));
+      ctx.waitUntil(runTelemetryMaintenanceCron(env));
       ctx.waitUntil(recomputeCharts(env));
       ctx.waitUntil(runEmbeddingBackfillBatch(env, 120));
       ctx.waitUntil(flushIndexNowQueue(env));
@@ -2932,6 +2939,15 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
     if (pathname.startsWith('/api/recap/')) {
       return handleRecapApi(request, env, pathname);
+    }
+
+    if (
+      pathname === '/api/telemetry/batch' ||
+      pathname.startsWith('/api/engage/') ||
+      pathname.startsWith('/api/studio/')
+    ) {
+      const telemetryStudioRes = await handleTelemetryStudioRoutes(request, env, ctx, url, pathname);
+      if (telemetryStudioRes) return telemetryStudioRes;
     }
 
     if (pathname.startsWith('/api/studio/')) {

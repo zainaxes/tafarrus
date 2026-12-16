@@ -4,21 +4,31 @@
 // users never lose their track action or playback position.
 // ============================================================================
 
-export type PendingAuthIntentType = 'save_track' | 'like_track' | 'add_to_playlist';
+export type PendingAuthIntentType =
+  | 'save_track'
+  | 'like_track'
+  | 'add_to_playlist'
+  | 'follow_creator';
 
 export interface PendingAuthIntent {
   type: PendingAuthIntentType;
   trackId: string;
+  entityId: string;
   playlistId?: string;
+  collectionName?: string;
   returnPath: string;
+  returnUrl: string;
   expiresAt: number;
 }
 
 export interface SavePendingAuthIntentInput {
   type: PendingAuthIntentType;
-  trackId: string;
+  trackId?: string;
+  entityId?: string;
   playlistId?: string;
+  collectionName?: string;
   returnPath?: string;
+  returnUrl?: string;
   ttlMs?: number;
 }
 
@@ -72,7 +82,7 @@ export function isPendingIntentExpired(
 }
 
 /**
- * Stores a pending guest Save/Like/Add-to-Playlist intent in `sessionStorage`
+ * Stores a pending guest Like/Save/Follow/Add-to-Playlist intent in `sessionStorage`
  * with a 15-minute expiration TTL.
  */
 export function savePendingAuthIntent(
@@ -80,19 +90,23 @@ export function savePendingAuthIntent(
   storage: StorageLike | null = getDefaultStorage(),
   nowMs: number = Date.now()
 ): PendingAuthIntent | null {
-  const trackId = String(input.trackId || '').trim();
-  if (!trackId) return null;
+  const resolvedId = String(input.entityId || input.trackId || '').trim();
+  if (!resolvedId) return null;
 
   const ttlMs =
     typeof input.ttlMs === 'number' && Number.isFinite(input.ttlMs) && input.ttlMs > 0
       ? input.ttlMs
       : DEFAULT_INTENT_TTL_MS;
 
+  const safePath = sanitizeReturnPath(input.returnPath || input.returnUrl || getCurrentPath());
   const intent: PendingAuthIntent = {
     type: input.type,
-    trackId,
+    trackId: resolvedId,
+    entityId: resolvedId,
     ...(input.playlistId ? { playlistId: String(input.playlistId).trim() } : {}),
-    returnPath: sanitizeReturnPath(input.returnPath || getCurrentPath()),
+    ...(input.collectionName ? { collectionName: String(input.collectionName).trim().slice(0, 64) } : {}),
+    returnPath: safePath,
+    returnUrl: safePath,
     expiresAt: nowMs + ttlMs,
   };
 
@@ -119,26 +133,33 @@ export function peekPendingAuthIntent(
     const raw = storage.getItem(PENDING_AUTH_INTENT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PendingAuthIntent> | null;
+    const resolvedId = String(parsed?.entityId || parsed?.trackId || '').trim();
     if (
       !parsed ||
-      typeof parsed.trackId !== 'string' ||
-      !parsed.trackId.trim() ||
+      !resolvedId ||
       (parsed.type !== 'save_track' &&
         parsed.type !== 'like_track' &&
-        parsed.type !== 'add_to_playlist') ||
+        parsed.type !== 'add_to_playlist' &&
+        parsed.type !== 'follow_creator') ||
       typeof parsed.expiresAt !== 'number'
     ) {
       storage.removeItem(PENDING_AUTH_INTENT_KEY);
       return null;
     }
 
+    const safePath = sanitizeReturnPath(parsed.returnPath || parsed.returnUrl);
     const intent: PendingAuthIntent = {
       type: parsed.type,
-      trackId: parsed.trackId.trim(),
+      trackId: resolvedId,
+      entityId: resolvedId,
       ...(typeof parsed.playlistId === 'string' && parsed.playlistId.trim()
         ? { playlistId: parsed.playlistId.trim() }
         : {}),
-      returnPath: sanitizeReturnPath(parsed.returnPath),
+      ...(typeof parsed.collectionName === 'string' && parsed.collectionName.trim()
+        ? { collectionName: parsed.collectionName.trim().slice(0, 64) }
+        : {}),
+      returnPath: safePath,
+      returnUrl: safePath,
       expiresAt: parsed.expiresAt,
     };
 
