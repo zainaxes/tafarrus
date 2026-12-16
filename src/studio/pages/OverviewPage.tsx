@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
+import type { ContentFormat } from '../../../shared/telemetry';
 import type { StudioOverviewPayload } from '../studioApi';
 import {
   formatDeltaLabel,
   formatStudioCompact,
+  formatStudioDuration,
   formatStudioHours,
   formatStudioInt,
   getTitleTypographyStyle,
@@ -11,6 +13,8 @@ import {
 } from '../studioTheme';
 import { StudioTimeSeriesChart } from '../components/StudioTimeSeriesChart';
 import { RealtimePulsePanel } from '../components/RealtimePulsePanel';
+import { LatestBenchmarkCard } from '../components/LatestBenchmarkCard';
+import { MicroTooltip } from '../components/MicroTooltip';
 
 type KpiTabKey = 'views' | 'watch_time' | 'followers' | 'impressions';
 
@@ -22,7 +26,16 @@ export interface OverviewPageProps {
   error: string | null;
   onRetry: () => void;
   onOpenTrackAnalytics: (trackId: string) => void;
+  onSelectFormat?: (format: ContentFormat) => void;
 }
+
+const FORMAT_LABELS: Record<string, string> = {
+  audio: 'Audio',
+  video: 'Video',
+  clip: 'Clips',
+  book: 'Books',
+  radio: 'Radio',
+};
 
 export const OverviewPage: React.FC<OverviewPageProps> = ({
   palette,
@@ -32,6 +45,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
   error,
   onRetry,
   onOpenTrackAnalytics,
+  onSelectFormat,
 }) => {
   const [activeKpi, setActiveKpi] = useState<KpiTabKey>('views');
 
@@ -50,6 +64,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       {
         key: 'views' as const,
         label: 'Views',
+        tooltip: 'Qualified plays lasting at least 10 seconds or 3s clips.',
         primary: formatStudioCompact(views),
         title: `${formatStudioInt(views)} views`,
         delta: formatDeltaLabel(views, prevViews),
@@ -57,6 +72,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       {
         key: 'watch_time' as const,
         label: 'Watch time (hrs)',
+        tooltip: 'Total listening and viewing hours accumulated across all surfaces.',
         primary: formatStudioHours(watchSec),
         title: `${formatStudioHours(watchSec)} hours`,
         delta: formatDeltaLabel(watchSec, prevWatchSec),
@@ -64,6 +80,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       {
         key: 'followers' as const,
         label: 'Followers',
+        tooltip: 'Net follower change in the selected date range.',
         primary: `${followersNet >= 0 ? '+' : ''}${formatStudioInt(followersNet)}`,
         title: `${formatStudioInt(kpis?.followers_total ?? 0)} total followers`,
         delta: formatDeltaLabel(followersNet, prevFollowersNet),
@@ -71,12 +88,44 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       {
         key: 'impressions' as const,
         label: 'Impressions / CTR',
+        tooltip: 'Cover views in feeds and percentage clicked to play.',
         primary: formatStudioCompact(impressions),
         title: `${formatStudioInt(impressions)} impressions`,
         subLabel: `${ctrPct.toFixed(1)}% CTR`,
       },
     ];
   }, [kpis]);
+
+  const secondaryMetrics = useMemo(
+    () => [
+      {
+        label: 'Unique listeners',
+        value: formatStudioCompact(kpis?.unique_listeners ?? 0),
+        tooltip: 'Distinct listeners who started at least one playback session.',
+      },
+      {
+        label: 'Streams / listener',
+        value: (kpis?.streams_per_listener ?? 0).toFixed(2),
+        tooltip: 'Average qualified plays per unique listener.',
+      },
+      {
+        label: 'Avg. duration',
+        value: formatStudioDuration(kpis?.avg_view_duration_sec ?? 0),
+        tooltip: 'Mean watch time per qualified view.',
+      },
+      {
+        label: 'Completion rate',
+        value: `${(kpis?.completion_rate_pct ?? 0).toFixed(1)}%`,
+        tooltip: 'Share of views reaching 90% or more of track length.',
+      },
+      {
+        label: 'Early skip rate',
+        value: `${(kpis?.early_skip_rate_pct ?? 0).toFixed(1)}%`,
+        tooltip: 'Share of starts skipped before 30 seconds.',
+      },
+    ],
+    [kpis]
+  );
 
   const chartPoints = useMemo(() => {
     const cur = data?.daily_series ?? [];
@@ -130,7 +179,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         alignItems: 'start',
       }}
     >
-      {/* LEFT COLUMN (Primary Performance — spans 2 tracks on desktop via CSS class) */}
+      {/* LEFT COLUMN (Primary Performance) */}
       <div
         className="studio-overview-main"
         style={{
@@ -221,8 +270,18 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                     transition: `background-color ${STUDIO_MOTION}`,
                   }}
                 >
-                  <span style={{ fontSize: 12, fontWeight: 500, color: palette.textSecondary, whiteSpace: 'nowrap' }}>
+                  <span
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 500,
+                      color: palette.textSecondary,
+                      whiteSpace: 'nowrap',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                    }}
+                  >
                     {tab.label}
+                    <MicroTooltip text={tab.tooltip} palette={palette} />
                   </span>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                     <span
@@ -269,6 +328,49 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             })}
           </div>
 
+          {/* Secondary Spotify/YouTube Parity Metric Strip */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+              borderBottom: `1px solid ${palette.border}`,
+              backgroundColor: palette.surface1,
+            }}
+          >
+            {secondaryMetrics.map((m, idx) => (
+              <div
+                key={m.label}
+                style={{
+                  padding: '10px 14px',
+                  borderRight: idx < secondaryMetrics.length - 1 ? `1px solid ${palette.border}` : 'none',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 11,
+                    color: palette.textSecondary,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {m.label}
+                  <MicroTooltip text={m.tooltip} palette={palette} />
+                </div>
+                <div
+                  style={{
+                    fontSize: 15,
+                    fontWeight: 600,
+                    color: palette.textPrimary,
+                    fontVariantNumeric: 'tabular-nums',
+                    marginTop: 2,
+                  }}
+                >
+                  {loading ? '—' : m.value}
+                </div>
+              </div>
+            ))}
+          </div>
+
           <div style={{ padding: '16px 16px 12px' }}>
             <StudioTimeSeriesChart
               points={chartPoints}
@@ -282,6 +384,52 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             />
           </div>
         </section>
+
+        {/* Format Comparison Strip (Audio | Video | Clips | Books | Radio) */}
+        {(data?.format_summary?.length ?? 0) > 0 ? (
+          <section
+            aria-label="Performance by format"
+            style={{
+              backgroundColor: palette.surface1,
+              border: `1px solid ${palette.border}`,
+              borderRadius: 8,
+              padding: 14,
+            }}
+          >
+            <div style={{ fontSize: 13, fontWeight: 600, color: palette.textPrimary, marginBottom: 10 }}>
+              Performance by format
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: 8 }}>
+              {data!.format_summary!.map((fs) => (
+                <button
+                  key={fs.format}
+                  type="button"
+                  onClick={() => onSelectFormat?.(fs.format)}
+                  style={{
+                    textAlign: 'left',
+                    padding: '10px 12px',
+                    borderRadius: 6,
+                    border: `1px solid ${palette.border}`,
+                    backgroundColor: palette.surface2,
+                    color: palette.textPrimary,
+                    cursor: onSelectFormat ? 'pointer' : 'default',
+                  }}
+                >
+                  <div style={{ fontSize: 11, color: palette.textSecondary, display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{FORMAT_LABELS[fs.format] || fs.format}</span>
+                    <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fs.items_count}</span>
+                  </div>
+                  <div style={{ fontSize: 16, fontWeight: 700, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
+                    {formatStudioCompact(fs.views)}
+                  </div>
+                  <div style={{ fontSize: 11, color: palette.textMuted, fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
+                    {formatStudioHours(fs.watch_seconds)} hrs · {fs.ctr_pct.toFixed(1)}% CTR
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* Top Tracks Table (Selected Period) */}
         <section
@@ -303,7 +451,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             }}
           >
             <h2 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
-              Top tracks
+              Top content
             </h2>
             <span style={{ fontSize: 12, color: palette.textMuted, fontVariantNumeric: 'tabular-nums' }}>
               {data?.top_tracks?.length ?? 0} items
@@ -321,10 +469,11 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             >
               <thead>
                 <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textSecondary, fontSize: 12 }}>
-                  <th style={{ textAlign: 'left', padding: '10px 16px', fontWeight: 500 }}>Track</th>
+                  <th style={{ textAlign: 'left', padding: '10px 16px', fontWeight: 500 }}>Content</th>
                   <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Views</th>
                   <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Watch time</th>
-                  <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Avg. retention</th>
+                  <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Retention</th>
+                  <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Complete</th>
                   <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Likes</th>
                   <th style={{ textAlign: 'right', padding: '10px 16px', fontWeight: 500 }}>Saves</th>
                 </tr>
@@ -333,14 +482,14 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                 {loading ? (
                   [0, 1, 2, 3].map((row) => (
                     <tr key={row} style={{ borderBottom: `1px solid ${palette.border}` }}>
-                      <td colSpan={6} style={{ padding: '12px 16px' }}>
+                      <td colSpan={7} style={{ padding: '12px 16px' }}>
                         <div style={{ height: 18, backgroundColor: palette.surface2, borderRadius: 4 }} />
                       </td>
                     </tr>
                   ))
                 ) : (data?.top_tracks?.length ?? 0) === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ padding: '24px 16px', textAlign: 'center', color: palette.textMuted }}>
+                    <td colSpan={7} style={{ padding: '24px 16px', textAlign: 'center', color: palette.textMuted }}>
                       No track activity in this period
                     </td>
                   </tr>
@@ -355,7 +504,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                         transition: `background-color ${STUDIO_MOTION}`,
                       }}
                     >
-                      <td style={{ padding: '10px 16px', maxWidth: 320 }}>
+                      <td style={{ padding: '10px 16px', maxWidth: 300 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                           {track.cover_url ? (
                             <img
@@ -383,19 +532,24 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                               }}
                             />
                           )}
-                          <span
-                            dir="auto"
-                            style={{
-                              color: palette.textPrimary,
-                              fontWeight: 500,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                              ...getTitleTypographyStyle(track.title),
-                            }}
-                          >
-                            {track.title}
-                          </span>
+                          <div style={{ minWidth: 0 }}>
+                            <div
+                              dir="auto"
+                              style={{
+                                color: palette.textPrimary,
+                                fontWeight: 500,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                ...getTitleTypographyStyle(track.title),
+                              }}
+                            >
+                              {track.title}
+                            </div>
+                            <div style={{ fontSize: 11, color: palette.textMuted }}>
+                              {FORMAT_LABELS[track.content_format || 'audio'] || 'Audio'}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td style={{ textAlign: 'right', padding: '10px 12px', color: palette.textPrimary }}>
@@ -406,6 +560,9 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                       </td>
                       <td style={{ textAlign: 'right', padding: '10px 12px', color: palette.textSecondary }}>
                         {track.avg_retention_pct.toFixed(1)}%
+                      </td>
+                      <td style={{ textAlign: 'right', padding: '10px 12px', color: palette.textSecondary }}>
+                        {(track.completion_rate_pct ?? 0).toFixed(1)}%
                       </td>
                       <td style={{ textAlign: 'right', padding: '10px 12px', color: palette.textSecondary }}>
                         {formatStudioInt(track.likes)}
@@ -422,15 +579,25 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
         </section>
       </div>
 
-      {/* RIGHT COLUMN — Live Realtime Pulse Panel */}
-      <div className="studio-overview-rail" style={{ minWidth: 0 }}>
+      {/* RIGHT COLUMN — Live Realtime Pulse + Latest 1-of-10 Benchmark */}
+      <div className="studio-overview-rail" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <RealtimePulsePanel
           palette={palette}
           creatorId={creatorId}
           concurrentNow={data?.realtime?.concurrent_now ?? 0}
+          followersTotal={data?.realtime?.followers_total ?? data?.kpis?.followers_total}
+          topSource={data?.realtime?.top_source}
+          topCountries={data?.realtime?.top_countries ?? []}
           last60m={data?.realtime?.last_60m ?? []}
           last48h={data?.realtime?.last_48h ?? []}
           topLiveTracks={data?.realtime?.top_live_tracks ?? []}
+          loading={loading}
+          onSelectTrack={onOpenTrackAnalytics}
+        />
+
+        <LatestBenchmarkCard
+          benchmark={data?.latest_benchmark}
+          palette={palette}
           loading={loading}
           onSelectTrack={onOpenTrackAnalytics}
         />

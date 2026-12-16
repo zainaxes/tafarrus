@@ -12,7 +12,11 @@
  *    on pause, track change, ended, and `visibilitychange === 'hidden'` / `pagehide` via `sendBeacon`.
  */
 
-import type { RetentionBucketDelta, TrafficSource } from '../../shared/telemetry';
+import type {
+  PlaybackMode,
+  RetentionBucketDelta,
+  TrafficSource,
+} from '../../shared/telemetry';
 import {
   createPlaybackSessionId,
   detectAppSurface,
@@ -30,6 +34,12 @@ export interface PlaybackStartInput {
   durationSec: number;
   trafficSource?: TrafficSource;
   referrerDomain?: string;
+  playbackMode?: PlaybackMode;
+  searchQuery?: string;
+  sourceTrackId?: string;
+  sourcePlaylistId?: string;
+  sourcePlaylistName?: string;
+  thumbnailVariantId?: string;
 }
 
 export interface PlaybackTickSample {
@@ -42,6 +52,7 @@ export interface PlaybackTickSample {
   volume?: number;
   muted?: boolean;
   playbackRate?: number;
+  playbackMode?: PlaybackMode;
   nowMs?: number;
 }
 
@@ -49,16 +60,34 @@ interface ActivePlaybackSession {
   sessionId: string;
   trackId: string;
   trafficSource: TrafficSource;
+  playbackMode: PlaybackMode;
   durationSec: number;
   lastTickWallMs: number | null;
   pendingWatchSec: number;
   totalWatchSec: number;
   lastPositionSec: number;
   lastBucket: number | null;
+  completedSent: boolean;
+  earlySkipSent: boolean;
   seenBuckets: Set<number>;
   pendingUniqueBuckets: Set<number>;
   pendingBucketHits: Map<number, number>;
   lifecycleBound: boolean;
+}
+
+export function detectPlaybackMode(explicitMode?: PlaybackMode): PlaybackMode {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+  if (explicitMode) return explicitMode;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return 'background';
+  return 'audio';
+}
+
+export function isEarlySkipSession(totalWatchSec: number, durationSec: number): boolean {
+  if (totalWatchSec <= 0) return false;
+  if (durationSec > 0 && durationSec < 200) {
+    return totalWatchSec < durationSec * 0.15;
+  }
+  return totalWatchSec < 30;
 }
 
 export function computeRetentionBucket(currentTimeSec: number, durationSec: number): number | null {
@@ -101,9 +130,14 @@ export class PlaybackTelemetryEngine {
     const cleanId = String(input.trackId || '').trim();
     if (!cleanId) return '';
 
-    // Flush previous session cleanly on track change
+    // Flush previous session cleanly on track change (capturing early_skip if abandoned quickly)
+    const previousTrackId = this.active?.trackId;
     if (this.active) {
-      this.flushActiveSession({ useBeacon: false, reason: 'track_change' });
+      const earlySkip =
+        !this.active.completedSent &&
+        !this.active.earlySkipSent &&
+        isEarlySkipSession(this.active.totalWatchSec, this.active.durationSec);
+      this.flushActiveSession({ useBeacon: false, reason: 'track_change', markEarlySkip: earlySkip });
     }
 
     this.bindUnloadFlush();
@@ -113,17 +147,21 @@ export class PlaybackTelemetryEngine {
       input.trafficSource ?? impressionTracker.consumeLaunchTrafficSource(cleanId, 'direct');
     const durationSec = Math.max(0, Math.round(Number(input.durationSec) || 0));
     const { appLanguage, contentLanguage } = readDualLanguages();
+    const playbackMode = detectPlaybackMode(input.playbackMode);
 
     this.active = {
       sessionId,
       trackId: cleanId,
       trafficSource,
+      playbackMode,
       durationSec,
       lastTickWallMs: null,
       pendingWatchSec: 0,
       totalWatchSec: 0,
       lastPositionSec: 0,
       lastBucket: null,
+      completedSent: false,
+      earlySkipSent: false,
       seenBuckets: new Set<number>(),
       pendingUniqueBuckets: new Set<number>(),
       pendingBucketHits: new Map<number, number>(),
@@ -138,8 +176,14 @@ export class PlaybackTelemetryEngine {
       referrer_domain: input.referrerDomain ?? extractReferrerDomain(),
       track_duration_seconds: durationSec,
       app_surface: detectAppSurface(),
+      playback_mode: playbackMode,
       app_language: appLanguage,
       content_language: contentLanguage,
+      search_query: input.searchQuery,
+      source_track_id: input.sourceTrackId ?? (trafficSource === 'up_next' ? previousTrackId : undefined),
+      source_playlist_id: input.sourcePlaylistId,
+      source_playlist_name: input.sourcePlaylistName,
+      thumbnail_variant_id: input.thumbnailVariantId,
     });
 
     return sessionId;
@@ -239,20 +283,33 @@ export class PlaybackTelemetryEngine {
     this.active = null;
   }
 
-  flushActiveSession(opts: { useBeacon?: boolean; reason?: string } = {}): void {
+  flushActiveSession(opts: { useBeacon?: boolean; reason?: string; markEarlySkip?: boolean } = {}): void {
     if (!this.active) return;
     this.emitHeartbeatAndRetention({
       flushNow: true,
       useBeacon: Boolean(opts.useBeacon),
+      markEarlySkip: Boolean(opts.markEarlySkip),
     });
   }
 
-  private emitHeartbeatAndRetention(opts: { flushNow: boolean; useBeacon: boolean }): void {
+  private emitHeartbeatAndRetention(opts: {
+    flushNow: boolean;
+    useBeacon: boolean;
+    markEarlySkip?: boolean;
+  }): void {
     if (!this.active) return;
 
     const watchDeltaSec = Math.floor(this.active.pendingWatchSec);
-    if (watchDeltaSec > 0) {
+    const reachedCompletion =
+      !this.active.completedSent &&
+      this.active.durationSec > 0 &&
+      this.active.lastPositionSec >= this.active.durationSec * 0.9;
+    const shouldSendEarlySkip = Boolean(opts.markEarlySkip) && !this.active.earlySkipSent;
+
+    if (watchDeltaSec > 0 || reachedCompletion || shouldSendEarlySkip) {
       this.active.pendingWatchSec = Math.max(0, this.active.pendingWatchSec - watchDeltaSec);
+      if (reachedCompletion) this.active.completedSent = true;
+      if (shouldSendEarlySkip) this.active.earlySkipSent = true;
       const { appLanguage, contentLanguage } = readDualLanguages();
       this.batcher.enqueue({
         event_type: 'playback_heartbeat',
@@ -263,6 +320,9 @@ export class PlaybackTelemetryEngine {
         track_duration_seconds: this.active.durationSec,
         traffic_source: this.active.trafficSource,
         app_surface: detectAppSurface(),
+        playback_mode: detectPlaybackMode(this.active.playbackMode),
+        completed: reachedCompletion,
+        early_skip: shouldSendEarlySkip,
         app_language: appLanguage,
         content_language: contentLanguage,
       });
@@ -317,3 +377,78 @@ export class PlaybackTelemetryEngine {
 }
 
 export const playbackTelemetry = new PlaybackTelemetryEngine();
+
+export function trackSearchClick(trackId: string, query: string, batcher = telemetryBatcher): void {
+  const cleanId = String(trackId || '').trim();
+  const cleanQ = String(query || '').trim().slice(0, 120);
+  if (!cleanId || !cleanQ) return;
+  const { appLanguage, contentLanguage } = readDualLanguages();
+  batcher.enqueue({
+    event_type: 'click',
+    track_id: cleanId,
+    traffic_source: 'search',
+    search_query: cleanQ,
+    app_surface: detectAppSurface(),
+    app_language: appLanguage,
+    content_language: contentLanguage,
+  });
+}
+
+export function trackPlaylistAdd(
+  trackId: string,
+  playlistId?: string,
+  playlistName?: string,
+  batcher = telemetryBatcher
+): void {
+  const cleanId = String(trackId || '').trim();
+  if (!cleanId) return;
+  batcher.enqueue({
+    event_type: 'playlist_add',
+    track_id: cleanId,
+    source_playlist_id: playlistId,
+    source_playlist_name: playlistName,
+    app_surface: detectAppSurface(),
+  });
+}
+
+export function trackOfflineDownload(trackId: string, batcher = telemetryBatcher): void {
+  const cleanId = String(trackId || '').trim();
+  if (!cleanId) return;
+  batcher.enqueue({
+    event_type: 'offline_download',
+    track_id: cleanId,
+    app_surface: detectAppSurface(),
+  });
+}
+
+export function trackClipEvent(
+  eventType: 'clip_impression' | 'clip_view' | 'clip_swipe' | 'clip_loop' | 'clip_full_click' | 'clip_export',
+  trackId: string,
+  sessionId?: string,
+  batcher = telemetryBatcher
+): void {
+  const cleanId = String(trackId || '').trim();
+  if (!cleanId) return;
+  batcher.enqueue({
+    event_type: eventType,
+    track_id: cleanId,
+    session_id: sessionId,
+    traffic_source: 'clips_feed',
+    app_surface: detectAppSurface(),
+  });
+}
+
+export function trackNotificationEvent(
+  action: 'sent' | 'clicked' | 'watched',
+  opts: { creatorId?: string; trackId?: string },
+  batcher = telemetryBatcher
+): void {
+  if (!opts.creatorId && !opts.trackId) return;
+  batcher.enqueue({
+    event_type: 'notification_event',
+    creator_id: opts.creatorId,
+    track_id: opts.trackId,
+    action,
+  });
+}
+

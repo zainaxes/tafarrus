@@ -1,0 +1,77 @@
+import React, { useState } from 'react';
+import type { StudioPalette } from '../studioTheme';
+
+export interface MicroTooltipProps {
+  /** Strictly <= 12 words concise metric definition. */
+  text: string;
+  palette: StudioPalette;
+}
+
+/**
+ * Hover/focus-only monochrome micro-tooltip (zero clutter, zero layout shift).
+ */
+export const MicroTooltip: React.FC<MicroTooltipProps> = React.memo(function MicroTooltip({
+  text,
+  palette,
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <span
+      style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', marginLeft: 5 }}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
+    >
+      <span
+        tabIndex={0}
+        role="button"
+        aria-label={text}
+        style={{
+          width: 14,
+          height: 14,
+          borderRadius: '50%',
+          border: `1px solid ${palette.borderStrong}`,
+          color: palette.textMuted,
+          fontSize: 10,
+          fontWeight: 600,
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          lineHeight: 1,
+          cursor: 'help',
+        }}
+      >
+        ?
+      </span>
+      {open ? (
+        <span
+          role="tooltip"
+          style={{
+            position: 'absolute',
+            bottom: 'calc(100% + 6px)',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            backgroundColor: palette.surface2,
+            border: `1px solid ${palette.borderStrong}`,
+            color: palette.textPrimary,
+            fontSize: 11,
+            fontWeight: 400,
+            lineHeight: 1.35,
+            padding: '6px 8px',
+            borderRadius: 6,
+            whiteSpace: 'nowrap',
+            maxWidth: 220,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            pointerEvents: 'none',
+            zIndex: 30,
+          }}
+        >
+          {text}
+        </span>
+      ) : null}
+    </span>
+  );
+});

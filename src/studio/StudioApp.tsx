@@ -39,13 +39,15 @@ export interface StudioAppProps {
   onNavigate: (path: string) => void;
 }
 
-const VALID_RANGES: StudioDateRange[] = ['7d', '28d', '90d', '365d', 'lifetime'];
+const VALID_RANGES: StudioDateRange[] = ['7d', '28d', '90d', '365d', 'lifetime', 'since_published', 'custom'];
 const RANGE_LABELS: Record<StudioDateRange, string> = {
   '7d': 'Last 7 days',
   '28d': 'Last 28 days',
   '90d': 'Last 90 days',
   '365d': 'Last 365 days',
   lifetime: 'Lifetime',
+  since_published: 'Since published',
+  custom: 'Custom range',
 };
 
 function parseStudioSubPath(subPath: string): { section: StudioSection; trackId?: string } {

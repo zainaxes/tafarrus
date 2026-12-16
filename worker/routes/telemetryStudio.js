@@ -39,6 +39,15 @@ const VALID_EVENT_TYPES = new Set([
   'playback_heartbeat',
   'retention_buckets',
   'share',
+  'playlist_add',
+  'offline_download',
+  'clip_impression',
+  'clip_view',
+  'clip_swipe',
+  'clip_loop',
+  'clip_full_click',
+  'clip_export',
+  'notification_event',
 ]);
 
 const VALID_TRAFFIC_SOURCES = new Set([
@@ -66,7 +75,19 @@ const VALID_SHARE_CHANNELS = new Set([
 ]);
 
 const VALID_SURFACES = new Set(['web', 'android', 'desktop_tauri', 'embed']);
-const VALID_STUDIO_RANGES = new Set(['7d', '28d', '90d', '365d', 'lifetime']);
+const VALID_PLAYBACK_MODES = new Set(['audio', 'video', 'background', 'car', 'offline']);
+const VALID_CONTENT_FORMATS = new Set(['all', 'audio', 'video', 'clip', 'book', 'radio']);
+const VALID_NOTIFICATION_ACTIONS = new Set(['sent', 'clicked', 'watched']);
+const VALID_STUDIO_RANGES = new Set([
+  '7d',
+  '28d',
+  '90d',
+  '365d',
+  'lifetime',
+  'since_published',
+  'custom',
+]);
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const BOT_UA_RE =
   /(bot\b|crawler|spider|slurp|bingpreview|headlesschrome|puppeteer|playwright|selenium|phantomjs|curl\/|wget\/|python-requests|python-urllib|go-http-client|scrapy|lighthouse|pagespeed|pingdom|uptimerobot|datadog|axios\/|node-fetch|libwww-perl|httpclient|postmanruntime)/i;
@@ -296,8 +317,30 @@ export function sanitizeAndEnrichTelemetryEvent(rawEvent, edgeContext) {
   const type = String(rawEvent.type || rawEvent.event_type || '').trim().toLowerCase();
   if (!VALID_EVENT_TYPES.has(type)) return null;
 
-  const trackId = String(rawEvent.track_id || '').trim();
-  if (!UUID_RE.test(trackId)) return null;
+  const rawTrackId = String(rawEvent.track_id || '').trim();
+  const trackId = UUID_RE.test(rawTrackId) ? rawTrackId : null;
+  const rawCreatorId = String(rawEvent.creator_id || '').trim();
+  const creatorId = UUID_RE.test(rawCreatorId) ? rawCreatorId : null;
+
+  if (type === 'notification_event') {
+    const action = String(rawEvent.action || '').trim().toLowerCase();
+    if (!VALID_NOTIFICATION_ACTIONS.has(action)) return null;
+    if (!creatorId && !trackId) return null;
+    return {
+      type,
+      track_id: trackId,
+      creator_id: creatorId,
+      action,
+      user_id: edgeContext.user_id || null,
+      visitor_hash: edgeContext.visitor_hash,
+      country_code: edgeContext.country_code,
+      region: edgeContext.region,
+      city: edgeContext.city,
+      timezone: edgeContext.timezone,
+    };
+  }
+
+  if (!trackId) return null;
 
   const rawSessionId = String(rawEvent.session_id || '').trim();
   const sessionId = UUID_RE.test(rawSessionId) ? rawSessionId : null;
@@ -312,6 +355,7 @@ export function sanitizeAndEnrichTelemetryEvent(rawEvent, edgeContext) {
   let deltaSeconds = null;
   let positionSeconds = null;
   let isCompleted = false;
+  let earlySkip = false;
   let buckets = null;
   let replayBuckets = null;
   let shareChannel = null;
@@ -325,7 +369,8 @@ export function sanitizeAndEnrichTelemetryEvent(rawEvent, edgeContext) {
     if (!Number.isFinite(delta) || delta < 0) return null;
     deltaSeconds = Math.min(MAX_HEARTBEAT_DELTA_SEC, Math.max(0, Math.round(delta)));
     positionSeconds = Number.isFinite(pos) ? Math.max(0, Math.round(pos)) : 0;
-    isCompleted = Boolean(rawEvent.is_completed);
+    isCompleted = Boolean(rawEvent.is_completed ?? rawEvent.completed);
+    earlySkip = Boolean(rawEvent.early_skip);
   } else if (type === 'retention_buckets') {
     if (
       Array.isArray(rawEvent.buckets) &&
@@ -362,6 +407,30 @@ export function sanitizeAndEnrichTelemetryEvent(rawEvent, edgeContext) {
   const rawSurface = String(rawEvent.surface || rawEvent.app_surface || 'web').trim().toLowerCase();
   const surface = VALID_SURFACES.has(rawSurface) ? rawSurface : 'web';
 
+  const rawMode = String(rawEvent.playback_mode || 'audio').trim().toLowerCase();
+  const playbackMode = VALID_PLAYBACK_MODES.has(rawMode) ? rawMode : 'audio';
+
+  const rawSearchQuery = String(rawEvent.search_query || '')
+    .replace(/[\u0000-\u001F\u007F<>]/g, '')
+    .trim()
+    .toLowerCase()
+    .slice(0, 120);
+  const rawSourceTrack = String(rawEvent.source_track_id || '').trim();
+  const sourceTrackId = UUID_RE.test(rawSourceTrack) ? rawSourceTrack : null;
+  const sourcePlaylistId =
+    String(rawEvent.source_playlist_id || '')
+      .replace(/[^a-zA-Z0-9_-]/g, '')
+      .slice(0, 80) || null;
+  const sourcePlaylistName =
+    String(rawEvent.source_playlist_name || '')
+      .replace(/[\u0000-\u001F\u007F<>]/g, '')
+      .trim()
+      .slice(0, 120) || null;
+  const thumbnailVariantId =
+    String(rawEvent.thumbnail_variant_id || '')
+      .replace(/[^a-zA-Z0-9_-]/g, '')
+      .slice(0, 64) || null;
+
   return {
     type,
     track_id: trackId,
@@ -370,6 +439,7 @@ export function sanitizeAndEnrichTelemetryEvent(rawEvent, edgeContext) {
     visitor_hash: edgeContext.visitor_hash,
     traffic_source: trafficSource,
     surface,
+    playback_mode: playbackMode,
     device_type: edgeContext.device_type,
     os_family: edgeContext.os_family,
     country_code: edgeContext.country_code,
@@ -381,9 +451,15 @@ export function sanitizeAndEnrichTelemetryEvent(rawEvent, edgeContext) {
       ? sanitizeLanguageTag(rawEvent.content_language, 'unknown', 16)
       : null,
     referrer_domain: sanitizeDomain(rawEvent.referrer_domain),
+    search_query: rawSearchQuery || null,
+    source_track_id: sourceTrackId,
+    source_playlist_id: sourcePlaylistId,
+    source_playlist_name: sourcePlaylistName,
+    thumbnail_variant_id: thumbnailVariantId,
     delta_seconds: deltaSeconds,
     position_seconds: positionSeconds,
     is_completed: isCompleted,
+    early_skip: earlySkip,
     buckets,
     replay_buckets: replayBuckets,
     share_channel: shareChannel,
@@ -428,6 +504,16 @@ async function authorizeCreatorOwnership(auth, env, targetCreatorId) {
 function normalizeStudioRange(raw) {
   const s = String(raw || '28d').trim().toLowerCase();
   return VALID_STUDIO_RANGES.has(s) ? s : '28d';
+}
+
+function normalizeIsoDate(raw) {
+  const s = String(raw || '').trim();
+  return ISO_DATE_RE.test(s) ? s : null;
+}
+
+function normalizeContentFormat(raw) {
+  const s = String(raw || 'all').trim().toLowerCase();
+  return VALID_CONTENT_FORMATS.has(s) ? s : 'all';
 }
 
 // ============================================================================
@@ -580,6 +666,70 @@ async function handleEngageLike(request, env) {
   }
 
   return jsonReply(request, rpcRes.data, 200, { authenticated: true });
+}
+
+/**
+ * Private dislike toggle — NEVER returns dislikes_count in any public response.
+ */
+async function handleEngageDislike(request, env) {
+  if (request.method !== 'POST') {
+    return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
+  }
+  const auth = await requireAuth(request, env);
+  if (!auth.ok) {
+    return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
+      authenticated: true,
+    });
+  }
+
+  const rl = checkSlidingWindowLimit(`engage:${auth.user.id}`, 60, 60_000);
+  if (!rl.allowed) {
+    return jsonReply(request, { ok: false, error: 'Rate limit exceeded' }, 429, {
+      authenticated: true,
+      extra: { 'Retry-After': String(rl.retryAfterSec) },
+    });
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonReply(request, { ok: false, error: 'Invalid JSON payload' }, 400, { authenticated: true });
+  }
+
+  const trackId = String(body?.track_id || '').trim();
+  if (!UUID_RE.test(trackId)) {
+    return jsonReply(request, { ok: false, error: 'Valid UUID track_id is required' }, 400, {
+      authenticated: true,
+    });
+  }
+
+  const rpcRes = await callSupabaseRpc(env, 'rpc_toggle_dislike', {
+    p_track_id: trackId,
+    p_user_id: auth.user.id,
+  });
+
+  if (!rpcRes.ok) {
+    const status = rpcRes.status === 404 || String(rpcRes.rawError || '').includes('P0002') ? 404 : 502;
+    return jsonReply(
+      request,
+      { ok: false, error: status === 404 ? 'Track not found' : 'Failed to toggle dislike' },
+      status,
+      { authenticated: true }
+    );
+  }
+
+  // Strictly whitelist response fields so dislikes_count can NEVER leak publicly
+  return jsonReply(
+    request,
+    {
+      ok: true,
+      track_id: trackId,
+      disliked: Boolean(rpcRes.data?.disliked),
+    },
+    200,
+    { authenticated: true }
+  );
 }
 
 async function handleEngageSave(request, env) {
@@ -793,10 +943,17 @@ async function handleStudioOverview(request, env, url) {
   }
 
   const range = normalizeStudioRange(url.searchParams.get('range'));
-  const rpcRes = await callSupabaseRpc(env, 'rpc_get_studio_overview', {
+  const start = normalizeIsoDate(url.searchParams.get('start'));
+  const end = normalizeIsoDate(url.searchParams.get('end'));
+  const rpcBody = {
     p_creator_id: requestedCreatorId,
     p_range: range,
-  });
+  };
+  if (start && end) {
+    rpcBody.p_start = start;
+    rpcBody.p_end = end;
+  }
+  const rpcRes = await callSupabaseRpc(env, 'rpc_get_studio_overview', rpcBody);
 
   if (!rpcRes.ok) {
     const status = String(rpcRes.rawError || '').includes('42501') ? 403 : 502;
@@ -859,10 +1016,17 @@ async function handleStudioTrackAnalytics(request, env, url, trackId) {
   }
 
   const range = normalizeStudioRange(url.searchParams.get('range'));
-  const rpcRes = await callSupabaseRpc(env, 'rpc_get_track_analytics', {
+  const start = normalizeIsoDate(url.searchParams.get('start'));
+  const end = normalizeIsoDate(url.searchParams.get('end'));
+  const rpcBody = {
     p_track_id: trackId,
     p_range: range,
-  });
+  };
+  if (start && end) {
+    rpcBody.p_start = start;
+    rpcBody.p_end = end;
+  }
+  const rpcRes = await callSupabaseRpc(env, 'rpc_get_track_analytics', rpcBody);
 
   if (!rpcRes.ok) {
     const status = String(rpcRes.rawError || '').includes('P0002') ? 404 : 502;
@@ -903,10 +1067,19 @@ async function handleStudioAudience(request, env, url) {
   }
 
   const range = normalizeStudioRange(url.searchParams.get('range'));
-  const rpcRes = await callSupabaseRpc(env, 'rpc_get_creator_audience', {
-    p_creator_id: requestedCreatorId,
-    p_range: range,
-  });
+  const start = normalizeIsoDate(url.searchParams.get('start'));
+  const end = normalizeIsoDate(url.searchParams.get('end'));
+  const rpcRes = start && end
+    ? await callSupabaseRpc(env, 'rpc_get_studio_audience_analytics', {
+        p_creator_id: requestedCreatorId,
+        p_range: range,
+        p_start: start,
+        p_end: end,
+      })
+    : await callSupabaseRpc(env, 'rpc_get_creator_audience', {
+        p_creator_id: requestedCreatorId,
+        p_range: range,
+      });
 
   if (!rpcRes.ok) {
     const status = String(rpcRes.rawError || '').includes('42501') ? 403 : 502;
@@ -921,6 +1094,147 @@ async function handleStudioAudience(request, env, url) {
   return jsonReply(request, rpcRes.data, 200, { authenticated: true });
 }
 
+async function handleStudioContent(request, env, url) {
+  if (request.method !== 'GET') {
+    return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
+  }
+  const auth = await requireAuth(request, env);
+  if (!auth.ok) {
+    return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
+      authenticated: true,
+    });
+  }
+
+  const requestedCreatorId = String(
+    url.searchParams.get('creatorId') || url.searchParams.get('creator_id') || auth.user.id
+  ).trim();
+  if (!UUID_RE.test(requestedCreatorId)) {
+    return jsonReply(request, { ok: false, error: 'Valid UUID creatorId is required' }, 400, {
+      authenticated: true,
+    });
+  }
+  const allowed = await authorizeCreatorOwnership(auth, env, requestedCreatorId);
+  if (!allowed) {
+    return jsonReply(request, { ok: false, error: 'Forbidden' }, 403, { authenticated: true });
+  }
+
+  const format = normalizeContentFormat(url.searchParams.get('format'));
+  const range = normalizeStudioRange(url.searchParams.get('range'));
+  const start = normalizeIsoDate(url.searchParams.get('start'));
+  const end = normalizeIsoDate(url.searchParams.get('end'));
+  const rpcBody = {
+    p_creator_id: requestedCreatorId,
+    p_format: format,
+    p_range: range,
+  };
+  if (start && end) {
+    rpcBody.p_start = start;
+    rpcBody.p_end = end;
+  }
+
+  const rpcRes = await callSupabaseRpc(env, 'rpc_get_studio_content_analytics', rpcBody);
+  if (!rpcRes.ok) {
+    return jsonReply(request, { ok: false, error: 'Failed to load content analytics' }, 502, {
+      authenticated: true,
+    });
+  }
+  return jsonReply(request, rpcRes.data, 200, { authenticated: true });
+}
+
+async function handleStudioLatestBenchmark(request, env, url) {
+  if (request.method !== 'GET') {
+    return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
+  }
+  const auth = await requireAuth(request, env);
+  if (!auth.ok) {
+    return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
+      authenticated: true,
+    });
+  }
+
+  const requestedCreatorId = String(
+    url.searchParams.get('creatorId') || url.searchParams.get('creator_id') || auth.user.id
+  ).trim();
+  if (!UUID_RE.test(requestedCreatorId)) {
+    return jsonReply(request, { ok: false, error: 'Valid UUID creatorId is required' }, 400, {
+      authenticated: true,
+    });
+  }
+  const allowed = await authorizeCreatorOwnership(auth, env, requestedCreatorId);
+  if (!allowed) {
+    return jsonReply(request, { ok: false, error: 'Forbidden' }, 403, { authenticated: true });
+  }
+
+  const rpcRes = await callSupabaseRpc(env, 'rpc_get_latest_track_benchmark', {
+    p_creator_id: requestedCreatorId,
+  });
+  if (!rpcRes.ok) {
+    return jsonReply(request, { ok: false, error: 'Failed to load latest track benchmark' }, 502, {
+      authenticated: true,
+    });
+  }
+  return jsonReply(request, rpcRes.data, 200, { authenticated: true });
+}
+
+async function handleStudioCompareTracks(request, env, url) {
+  if (request.method !== 'GET') {
+    return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
+  }
+  const auth = await requireAuth(request, env);
+  if (!auth.ok) {
+    return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
+      authenticated: true,
+    });
+  }
+
+  const requestedCreatorId = String(
+    url.searchParams.get('creatorId') || url.searchParams.get('creator_id') || auth.user.id
+  ).trim();
+  if (!UUID_RE.test(requestedCreatorId)) {
+    return jsonReply(request, { ok: false, error: 'Valid UUID creatorId is required' }, 400, {
+      authenticated: true,
+    });
+  }
+  const allowed = await authorizeCreatorOwnership(auth, env, requestedCreatorId);
+  if (!allowed) {
+    return jsonReply(request, { ok: false, error: 'Forbidden' }, 403, { authenticated: true });
+  }
+
+  const rawIds = String(url.searchParams.get('trackIds') || url.searchParams.get('track_ids') || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((id) => UUID_RE.test(id))
+    .slice(0, 3);
+  if (rawIds.length === 0) {
+    return jsonReply(request, { ok: false, error: 'At least one valid UUID trackId is required' }, 400, {
+      authenticated: true,
+    });
+  }
+
+  const alignDayZero = url.searchParams.get('alignDayZero') === 'true' || url.searchParams.get('alignDayZero') === '1';
+  const range = normalizeStudioRange(url.searchParams.get('range'));
+  const start = normalizeIsoDate(url.searchParams.get('start'));
+  const end = normalizeIsoDate(url.searchParams.get('end'));
+  const rpcBody = {
+    p_creator_id: requestedCreatorId,
+    p_track_ids: rawIds,
+    p_align_day_zero: alignDayZero,
+    p_range: range,
+  };
+  if (start && end) {
+    rpcBody.p_start = start;
+    rpcBody.p_end = end;
+  }
+
+  const rpcRes = await callSupabaseRpc(env, 'rpc_compare_tracks', rpcBody);
+  if (!rpcRes.ok) {
+    return jsonReply(request, { ok: false, error: 'Failed to compare tracks' }, 502, {
+      authenticated: true,
+    });
+  }
+  return jsonReply(request, rpcRes.data, 200, { authenticated: true });
+}
+
 /**
  * Main router entry point mounted in `worker/index.js`.
  * Returns `null` for unmatched paths so existing routes continue untouched.
@@ -931,6 +1245,9 @@ export async function handleTelemetryStudioRoutes(request, env, ctx, url, pathna
   }
   if (pathname === '/api/engage/like') {
     return handleEngageLike(request, env);
+  }
+  if (pathname === '/api/engage/dislike') {
+    return handleEngageDislike(request, env);
   }
   if (pathname === '/api/engage/save') {
     return handleEngageSave(request, env);
@@ -944,8 +1261,17 @@ export async function handleTelemetryStudioRoutes(request, env, ctx, url, pathna
   if (pathname === '/api/studio/overview') {
     return handleStudioOverview(request, env, url);
   }
+  if (pathname === '/api/studio/content') {
+    return handleStudioContent(request, env, url);
+  }
   if (pathname === '/api/studio/audience') {
     return handleStudioAudience(request, env, url);
+  }
+  if (pathname === '/api/studio/latest-benchmark') {
+    return handleStudioLatestBenchmark(request, env, url);
+  }
+  if (pathname === '/api/studio/compare') {
+    return handleStudioCompareTracks(request, env, url);
   }
   const trackAnalyticsMatch = pathname.match(/^\/api\/studio\/tracks\/([^/]+)\/analytics$/);
   if (trackAnalyticsMatch) {

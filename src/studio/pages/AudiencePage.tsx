@@ -2,12 +2,14 @@ import React from 'react';
 import type { StudioAudiencePayload } from '../studioApi';
 import {
   formatStudioDuration,
+  formatStudioHours,
   formatStudioInt,
   type StudioPalette,
 } from '../studioTheme';
 import { ReturningAudienceChart } from '../components/ReturningAudienceChart';
 import { ActiveHoursHeatmap } from '../components/ActiveHoursHeatmap';
 import { GeoBreakdownTable } from '../components/GeoBreakdownTable';
+import { MicroTooltip } from '../components/MicroTooltip';
 
 export interface AudiencePageProps {
   palette: StudioPalette;
@@ -31,6 +33,14 @@ const DEVICE_NAMES: Record<string, string> = {
   tv_car: 'TV / Car',
 };
 
+const MODE_NAMES: Record<string, string> = {
+  audio: 'Audio',
+  video: 'Video',
+  background: 'Background / Lock-Screen',
+  car: 'Car Mode',
+  offline: 'Offline',
+};
+
 export const AudiencePage: React.FC<AudiencePageProps> = ({
   palette,
   data,
@@ -46,7 +56,33 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
     notification_bell_rate_pct: 0,
     followers_total: 0,
     followers_bell_enabled: 0,
+    follower_watch_pct: 0,
+    non_follower_watch_pct: 0,
   };
+
+  const loyalty = data?.loyalty_segments ?? {
+    super_listeners: 0,
+    regular_listeners: 0,
+    casual_listeners: 0,
+  };
+  const loyaltyTotal = Math.max(
+    1,
+    loyalty.super_listeners + loyalty.regular_listeners + loyalty.casual_listeners
+  );
+  const superPct = Number(((loyalty.super_listeners / loyaltyTotal) * 100).toFixed(1));
+  const regularPct = Number(((loyalty.regular_listeners / loyaltyTotal) * 100).toFixed(1));
+  const casualPct = Number(((loyalty.casual_listeners / loyaltyTotal) * 100).toFixed(1));
+
+  const notif = data?.notification_health ?? {
+    bell_opt_in_pct: summary.notification_bell_rate_pct,
+    sent: 0,
+    clicked: 0,
+    watched: 0,
+    ctr_pct: 0,
+  };
+
+  const followerWatchPct = summary.follower_watch_pct ?? 0;
+  const nonFollowerWatchPct = summary.non_follower_watch_pct ?? 0;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -93,6 +129,66 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
         loading={loading}
       />
 
+      {/* Spotify-Grade 28d Loyalty Segments + Followers Watch Time Split */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+        <section
+          aria-label="Audience loyalty segments"
+          style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}
+        >
+          <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary, marginBottom: 10, display: 'inline-flex', alignItems: 'center' }}>
+            Audience loyalty segments
+            <MicroTooltip text="Super: 5+ plays or 3+ days. Regular: 2–4. Casual: 1." palette={palette} />
+          </div>
+          <div style={{ height: 10, borderRadius: 4, overflow: 'hidden', display: 'flex', backgroundColor: palette.surface2, marginBottom: 12 }}>
+            <div style={{ width: `${superPct}%`, backgroundColor: palette.accent }} />
+            <div style={{ width: `${regularPct}%`, backgroundColor: palette.textSecondary }} />
+            <div style={{ flex: 1, backgroundColor: palette.textMuted, opacity: 0.45 }} />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, fontVariantNumeric: 'tabular-nums' }}>
+            {[
+              { label: 'Super', count: loyalty.super_listeners, pct: superPct },
+              { label: 'Regular', count: loyalty.regular_listeners, pct: regularPct },
+              { label: 'Casual', count: loyalty.casual_listeners, pct: casualPct },
+            ].map((seg) => (
+              <div key={seg.label} style={{ backgroundColor: palette.surface2, border: `1px solid ${palette.border}`, borderRadius: 6, padding: '8px 10px' }}>
+                <div style={{ fontSize: 11, color: palette.textSecondary }}>{seg.label}</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: palette.textPrimary, marginTop: 2 }}>
+                  {loading ? '—' : formatStudioInt(seg.count)}
+                </div>
+                <div style={{ fontSize: 11, color: palette.textMuted }}>{seg.pct}%</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section
+          aria-label="Followers watch time split"
+          style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}
+        >
+          <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary, marginBottom: 10 }}>
+            Watch time from followers
+          </div>
+          <div style={{ height: 10, borderRadius: 4, overflow: 'hidden', display: 'flex', backgroundColor: palette.surface2, marginBottom: 12 }}>
+            <div style={{ width: `${Math.min(100, followerWatchPct)}%`, backgroundColor: palette.accent }} />
+            <div style={{ flex: 1, backgroundColor: palette.textMuted, opacity: 0.4 }} />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontVariantNumeric: 'tabular-nums' }}>
+            <div style={{ backgroundColor: palette.surface2, border: `1px solid ${palette.border}`, borderRadius: 6, padding: '10px 12px' }}>
+              <div style={{ fontSize: 11, color: palette.textSecondary }}>Followers</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: palette.textPrimary, marginTop: 2 }}>
+                {loading ? '—' : `${followerWatchPct.toFixed(1)}%`}
+              </div>
+            </div>
+            <div style={{ backgroundColor: palette.surface2, border: `1px solid ${palette.border}`, borderRadius: 6, padding: '10px 12px' }}>
+              <div style={{ fontSize: 11, color: palette.textSecondary }}>Not following</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: palette.textPrimary, marginTop: 2 }}>
+                {loading ? '—' : `${nonFollowerWatchPct.toFixed(1)}%`}
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
       {/* Regions & Cities + 7x24 Active Hours Heatmap */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, alignItems: 'start' }}>
         <GeoBreakdownTable
@@ -107,8 +203,91 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
         />
       </div>
 
-      {/* Surfaces, Devices, Notification Bell Rate */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+      {/* Notification Bell Health + Follower Growth Attribution */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+        <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
+          <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+            Notification bell health
+          </h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 8, fontVariantNumeric: 'tabular-nums' }}>
+            <div style={{ backgroundColor: palette.surface2, border: `1px solid ${palette.border}`, borderRadius: 6, padding: '8px 10px' }}>
+              <div style={{ fontSize: 11, color: palette.textSecondary }}>Bell opt-in</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: palette.textPrimary, marginTop: 2 }}>
+                {loading ? '—' : `${notif.bell_opt_in_pct.toFixed(1)}%`}
+              </div>
+              <div style={{ fontSize: 10, color: palette.textMuted }}>
+                {formatStudioInt(summary.followers_bell_enabled)} / {formatStudioInt(summary.followers_total)}
+              </div>
+            </div>
+            <div style={{ backgroundColor: palette.surface2, border: `1px solid ${palette.border}`, borderRadius: 6, padding: '8px 10px' }}>
+              <div style={{ fontSize: 11, color: palette.textSecondary }}>Sent</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: palette.textPrimary, marginTop: 2 }}>
+                {formatStudioInt(notif.sent)}
+              </div>
+            </div>
+            <div style={{ backgroundColor: palette.surface2, border: `1px solid ${palette.border}`, borderRadius: 6, padding: '8px 10px' }}>
+              <div style={{ fontSize: 11, color: palette.textSecondary }}>Clicked · CTR</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: palette.textPrimary, marginTop: 2 }}>
+                {formatStudioInt(notif.clicked)}
+              </div>
+              <div style={{ fontSize: 10, color: palette.textMuted }}>{notif.ctr_pct.toFixed(1)}% CTR</div>
+            </div>
+            <div style={{ backgroundColor: palette.surface2, border: `1px solid ${palette.border}`, borderRadius: 6, padding: '8px 10px' }}>
+              <div style={{ fontSize: 11, color: palette.textSecondary }}>Watched</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: palette.textPrimary, marginTop: 2 }}>
+                {formatStudioInt(notif.watched)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
+          <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+            Follower growth attribution
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+            {(data?.follower_growth_sources ?? []).length === 0 ? (
+              <span style={{ color: palette.textMuted }}>No follower attribution events in this range</span>
+            ) : (
+              data!.follower_growth_sources!.map((fg) => (
+                <div key={fg.source} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{ color: palette.textPrimary, textTransform: 'capitalize' }}>
+                    {fg.source.replace(/_/g, ' ')}
+                  </span>
+                  <span style={{ color: palette.textSecondary }}>
+                    <span style={{ color: palette.positive }}>+{formatStudioInt(fg.gained)}</span>
+                    {' / '}
+                    <span style={{ color: palette.negative }}>-{formatStudioInt(fg.lost)}</span>
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Playback Modes, App Surfaces, Devices */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}>
+        <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
+          <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+            Playback modes
+          </h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+            {(data?.playback_modes ?? []).length === 0 ? (
+              <span style={{ color: palette.textMuted }}>No playback mode telemetry yet</span>
+            ) : (
+              data!.playback_modes!.map((m) => (
+                <div key={m.playback_mode} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                  <span style={{ color: palette.textPrimary }}>{MODE_NAMES[m.playback_mode] || m.playback_mode}</span>
+                  <span style={{ color: palette.textSecondary }}>
+                    {formatStudioInt(m.views)} ({m.share_pct.toFixed(1)}%) · {formatStudioHours(m.watch_seconds)} hrs
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+
         <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
           <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
             App surfaces
@@ -146,18 +325,6 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
                 </div>
               ))
             )}
-          </div>
-        </section>
-
-        <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
-          <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
-            Follower bell opt-in
-          </h3>
-          <div style={{ fontSize: 26, fontWeight: 700, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums' }}>
-            {loading ? '—' : `${summary.notification_bell_rate_pct.toFixed(1)}%`}
-          </div>
-          <div style={{ fontSize: 12, color: palette.textSecondary, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
-            {formatStudioInt(summary.followers_bell_enabled)} of {formatStudioInt(summary.followers_total)} followers
           </div>
         </section>
       </div>

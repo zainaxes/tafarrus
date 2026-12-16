@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import { safeParseJsonArray, safeReadStorageItem } from '../types/fetchResult';
 import { Track } from '../types/catalog';
 import { telemetryService } from './telemetryService';
+import { trackClipEvent } from '../telemetry/playbackTelemetry';
 import { isExcludedScholar, isQuarantinedTrackTitle } from '../utils/catalogHygiene';
 import { getApiOrigin } from '../platform/detect';
 import {
@@ -732,6 +733,15 @@ export async function sendLamhatEvent(payload: {
 
   if (payload.eventType === 'clip_replay') {
     pinTrackToQuickPicks(payload.trackId);
+    trackClipEvent('clip_loop', payload.trackId);
+  } else if (payload.eventType === 'clip_convert_full') {
+    trackClipEvent('clip_full_click', payload.trackId);
+  } else if (payload.eventType === 'clip_skip_fast' || payload.watchSec < 3) {
+    trackClipEvent('clip_impression', payload.trackId);
+    trackClipEvent('clip_swipe', payload.trackId);
+  } else if (payload.eventType === 'clip_complete' || payload.watchSec >= 3) {
+    trackClipEvent('clip_impression', payload.trackId);
+    trackClipEvent('clip_view', payload.trackId);
   }
 
   try {

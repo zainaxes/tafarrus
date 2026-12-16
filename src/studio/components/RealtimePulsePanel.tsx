@@ -15,6 +15,9 @@ export interface RealtimePulsePanelProps {
   creatorId?: string | null;
   trackId?: string | null;
   concurrentNow: number;
+  followersTotal?: number;
+  topSource?: string;
+  topCountries?: Array<{ country_code: string; listeners: number }>;
   last60m: StudioRealtimeBucket[];
   last48h: StudioRealtimeBucket[];
   topLiveTracks?: Array<{
@@ -29,12 +32,13 @@ export interface RealtimePulsePanelProps {
 }
 
 /**
- * YouTube Studio Signature Realtime Pulse Panel
+ * YouTube Studio Signature Realtime Pulse Panel (v2)
  *  - Header: `Realtime` + `#348888` live pulse dot + `Updating live`
+ *  - Live Followers Ticker (WebSocket-synced on `creator_profiles`)
  *  - Concurrent Now active listeners count (`last_heartbeat_at > 90s`)
  *  - Segmented Toggle: `48 hours` (48 hourly bars) | `60 minutes` (60 per-minute bars)
- *  - Subscribes to Supabase Realtime `studio:realtime:{creatorId}` (`track_metrics_minutely`)
- *    so incoming views increment the rightmost bar live with zero polling.
+ *  - Live Top Source & Live Top Countries right now
+ *  - Zero polling intervals — strictly Supabase Realtime postgres_changes.
  */
 export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
   function RealtimePulsePanel({
@@ -42,6 +46,9 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
     creatorId,
     trackId,
     concurrentNow,
+    followersTotal,
+    topSource,
+    topCountries = [],
     last60m,
     last48h,
     topLiveTracks = [],
@@ -53,17 +60,18 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
     const [live60mDelta, setLive60mDelta] = useState<number>(0);
     const [live48hDelta, setLive48hDelta] = useState<number>(0);
     const [liveConcurrentBump, setLiveConcurrentBump] = useState<number>(0);
+    const [liveFollowersCount, setLiveFollowersCount] = useState<number | null>(null);
     const [trackLiveBumps, setTrackLiveBumps] = useState<Record<string, number>>({});
 
-    // Reset incremental bumps when server snapshot refreshes
     useEffect(() => {
       setLive60mDelta(0);
       setLive48hDelta(0);
       setLiveConcurrentBump(0);
       setTrackLiveBumps({});
-    }, [last60m, last48h, concurrentNow]);
+      setLiveFollowersCount(null);
+    }, [last60m, last48h, concurrentNow, followersTotal]);
 
-    // Supabase Realtime subscription on `track_metrics_minutely` (zero polling)
+    // Supabase Realtime subscription on `track_metrics_minutely` + `creator_profiles` (zero polling)
     useEffect(() => {
       const scopeId = trackId || creatorId;
       if (!scopeId) return;
@@ -73,7 +81,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
         : `studio:realtime:track:${scopeId}`;
 
       const filter = trackId ? `track_id=eq.${trackId}` : undefined;
-      const ch = creatorSupabase
+      let ch = creatorSupabase
         .channel(channelName)
         .on(
           'postgres_changes',
@@ -103,8 +111,27 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
               }
             }
           }
-        )
-        .subscribe();
+        );
+
+      if (creatorId && !trackId) {
+        ch = ch.on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'creator_profiles',
+            filter: `user_id=eq.${creatorId}`,
+          },
+          (payload: any) => {
+            const nextFollowers = Number(payload?.new?.followers_count);
+            if (Number.isFinite(nextFollowers) && nextFollowers >= 0) {
+              setLiveFollowersCount(nextFollowers);
+            }
+          }
+        );
+      }
+
+      ch.subscribe();
 
       return () => {
         void creatorSupabase.removeChannel(ch);
@@ -154,6 +181,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
     );
     const activeBar = hoverIndex !== null ? bars[hoverIndex] : null;
     const displayConcurrent = Math.max(0, concurrentNow + liveConcurrentBump);
+    const displayFollowers = liveFollowersCount ?? followersTotal;
 
     return (
       <section
@@ -187,6 +215,31 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
           </div>
         </div>
 
+        {/* Live Follower Ticker (channel overview only) */}
+        {!trackId && displayFollowers !== undefined ? (
+          <div
+            style={{
+              borderTop: `1px solid ${palette.border}`,
+              paddingTop: 10,
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+            }}
+          >
+            <span style={{ fontSize: 12, color: palette.textSecondary }}>Followers</span>
+            <span
+              style={{
+                fontSize: 20,
+                fontWeight: 700,
+                color: palette.textPrimary,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {loading ? '—' : formatStudioInt(displayFollowers)}
+            </span>
+          </div>
+        ) : null}
+
         {/* Concurrent Now */}
         <div
           style={{
@@ -198,7 +251,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
             justifyContent: 'space-between',
           }}
         >
-          <span style={{ fontSize: 12, color: palette.textSecondary }}>Concurrent now</span>
+          <span style={{ fontSize: 12, color: palette.textSecondary }}>Listening now</span>
           <span
             style={{
               fontSize: 22,
@@ -346,6 +399,46 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
             </span>
           </div>
         </div>
+
+        {/* Live Top Source & Live Top Countries */}
+        {!trackId && (topSource || topCountries.length > 0) ? (
+          <div
+            style={{
+              borderTop: `1px solid ${palette.border}`,
+              paddingTop: 10,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            {topSource ? (
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
+                <span style={{ color: palette.textSecondary }}>Top live source</span>
+                <span style={{ color: palette.textPrimary, fontWeight: 500, textTransform: 'capitalize' }}>
+                  {topSource.replace(/_/g, ' ')}
+                </span>
+              </div>
+            ) : null}
+            {topCountries.length > 0 ? (
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, gap: 8 }}>
+                <span style={{ color: palette.textSecondary }}>Top live countries</span>
+                <span
+                  style={{
+                    color: palette.textPrimary,
+                    fontWeight: 500,
+                    fontVariantNumeric: 'tabular-nums',
+                    textAlign: 'right',
+                  }}
+                >
+                  {topCountries
+                    .slice(0, 3)
+                    .map((c) => `${c.country_code} (${formatStudioInt(c.listeners)})`)
+                    .join(' · ')}
+                </span>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* Live Top Content (only on channel Overview) */}
         {!trackId && topLiveTracks.length > 0 ? (

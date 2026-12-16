@@ -1,37 +1,68 @@
 /**
- * Taffarus Creator Studio — Typed API Client (Phases 4–7)
+ * Taffarus Creator Studio — Typed API Client (v2 Parity Engine)
  *
  * Strictly zero hardcoded fake/demo metric fallbacks:
  *  - Returns real server data or surfaces explicit HTTP error / 403 Access Denied states.
  *  - Uses keyset cursor pagination (`created_at, id`) for Content Manager & Community Inbox.
  */
 
-import type { StudioDateRange } from '../../shared/telemetry';
+import type { ContentFormat, StudioDateRange } from '../../shared/telemetry';
 import { getApiOrigin } from '../platform/detect';
 import { creatorSupabase } from '../services/creatorService';
 import {
   normalizeOverviewPayload,
   normalizeTrackAnalyticsPayload,
   normalizeAudiencePayload,
+  normalizeContentAnalyticsPayload,
+  normalizeLatestBenchmarkPayload,
+  normalizeCompareTracksPayload,
   type StudioDailyPoint,
   type StudioRealtimeBucket,
   type StudioTrackSummary,
+  type StudioFormatSummaryItem,
+  type StudioLatestBenchmarkPayload,
   type StudioOverviewPayload,
   type StudioTrackAnalyticsPayload,
   type StudioAudiencePayload,
+  type StudioContentAnalyticsPayload,
+  type StudioCompareTracksPayload,
+  type StudioRetentionBucket,
+  type StudioSearchTermRow,
+  type StudioExternalSourceRow,
+  type StudioSuggestedTrackRow,
+  type StudioPlaylistSourceRow,
+  type StudioThumbnailExperimentRow,
 } from './studioNormalizers';
 
 export {
   normalizeOverviewPayload,
   normalizeTrackAnalyticsPayload,
   normalizeAudiencePayload,
+  normalizeContentAnalyticsPayload,
+  normalizeLatestBenchmarkPayload,
+  normalizeCompareTracksPayload,
   type StudioDailyPoint,
   type StudioRealtimeBucket,
   type StudioTrackSummary,
+  type StudioFormatSummaryItem,
+  type StudioLatestBenchmarkPayload,
   type StudioOverviewPayload,
   type StudioTrackAnalyticsPayload,
   type StudioAudiencePayload,
+  type StudioContentAnalyticsPayload,
+  type StudioCompareTracksPayload,
+  type StudioRetentionBucket,
+  type StudioSearchTermRow,
+  type StudioExternalSourceRow,
+  type StudioSuggestedTrackRow,
+  type StudioPlaylistSourceRow,
+  type StudioThumbnailExperimentRow,
 };
+
+export interface StudioDateOptions {
+  start?: string;
+  end?: string;
+}
 
 export interface ContentKeysetCursor {
   created_at: string;
@@ -49,6 +80,13 @@ export interface ApiFetchResult<T> {
   status: number;
   data?: T;
   error?: string;
+}
+
+function buildRangeQuery(range: string, dateOpts?: StudioDateOptions): string {
+  const qs = new URLSearchParams({ range });
+  if (dateOpts?.start) qs.set('start', dateOpts.start);
+  if (dateOpts?.end) qs.set('end', dateOpts.end);
+  return qs.toString();
 }
 
 async function studioAuthFetch<T>(
@@ -89,10 +127,11 @@ async function studioAuthFetch<T>(
 
 export async function fetchStudioOverview(
   accessToken: string,
-  range: StudioDateRange
+  range: StudioDateRange,
+  dateOpts?: StudioDateOptions
 ): Promise<ApiFetchResult<StudioOverviewPayload>> {
   const res = await studioAuthFetch<any>(
-    `/api/studio/overview?range=${encodeURIComponent(range)}`,
+    `/api/studio/overview?${buildRangeQuery(range, dateOpts)}`,
     accessToken
   );
   return res.ok && res.data ? { ...res, data: normalizeOverviewPayload(res.data) } : res;
@@ -101,10 +140,11 @@ export async function fetchStudioOverview(
 export async function fetchStudioTrackAnalytics(
   accessToken: string,
   trackId: string,
-  range: string
+  range: string,
+  dateOpts?: StudioDateOptions
 ): Promise<ApiFetchResult<StudioTrackAnalyticsPayload>> {
   const res = await studioAuthFetch<any>(
-    `/api/studio/tracks/${encodeURIComponent(trackId)}/analytics?range=${encodeURIComponent(range)}`,
+    `/api/studio/tracks/${encodeURIComponent(trackId)}/analytics?${buildRangeQuery(range, dateOpts)}`,
     accessToken
   );
   return res.ok && res.data ? { ...res, data: normalizeTrackAnalyticsPayload(res.data) } : res;
@@ -112,13 +152,52 @@ export async function fetchStudioTrackAnalytics(
 
 export async function fetchStudioAudience(
   accessToken: string,
-  range: StudioDateRange
+  range: StudioDateRange,
+  dateOpts?: StudioDateOptions
 ): Promise<ApiFetchResult<StudioAudiencePayload>> {
   const res = await studioAuthFetch<any>(
-    `/api/studio/audience?range=${encodeURIComponent(range)}`,
+    `/api/studio/audience?${buildRangeQuery(range, dateOpts)}`,
     accessToken
   );
   return res.ok && res.data ? { ...res, data: normalizeAudiencePayload(res.data) } : res;
+}
+
+export async function fetchStudioContentAnalytics(
+  accessToken: string,
+  format: 'all' | ContentFormat,
+  range: StudioDateRange,
+  dateOpts?: StudioDateOptions
+): Promise<ApiFetchResult<StudioContentAnalyticsPayload>> {
+  const qs = new URLSearchParams({ range, format });
+  if (dateOpts?.start) qs.set('start', dateOpts.start);
+  if (dateOpts?.end) qs.set('end', dateOpts.end);
+  const res = await studioAuthFetch<any>(`/api/studio/content?${qs.toString()}`, accessToken);
+  return res.ok && res.data ? { ...res, data: normalizeContentAnalyticsPayload(res.data) } : res;
+}
+
+export async function fetchStudioLatestBenchmark(
+  accessToken: string
+): Promise<ApiFetchResult<StudioLatestBenchmarkPayload | null>> {
+  const res = await studioAuthFetch<any>('/api/studio/latest-benchmark', accessToken);
+  return res.ok ? { ...res, data: normalizeLatestBenchmarkPayload(res.data) } : res;
+}
+
+export async function fetchStudioCompareTracks(
+  accessToken: string,
+  trackIds: string[],
+  alignDayZero: boolean,
+  range: StudioDateRange,
+  dateOpts?: StudioDateOptions
+): Promise<ApiFetchResult<StudioCompareTracksPayload>> {
+  const qs = new URLSearchParams({
+    ids: trackIds.slice(0, 3).join(','),
+    align: alignDayZero ? 'day0' : 'calendar',
+    range,
+  });
+  if (dateOpts?.start) qs.set('start', dateOpts.start);
+  if (dateOpts?.end) qs.set('end', dateOpts.end);
+  const res = await studioAuthFetch<any>(`/api/studio/compare?${qs.toString()}`, accessToken);
+  return res.ok && res.data ? { ...res, data: normalizeCompareTracksPayload(res.data) } : res;
 }
 
 /**
@@ -282,7 +361,6 @@ export async function deleteCreatorTracks(
   creatorId: string
 ): Promise<{ ok: boolean; error?: string }> {
   if (trackIds.length === 0) return { ok: true };
-  // Prefer Worker deletion endpoint (handles R2 + DB cleanup), fall back to RLS-scoped DB delete
   for (const id of trackIds) {
     try {
       const res = await fetch(`${getApiOrigin().replace(/\/+$/, '')}/api/uploads/${encodeURIComponent(id)}`, {

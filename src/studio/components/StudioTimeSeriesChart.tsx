@@ -10,6 +10,13 @@ export interface TimeSeriesChartPoint {
   date: string;
   current: number;
   previous?: number;
+  secondary?: number;
+}
+
+export interface MultiSeriesTrackLine {
+  id: string;
+  label: string;
+  values: number[];
 }
 
 export interface StudioTimeSeriesChartProps {
@@ -17,6 +24,9 @@ export interface StudioTimeSeriesChartProps {
   palette: StudioPalette;
   valueLabel: string;
   formatValue?: (val: number) => string;
+  secondaryLabel?: string;
+  formatSecondaryValue?: (val: number) => string;
+  multiSeries?: MultiSeriesTrackLine[];
   height?: number;
   loading?: boolean;
 }
@@ -25,7 +35,8 @@ export interface StudioTimeSeriesChartProps {
  * Lightweight, zero-dependency SVG monochrome time-series chart with:
  *  - Deep Ceramic Teal (#348888) primary line
  *  - Dashed previous-period comparison line
- *  - Precision vertical crosshair + tabular-nums hover tooltip
+ *  - Optional secondary axis overlay (Dual-Metric Overlay)
+ *  - Optional 2–3 track comparison multi-series lines (Calendar or Day-0 aligned)
  */
 export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React.memo(
   function StudioTimeSeriesChart({
@@ -33,29 +44,59 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
     palette,
     valueLabel,
     formatValue = formatStudioInt,
+    secondaryLabel,
+    formatSecondaryValue = formatStudioInt,
+    multiSeries,
     height = 240,
     loading = false,
   }) {
     const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
+    const hasMulti = Array.isArray(multiSeries) && multiSeries.length > 0;
+    const hasSecondary = !hasMulti && Boolean(secondaryLabel) && points.some((p) => p.secondary !== undefined);
+
     const width = 760;
     const padLeft = 48;
-    const padRight = 14;
+    const padRight = hasSecondary ? 48 : 14;
     const padTop = 18;
     const padBottom = 30;
     const plotW = width - padLeft - padRight;
     const plotH = height - padTop - padBottom;
 
-    const { maxVal, curPath, prevPath, coords, yTicks } = useMemo(() => {
+    const multiColors = [palette.accent, palette.textPrimary, palette.textSecondary];
+
+    const { maxVal, maxSecondary, curPath, prevPath, secPath, multiPaths, coords, yTicks } = useMemo(() => {
       if (!points.length) {
-        return { maxVal: 1, curPath: '', prevPath: '', coords: [], yTicks: [0, 1] };
+        return {
+          maxVal: 1,
+          maxSecondary: 1,
+          curPath: '',
+          prevPath: '',
+          secPath: '',
+          multiPaths: [] as Array<{ id: string; label: string; color: string; dashed: boolean; d: string; ys: number[] }>,
+          coords: [],
+          yTicks: [0, 1],
+        };
       }
+
       let peak = 0;
-      for (const p of points) {
-        if (p.current > peak) peak = p.current;
-        if ((p.previous ?? 0) > peak) peak = p.previous ?? 0;
+      let secPeak = 0;
+      if (hasMulti && multiSeries) {
+        for (const line of multiSeries) {
+          for (const v of line.values) {
+            if (v > peak) peak = v;
+          }
+        }
+      } else {
+        for (const p of points) {
+          if (p.current > peak) peak = p.current;
+          if ((p.previous ?? 0) > peak) peak = p.previous ?? 0;
+          if ((p.secondary ?? 0) > secPeak) secPeak = p.secondary ?? 0;
+        }
       }
+
       const safeMax = peak <= 0 ? 4 : peak * 1.12;
+      const safeSecMax = secPeak <= 0 ? 4 : secPeak * 1.12;
       const stepX = points.length > 1 ? plotW / (points.length - 1) : 0;
 
       const pts = points.map((p, i) => {
@@ -65,21 +106,61 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
           p.previous !== undefined
             ? padTop + plotH - (Math.max(0, p.previous) / safeMax) * plotH
             : null;
-        return { x, y, py, point: p };
+        const sy =
+          hasSecondary && p.secondary !== undefined
+            ? padTop + plotH - (Math.max(0, p.secondary) / safeSecMax) * plotH
+            : null;
+        return { x, y, py, sy, point: p };
       });
 
       const toPath = (list: Array<{ x: number; y: number }>) =>
         list.map((pt, idx) => `${idx === 0 ? 'M' : 'L'}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(' ');
 
-      const cur = toPath(pts.map((pt) => ({ x: pt.x, y: pt.y })));
-      const prevPts = pts
-        .filter((pt): pt is typeof pt & { py: number } => pt.py !== null)
-        .map((pt) => ({ x: pt.x, y: pt.py }));
+      const cur = hasMulti ? '' : toPath(pts.map((pt) => ({ x: pt.x, y: pt.y })));
+      const prevPts = hasMulti
+        ? []
+        : pts
+            .filter((pt): pt is typeof pt & { py: number } => pt.py !== null)
+            .map((pt) => ({ x: pt.x, y: pt.py }));
       const prev = prevPts.length > 1 ? toPath(prevPts) : '';
 
+      const secPts = hasSecondary
+        ? pts
+            .filter((pt): pt is typeof pt & { sy: number } => pt.sy !== null)
+            .map((pt) => ({ x: pt.x, y: pt.sy }))
+        : [];
+      const sec = secPts.length > 1 ? toPath(secPts) : '';
+
+      const mPaths = hasMulti && multiSeries
+        ? multiSeries.slice(0, 3).map((line, lIdx) => {
+            const ys = pts.map((pt, idx) => {
+              const v = Math.max(0, line.values[idx] ?? 0);
+              return padTop + plotH - (v / safeMax) * plotH;
+            });
+            const d = toPath(pts.map((pt, idx) => ({ x: pt.x, y: ys[idx] })));
+            return {
+              id: line.id,
+              label: line.label,
+              color: multiColors[lIdx] || palette.textSecondary,
+              dashed: lIdx === 2,
+              d,
+              ys,
+            };
+          })
+        : [];
+
       const ticks = [0, safeMax / 2, safeMax];
-      return { maxVal: safeMax, curPath: cur, prevPath: prev, coords: pts, yTicks: ticks };
-    }, [points, plotW, plotH, padLeft, padTop]);
+      return {
+        maxVal: safeMax,
+        maxSecondary: safeSecMax,
+        curPath: cur,
+        prevPath: prev,
+        secPath: sec,
+        multiPaths: mPaths,
+        coords: pts,
+        yTicks: ticks,
+      };
+    }, [points, multiSeries, hasMulti, hasSecondary, plotW, plotH, padLeft, padTop, palette.accent, palette.textPrimary, palette.textSecondary]);
 
     if (loading) {
       return (
@@ -146,6 +227,7 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
           {/* Horizontal gridlines & Y-axis ticks */}
           {yTicks.map((tick, idx) => {
             const y = padTop + plotH - (tick / maxVal) * plotH;
+            const secTick = (tick / maxVal) * maxSecondary;
             return (
               <g key={idx}>
                 <line
@@ -166,9 +248,35 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
                 >
                   {formatStudioCompact(tick)}
                 </text>
+                {hasSecondary ? (
+                  <text
+                    x={width - padRight + 8}
+                    y={y + 4}
+                    textAnchor="start"
+                    fill={palette.textMuted}
+                    fontSize={11}
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
+                  >
+                    {formatStudioCompact(secTick)}
+                  </text>
+                ) : null}
               </g>
             );
           })}
+
+          {/* Multi-series comparison lines */}
+          {multiPaths.map((mp) => (
+            <path
+              key={mp.id}
+              d={mp.d}
+              fill="none"
+              stroke={mp.color}
+              strokeWidth={2}
+              strokeDasharray={mp.dashed ? '4 4' : undefined}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          ))}
 
           {/* Previous period dashed comparison line */}
           {prevPath ? (
@@ -178,6 +286,18 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
               stroke={palette.chartCompare}
               strokeWidth={1.5}
               strokeDasharray="4 4"
+            />
+          ) : null}
+
+          {/* Secondary dual-metric line */}
+          {secPath ? (
+            <path
+              d={secPath}
+              fill="none"
+              stroke={palette.textSecondary}
+              strokeWidth={1.75}
+              strokeDasharray="2 3"
+              strokeLinejoin="round"
             />
           ) : null}
 
@@ -212,8 +332,8 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
             );
           })}
 
-          {/* Crosshair & active marker */}
-          {active ? (
+          {/* Crosshair & active markers */}
+          {active && hoverIdx !== null ? (
             <g>
               <line
                 x1={active.x}
@@ -223,29 +343,55 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
                 stroke={palette.borderStrong}
                 strokeWidth={1}
               />
-              {active.py !== null ? (
-                <circle
-                  cx={active.x}
-                  cy={active.py}
-                  r={3.5}
-                  fill={palette.surface1}
-                  stroke={palette.chartCompare}
-                  strokeWidth={1.5}
-                />
-              ) : null}
-              <circle
-                cx={active.x}
-                cy={active.y}
-                r={4.5}
-                fill={palette.accent}
-                stroke={palette.surface1}
-                strokeWidth={2}
-              />
+              {hasMulti
+                ? multiPaths.map((mp) => (
+                    <circle
+                      key={mp.id}
+                      cx={active.x}
+                      cy={mp.ys[hoverIdx]}
+                      r={4}
+                      fill={mp.color}
+                      stroke={palette.surface1}
+                      strokeWidth={1.5}
+                    />
+                  ))
+                : (
+                  <>
+                    {active.py !== null ? (
+                      <circle
+                        cx={active.x}
+                        cy={active.py}
+                        r={3.5}
+                        fill={palette.surface1}
+                        stroke={palette.chartCompare}
+                        strokeWidth={1.5}
+                      />
+                    ) : null}
+                    {active.sy !== null ? (
+                      <circle
+                        cx={active.x}
+                        cy={active.sy}
+                        r={3.5}
+                        fill={palette.surface1}
+                        stroke={palette.textSecondary}
+                        strokeWidth={1.5}
+                      />
+                    ) : null}
+                    <circle
+                      cx={active.x}
+                      cy={active.y}
+                      r={4.5}
+                      fill={palette.accent}
+                      stroke={palette.surface1}
+                      strokeWidth={2}
+                    />
+                  </>
+                )}
             </g>
           ) : null}
         </svg>
 
-        {active ? (
+        {active && hoverIdx !== null ? (
           <div
             style={{
               position: 'absolute',
@@ -258,23 +404,52 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
               padding: '8px 10px',
               pointerEvents: 'none',
               fontSize: 12,
-              minWidth: 152,
+              minWidth: 164,
               transition: `opacity ${STUDIO_MOTION}`,
               fontVariantNumeric: 'tabular-nums',
               zIndex: 4,
             }}
           >
             <div style={{ color: palette.textSecondary, marginBottom: 4 }}>{active.point.date}</div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: palette.textPrimary, fontWeight: 600 }}>
-              <span>{valueLabel}</span>
-              <span>{formatValue(active.point.current)}</span>
-            </div>
-            {active.point.previous !== undefined ? (
-              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: palette.textSecondary, marginTop: 2 }}>
-                <span>Previous</span>
-                <span>{formatValue(active.point.previous)}</span>
-              </div>
-            ) : null}
+            {hasMulti && multiSeries ? (
+              multiSeries.slice(0, 3).map((line, lIdx) => (
+                <div
+                  key={line.id}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    color: lIdx === 0 ? palette.textPrimary : palette.textSecondary,
+                    fontWeight: lIdx === 0 ? 600 : 500,
+                    marginTop: lIdx > 0 ? 2 : 0,
+                  }}
+                >
+                  <span style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {line.label}
+                  </span>
+                  <span>{formatValue(line.values[hoverIdx] ?? 0)}</span>
+                </div>
+              ))
+            ) : (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: palette.textPrimary, fontWeight: 600 }}>
+                  <span>{valueLabel}</span>
+                  <span>{formatValue(active.point.current)}</span>
+                </div>
+                {hasSecondary && active.point.secondary !== undefined && secondaryLabel ? (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: palette.textSecondary, marginTop: 2 }}>
+                    <span>{secondaryLabel}</span>
+                    <span>{formatSecondaryValue(active.point.secondary)}</span>
+                  </div>
+                ) : null}
+                {active.point.previous !== undefined ? (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: palette.textMuted, marginTop: 2 }}>
+                    <span>Previous</span>
+                    <span>{formatValue(active.point.previous)}</span>
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
         ) : null}
       </div>

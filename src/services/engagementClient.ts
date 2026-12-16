@@ -15,6 +15,7 @@
 import type {
   RecordShareResponse,
   ShareChannel,
+  ToggleDislikeResponse,
   ToggleFollowResponse,
   ToggleLikeResponse,
   ToggleSaveResponse,
@@ -958,6 +959,29 @@ export class EngagementClient {
     );
   }
 
+  /**
+   * Private listener dislike toggle — NEVER returns or exposes public dislike counts.
+   */
+  async toggleDislike(trackId: string): Promise<EngagementResult<ToggleDislikeResponse>> {
+    const cleanId = String(trackId || '').trim();
+    if (!cleanId) return { ok: false, error: 'Invalid track ID' };
+    const session = await this.getSessionFn();
+    if (!session) {
+      this.openAuthPrompt('signin');
+      return { ok: false, deferredToAuth: true };
+    }
+    try {
+      const data = await this.postJson<ToggleDislikeResponse>(
+        '/api/engage/dislike',
+        { track_id: cleanId },
+        session.accessToken
+      );
+      return { ok: true, data };
+    } catch (err) {
+      return { ok: false, error: (err as Error)?.message || 'Could not update feedback' };
+    }
+  }
+
   private postEngageShare(
     trackId: string,
     channel: ShareChannel,
@@ -975,6 +999,7 @@ export class EngagementClient {
 export const engagementClient = new EngagementClient();
 
 export const toggleLike = (trackId: string) => engagementClient.toggleLike(trackId);
+export const toggleDislike = (trackId: string) => engagementClient.toggleDislike(trackId);
 export const toggleSave = (trackId: string, collectionName?: string) =>
   engagementClient.toggleSave(trackId, collectionName);
 export const toggleFollow = (creatorId: string) => engagementClient.toggleFollow(creatorId);

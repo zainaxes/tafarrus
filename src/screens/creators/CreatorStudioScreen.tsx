@@ -30,20 +30,30 @@ import {
 import { ImageCropModal } from '../../components/ImageCropModal';
 import { NotificationCenter } from '../../components/NotificationCenter';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
-import type { StudioDateRange } from '../../../shared/telemetry';
+import type { ContentFormat, StudioDateRange } from '../../../shared/telemetry';
 import {
   fetchStudioAudience,
+  fetchStudioContentAnalytics,
   fetchStudioOverview,
   type StudioAudiencePayload,
+  type StudioContentAnalyticsPayload,
+  type StudioDateOptions,
   type StudioOverviewPayload,
 } from '../../studio/studioApi';
 import { getStudioPalette, type StudioThemeMode } from '../../studio/studioTheme';
 import { downloadAnalyticsExport } from '../../studio/utils/exportAnalytics';
 import { OverviewPage } from '../../studio/pages/OverviewPage';
 import { ContentManagerPage } from '../../studio/pages/ContentManagerPage';
+import { ContentAnalyticsPage } from '../../studio/pages/ContentAnalyticsPage';
 import { TrackAnalyticsPage } from '../../studio/pages/TrackAnalyticsPage';
 import { AudiencePage } from '../../studio/pages/AudiencePage';
+import { EngagementAnalyticsPage } from '../../studio/pages/EngagementAnalyticsPage';
+import { AdvancedModePage } from '../../studio/pages/AdvancedModePage';
 import { CommunityPage } from '../../studio/pages/CommunityPage';
+import {
+  StudioCommandPalette,
+  type StudioAnalyticsTab,
+} from '../../studio/components/StudioCommandPalette';
 
 import {
   AUDIO_CATEGORIES,
@@ -62,6 +72,7 @@ const STUDIO_RANGES: Array<{ value: StudioDateRange; label: string }> = [
   { value: '90d', label: 'Last 90 days' },
   { value: '365d', label: 'Last 365 days' },
   { value: 'lifetime', label: 'Lifetime' },
+  { value: 'custom', label: 'Custom range' },
 ];
 
 interface CreatorStudioScreenProps {
@@ -122,14 +133,45 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
   });
   const studioPalette = useMemo(() => getStudioPalette(studioTheme), [studioTheme]);
 
+  const [customStart, setCustomStart] = useState<string>(() => {
+    const d = new Date(Date.now() - 28 * 86_400_000);
+    return d.toISOString().slice(0, 10);
+  });
+  const [customEnd, setCustomEnd] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const dateOpts = useMemo<StudioDateOptions | undefined>(
+    () => (studioRange === 'custom' ? { start: customStart, end: customEnd } : undefined),
+    [studioRange, customStart, customEnd]
+  );
+
+  const [analyticsTab, setAnalyticsTab] = useState<StudioAnalyticsTab>('overview');
+  const [contentFormat, setContentFormat] = useState<'all' | ContentFormat>('all');
+  const [cmdOpen, setCmdOpen] = useState(false);
+
   const [overviewData, setOverviewData] = useState<StudioOverviewPayload | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [overviewError, setOverviewError] = useState<string | null>(null);
+
+  const [contentData, setContentData] = useState<StudioContentAnalyticsPayload | null>(null);
+  const [contentLoading, setContentLoading] = useState(false);
+  const [contentError, setContentError] = useState<string | null>(null);
 
   const [audienceData, setAudienceData] = useState<StudioAudiencePayload | null>(null);
   const [audienceLoading, setAudienceLoading] = useState(false);
   const [audienceError, setAudienceError] = useState<string | null>(null);
   const [contentViewMode, setContentViewMode] = useState<'analytics' | 'catalog'>('analytics');
+
+  // Global Cmd/Ctrl+K Studio command palette shortcut
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleStudioRangeChange = useCallback((nextRange: StudioDateRange) => {
     setStudioRange(nextRange);
@@ -156,27 +198,40 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
     if (!session?.access_token) return;
     setOverviewLoading(true);
     setOverviewError(null);
-    const res = await fetchStudioOverview(session.access_token, studioRange);
+    const res = await fetchStudioOverview(session.access_token, studioRange, dateOpts);
     if (!res.ok || !res.data) {
       setOverviewError(res.error || 'Could not load real-time analytics overview');
     } else {
       setOverviewData(res.data);
     }
     setOverviewLoading(false);
-  }, [session?.access_token, studioRange]);
+  }, [session?.access_token, studioRange, dateOpts]);
+
+  const loadStudioContent = useCallback(async () => {
+    if (!session?.access_token) return;
+    setContentLoading(true);
+    setContentError(null);
+    const res = await fetchStudioContentAnalytics(session.access_token, contentFormat, studioRange, dateOpts);
+    if (!res.ok || !res.data) {
+      setContentError(res.error || 'Could not load content reach analytics');
+    } else {
+      setContentData(res.data);
+    }
+    setContentLoading(false);
+  }, [session?.access_token, contentFormat, studioRange, dateOpts]);
 
   const loadStudioAudience = useCallback(async () => {
     if (!session?.access_token) return;
     setAudienceLoading(true);
     setAudienceError(null);
-    const res = await fetchStudioAudience(session.access_token, studioRange);
+    const res = await fetchStudioAudience(session.access_token, studioRange, dateOpts);
     if (!res.ok || !res.data) {
       setAudienceError(res.error || 'Could not load audience analytics');
     } else {
       setAudienceData(res.data);
     }
     setAudienceLoading(false);
-  }, [session?.access_token, studioRange]);
+  }, [session?.access_token, studioRange, dateOpts]);
 
   useEffect(() => {
     loadUploads();
@@ -189,10 +244,16 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
   }, [section, loadStudioOverview]);
 
   useEffect(() => {
-    if (section === 'audience') {
+    if (section === 'analytics' && (analyticsTab === 'content' || analyticsTab === 'advanced')) {
+      void loadStudioContent();
+    }
+  }, [section, analyticsTab, loadStudioContent]);
+
+  useEffect(() => {
+    if (section === 'audience' || (section === 'analytics' && (analyticsTab === 'audience' || analyticsTab === 'advanced'))) {
       void loadStudioAudience();
     }
-  }, [section, loadStudioAudience]);
+  }, [section, analyticsTab, loadStudioAudience]);
 
   useEffect(() => {
     let active = true;
@@ -1080,9 +1141,62 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   </option>
                 ))}
               </select>
+              {studioRange === 'custom' ? (
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <input
+                    type="date"
+                    aria-label="Custom start date"
+                    value={customStart}
+                    onChange={(e) => setCustomStart(e.target.value)}
+                    style={{
+                      height: 30,
+                      padding: '0 8px',
+                      borderRadius: 6,
+                      border: `1px solid ${studioPalette.border}`,
+                      backgroundColor: studioPalette.surface2,
+                      color: studioPalette.textPrimary,
+                      fontSize: 12,
+                    }}
+                  />
+                  <span style={{ fontSize: 11, color: studioPalette.textMuted }}>to</span>
+                  <input
+                    type="date"
+                    aria-label="Custom end date"
+                    value={customEnd}
+                    onChange={(e) => setCustomEnd(e.target.value)}
+                    style={{
+                      height: 30,
+                      padding: '0 8px',
+                      borderRadius: 6,
+                      border: `1px solid ${studioPalette.border}`,
+                      backgroundColor: studioPalette.surface2,
+                      color: studioPalette.textPrimary,
+                      fontSize: 12,
+                    }}
+                  />
+                </div>
+              ) : null}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                aria-label="Open Studio command palette"
+                onClick={() => setCmdOpen(true)}
+                style={{
+                  height: 32,
+                  padding: '0 10px',
+                  borderRadius: 6,
+                  border: `1px solid ${studioPalette.border}`,
+                  backgroundColor: studioPalette.surface2,
+                  color: studioPalette.textSecondary,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                ⌘K
+              </button>
               <button
                 type="button"
                 aria-label="Export CSV"
@@ -1091,6 +1205,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     range: studioRange,
                     overview: overviewData,
                     audience: audienceData,
+                    content: contentData,
                   })
                 }
                 style={{
@@ -1115,6 +1230,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     range: studioRange,
                     overview: overviewData,
                     audience: audienceData,
+                    content: contentData,
                   })
                 }
                 style={{
@@ -1235,7 +1351,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               </div>
             </div>
 
-            {/* Real-Time Monochrome Studio Overview (60m/48h Pulse, KPIs, Comparison Chart, Top Tracks) */}
+            {/* Real-Time Monochrome Studio Overview (60m/48h Pulse, KPIs, Latest 1-of-10 Benchmark, Format Summary, Top Tracks) */}
             <div data-testid="creator-studio-overview-analytics">
               <OverviewPage
                 palette={studioPalette}
@@ -1245,6 +1361,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 error={overviewError}
                 onRetry={() => void loadStudioOverview()}
                 onOpenTrackAnalytics={openTrackAnalytics}
+                onSelectFormat={(fmt) => {
+                  setContentFormat(fmt);
+                  setAnalyticsTab('content');
+                  onNavigateCreator('/analytics');
+                }}
               />
             </div>
 
@@ -2720,9 +2841,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
           </div>
         ) : null}
 
-        {/* ==================== TRACK ANALYTICS ==================== */}
+        {/* ==================== ANALYTICS ENGINE (5-TAB PARITY HUB + TRACK DRILL-DOWN) ==================== */}
         {section === 'analytics' ? (
-          <div data-testid="creator-studio-track-analytics" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div data-testid="creator-studio-track-analytics" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {analyticsTrackId ? (
               <TrackAnalyticsPage
                 palette={studioPalette}
@@ -2730,73 +2851,137 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 creatorId={profile.id}
                 accessToken={session.access_token}
                 initialRange={studioRange}
+                dateOpts={dateOpts}
                 onBack={() => onNavigateCreator('/analytics')}
               />
             ) : (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                  <div>
-                    <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em' }}>
-                      Deep Track Analytics
-                    </h1>
-                    <div style={{ fontSize: 13, color: studioPalette.textSecondary, marginTop: 4 }}>
-                      Select any track below to inspect its 100-bucket retention curve, replay spikes, CTR funnel, and geo breakdown.
-                    </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    borderBottom: `1px solid ${studioPalette.border}`,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div role="tablist" aria-label="Creator analytics tabs" style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                    {(
+                      [
+                        { key: 'overview' as const, label: 'Overview' },
+                        { key: 'content' as const, label: 'Content' },
+                        { key: 'audience' as const, label: 'Audience' },
+                        { key: 'engagement' as const, label: 'Engagement' },
+                      ]
+                    ).map((t) => {
+                      const active = analyticsTab === t.key;
+                      return (
+                        <button
+                          key={t.key}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setAnalyticsTab(t.key)}
+                          style={{
+                            height: 40,
+                            padding: '0 14px',
+                            border: 'none',
+                            borderBottom: active ? `2px solid ${studioPalette.accent}` : '2px solid transparent',
+                            backgroundColor: 'transparent',
+                            color: active ? studioPalette.textPrimary : studioPalette.textSecondary,
+                            fontSize: 13,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {t.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                </div>
 
-                {tracks.length > 0 ? (
-                  <div
+                  <button
+                    type="button"
+                    aria-pressed={analyticsTab === 'advanced'}
+                    onClick={() => setAnalyticsTab('advanced')}
                     style={{
-                      display: 'grid',
-                      gridTemplateColumns: isDesktop ? 'repeat(2, minmax(0, 1fr))' : '1fr',
-                      gap: 10,
+                      height: 30,
+                      padding: '0 12px',
+                      marginBottom: 6,
+                      borderRadius: 6,
+                      border: `1px solid ${analyticsTab === 'advanced' ? studioPalette.accent : studioPalette.borderStrong}`,
+                      backgroundColor: analyticsTab === 'advanced' ? studioPalette.surface2 : 'transparent',
+                      color: analyticsTab === 'advanced' ? studioPalette.textPrimary : studioPalette.textSecondary,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
                     }}
                   >
-                    {tracks.slice(0, 12).map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => openTrackAnalytics(t.id)}
-                        style={{
-                          padding: '12px 14px',
-                          borderRadius: 8,
-                          border: `1px solid ${studioPalette.border}`,
-                          backgroundColor: studioPalette.surface1,
-                          color: studioPalette.textPrimary,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 12,
-                          textAlign: 'left',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {t.title}
-                          </div>
-                          <div style={{ fontSize: 11, color: studioPalette.textSecondary, marginTop: 2 }}>
-                            {t.album_or_collection || t.status || 'Audio'} · {t.language || 'Arabic/Urdu'}
-                          </div>
-                        </div>
-                        <span style={{ fontSize: 12, fontWeight: 600, color: studioPalette.accent, flexShrink: 0 }}>
-                          Inspect →
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                    Advanced Mode
+                  </button>
+                </div>
+
+                {analyticsTab === 'overview' ? (
+                  <OverviewPage
+                    palette={studioPalette}
+                    creatorId={profile.id}
+                    data={overviewData}
+                    loading={overviewLoading}
+                    error={overviewError}
+                    onRetry={() => void loadStudioOverview()}
+                    onOpenTrackAnalytics={openTrackAnalytics}
+                    onSelectFormat={(fmt) => {
+                      setContentFormat(fmt);
+                      setAnalyticsTab('content');
+                    }}
+                  />
                 ) : null}
 
-                <OverviewPage
-                  palette={studioPalette}
-                  creatorId={profile.id}
-                  data={overviewData}
-                  loading={overviewLoading}
-                  error={overviewError}
-                  onRetry={() => void loadStudioOverview()}
-                  onOpenTrackAnalytics={openTrackAnalytics}
-                />
+                {analyticsTab === 'content' ? (
+                  <ContentAnalyticsPage
+                    palette={studioPalette}
+                    format={contentFormat}
+                    onChangeFormat={setContentFormat}
+                    data={contentData}
+                    loading={contentLoading}
+                    error={contentError}
+                    onRetry={() => void loadStudioContent()}
+                    onOpenTrackAnalytics={openTrackAnalytics}
+                  />
+                ) : null}
+
+                {analyticsTab === 'audience' ? (
+                  <AudiencePage
+                    palette={studioPalette}
+                    data={audienceData}
+                    loading={audienceLoading}
+                    error={audienceError}
+                    onRetry={() => void loadStudioAudience()}
+                  />
+                ) : null}
+
+                {analyticsTab === 'engagement' ? (
+                  <EngagementAnalyticsPage
+                    palette={studioPalette}
+                    data={overviewData}
+                    loading={overviewLoading}
+                    onOpenTrackAnalytics={openTrackAnalytics}
+                  />
+                ) : null}
+
+                {analyticsTab === 'advanced' ? (
+                  <AdvancedModePage
+                    palette={studioPalette}
+                    accessToken={session.access_token}
+                    range={studioRange}
+                    dateOpts={dateOpts}
+                    overview={overviewData}
+                    content={contentData}
+                    audience={audienceData}
+                    onOpenTrackAnalytics={openTrackAnalytics}
+                  />
+                ) : null}
               </>
             )}
           </div>
@@ -3161,6 +3346,35 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         title={cropState?.bucket === 'creator-banners' ? 'Adjust cover banner' : 'Adjust profile photo'}
         onCancel={() => setCropState(null)}
         onConfirm={handleCropConfirmed}
+      />
+      <StudioCommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        palette={studioPalette}
+        tracks={overviewData?.top_tracks ?? []}
+        onSelectAnalyticsTab={(tabKey) => {
+          setAnalyticsTab(tabKey);
+          onNavigateCreator('/analytics');
+        }}
+        onSelectTrack={(tid) => openTrackAnalytics(tid)}
+        onSelectRange={handleStudioRangeChange}
+        onExportCsv={() =>
+          downloadAnalyticsExport('csv', {
+            range: studioRange,
+            overview: overviewData,
+            audience: audienceData,
+            content: contentData,
+          })
+        }
+        onExportJson={() =>
+          downloadAnalyticsExport('json', {
+            range: studioRange,
+            overview: overviewData,
+            audience: audienceData,
+            content: contentData,
+          })
+        }
+        onToggleTheme={toggleStudioTheme}
       />
     </div>
   );

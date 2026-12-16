@@ -41,6 +41,7 @@ import { LAWAIH_TOKENS } from '../theme/tokens';
 import { useVoiceSearch } from '../hooks/useVoiceSearch';
 import { InlineErrorRetry } from '../components/InlineErrorRetry';
 import { classifyFetchError, FetchFailure } from '../types/fetchResult';
+import { trackSearchClick } from '../telemetry/playbackTelemetry';
 
 interface SearchScreenProps {
   query: string;
@@ -725,6 +726,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     if (topResult.kind === 'track') {
       const t = topResult.item;
       void logSmartSearch(trimmed, totalResults, t.id);
+      trackSearchClick(t.id, trimmed);
       void recommendationSdk.track({
         track_id: t.id,
         surface: 'search',

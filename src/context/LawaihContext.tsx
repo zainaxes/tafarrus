@@ -58,6 +58,10 @@ import {
   savePendingAuthIntent,
 } from '../utils/pendingAuthIntent';
 import {
+  trackOfflineDownload,
+  trackPlaylistAdd,
+} from '../telemetry/playbackTelemetry';
+import {
   exportLibraryBackup,
   getCustomPlaylists,
   getLikedTrackIds,
@@ -1089,6 +1093,7 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
         await downloadTrack(track, quality, (pct) => {
           setDownloadProgress((prev) => ({ ...prev, [track.id]: pct }));
         });
+        trackOfflineDownload(track.id);
         await refreshDownloads();
       } finally {
         setDownloadProgress((prev) => {
@@ -1373,6 +1378,7 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
             source_surface: 'playlist_add',
             metadata: { playlist_title: target.name },
           });
+          trackPlaylistAdd(trackId, playlistId, target.name);
           showToast(`Saved to "${target.name}"`);
         }
         return next;

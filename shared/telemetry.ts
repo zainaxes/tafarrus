@@ -67,7 +67,44 @@ export const STUDIO_DATE_RANGES = [
   'lifetime',
 ] as const;
 
-export type StudioDateRange = (typeof STUDIO_DATE_RANGES)[number];
+export const STUDIO_EXTENDED_DATE_RANGES = [
+  ...STUDIO_DATE_RANGES,
+  'since_published',
+  'custom',
+] as const;
+
+export type StudioDateRange = (typeof STUDIO_EXTENDED_DATE_RANGES)[number];
+
+export const PLAYBACK_MODES = [
+  'audio',
+  'video',
+  'background',
+  'car',
+  'offline',
+] as const;
+
+export type PlaybackMode = (typeof PLAYBACK_MODES)[number];
+
+export const CONTENT_FORMATS = [
+  'all',
+  'audio',
+  'video',
+  'clip',
+  'book',
+  'radio',
+] as const;
+
+export type ContentFormat = (typeof CONTENT_FORMATS)[number];
+
+export const RETENTION_SEGMENTS = [
+  'all',
+  'follower',
+  'non_follower',
+  'new',
+  'returning',
+] as const;
+
+export type RetentionSegment = (typeof RETENTION_SEGMENTS)[number];
 
 export const NOTIFICATION_TYPES = [
   'like',
@@ -88,6 +125,15 @@ export const TELEMETRY_EVENT_TYPES = [
   'playback_heartbeat',
   'retention_buckets',
   'share',
+  'playlist_add',
+  'offline_download',
+  'clip_impression',
+  'clip_view',
+  'clip_swipe',
+  'clip_loop',
+  'clip_full_click',
+  'clip_export',
+  'notification_event',
 ] as const;
 
 export type TelemetryEventType = (typeof TELEMETRY_EVENT_TYPES)[number];
@@ -205,6 +251,13 @@ export interface ToggleLikeResponse {
   track_id: string;
   liked: boolean;
   likes_count: number;
+}
+
+/** Private dislike toggle response — NEVER exposes dislikes_count publicly */
+export interface ToggleDislikeResponse {
+  ok: true;
+  track_id: string;
+  disliked: boolean;
 }
 
 export interface ToggleSaveRequest {
@@ -572,6 +625,8 @@ export type TelemetryBatchEvent =
       app_surface?: AppSurface;
       app_language?: string;
       content_language?: string;
+      search_query?: string;
+      thumbnail_variant_id?: string;
     }
   | {
       event_type: 'playback_start';
@@ -581,8 +636,14 @@ export type TelemetryBatchEvent =
       referrer_domain?: string;
       track_duration_seconds?: number;
       app_surface?: AppSurface;
+      playback_mode?: PlaybackMode;
       app_language?: string;
       content_language?: string;
+      search_query?: string;
+      source_track_id?: string;
+      source_playlist_id?: string;
+      source_playlist_name?: string;
+      thumbnail_variant_id?: string;
     }
   | {
       event_type: 'playback_heartbeat';
@@ -593,6 +654,9 @@ export type TelemetryBatchEvent =
       track_duration_seconds?: number;
       traffic_source?: TrafficSource;
       app_surface?: AppSurface;
+      playback_mode?: PlaybackMode;
+      completed?: boolean;
+      early_skip?: boolean;
       app_language?: string;
       content_language?: string;
     }
@@ -608,5 +672,31 @@ export type TelemetryBatchEvent =
       channel: ShareChannel;
       traffic_source?: TrafficSource;
       app_surface?: AppSurface;
+    }
+  | {
+      event_type: 'playlist_add' | 'offline_download';
+      track_id: string;
+      source_playlist_id?: string;
+      source_playlist_name?: string;
+      app_surface?: AppSurface;
+    }
+  | {
+      event_type:
+        | 'clip_impression'
+        | 'clip_view'
+        | 'clip_swipe'
+        | 'clip_loop'
+        | 'clip_full_click'
+        | 'clip_export';
+      track_id: string;
+      session_id?: string;
+      traffic_source?: TrafficSource;
+      app_surface?: AppSurface;
+    }
+  | {
+      event_type: 'notification_event';
+      creator_id?: string;
+      track_id?: string;
+      action: 'sent' | 'clicked' | 'watched';
     };
 

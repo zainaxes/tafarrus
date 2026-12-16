@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   fetchStudioTrackAnalytics,
+  type StudioDateOptions,
   type StudioTrackAnalyticsPayload,
 } from '../studioApi';
 import {
@@ -17,6 +18,7 @@ import {
 import { StudioTimeSeriesChart } from '../components/StudioTimeSeriesChart';
 import { RealtimePulsePanel } from '../components/RealtimePulsePanel';
 import { RetentionCurveChart } from '../components/RetentionCurveChart';
+import { MicroTooltip } from '../components/MicroTooltip';
 
 export interface TrackAnalyticsPageProps {
   palette: StudioPalette;
@@ -24,6 +26,7 @@ export interface TrackAnalyticsPageProps {
   creatorId: string;
   accessToken: string;
   initialRange?: string;
+  dateOpts?: StudioDateOptions;
   onBack: () => void;
 }
 
@@ -59,6 +62,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
   creatorId,
   accessToken,
   initialRange = '28d',
+  dateOpts,
   onBack,
 }) => {
   const [range, setRange] = useState<string>(initialRange);
@@ -69,7 +73,6 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
   const [status, setStatus] = useState<number>(200);
   const [error, setError] = useState<string | null>(null);
 
-  // Compact audio mini-scrubber synced with retention curve
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playerPlaying, setPlayerPlaying] = useState(false);
   const [playerSec, setPlayerSec] = useState<number>(0);
@@ -77,7 +80,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const res = await fetchStudioTrackAnalytics(accessToken, trackId, range);
+    const res = await fetchStudioTrackAnalytics(accessToken, trackId, range, dateOpts);
     setStatus(res.status);
     if (!res.ok || !res.data) {
       setData(null);
@@ -86,7 +89,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
       setData(res.data);
     }
     setLoading(false);
-  }, [accessToken, trackId, range]);
+  }, [accessToken, trackId, range, dateOpts?.start, dateOpts?.end]);
 
   useEffect(() => {
     void load();
@@ -352,8 +355,8 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                   },
                   {
                     key: 'followers' as const,
-                    label: 'Followers gained',
-                    val: `+${formatStudioInt(kpis?.followers_gained ?? 0)}`,
+                    label: 'Followers',
+                    val: `+${formatStudioInt(kpis?.followers_gained ?? 0)} / -${formatStudioInt(kpis?.followers_lost ?? 0)}`,
                   },
                 ]
               ).map((m) => (
@@ -372,12 +375,29 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                   }}
                 >
                   <div style={{ fontSize: 11, color: palette.textSecondary }}>{m.label}</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
+                  <div style={{ fontSize: 19, fontWeight: 700, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
                     {loading ? '—' : m.val}
                   </div>
                 </button>
               ))}
             </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', borderBottom: `1px solid ${palette.border}` }}>
+              {[
+                { label: 'Avg. % viewed', val: `${(kpis?.avg_percent_viewed ?? 0).toFixed(1)}%` },
+                { label: 'Completion rate', val: `${(kpis?.completion_rate_pct ?? 0).toFixed(1)}%` },
+                { label: 'Early skip rate', val: `${(kpis?.early_skip_rate_pct ?? 0).toFixed(1)}%` },
+                { label: 'Private like %', val: `${(kpis?.like_vs_dislike_pct ?? 100).toFixed(1)}%` },
+              ].map((s, idx) => (
+                <div key={s.label} style={{ padding: '8px 14px', borderRight: idx < 3 ? `1px solid ${palette.border}` : 'none' }}>
+                  <div style={{ fontSize: 11, color: palette.textSecondary }}>{s.label}</div>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
+                    {loading ? '—' : s.val}
+                  </div>
+                </div>
+              ))}
+            </div>
+
             <div style={{ padding: 14 }}>
               <StudioTimeSeriesChart
                 points={chartPoints}
@@ -405,7 +425,6 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
       {/* TAB 2: REACH */}
       {tab === 'reach' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Monochrome Impressions Funnel */}
           <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
             <h3 style={{ margin: '0 0 14px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
               Impressions funnel
@@ -435,7 +454,6 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
             </div>
           </section>
 
-          {/* Traffic Sources Breakdown */}
           <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, overflow: 'hidden' }}>
             <div style={{ padding: '12px 16px', borderBottom: `1px solid ${palette.border}`, fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
               Traffic sources
@@ -476,6 +494,63 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
               </tbody>
             </table>
           </section>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+            <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
+              <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600, color: palette.textPrimary }}>Search terms (&lt;5 as Other)</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+                {(data?.search_terms ?? []).length === 0 ? (
+                  <span style={{ color: palette.textMuted }}>No search queries yet</span>
+                ) : (
+                  data!.search_terms!.map((s) => (
+                    <div key={s.query} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                      <span dir="auto" style={{ color: palette.textPrimary }}>{s.query}</span>
+                      <span style={{ color: palette.textSecondary }}>{formatStudioInt(s.views)}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </section>
+
+            <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
+              <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600, color: palette.textPrimary }}>External &amp; playlists</h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+                {(data?.external_sources ?? []).map((e) => (
+                  <div key={`ext-${e.source_name}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                    <span style={{ color: palette.textPrimary }}>{e.source_name}</span>
+                    <span style={{ color: palette.textSecondary }}>{formatStudioInt(e.views)}</span>
+                  </div>
+                ))}
+                {(data?.playlist_sources ?? []).map((p) => (
+                  <div key={`pl-${p.playlist_id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                    <span dir="auto" style={{ color: palette.textPrimary }}>{p.playlist_name}</span>
+                    <span style={{ color: palette.textSecondary }}>{formatStudioInt(p.views)}</span>
+                  </div>
+                ))}
+                {(data?.external_sources?.length ?? 0) === 0 && (data?.playlist_sources?.length ?? 0) === 0 ? (
+                  <span style={{ color: palette.textMuted }}>No external or playlist referrals yet</span>
+                ) : null}
+              </div>
+            </section>
+
+            {(data?.thumbnail_experiments?.length ?? 0) > 0 ? (
+              <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
+                <h3 style={{ margin: '0 0 10px', fontSize: 13, fontWeight: 600, color: palette.textPrimary }}>Thumbnail A/B test</h3>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+                  {data!.thumbnail_experiments!.map((th) => (
+                    <div key={th.variant_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                      <span style={{ color: palette.textPrimary }}>
+                        {th.label} {th.is_winner ? '★' : ''}
+                      </span>
+                      <span style={{ color: palette.textSecondary }}>
+                        {th.ctr_pct.toFixed(1)}% · {formatStudioHours(th.watch_seconds)} hrs
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+          </div>
         </div>
       ) : null}
 
@@ -485,14 +560,23 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
             {[
               { label: 'Likes', val: formatStudioInt(kpis?.likes ?? 0) },
-              { label: 'Like rate', val: `${(kpis?.like_rate_pct ?? 0).toFixed(1)}%` },
+              {
+                label: 'Like vs. dislike',
+                val: `${(kpis?.like_vs_dislike_pct ?? 100).toFixed(1)}%`,
+                tooltip: 'Private to Studio. Dislike counts are never shown publicly.',
+              },
               { label: 'Saves', val: formatStudioInt(kpis?.saves ?? 0) },
+              { label: 'Playlist adds', val: formatStudioInt(kpis?.playlist_adds ?? 0) },
+              { label: 'Offline downloads', val: formatStudioInt(kpis?.offline_downloads ?? 0) },
               { label: 'Shares', val: formatStudioInt(kpis?.shares ?? 0) },
               { label: 'Comments', val: formatStudioInt(kpis?.comments ?? 0) },
-              { label: 'Avg. % viewed', val: `${(kpis?.avg_percent_viewed ?? 0).toFixed(1)}%` },
+              { label: 'Completion rate', val: `${(kpis?.completion_rate_pct ?? 0).toFixed(1)}%` },
             ].map((k) => (
               <div key={k.label} style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: '12px 14px' }}>
-                <div style={{ fontSize: 11, color: palette.textSecondary }}>{k.label}</div>
+                <div style={{ fontSize: 11, color: palette.textSecondary, display: 'inline-flex', alignItems: 'center' }}>
+                  {k.label}
+                  {'tooltip' in k && k.tooltip ? <MicroTooltip text={k.tooltip} palette={palette} /> : null}
+                </div>
                 <div style={{ fontSize: 18, fontWeight: 700, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
                   {loading ? '—' : k.val}
                 </div>
@@ -500,11 +584,11 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
             ))}
           </div>
 
-          {/* 0-99 Retention Curve + Synced Mini-Scrubber */}
+          {/* 0-99 Retention Curve + Relative Benchmark + Segmented Overlay + Key Moments + Synced Scrubber */}
           <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, gap: 12, flexWrap: 'wrap' }}>
               <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
-                Audience retention
+                Key moments for audience retention
               </h3>
               {track?.audio_url ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -551,9 +635,12 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
 
             <RetentionCurveChart
               buckets={data?.retention_buckets ?? []}
+              segmentedBuckets={data?.segmented_retention}
+              relativeMedian={data?.relative_retention_median}
               durationSec={track?.duration_sec ?? 0}
               palette={palette}
               activeSecond={playerSec}
+              showKeyMoments
               onSeekToSecond={handleSeekToSecond}
             />
           </section>
