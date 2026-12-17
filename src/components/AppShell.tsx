@@ -1500,6 +1500,8 @@ const AppShellInner: React.FC = () => {
       case 'user_collection':
         return (
           <UserCollectionScreen
+            key={authSession?.user?.id ?? 'guest'}
+            onRequireSignIn={authSession?.user?.id ? undefined : () => setAuthModalMode('signin')}
             section={route.section}
             onNavigate={router.navigate}
             onOpenMenu={handleOpenMenu}
@@ -1516,7 +1518,7 @@ const AppShellInner: React.FC = () => {
       case 'user_profile':
         return (
           <UserProfileScreen
-            key={route.handle}
+            key={`${route.handle}:${authSession?.user?.id ?? 'guest'}`}
             handle={route.handle}
             onNavigate={router.navigate}
           />

@@ -1,9 +1,10 @@
+import { quranCounts } from '../middleware/quranAssets.js';
 /**
  * Cloudflare Pages Function: GET /sitemaps/<part>.xml
  * Serves static.xml, scholars.xml, tracks-<N>.xml, and books-<N>.xml (paginated in 1,000-row batches up to 10,000 URLs per shard).
  */
 
-import { isCleanScholarSlug } from '../middleware/seoSsr.js';
+import { isCleanScholarSlug, isPlaceholderBio } from '../middleware/seoSsr.js';
 
 const CANONICAL_ORIGIN = 'https://taffarus.com';
 const DEFAULT_SUPABASE_URL = 'https://nnfziizfwyicqfddckyk.supabase.co';
@@ -28,7 +29,7 @@ function escapeXml(str) {
     .replace(/'/g, '&apos;');
 }
 
-async function fetchSupabaseJson(env, restPath, timeoutMs = 5000) {
+async function fetchPage(env, restPath, timeoutMs = 12000) {
   const base = (env && env.SUPABASE_URL) || DEFAULT_SUPABASE_URL;
   const key = (env && env.SUPABASE_ANON_KEY) || DEFAULT_SUPABASE_ANON_KEY;
   const controller = new AbortController();
@@ -44,12 +45,24 @@ async function fetchSupabaseJson(env, restPath, timeoutMs = 5000) {
     });
     if (!res.ok) return { ok: false, data: [] };
     const data = await res.json();
-    return { ok: true, data: Array.isArray(data) ? data : [] };
+    return { ok: Array.isArray(data), data };
   } catch {
     return { ok: false, data: [] };
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fetchSupabaseJson(env, path) {
+  const first = await fetchPage(env, path);
+  return first.ok ? first : fetchPage(env, path);
+}
+
+function unavailable() {
+  return new Response('Sitemap temporarily unavailable', {
+    status: 503,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '300' },
+  });
 }
 
 async function fetchPaginatedSlice(env, baseQuery, shardIndex) {
@@ -60,7 +73,7 @@ async function fetchPaginatedSlice(env, baseQuery, shardIndex) {
   }
 
   const rows = [];
-  const batchSize = 5;
+  const batchSize = 2;
   for (let i = 0; i < offsets.length; i += batchSize) {
     const batch = offsets.slice(i, i + batchSize);
     const results = await Promise.all(
@@ -70,7 +83,8 @@ async function fetchPaginatedSlice(env, baseQuery, shardIndex) {
     );
     let reachedEnd = false;
     for (const res of results) {
-      if (!res.ok || res.data.length === 0) {
+      if (!res.ok) return null;
+      if (res.data.length === 0) {
         reachedEnd = true;
         break;
       }
@@ -93,7 +107,8 @@ async function fetchAllRowsPaginated(env, baseQuery, maxPages = 10) {
       env,
       `${baseQuery}&limit=${SUPABASE_PAGE_LIMIT}&offset=${offset}`
     );
-    if (!ok || data.length === 0) break;
+    if (!ok) return null;
+    if (data.length === 0) break;
     rows.push(...data);
     if (data.length < SUPABASE_PAGE_LIMIT) break;
   }
@@ -131,7 +146,7 @@ export async function onRequestGet(context) {
   const { request, env, params } = context;
   const reqUrl = new URL(request.url);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const cacheKey = new Request(`${reqUrl.origin}/__sitemap_v6${reqUrl.pathname}`, { method: 'GET' });
+  const cacheKey = new Request(`${reqUrl.origin}/__sitemap_v7${reqUrl.pathname}`, { method: 'GET' });
   if (cache) {
     try {
       const hit = await cache.match(cacheKey);
@@ -142,7 +157,6 @@ export async function onRequestGet(context) {
   }
 
   const rawPart = String(params?.part || '').replace(/\.xml$/i, '').toLowerCase();
-  const today = new Date().toISOString().split('T')[0];
   let urls = [];
 
   if (rawPart === 'static' || rawPart === 'core') {
@@ -174,7 +188,6 @@ export async function onRequestGet(context) {
     ];
     urls = staticPaths.map((x) => ({
       loc: `${CANONICAL_ORIGIN}${x.path}`,
-      lastmod: today,
       changefreq: x.changefreq,
       priority: x.priority,
     }));
@@ -182,15 +195,19 @@ export async function onRequestGet(context) {
     const seen = new Set();
     const [reciters, authors] = await Promise.all([
       fetchAllRowsPaginated(env, 'public_verified_reciters?select=slug,id,created_at&order=id.asc', 5),
-      fetchAllRowsPaginated(env, 'public_verified_authors?select=slug,id,created_at&order=id.asc', 5),
+      fetchAllRowsPaginated(env, 'public_verified_authors?select=slug,id,bio,created_at,public_verified_books(count)&order=id.asc', 5),
     ]);
+    if (!reciters || !authors) return unavailable();
     for (const r of [...reciters, ...authors]) {
+      // Keep real biographies and all authors with published works. Empty archive
+      // templates remain accessible and rejoin the map when a book is published.
+      if (r.public_verified_books?.[0]?.count === 0 && isPlaceholderBio(r.bio)) continue;
       const slug = r.slug && r.slug !== 'unknown' ? String(r.slug).trim() : null;
       if (!slug || seen.has(slug) || !isCleanScholarSlug(slug)) continue;
       seen.add(slug);
       urls.push({
         loc: `${CANONICAL_ORIGIN}/scholar/${encodeURIComponent(slug)}`,
-        lastmod: r.created_at ? String(r.created_at).slice(0, 10) : today,
+        lastmod: r.created_at ? String(r.created_at).slice(0, 10) : undefined,
         changefreq: 'weekly',
         priority: '0.8',
       });
@@ -202,12 +219,13 @@ export async function onRequestGet(context) {
       'public_verified_books?select=id,created_at&order=id.asc',
       shard
     );
+    if (!rows) return unavailable();
     if (rows.length === 0 && shard > 1) {
       return notFoundXml();
     }
     urls = rows.map((b) => ({
       loc: `${CANONICAL_ORIGIN}/book/${encodeURIComponent(b.id)}`,
-      lastmod: b.created_at ? String(b.created_at).slice(0, 10) : today,
+      lastmod: b.created_at ? String(b.created_at).slice(0, 10) : undefined,
       changefreq: 'monthly',
       priority: '0.75',
     }));
@@ -215,30 +233,38 @@ export async function onRequestGet(context) {
     const shard = Math.max(1, Number.parseInt(rawPart.match(/^tracks-(\d+)$/)[1], 10));
     const rows = await fetchPaginatedSlice(
       env,
-      'public_verified_tracks?select=id,created_at&order=created_at.desc',
+      'public_verified_tracks?select=id,created_at&order=id.asc',
       shard
     );
+    if (!rows) return unavailable();
     if (rows.length === 0 && shard > 1) {
       return notFoundXml();
     }
     urls = rows.map((t) => ({
       loc: `${CANONICAL_ORIGIN}/track/${encodeURIComponent(t.id)}`,
-      lastmod: t.created_at ? String(t.created_at).slice(0, 10) : today,
+      lastmod: t.created_at ? String(t.created_at).slice(0, 10) : undefined,
       changefreq: 'monthly',
       priority: '0.65',
     }));
   } else if (rawPart === 'quran-surahs') {
     for (let s = 1; s <= 114; s += 1) {
-      urls.push({ loc: `${CANONICAL_ORIGIN}/quran/${s}`, lastmod: today });
+      urls.push({ loc: `${CANONICAL_ORIGIN}/quran/${s}` });
     }
   } else if (rawPart === 'quran-ayahs') {
-    if (env?.TADABBUR_DB) {
+    const counts = await quranCounts(env);
+    if (counts) {
+      counts.forEach((count, i) => {
+        for (let verse = 1; verse <= count; verse++) {
+          urls.push({ loc: `${CANONICAL_ORIGIN}/quran/${i + 1}/${verse}` });
+        }
+      });
+    } else if (env?.TADABBUR_DB) {
       const qRows = await env.TADABBUR_DB.prepare(
         `SELECT surah_number, ayah_number, updated_at FROM quran_ayahs_index WHERE seo_tier = 1 ORDER BY surah_number ASC, ayah_number ASC`
       ).all().catch(() => ({ results: [] }));
       urls = (qRows?.results || []).map((a) => ({
         loc: `${CANONICAL_ORIGIN}/quran/${a.surah_number}/${a.ayah_number}`,
-        lastmod: a.updated_at ? new Date(Number(a.updated_at) * 1000).toISOString().slice(0, 10) : today,
+        lastmod: a.updated_at ? new Date(Number(a.updated_at) * 1000).toISOString().slice(0, 10) : undefined,
       }));
     }
   } else if (rawPart === 'topics') {
@@ -248,7 +274,7 @@ export async function onRequestGet(context) {
       ).all().catch(() => ({ results: [] }));
       urls = (tRows?.results || []).map((t) => ({
         loc: `${CANONICAL_ORIGIN}/topics/${encodeURIComponent(t.slug)}`,
-        lastmod: t.last_meaningful_at ? new Date(Number(t.last_meaningful_at) * 1000).toISOString().slice(0, 10) : today,
+        lastmod: t.last_meaningful_at ? new Date(Number(t.last_meaningful_at) * 1000).toISOString().slice(0, 10) : undefined,
       }));
     }
   } else if (/^hadith-([a-z0-9-]+)-(\d+)$/.test(rawPart)) {
@@ -273,19 +299,14 @@ export async function onRequestGet(context) {
       }
       urls = (hRows?.results || []).map((h) => ({
         loc: `${CANONICAL_ORIGIN}/hadith/${encodeURIComponent(h.book_slug)}/${encodeURIComponent(h.hadith_number)}`,
-        lastmod: h.updated_at ? new Date(Number(h.updated_at) * 1000).toISOString().slice(0, 10) : today,
+        lastmod: h.updated_at ? new Date(Number(h.updated_at) * 1000).toISOString().slice(0, 10) : undefined,
       }));
     }
   } else {
     return notFoundXml();
   }
 
-  if (urls.length === 0) {
-    return new Response('Sitemap temporarily unavailable', {
-      status: 503,
-      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '300' },
-    });
-  }
+  if (urls.length === 0) return unavailable();
   const response = new Response(buildUrlset(urls), { status: 200, headers: EDGE_CACHE_HEADERS });
   if (cache && typeof context.waitUntil === 'function') {
     context.waitUntil(cache.put(cacheKey, response.clone()));
@@ -294,66 +315,6 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestHead(context) {
-  const { request, env, params } = context;
-  const reqUrl = new URL(request.url);
-  const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const cacheKey = new Request(`${reqUrl.origin}/__sitemap_v6${reqUrl.pathname}`, { method: 'GET' });
-
-  if (cache) {
-    try {
-      const hit = await cache.match(cacheKey);
-      if (hit) {
-        return new Response(null, { status: hit.status, headers: hit.headers });
-      }
-    } catch {
-      // ignore cache errors
-    }
-  }
-
-  const rawPart = String(params?.part || '').replace(/\.xml$/i, '').toLowerCase();
-  const isStaticOrScholars =
-    rawPart === 'static' ||
-    rawPart === 'core' ||
-    rawPart === 'scholars' ||
-    rawPart === 'quran-surahs' ||
-    rawPart === 'quran-ayahs' ||
-    rawPart === 'topics';
-  const booksMatch = rawPart.match(/^books-(\d+)$/);
-  const tracksMatch = rawPart.match(/^tracks-(\d+)$/);
-  const hadithMatch = rawPart.match(/^hadith-([a-z0-9-]+)-(\d+)$/);
-
-  if (!isStaticOrScholars && !booksMatch && !tracksMatch && !hadithMatch) {
-    return new Response(null, {
-      status: 404,
-      headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'X-Robots-Tag': 'noindex, follow',
-      },
-    });
-  }
-
-  if (booksMatch || tracksMatch) {
-    const shard = Math.max(1, Number.parseInt((booksMatch || tracksMatch)[1], 10));
-    if (shard > 1) {
-      const table = booksMatch ? 'public_verified_books' : 'public_verified_tracks';
-      const offset = (shard - 1) * SHARD_SIZE;
-      const probe = await fetchSupabaseJson(env, `${table}?select=id&limit=1&offset=${offset}`, 2500);
-      if (probe.ok && probe.data.length === 0) {
-        return new Response(null, {
-          status: 404,
-          headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Cache-Control': 'no-store',
-            'X-Robots-Tag': 'noindex, follow',
-          },
-        });
-      }
-    }
-  }
-
-  if (typeof context.waitUntil === 'function') {
-    context.waitUntil(onRequestGet(context).catch(() => {}));
-  }
-  return new Response(null, { status: 200, headers: EDGE_CACHE_HEADERS });
+  const response = await onRequestGet(context);
+  return new Response(null, { status: response.status, headers: response.headers });
 }

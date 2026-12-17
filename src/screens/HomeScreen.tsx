@@ -43,7 +43,7 @@ import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../theme/tokens';
 import { Z_INDEX } from '../theme/zIndex';
 import { HOME_TADABBUR_MODULES } from '../utils/phase1ShellLogic';
 import { SmartArtwork } from '../components/SmartArtwork';
-import { usePlaybackProgress } from '../store/playbackProgressStore';
+import { getSnapshot, subscribe } from '../store/playbackProgressStore';
 import { formatDuration, formatPosition } from '../utils/formatDuration';
 
 const ObservedShelfSlot: React.FC<{
@@ -194,6 +194,11 @@ function selectStarterTrack(tracks: Track[]): Track | null {
   return curatedTrack || playable[0];
 }
 
+// Home displays whole seconds. Buffering and sub-second ticks need no repaint.
+const positionSeconds = () => Math.floor(getSnapshot().positionMillis / 1000);
+const durationSeconds = () => Math.floor(getSnapshot().durationMillis / 1000);
+const zeroSeconds = () => 0;
+
 const HomeResumeRow: React.FC<{
   track: Track;
   isPlaying: boolean;
@@ -211,10 +216,11 @@ const HomeResumeRow: React.FC<{
   onToggleResume,
   onNavigate,
 }) => {
-  const progress = usePlaybackProgress();
-  const posSec = Math.max(0, Math.floor((progress.positionMillis || 0) / 1000));
-  const durMillis = progress.durationMillis || (track.duration_sec || 0) * 1000;
-  const durSec = Math.max(0, Math.floor(durMillis / 1000));
+  const posSec = React.useSyncExternalStore(subscribe, positionSeconds, zeroSeconds);
+  const durSec = React.useSyncExternalStore(subscribe, durationSeconds, zeroSeconds)
+    || Math.max(0, Math.floor(track.duration_sec || 0));
+  const heading = isPlaying ? 'Now playing' : 'Continue listening';
+  const action = isPlaying ? 'Pause' : posSec > 0 ? 'Resume' : 'Play';
   const remSec = durSec > 0 ? Math.max(0, durSec - posSec) : 0;
   const pct = durSec > 0 ? Math.min(100, Math.max(0, (posSec / durSec) * 100)) : 0;
 
@@ -247,7 +253,7 @@ const HomeResumeRow: React.FC<{
 
   return (
     <section
-      aria-label="Continue listening"
+      aria-label={heading}
       data-testid="home-resume-row"
       style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
     >
@@ -261,7 +267,7 @@ const HomeResumeRow: React.FC<{
           lineHeight: 1.25,
         }}
       >
-        Continue listening
+        {heading}
       </h2>
       <div
         style={{
@@ -278,7 +284,7 @@ const HomeResumeRow: React.FC<{
           gap: 12,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 220px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: isDesktop ? '1 1 220px' : '1 1 100%' }}>
           <SmartArtwork
             uri={track.cover_url}
             scholarAvatarUri={track.reciter?.avatar_url}
@@ -305,9 +311,11 @@ const HomeResumeRow: React.FC<{
                 fontWeight: 600,
                 lineHeight: 1.3,
                 cursor: 'pointer',
-                display: 'block',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
                 maxWidth: '100%',
-                whiteSpace: 'nowrap',
+                overflowWrap: 'anywhere',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
               }}
@@ -369,7 +377,7 @@ const HomeResumeRow: React.FC<{
           <button
             type="button"
             data-testid="home-resume-button"
-            aria-label={isPlaying ? `Pause ${track.title}` : `Resume ${track.title}`}
+            aria-label={`${action} ${track.title}`}
             onClick={onToggleResume}
             style={{
               minHeight: 44,
@@ -393,7 +401,7 @@ const HomeResumeRow: React.FC<{
               color="currentColor"
               aria-hidden={true}
             />
-            <span>{isPlaying ? 'Pause' : 'Resume'}</span>
+            <span>{action}</span>
           </button>
         </div>
 
@@ -1033,7 +1041,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         {/* Sticky Top Category Strip (edge-to-edge on mobile, single row, never wraps) */}
         <div
           className="encore-no-scrollbar"
-          role="tablist"
+          role="group"
           aria-label="Home category filters"
           style={{
             position: 'sticky',
@@ -1047,9 +1055,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             paddingInlineEnd: hPad,
             marginBottom: isDesktop ? 16 : 12,
             display: 'flex',
-            flexWrap: 'nowrap',
+            flexWrap: width < 360 ? 'wrap' : 'nowrap',
             alignItems: 'center',
-            gap: 8,
+            gap: width < 375 ? 3 : 6,
             overflowX: 'auto',
           }}
         >
@@ -1059,14 +1067,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <button
                 key={chip.key}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 data-active={active ? 'true' : 'false'}
                 className="lawaih-home-pill"
                 onClick={() => setActivePill(chip.key)}
                 style={{
-                  height: 36,
-                  padding: '0 14px',
+                  minHeight: 44,
+                  minWidth: 44,
+                  padding: isDesktop ? '0 14px' : width < 375 ? '0 5px' : '0 8px',
                   borderRadius: 9999,
                   border: active
                     ? `1px solid ${LAWAIH_TOKENS.textPrimary}`
@@ -1081,7 +1089,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   transition: 'background-color 180ms ease, color 180ms ease, border-color 180ms ease',
                 }}
               >
-                {chip.label}
+                {chip.key === 'naats' && width < 480 ? 'Naats' : chip.label}
               </button>
             );
           })}
@@ -1120,15 +1128,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 >
                   <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
                     {!isOnline
-                      ? 'Offline. Showing saved recordings.'
-                      : catalogError || 'Could not refresh catalog. Showing saved recordings.'}
+                      ? 'Offline. Downloads are available without a connection.'
+                      : catalogError || 'Could not refresh the catalog.'}
                   </span>
                   <button
                     type="button"
                     onClick={() => void handlePullRefresh()}
                     disabled={refreshing}
                     style={{
-                      minHeight: 36,
+                      minHeight: 44,
                       padding: '0 12px',
                       borderRadius: 9999,
                       border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
@@ -1197,7 +1205,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         alignItems: 'center',
                         gap: 12,
                         minWidth: 0,
-                        flex: '1 1 220px',
+                        flex: isDesktop ? '1 1 220px' : '1 1 100%',
                       }}
                     >
                       <SmartArtwork
@@ -1228,9 +1236,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                             fontWeight: 600,
                             lineHeight: 1.3,
                             cursor: 'pointer',
-                            display: 'block',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
                             maxWidth: '100%',
-                            whiteSpace: 'nowrap',
+                            overflowWrap: 'anywhere',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                           }}
@@ -1245,7 +1255,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                             color: LAWAIH_TOKENS.textSecondary,
                             fontSize: 13,
                             lineHeight: 1.35,
-                            whiteSpace: 'nowrap',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflowWrap: 'anywhere',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                           }}
@@ -1256,7 +1269,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                               starterTrack.duration_sec > 0
                                 ? formatDuration(starterTrack.duration_sec, false)
                                 : null,
-                              starterTrack.category?.name,
+                              !starterTrack.reciter?.name ? starterTrack.category?.name : null,
                             ]
                               .filter(Boolean)
                               .join(' · ')}

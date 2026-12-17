@@ -1570,6 +1570,17 @@ export async function searchBooksPaginated(params: {
   };
 }
 
+// The public /scholar route also covers verified authors without audio profiles.
+export async function fetchAuthorBooks(author: Author): Promise<Book[]> {
+  const { data, error } = await supabase.from('public_verified_books')
+    .select('*').eq('author_id', author.id)
+    .order('is_featured', { ascending: false }).order('created_at', { ascending: false })
+    .order('id').limit(100);
+  if (error) throw error;
+  const authors = new Map([[author.id, author]]);
+  return (data || []).map(row => sanitizeBook(row, authors));
+}
+
 export async function fetchReciterBySlug(
   slugOrId: string,
   snapshot?: CatalogSnapshot | null
@@ -1598,11 +1609,17 @@ export async function fetchReciterBySlug(
     // fallback to snapshot
   }
 
-  return (
-    snapshot?.reciters.find(
-      (r) => r.slug.toLowerCase() === clean.toLowerCase() || r.id === clean
-    ) || null
-  );
+  const matches = (row: Reciter | Author) => row.slug?.toLowerCase() === clean.toLowerCase() || row.id === clean;
+  const cached = snapshot?.reciters.find(matches);
+  if (cached) return cached;
+  let author = snapshot?.authors.find(matches);
+  if (!author) {
+    const { data } = await supabase.from('public_verified_authors').select('*')
+      .eq(UUID_REGEX.test(clean) ? 'id' : 'slug', clean).maybeSingle();
+    author = data;
+  }
+  if (!author || isExcludedScholar(author.name, author.slug)) return null;
+  return { ...author, role: 'author', isAuthorProfile: true };
 }
 
 export async function fetchTrackByIdOrSlug(

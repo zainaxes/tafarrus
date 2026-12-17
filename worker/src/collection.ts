@@ -9,12 +9,14 @@
 //   GET    /api/collection/profiles?actor_id=...&tab=users|creators
 //   GET    /api/collection/saved?actor_id=...
 //   POST   /api/collection/toggle
-//   GET    /api/profiles/me?actor_id=...
+//   GET    /api/profiles/me (Bearer session)
 //   POST   /api/profiles/me
 //   PATCH  /api/profiles/me
 //   POST   /api/profiles/follow
 //   GET    /api/profiles/:handle
 // ============================================================================
+
+import { requireAuth } from '../authMiddleware.js';
 
 export interface CollectionWorkerEnv {
   SUPABASE_URL?: string;
@@ -579,29 +581,38 @@ async function handleCollectionToggle(
   return jsonResp({ ok: true, saved: true, bucket, entity_type: entityType, entity_id: entityId }, 200, cors);
 }
 
+// Device identifiers are useful for guest preferences, never proof of profile ownership.
+async function profileRows(env: CollectionWorkerEnv, filter: string) {
+  try {
+    const response = await sbRest(env,
+      `listener_profiles?${filter}&select=actor_id,user_id,handle,display_name,bio,avatar_url,is_public,created_at,updated_at&limit=1`
+    );
+    if (!response.ok) return null;
+    const rows = await response.json();
+    return Array.isArray(rows) ? rows : null;
+  } catch {
+    return null;
+  }
+}
+
 async function handleProfileMe(
   request: Request,
   env: CollectionWorkerEnv,
-  url: URL,
   cors: Record<string, string>
 ): Promise<Response> {
+  const auth = await requireAuth(request, env);
+  if (!auth.ok) {
+    return jsonResp({ error: 'Sign in to manage your profile.' }, auth.response.status, cors);
+  }
+  const userId = auth.user.id;
+  const rows = await profileRows(env, `user_id=eq.${encodeURIComponent(userId)}`);
+  if (!rows) return jsonResp({ error: 'Profile temporarily unavailable' }, 503, cors);
   if (request.method === 'GET') {
-    const actorId = extractActorId(request, url);
-    if (!actorId) return jsonResp({ profile: null }, 200, cors);
-    const res = await sbRest(
-      env,
-      `listener_profiles?actor_id=eq.${encodeURIComponent(
-        actorId
-      )}&select=actor_id,user_id,handle,display_name,bio,avatar_url,is_public,created_at,updated_at&limit=1`
-    );
-    const rows = res.ok ? ((await res.json().catch(() => [])) as any[]) : [];
-    return jsonResp({ profile: Array.isArray(rows) ? rows[0] || null : null }, 200, cors);
+    return jsonResp({ profile: rows[0] || null }, 200, cors);
   }
 
+  const actorId = rows[0]?.actor_id || `user:${userId}`;
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const actorId = extractActorId(request, url, body);
-  if (!actorId) return jsonResp({ error: 'Valid actor_id is required' }, 400, cors);
-
   const handle = normalizeHandle(body.handle);
   const displayName = sanitizeText(body.display_name, 80);
   const bio = sanitizeText(body.bio, 240);
@@ -619,25 +630,13 @@ async function handleProfileMe(
     return jsonResp({ error: 'Display name is required' }, 400, cors);
   }
 
-  const clashRes = await sbRest(
-    env,
-    `listener_profiles?handle=eq.${encodeURIComponent(handle)}&select=actor_id&limit=1`
-  );
-  const clashRows = clashRes.ok ? ((await clashRes.json().catch(() => [])) as any[]) : [];
-  if (Array.isArray(clashRows) && clashRows[0] && clashRows[0].actor_id !== actorId) {
-    return jsonResp({ error: `Handle @${handle} is already taken` }, 409, cors);
-  }
-
-  const userIdMatch = actorId.startsWith('user:') && UUID_RE.test(actorId.slice(5))
-    ? actorId.slice(5)
-    : null;
-
-  const upsertRes = await sbRest(env, 'listener_profiles', {
+  // Use the unique account key. An existing unlinked handle must never be claimed by actor ID.
+  const upsertRes = await sbRest(env, 'listener_profiles?on_conflict=user_id', {
     method: 'POST',
     headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
     body: JSON.stringify({
       actor_id: actorId,
-      user_id: userIdMatch,
+      user_id: userId,
       handle,
       display_name: displayName,
       bio,
@@ -646,6 +645,9 @@ async function handleProfileMe(
       updated_at: new Date().toISOString(),
     }),
   });
+  if (upsertRes.status === 409) {
+    return jsonResp({ error: 'This handle is already taken.' }, 409, cors);
+  }
   if (!upsertRes.ok) {
     return jsonResp({ error: 'Failed to save profile' }, 502, cors);
   }
@@ -654,6 +656,7 @@ async function handleProfileMe(
 }
 
 async function handleProfileByHandle(
+  request: Request,
   rawHandle: string,
   callerActorId: string,
   env: CollectionWorkerEnv,
@@ -663,24 +666,25 @@ async function handleProfileByHandle(
   if (!HANDLE_RE.test(handle)) {
     return jsonResp({ error: 'Invalid profile handle' }, 400, cors);
   }
-  const profRes = await sbRest(
-    env,
-    `listener_profiles?handle=eq.${encodeURIComponent(
-      handle
-    )}&select=actor_id,handle,display_name,bio,avatar_url,is_public,created_at&limit=1`
-  );
-  const rows = profRes.ok ? ((await profRes.json().catch(() => [])) as any[]) : [];
-  const profile = Array.isArray(rows) ? rows[0] || null : null;
-  if (!profile || (!profile.is_public && profile.actor_id !== callerActorId)) {
+  const [rows, auth] = await Promise.all([
+    profileRows(env, `handle=eq.${encodeURIComponent(handle)}`),
+    request.headers.has('Authorization') ? requireAuth(request, env) : null,
+  ]);
+  if (!rows) return jsonResp({ error: 'Profile temporarily unavailable' }, 503, cors);
+  const profile = rows[0];
+  const isOwner = Boolean(auth?.ok && profile?.user_id === auth.user.id);
+  if (!profile || (profile.is_public !== true && !isOwner)) {
     return jsonResp({ error: 'Profile not found' }, 404, cors);
   }
+  const { user_id: _userId, ...visibleProfile } = profile;
 
   const [followersRes, playlistsRes, isFollowingRes] = await Promise.all([
     sbRest(
       env,
       `profile_follows?target_type=eq.user_profile&target_id=eq.${encodeURIComponent(
         profile.actor_id
-      )}&select=follower_actor_id&limit=500`
+      )}&select=follower_actor_id`,
+      { method: 'HEAD', headers: { Prefer: 'count=exact' } }
     ),
     sbRest(
       env,
@@ -700,7 +704,7 @@ async function handleProfileByHandle(
       : Promise.resolve(null),
   ]);
 
-  const followers = followersRes.ok ? ((await followersRes.json().catch(() => [])) as any[]) : [];
+  const followerCount = Number(followersRes.headers.get('Content-Range')?.split('/')[1]);
   const playlists = playlistsRes.ok ? ((await playlistsRes.json().catch(() => [])) as any[]) : [];
   const followCheck =
     isFollowingRes && isFollowingRes.ok
@@ -710,8 +714,9 @@ async function handleProfileByHandle(
   return jsonResp(
     {
       profile: {
-        ...profile,
-        follower_count: Array.isArray(followers) ? followers.length : 0,
+        ...visibleProfile,
+        is_owner: isOwner,
+        follower_count: Number.isFinite(followerCount) ? followerCount : 0,
         is_following: Array.isArray(followCheck) && followCheck.length > 0,
       },
       playlists: Array.isArray(playlists) ? playlists : [],
@@ -816,14 +821,14 @@ export async function handleCollectionRoutes(
   }
 
   if (pathname === '/api/profiles/me' && (request.method === 'GET' || request.method === 'POST' || request.method === 'PATCH')) {
-    return handleProfileMe(request, env, url, cors);
+    return handleProfileMe(request, env, cors);
   }
   if (pathname === '/api/profiles/follow' && request.method === 'POST') {
     return handleProfileFollow(request, env, url, cors);
   }
   if (request.method === 'GET' && pathname.startsWith('/api/profiles/')) {
     const handle = decodeURIComponent(pathname.slice('/api/profiles/'.length));
-    return handleProfileByHandle(handle, extractActorId(request, url), env, cors);
+    return handleProfileByHandle(request, handle, extractActorId(request, url), env, cors);
   }
 
   return null;

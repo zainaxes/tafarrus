@@ -42,6 +42,7 @@ export type UserCollectionSection =
   | 'saved';
 
 interface UserCollectionScreenProps {
+  onRequireSignIn?: () => void;
   section: UserCollectionSection;
   onNavigate: (path: string) => void;
   onOpenMenu: (track: Track, coords?: { x: number; y: number }) => void;
@@ -117,6 +118,7 @@ export const LikedPageSkeleton: React.FC = () => (
 
 export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
   section,
+  onRequireSignIn,
   onNavigate,
   onOpenMenu,
 }) => {
@@ -241,7 +243,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
           fetchMyProfile(),
           fetchCollectionProfiles(profileTab),
         ]);
-        if (me) setMyProfile(me);
+        setMyProfile(me);
         if (!profs.ok) {
           setSectionError(profs);
           return;
@@ -261,6 +263,8 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
         }
         setSavedItems(res.data);
       }
+    } catch {
+      setSectionError({ ok: false, code: 'NETWORK', message: 'Could not load your collection. Try again.' });
     } finally {
       setIsLoading(false);
     }
@@ -1558,7 +1562,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                     <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 13, marginTop: 2 }}>
                       {myProfile
                         ? `@${myProfile.handle} · ${myProfile.is_public ? 'Public profile' : 'Private profile'}`
-                        : 'Claim your @handle so friends can follow your playlists and saves'}
+                        : 'Choose a handle so friends can find your public playlists.'}
                     </div>
                   </div>
                 </div>
@@ -1585,7 +1589,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   ) : null}
                   <button
                     type="button"
-                    onClick={openProfileForm}
+                    onClick={onRequireSignIn ?? openProfileForm}
                     style={{
                       height: 36,
                       padding: '0 16px',
@@ -1598,7 +1602,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       cursor: 'pointer',
                     }}
                   >
-                    {myProfile ? 'Edit your profile' : 'Create your profile'}
+                    {onRequireSignIn ? 'Sign in' : myProfile ? 'Edit your profile' : 'Create your profile'}
                   </button>
                 </div>
               </div>

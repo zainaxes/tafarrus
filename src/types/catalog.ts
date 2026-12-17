@@ -18,6 +18,7 @@ export interface Category {
 }
 
 export interface Reciter {
+  isAuthorProfile?: boolean;
   id: string;
   name: string;
   slug: string;

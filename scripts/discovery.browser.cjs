@@ -182,6 +182,19 @@ wav.writeUInt32LE(wav.length - 44, 40);
         return r.fulfill({ status: 503, json: {} });
       }
       if (u.hostname.endsWith('.supabase.co')) {
+        if (u.pathname.endsWith('/public_verified_reciters') && u.searchParams.has('slug')) {
+          return r.fulfill({ json: [] });
+        }
+        if (u.pathname.endsWith('/public_verified_authors') && u.searchParams.has('slug')) {
+          const slug = u.searchParams.get('slug').slice(3);
+          return r.fulfill({ json: [{ id: 'author-' + slug, name: slug.replaceAll('-', ' '), slug }] });
+        }
+        if (u.pathname.endsWith('/public_verified_books') && u.searchParams.has('author_id')) {
+          const author_id = u.searchParams.get('author_id').slice(3);
+          return r.fulfill({ json: author_id === 'author-example-author' ? [
+            { id: 'published-book', title: 'A guide to study', author_id, language: 'English' },
+          ] : [] });
+        }
         if (u.pathname.includes('course_waitlist')) {
           if (coursePostMode === 'duplicate') {
             return r.fulfill({
@@ -288,6 +301,18 @@ wav.writeUInt32LE(wav.length - 44, 40);
     await p.getByTestId('scholars-verification-basis').waitFor({ timeout: 5000 });
     assert.equal(await p.getByTestId('scholars-clear-filters').count(), 0, 'Clear should be hidden when no filters active');
     console.log('PASS S09 Scholars');
+
+    for (const slug of ['muhammad-faraz-attari', 'hafiz-asad-ali-qadri', 'example-author']) {
+      await p.goto(base + '/scholar/' + slug);
+      await p.getByRole('heading', { name: slug.replaceAll('-', ' '), exact: true }).waitFor({ timeout: 7000 });
+      if (slug === 'example-author') {
+        await p.locator('a[href="/book/published-book"]').waitFor({ timeout: 5000 });
+      } else {
+        await p.getByText(/No books by this author/).waitFor({ timeout: 5000 });
+      }
+      assert.doesNotMatch(await p.locator('body').innerText(), /Scholar profile not found/i);
+    }
+    console.log('PASS author deep links with and without published books');
 
     // S10 Quran & S12 Live Radio
     await p.goto(base + '/quran');

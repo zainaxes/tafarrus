@@ -35,9 +35,28 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
   onOpenMenu,
 }) => {
   const { width } = useWindowDimensions();
-  const { showToast } = useLawaih();
+  const { playTrack } = useLawaih();
   const isMobile = width < 768;
-  const cols = width >= 1200 ? 3 : width >= 768 ? 2 : 1;
+  const shelfRef = React.useRef<HTMLElement>(null);
+  const [cols, setCols] = useState(1);
+  const hasShelf = loading || tracks.length > 0;
+  useEffect(() => {
+    const shelf = shelfRef.current;
+    if (!shelf || isMobile) {
+      setCols(1);
+      return;
+    }
+    // Both the library and Now Playing panels can resize without a window resize.
+    const measure = () => {
+      const available = shelf.clientWidth;
+      setCols(available >= 1000 ? 3 : available >= 656 ? 2 : 1);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(shelf);
+    return () => observer.disconnect();
+  }, [hasShelf, isMobile]);
   const rows = 4;
   const perPage = cols * rows;
   const uiDir = getUiTextDir();
@@ -77,22 +96,13 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
     return (
       <div
         key={track.id}
-        role="button"
-        tabIndex={0}
         className="lawaih-trending-row"
-        onClick={() => onPlayTrack(track, tracks)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onPlayTrack(track, tracks);
-          }
-        }}
         onContextMenu={(e) => {
           e.preventDefault();
           onOpenMenu(track, { x: e.clientX, y: e.clientY });
         }}
         style={{
-          height: 60,
+          height: 64,
           padding: '4px 8px',
           borderRadius: 6,
           display: 'flex',
@@ -104,91 +114,105 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
           transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1)',
         }}
       >
-        <div
+        <button
+          type="button"
+          aria-label={`${isActivePlaying ? 'Pause' : 'Play'} ${track.title}`}
+          onClick={() => onPlayTrack(track, tracks)}
           style={{
-            position: 'relative',
-            width: 48,
-            height: 48,
-            borderRadius: 6,
-            overflow: 'hidden',
-            flexShrink: 0,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            display: 'flex', alignItems: 'center', flex: 1, minWidth: 0,
+            padding: 0, border: 'none', background: 'transparent', cursor: 'pointer',
           }}
         >
-          <SmartArtwork
-            uri={track.cover_url}
-            scholarAvatarUri={track.reciter?.avatar_url}
-            seedId={track.id}
-            variant="track"
-            title={track.title}
-            subtitle={creatorName}
-            categoryHint={track.category?.slug || track.category_slug}
-            size={48}
-            borderRadius={6}
-          />
-          <div
-            className="lawaih-trending-scrim"
+          <span
             style={{
-              position: 'absolute',
-              inset: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.58)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: isActive ? 1 : 0,
-              transition: 'opacity 120ms cubic-bezier(0.2, 0, 0, 1)',
-              zIndex: 2,
-            }}
-          >
-            {isActivePlaying ? (
-              <EqualizerBars color="#FFFFFF" />
-            ) : (
-              <Ionicons
-                name="play"
-                size={20}
-                color="#FFFFFF"
-                style={{ marginLeft: 2 }}
-              />
-            )}
-          </div>
-        </div>
-
-        <div style={{ minWidth: 0, flex: 1, marginLeft: 12 }}>
-          <div
-            data-testid="track-row-title"
-            dir={uiDir}
-            title={track.title}
-            style={{
-              fontSize: 14,
-              fontWeight: 600,
-              lineHeight: rtl ? 1.4 : 1.25,
-              color: isActive ? LAWAIH_TOKENS.textEmphasis : LAWAIH_TOKENS.textPrimary,
-              whiteSpace: 'nowrap',
+              position: 'relative',
+              width: 48,
+              height: 48,
+              borderRadius: 6,
               overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              textAlign: uiAlign,
+              flexShrink: 0,
+              backgroundColor: LAWAIH_TOKENS.bgSurface,
             }}
           >
-            <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
-          </div>
-          <div
-            dir={uiDir}
-            style={{
-              ...TABULAR_NUMS_STYLE,
-              fontSize: 13,
-              lineHeight: 1.35,
-              color: LAWAIH_TOKENS.textSubdued,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              textAlign: uiAlign,
-              marginTop: 2,
-            }}
-          >
-            <bdi style={{ unicodeBidi: 'isolate' }}>{metaLine}</bdi>
-          </div>
-        </div>
+            <SmartArtwork
+              uri={track.cover_url}
+              scholarAvatarUri={track.reciter?.avatar_url}
+              seedId={track.id}
+              variant="track"
+              title={track.title}
+              subtitle={creatorName}
+              categoryHint={track.category?.slug || track.category_slug}
+              size={48}
+              borderRadius={6}
+            />
+            <span
+              className="lawaih-trending-scrim"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundColor: 'rgba(0, 0, 0, 0.58)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: isActive ? 1 : 0,
+                transition: 'opacity 120ms cubic-bezier(0.2, 0, 0, 1)',
+                zIndex: 2,
+              }}
+            >
+              {isActivePlaying ? (
+                <EqualizerBars color="#FFFFFF" />
+              ) : (
+                <Ionicons
+                  name="play"
+                  size={20}
+                  color="#FFFFFF"
+                  style={{ marginLeft: 2 }}
+                />
+              )}
+            </span>
+          </span>
 
+          <span style={{ minWidth: 0, flex: 1, marginLeft: 12 }}>
+            <span
+              data-testid="track-row-title"
+              dir={uiDir}
+              title={track.title}
+              style={{
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflowWrap: 'anywhere',
+                fontSize: 14,
+                fontWeight: 600,
+                lineHeight: rtl ? 1.35 : 1.2,
+                color: isActive ? LAWAIH_TOKENS.textEmphasis : LAWAIH_TOKENS.textPrimary,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                textAlign: uiAlign,
+              }}
+            >
+              <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
+            </span>
+            <span
+              dir={uiDir}
+              style={{
+                display: 'block',
+                ...TABULAR_NUMS_STYLE,
+                fontSize: 13,
+                lineHeight: 1.35,
+                color: LAWAIH_TOKENS.textSubdued,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                textAlign: uiAlign,
+                marginTop: 2,
+              }}
+            >
+              <bdi style={{ unicodeBidi: 'isolate' }}>{metaLine}</bdi>
+            </span>
+          </span>
+
+        </button>
         <button
           type="button"
           className="lawaih-trending-more"
@@ -199,8 +223,8 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             onOpenMenu(track, { x: rect.right, y: rect.bottom });
           }}
           style={{
-            width: 36,
-            height: 36,
+            width: 44,
+            height: 44,
             borderRadius: '50%',
             border: 'none',
             background: 'transparent',
@@ -225,7 +249,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
     if (!loading && tracks.length === 0) return null;
 
     return (
-      <section aria-label="Trending now" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <section ref={shelfRef} aria-label="Trending now" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div
           style={{
             display: 'flex',
@@ -253,12 +277,9 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
               <button
                 type="button"
                 className="lawaih-play-all-btn"
-                onClick={() => {
-                  onPlayTrack(tracks[0], tracks);
-                  showToast(`Playing trending mix · ${tracks.length} tracks queued`);
-                }}
+                onClick={() => void playTrack(tracks[0], tracks)}
                 style={{
-                  height: 32,
+                  height: 44,
                   padding: '0 16px',
                   borderRadius: 9999,
                   background: 'transparent',
@@ -282,8 +303,8 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                     disabled={page <= 0}
                     onClick={() => setPage((p) => Math.max(0, p - 1))}
                     style={{
-                      width: 32,
-                      height: 32,
+                      width: 44,
+                      height: 44,
                       borderRadius: '50%',
                       backgroundColor: LAWAIH_TOKENS.bgSurface,
                       border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
@@ -303,8 +324,8 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                     disabled={page >= totalPages - 1}
                     onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                     style={{
-                      width: 32,
-                      height: 32,
+                      width: 44,
+                      height: 44,
                       borderRadius: '50%',
                       backgroundColor: LAWAIH_TOKENS.bgSurface,
                       border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
@@ -337,7 +358,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
               <div
                 key={idx}
                 className="encore-skeleton"
-                style={{ height: 60, borderRadius: 6 }}
+                style={{ height: 64, borderRadius: 6 }}
               />
             ))}
           </div>
@@ -373,7 +394,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             style={{
               display: 'grid',
               gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-              gridTemplateRows: `repeat(${Math.max(1, Math.min(rows, visibleTracks.length))}, 60px)`,
+              gridTemplateRows: `repeat(${Math.max(1, Math.min(rows, visibleTracks.length))}, 64px)`,
               gridAutoFlow: 'column',
               columnGap: cols === 3 ? 20 : 16,
               rowGap: 4,

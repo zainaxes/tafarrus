@@ -353,7 +353,20 @@ withServer(async (base) => {
     console.log('PASS S16b Clips MP4 Download & Clean Labels');
 
     // S17 Embed at 280px, 360px, 600px + Urdu title + ?t=3 + autoplay blocked notice
-    for (const w of [280, 360, 600]) {
+    // Chromium can permit autoplay after prior interaction. Deny only the first
+    // automatic attempt on each embed and leave user-initiated playback real.
+    await p.addInitScript(() => {
+      if (!location.pathname.startsWith('/embed/')) return;
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (...args) {
+        if (this.closest('.lawaih-embed-root') && !window.embedBlocked) {
+          window.embedBlocked = true;
+          return Promise.reject(new DOMException('User gesture required', 'NotAllowedError'));
+        }
+        return play.apply(this, args);
+      };
+    });
+    for (const w of [600, 360, 280]) {
       await p.setViewportSize({ width: w, height: 420 });
       await p.goto(base + '/embed/track/bayan-1?t=3&autoplay=1');
       await p.getByTestId('embed-track-title').waitFor({ timeout: 10000 });
@@ -362,6 +375,13 @@ withServer(async (base) => {
     }
     await p.getByTestId('embed-autoplay-blocked').waitFor({ timeout: 5000 });
     if (shots) await p.screenshot({ path: path.join(shots, 'embed-280.png') });
+
+    await p.getByTestId('embed-play-button').click();
+    await p.waitForFunction(() => {
+      const audio = document.querySelector('.lawaih-embed-root audio');
+      return audio && !audio.paused && audio.currentTime > 3.1;
+    }, null, { timeout: 5000 });
+    assert.equal(await p.getByTestId('embed-autoplay-blocked').count(), 0);
 
     // S17 Missing Embed
     await p.goto(base + '/embed/track/does-not-exist');

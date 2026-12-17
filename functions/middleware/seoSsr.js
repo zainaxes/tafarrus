@@ -59,6 +59,27 @@ function truncateText(val, maxLen = 158) {
   return `${s.slice(0, maxLen - 1).trimEnd()}…`;
 }
 
+export function isPlaceholderBio(value) {
+  const bio = cleanText(value);
+  return !bio || /^(?:official (?:taffarus|lawaih) archive profile for |verified contributor of )/i.test(bio);
+}
+
+// Only advertise permanent public media, never a signed URL or a blocked API proxy.
+function publicMediaUrl(...sources) {
+  for (const source of sources) {
+    if (!source) continue;
+    try {
+      const url = new URL(source);
+      if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) continue;
+      if (url.pathname.startsWith('/api/') || url.pathname.includes('/object/sign/')) continue;
+      return url.href;
+    } catch {
+      continue;
+    }
+  }
+  return undefined;
+}
+
 function formatReadableTitle(rawTitle) {
   const s = cleanText(rawTitle);
   if (!s) return '';
@@ -297,7 +318,7 @@ async function getCachedPayload(cacheKey, fetcher, ttlSeconds = 600, ctx = null)
   }
 
   const data = await fetcher();
-  if (data && cache) {
+  if (data && !data.error && cache) {
     const resp = new Response(JSON.stringify(data), {
       headers: {
         'Content-Type': 'application/json',
@@ -1349,11 +1370,11 @@ export async function buildRouteSeo(url, env, ctx = null) {
     }
 
     const res = await getCachedPayload(
-      `track-seo-v4-${trackId}`,
+      `track-seo-v5-${trackId}`,
       async () => {
         const r = await fetchSupabase(
           env,
-          `public_verified_tracks?select=id,title,reciter_id,category_slug,category_name,duration_sec,reciter_name,reciter_slug,reciter_role,album_or_collection,surah_number,genre_tags,mood_tags,lyrics_or_translation,cover_url,reciter_avatar_url,is_live_stream,created_at&id=eq.${encodeURIComponent(trackId)}&limit=1`
+          `public_verified_tracks?select=id,title,reciter_id,category_slug,category_name,duration_sec,reciter_name,reciter_slug,reciter_role,album_or_collection,surah_number,genre_tags,mood_tags,lyrics_or_translation,cover_url,reciter_avatar_url,is_live_stream,created_at,audio_64k_url,audio_320k_url&id=eq.${encodeURIComponent(trackId)}&limit=1`
         );
         if (!r.ok) return { error: true };
         const row = r.data?.[0] || null;
@@ -1523,11 +1544,8 @@ export async function buildRouteSeo(url, env, ctx = null) {
                 ? 'ur'
                 : 'en',
             url: canonical,
-            contentUrl:
-              track.audio_320k_url && /^https?:\/\//i.test(track.audio_320k_url)
-                ? track.audio_320k_url
-                : `${SITE_URL}/api/audio/stream/${encodeURIComponent(track.id)}`,
-            embedUrl: `${canonical}?embed=1`,
+            contentUrl: publicMediaUrl(track.audio_320k_url, track.audio_64k_url),
+            embedUrl: `${SITE_URL}/embed/track/${encodeURIComponent(track.id)}`,
             encodingFormat: /\.m4a(\?|$)/i.test(String(track.audio_320k_url || ''))
               ? 'audio/mp4'
               : 'audio/mpeg',
@@ -1599,11 +1617,11 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const rawClipId = decodeURIComponent(clipPathMatch[1] || queryClipId || '').trim();
     if (rawClipId && UUID_REGEX.test(rawClipId)) {
       const clipRes = await getCachedPayload(
-        `clip-seo-v4-${rawClipId}`,
+        `clip-seo-v5-${rawClipId}`,
         async () => {
           const r = await fetchSupabase(
             env,
-            `public_verified_tracks?select=id,title,category_slug,category_name,duration_sec,reciter_name,reciter_slug,cover_url,reciter_avatar_url,video_poster_url,clip_source,media_type&id=eq.${encodeURIComponent(rawClipId)}&limit=1`
+            `public_verified_tracks?select=id,title,category_slug,category_name,duration_sec,reciter_name,reciter_slug,cover_url,reciter_avatar_url,video_poster_url,clip_source,media_type,video_url,video_720p_url,video_480p_url,audio_64k_url,audio_320k_url&id=eq.${encodeURIComponent(rawClipId)}&limit=1`
           );
           if (!r.ok) return { error: true };
           return { row: r.data?.[0] || null };
@@ -1650,8 +1668,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
                     ? 'ur'
                     : 'en',
                 url: canonical,
-                contentUrl: `${SITE_URL}/api/audio/stream/${encodeURIComponent(tr.id)}`,
-                embedUrl: `${canonical}?embed=1`,
+                contentUrl: isNativeVideo
+                  ? publicMediaUrl(tr.video_url, tr.video_720p_url, tr.video_480p_url)
+                  : publicMediaUrl(tr.audio_320k_url, tr.audio_64k_url),
                 encodingFormat: isNativeVideo ? 'video/mp4' : 'audio/mpeg',
                 thumbnailUrl: ogImage,
                 image: ogImage,
@@ -1740,7 +1759,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     }
 
     const res = await getCachedPayload(
-      `scholar-seo-v4-${slug}`,
+      `scholar-seo-v5-${slug}`,
       async () => {
         let recRes = await fetchSupabase(
           env,
@@ -1784,6 +1803,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
                 `public_verified_books?select=id,title,language,category,page_count&author_slug=eq.${encodeURIComponent(scholar.slug || slug)}&order=is_featured.desc,created_at.desc&limit=15`
               ),
         ]);
+        if (tracksRes.ok === false || booksRes.ok === false) return { error: true };
         return {
           scholar,
           isAuthor,
@@ -1836,10 +1856,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const collectionsList = Array.from(collectionsSet).slice(0, 8);
 
     const bioText = cleanText(s.bio);
-    const isGenericBio =
-      !bioText ||
-      /^official (?:taffarus|lawaih) archive profile for /i.test(bioText) ||
-      /^verified contributor of /i.test(bioText);
+    const isGenericBio = isPlaceholderBio(bioText);
 
     const summarySentence =
       tracks.length > 0 && books.length > 0
@@ -1854,7 +1871,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
         ? `Read ${books.length} verified Islamic PDF books authored by ${scholarName} (${roleLabel})${
             categoriesList.length > 0 ? ` in ${categoriesList.join(', ')}` : ''
           } free and ad-free on Taffarus.`
-        : `Official Taffarus archive profile for ${scholarName} (${roleLabel}) featuring verified Ahl-us-Sunnah Islamic media free and ad-free.`;
+        : res.isAuthor
+        ? `No books by ${scholarName} are currently available in the Taffarus library.`
+        : `Scholar profile for ${scholarName} (${roleLabel}) on Taffarus.`;
 
     const description = truncateText(!isGenericBio ? `${bioText} ${summarySentence}` : summarySentence, 158);
 
@@ -1890,7 +1909,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
 
     return {
       status: 200,
-      title: `${scholarName} — ${categoriesList[0] || 'Recitations, Bayans & Books'} · Taffarus`,
+      title: `${scholarName} — ${categoriesList[0] || (res.isAuthor ? 'Author' : 'Scholar')} · Taffarus`,
       description,
       canonical,
       ogType: 'profile',
@@ -1927,6 +1946,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
   <article>
     <h1>${escapeHtml(scholarName)}</h1>
     <p>${escapeHtml(summarySentence)}</p>
+    ${res.isAuthor && !books.length ? '<p><a href="/books">Browse the Islamic library</a></p>' : ''}
     ${!isGenericBio ? `<p>${escapeHtml(bioText)}</p>` : ''}
     <section>
       <h2>Scholar Profile Overview</h2>

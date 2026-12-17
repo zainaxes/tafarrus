@@ -25,7 +25,6 @@ import {
 import {
   CatalogSnapshot,
   deduplicateBooksList,
-  invalidateCatalogCache,
   loadCatalogSWR,
   sanitizeBook,
   sanitizeTrack,
@@ -720,6 +719,7 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
       await ensureCacheVersionFresh();
       await loadCatalogSWR(
         (snapshot, isFromCache) => {
+          if (isFromCache && hasExisting) return;
           catalogRef.current = snapshot;
           setCatalog(snapshot);
           setIsCatalogLoading(false);
@@ -732,12 +732,12 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
         }
       );
       if (refreshFailed && catalogRef.current) {
-        setCatalogError('Could not refresh catalog. Showing saved content.');
+        setCatalogError('Could not refresh the catalog. Showing the last available list.');
       }
     } catch {
       setCatalogError(
         catalogRef.current
-          ? 'Could not refresh catalog. Showing saved content.'
+          ? 'Could not refresh the catalog. Showing the last available list.'
           : 'Unable to load catalog right now.'
       );
     } finally {
@@ -750,7 +750,7 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     const nextSeed = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     setFeedSeed(nextSeed);
     clearCategoryFeedCache();
-    await invalidateCatalogCache();
+    // SWR always revalidates. Keep the last successful catalog through failed retries.
     await Promise.all([
       refreshCatalog(),
       refreshHomeRecFeed(undefined, nextSeed),

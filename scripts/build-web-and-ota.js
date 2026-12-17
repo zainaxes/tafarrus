@@ -18,6 +18,7 @@ const DIST = path.join(ROOT, 'dist');
 
 execSync('node scripts/build-identify-worker.js', { cwd: ROOT, stdio: 'inherit' });
 execSync('npx expo export --platform web', { cwd: ROOT, stdio: 'inherit' });
+require('./build-quran-ssr.cjs').buildQuranAssets(DIST);
 
 // Rewrite `dist/assets/node_modules` -> `dist/assets/vendor` so Cloudflare Pages
 // never strips @expo/vector-icons fonts (Ionicons, Feather, etc.) or RN assets.

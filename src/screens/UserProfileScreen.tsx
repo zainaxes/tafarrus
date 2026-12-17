@@ -5,7 +5,6 @@ import { LAWAIH_TOKENS } from '../theme/tokens';
 import { useLawaih } from '../context/LawaihContext';
 import { SmartArtwork } from '../components/SmartArtwork';
 import {
-  fetchMyProfile,
   fetchPublicProfileByHandle,
   ListenerProfile,
   toggleProfileFollow,
@@ -28,7 +27,6 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
   const [retry, setRetry] = useState(0);
   const [unavailable, setUnavailable] = useState(false);
   const [profile, setProfile] = useState<ListenerProfile | null>(null);
-  const [myProfile, setMyProfile] = useState<ListenerProfile | null>(null);
   const [playlists, setPlaylists] = useState<
     Array<{
       id: string;
@@ -42,13 +40,12 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
   useEffect(() => {
     let active = true;
     setLoading(true);
-    Promise.all([fetchPublicProfileByHandle(handle), fetchMyProfile()])
-      .then(([res, me]) => {
+    fetchPublicProfileByHandle(handle)
+      .then((res) => {
         if (!active) return;
         setUnavailable(Boolean(res.unavailable));
         setProfile(res.profile);
         setPlaylists(res.playlists);
-        setMyProfile(me);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -99,8 +96,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
     );
   }
 
-  const isOwn =
-    Boolean(profile && myProfile) && profile?.actor_id === myProfile?.actor_id;
+  const isOwn = profile?.is_owner === true;
 
   return (
     <div

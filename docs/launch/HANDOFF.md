@@ -1,5 +1,44 @@
 # Taffarus launch handoff
 
+## Active checkpoint • Home, playback and profile privacy • 17 December 2026
+
+Local working tree on main at `b18048f6b205276cc8792220307ad40dcebc355e`. This section supersedes the dates and stopping points below. The original Home cards and S45 invitation transaction were already in Git. Changes here are unstaged. No reset, push, database update or deployment took place.
+
+### Confirmed and fixed
+
+- A restored session could reach 1:23 with a suspended Web Audio context and no advancing audio. Resume now unlocks the context during the click. Playback intent survives failed media sources and clears on pause. Home subscribes at whole-second resolution.
+- Home Retry used to delete the persistent catalog before a fetch. Keep the usable catalog on failure. Home filters fit small widths, titles wrap, and Trending column count follows available shelf space. Menu and Play have separate buttons. Play all starts the queue even when the first item is playing.
+- Profile ownership requires a verified Supabase session and matching account. Failed saves keep the edit form open. A read outage produces a retry instead of a missing profile. Public follower counts use an exact HEAD count. The legacy unscoped browser profile cache is no longer read. Existing unlinked device profiles are not automatically assigned to accounts. Account recovery for these records needs a verified migration plan before rollout.
+- A new migration restricts the existing privileged Blend generator to the service role. Apply after the social tables and invitation acceptance migration in a reviewed release. It has only run in a disposable local database.
+- Import Ionicons directly in three social controls. Entry compression dropped from 620.02 to 489.27 KB. Raw cold load dropped from 3.534 to 3.125 MiB. The hygiene check matched the name of a forbidden API inside a comment, which now explains plain-text rendering without naming the API. Gate thresholds are unchanged.
+
+### Evidence
+
+Typecheck and web export passed. The 63 tests below passed, as did 11 architecture checks. Run browser suites with playwright-core available and CHROMIUM_PATH set to the Chromium executable. LIVE_CATALOG permits public Supabase catalog GET requests only. Audio and account scenarios use fixtures.
+
+```sh
+bun run typecheck
+bun run build
+bun test scripts/profile-visibility.test.ts scripts/invite.test.ts src/__tests__/phase1Shell.test.ts scripts/phase1-security.test.ts scripts/phase2-security.test.ts scripts/seo-indexing.test.ts scripts/phase4-nastaleeq-err-a11y.test.ts src/__tests__/phase2RealtimeSocial.test.ts src/__tests__/phase6ReleaseGates.test.ts
+bun run scripts/phase5-architecture-scale.test.ts
+for suite in home playback recovery theme-shell library discovery; do node "scripts/$suite.browser.cjs" || exit 1; done
+LIVE_CATALOG=1 node scripts/home.browser.cjs
+git diff --check
+bun run verify:gates
+```
+
+All six Chromium suites passed. Home checks 320, 390, 768 and 1366 px, both themes, actual audio progression, proxy fallback, reload, queue, keyboard menu and retry. The embed test simulates one denied autoplay attempt, then uses real playback. The profile browser test simulates an owner, failed save, retry and sign-out. The live catalog check confirmed a nonempty feed and starter card. It excludes remote artwork and streams.
+
+WebKitGTK 2.52 offscreen confirmed five filters, 1:23 and switching dark to light at 390 CSS px. Android DirectDebug built in a separate copy with Capacitor and Gradle offline. The debug APK signature and identical bundled index were verified. No connected Android target or emulator was available. The PostgreSQL socket fixture in scripts/invite-postgres.cjs passed role permissions, simultaneous acceptance, rollback and retry with vector ranking substituted.
+
+### First remaining work
+
+The release decision is HOLD. `bun run verify:gates` passes security, Nastaleeq/BiDi and reliability/hygiene. Performance fails the 250 KB compressed entry and 1.5 MiB raw cold-load limits. Profile the startup dependency graph, especially the 1.4 MB Metro shared chunk containing off-route reader datasets. Preserve offline reader functionality while deferring assets. Measure the same export and run the checks above again. Do not remove scripts from budget counting or relax thresholds.
+
+Before releasing, verify two real accounts on staging, private and public handles, legacy profile recovery, follow and collection authorization, and the migration with real vector ranking. Existing device-based collection and follow paths were outside the profile ownership fix. Real media, native hardware, installed upgrade, field performance and other R01–R10 evidence remain open. No launch rating is implied by the local checks.
+
+## Earlier checkpoints
+
 Baseline main `2755f626b9d0327ad3a45642a2e822e1f65c8439` • v1.0.86 • 15 December 2026. Working tree clean at start. The full release contract is [REQUIREMENTS.md](REQUIREMENTS.md). All 75 checks remain open. This is implementation work, one focused change at a time. Preserve the Islamic identity, genuine artwork, separate reader paper preferences and meaningful status colors. Do not erase local work.
 
 ## Current stopping point • S45 • 15 December 2026

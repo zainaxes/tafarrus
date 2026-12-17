@@ -1,7 +1,7 @@
 /**
  * Taffarus Phase 7 — Safe Plain-Text Comment & Timestamp Parser
  *
- * Strictly zero HTML injection (`dangerouslySetInnerHTML` is banned).
+ * Render comments as plain text. Never inject raw HTML.
  * Splits plain text into literal text spans and clickable timestamp links
  * (`MM:SS` or `H:MM:SS`) that seek the audio/video player.
  */

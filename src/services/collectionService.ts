@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { Book, CustomPlaylist, LiveStream, Reciter, Release, Track } from '../types/catalog';
+import { creatorSupabase } from './creatorService';
 import { getActorId } from './exploreAndPlaylistService';
 import { cleanTrackTitle } from './artworkResolver';
 import { getApiOrigin } from '../platform/detect';
@@ -31,6 +32,7 @@ export interface ListenerProfile {
   bio: string;
   avatar_url?: string | null;
   is_public: boolean;
+  is_owner?: boolean;
   follower_count?: number;
   is_following?: boolean;
   created_at?: string;
@@ -54,7 +56,6 @@ export interface SavedForLaterItem {
 }
 
 const LS_COLLECTION_KEY = 'lawaih_collection_items_v1';
-const LS_PROFILE_ME_KEY = 'lawaih_profile_me_v1';
 const LS_FOLLOWS_KEY = 'lawaih_profile_follows_v1';
 
 export function makeCollectionKey(
@@ -88,27 +89,9 @@ export function loadLocalCollectionKeys(): Set<string> {
   );
 }
 
-export function loadLocalProfileMe(): ListenerProfile | null {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(LS_PROFILE_ME_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveLocalProfileMe(profile: ListenerProfile | null) {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-  try {
-    if (profile) {
-      window.localStorage.setItem(LS_PROFILE_ME_KEY, JSON.stringify(profile));
-    } else {
-      window.localStorage.removeItem(LS_PROFILE_ME_KEY);
-    }
-  } catch {
-    // ignore
-  }
+async function profileToken(): Promise<string | undefined> {
+  const { data } = await creatorSupabase.auth.getSession();
+  return data.session?.access_token;
 }
 
 function loadLocalFollows(): { users: string[]; creators: string[] } {
@@ -351,23 +334,13 @@ export async function fetchCollectionSaved(): Promise<FetchResult<SavedForLaterI
 }
 
 export async function fetchMyProfile(): Promise<ListenerProfile | null> {
-  try {
-    const actorId = getActorId();
-    const res = await fetch(
-      `${API_BASE}/api/profiles/me?actor_id=${encodeURIComponent(actorId)}`,
-      { headers: { 'X-Lawaih-Actor': actorId } }
-    );
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.profile) {
-        saveLocalProfileMe(data.profile);
-        return data.profile;
-      }
-    }
-  } catch {
-    // fallback
-  }
-  return loadLocalProfileMe();
+  const token = await profileToken();
+  if (!token) return null;
+  const res = await fetch(`${API_BASE}/api/profiles/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error('Could not load your profile.');
+  return (await res.json()).profile ?? null;
 }
 
 export async function upsertMyProfile(payload: {
@@ -377,44 +350,19 @@ export async function upsertMyProfile(payload: {
   avatar_url?: string | null;
   is_public?: boolean;
 }): Promise<{ ok: boolean; profile?: ListenerProfile; error?: string }> {
-  const actorId = getActorId();
-  const cleanHandle = payload.handle
-    .trim()
-    .replace(/^@+/, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9_]/g, '')
-    .slice(0, 32);
-
   try {
+    const token = await profileToken();
+    if (!token) return { ok: false, error: 'Sign in to manage your profile.' };
     const res = await fetch(`${API_BASE}/api/profiles/me`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Lawaih-Actor': actorId },
-      body: JSON.stringify({
-        actor_id: actorId,
-        handle: cleanHandle,
-        display_name: payload.display_name.trim(),
-        bio: (payload.bio || '').trim(),
-        avatar_url: payload.avatar_url || null,
-        is_public: payload.is_public !== false,
-      }),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
     });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data?.profile) {
-      saveLocalProfileMe(data.profile);
-      return { ok: true, profile: data.profile };
-    }
+    const data = await res.json();
+    if (res.ok && data?.profile) return { ok: true, profile: data.profile };
     return { ok: false, error: data?.error || 'Could not save profile' };
   } catch {
-    const offlineProfile: ListenerProfile = {
-      actor_id: actorId,
-      handle: cleanHandle,
-      display_name: payload.display_name.trim(),
-      bio: (payload.bio || '').trim(),
-      avatar_url: payload.avatar_url || null,
-      is_public: payload.is_public !== false,
-    };
-    saveLocalProfileMe(offlineProfile);
-    return { ok: true, profile: offlineProfile };
+    return { ok: false, error: 'Could not confirm your changes. Check your connection and try again.' };
   }
 }
 
@@ -430,11 +378,12 @@ export async function fetchPublicProfileByHandle(handle: string): Promise<{
   }>;
 }> {
   try {
+    const token = await profileToken();
     const actorId = getActorId();
     const clean = handle.replace(/^@+/, '').toLowerCase();
     const res = await fetch(
       `${API_BASE}/api/profiles/${encodeURIComponent(clean)}?actor_id=${encodeURIComponent(actorId)}`,
-      { headers: { 'X-Lawaih-Actor': actorId } }
+      { headers: { 'X-Lawaih-Actor': actorId, ...(token ? { Authorization: `Bearer ${token}` } : {}) } }
     );
     if (res.ok) {
       const data = await res.json();

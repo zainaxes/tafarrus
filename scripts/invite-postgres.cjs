@@ -29,6 +29,7 @@ const read = name => fs.readFileSync(path.join(__dirname,'../supabase/migrations
         RETURN jsonb_build_object('id',item,'user_b',b);
       END $$;
       ${read('20261215000001_accept_blend_invite.sql')}
+      ${read('20261217000001_blend_generator_permissions.sql')}
       INSERT INTO public.blend_invites(invite_token,creator_user_id)
         VALUES('race','owner'),('rollback','owner');
       CREATE FUNCTION fail_update() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -38,6 +39,14 @@ const read = name => fs.readFileSync(path.join(__dirname,'../supabase/migrations
       END $$;
       CREATE TRIGGER reject_update BEFORE UPDATE ON public.blend_invites FOR EACH ROW EXECUTE FUNCTION fail_update();
       COMMIT;`);
+    for (const role of ['anon', 'authenticated', 'service_role']) {
+      for (const fn of ['accept_blend_invite(text,text,text)', 'generate_blend_playlist(text,text,text,text,text)']) {
+        const result = await first.query('SELECT has_function_privilege($1, $2, $3) AS allowed',
+          [role, 'public.' + fn, 'EXECUTE']);
+        assert.equal(result.rows[0].allowed, role === 'service_role', role + ' ' + fn);
+      }
+    }
+    console.log('PASS Blend execution privileges');
     const accept=(c,token,user)=>c.query('SELECT public.accept_blend_invite($1,$2,$2) AS result',[token,user]).then(r=>r.rows[0].result);
     await first.query('SET ROLE service_role; BEGIN');
     await second.query('SET ROLE service_role');

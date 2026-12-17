@@ -18,6 +18,7 @@ import {
 } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
 import {
+  fetchAuthorBooks,
   fetchExactReciterTrackCount,
   fetchReciterBySlug,
   searchBooksPaginated,
@@ -129,7 +130,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
     setHydratingReciter(true);
     Promise.all([
       fetchReciterBySlug(reciterSlug, catalog),
-      getPublicBannedProfileNotice(reciterSlug),
+      getPublicBannedProfileNotice(reciterSlug).catch(() => null),
     ])
       .then(([found, banned]) => {
         if (!active) return;
@@ -177,6 +178,15 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
     }
     setLoading(true);
     setReciterLoadError(null);
+    if (reciter.isAuthorProfile) {
+      setRemoteTracks([]);
+      setScholarRemoteBooks([]);
+      fetchAuthorBooks(reciter)
+        .then(books => { if (active) setScholarRemoteBooks(books); })
+        .catch(error => { if (active) setReciterLoadError(classifyFetchError(error)); })
+        .finally(() => { if (active) setLoading(false); });
+      return () => { active = false; };
+    }
     let timeoutId: ReturnType<typeof setTimeout> | null = setTimeout(() => {
       if (active) setLoading(false);
     }, 6500);
@@ -225,7 +235,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
       active = false;
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [reciter?.id, reciter?.name, catalog, retryNonce]);
+  }, [reciter?.id, reciter?.name, reciter?.isAuthorProfile, catalog, retryNonce]);
 
   const handleLoadMoreTracks = async () => {
     if (!reciter || loadingMoreTracks || !hasMoreTracks) return;
@@ -284,6 +294,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
   // Match books authored by or directly linked to this scholar/author
   const scholarBooks = useMemo(() => {
     if (!reciter) return [];
+    if (reciter.isAuthorProfile) {
+      const books = [...scholarRemoteBooks, ...(catalog?.books || [])];
+      return Array.from(new Map(books.filter(b => b.author_id === reciter.id).map(b => [b.id, b])).values());
+    }
     const stripHonorifics = (val: string) =>
       val
         .toLowerCase()
@@ -615,6 +629,42 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
       <View style={[styles.nativeContainer, { padding: 24 }]}>
         <Text style={{ color: ENCORE.textSecondary }}>Scholar profile not found.</Text>
       </View>
+    );
+  }
+
+  if (Platform.OS === 'web' && reciter.isAuthorProfile) {
+    const bio = reciter.bio?.trim();
+    return (
+      <main style={{ padding: isDesktop ? '32px 28px 120px' : '20px 16px 148px', color: ENCORE.textPrimary }}>
+        <a href="/books" style={{ color: ENCORE.textSecondary }}>Islamic books</a>
+        <h1 dir="auto" style={{ margin: '16px 0 8px', overflowWrap: 'anywhere' }}>{reciter.name}</h1>
+        {bio && !/^official (lawaih|taffarus) archive profile for /i.test(bio) && (
+          <p dir="auto" style={{ maxWidth: '65ch', lineHeight: 1.65 }}>{bio}</p>
+        )}
+        {reciterLoadError && (
+          <InlineErrorRetry code={reciterLoadError.code} title="Could not load books"
+            message={reciterLoadError.message} onRetry={() => setRetryNonce(n => n + 1)} />
+        )}
+        {scholarBooks.length ? (
+          <>
+            <h2>Books by {reciter.name}</h2>
+            <div style={{ display: 'grid', gap: 16,
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(146px, 100%), 1fr))' }}>
+              {scholarBooks.map(book => (
+                <a key={book.id} href={`/book/${encodeURIComponent(book.id)}`}
+                  style={{ color: 'inherit', textDecoration: 'none', minWidth: 0 }}>
+                  {book.cover_url && <img loading="lazy" src={book.cover_url} alt=""
+                    style={{ width: '100%', aspectRatio: '3/4', objectFit: 'cover', borderRadius: 6 }} />}
+                  <div dir="auto" style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{normalizeBookTitle(book.title)}</div>
+                  <div style={{ color: ENCORE.textSecondary }}>{book.language}</div>
+                </a>
+              ))}
+            </div>
+          </>
+        ) : !reciterLoadError && (
+          <p role="status">{loading ? 'Loading books…' : 'No books by this author are currently available.'}</p>
+        )}
+      </main>
     );
   }
 

@@ -56,6 +56,13 @@ class AudioPhysicsEngine {
   private prefetchedOrder: string[] = [];
   private crossfadeEnabled = true;
 
+  public resumeWebAudio() {
+    const context = this.audioCtx;
+    if (context && context.state !== 'running' && context.state !== 'closed') {
+      void context.resume().catch(() => {});
+    }
+  }
+
   public isConnectedToWebAudio(audioEl: HTMLAudioElement | null): boolean {
     if (!audioEl) return false;
     return this.connectedEl.has(audioEl);
@@ -93,9 +100,7 @@ class AudioPhysicsEngine {
           if (!this.audioCtx) {
             this.audioCtx = new AudioCtx();
           }
-          if (this.audioCtx.state === 'suspended') {
-            this.audioCtx.resume().catch(() => {});
-          }
+          this.resumeWebAudio();
           let gainNode = this.gainNodes.get(audioEl);
           if (!this.connectedEl.has(audioEl)) {
             const source = this.audioCtx.createMediaElementSource(audioEl);

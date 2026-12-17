@@ -1,3 +1,4 @@
+import { readSurah } from './quranAssets.js';
 /**
  * Edge SSR Knowledge Graph Module for Taffarus (Quran Surahs/Ayahs, Canonical Hadiths,
  * Curated Topic Hubs, WhatsApp Reference Verifier, and Media Citation/Clip Enrichment).
@@ -591,7 +592,7 @@ export async function buildKnowledgeRouteSeo(url, env) {
     // 3a) Individual Ayah Page: /quran/:surah/:ayah
     if (ayahNum !== null) {
       const ayahKey = `${surahNum}:${ayahNum}`;
-      const [ayahRow, explainingHadiths, ayahTopics, ayahBayans] = await Promise.all([
+      const [storedAyah, explainingHadiths, ayahTopics, ayahBayans] = await Promise.all([
         safeD1First(
           db,
           `SELECT id, text_uthmani, text_imlai_norm, text_en, text_ur, tafsir_summary_en, tafsir_source, narrative_title_en
@@ -627,6 +628,8 @@ export async function buildKnowledgeRouteSeo(url, env) {
         ),
       ]);
 
+      const ayahRow = storedAyah?.text_uthmani ? storedAyah
+        : (await readSurah(env, surahNum, ayahCount))[ayahNum - 1];
       const canonical = `${SITE_URL}/quran/${surahNum}/${ayahNum}`;
       const h1 = ayahRow?.narrative_title_en
         ? `${ayahRow.narrative_title_en} — Surah ${surahName} (${ayahKey})`
@@ -676,6 +679,7 @@ export async function buildKnowledgeRouteSeo(url, env) {
     ${ayahRow?.text_uthmani ? `<p lang="ar" dir="rtl" style="font-size:1.5rem">${escapeHtml(ayahRow.text_uthmani)}</p>` : ''}
     ${ayahRow?.text_en ? `<p>${escapeHtml(ayahRow.text_en)}</p>` : ''}
     ${ayahRow?.text_ur ? `<p lang="ur" dir="rtl">${escapeHtml(ayahRow.text_ur)}</p>` : ''}
+    ${ayahRow && ayahRow !== storedAyah ? '<p>Arabic text from <a href="https://tanzil.net/">Tanzil</a> · Urdu and English from Kanzul Iman, Imam Ahmad Raza Khan.</p>' : ''}
     ${ayahRow?.tafsir_summary_en ? `<section><h2>Tafsir Note (${escapeHtml(ayahRow.tafsir_source || 'Classical Tafsir')})</h2><p>${escapeHtml(ayahRow.tafsir_summary_en)}</p></section>` : ''}
     ${ayahRow?.text_imlai_norm ? `<p style="opacity:0.75;font-size:0.85rem" lang="ar" dir="rtl">${escapeHtml(ayahRow.text_imlai_norm)}</p>` : ''}
     ${explainingHadiths.length > 0 ? `<section><h2>Related Hadiths</h2><ul>${explainingHadiths.map((h) => `<li><a href="/hadith/${encodeURIComponent(h.book_slug)}/${encodeURIComponent(h.hadith_number)}">${escapeHtml((HADITH_BOOK_META[h.book_slug]?.title || h.book_slug) + ' ' + h.hadith_number)}</a> — ${escapeHtml(truncateText(h.text_english || '', 150))}</li>`).join('')}</ul></section>` : ''}
@@ -689,9 +693,9 @@ export async function buildKnowledgeRouteSeo(url, env) {
     }
 
     // 3b) Full Surah Page: /quran/:surah
-    const surahAyahs = await safeD1All(
+    const storedVerses = await safeD1All(
       db,
-      `SELECT ayah_number, text_uthmani, text_en FROM quran_ayahs_index WHERE surah_number = ? ORDER BY ayah_number ASC LIMIT 30`,
+      `SELECT ayah_number, text_uthmani, text_en FROM quran_ayahs_index WHERE surah_number = ? ORDER BY ayah_number ASC LIMIT 286`,
       [surahNum]
     );
     const canonical = `${SITE_URL}/quran/${surahNum}`;
@@ -701,6 +705,8 @@ export async function buildKnowledgeRouteSeo(url, env) {
       revPlace === 'madinah' ? 'Madani' : 'Makki'
     }) with synced Mushaf, Kanz-ul-Iman translation, and Tafsir on Taffarus.`;
 
+    const bundled = storedVerses.length === ayahCount ? [] : await readSurah(env, surahNum, ayahCount);
+    const surahAyahs = bundled.length ? bundled : storedVerses;
     const previewList = surahAyahs.length > 0
       ? surahAyahs.map((a) => `<li><a href="/quran/${surahNum}/${a.ayah_number}">${surahNum}:${a.ayah_number}</a> — ${escapeHtml(truncateText(a.text_en || a.text_uthmani, 140))}</li>`).join('')
       : Array.from({ length: Math.min(ayahCount, 10) }, (_, i) => `<li><a href="/quran/${surahNum}/${i + 1}">Read Surah ${escapeHtml(surahName)} ${surahNum}:${i + 1}</a></li>`).join('');

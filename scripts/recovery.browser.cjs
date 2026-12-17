@@ -12,10 +12,26 @@ const shots = process.env.RECOVERY_SCREENSHOTS;
     const ctx = await browser.newContext({ serviceWorkers:'block', viewport:{width:390,height:820} });
     await ctx.routeWebSocket('**/*',()=>{});
     let profileAttempts=0;
+    const profile = {
+      actor_id: 'user:11111111-1111-4111-8111-111111111111',
+      display_name: 'Private listener', handle: 'fixtureowner', is_public: false, is_owner: true,
+    };
+    let saves = 0;
     await ctx.route('**/*', r=>{
       const u = new URL(r.request().url());
       if(u.pathname.startsWith('/api/blend/')) return r.fulfill({json:{ok:true,status:'expired',invite:{creator_name:'Private creator',invite_token:'expired123'}}});
       if(u.pathname.endsWith('/api/profiles/retryme') && profileAttempts++===0) return r.fulfill({status:503,json:{}});
+      if (u.pathname === '/api/collection/profiles') return r.fulfill({json:{profiles:[]}});
+      if (['/api/profiles/fixtureowner', '/api/profiles/me'].includes(u.pathname)) {
+        if (r.request().headers().authorization !== 'Bearer a.owner.b') {
+          return r.fulfill({status:404,json:{error:'Profile not found'}});
+        }
+        if (r.request().method() === 'POST') {
+          saves++;
+          if (saves === 1) return r.abort();
+        }
+        return r.fulfill({json:{profile,playlists:[]}});
+      }
       if(u.pathname.includes('/api/profiles/')) return r.fulfill({status:404,json:{error:'Profile not found'}});
       if (u.origin !== base) return r.abort();
       const file = path.resolve(dist, '.' + (r.request().isNavigationRequest() ? '/index.html' :
@@ -61,6 +77,27 @@ const shots = process.env.RECOVERY_SCREENSHOTS;
     await page.goto(base+'/bad%xx');
     await page.getByRole('heading',{name:'Page not found'}).waitFor();
     console.log('PASS malformed URL and retry after profile outage');
+    await page.evaluate(() => {
+      localStorage.setItem('lawaih-creator-auth-v1', JSON.stringify({
+        access_token: 'a.owner.b', refresh_token: 'fixture', token_type: 'bearer',
+        expires_at: Math.floor(Date.now()/1000) + 3600,
+        user: { id: '11111111-1111-4111-8111-111111111111', role: 'authenticated' },
+      }));
+    });
+    await page.goto(base+'/profile/fixtureowner');
+    await page.getByRole('button',{name:'Edit profile',exact:true}).click();
+    await page.getByRole('button',{name:'Edit your profile',exact:true}).click();
+    const save = page.getByRole('button',{name:'Save profile',exact:true});
+    await save.click();
+    await page.getByText(/Could not confirm your changes/).waitFor();
+    await save.click();
+    await save.waitFor({state:'hidden'});
+    assert.equal(saves,2);
+    await page.evaluate(() => localStorage.removeItem('lawaih-creator-auth-v1'));
+    await page.goto(base+'/profile/fixtureowner');
+    await page.getByRole('heading',{name:'Profile unavailable'}).waitFor();
+    assert.doesNotMatch(await page.locator('body').innerText(),/Private listener/);
+    console.log('PASS simulated owner session, failed save, retry and guest privacy');
     assert.deepEqual(errors,[]);
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

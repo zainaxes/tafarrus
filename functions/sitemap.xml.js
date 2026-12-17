@@ -1,3 +1,4 @@
+import { quranCounts } from './middleware/quranAssets.js';
 /**
  * Cloudflare Pages Function: GET /sitemap.xml
  * Serves a paginated <sitemapindex> on taffarus.com covering 100% of verified books, tracks, and scholars,
@@ -95,7 +96,7 @@ export async function onRequestGet(context) {
 
   const origin = 'https://taffarus.com';
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const cacheKey = new Request(`${origin}/sitemap.xml`, { method: 'GET' });
+  const cacheKey = new Request(`${origin}/__sitemap_v7/index.xml`, { method: 'GET' });
   if (cache) {
     try {
       const hit = await cache.match(cacheKey);
@@ -105,21 +106,29 @@ export async function onRequestGet(context) {
     }
   }
 
-  const [booksCount, tracksCount] = await Promise.all([
+  const eligible = async sql => {
+    if (!env?.TADABBUR_DB) return false;
+    const rows = await env.TADABBUR_DB.prepare(sql).all().catch(() => null);
+    return Boolean(rows?.results?.length);
+  };
+  const [booksCount, tracksCount, bundled, hasAyahs, hasTopics] = await Promise.all([
     fetchExactRowCount(env, 'public_verified_books', 10744),
     fetchExactRowCount(env, 'public_verified_tracks', 3245),
+    quranCounts(env),
+    eligible('SELECT 1 FROM quran_ayahs_index WHERE seo_tier = 1 LIMIT 1'),
+    eligible('SELECT 1 FROM topic_hubs WHERE is_indexable = 1 LIMIT 1'),
   ]);
 
-  const bookShards = Math.max(1, Math.ceil(booksCount / SITEMAP_SHARD_SIZE));
-  const trackShards = Math.max(1, Math.ceil(tracksCount / SITEMAP_SHARD_SIZE));
+  const bookShards = Math.ceil(booksCount / SITEMAP_SHARD_SIZE);
+  const trackShards = Math.ceil(tracksCount / SITEMAP_SHARD_SIZE);
 
   const sitemapUrls = [
     `${origin}/sitemaps/static.xml`,
     `${origin}/sitemaps/scholars.xml`,
     `${origin}/sitemaps/quran-surahs.xml`,
-    `${origin}/sitemaps/quran-ayahs.xml`,
-    `${origin}/sitemaps/topics.xml`,
   ];
+  if (bundled || hasAyahs) sitemapUrls.push(`${origin}/sitemaps/quran-ayahs.xml`);
+  if (hasTopics) sitemapUrls.push(`${origin}/sitemaps/topics.xml`);
   if (env?.TADABBUR_DB) {
     try {
       const hadithCounts = await env.TADABBUR_DB.prepare(
@@ -152,7 +161,7 @@ export async function onRequestGet(context) {
     '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...sitemapUrls.map(
       (loc) =>
-        `  <sitemap>\n    <loc>${xmlEscape(loc)}</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>`
+        `  <sitemap>\n    <loc>${xmlEscape(loc)}</loc>\n  </sitemap>`
     ),
     '</sitemapindex>',
     '',
@@ -173,13 +182,6 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestHead(context) {
-  const headers = {
-    'Content-Type': 'application/xml; charset=utf-8',
-    'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
-    'X-Content-Type-Options': 'nosniff',
-  };
-  if (typeof context.waitUntil === 'function') {
-    context.waitUntil(onRequestGet(context).catch(() => {}));
-  }
-  return new Response(null, { status: 200, headers });
+  const response = await onRequestGet(context);
+  return new Response(null, { status: response.status, headers: response.headers });
 }

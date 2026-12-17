@@ -156,6 +156,8 @@ class MediaEngine {
   private webPositionTimer: any = null;
   private webStallWatchdogTimer: any = null;
   private webLiveStartDeadlineTimer: any = null;
+  // Intent survives source fallback. A restored session starts paused until the user acts.
+  private wantsWebPlayback = false;
   private webRetryTimer: any = null;
   private detachAdaptiveMonitor: (() => void) | null = null;
   private lastKnownProgressSec = -1;
@@ -1146,6 +1148,7 @@ class MediaEngine {
     autoPlay = true,
     isFromHistory = false
   ): Promise<void> {
+    this.wantsWebPlayback = autoPlay;
     this.pendingRestoredAudioLoad = false;
     this.queueExplicitlyCleared = false;
     if (autoPlay && typeof window !== 'undefined') {
@@ -1338,7 +1341,6 @@ class MediaEngine {
       const LIVE_START_DEADLINE_MS = 8000;
       let retryCount = 0;
       let desiredResumeSec = isLive ? 0 : startPositionMillis / 1000;
-      let shouldAutoPlay = autoPlay;
       let hasStartedPlaying = false;
       let liveDeadlineExpired = false;
 
@@ -1407,7 +1409,7 @@ class MediaEngine {
 
       const armStallWatchdog = () => {
         clearStallWatchdog();
-        if (!shouldAutoPlay || seq !== this.playSeq || liveDeadlineExpired) return;
+        if (!this.wantsWebPlayback || seq !== this.playSeq || liveDeadlineExpired) return;
         this.webStallWatchdogTimer = setTimeout(() => {
           if (seq !== this.playSeq || liveDeadlineExpired) return;
           const activeEl = this.webAudio;
@@ -1422,7 +1424,7 @@ class MediaEngine {
       };
 
       // Enforce hard 10-second start timeout for 24/7 live radio streams so UI never spins forever
-      if (isLive && shouldAutoPlay) {
+      if (isLive && this.wantsWebPlayback) {
         clearLiveStartDeadline();
         this.webLiveStartDeadlineTimer = setTimeout(() => {
           failLiveStreamUnavailable();
@@ -1507,7 +1509,7 @@ class MediaEngine {
         el.onpause = () => {
           if (seq !== this.playSeq) return;
           clearStallWatchdog();
-          if (hasStartedPlaying || !shouldAutoPlay) {
+          if (hasStartedPlaying || !this.wantsWebPlayback) {
             this.emit({ isPlaying: false, isBuffering: false });
           }
           this.persistResumeIfNeeded(true);
@@ -1604,7 +1606,7 @@ class MediaEngine {
           }
         }
 
-        if (shouldAutoPlay) {
+        if (this.wantsWebPlayback) {
           this.emit({ isBuffering: true, error: null });
           armStallWatchdog();
           try {
@@ -1625,7 +1627,7 @@ class MediaEngine {
             if (err?.name === 'AbortError') return;
             if (err?.name === 'NotAllowedError') {
               clearLiveStartDeadline();
-              shouldAutoPlay = false;
+              this.wantsWebPlayback = false;
               this.emit({ isPlaying: false, isBuffering: false });
               return;
             }
@@ -1856,8 +1858,12 @@ class MediaEngine {
 
   public async play() {
     if (Platform.OS === 'web') {
+      // A restored audio graph can be suspended until the first user gesture.
+      // Unlock it synchronously, before awaiting the media element's play promise.
+      this.wantsWebPlayback = true;
+      audioPhysics.resumeWebAudio();
       const el = this.state.mode === 'video' ? this.webVideo : this.webAudio;
-      if ((!el || !el.src) && this.state.currentTrack) {
+      if ((!el || !el.src || el.error) && this.state.currentTrack) {
         await this.playTrack(
           this.state.currentTrack,
           this.state.queue.length > 0 ? this.state.queue : [this.state.currentTrack],
@@ -1928,6 +1934,7 @@ class MediaEngine {
   }
 
   public async pause() {
+    this.wantsWebPlayback = false;
     this.persistResumeIfNeeded(true);
     if (this.state.currentTrack && !this.state.currentTrack.is_live_stream) {
       playbackTelemetry.onPause(this.state.currentTrack.id);
@@ -2377,6 +2384,7 @@ class MediaEngine {
     this.playHistory = [];
     this.recentlyPlayed = [];
     this.lastPlayedTrack = null;
+    this.wantsWebPlayback = false;
     this.pendingRestoredAudioLoad = false;
     this.queueExplicitlyCleared = true;
     this.isRefillingAutoplay = false;

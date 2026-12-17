@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import * as Linking from 'expo-linking';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ShareChannel, TrafficSource } from '../../../shared/telemetry';
 import { recordShare } from '../../services/engagementClient';
 import { getVisitorShortRef } from '../../services/realtimeHub';
