@@ -217,8 +217,9 @@ async function main() {
       p_query: '',
       p_category_slug: cat,
       p_reciter_id: null,
+      p_cursor_created_at: null,
+      p_cursor_id: null,
       p_limit: 20,
-      p_offset: 0,
     });
     if (!rpcRes.ok || !Array.isArray(rpcRes.data)) {
       failures.push(`RPC search_tracks_paginated('', '${cat}') failed with HTTP ${rpcRes.status}`);
