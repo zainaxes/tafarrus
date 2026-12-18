@@ -2324,6 +2324,12 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       return handleLlmsTxtRoute();
     }
 
+    // The historical profile URL still appears in Google's discovery report.
+    if (hostname === 'taffarus.com' && /^\/scholar\/saqib-raza-mustafai\/?$/.test(pathname) &&
+        (request.method === 'GET' || request.method === 'HEAD')) {
+      return Response.redirect('https://taffarus.com/scholar/saqib-raza-mustafai-2' + url.search, 301);
+    }
+
     if (hostname === 'taffarus.com' && pathname.startsWith('/catalogue/') &&
         (request.method === 'GET' || request.method === 'HEAD')) {
       return catalogue(request, env.ASSETS);
