@@ -50,3 +50,8 @@ if (process.env.CF_PAGES === '1' || process.env.SYNC_ANDROID_OTA === '1' || proc
   console.log('[build] Synced environment detected -> generating Capacitor OTA bundle...');
   execSync('node scripts/generate-capacitor-ota.js', { cwd: ROOT, stdio: 'inherit' });
 }
+
+// Public web-only data. Keep the catalogue out of mobile OTA bundles.
+if (process.env.CF_PAGES === '1') {
+  execSync('node scripts/build-catalogue.mjs', { cwd: ROOT, stdio: 'inherit' });
+}

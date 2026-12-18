@@ -2326,7 +2326,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
     if (hostname === 'taffarus.com' && pathname.startsWith('/catalogue/') &&
         (request.method === 'GET' || request.method === 'HEAD')) {
-      return catalogue(request, getSupabaseRestConfig(env), ctx);
+      return catalogue(request, env.ASSETS);
     }
 
     const indexNowRes = handleIndexNowKeyFile(request, env);

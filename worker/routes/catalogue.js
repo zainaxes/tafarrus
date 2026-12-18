@@ -3,7 +3,7 @@ import { escapeHtml } from '../middleware/seoSsr.js';
 const size = 200;
 const origin = 'https://taffarus.com';
 
-export async function catalogue(request, config, ctx) {
+export async function catalogue(request, assets) {
   const { pathname } = new URL(request.url);
   const match = /^\/catalogue\/(books|tracks)\/([1-9]\d{0,3})$/.exec(pathname);
   const missing = () => new Response('Catalogue page not found', { status: 404 });
@@ -14,26 +14,13 @@ export async function catalogue(request, config, ctx) {
   const books = kind === 'books';
   const credit = books ? 'author_name' : 'reciter_name';
   const label = books ? 'Books' : 'Audio recordings';
-  const cache = globalThis.caches?.default;
-  const key = new Request(origin + pathname);
-  const hit = await cache?.match(key);
-  if (hit) return request.method === 'HEAD' ? new Response(null, hit) : hit;
   let items, total;
   try {
-    const api = new URL(config.url + '/rest/v1/public_verified_' + kind);
-    api.search = new URLSearchParams({
-      select: 'id,title,' + credit, order: books ? 'title.asc,id.asc' : 'id.asc',
-      offset: String(start), limit: String(size),
-    });
-    const res = await fetch(api, {
-      headers: { apikey: config.key, Authorization: 'Bearer ' + config.key, Prefer: 'count=exact' },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (res.status === 416) return missing();
-    const count = res.headers.get('Content-Range')?.match(/\/(\d+)$/);
-    if (!res.ok || !count) throw Error('Missing catalogue count');
-    total = Number(count[1]);
-    items = await res.json();
+    const data = await assets.fetch(new Request(origin + '/catalogue-data/' + kind + '/' + page + '.json'));
+    if (data.status === 404 || data.headers.get('Content-Type')?.includes('text/html')) return missing();
+    if (!data.ok) throw Error('Unavailable catalogue');
+    ({ items, total } = await data.json());
+    if (!Number.isSafeInteger(total) || total < 1) throw Error('Invalid catalogue count');
     if (start >= total) return missing();
     if (!Array.isArray(items) || items.length !== Math.min(size, total - start) ||
         items.some(item => !item?.id)) throw Error('Incomplete catalogue');
@@ -65,6 +52,5 @@ export async function catalogue(request, config, ctx) {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=900',
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
   } });
-  if (cache) ctx.waitUntil(cache.put(key, response.clone()).catch(() => {}));
   return request.method === 'HEAD' ? new Response(null, response) : response;
 }
