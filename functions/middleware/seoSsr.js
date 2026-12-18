@@ -7,6 +7,7 @@
  * and emits connected Schema.org JSON-LD.
  */
 
+import { archiveEntry } from '../../shared/archiveEntries.js';
 import { installTitle, installSummary } from '../../shared/installOptions.js';
 import {
   buildKnowledgeRouteSeo,
@@ -1759,7 +1760,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     }
 
     const res = await getCachedPayload(
-      `scholar-seo-v5-${slug}`,
+      `scholar-seo-v6-${slug}`,
       async () => {
         let recRes = await fetchSupabase(
           env,
@@ -1839,7 +1840,8 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const ogImage = pickValidImage(s.avatar_url, defaultImage);
     const tracks = Array.isArray(res.tracks) ? res.tracks : [];
     const books = Array.isArray(res.books) ? res.books : [];
-    const roleLabel =
+    const archive = archiveEntry(scholarSlug, scholarName);
+    const roleLabel = archive?.role ||
       cleanText(s.role || s.creator_role) ||
       (res.isAuthor ? `${cleanText(s.era) || 'Classical'} Islamic Author` : 'Verified Ahl-us-Sunnah Reciter & Scholar');
 
@@ -1859,7 +1861,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const isGenericBio = isPlaceholderBio(bioText);
 
     const summarySentence =
-      tracks.length > 0 && books.length > 0
+      archive?.role === 'Book collection' ? 'Browse books from this collection. Each title carries its own catalogue credit.'
+        : archive?.role === 'Archive entry' ? 'There is no confirmed biographical information for this name.'
+        : tracks.length > 0 && books.length > 0
         ? `Explore ${tracks.length} verified audio recordings and ${books.length} Islamic books by ${scholarName} (${roleLabel})${
             categoriesList.length > 0 ? ` across ${categoriesList.join(', ')}` : ''
           }, free and ad-free on Taffarus.`
@@ -1871,6 +1875,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
         ? `Read ${books.length} verified Islamic PDF books authored by ${scholarName} (${roleLabel})${
             categoriesList.length > 0 ? ` in ${categoriesList.join(', ')}` : ''
           } free and ad-free on Taffarus.`
+        : archive ? ''
         : res.isAuthor
         ? `No books by ${scholarName} are currently available in the Taffarus library.`
         : `Scholar profile for ${scholarName} (${roleLabel}) on Taffarus.`;
@@ -1898,7 +1903,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const profileFacts = [
       `<dt>Name</dt><dd>${escapeHtml(scholarName)}</dd>`,
       `<dt>Role</dt><dd>${escapeHtml(roleLabel)}</dd>`,
-      s.era ? `<dt>Era</dt><dd>${escapeHtml(s.era)}</dd>` : '',
+      !archive && s.era ? `<dt>Era</dt><dd>${escapeHtml(s.era)}</dd>` : '',
       categoriesList.length > 0 ? `<dt>Categories</dt><dd>${escapeHtml(categoriesList.join(', '))}</dd>` : '',
       tracks.length > 0 ? `<dt>Featured Audio Recordings</dt><dd>${tracks.length}+ verified tracks</dd>` : '',
       books.length > 0 ? `<dt>Featured Islamic Books</dt><dd>${books.length}+ verified PDF titles</dd>` : '',
@@ -1909,7 +1914,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
 
     return {
       status: 200,
-      title: `${scholarName} — ${categoriesList[0] || (res.isAuthor ? 'Author' : 'Scholar')} · Taffarus`,
+      title: `${scholarName} — ${archive?.role || categoriesList[0] || (res.isAuthor ? 'Author' : 'Scholar')} · Taffarus`,
       description,
       canonical,
       ogType: 'profile',
@@ -1917,6 +1922,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
       noindex: isDirtySlug,
       jsonLd: isDirtySlug
         ? null
+        : archive ? { '@context': 'https://schema.org', '@type': 'WebPage', name: scholarName, url: canonical, description }
         : {
             '@context': 'https://schema.org',
             '@graph': [
@@ -1945,17 +1951,18 @@ export async function buildRouteSeo(url, env, ctx = null) {
   <nav aria-label="Breadcrumb"><a href="/">Taffarus Home</a> / <a href="/scholars">Scholars</a> / ${escapeHtml(scholarName)}</nav>
   <article>
     <h1>${escapeHtml(scholarName)}</h1>
-    <p>${escapeHtml(summarySentence)}</p>
-    ${res.isAuthor && !books.length ? '<p><a href="/books">Browse the Islamic library</a></p>' : ''}
+    ${summarySentence ? `<p>${escapeHtml(summarySentence)}</p>` : ''}
+    ${!archive && res.isAuthor && !books.length ? '<p><a href="/books">Browse the Islamic library</a></p>' : ''}
     ${!isGenericBio ? `<p>${escapeHtml(bioText)}</p>` : ''}
     <section>
-      <h2>Scholar Profile Overview</h2>
+      ${archive?.source ? `<p><a href="${escapeHtml(archive.source)}" rel="noreferrer">Profile source</a></p>` : ''}
+      <h2>Profile details</h2>
       <dl>
       ${profileFacts}
       </dl>
     </section>
     ${trackListHtml ? `<section><h2>Verified Audio Recordings by ${escapeHtml(scholarName)}</h2><ul>${trackListHtml}</ul></section>` : ''}
-    ${bookListHtml ? `<section><h2>Verified Islamic Books by ${escapeHtml(scholarName)}</h2><ul>${bookListHtml}</ul></section>` : ''}
+    ${bookListHtml ? `<section><h2>${archive?.role === 'Book collection' ? 'Books in this collection' : 'Verified Islamic Books by ' + escapeHtml(scholarName)}</h2><ul>${bookListHtml}</ul></section>` : ''}
   </article>
   ${footerHtml}
 </main>`,
@@ -1981,7 +1988,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     }
 
     const res = await getCachedPayload(
-      `book-seo-v4-${rawId}`,
+      `book-seo-v5-${rawId}`,
       async () => {
         const col = UUID_REGEX.test(rawId) ? 'id' : 'external_id';
         const r = await fetchSupabase(
@@ -1993,7 +2000,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
         if (!row) return { row: null, related: [] };
 
         let related = [];
-        if (row.author_id) {
+        if (row.author_id && row.author_slug) {
           const authBooks = await fetchSupabase(
             env,
             `public_verified_books?select=id,title,author_name,language,category&author_id=eq.${encodeURIComponent(row.author_id)}&id=neq.${encodeURIComponent(row.id)}&limit=6`
@@ -2044,6 +2051,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const nativeTitle = cleanText(b.native_title);
     const authorName = cleanText(b.author_name) || 'Classical Scholar';
     const authorSlug = cleanText(b.author_slug);
+    const sourceCredit = b.author_id === '7eb7b51e-0aee-4e95-8ea5-99f053808356' && !authorSlug;
     const hasCleanAuthorSlug = Boolean(authorSlug && isCleanScholarSlug(authorSlug));
     const authorEra = cleanText(b.author_era);
     const language = cleanText(b.language) || 'Islamic';
@@ -2065,6 +2073,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const detailsRows = [
       `<dt>Title</dt><dd>${escapeHtml(bookTitle)}</dd>`,
       nativeTitle && nativeTitle !== bookTitle ? `<dt>Original Script Title</dt><dd>${escapeHtml(nativeTitle)}</dd>` : '',
+      sourceCredit ? '<dt>Credit source</dt><dd><a href="https://huggingface.co/datasets/ieasybooks-org/waqfeya-library">Waqfeya Library catalogue</a></dd>' : '',
       `<dt>Author</dt><dd>${
         hasCleanAuthorSlug
           ? `<a href="/scholar/${encodeURIComponent(authorSlug)}">${escapeHtml(authorName)}</a>`
@@ -2105,11 +2114,11 @@ export async function buildRouteSeo(url, env, ctx = null) {
             '@type': 'Book',
             name: bookTitle,
             ...(nativeTitle && nativeTitle !== bookTitle ? { alternateName: nativeTitle } : {}),
-            author: {
+            ...(sourceCredit ? { creditText: authorName } : { author: {
               '@type': 'Person',
               name: authorName,
               ...(hasCleanAuthorSlug ? { url: `${SITE_URL}/scholar/${encodeURIComponent(authorSlug)}` } : {}),
-            },
+            } }),
             inLanguage: language,
             genre: category,
             ...(pageCount ? { numberOfPages: pageCount } : {}),

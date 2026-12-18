@@ -47,7 +47,7 @@ import {
 } from '../types/catalog';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 
-const CACHE_KEY = 'lawaih_remote_catalog_v16';
+const CACHE_KEY = 'lawaih_remote_catalog_v17';
 
 function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -695,9 +695,11 @@ export function sanitizeBook(raw: any, authorsById: Map<string, Author>): Book {
     effectiveLanguage = 'Arabic';
   }
 
+  // A collection owner can represent thousands of different bibliographic credits.
+  const hasSourceCredit = raw.author_id === '7eb7b51e-0aee-4e95-8ea5-99f053808356'
+    && Boolean(raw.author_name) && !raw.author_slug;
   const authorRaw =
-    raw.author ||
-    authorsById.get(raw.author_id) ||
+    (!hasSourceCredit && (raw.author || authorsById.get(raw.author_id))) ||
     (raw.author_name || fix?.authorName || isTibyanUlQuran
       ? {
           id: raw.author_id,
@@ -718,7 +720,7 @@ export function sanitizeBook(raw: any, authorsById: Map<string, Author>): Book {
         ...authorRaw,
         name: isTibyanUlQuran
           ? 'Allama Ghulam Rasool Saeedi'
-          : normalizeAuthorName(fix?.authorName || authorRaw.name, 'Classical Sunni Scholar'),
+          : normalizeAuthorName(hasSourceCredit ? raw.author_name : fix?.authorName || authorRaw.name, 'Classical Sunni Scholar'),
         slug: isTibyanUlQuran ? 'allama-ghulam-rasool-saeedi' : authorRaw.slug,
         avatar_url: sanitizeAvatarUrl(authorRaw.avatar_url, authorRaw.id, authorRaw.slug),
       }

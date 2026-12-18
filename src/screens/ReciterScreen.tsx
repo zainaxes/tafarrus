@@ -1,3 +1,4 @@
+import { archiveEntry } from '../../shared/archiveEntries.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Platform,
@@ -98,7 +99,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
   const [banReportError, setBanReportError] = useState<string | null>(null);
 
   useEffect(() => {
-    setTab('popular');
+    setTab(archiveEntry(reciterSlug) ? 'about' : 'popular');
     setShowAllTracks(false);
     setFilterQuery('');
     setBannedNotice(null);
@@ -632,22 +633,30 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
     );
   }
 
+  const archive = archiveEntry(reciter.slug, reciter.name);
+  const profileBio = archive?.role === 'Archive entry' ? 'There is no confirmed biographical information for this name.' : reciter.bio;
+  const sourceNote = archive?.source ? (
+    <a href={archive.source} style={{ color: ENCORE.textSecondary }} rel="noreferrer">Profile source</a>
+  ) : null;
   if (Platform.OS === 'web' && reciter.isAuthorProfile) {
     const bio = reciter.bio?.trim();
     return (
       <main style={{ padding: isDesktop ? '32px 28px 120px' : '20px 16px 148px', color: ENCORE.textPrimary }}>
-        <a href="/books" style={{ color: ENCORE.textSecondary }}>Islamic books</a>
+        {archive ? <a href="/scholars" style={{ color: ENCORE.textSecondary }}>{archive.role}</a>
+          : <a href="/books" style={{ color: ENCORE.textSecondary }}>Islamic books</a>}
         <h1 dir="auto" style={{ margin: '16px 0 8px', overflowWrap: 'anywhere' }}>{reciter.name}</h1>
         {bio && !/^official (lawaih|taffarus) archive profile for /i.test(bio) && (
           <p dir="auto" style={{ maxWidth: '65ch', lineHeight: 1.65 }}>{bio}</p>
         )}
+        {archive?.role === 'Archive entry' && <p>There is no confirmed biographical information for this name.</p>}
+        {sourceNote}
         {reciterLoadError && (
           <InlineErrorRetry code={reciterLoadError.code} title="Could not load books"
             message={reciterLoadError.message} onRetry={() => setRetryNonce(n => n + 1)} />
         )}
         {scholarBooks.length ? (
           <>
-            <h2>Books by {reciter.name}</h2>
+            <h2>{archive?.role === 'Book collection' ? 'Books in this collection' : `Books by ${reciter.name}`}</h2>
             <div style={{ display: 'grid', gap: 16,
               gridTemplateColumns: 'repeat(auto-fill, minmax(min(146px, 100%), 1fr))' }}>
               {scholarBooks.map(book => (
@@ -661,7 +670,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               ))}
             </div>
           </>
-        ) : !reciterLoadError && (
+        ) : !archive && !reciterLoadError && (
           <p role="status">{loading ? 'Loading books…' : 'No books by this author are currently available.'}</p>
         )}
       </main>
@@ -829,6 +838,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               }}
             >
               {(() => {
+                if (archive) return archive.role;
                 const sunniSuffix = reciter.is_verified_sunni === true ? ' · Verified Ahl-us-Sunnah' : '';
                 const effectiveTotal = Math.max(tracks.length, exactTrackCount ?? 0);
                 if (effectiveTotal === 0) {
@@ -1307,9 +1317,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                     lineHeight: 1.65,
                   }}
                 >
-                  {reciter.bio ||
+                  {profileBio ||
                     `${reciter.name} is a verified Ahl-us-Sunnah wal-Jama'ah ${roleDisplayName}.`}
                 </p>
+                {sourceNote}
               </div>
             </>
           ) : tab === 'releases' ? (
@@ -1396,9 +1407,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                   lineHeight: 1.7,
                 }}
               >
-                {reciter.bio ||
+                {profileBio ||
                   `${reciter.name} is a verified Ahl-us-Sunnah wal-Jama'ah ${roleDisplayName}.`}
               </p>
+              {sourceNote}
             </div>
           )}
         </div>
@@ -1418,6 +1430,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
           isPortrait
         />
         <Text style={styles.nativeName}>{reciter.name}</Text>
+        {archive && profileBio ? <Text style={{ color: LAWAIH_TOKENS.textPrimary, lineHeight: 22 }}>{profileBio}</Text> : null}
         <View style={styles.nativeActions}>
           <TouchableOpacity
             accessibilityRole="button"
