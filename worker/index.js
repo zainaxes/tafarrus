@@ -66,6 +66,7 @@ import {
   injectSeoHtml,
   isCleanScholarSlug,
 } from './middleware/seoSsr.js';
+import { catalogue } from './routes/catalogue.js';
 import { handleStudioUploadsRoutes } from './routes/studioUploads.js';
 import {
   handleTelemetryStudioRoutes,
@@ -2321,6 +2322,11 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
     if (pathname === '/llms.txt' && !hostname.startsWith('creator.')) {
       return handleLlmsTxtRoute();
+    }
+
+    if (hostname === 'taffarus.com' && pathname.startsWith('/catalogue/') &&
+        (request.method === 'GET' || request.method === 'HEAD')) {
+      return catalogue(request, getSupabaseRestConfig(env), ctx);
     }
 
     const indexNowRes = handleIndexNowKeyFile(request, env);

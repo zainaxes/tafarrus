@@ -283,7 +283,7 @@ function renderSsrHeaderNav() {
 }
 
 function renderSsrFooterNav() {
-  return `<footer><nav aria-label="Directory"><a href="/explore">Explore</a> · <a href="/azkar">Azkar</a> · <a href="/clips">Clips</a> · <a href="/download">Download App</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/dmca">Copyright</a></nav></footer>`;
+  return `<footer><nav aria-label="Directory"><a href="/catalogue/books/1">All books</a> · <a href="/catalogue/tracks/1">All recordings</a> · <a href="/explore">Explore</a> · <a href="/azkar">Azkar</a> · <a href="/clips">Clips</a> · <a href="/download">Download App</a> · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/dmca">Copyright</a></nav></footer>`;
 }
 
 async function fetchSupabase(env, restPath) {
