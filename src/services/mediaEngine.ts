@@ -30,6 +30,7 @@ import {
 import { recordMeasuredPlayback } from '../utils/measuredListeningStats';
 import { playbackTelemetry } from '../telemetry/playbackTelemetry';
 import { playbackResume } from '../telemetry/playbackResume';
+import { claimAudioFocus, releaseAudioFocus } from './audioFocus';
 
 const PLAYER_STATE_STORAGE_KEY = 'lawaih_player_state_v1';
 const VOLUME_STORAGE_KEY = 'taffarus_volume_v1';
@@ -1140,6 +1141,21 @@ class MediaEngine {
     );
   }
 
+  private playbackFailure(operation: string, error: unknown) {
+    console.warn('[playback]', { operation, cause: error instanceof Error ? error.name : 'unknown' });
+    this.emit({
+      isPlaying: false,
+      isBuffering: false,
+      error: 'Playback interrupted. Tap Retry to reconnect.',
+    });
+  }
+
+  private takeFocus() {
+    claimAudioFocus(this, () => {
+      void this.pause().catch(error => this.playbackFailure('pause', error));
+    });
+  }
+
   public async playTrack(
     track: Track,
     queue?: Track[],
@@ -1149,6 +1165,7 @@ class MediaEngine {
     isFromHistory = false
   ): Promise<void> {
     this.wantsWebPlayback = autoPlay;
+    if (autoPlay) this.takeFocus();
     this.pendingRestoredAudioLoad = false;
     this.queueExplicitlyCleared = false;
     if (autoPlay && typeof window !== 'undefined') {
@@ -1271,7 +1288,7 @@ class MediaEngine {
             videoEl.currentTime = startPositionMillis / 1000;
           }
           videoEl.playbackRate = this.state.playbackRate;
-          if (autoPlay) {
+          if (this.wantsWebPlayback) {
             try {
               await videoEl.play();
               if (seq !== this.playSeq) return;
@@ -1688,12 +1705,12 @@ class MediaEngine {
         if (!isLive && startPositionMillis > 0) {
           vp.currentTime = startPositionMillis / 1000;
         }
-        if (autoPlay) {
+        if (this.wantsWebPlayback) {
           vp.play();
         }
-        this.emit({ isPlaying: autoPlay, isBuffering: false });
-      } catch {
-        this.emit({ isPlaying: false, isBuffering: false });
+        this.emit({ isPlaying: this.wantsWebPlayback, isBuffering: false });
+      } catch (error) {
+        this.playbackFailure('video', error);
       }
       return;
     }
@@ -1723,13 +1740,13 @@ class MediaEngine {
       } catch {
         // ignore if lock screen metadata unsupported
       }
-      if (autoPlay) {
+      if (this.wantsWebPlayback) {
         player.play();
       }
       this.nativeSound = player;
-      this.emit({ isPlaying: autoPlay, isBuffering: false });
-    } catch {
-      this.emit({ isPlaying: false, isBuffering: false });
+      this.emit({ isPlaying: this.wantsWebPlayback, isBuffering: false });
+    } catch (error) {
+      this.playbackFailure('audio', error);
     }
   }
 
@@ -1857,10 +1874,11 @@ class MediaEngine {
   }
 
   public async play() {
+    this.takeFocus();
+    this.wantsWebPlayback = true;
     if (Platform.OS === 'web') {
       // A restored audio graph can be suspended until the first user gesture.
       // Unlock it synchronously, before awaiting the media element's play promise.
-      this.wantsWebPlayback = true;
       audioPhysics.resumeWebAudio();
       const el = this.state.mode === 'video' ? this.webVideo : this.webAudio;
       if ((!el || !el.src || el.error) && this.state.currentTrack) {
@@ -1900,8 +1918,8 @@ class MediaEngine {
             }
           }
           this.emit({ isPlaying: !el.paused, isBuffering: false, error: null });
-        } catch {
-          this.emit({ isPlaying: false, isBuffering: false });
+        } catch (error) {
+          if (this.wantsWebPlayback) this.playbackFailure('resume', error);
         }
       }
       return;
@@ -1934,6 +1952,7 @@ class MediaEngine {
   }
 
   public async pause() {
+    releaseAudioFocus(this);
     this.wantsWebPlayback = false;
     this.persistResumeIfNeeded(true);
     if (this.state.currentTrack && !this.state.currentTrack.is_live_stream) {

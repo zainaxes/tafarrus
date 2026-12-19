@@ -14,10 +14,12 @@
  */
 
 import type { WordTimingWindow } from './mushafPagination';
+import { claimAudioFocus, releaseAudioFocus } from '../../services/audioFocus';
 
 export type ScopedPlaybackEngine = 'webaudio' | 'htmlaudio_fallback';
 
 export interface ScopedSlicePlaybackParams {
+  onInterrupted?: () => void;
   /** Stable cache key, e.g. `${reciterId}:${ayahKey}` */
   cacheKey: string;
   /** CORS-enabled Ayah MP3 URL (e.g. `https://verses.quran.com/Alafasy/mp3/001002.mp3`) */
@@ -158,6 +160,7 @@ export class ScopedWordAudioPlayer {
    * or fallback HTMLAudioElement immediately.
    */
   public stop(): void {
+    releaseAudioFocus(this);
     this.runId += 1;
 
     if (this.activeFetchController) {
@@ -225,6 +228,10 @@ export class ScopedWordAudioPlayer {
   public async playBoundedSlice(params: ScopedSlicePlaybackParams): Promise<void> {
     // Always cancel any prior scoped clip before starting a new one
     this.stop();
+    claimAudioFocus(this, () => {
+      this.stop();
+      params.onInterrupted?.();
+    });
     const myRunId = this.runId;
     const abortCtrl = new AbortController();
     this.activeFetchController = abortCtrl;

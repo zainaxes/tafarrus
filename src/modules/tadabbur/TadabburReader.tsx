@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { claimAudioFocus, releaseAudioFocus } from '../../services/audioFocus';
 import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useTadabburBridge } from './TadabburBridgeProvider';
 import {
@@ -122,8 +123,11 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
   }, [initialSurah, initialAyah]);
 
   const stopAudioPlayback = useCallback(async () => {
+    releaseAudioFocus(audioElRef);
     if (audioElRef.current) {
       try {
+        audioElRef.current.onended = null;
+        audioElRef.current.onerror = null;
         audioElRef.current.pause();
         audioElRef.current.src = '';
       } catch {
@@ -285,14 +289,22 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
 
   const playAudioUrlWithLease = useCallback(
     async (url: string, label: string, marker: { ayahKey?: string; wordId?: string }) => {
-      await stopAudioPlayback();
+      const stopped = stopAudioPlayback();
+      const ownsFocus = claimAudioFocus(audioElRef, () => { void stopAudioPlayback(); });
+      await stopped;
+      if (!ownsFocus()) return;
       try {
         const lease = await bridge.media.acquireFocus();
+        if (!ownsFocus()) {
+          lease.release();
+          return;
+        }
         activeLeaseRef.current = lease;
       } catch {
         // proceed gracefully if host audio focus is not applicable
       }
 
+      if (!ownsFocus()) return;
       if (typeof window !== 'undefined' && typeof Audio !== 'undefined') {
         const audio = new Audio(url);
         audioElRef.current = audio;
@@ -307,8 +319,10 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
         };
         try {
           await audio.play();
+          if (!ownsFocus()) return;
           setStatusMessage(null);
         } catch {
+          if (!ownsFocus()) return;
           await stopAudioPlayback();
           setStatusMessage(`Playback blocked by browser autoplay policy. Tap Recite again for ${label}.`);
         }

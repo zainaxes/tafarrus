@@ -14,6 +14,7 @@
  */
 
 import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { claimAudioFocus, releaseAudioFocus } from '../../../services/audioFocus';
 import {
   EVERYAYAH_RECITERS,
   getAyahAudioUrl,
@@ -172,9 +173,7 @@ export function useQuranRecitation(
 
   // Bidirectional audio exclusivity: if host global media player starts/resumes,
   // immediately pause Quran recitation and preserve exact timestamp
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onHostMediaPlaying = () => {
+  const onHostMediaPlaying = useCallback(() => {
       const cur = stateRef.current;
       if (cur.status === 'playing' || cur.status === 'loading') {
         loadGenRef.current += 1;
@@ -190,10 +189,12 @@ export function useQuranRecitation(
         releaseWakeLock();
         dispatch({ type: 'PAUSE', currentTimeMs: ms });
       }
-    };
+  }, [releaseWakeLock]);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     window.addEventListener(HOST_MEDIA_PLAYING_EVENT, onHostMediaPlaying);
     return () => window.removeEventListener(HOST_MEDIA_PLAYING_EVENT, onHostMediaPlaying);
-  }, [releaseWakeLock]);
+  }, [onHostMediaPlaying]);
 
   // Manage WakeLock lifecycle with playback status
   useEffect(() => {
@@ -282,6 +283,7 @@ export function useQuranRecitation(
     audio.addEventListener('error', onError);
 
     return () => {
+      releaseAudioFocus(audio);
       loadGenRef.current += 1;
       audio.removeEventListener('playing', onPlaying);
       audio.removeEventListener('timeupdate', onTimeUpdate);
@@ -314,6 +316,7 @@ export function useQuranRecitation(
     if (!audio) return;
 
     if (state.status === 'idle' || state.surah === null || state.ayah === null) {
+      releaseAudioFocus(audio);
       loadGenRef.current += 1;
       if (!audio.paused) audio.pause();
       loadedTrackKeyRef.current = '';
@@ -321,11 +324,13 @@ export function useQuranRecitation(
     }
 
     if (state.status === 'paused') {
+      releaseAudioFocus(audio);
       loadGenRef.current += 1;
       if (!audio.paused) audio.pause();
       return;
     }
 
+    claimAudioFocus(audio, onHostMediaPlaying);
     const trackKey = `${state.reciterId}:${state.surah}:${state.ayah}`;
     const needsLoad = loadedTrackKeyRef.current !== trackKey;
 
@@ -364,6 +369,7 @@ export function useQuranRecitation(
       });
     }
   }, [
+    onHostMediaPlaying,
     state.status,
     state.surah,
     state.ayah,
