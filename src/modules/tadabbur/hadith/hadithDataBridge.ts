@@ -5,7 +5,7 @@
  *  1. Live Cloudflare Worker `/api/tadabbur/hadith/*`
  *  2. Pinned canonical Sihah Sittah JSON corpus (`loadHadithBook` in `realCorpusService.ts`,
  *     full chapters & thousands of narrations for all 6 collections)
- *  3. Verified offline Sahihayn fallback (`hadithFallbackCatalog.ts`)
+ *  Errors remain retryable when neither the API nor a pinned book is available.
  *
  * Also overlays verified multilingual packs (`fetchHadithPackByNumber`) for the active
  * Phase 2 language without ever invoking live AI translation.
@@ -14,13 +14,9 @@
 import type { TadabburLanguageCode } from '../language/tadabburLanguageRegistry';
 import { loadHadithBook, type LoadedHadithBook } from '../realCorpusService';
 import {
-  FALLBACK_HADITH_ENTRIES,
-  getFallbackBookChapters,
-  getFallbackChapterEntries,
-} from './hadithFallbackCatalog';
-import {
   fetchHadithPackByNumber,
   isHadithI18nLang,
+  type HadithI18nLang,
   type HadithPackItem,
 } from './hadithI18nService';
 import type {
@@ -44,17 +40,11 @@ export interface LoadedClassicalHadithBookData {
   bookSlug: string;
   chapters: ChapterWithRange[];
   entries: HadithEntry[];
-  source: 'worker_api' | 'pinned_corpus' | 'offline_fallback';
+  source: 'worker_api' | 'pinned_corpus';
 }
 
 const bookDataCache = new Map<string, LoadedClassicalHadithBookData>();
 const chapterEntriesCache = new Map<string, HadithEntry[]>();
-
-// Index fallback Urdu/English enrichments by canonical `${bookSlug}:${hadithNumber}`
-const fallbackByCanonicalKey = new Map<string, HadithEntry>();
-for (const entry of FALLBACK_HADITH_ENTRIES) {
-  fallbackByCanonicalKey.set(`${entry.book_slug}:${entry.hadith_number}`, entry);
-}
 
 function convertPinnedCorpusToCanonical(
   bookSlug: string,
@@ -89,7 +79,6 @@ function convertPinnedCorpusToCanonical(
     const numInt = h.idInBook > 0 ? h.idInBook : h.id;
     const numStr = String(numInt);
     const chMeta = chapterMetaById.get(chIdNum);
-    const fb = fallbackByCanonicalKey.get(`${def.slug}:${numStr}`);
 
     return {
       id: `${def.slug}:${numStr}`,
@@ -99,21 +88,21 @@ function convertPinnedCorpusToCanonical(
       book_title_ar: def.titleAr,
       chapter_id: `${def.slug}-ch-${chIdNum}`,
       chapter_number: chIdNum > 0 ? chIdNum : 1,
-      chapter_title_en: chMeta?.en || fb?.chapter_title_en || null,
-      chapter_title_ur: fb?.chapter_title_ur || null,
-      chapter_title_ar: chMeta?.ar || fb?.chapter_title_ar || null,
+      chapter_title_en: chMeta?.en || null,
+      chapter_title_ur: null,
+      chapter_title_ar: chMeta?.ar || null,
       hadith_number: numStr,
       hadith_number_int: numInt,
-      narrator_en: h.englishNarrator || fb?.narrator_en || null,
-      narrator_ur: fb?.narrator_ur || null,
-      text_arabic: h.arabic || fb?.text_arabic || '',
-      text_english: h.englishText || fb?.text_english || null,
-      text_urdu: fb?.text_urdu || null,
-      classical_grade: fb?.classical_grade ?? def.defaultGrade,
-      classical_grader: fb?.classical_grader ?? def.defaultGrader,
-      portion_tag: fb?.portion_tag ?? null,
-      topic_slug: fb?.topic_slug ?? null,
-      is_featured: fb?.is_featured ?? false,
+      narrator_en: h.englishNarrator || null,
+      narrator_ur: null,
+      text_arabic: h.arabic || '',
+      text_english: h.englishText || null,
+      text_urdu: null,
+      classical_grade: null,
+      classical_grader: null,
+      portion_tag: null,
+      topic_slug: null,
+      is_featured: false,
       arabic_sha256: null,
       verification_status: 'published',
       updated_at: 1765300000,
@@ -184,21 +173,10 @@ export async function loadClassicalHadithBook(
       bookDataCache.set(def.slug, result);
       return result;
     }
-  } catch {
-    // Fall through cleanly to offline Sahihayn catalog
+  } catch (error) {
+    console.warn('[hadith]', { operation: 'load-pinned', cause: error instanceof Error ? error.name : 'unknown' });
   }
-
-  // 3. Verified offline Sahihayn catalog fallback
-  const fbChapters = getFallbackBookChapters(def.slug);
-  const fbEntries = FALLBACK_HADITH_ENTRIES.filter((e) => e.book_slug === def.slug);
-  const fallbackData: LoadedClassicalHadithBookData = {
-    bookSlug: def.slug,
-    chapters: computeChaptersWithRanges(fbChapters?.chapters ?? [], fbEntries),
-    entries: fbEntries,
-    source: 'offline_fallback',
-  };
-  bookDataCache.set(def.slug, fallbackData);
-  return fallbackData;
+  throw new Error('This Hadith collection is unavailable. Retry when connected.');
 }
 
 /**
@@ -207,7 +185,7 @@ export async function loadClassicalHadithBook(
 export async function loadClassicalChapterEntries(args: {
   bookSlug: string;
   chapterId: string;
-  language: TadabburLanguageCode;
+  language: TadabburLanguageCode | HadithI18nLang;
 }): Promise<{
   chapter: ChapterWithRange | null;
   entries: HadithEntry[];
@@ -221,7 +199,8 @@ export async function loadClassicalChapterEntries(args: {
       (ch) =>
         ch.id === args.chapterId ||
         String(ch.chapter_number) === String(args.chapterId)
-    ) ?? bookData.chapters[0] ?? null;
+    ) ?? null;
+  if (!chapter) throw new Error('The selected Hadith chapter is unavailable.');
 
   const cacheKey = `${def.slug}:${chapter?.id ?? args.chapterId}`;
   let entries = chapterEntriesCache.get(cacheKey) ?? null;
@@ -256,11 +235,7 @@ export async function loadClassicalChapterEntries(args: {
       }
     }
 
-    if (!entries && chapter) {
-      const fb = getFallbackChapterEntries(def.slug, chapter.id, 1, 100);
-      entries = fb?.results ?? [];
-    }
-
+    if (!entries && chapter) throw new Error('Could not load the selected chapter.');
     entries = entries ?? [];
     if (entries.length > 0) {
       chapterEntriesCache.set(cacheKey, entries);
@@ -304,19 +279,6 @@ export async function resolveHadithAnchorTarget(
       bookSlug: def.slug,
       chapterId: matchInBook.chapter_id,
       hadithNumber: matchInBook.hadith_number,
-    };
-  }
-
-  const fbMatch = FALLBACK_HADITH_ENTRIES.find(
-    (e) =>
-      e.book_slug === def.slug &&
-      (e.hadith_number === cleanNum || String(e.hadith_number_int) === cleanNum)
-  );
-  if (fbMatch?.chapter_id) {
-    return {
-      bookSlug: def.slug,
-      chapterId: fbMatch.chapter_id,
-      hadithNumber: fbMatch.hadith_number,
     };
   }
 
@@ -364,7 +326,7 @@ export async function searchClassicalHadith(args: {
     };
   }
 
-  // Gather local chapters & entries from cached books + fallback entries
+  // Only search records loaded from a collection.
   let chaptersPool: ChapterWithRange[] = args.activeBookData?.chapters ?? [];
   let entriesPool: HadithEntry[] = args.activeBookData?.entries ?? [];
 
@@ -378,20 +340,8 @@ export async function searchClassicalHadith(args: {
         for (const e of cached.entries) entryMap.set(e.id, e);
       }
     }
-    for (const e of FALLBACK_HADITH_ENTRIES) {
-      if (!entryMap.has(e.id)) entryMap.set(e.id, e);
-    }
     chaptersPool = Array.from(chMap.values());
     entriesPool = Array.from(entryMap.values());
-  } else {
-    const seen = new Set(entriesPool.map((e) => e.id));
-    const augmented = [...entriesPool];
-    for (const e of FALLBACK_HADITH_ENTRIES) {
-      if (e.book_slug === def.slug && !seen.has(e.id)) {
-        augmented.push(e);
-      }
-    }
-    entriesPool = augmented;
   }
 
   const localResult = searchHadithIndexLocal({
@@ -440,7 +390,7 @@ export async function searchClassicalHadith(args: {
  */
 export function resolveHadithTranslationForLanguage(args: {
   entry: HadithEntry;
-  language: TadabburLanguageCode;
+  language: TadabburLanguageCode | HadithI18nLang;
   localizedPack?: Map<string, HadithPackItem> | null;
 }): { text: string; narrator?: string | null; isFallback: boolean } {
   const { entry, language, localizedPack } = args;
@@ -469,29 +419,10 @@ export function resolveHadithTranslationForLanguage(args: {
         isFallback: false,
       };
     }
-    if (entry.text_english && entry.text_english.trim()) {
-      return {
-        text: entry.text_english.trim(),
-        narrator: entry.narrator_en,
-        isFallback: true,
-      };
-    }
   }
 
-  if (entry.text_english && entry.text_english.trim()) {
-    return {
-      text: entry.text_english.trim(),
-      narrator: entry.narrator_en,
-      isFallback: language !== 'en',
-    };
-  }
-
-  if (entry.text_urdu && entry.text_urdu.trim()) {
-    return {
-      text: entry.text_urdu.trim(),
-      narrator: entry.narrator_ur,
-      isFallback: true,
-    };
+  if (language === 'en' && entry.text_english?.trim()) {
+    return { text: entry.text_english.trim(), narrator: entry.narrator_en, isFallback: false };
   }
 
   return {

@@ -13,13 +13,14 @@
  *  - Zero orphaned audio streams on unmount
  */
 
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { claimAudioFocus, releaseAudioFocus } from '../../../services/audioFocus';
 import {
   EVERYAYAH_RECITERS,
   getAyahAudioUrl,
   getEveryAyahFallbackUrl,
   getResolvedReciters,
+  loadAyahWordTimings,
 } from '../realCorpusService';
 import {
   NEXT_PLAYBACK_RATE,
@@ -44,6 +45,7 @@ export interface UseQuranRecitationOptions {
 }
 
 export interface UseQuranRecitationResult {
+  activeWordId: string;
   state: RecitationMachineState;
   reciters: ReturnType<typeof getResolvedReciters>;
   toggleReciteFromTopBar: () => void;
@@ -483,7 +485,26 @@ export function useQuranRecitation(
     [activeSurah]
   );
 
+  const [timing, setTiming] = useState<{
+    reciter: string;
+    track: import('../types').AyahAudioTimingTrack;
+  } | null>(null);
+  useEffect(() => {
+    if (!state.surah || !state.ayah || state.status !== 'playing') return;
+    let active = true;
+    void loadAyahWordTimings(state.reciterId, state.surah, state.ayah).then(track => {
+      if (active && track) setTiming({ reciter: state.reciterId, track });
+    });
+    return () => { active = false; };
+  }, [state.surah, state.ayah, state.reciterId, state.status]);
+  const key = state.surah + ':' + state.ayah;
+  const activeSegment = timing?.reciter === state.reciterId && timing.track.verse_key === key &&
+    audioRef.current?.getAttribute('src') === timing.track.audio_url
+    ? timing.track.segments.find(segment =>
+        segment.start_ms <= state.currentTimeMs && state.currentTimeMs < segment.end_ms)
+    : null;
   return {
+    activeWordId: activeSegment ? key + ':' + activeSegment.word_position : '',
     state,
     reciters: getResolvedReciters(),
     toggleReciteFromTopBar,

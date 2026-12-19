@@ -7,7 +7,7 @@
  * Preserves canonical Hadith numbers (`{book_slug}:{hadith_number}`) across all languages (`ar`, `en`, `ur`, `tr`, `bn`).
  */
 
-export type HadithI18nLang = 'ar' | 'en' | 'ur' | 'tr' | 'bn';
+export type HadithI18nLang = 'ar' | 'en' | 'ur' | 'tr' | 'bn' | 'ms';
 
 export interface HadithLanguageOption {
   code: HadithI18nLang;
@@ -22,6 +22,7 @@ export const HADITH_LANGUAGE_OPTIONS: ReadonlyArray<HadithLanguageOption> = [
   { code: 'ur', label: 'Urdu', nativeLabel: 'اردو', dir: 'rtl' },
   { code: 'tr', label: 'Turkish', nativeLabel: 'Türkçe', dir: 'ltr' },
   { code: 'bn', label: 'Bengali', nativeLabel: 'বাংলা', dir: 'ltr' },
+  { code: 'ms', label: 'Malay', nativeLabel: 'Bahasa Melayu', dir: 'ltr' },
 ];
 
 export interface HadithI18nEdition {
@@ -60,6 +61,8 @@ export interface CanonicalHadithResponse {
 }
 
 export interface HadithPackItem {
+  edition_id?: string;
+  text_display?: string;
   canonical_id?: string;
   hadith_number: string | number;
   text: string;
@@ -69,6 +72,7 @@ export interface HadithPackItem {
 }
 
 export interface HadithPackResponse {
+  edition_id?: string;
   book_slug?: string;
   lang?: string;
   edition_slug?: string;
@@ -115,7 +119,7 @@ export function buildCanonicalPackId(bookSlug: string, hadithNumber: string): st
 }
 
 export function isHadithI18nLang(value: string | null | undefined): value is HadithI18nLang {
-  return value === 'ar' || value === 'en' || value === 'ur' || value === 'tr' || value === 'bn';
+  return HADITH_LANGUAGE_OPTIONS.some(option => option.code === value);
 }
 
 export function getHadithLanguageOption(lang: HadithI18nLang): HadithLanguageOption {
@@ -236,6 +240,8 @@ export async function fetchHadithPackByNumber(
     throw new Error(`Hadith pack fetch failed (${resp.status})`);
   }
   const data = (await resp.json()) as HadithPackResponse;
+  if ((data.book_slug && toPackBookSlug(data.book_slug) !== packBook) ||
+      (data.lang && data.lang !== lang)) throw new Error('Hadith edition mismatch');
   const items = Array.isArray(data.hadiths)
     ? data.hadiths
     : Array.isArray(data.entries)
@@ -245,9 +251,18 @@ export async function fetchHadithPackByNumber(
   const byNum = new Map<string, HadithPackItem>();
   for (const item of items) {
     if (item && item.hadith_number !== undefined && item.hadith_number !== null) {
-      byNum.set(String(item.hadith_number).trim().toLowerCase(), item);
+      const number = String(item.hadith_number).trim();
+      const canonical = buildCanonicalPackId(bookSlug, number);
+      if (item.canonical_id && item.canonical_id.replace(/^hadith:/, '') !== canonical) {
+        throw new Error('Hadith reference mismatch');
+      }
+      if (byNum.has(number.toLowerCase())) throw new Error('Ambiguous Hadith number');
+      const text = item.text_display ?? item.text;
+      if (text?.trim()) byNum.set(number.toLowerCase(), {
+        ...item, text, edition_id: data.edition_id || data.edition_slug,
+      });
     }
   }
-  packMemoryCache.set(cacheKey, byNum);
+  if (byNum.size) packMemoryCache.set(cacheKey, byNum);
   return byNum;
 }
