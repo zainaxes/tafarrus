@@ -188,5 +188,35 @@ async function exportSql() {
   writeFileSync(root+'/d1.sql',parts.join('\n'));
   console.log('Saved D1',tables.length,jobs.length);
 }
-const actions={inventory,counts,pgCounts,objects,postgres,exportSql};
+import {cf} from './source-access.mjs';
+async function indexes() {
+  const sequences=await d1('SELECT name,seq FROM sqlite_sequence ORDER BY name');
+  save('sequences.json',sequences);
+  const kv='/storage/kv/namespaces/d73ab8e68ec8401192a7c00a48764f97/keys?limit=1000';
+  const cache=[];
+  let cursor='';
+  do {
+    const page=await cf(kv+'&cursor='+encodeURIComponent(cursor));
+    cache.push(...page.result.filter(k=>/^(hadith|masail|quran_wbw_v3|tadabbur):/.test(k.name)));
+    cursor=page.result_info?.cursor;
+  } while(cursor);
+  save('cache-keys.json',cache);
+  for(const name of ['hadith','masail']){
+    const index='/vectorize/v2/indexes/tadabbur-'+name+'-vec';
+    const info=(await cf(index+'/info')).result;
+    const ids=[];
+    let next='';
+    while(ids.length<info.vectorCount){
+      const result=(await cf(index+'/list?count=1000'+(next?'&cursor='+encodeURIComponent(next):''))).result;
+      ids.push(...result.vectors.map(v=>v.id));
+      if(!result.isTruncated)break;
+      if(!result.nextCursor || result.nextCursor===next) throw new Error('Invalid cursor');
+      next=result.nextCursor;
+    }
+    if(new Set(ids).size!==info.vectorCount || ids.length!==info.vectorCount) throw new Error('Vector drift');
+    save('vectors-'+name+'.json',{info,ids});
+    console.log(name,ids.length);
+  }
+}
+const actions={inventory,counts,pgCounts,objects,postgres,exportSql,indexes};
 try {await actions[step]()} catch(e) {console.error(step,reason(e),e.stack?.split('\n').find(l=>l.includes('backup.mjs')));process.exitCode=1}

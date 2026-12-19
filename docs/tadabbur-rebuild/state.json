@@ -3,15 +3,16 @@
   "branch": "rebuild/tadabbur-clean-slate",
   "base": "1c5e527bdd23997f8c1f5eb1569e907c26b580cb",
   "archive": "C:/Users/Lasani/projects/Taffarus/backups/tadabbur-archive-20261218-211034",
-  "sha256_verification": "Local read-back passed for 484 files. SHA-256 of local.json is b7a9c1f27c5c97170b316eaa00990cb66a62daf683b5588371d29f788292e4b4. Code-only credential literals redacted in 13 files.",
+  "sha256_verification": "Local read-back passed for 484 files. SHA-256 of local.json is b7a9c1f27c5c97170b316eaa00990cb66a62daf683b5588371d29f788292e4b4. Code-only credential literals redacted in 13 files. D1 SQL read-back passed. SHA-256 4f2c1cf0835f32be0fbd8eef44f7c364630c8eb13d2250adf65cefbdb9ef53f1 (286,557,932 bytes).",
   "completed_steps": [
     "Discovery and media fix. Matched bindings, 33 live Supabase tadabbur_* tables, 10,793 books, 524 authors and 6,236 quran_verses. Both vectors 1024 cosine. KV listing succeeded at limit 1000. Three worktree-only global filters removed from pre-existing edits, CSS checks passed.",
-    "Local snapshot verified. Captured R2 list of 3,852 objects (2,057,451,382 bytes), D1 schema and counts including 84,134 translations, 47,805 names, and 36 Supabase table counts. Confirmed live tracks → books ON DELETE SET NULL."
+    "Local snapshot verified. Captured R2 list of 3,852 objects (2,057,451,382 bytes), D1 schema and counts including 84,134 translations, 47,805 names, and 36 Supabase table counts. Confirmed live tracks → books ON DELETE SET NULL.",
+    "D1 logical SQL dump restored from 394 pages. Verified all 58 tables and FTS structures. Extracted 1,582 local source references. Commit 1e44e89 contains backup tooling.",
+    "Vector inventories captured (65,984 Hadith IDs, zero Masail). Independent playback work during backup added mutual exclusion across main, Quran, scoped word and legacy audio. Focus test and npm run typecheck passed."
   ],
-  "next_exact_step": "Check active downloads. Resume missing pages using node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 with subcommands objects, exportSql, postgres. Run verify_backup.py with archive and restore, postgres. No reset.",
+  "next_exact_step": "Monitor private R2 objects and Supabase pages. Complete registry.py full and seal.py after both finish. During downloads, apply the reader addendum to the existing Quran and Hadith readers and test exact edition alignment.",
   "blockers": [
-    "Gate closed. D1 FTS5 rejects Wrangler dump. quran_fts has a mismatched external column, count via docsize and quran_ayahs_index, both zero.",
-    "Supabase REST timeout, switching to management API read-only SELECT. Keep shared authors/books and quran_verses in place when retiring access from Tadabbur."
+    "Phase 0 gate closed. No remote mutations. Reader addendum requires full-width localized bands and exact verified context, preserving existing features. Check physical device behavior separately."
   ],
   "history": [
     {
@@ -203,6 +204,160 @@
         ],
         [
           "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log(await pg(\"SELECT count(*) AS n FROM pg_locks WHERE relation=''public.books''::regclass AND NOT granted\"))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "D1 logical SQL dump restored from 394 pages. Verified all 58 tables and FTS structures. Extracted 1,582 local source references. Commit 1e44e89 contains backup tooling.",
+      "files": [
+        "scripts/tadabbur-v2/registry.py",
+        "scripts/tadabbur-v2/backup.mjs",
+        "docs/tadabbur-rebuild/BACKUP_VERIFICATION.md",
+        "archive/d1.sql",
+        "archive/local-references.json",
+        "archive/sequences.json",
+        "archive/cache-keys.json"
+      ],
+      "commands": [
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 exportSql",
+          0
+        ],
+        [
+          "git add -- .gitignore docs/tadabbur-rebuild scripts/tadabbur-v2",
+          0
+        ],
+        [
+          "git diff --cached --check",
+          0
+        ],
+        [
+          "git diff --cached --stat",
+          0
+        ],
+        [
+          "git commit -m \"Prepare read-only Tadabbur inventory and resumable private backups\" -- .gitignore docs/tadabbur-rebuild scripts/tadabbur-v2",
+          0
+        ],
+        [
+          "python scripts/tadabbur-v2/registry.py backups/tadabbur-archive-20261218-211034 local",
+          1
+        ],
+        [
+          "python scripts/tadabbur-v2/verify_backup.py backups/tadabbur-archive-20261218-211034 restore",
+          0
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/objects | Measure-Object -Sum Length",
+          0
+        ],
+        [
+          "Get-Item backups/tadabbur-archive-20261218-211034/d1.sql | Select-Object Length",
+          0
+        ],
+        [
+          "python scripts/tadabbur-v2/registry.py backups/tadabbur-archive-20261218-211034 local",
+          0
+        ],
+        [
+          "Get-Date -Format o",
+          0
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/private | Select-Object Name,Length | Select-Object -Last 10",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log(await d1(\"SELECT name,seq FROM sqlite_sequence ORDER BY name\"))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{for(let i of [\"hadith\",\"masail\"]){const x=await cf(\"/vectorize/v2/indexes/tadabbur-\"+i+\"-vec/info\");console.log(i,x.result.vectorCount,x.result.dimensions)}}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log((await cf(\"/storage/kv/namespaces/d73ab8e68ec8401192a7c00a48764f97/keys?limit=1000\")).result.map(o=>o.name.split(\":\")[0]).filter(n=>/^[a-z-]{1,16}$/.test(n)))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/objects | Measure-Object -Sum Length",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{let r=await cf(\"/vectorize/v2/indexes/tadabbur-hadith-vec/list?count=10\");console.log(Object.keys(r.result),Object.keys(r.result.vectors[0]));const v=await cf(\"/vectorize/v2/indexes/tadabbur-hadith-vec/get_by_ids\",{ids:[r.result.vectors[0].id]});console.log(Object.keys(v.result[0].metadata??{}))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "rg -n 'WBW_CACHE_PREFIX|buildSearchCacheKey|return .\\$\\{domain\\}' src/worker/tadabbur -g '*.ts' --max-columns 160 | Select-Object -First 15",
+          0
+        ],
+        [
+          "Get-Content -Path src/modules/tadabbur/quran/useQuranRecitation.ts | Select-Object -Skip 165 -First 75",
+          0
+        ],
+        [
+          "rg -n 'host-media-playing|tadabbur-media|playback-focus|audioFocus|claimAudio' src --max-columns 145 | Select-Object -First 40",
+          0
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/objects | Measure-Object -Sum Length",
+          0
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/private/books-*.json | Measure-Object -Sum Length",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "Vector inventories captured (65,984 Hadith IDs, zero Masail). Independent playback work during backup added mutual exclusion across main, Quran, scoped word and legacy audio. Focus test and npm run typecheck passed.",
+      "files": [
+        "src/services/audioFocus.ts",
+        "src/services/mediaEngine.ts",
+        "src/modules/tadabbur/TadabburQuranReader.tsx",
+        "src/modules/tadabbur/TadabburReader.tsx",
+        "src/modules/tadabbur/quran/useQuranRecitation.ts",
+        "src/modules/tadabbur/scopedWordAudioPlayer.ts",
+        "scripts/tadabbur-v2/seal.py",
+        "archive/vectors-hadith.json",
+        "archive/vectors-masail.json"
+      ],
+      "commands": [
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 indexes",
+          0
+        ],
+        [
+          "npm run typecheck",
+          0
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/objects | Measure-Object -Sum Length",
+          0
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/private/books-*.json | Measure-Object -Sum Length",
+          0
+        ],
+        [
+          "node --experimental-strip-types --input-type=module -e \"import {claimAudioFocus,releaseAudioFocus} from './src/services/audioFocus.ts';import assert from 'node:assert/strict';const owner={},word={},events=[];const has=claimAudioFocus(owner,()=>{events.push('main');releaseAudioFocus(owner)});const playing=claimAudioFocus(word,()=>events.push('word'));assert(!has());assert(playing());claimAudioFocus(owner,()=>events.push('other'));assert(!playing());claimAudioFocus(owner,()=>{});assert.deepEqual(events,['main','word']);console.log('Focus OK')\"",
+          0
+        ],
+        [
+          "git diff --stat -- src/services/audioFocus.ts src/services/mediaEngine.ts src/modules/tadabbur/TadabburQuranReader.tsx src/modules/tadabbur/TadabburReader.tsx src/modules/tadabbur/quran/useQuranRecitation.ts src/modules/tadabbur/scopedWordAudioPlayer.ts",
+          0
+        ],
+        [
+          "Get-NetAdapterStatistics | Select-Object ReceivedBytes,SentBytes",
+          0
+        ],
+        [
+          "Get-Date -Format o",
+          0
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/objects | Measure-Object -Sum Length",
           0
         ]
       ]
