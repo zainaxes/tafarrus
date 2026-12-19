@@ -28,6 +28,7 @@ android/.kotlin/
 .ota-export/
 public/ota/
 backups/audio_sources_backup.json
+backups/tadabbur-archive-*/
 keystore.properties
 r2_build/
 d1_sync_out/

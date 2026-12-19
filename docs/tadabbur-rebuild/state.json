@@ -1,0 +1,211 @@
+{
+  "current_phase": "0 — Backup and verification",
+  "branch": "rebuild/tadabbur-clean-slate",
+  "base": "1c5e527bdd23997f8c1f5eb1569e907c26b580cb",
+  "archive": "C:/Users/Lasani/projects/Taffarus/backups/tadabbur-archive-20261218-211034",
+  "sha256_verification": "Local read-back passed for 484 files. SHA-256 of local.json is b7a9c1f27c5c97170b316eaa00990cb66a62daf683b5588371d29f788292e4b4. Code-only credential literals redacted in 13 files.",
+  "completed_steps": [
+    "Discovery and media fix. Matched bindings, 33 live Supabase tadabbur_* tables, 10,793 books, 524 authors and 6,236 quran_verses. Both vectors 1024 cosine. KV listing succeeded at limit 1000. Three worktree-only global filters removed from pre-existing edits, CSS checks passed.",
+    "Local snapshot verified. Captured R2 list of 3,852 objects (2,057,451,382 bytes), D1 schema and counts including 84,134 translations, 47,805 names, and 36 Supabase table counts. Confirmed live tracks → books ON DELETE SET NULL."
+  ],
+  "next_exact_step": "Check active downloads. Resume missing pages using node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 with subcommands objects, exportSql, postgres. Run verify_backup.py with archive and restore, postgres. No reset.",
+  "blockers": [
+    "Gate closed. D1 FTS5 rejects Wrangler dump. quran_fts has a mismatched external column, count via docsize and quran_ayahs_index, both zero.",
+    "Supabase REST timeout, switching to management API read-only SELECT. Keep shared authors/books and quran_verses in place when retiring access from Tadabbur."
+  ],
+  "history": [
+    {
+      "step": "Discovery and media fix. Matched bindings, 33 live Supabase tadabbur_* tables, 10,793 books, 524 authors and 6,236 quran_verses. Both vectors 1024 cosine. KV listing succeeded at limit 1000. Three worktree-only global filters removed from pre-existing edits, CSS checks passed.",
+      "files": [
+        ".gitignore",
+        "src/styles/injectEncoreStyles.ts",
+        "public/index.html",
+        "web/index.html",
+        "scripts/tadabbur-v2/source-access.mjs",
+        "scripts/tadabbur-v2/backup.mjs",
+        "backups/tadabbur-archive-20261218-211034/"
+      ],
+      "commands": [
+        [
+          "git status --short --branch",
+          0
+        ],
+        [
+          "git branch --list rebuild/tadabbur-clean-slate",
+          0
+        ],
+        [
+          "git switch -c rebuild/tadabbur-clean-slate",
+          0
+        ],
+        [
+          "node_modules/.bin/wrangler.cmd whoami (local executable missing)",
+          1
+        ],
+        [
+          "wrangler whoami (filtered)",
+          0
+        ],
+        [
+          "git check-ignore backups/tadabbur-archive-20261218-211034/test.sql",
+          0
+        ],
+        [
+          "New-Item -ItemType Directory -Path 'backups/tadabbur-archive-20261218-211034/private','docs/tadabbur-rebuild','scripts/tadabbur-v2'",
+          0
+        ],
+        [
+          "icacls backups/tadabbur-archive-20261218-211034 /inheritance:r /grant:r \"$([System.Security.Principal.WindowsIdentity]::GetCurrent().Name):(OI)(CI)F\" \"SYSTEM:(OI)(CI)F\"",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/source-access.mjs discover",
+          1
+        ],
+        [
+          "wrangler d1 export taffarus-tadabbur-db --remote --output=backups/tadabbur-archive-20261218-211034/d1.sql 2>&1 | ForEach-Object { if ($_ -match 'exported|complete|Error|failed|virtual tables|FTS5|100%|success') { $_ -replace 'https?://\\S+','[url]' -replace '[A-Za-z0-9_-]{28,}','[redacted]' } }\nexit $LASTEXITCODE",
+          1
+        ],
+        [
+          "git diff --check -- src/styles/injectEncoreStyles.ts web/index.html public/index.html",
+          0
+        ],
+        [
+          "node -e \"for (const f of ['web/index.html','public/index.html','src/styles/injectEncoreStyles.ts']) if (/filter:\\s*grayscale\\(/i.test(require('fs').readFileSync(f,'utf8'))) process.exit(1)\"",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{let tables=(await pg(publicTables)).map(t=>t.name);console.log(await pg(tables.map(t=>\"SELECT ''\"+t+\"'' AS name,count(*) AS n FROM public.\"+t).join(\" UNION ALL \")))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{const t=(await d1(d1Schema)).filter(t=>t.type===\"table\"&&!/_fts|^_cf/.test(t.name));console.log(await d1(t.map(({name})=>\"SELECT ''\"+name+\"'' AS name,count(*) AS n FROM \"+name).join(\" UNION ALL \")))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          1
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log((await cf(\"/storage/kv/namespaces\")).result.filter(x=>x.id===\"d73ab8e68ec8401192a7c00a48764f97\").length);console.log((await cf(\"/storage/kv/namespaces/d73ab8e68ec8401192a7c00a48764f97/keys?limit=1000\")).result.length)}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "rg -n 'BOOKS_R2|MAIN_R2|SEARCH_KV' src/worker/tadabbur worker/index.js --max-columns 160 | Select-Object -First 50",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 counts",
+          1
+        ]
+      ]
+    },
+    {
+      "step": "Local snapshot verified. Captured R2 list of 3,852 objects (2,057,451,382 bytes), D1 schema and counts including 84,134 translations, 47,805 names, and 36 Supabase table counts. Confirmed live tracks → books ON DELETE SET NULL.",
+      "files": [
+        "scripts/tadabbur-v2/source-access.mjs",
+        "scripts/tadabbur-v2/backup.mjs",
+        "scripts/tadabbur-v2/verify_backup.py",
+        "archive/{repo/**,local.json,d1-schema.json,d1-counts.json,pg-counts.json,r2.json,objects/**,pages/**,supabase/**,private/**}"
+      ],
+      "commands": [
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 pgCounts",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 inventory",
+          0
+        ],
+        [
+          "python -c \"import json,collections;items=json.load(open('backups/tadabbur-archive-20261218-211034/r2.json'));print(collections.Counter(i['Key'].split('/')[-1].split('.')[-1] for i in items).most_common(12));print(collections.Counter('/'.join(i['Key'].split('/')[:2]) for i in items).most_common(16));print(max(i['Size'] for i in items));print([t['name'] for t in json.load(open('backups/tadabbur-archive-20261218-211034/d1-schema.json')) if t['type']=='table'])\"",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log(await pg(\"SELECT table_name,string_agg(column_name,'','' order by ordinal_position) cols FROM information_schema.columns where table_schema=''public'' and table_name in (''books'',''authors'',''quran_verses'') group by table_name\")); console.log(await pg(\"SELECT split_part(pdf_url,''/'',3) as host,count(*) n FROM public.books group by 1 order by 2 desc limit 10\").then(rs=>rs.map(r=>[r.host.match(/^[a-zA-Z.0-9-]+$/)?.[0],r.n])))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          1
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{for (let t of [\"hadith_entries\",\"hadith_fts\",\"hadith_fts_data\",\"hadith_fts_idx\",\"d1_migrations\",\"_cf_KV\"])try{console.log(t,await d1(\"SELECT count(*) n from \"+t))}catch(e){console.log(t,reason(e))}}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "rg -n -i 'references (public\\.)?(books|authors|quran_verses)|quran_verses' supabase scripts src -g '!*.json' --max-columns 140 | Select-Object -First 30",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 postgres",
+          1
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 counts",
+          1
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/source-access.mjs discover",
+          1
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local scripts/tadabbur-v2/backup.mjs backups/tadabbur-archive-20261218-211034 counts",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log((await pg(\"SELECT count(*) n FROM public.books\")));}catch(e){console.log(reason(e));process.exitCode=1}'",
+          1
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/objects | Measure-Object -Sum Length",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{const k=process.env.SUPABASE_SERVICE_ROLE_KEY;for(let t of [''books'',''quran_verses'']) {const r=await fetch(process.env.SUPABASE_URL+''/rest/v1/''+t+''?select=*&limit=20'',{headers:{apikey:k,Authorization:''Bearer ''+k},signal:AbortSignal.timeout(30000)});const a=await r.json();console.log(t,r.status,Array.isArray(a)?a.length:a.code)}}catch(e){console.log(reason(e));process.exitCode=1}'",
+          1
+        ],
+        [
+          "python -c \"import json,hashlib,pathlib;d=pathlib.Path('backups/tadabbur-archive-20261218-211034');items=json.load(open(d/'r2.json'));print([(i,k['Size']) for i,k in enumerate(items[:90]) if not (d/'objects'/hashlib.sha256(k['Key'].encode()).hexdigest()).exists()][:20]);print(len(list((d/'objects').glob('*.json'))))\"",
+          0
+        ],
+        [
+          "python scripts/tadabbur-v2/verify_backup.py backups/tadabbur-archive-20261218-211034 local",
+          1
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/pages,backups/tadabbur-archive-20261218-211034/objects | Group-Object DirectoryName | ForEach-Object { $_.Group | Measure-Object -Sum Length }",
+          0
+        ],
+        [
+          "Get-ChildItem backups/tadabbur-archive-20261218-211034/supabase | Where-Object Length -gt 2 | Select-Object Name,Length",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{const k=process.env.SUPABASE_SERVICE_ROLE_KEY;const r=await fetch(process.env.SUPABASE_URL+''/rest/v1/books?select=*&limit=50'',{headers:{apikey:k,Authorization:''Bearer ''+k},signal:AbortSignal.timeout(35000)});const a=await r.json();console.log(r.status,Array.isArray(a)?a.length:a.code)}catch(e){console.log(reason(e));process.exitCode=1}'",
+          1
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log(await pg(\"SELECT 1 AS ok\"))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "python -c \"import re,pathlib; print([(f.as_posix(),len(re.findall(rb'eyJ[\\w-]+\\.[\\w-]+\\.[\\w-]+',f.read_bytes()))) for d in ['scripts','src/modules/tadabbur','src/worker','worker','docs/tadabbur'] for f in pathlib.Path(d).rglob('*') if f.is_file() and b'eyJ' in f.read_bytes()][:40])\"",
+          0
+        ],
+        [
+          "python scripts/tadabbur-v2/verify_backup.py backups/tadabbur-archive-20261218-211034 local",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{const rows=await pg(\"SELECT * FROM public.books ORDER BY id LIMIT 200\");console.log(rows.length)}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log(await pg(\"SELECT conrelid::regclass as relation, confrelid::regclass as target, confdeltype as on_delete FROM pg_constraint WHERE confrelid IN (''public.books''::regclass, ''public.authors''::regclass,''public.quran_verses''::regclass)\"))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log(await pg(\"SELECT state, wait_event_type,wait_event,count(*) AS n FROM pg_stat_activity WHERE datname=current_database() GROUP BY 1,2,3\"));}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ],
+        [
+          "node --env-file=.env --env-file=.env.local --input-type=module -e 'import {cf,d1,pg,reason,publicTables,d1Schema} from \"./scripts/tadabbur-v2/source-access.mjs\";try{console.log(await pg(\"SELECT count(*) AS n FROM pg_locks WHERE relation=''public.books''::regclass AND NOT granted\"))}catch(e){console.log(reason(e));process.exitCode=1}'",
+          0
+        ]
+      ]
+    }
+  ]
+}
