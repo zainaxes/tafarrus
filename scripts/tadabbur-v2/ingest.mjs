@@ -3,6 +3,8 @@ import { sources, masail } from './archive.mjs';
 import { quran, ibadah, halal } from './packs.mjs';
 import { catalog } from './catalog.mjs';
 import { verifyAll } from './verify-aeon.mjs';
+import { addEdition, editionInput } from './edition.mjs';
+import { rehearse } from './edition-rehearsal.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -37,12 +39,15 @@ async function load(db, table, rows, keys) {
 
 await run(async db => {
   if (mode==='verify-all') return verifyAll(db);
+  if (mode==='test-edition' && !apply) return rehearse(db,load);
   const work = {sources,masail,quran,ibadah,halal};
-  if (!Object.hasOwn(work,mode) && !['catalog','passports'].includes(mode)) throw Error();
+  if (!Object.hasOwn(work,mode) && !['catalog','passports','edition'].includes(mode)) throw Error();
   const data = Object.hasOwn(work,mode)?work[mode]():null;
   await db.query('BEGIN');
   try {
-    if (mode==='passports') {
+    if (mode==='edition') {
+      await addEdition(db,editionInput(process.argv[3],process.argv[4]),load);
+    } else if (mode==='passports') {
       await db.query(readFileSync(new URL('../aeon-migration/004_tadabbur.sql',import.meta.url),'utf8'));
       // The database can only attest to the bytes. Editorial review and rights are independent.
       const proof = await db.query(`INSERT INTO tadabbur.verification_passports

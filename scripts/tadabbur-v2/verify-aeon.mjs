@@ -13,8 +13,9 @@ export async function verifyAll(db) {
   const [{total,artifacts,fixtures}] = await query(`SELECT count(*)::int total,
     count(sha256)::int artifacts,count(*) FILTER(WHERE source_id LIKE 'quran/core/%' AND quarantined)::int fixtures
     FROM tadabbur.sources`);
-  assert.equal(total,sources().length);
-  assert.equal(artifacts,3852);
+  const [{additional}] = await query("SELECT count(*)::int additional FROM tadabbur.sources WHERE provenance->>'ingestion'='localized-edition'");
+  assert.equal(total,sources().length+additional);
+  assert.equal(artifacts,3852+additional);
   assert.equal(fixtures,114);
   await checkHadith(db);
   const proof = await query(`SELECT domain,count(*)::int n,count(distinct canonical_id)::int ids,
@@ -22,7 +23,9 @@ export async function verifyAll(db) {
       encode(sha256(convert_to(string_agg(k,chr(10) ORDER BY k COLLATE "C"),'UTF8')),'hex') AS digest
     FROM (SELECT domain, canonical_id, edition_id, canonical_id||'|'||edition_id||'|'||source_id||'|'||
       coalesce(encode(sha256(convert_to(body,'UTF8')),'hex'),content_sha256) AS k
-      FROM tadabbur.documents) t GROUP BY domain ORDER BY domain`);
+      FROM tadabbur.documents WHERE edition_id NOT IN (
+        SELECT edition_id FROM tadabbur.editions WHERE metadata->>'ingestion'='localized-edition'
+      )) t GROUP BY domain ORDER BY domain`);
   const counts = {name:47805,book:10793,hadith:84134};
   for (const [domain,n] of Object.entries(counts)) assert.equal(proof.find(r=>r.domain===domain)?.n,n);
   for (const get of [ibadah,halal,masail,quran]) {
@@ -34,16 +37,19 @@ export async function verifyAll(db) {
     console.log('Exact archive match',row.domain,docs.length);
   }
   const [checks] = await query(`SELECT
+    (SELECT count(*) FROM tadabbur.documents d JOIN tadabbur.editions e USING(edition_id)
+      WHERE e.metadata->>'ingestion'='localized-edition' AND (d.source_id IS DISTINCT FROM e.metadata->>'source_id'
+        OR d.content_sha256 IS DISTINCT FROM encode(sha256(convert_to(d.body,'UTF8')),'hex'))) AS invalid_additions,
     (SELECT count(*) FROM tadabbur.documents d LEFT JOIN tadabbur.verification_passports p
       USING(canonical_id,edition_id,content_sha256) WHERE p.canonical_id IS NULL) AS missing_passports,
     (SELECT count(*) FROM tadabbur.documents d JOIN tadabbur.sources s USING (source_id) WHERE s.quarantined) AS quarantined_links,
     (SELECT count(*) FROM tadabbur.entities e WHERE NOT EXISTS
       (SELECT 1 FROM tadabbur.documents d WHERE d.canonical_id=e.canonical_id)) AS orphans,
     (SELECT count(*) FROM tadabbur.documents d LEFT JOIN tadabbur.sources s ON s.source_id=d.locator->>'r2_key'
-      WHERE d.domain='masail' AND (s.sha256 IS NULL OR coalesce((d.locator->>'pdf_page_index')::int,0)<1)) AS invalid_pdf,
+      WHERE d.domain='masail' AND d.source_id LIKE 'tadabbur/masail/%' AND (s.sha256 IS NULL OR coalesce((d.locator->>'pdf_page_index')::int,0)<1)) AS invalid_pdf,
     (SELECT count(*) FROM tadabbur.documents d LEFT JOIN public.hadith_translations t
       ON t.canonical_id=d.locator->>'canonical_id' AND t.edition_id=d.edition_id
-      WHERE d.domain='hadith' AND (d.canonical_id IS DISTINCT FROM 'hadith:'||t.canonical_id OR
+      WHERE d.domain='hadith' AND d.source_id LIKE 'hadith/v1/live/packs/%' AND (d.canonical_id IS DISTINCT FROM 'hadith:'||t.canonical_id OR
         d.content_sha256 IS DISTINCT FROM encode(sha256(convert_to(t.text_display,'UTF8')),'hex'))) AS mismatched_hadith,
     (SELECT count(*) FROM tadabbur.documents d LEFT JOIN public.quran_verses v
       ON d.canonical_id='quran:'||v.verse_key WHERE d.edition_id='quran-uthmani'

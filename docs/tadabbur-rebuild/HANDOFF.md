@@ -1,8 +1,8 @@
 # Tadabbur rebuild
 
-## Aeon 6 — remaining application schemas
+## Aeon 7 — edition replay and final source audit
 
-**Next** Validate an additive edition import without changing live content and preserve scope in the handoff. Keep maintenance on and check the authorization path before a production switch.
+**Next** Read docs/tadabbur-rebuild/AEON.md. Run the read-only commands there. Next, test Supabase Auth lifecycle, account-scoped permissions, write endpoints and creator_analytics_daily mappings in staging. Keep the old stores and maintenance mode. Obtain rights and scholarly review evidence, verify the production Quran source and reconcile English 1:1 before activating any content release.
 
 Keep Supabase Auth and the old Supabase and D1 databases intact for rollback. The pre-migration reset plan is obsolete. Do not run legacy cleanup. Preserve the Worker maintenance setting until cutover checks pass.
 
@@ -18,7 +18,7 @@ Phase 0 **Local read-back passed** (`docs/tadabbur-rebuild/BACKUP_VERIFICATION.m
 - Master registry (`SOURCE_REGISTRY.json`): `2,589` source references (`registry_sha256: e4ed53221564e3deeadffc6c0c65ae0a1d9723f32b98db230f9c98dd63a1dd63`).
 - Vectorize: `65,984` Hadith IDs, `0` Masail IDs (`1024` dims cosine). Live drift check: **exact match**.
 
-- Shared `MAIN_R2` books retained by key and ETag (`220/220`). Reader follow-up needs real browser playback, Nastaleeq, verified multi-Ayah data, and v2 context endpoint for Sharh.
+- Shared `MAIN_R2` books retained by key and ETag (`220/220`). Real audio playback passed for 1:1. The context endpoint is implemented locally. Verify additional recitations, Nastaleeq and reviewed multi-Ayah data before release.
 
 ## Resume safely
 
@@ -69,5 +69,11 @@ Files and exact commands with exit codes are recorded in the matching state.json
 ### Aeon 6 — remaining application schemas
 
 Rehearsed then created and reopened all 20 missing empty non-Tadabbur tables. All 173 columns matched after mapping vector(1024) to constrained real arrays. RLS is enabled and no anonymous grants were added. Account lifecycle stays with Supabase Auth. Three Auth identities did not have a matching profile at source. All 34 populated Supabase tables (40,171 rows) matched counts in the final audit. The only absent public tables are the 33 empty legacy Tadabbur tables superseded by the private schema. The original Aeon 001 and 002 schema files are included for continuity. They were previously applied by Antigravity, and were not reapplied to the live target.
+
+Files and exact commands with exit codes are recorded in the matching state.json history entry.
+
+### Aeon 7 — edition replay and final source audit
+
+Added a generic localized edition importer with file, per-row SHA-256, existing identity and edition checks. Imported seven archived Urdu Al-Fatihah verses twice in one temporary transaction. The replay matched all seven and inserted zero extra documents. Bad file and entry hashes, unknown Ayahs and duplicate IDs were rejected. Confirmed no release and zero test editions after rollback. Final verify-all passed for all 336,022 documents and 336,022 passports. The final full comparison on 40,171 live source rows again found only the chart refresh timestamp mismatch. See AEON.md for the operating procedure and residual risks.
 
 Files and exact commands with exit codes are recorded in the matching state.json history entry.
