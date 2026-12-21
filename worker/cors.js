@@ -47,6 +47,7 @@ const PUBLIC_READ_PREFIXES = [
   '/api/mix',
   '/api/queue',
   '/api/events/batch',
+  '/api/social',
 ];
 
 export const CORS_ALLOW_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';

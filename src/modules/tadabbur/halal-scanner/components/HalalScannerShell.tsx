@@ -112,7 +112,7 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
     !historyOpen;
 
   return (
-    <div className="hs-shell" data-testid="halal-scanner-shell" data-lang={lang}>
+    <div className="hs-shell" data-testid="halal-scanner-shell" data-lang={lang} lang={lang} dir={isUrdu ? 'rtl' : 'ltr'}>
       <style>{HALAL_SCANNER_STYLES}</style>
 
       {/* Top Header: Compact Title + Shared EN | اردو Reading Toggle */}
@@ -123,14 +123,14 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
             dir={isUrdu ? 'rtl' : 'ltr'}
             lang={lang}
           >
-            {isUrdu ? 'حلال اسکینر اور بائیکاٹ چیک' : 'Halal & boycott'}
+            {isUrdu ? 'حلال اسکینر' : 'Halal Scanner'}
           </h1>
         </div>
 
         <div
           className="hs-lang-toggle"
           role="group"
-          aria-label="Reading Language"
+          aria-label="Scanner language" title="Scanner languages"
           data-testid="scanner-lang-toggle"
         >
           <button
@@ -1012,7 +1012,7 @@ const HALAL_SCANNER_STYLES = `
   width: 100%;
   aspect-ratio: 4 / 3;
   max-height: 420px;
-  background: #090A0A;
+  background: #0A0A0A;
   border: 1px solid var(--hs-border);
   border-radius: 12px;
   overflow: hidden;
@@ -1097,7 +1097,7 @@ const HALAL_SCANNER_STYLES = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(13, 14, 14, 0.78);
+  background: rgba(14, 14, 14, 0.78);
   color: #FFFFFF;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
@@ -1129,7 +1129,7 @@ const HALAL_SCANNER_STYLES = `
   transform: translateX(-50%);
   padding: 8px 16px;
   border-radius: 9999px;
-  background: rgba(13, 14, 14, 0.85);
+  background: rgba(14, 14, 14, 0.85);
   color: #FFFFFF;
   border: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 13px;

@@ -1,14 +1,11 @@
 /**
- * Taffarus Tadabbur — Classical Fiqh Book Reader Screen (Phase 5)
+ * Taffarus Tadabbur — Classical Fiqh Reader Screen
  *
- * Authentic printed-book jurisprudence reader inside `ClassicalBookShell` + `OrnamentalBookFrame`:
- *  - Strict single-row `ClassicalReaderTopBar`:
- *      1. Back (returns to Fiqh Topic Index)
- *      2. Topic Dropdown (switches among all 30 Fiqh topics cleanly)
- *      3. Bookmark toggle (persisted to `savedMasailVault`)
- *      4. `- A +` Font Size Pill + 3-dot Paper Theme Switcher
- *  - Dynamic viewport-fitted pagination with zero vertical scrollbars and zero border overflow
- *  - RTL Arabic/Urdu quotations, verified source citation, and one-tap Source PDF link
+ * Clean, full-flow scrollable jurisprudence reader (no boxed OrnamentalBookFrame
+ * and no mid-sentence pagination slicing):
+ *  - Single-row `ClassicalReaderTopBar` with Back, Topic Dropdown, Bookmark, `- A +`, & Theme Switcher
+ *  - Complete, untruncated rulings inside spacious minimalist cards
+ *  - Verified citation + one-tap Source PDF link + per-ruling bookmark
  *  - Silent Continue Reading sync (`saveUnifiedReadingPosition` + `saveContinueMasailAnchor`)
  */
 
@@ -17,20 +14,12 @@ import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   ClassicalBookShell,
-  ClassicalBottomPaginationBar,
-  ClassicalPageTransition,
   ClassicalReaderTopBar,
-  OrnamentalBookFrame,
-  useBookPageGestures,
-  useDynamicReaderPagination,
   useReaderFontScale,
   useReaderTheme,
-  type PageNavAction,
-  type PaginatedReaderEntry,
   type ReaderToggleControl,
 } from '../classical-engine';
 import { useLocalizedTadabburData } from '../localized/useLocalizedTadabburData';
-import { buildFiqhReaderItems } from '../phase5KnowledgeLogic';
 import {
   FALLBACK_MASAIL_ENTRIES,
   buildFallbackMasailCategories,
@@ -72,8 +61,8 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
 
   const [activeCategorySlug, setActiveCategorySlug] = useState<string>(initialCategorySlug);
   const [topicMenuOpen, setTopicMenuOpen] = useState<boolean>(false);
-  const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setActiveCategorySlug(initialCategorySlug);
@@ -81,6 +70,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
 
   useEffect(() => {
     masail.selectFilter(activeCategorySlug, null);
+    scrollRef.current?.scrollTo({ top: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeCategorySlug]);
 
@@ -119,259 +109,19 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
         map.set(item.id, item);
       }
     }
-    const list = Array.from(map.values());
-    if (list.length > 0) return list;
+    return Array.from(map.values());
+  }, [masail.results, activeCategory]);
 
-    // Synthesize authentic chapter-overview ruling entries from the 5 canonical subcategories
-    // whenever a live category has not yet synced detailed entries, so every topic opens cleanly
-    return activeCategory.subcategories.map((sub, idx) => ({
-      id: `${activeCategory.slug}::${sub.slug}`,
-      book_slug: 'bahar-e-shariat-en',
-      book_title_en: 'Bahar-e-Shariat',
-      book_title_ur: 'بہارِ شریعت',
-      book_author_en: 'Sadr-ush-Shariah Mufti Amjad Ali Azami',
-      book_author_ur: 'صدر الشریعہ مفتی امجد علی اعظمی رحمۃ اللہ علیہ',
-      book_priority: 1,
-      language: language === 'ur' ? 'ur' : 'en',
-      category_slug: activeCategory.slug,
-      subcategory_slug: sub.slug,
-      title_en: sub.label_en,
-      title_ur: sub.label_ur,
-      ruling_tag: 'Hanafi Jurisprudence',
-      short_answer_en: `Canonical Hanafi rulings on ${sub.label_en} under ${activeCategory.label_en}, compiled from Bahar-e-Shariat and classical Sunni jurisprudence.`,
-      short_answer_ur: `${activeCategory.label_ur} کے تحت "${sub.label_ur}" کے مستند حنفی شرعی احکام، بہارِ شریعت اور کتبِ فقہ سے ماخوذ۔`,
-      verbatim_text: `Chapter ${idx + 1}: ${sub.label_en}. Refer to Bahar-e-Shariat (${activeCategory.label_en}) for detailed conditions, exceptions, and primary citations.`,
-      conditions: [],
-      user_questions_text: `${sub.label_en} ${sub.label_ur}`,
-      is_essential: activeCategory.is_essential_topic,
-      pdf_ref: { volume: 1, part: 1, printed_page: 1 },
-      ocr_confidence: 1,
-      verification_status: 'published',
-      content_sha256: null,
-      updated_at: 0,
-    }));
-  }, [masail.results, activeCategory, language]);
+  // Smoothly scroll to focused ruling when linked from search
+  useEffect(() => {
+    if (!focusMaslaId) return;
+    const el = document.querySelector(`[data-testid="fiqh-ruling-block-${focusMaslaId}"]`);
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [focusMaslaId, topicEntries.length]);
 
-  const readerItems = useMemo(
-    () => buildFiqhReaderItems(topicEntries, language, localized.pack),
-    [topicEntries, language, localized.pack]
-  );
-
-  const initialAnchorId = focusMaslaId ? `fiqh:${focusMaslaId}` : undefined;
-
-  const renderRulingItem = useCallback(
-    (entry: PaginatedReaderEntry<{ entry: MasailEntry; index: number }>) => {
-      const { entry: masla, index } = entry.item.data;
-      const resolved = localized.resolveFiqhRuling(masla);
-      const displayAnswer =
-        entry.segmentCount > 1 && entry.segmentTranslation !== undefined
-          ? entry.segmentTranslation
-          : resolved.shortAnswer;
-      const displayVerbatim =
-        entry.segmentCount > 1 && entry.segmentText !== undefined
-          ? entry.segmentText
-          : resolved.verbatimText;
-      const isFirstSegment = entry.segmentIndex === 0;
-      const citation = formatMasailCitationLabel(masla);
-      const showArabicOrUrduQuote =
-        isFirstSegment &&
-        language !== 'ur' &&
-        Boolean(masla.title_ur || masla.short_answer_ur);
-
-      return (
-        <article
-          data-testid={`fiqh-ruling-block-${masla.id}`}
-          style={{
-            paddingBottom: 16,
-            marginBottom: 16,
-            borderBottom: '1px solid var(--paper-border-secondary)',
-          }}
-        >
-          {isFirstSegment ? (
-            <header
-              style={{
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                gap: 8,
-                marginBottom: 8,
-              }}
-            >
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: Math.max(15, Math.round(fontScale.metrics.translationPx * 1.08)),
-                  fontWeight: 600,
-                  color: 'var(--paper-ink)',
-                  lineHeight: 1.4,
-                }}
-              >
-                <span style={{ color: 'var(--paper-accent)', marginInlineEnd: 8, fontVariantNumeric: 'tabular-nums' }}>
-                  {formatNumber(index)}.
-                </span>
-                {resolved.title}
-              </h2>
-              {masla.ruling_tag ? (
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 600,
-                    color: 'var(--paper-accent)',
-                    border: '1px solid var(--paper-border-secondary)',
-                    backgroundColor: 'var(--paper-surface)',
-                    padding: '2px 8px',
-                    borderRadius: 4,
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0,
-                  }}
-                >
-                  {formatRulingLabel(masla.ruling_tag)}
-                </span>
-              ) : null}
-            </header>
-          ) : null}
-
-          {displayAnswer ? (
-            <p
-              style={{
-                margin: '0 0 8px 0',
-                fontSize: fontScale.metrics.translationPx,
-                lineHeight: fontScale.metrics.translationLineHeight,
-                color: 'var(--paper-ink)',
-                textAlign: 'justify',
-              }}
-            >
-              {displayAnswer}
-            </p>
-          ) : null}
-
-          {showArabicOrUrduQuote && masla.short_answer_ur ? (
-            <blockquote
-              dir="rtl"
-              style={{
-                margin: '8px 0 8px 0',
-                padding: '8px 12px',
-                borderInlineStart: '2px solid var(--paper-accent)',
-                backgroundColor: 'var(--paper-surface)',
-                fontFamily: ARABIC_BOOK_FONT,
-                fontSize: Math.max(15, Math.round(fontScale.metrics.arabicPx * 0.78)),
-                lineHeight: 1.8,
-                color: 'var(--paper-ink)',
-              }}
-            >
-              {masla.short_answer_ur}
-            </blockquote>
-          ) : null}
-
-          {displayVerbatim && displayVerbatim !== displayAnswer ? (
-            <p
-              style={{
-                margin: '0 0 8px 0',
-                fontSize: Math.max(12.5, fontScale.metrics.translationPx - 1),
-                lineHeight: 1.6,
-                color: 'var(--paper-ink-muted)',
-                textAlign: 'justify',
-              }}
-            >
-              {displayVerbatim}
-            </p>
-          ) : null}
-
-          {isFirstSegment && masla.conditions && masla.conditions.length > 0 ? (
-            <div style={{ margin: '8px 0 8px 0' }}>
-              <div
-                style={{
-                  fontSize: 11,
-                  fontWeight: 600,
-                  color: 'var(--paper-ink-muted)',
-                  marginBottom: 4,
-                }}
-              >
-                {dict.conditions}:
-              </div>
-              <ul
-                style={{
-                  margin: 0,
-                  paddingInlineStart: 16,
-                  fontSize: Math.max(12, fontScale.metrics.translationPx - 1.5),
-                  lineHeight: 1.55,
-                  color: 'var(--paper-ink-muted)',
-                }}
-              >
-                {masla.conditions.map((cond, cIdx) => (
-                  <li key={`${masla.id}-cond-${cIdx}`}>{cond}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          {entry.segmentIndex === entry.segmentCount - 1 ? (
-            <footer
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: 8,
-                marginTop: 8,
-                fontSize: 12,
-                color: 'var(--paper-ink-muted)',
-              }}
-            >
-              <span>
-                {dict.reference}: {citation}
-              </span>
-              {onOpenPdfViewer && !masla.id.includes('::') ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenPdfViewer(
-                      buildMasailPdfViewerRelativeUrl(
-                        masla,
-                        `/tadabbur/fiqh/${encodeURIComponent(activeCategory.slug)}`
-                      )
-                    )
-                  }
-                  style={{
-                    border: 'none',
-                    background: 'transparent',
-                    color: 'var(--paper-accent)',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    padding: 0,
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  {dict.openSourcePdf}
-                </button>
-              ) : null}
-            </footer>
-          ) : null}
-        </article>
-      );
-    },
-    [
-      localized,
-      fontScale.metrics,
-      language,
-      formatNumber,
-      dict.conditions,
-      dict.reference,
-      dict.openSourcePdf,
-      onOpenPdfViewer,
-      activeCategory.slug,
-    ]
-  );
-
-  const pagination = useDynamicReaderPagination<{ entry: MasailEntry; index: number }>({
-    items: readerItems,
-    renderItem: renderRulingItem,
-    layoutKey: `fiqh::${activeCategory.slug}::${language}::${fontScale.step}`,
-    initialAnchorId,
-  });
-
-  const activeFirstEntry = pagination.currentPageData?.entries[0]?.item.data.entry;
+  const activeFirstEntry = topicEntries[0];
   const activeTopicTitle = localized.resolveFiqhCategory(activeCategory);
 
   // Silent Continue Reading sync
@@ -388,33 +138,34 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
       title: activeTopicTitle,
       subtitle: resolved.title,
       route: `/tadabbur/fiqh/${encodeURIComponent(activeCategory.slug)}`,
-      pageNumber: pagination.currentPage,
+      pageNumber: 1,
       itemId: activeFirstEntry.id,
     });
-  }, [
-    activeFirstEntry,
-    activeTopicTitle,
-    activeCategory.slug,
-    pagination.currentPage,
-    localized,
-  ]);
+  }, [activeFirstEntry, activeTopicTitle, activeCategory.slug, localized]);
 
   const isBookmarked = activeFirstEntry ? savedMasail.isSaved(activeFirstEntry.id) : false;
 
-  const handleToggleBookmark = useCallback(() => {
+  const handleToggleBookmarkEntry = useCallback(
+    (masla: MasailEntry) => {
+      const resolved = localized.resolveFiqhRuling(masla);
+      savedMasail.toggleSave({
+        id: masla.id,
+        title: resolved.title,
+        shortAnswer: resolved.shortAnswer,
+        categorySlug: activeCategory.slug,
+        categoryLabel: activeTopicTitle,
+        subcategorySlug: masla.subcategory_slug,
+        subcategoryLabel: masla.subcategory_slug,
+        citationLabel: formatMasailCitationLabel(masla),
+      });
+    },
+    [localized, savedMasail, activeCategory.slug, activeTopicTitle]
+  );
+
+  const handleToggleTopBookmark = useCallback(() => {
     if (!activeFirstEntry) return;
-    const resolved = localized.resolveFiqhRuling(activeFirstEntry);
-    savedMasail.toggleSave({
-      id: activeFirstEntry.id,
-      title: resolved.title,
-      shortAnswer: resolved.shortAnswer,
-      categorySlug: activeCategory.slug,
-      categoryLabel: activeTopicTitle,
-      subcategorySlug: activeFirstEntry.subcategory_slug,
-      subcategoryLabel: activeFirstEntry.subcategory_slug,
-      citationLabel: formatMasailCitationLabel(activeFirstEntry),
-    });
-  }, [activeFirstEntry, localized, savedMasail, activeCategory.slug, activeTopicTitle]);
+    handleToggleBookmarkEntry(activeFirstEntry);
+  }, [activeFirstEntry, handleToggleBookmarkEntry]);
 
   const toggles = useMemo<ReaderToggleControl[]>(
     () => [
@@ -422,36 +173,12 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
         id: 'bookmark',
         label: dict.bookmark,
         active: isBookmarked,
-        onToggle: handleToggleBookmark,
+        onToggle: handleToggleTopBookmark,
         testId: 'fiqh-reader-bookmark-toggle',
       },
     ],
-    [dict.bookmark, isBookmarked, handleToggleBookmark]
+    [dict.bookmark, isBookmarked, handleToggleTopBookmark]
   );
-
-  const handleNextPage = useCallback(() => {
-    setTurnDirection('next');
-    pagination.nextPage();
-  }, [pagination]);
-
-  const handlePrevPage = useCallback(() => {
-    setTurnDirection('prev');
-    pagination.prevPage();
-  }, [pagination]);
-
-  const handleJumpPage = useCallback(
-    (p: number) => {
-      setTurnDirection(p >= pagination.currentPage ? 'next' : 'prev');
-      pagination.goToPage(p);
-    },
-    [pagination]
-  );
-
-  const gestures = useBookPageGestures({
-    readingDirection: dir,
-    onPrevPage: handlePrevPage,
-    onNextPage: handleNextPage,
-  });
 
   const topicSelector = (
     <div ref={menuRef} style={{ position: 'relative', maxWidth: '100%' }}>
@@ -462,15 +189,13 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
         aria-expanded={topicMenuOpen}
         onClick={() => setTopicMenuOpen((v) => !v)}
         style={{
-          height: 34,
+          height: 36,
           maxWidth: '100%',
           paddingInline: 12,
-          borderRadius: 6,
-          border: topicMenuOpen
-            ? '1px solid var(--paper-accent)'
-            : '1px solid var(--paper-border-secondary)',
-          backgroundColor: 'var(--paper-surface)',
-          color: 'var(--paper-ink)',
+          borderRadius: 8,
+          border: 'none',
+          backgroundColor: 'var(--taffarus-bg-elevated, var(--paper-surface))',
+          color: 'var(--taffarus-text-heading, var(--paper-ink))',
           fontSize: 13,
           fontWeight: 600,
           fontFamily: 'inherit',
@@ -486,7 +211,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {activeTopicTitle}
         </span>
-        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75, flexShrink: 0 }}>
+        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.72, flexShrink: 0 }}>
           ▾
         </span>
       </button>
@@ -505,8 +230,8 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
             maxHeight: 360,
             overflowY: 'auto',
             overscrollBehavior: 'contain',
-            padding: 8,
-            borderRadius: 8,
+            padding: 6,
+            borderRadius: 10,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
             boxShadow: ENCORE.shadowMd,
@@ -532,11 +257,9 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                 }}
                 style={{
                   width: '100%',
-                  padding: '8px 12px',
+                  padding: '8px 10px',
                   borderRadius: 6,
-                  border: selected
-                    ? '1px solid var(--paper-accent)'
-                    : '1px solid transparent',
+                  border: 'none',
                   backgroundColor: selected ? 'var(--paper-highlight)' : 'transparent',
                   color: selected ? 'var(--paper-accent)' : 'var(--paper-ink)',
                   fontSize: 13,
@@ -549,7 +272,9 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                   gap: 8,
                 }}
               >
-                <span style={{ opacity: 0.65, fontSize: 11, fontVariantNumeric: 'tabular-nums' }}>{formatNumber(idx + 1)}.</span>
+                <span style={{ opacity: 0.55, fontSize: 11, fontVariantNumeric: 'tabular-nums', minWidth: 18 }}>
+                  {formatNumber(idx + 1)}
+                </span>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {localized.resolveFiqhCategory(cat)}
                 </span>
@@ -580,41 +305,291 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
           onSelectPaperTheme={setPaperTheme}
         />
       }
-      bottomBar={
-        <ClassicalBottomPaginationBar
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          readingDirection={dir}
-          onPrevPage={handlePrevPage}
-          onNextPage={handleNextPage}
-          onGoToPage={handleJumpPage}
-          testId="fiqh-reader-pagination"
-        />
-      }
+      bottomBar={null}
     >
-      <OrnamentalBookFrame
-        contentContainerRef={pagination.containerRef}
-        canvasTouchHandlers={gestures.touchHandlers}
-        readingDirection={dir}
-        testId="fiqh-reader-frame"
-        headerStart={activeTopicTitle}
-        headerEnd={`${formatNumber(topicEntries.length)} ${dict.rulings}`}
+      <div
+        ref={scrollRef}
+        data-testid="fiqh-reader-frame"
+        dir={dir}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          padding: '20px clamp(16px, 3vw, 28px) 48px',
+          boxSizing: 'border-box',
+        }}
       >
-        {pagination.measureHost}
-        <ClassicalPageTransition
-          pageKey={`fiqh-pg-${activeCategory.slug}-${pagination.currentPage}`}
-          readingDirection={dir}
-          turnDirection={turnDirection}
+        <div
+          data-testid="fiqh-reader-page-content"
+          style={{
+            maxWidth: 820,
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+          }}
         >
-          <div data-testid="fiqh-reader-page-content">
-            {(pagination.currentPageData?.entries ?? []).map((entry) => (
-              <React.Fragment key={entry.instanceKey}>
-                {renderRulingItem(entry)}
-              </React.Fragment>
-            ))}
+          {/* Minimalist Topic Heading */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              gap: 12,
+              paddingBottom: 4,
+            }}
+          >
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 26,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                lineHeight: 1.25,
+              }}
+            >
+              {activeTopicTitle}
+            </h1>
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                fontVariantNumeric: 'tabular-nums',
+                flexShrink: 0,
+              }}
+            >
+              {masail.loading && topicEntries.length === 0 ? '…' : formatNumber(topicEntries.length)}
+            </span>
           </div>
-        </ClassicalPageTransition>
-      </OrnamentalBookFrame>
+
+          {topicEntries.length === 0 ? (
+            <p
+              role="status"
+              style={{
+                margin: '48px 0',
+                textAlign: 'center',
+                fontSize: 14,
+                color: 'var(--paper-ink-muted)',
+              }}
+            >
+              {masail.loading
+                ? dict.loading
+                : language === 'ur'
+                  ? 'اس باب کے لیے فی الحال کوئی مسئلہ دستیاب نہیں۔'
+                  : language === 'ar'
+                    ? 'لا توجد مسائل متاحة في هذا الباب حاليًا.'
+                    : 'No rulings available for this topic yet.'}
+            </p>
+          ) : (
+            topicEntries.map((masla, idx) => {
+              const resolved = localized.resolveFiqhRuling(masla);
+              const citation = formatMasailCitationLabel(masla);
+              const showUrduQuote =
+                language !== 'ur' && Boolean(masla.short_answer_ur);
+              const hasDistinctVerbatim =
+                Boolean(resolved.verbatimText) &&
+                resolved.verbatimText.trim() !== resolved.shortAnswer.trim();
+              const isSaved = savedMasail.isSaved(masla.id);
+              const isFocused = focusMaslaId === masla.id;
+
+              return (
+                <article
+                  key={masla.id}
+                  data-testid={`fiqh-ruling-block-${masla.id}`}
+                  style={{
+                    padding: '20px clamp(16px, 2.5vw, 24px)',
+                    borderRadius: 14,
+                    backgroundColor: 'var(--taffarus-bg-editorial, var(--paper-surface))',
+                    border: isFocused
+                      ? '1px solid var(--paper-accent)'
+                      : '1px solid transparent',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                  }}
+                >
+                  <header
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                    }}
+                  >
+                    <h2
+                      style={{
+                        margin: 0,
+                        fontSize: Math.max(16, Math.round(fontScale.metrics.translationPx * 1.1)),
+                        fontWeight: 600,
+                        color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                          marginInlineEnd: 8,
+                          fontVariantNumeric: 'tabular-nums',
+                          fontWeight: 500,
+                        }}
+                      >
+                        {formatNumber(idx + 1)}.
+                      </span>
+                      {resolved.title}
+                    </h2>
+                    {masla.ruling_tag ? (
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 600,
+                          color: 'var(--taffarus-text-secondary, var(--paper-accent))',
+                          backgroundColor: 'var(--taffarus-bg-charcoal, var(--paper-surface-elevated))',
+                          padding: '4px 10px',
+                          borderRadius: 9999,
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {formatRulingLabel(masla.ruling_tag)}
+                      </span>
+                    ) : null}
+                  </header>
+
+                  {resolved.shortAnswer ? (
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: fontScale.metrics.translationPx,
+                        lineHeight: fontScale.metrics.translationLineHeight,
+                        color: 'var(--taffarus-text-primary, var(--paper-ink))',
+                      }}
+                    >
+                      {resolved.shortAnswer}
+                    </p>
+                  ) : null}
+
+                  {showUrduQuote ? (
+                    <blockquote
+                      dir="rtl"
+                      style={{
+                        margin: 0,
+                        padding: '10px 14px',
+                        borderInlineStart: '2px solid var(--paper-accent)',
+                        backgroundColor: 'var(--taffarus-bg-charcoal, rgba(255,255,255,0.03))',
+                        borderRadius: '0 8px 8px 0',
+                        fontFamily: ARABIC_BOOK_FONT,
+                        fontSize: Math.max(16, Math.round(fontScale.metrics.arabicPx * 0.82)),
+                        lineHeight: 1.9,
+                        color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                      }}
+                    >
+                      {masla.short_answer_ur}
+                    </blockquote>
+                  ) : null}
+
+                  {hasDistinctVerbatim ? (
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: Math.max(13, fontScale.metrics.translationPx - 0.5),
+                        lineHeight: 1.65,
+                        color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                      }}
+                    >
+                      {resolved.verbatimText}
+                    </p>
+                  ) : null}
+
+                  {masla.conditions && masla.conditions.length > 0 ? (
+                    <ul
+                      style={{
+                        margin: 0,
+                        paddingInlineStart: 18,
+                        fontSize: Math.max(13, fontScale.metrics.translationPx - 1),
+                        lineHeight: 1.6,
+                        color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 4,
+                      }}
+                    >
+                      {masla.conditions.map((cond, cIdx) => (
+                        <li key={`${masla.id}-cond-${cIdx}`}>{cond}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+
+                  <footer
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: 10,
+                      paddingTop: 8,
+                      borderTop: '1px solid var(--paper-border-secondary)',
+                      fontSize: 12,
+                      color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                    }}
+                  >
+                    <span>{citation}</span>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 14 }}>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleBookmarkEntry(masla)}
+                        aria-pressed={isSaved}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          color: isSaved
+                            ? 'var(--paper-accent)'
+                            : 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                          fontSize: 12,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          padding: 0,
+                          fontFamily: 'inherit',
+                        }}
+                      >
+                        {isSaved ? `★ ${dict.bookmark}` : dict.bookmark}
+                      </button>
+                      {onOpenPdfViewer && !masla.id.includes('::') ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onOpenPdfViewer(
+                              buildMasailPdfViewerRelativeUrl(
+                                masla,
+                                `/tadabbur/fiqh/${encodeURIComponent(activeCategory.slug)}`
+                              )
+                            )
+                          }
+                          style={{
+                            border: 'none',
+                            background: 'transparent',
+                            color: 'var(--paper-accent)',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            padding: 0,
+                            fontFamily: 'inherit',
+                          }}
+                        >
+                          {dict.openSourcePdf}
+                        </button>
+                      ) : null}
+                    </div>
+                  </footer>
+                </article>
+              );
+            })
+          )}
+        </div>
+      </div>
     </ClassicalBookShell>
   );
 };

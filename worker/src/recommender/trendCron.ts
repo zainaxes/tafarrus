@@ -1,3 +1,4 @@
+import { databaseFetch } from '../../aeonRest.js';
 import { EnvLike } from './routes';
 import { getHijriContext, l2Normalize } from './ranker';
 
@@ -13,7 +14,7 @@ async function sbRest(env: EnvLike, path: string, init: RequestInit = {}): Promi
   headers.set('apikey', env.SUPABASE_SERVICE_ROLE_KEY || '');
   headers.set('Authorization', `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY || ''}`);
   if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  return fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers });
+  return databaseFetch(env, `${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers });
 }
 
 export async function runTrendAndMaintenanceCron(env: EnvLike, cronExpr = ''): Promise<void> {
@@ -126,9 +127,14 @@ export async function runTrendAndMaintenanceCron(env: EnvLike, cronExpr = ''): P
     });
 
     for (const id of matchedIds) {
-      await sbRest(env, `tracks?id=eq.${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ trend_score: Math.min(100, Math.round(meta.velocity)) }),
+      await sbRest(env, 'track_rec_metadata?on_conflict=track_id', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({
+          track_id: id,
+          trend_score: Math.min(100, Math.round(meta.velocity)),
+          updated_at: now.toISOString(),
+        }),
       });
     }
   }

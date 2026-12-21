@@ -9,10 +9,10 @@ export const RADIO_CARD_PALETTE: string[] = [
   LAWAIH_TOKENS.bgEditorial, // Deep Ceramic Teal
   LAWAIH_TOKENS.bgElevated, // Deep Slate Teal
   LAWAIH_TOKENS.bgCharcoal, // Dull Matte Charcoal
-  '#1A2B2B', // Muted Lagoon Teal
-  '#1B252B', // Deep Nocturne Slate
-  '#212726', // Charcoal Pine
-  '#26231F', // Smoked Umber
+  '#272727', // Muted Lagoon Teal
+  '#232323', // Deep Nocturne Slate
+  '#262626', // Charcoal Pine
+  '#232323', // Smoked Umber
 ];
 
 export const RADIO_CARD_ACCENTS: string[] = [

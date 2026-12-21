@@ -78,7 +78,7 @@ function main(options = {}) {
   ].join('\n');
 
   try {
-    execFileSync('python3', ['-c', pyScript, distDir, zipPath], {
+    execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', pyScript, distDir, zipPath], {
       cwd: ROOT,
       stdio: 'inherit',
     });

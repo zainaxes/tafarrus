@@ -30,9 +30,9 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
           style={{
             backgroundColor: palette.surface1,
             border: `1px solid ${palette.border}`,
-            borderRadius: 8,
-            padding: 16,
-            minHeight: 180,
+            borderRadius: 10,
+            padding: 18,
+            minHeight: 160,
           }}
         />
       );
@@ -45,8 +45,8 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
           style={{
             backgroundColor: palette.surface1,
             border: `1px solid ${palette.border}`,
-            borderRadius: 8,
-            padding: 16,
+            borderRadius: 10,
+            padding: 18,
           }}
         >
           <div style={{ fontSize: 13, fontWeight: 600, color: palette.textPrimary, marginBottom: 8 }}>
@@ -96,8 +96,8 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
         style={{
           backgroundColor: palette.surface1,
           border: `1px solid ${palette.border}`,
-          borderRadius: 8,
-          padding: 16,
+          borderRadius: 10,
+          padding: 18,
           display: 'flex',
           flexDirection: 'column',
           gap: 12,

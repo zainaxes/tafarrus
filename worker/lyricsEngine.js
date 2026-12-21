@@ -1,3 +1,4 @@
+import { databaseFetch } from './aeonRest.js';
 /**
  * Taffarus v2 Lyrics & Multi-Language Translation Engine (Zero Paid Infrastructure)
  *
@@ -351,7 +352,7 @@ async function querySupabaseService(env, deps, path, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(`${url}/rest/v1/${path}`, {
+    const res = await databaseFetch(env, `${url}/rest/v1/${path}`, {
       method: options.method || 'GET',
       headers: {
         apikey: serviceKey,

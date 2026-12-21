@@ -62,13 +62,13 @@ function makeMockAyah(surah: number, ayah: number, text: string): AyahRecord {
 }
 
 test('Design system tokens strictly match the monochrome light and dark themes', () => {
-  assert.equal(TADABBUR_PALETTE.dark.bg, '#0F0F10');
-  assert.equal(TADABBUR_PALETTE.dark.surface, '#18181A');
-  assert.equal(TADABBUR_PALETTE.dark.accent, '#F4F4F5');
-  assert.equal(TADABBUR_PALETTE.light.bg, '#F4F4F2');
+  assert.equal(TADABBUR_PALETTE.dark.bg, '#0F0F0F');
+  assert.equal(TADABBUR_PALETTE.dark.surface, '#181818');
+  assert.equal(TADABBUR_PALETTE.dark.accent, '#F5F5F5');
+  assert.equal(TADABBUR_PALETTE.light.bg, '#F5F5F5');
   assert.equal(TADABBUR_PALETTE.light.surface, '#FFFFFF');
-  assert.equal(TADABBUR_PALETTE.light.text, '#111111');
-  assert.equal(TADABBUR_PALETTE.light.accent, '#111111');
+  assert.equal(TADABBUR_PALETTE.light.text, '#121212');
+  assert.equal(TADABBUR_PALETTE.light.accent, '#121212');
 });
 
 test('Mushaf pagination splits Surahs into balanced single pages and navigates across Surah boundaries', () => {

@@ -7,20 +7,20 @@ export default {
   white: '#ffffff',
   blackBlur: '#161616',
 
-  // Taffarus light-mode-first monochrome palette (synced with src/theme/tokens.ts)
-  blackBg: '#F4F4F2',
-  surfaceCard: '#ECECE8',
+  // Taffarus strictly monochrome grayscale palette (synced with src/theme/tokens.ts)
+  blackBg: '#F5F5F5',
+  surfaceCard: '#EBEBEB',
   surfaceElevated: '#FFFFFF',
-  surfaceHighlight: '#E4E4DF',
+  surfaceHighlight: '#E0E0E0',
   transparent: 'transparent',
-  brandPrimary: '#111111',
-  brandEmerald: '#111111',
-  goldAccent: '#4A4A4D',
-  grey: '#E4E4DF',
-  greyInactive: '#717176',
-  greyLight: '#111111',
-  greySwitchBorder: 'rgba(0, 0, 0, 0.16)',
-  greyOff: '#E4E4DF',
-  grey3: '#ECECE8',
-  danger: '#B91C1C'
+  brandPrimary: '#121212',
+  brandEmerald: '#121212',
+  goldAccent: '#404040',
+  grey: '#E0E0E0',
+  greyInactive: '#525252',
+  greyLight: '#121212',
+  greySwitchBorder: 'rgba(0, 0, 0, 0.46)',
+  greyOff: '#E0E0E0',
+  grey3: '#EBEBEB',
+  danger: '#000000'
 };

@@ -68,7 +68,8 @@ async function pool(items,concurrency,run) {
 }
 async function objects() {
   mkdirSync(root+'/objects',{recursive:true});
-  const items=load('r2.json');
+  const items=load('r2.json').filter(item=>!process.argv[4] || item.Key.startsWith(process.argv[4]));
+  if (!items.length) throw new Error('Empty selection');
   const failed=[];
   let done=0;
   await pool(items,12,async({Key,ETag,Size},i)=>{
@@ -218,5 +219,27 @@ async function indexes() {
     console.log(name,ids.length);
   }
 }
-const actions={inventory,counts,pgCounts,objects,postgres,exportSql,indexes};
+async function sharedBooks(){
+  const records=load('supabase/books.json');
+  const keys=new Set();
+  for(const row of records) {
+    for(const value of [row.pdf_url,row.cover_url,row.epub_or_text_url]){
+      if(!value || !value.startsWith('https://taffarusmain.taffarus.com/books/')) continue;
+      keys.add(decodeURIComponent(new URL(value).pathname.slice(1)));
+    }
+  }
+  let token;
+  const objects=[];
+  do {
+    const page=await s3.send(new ListObjectsV2Command({Bucket:'taffarus',Prefix:'books/',ContinuationToken:token}));
+    objects.push(...(page.Contents||[]));
+    token=page.NextContinuationToken;
+    if(page.IsTruncated && !token) throw new Error('Incomplete listing');
+  } while(token);
+  const existing=new Set(objects.map(i=>i.Key));
+  const missing=[...keys].filter(key=>!existing.has(key));
+  save('shared-books.json',{bucket:'taffarus',objects,missing});
+  console.log('Shared book assets',objects.length,'bytes',objects.reduce((s,i)=>s+i.Size,0),'referenced',keys.size,'unresolved',missing.length);
+}
+const actions={inventory,counts,pgCounts,objects,postgres,exportSql,indexes,sharedBooks};
 try {await actions[step]()} catch(e) {console.error(step,reason(e),e.stack?.split('\n').find(l=>l.includes('backup.mjs')));process.exitCode=1}

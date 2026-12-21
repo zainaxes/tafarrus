@@ -12,7 +12,7 @@ const SOURCES = 'The library includes works from public archives and creator sub
 const CORRECTIONS = 'If a name, recording or reference is wrong, send the item link, the timestamp or page, and the source for your correction.';
 
 const TILAWA_ATTRIBUTION =
-  'On-device Quran recitation recognition powered by Tilawa (@tilawa/core, MIT) and Tilawa v2 acoustic models (CC BY 4.0).';
+  'On-device Quran recitation recognition powered by Tilawa (@tilawa/core, MIT) and Tilawa v3 acoustic models (CC BY 4.0).';
 
 const ENTITY_FACTS = [
   { label: 'Entity Name', value: 'Taffarus' },

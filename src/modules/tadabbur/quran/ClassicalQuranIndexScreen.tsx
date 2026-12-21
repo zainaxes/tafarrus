@@ -213,34 +213,65 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
           onSelectPaperTheme={setPaperTheme}
         />
       }
-      bottomBar={
-        <ClassicalBottomPaginationBar
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          readingDirection={dir}
-          onPrevPage={handlePrevPage}
-          onNextPage={handleNextPage}
-          onGoToPage={handleJumpPage}
-        />
-      }
+      bottomBar={null}
     >
-      <OrnamentalBookFrame
-        headerStart={dict.quran}
-        headerEnd={`${formatNumber(surahs.length || 114)} ${dict.surah}`}
-        readingDirection={dir}
-        contentContainerRef={pagination.containerRef}
-        canvasTouchHandlers={gestures.touchHandlers}
-        testId="classical-quran-index-frame"
+      <div
+        data-testid="classical-quran-index-frame"
+        dir={dir}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          padding: '16px clamp(16px, 3vw, 28px) 32px',
+          boxSizing: 'border-box',
+        }}
       >
-        <ClassicalPageTransition
-          pageKey={`${pagination.currentPage}-${searchQuery.trim()}`}
-          readingDirection={dir}
-          turnDirection={turnDirection}
+        <div
+          style={{
+            maxWidth: 1200,
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+          }}
         >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              gap: 12,
+              paddingBottom: 4,
+            }}
+          >
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 28,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+              }}
+            >
+              {dict.quran}
+            </h1>
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+              }}
+            >
+              {formatNumber(surahs.length || 114)} {dict.surah}
+            </span>
+          </div>
+
           {loading ? (
             <div
               style={{
-                height: '100%',
+                padding: '64px 0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -250,11 +281,11 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
             >
               {dict.loading}
             </div>
-          ) : pagination.pageItems.length === 0 ? (
+          ) : indexItems.length === 0 ? (
             <div
               data-testid="quran-index-empty"
               style={{
-                height: '100%',
+                padding: '64px 0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -268,37 +299,31 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
           ) : (
             <div
               data-testid="quran-index-grid"
-              data-columns={pagination.columns}
               style={{
                 display: 'grid',
-                gridTemplateColumns:
-                  pagination.columns === 2
-                    ? 'repeat(2, minmax(0, 1fr))'
-                    : 'minmax(0, 1fr)',
-                columnGap: 20,
-                rowGap: 8,
+                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gap: 12,
                 width: '100%',
                 alignContent: 'start',
                 boxSizing: 'border-box',
               }}
             >
-              {pagination.pageItems.map((entry) => {
-                const item = entry.data;
+              {indexItems.map((item) => {
                 if (item.kind === 'direct_jump') {
                   return (
                     <button
                       key={`jump-${item.surah}-${item.ayah}`}
                       type="button"
                       data-testid="quran-index-direct-jump"
+                      className="taffarus-surah-card"
                       onClick={() => onOpenSurah(item.surah, item.ayah)}
                       style={{
-                        gridColumn: pagination.columns === 2 ? '1 / -1' : undefined,
-                        height: 54,
-                        padding: '0 14px',
-                        borderRadius: 6,
-                        border: '1px solid var(--paper-accent)',
-                        backgroundColor: 'var(--paper-highlight)',
-                        color: 'var(--paper-ink)',
+                        gridColumn: '1 / -1',
+                        padding: '14px 16px',
+                        borderRadius: 12,
+                        border: 'none',
+                        backgroundColor: 'var(--taffarus-bg-elevated, var(--paper-highlight))',
+                        color: 'var(--taffarus-text-primary, var(--paper-ink))',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -310,14 +335,13 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       }}
                     >
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--paper-accent)' }}>
-                          {dict.surah} {item.meta.name_en} · {dict.ayah}{' '}
-                          {formatNumber(item.ayah)}
+                        <div style={{ fontSize: 14, fontWeight: 700 }}>
+                          {dict.surah} {item.meta.name_en} · {dict.ayah} {formatNumber(item.ayah)}
                         </div>
                         <div
                           style={{
                             fontSize: 12,
-                            color: 'var(--paper-ink-muted)',
+                            color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -330,8 +354,8 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                         dir="rtl"
                         style={{
                           fontFamily: ARABIC_DISPLAY_FONT,
-                          fontSize: 20,
-                          color: 'var(--paper-ink)',
+                          fontSize: 22,
+                          color: 'var(--taffarus-text-primary, var(--paper-ink))',
                           flexShrink: 0,
                         }}
                       >
@@ -348,20 +372,20 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       key={`hit-${hit.surah}-${hit.ayah}`}
                       type="button"
                       data-testid={`quran-search-hit-${hit.surah}-${hit.ayah}`}
+                      className="taffarus-surah-card"
                       onClick={() => onOpenSurah(hit.surah, hit.ayah)}
                       style={{
-                        height: 74,
-                        padding: '7px 12px',
-                        borderRadius: 6,
+                        gridColumn: '1 / -1',
+                        padding: '14px 16px',
+                        borderRadius: 12,
                         border: 'none',
-                        borderBottom: '1px solid var(--paper-highlight)',
-                        backgroundColor: 'transparent',
-                        color: 'var(--paper-ink)',
+                        backgroundColor: 'var(--taffarus-bg-editorial, var(--paper-surface))',
+                        color: 'var(--taffarus-text-primary, var(--paper-ink))',
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'center',
-                        gap: 4,
+                        gap: 6,
                         fontFamily: 'inherit',
                         textAlign: 'start',
                         boxSizing: 'border-box',
@@ -377,22 +401,15 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                           width: '100%',
                         }}
                       >
-                        <span
-                          style={{
-                            fontSize: 12,
-                            fontWeight: 600,
-                            color: 'var(--paper-accent)',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
+                        <span style={{ fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
                           {hit.surahNameEn} · {formatNumber(hit.surah)}:{formatNumber(hit.ayah)}
                         </span>
                         <span
                           dir="rtl"
                           style={{
                             fontFamily: ARABIC_DISPLAY_FONT,
-                            fontSize: 16,
-                            color: 'var(--paper-ink)',
+                            fontSize: 18,
+                            color: 'var(--taffarus-text-primary, var(--paper-ink))',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -404,8 +421,8 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       </div>
                       <div
                         style={{
-                          fontSize: 12,
-                          color: 'var(--paper-ink-muted)',
+                          fontSize: 13,
+                          color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -424,15 +441,14 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                     key={`surah-${meta.surah}`}
                     type="button"
                     data-testid={`quran-surah-row-${meta.surah}`}
+                    className="taffarus-surah-card"
                     onClick={() => onOpenSurah(meta.surah)}
                     style={{
-                      height: 54,
-                      padding: '0 8px',
-                      borderRadius: 6,
+                      padding: '14px 16px',
+                      borderRadius: 12,
                       border: 'none',
-                      borderBottom: '1px solid var(--paper-highlight)',
-                      backgroundColor: 'transparent',
-                      color: 'var(--paper-ink)',
+                      backgroundColor: 'var(--taffarus-bg-editorial, var(--paper-surface))',
+                      color: 'var(--taffarus-text-primary, var(--paper-ink))',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -444,7 +460,6 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       minWidth: 0,
                     }}
                   >
-                    {/* Start: Classical numbered medallion + Surah name & meta */}
                     <div
                       style={{
                         display: 'flex',
@@ -456,12 +471,12 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                     >
                       <span
                         style={{
-                          width: 30,
-                          height: 30,
-                          borderRadius: '50%',
-                          border: '1px solid var(--paper-border-secondary)',
-                          backgroundColor: 'var(--paper-surface)',
-                          color: 'var(--paper-accent)',
+                          width: 34,
+                          height: 34,
+                          borderRadius: 10,
+                          border: 'none',
+                          backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
+                          color: 'var(--taffarus-text-primary, var(--paper-ink))',
                           fontSize: 12,
                           fontWeight: 600,
                           display: 'inline-flex',
@@ -479,7 +494,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                           style={{
                             fontSize: 14,
                             fontWeight: 600,
-                            color: 'var(--paper-ink)',
+                            color: 'var(--taffarus-text-heading, var(--paper-ink))',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -489,8 +504,8 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                         </div>
                         <div
                           style={{
-                            fontSize: 11,
-                            color: 'var(--paper-ink-muted)',
+                            fontSize: 12,
+                            color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -502,14 +517,13 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       </div>
                     </div>
 
-                    {/* End: Arabic calligraphic Surah name */}
                     <span
                       dir="rtl"
                       style={{
                         fontFamily: ARABIC_DISPLAY_FONT,
                         fontSize: 20,
                         lineHeight: 1.2,
-                        color: 'var(--paper-ink)',
+                        color: 'var(--taffarus-text-heading, var(--paper-ink))',
                         flexShrink: 0,
                         paddingInlineStart: 4,
                       }}
@@ -521,8 +535,8 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
               })}
             </div>
           )}
-        </ClassicalPageTransition>
-      </OrnamentalBookFrame>
+        </div>
+      </div>
     </ClassicalBookShell>
   );
 };

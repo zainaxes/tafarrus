@@ -4,6 +4,8 @@ import { DecorativeIonicons as Ionicons } from '../DecorativeIonicons';
 import { ENCORE, Z_LAYERS, getUiTextAlign, getUiTextDir, isRtlText } from '../../constants/encoreTheme';
 import { SmartArtwork } from '../SmartArtwork';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
+import { SolarIcon } from '../icons/SolarIcons';
+import { formatMinimalProfileName, formatMinimalTitle, ONE_LINE_STYLE } from '../../utils/minimalDisplay';
 
 export interface RadioCircleItem {
   uri?: string | null;
@@ -30,8 +32,8 @@ export interface RadioMixCardProps {
 
 /**
  * Dull Matte Black 24/7 Haramain & Scholar Radio Card:
- * #1C1D20 matte card with subtle ceramic-teal border, single clean centered circular
- * visual on #141416 canvas (zero pastel blocks, zero flanking unrelated portraits),
+ * #1D1D1D matte card with subtle ceramic-teal border, single clean centered circular
+ * visual on #141414 canvas (zero pastel blocks, zero flanking unrelated portraits),
  * compact top-left ● LIVE / 24/7 badges, and 2-line title + 1-line subtitle below.
  */
 export const RadioMixCard: React.FC<RadioMixCardProps> = ({
@@ -62,10 +64,21 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
     isPortrait: !isLive,
   };
 
+  const ambientGradient = (() => {
+    const key = `${title} ${subtitle} ${categoryHint || ''}`.toLowerCase();
+    if (/makkah|madinah|haram|haramain|kaaba|masjid/.test(key)) {
+      return 'radial-gradient(circle at 22% 18%, #1F4435 0%, #13261E 58%, #0C1712 100%)';
+    }
+    if (/quran|tilawat|surah|recit/.test(key)) {
+      return 'radial-gradient(circle at 22% 18%, #3F2F20 0%, #281E15 58%, #17110C 100%)';
+    }
+    return 'radial-gradient(circle at 22% 18%, #253349 0%, #171F2C 58%, #0F141D 100%)';
+  })();
+
   if (Platform.OS === 'web') {
     return (
       <div
-        className="lawaih-radio-card"
+        className="lawaih-radio-card taffarus-hover-card"
         role="button"
         tabIndex={0}
         onClick={onPress}
@@ -78,36 +91,37 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
         style={{
           width: cardWidth,
           flexShrink: 0,
-          padding: 0,
-          borderRadius: 6,
+          padding: 12,
+          borderRadius: 12,
           backgroundColor: 'transparent',
           border: 'none',
-          transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
+          transition: 'background-color 180ms cubic-bezier(0.2, 0, 0, 1)',
           cursor: 'pointer',
           display: 'flex',
           flexDirection: 'column',
           boxSizing: 'border-box',
         }}
       >
-        {/* Raw Radio Cover Canvas */}
+        {/* Ambient Gradient Radio Cover Canvas (borderless) */}
         <div
           style={{
             position: 'relative',
             width: artSize,
             height: artSize,
-            borderRadius: 6,
-            backgroundColor: ENCORE.bgSurface,
-            border: `1px solid ${ENCORE.borderSubtle}`,
-            marginBottom: 8,
+            borderRadius: 10,
+            background: ambientGradient,
+            border: 'none',
+            marginBottom: 10,
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            padding: 8,
+            padding: 10,
             boxSizing: 'border-box',
+            boxShadow: ENCORE.shadowMd,
           }}
         >
-          {/* Top Row: LIVE / Radio icon + 24/7 or RADIO pill badge */}
+          {/* Top Row: LIVE / Radio icon + 24/7 or RADIO pill badge (borderless) */}
           <div
             style={{
               display: 'flex',
@@ -123,13 +137,13 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 4,
-                    backgroundColor: ENCORE.stateDangerSurface,
-                    border: `1px solid ${ENCORE.stateDanger}`,
-                    color: ENCORE.stateDanger,
-                    borderRadius: 4,
-                    padding: '2px 8px',
-                    fontSize: 11,
-                    fontWeight: 600,
+                    backgroundColor: 'rgba(0,0,0,0.52)',
+                    border: 'none',
+                    color: '#FFFFFF',
+                    borderRadius: 9999,
+                    padding: '3px 8px',
+                    fontSize: 10,
+                    fontWeight: 700,
                     letterSpacing: 0.6,
                   }}
                 >
@@ -139,7 +153,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                       width: 5,
                       height: 5,
                       borderRadius: '50%',
-                      backgroundColor: ENCORE.accentLive,
+                      backgroundColor: '#34D399',
                     }}
                   />
                   LIVE
@@ -149,12 +163,12 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    backgroundColor: ENCORE.bgElevated,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
-                    color: ENCORE.textSecondary,
-                    borderRadius: 4,
-                    padding: '2px 8px',
-                    fontSize: 11,
+                    backgroundColor: 'rgba(0,0,0,0.42)',
+                    border: 'none',
+                    color: 'rgba(255,255,255,0.86)',
+                    borderRadius: 9999,
+                    padding: '3px 8px',
+                    fontSize: 10,
                     fontWeight: 600,
                   }}
                 >
@@ -166,20 +180,20 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                 </span>
               )
             ) : (
-              <Ionicons name="radio-outline" size={14} color={LAWAIH_TOKENS.textSecondary} />
+              <SolarIcon name="radio" weight="BoldDuotone" size={16} color="rgba(255,255,255,0.8)" />
             )}
 
             <span
               style={{
-                backgroundColor: ENCORE.bgElevated,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                color: ENCORE.textSecondary,
-                borderRadius: 4,
-                padding: '2px 8px',
-                fontSize: 11,
-                fontWeight: 600,
+                backgroundColor: 'rgba(0,0,0,0.42)',
+                border: 'none',
+                color: 'rgba(255,255,255,0.88)',
+                borderRadius: 9999,
+                padding: '3px 8px',
+                fontSize: 10,
+                fontWeight: 700,
                 fontVariantNumeric: 'tabular-nums',
-                letterSpacing: 0.9,
+                letterSpacing: 0.8,
               }}
             >
               {isLive && badge === 'LIVE' ? '24/7' : badge}
@@ -203,26 +217,15 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
             }}
           >
             <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                width: centerSize + 12,
-                height: centerSize + 12,
-                borderRadius: '50%',
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                pointerEvents: 'none',
-              }}
-            />
-            <div
               style={{
                 position: 'relative',
                 width: centerSize,
                 height: centerSize,
                 borderRadius: '50%',
-                border: `2px solid ${LAWAIH_TOKENS.bgCanvas}`,
-                boxShadow: ENCORE.shadowMd,
+                border: 'none',
+                boxShadow: '0 8px 20px rgba(0,0,0,0.45)',
                 overflow: 'hidden',
-                backgroundColor: LAWAIH_TOKENS.bgEditorial,
+                backgroundColor: 'rgba(0,0,0,0.28)',
                 zIndex: 2,
               }}
             >
@@ -241,7 +244,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
           <button
             type="button"
             aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
-            className={`encore-card-fab play-btn${isPlaying ? ' is-playing' : ''}`}
+            className={`taffarus-hover-fab play-btn${isPlaying ? ' is-playing' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
               onPlayPress();
@@ -259,56 +262,50 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              boxShadow: ENCORE.shadowMd,
+              boxShadow: ENCORE.shadowLg,
               padding: 0,
               zIndex: Z_LAYERS.cardOverlay,
             }}
           >
-            <Ionicons
+            <SolarIcon
               name={isPlaying ? 'pause' : 'play'}
+              weight="BoldDuotone"
               size={18}
               color={LAWAIH_TOKENS.accentOnPrimary}
-              style={isPlaying ? undefined : { marginLeft: 2 }}
+              style={isPlaying ? undefined : { marginLeft: 1 }}
             />
           </button>
         </div>
 
-        {/* Clean 2-Line Title + 1-Line Subtitle Below Artwork */}
+        {/* Clean 1-Line Title + 1-Line Subtitle Below Artwork */}
         <div
           dir={uiDir}
           title={title}
           style={{
-            width: '100%',
+            ...ONE_LINE_STYLE,
             color: LAWAIH_TOKENS.textPrimary,
             fontSize: 14,
             fontWeight: 600,
             lineHeight: rtl ? 1.55 : 1.32,
-            display: '-webkit-box',
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
             textAlign: uiAlign,
           }}
         >
-          <bdi style={{ unicodeBidi: 'isolate' }}>{title}</bdi>
+          <bdi style={{ unicodeBidi: 'isolate' }}>{formatMinimalTitle(title, null, 34)}</bdi>
         </div>
         <div
           dir={uiDir}
           title={subtitle}
           style={{
-            width: '100%',
+            ...ONE_LINE_STYLE,
             color: LAWAIH_TOKENS.textSubdued,
-            fontSize: 13,
+            fontSize: 12.5,
             fontWeight: 400,
             lineHeight: 1.35,
-            marginTop: 4,
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
+            marginTop: 3,
             textAlign: uiAlign,
           }}
         >
-          <bdi style={{ unicodeBidi: 'isolate' }}>{subtitle}</bdi>
+          <bdi style={{ unicodeBidi: 'isolate' }}>{formatMinimalProfileName(subtitle, 28)}</bdi>
         </div>
       </div>
     );
@@ -346,11 +343,11 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
         </View>
         <View style={{ height: 4 }} />
       </View>
-      <Text style={styles.nativeTitle} numberOfLines={2}>
-        {title}
+      <Text style={styles.nativeTitle} numberOfLines={1}>
+        {formatMinimalTitle(title, null, 34)}
       </Text>
       <Text style={styles.nativeSub} numberOfLines={1}>
-        {subtitle}
+        {formatMinimalProfileName(subtitle, 28)}
       </Text>
     </TouchableOpacity>
   );

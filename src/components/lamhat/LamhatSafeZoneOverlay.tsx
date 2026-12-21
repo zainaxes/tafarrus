@@ -273,7 +273,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
           alignItems: 'center',
           justifyContent: 'center',
           overflow: 'hidden',
-          backgroundColor: '#0A0B0C',
+          backgroundColor: '#0B0B0B',
           userSelect: 'none',
         }}
       >
@@ -302,7 +302,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 }),
             overflow: 'hidden',
             containerType: 'size',
-            backgroundColor: '#0A0B0C',
+            backgroundColor: '#0B0B0B',
             cursor: 'pointer',
           }}
         >
@@ -374,7 +374,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  background: 'rgba(10, 11, 12, 0.46)',
+                  background: 'rgba(11, 11, 11, 0.46)',
                   pointerEvents: 'none',
                 }}
               />
@@ -424,12 +424,12 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   gap: 12,
                   padding: '16px 24px',
                   borderRadius: 12,
-                  backgroundColor: 'rgba(20, 20, 22, 0.9)',
+                  backgroundColor: 'rgba(20, 20, 20, 0.9)',
                   border: '1px solid rgba(255, 255, 255, 0.1)',
                   boxShadow: ENCORE.shadowLg,
                 }}
               >
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#E5E5E7' }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#E5E5E5' }}>
                   Audio stream unavailable
                 </span>
                 <button
@@ -466,7 +466,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               bottom: 0,
               height: '22%',
               background:
-                'linear-gradient(180deg, rgba(10,11,12,0) 0%, rgba(10,11,12,0.82) 100%)',
+                'linear-gradient(180deg, rgba(11, 11, 11,0) 0%, rgba(11, 11, 11,0.82) 100%)',
               pointerEvents: 'none',
             }}
           />
@@ -512,7 +512,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     fontSize: 12,
                     letterSpacing: '0.06em',
                     fontWeight: 500,
-                    color: '#E5E5E7',
+                    color: '#E5E5E5',
                     textShadow: '0 2px 14px rgba(0, 0, 0, 0.82)',
                   }}
                 >
@@ -631,7 +631,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                           margin: '8px 0 0',
                           fontSize: 'clamp(12px, 2.8cqi, 14px)',
                           fontWeight: 400,
-                          color: 'rgba(229, 229, 231, 0.84)',
+                          color: 'rgba(229, 229, 229, 0.84)',
                           textShadow: '0 2px 14px rgba(0, 0, 0, 0.82)',
                           textAlign: 'center',
                           maxWidth: '100%',
@@ -687,9 +687,9 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 width: 58,
                 height: 58,
                 borderRadius: 9999,
-                backgroundColor: 'rgba(20, 20, 22, 0.72)',
+                backgroundColor: 'rgba(20, 20, 20, 0.72)',
                 backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(229, 229, 231, 0.2)',
+                border: '1px solid rgba(229, 229, 229, 0.2)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -721,8 +721,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 zIndex: Z_LOCAL.CHROME,
                 padding: '8px 16px',
                 borderRadius: 9999,
-                border: '1px solid rgba(229, 229, 231, 0.2)',
-                backgroundColor: 'rgba(20, 20, 22, 0.78)',
+                border: '1px solid rgba(229, 229, 229, 0.2)',
+                backgroundColor: 'rgba(20, 20, 20, 0.78)',
                 backdropFilter: 'blur(10px)',
                 color: '#FFFFFF',
                 fontSize: 13,
@@ -788,7 +788,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   border: 'none',
                   padding: 0,
                   margin: 0,
-                  color: 'rgba(229, 229, 231, 0.84)',
+                  color: 'rgba(229, 229, 229, 0.84)',
                   fontSize: 13,
                   fontWeight: 500,
                   textShadow: '0 1px 8px rgba(0, 0, 0, 0.8)',
@@ -813,7 +813,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     padding: '0 12px',
                     borderRadius: 9999,
                     border: '1px solid rgba(255, 255, 255, 0.16)',
-                    backgroundColor: 'rgba(20, 20, 22, 0.72)',
+                    backgroundColor: 'rgba(20, 20, 20, 0.72)',
                     backdropFilter: 'blur(10px)',
                     color: '#FFFFFF',
                     fontSize: 12,
@@ -960,9 +960,9 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   zIndex: Z_LOCAL.CHROME,
                   padding: '4px 12px',
                   borderRadius: 9999,
-                  backgroundColor: 'rgba(14, 15, 17, 0.9)',
+                  backgroundColor: 'rgba(15, 15, 15, 0.9)',
                   border: '1px solid rgba(255, 255, 255, 0.24)',
-                  color: '#E5E5E7',
+                  color: '#E5E5E5',
                   fontSize: 12,
                   fontWeight: 600,
                   pointerEvents: 'none',

@@ -14,8 +14,6 @@ export interface ActiveHoursHeatmapProps {
   loading?: boolean;
 }
 
-const STEP_OPACITIES = [0, 0.22, 0.45, 0.72, 1] as const;
-
 export const ActiveHoursHeatmap: React.FC<ActiveHoursHeatmapProps> = React.memo(
   function ActiveHoursHeatmap({ palette, utcCells, loading = false }) {
     const [hovered, setHovered] = useState<{ day: number; hour: number; sessions: number } | null>(null);
@@ -104,17 +102,29 @@ export const ActiveHoursHeatmap: React.FC<ActiveHoursHeatmapProps> = React.memo(
                   {row.map((sessions, day) => {
                     const step = getHeatmapIntensityStep(sessions, matrix.maxSessions);
                     const isHover = hovered?.day === day && hovered?.hour === hour;
+                    const cellBackground =
+                      step === 0
+                        ? palette.surface2
+                        : step === 1
+                        ? `repeating-linear-gradient(45deg, ${palette.textSecondary} 0 1px, transparent 1px 4px)`
+                        : step === 2
+                        ? `repeating-linear-gradient(45deg, ${palette.textPrimary} 0 1.5px, transparent 1.5px 4px)`
+                        : step === 3
+                        ? `repeating-linear-gradient(-45deg, ${palette.textPrimary} 0 2px, ${palette.surface2} 2px 4px), repeating-linear-gradient(45deg, ${palette.textPrimary} 0 2px, transparent 2px 4px)`
+                        : palette.accent;
                     return (
                       <div
                         key={`${hour}-${day}`}
-                        title={`${DAY_LABELS[day]} ${formatHourWindow(hour)}: ${formatStudioInt(sessions)} sessions`}
+                        title={`${DAY_LABELS[day]} ${formatHourWindow(hour)}: ${formatStudioInt(sessions)} sessions (level ${step}/4)`}
+                        aria-label={`${DAY_LABELS[day]} ${formatHourWindow(hour)}: ${formatStudioInt(sessions)} sessions`}
                         onMouseEnter={() => setHovered({ day, hour, sessions })}
                         style={{
                           height: 11,
                           borderRadius: 2,
-                          backgroundColor: step === 0 ? palette.surface2 : palette.accent,
-                          opacity: step === 0 ? 0.7 : STEP_OPACITIES[step],
-                          outline: isHover ? `1px solid ${palette.textPrimary}` : 'none',
+                          background: cellBackground,
+                          border: step === 0 ? `1px solid ${palette.chartGrid}` : `1px solid ${palette.borderStrong}`,
+                          outline: isHover ? `2px solid ${palette.textPrimary}` : 'none',
+                          outlineOffset: 1,
                           cursor: 'default',
                         }}
                       />

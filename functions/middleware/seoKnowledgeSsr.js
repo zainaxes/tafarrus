@@ -269,9 +269,9 @@ export async function getHomepageKnowledgeLinksHtml(env) {
 
   return `<section><h2>Explore Quran, Hadith &amp; Topics</h2>
   <p><a href="/verify">Verify a Hadith or WhatsApp Quote</a> · <a href="/topics">Browse Islamic Topic Hubs</a> · <a href="/hadith">Sihah Sitta Hadith Collections</a></p>
-  <h3>Flagship Surahs</h3><ul>${surahLinks}</ul>
-  <h3>Featured Hadith References</h3><ul>${hadithLinks}</ul>
-  <h3>Popular Topic Hubs</h3><ul>${topicLinks}</ul>
+  <h3>Read a surah</h3><ul>${surahLinks}</ul>
+  <h3>Look up a Hadith</h3><ul>${hadithLinks}</ul>
+  <h3>Browse by topic</h3><ul>${topicLinks}</ul>
 </section>`;
 }
 

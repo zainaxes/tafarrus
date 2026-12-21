@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { SolarIcon } from './icons/SolarIcons';
 import { isRtlText } from '../constants/encoreTheme';
 import { getResolvedPalette, LAWAIH_TOKENS } from '../theme/tokens';
 
@@ -9,6 +9,8 @@ interface NativePdfViewProps {
   page: number;
   theme: 'dark' | 'sepia' | 'light';
   zoom?: number;
+  fitModeOverride?: 'width' | 'page';
+  hideInternalToolbar?: boolean;
   title: string;
   onLoadComplete: (numPages: number) => void;
   onPageChanged: (page: number, numPages: number) => void;
@@ -80,6 +82,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
   page,
   theme,
   zoom = 1,
+  fitModeOverride,
+  hideInternalToolbar = false,
   title,
   onLoadComplete,
   onPageChanged,
@@ -105,7 +109,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pageRenderError, setPageRenderError] = useState<string | null>(null);
   const [pageRetryTick, setPageRetryTick] = useState<number>(0);
-  const [fitMode, setFitMode] = useState<'width' | 'page'>('width');
+  const [internalFitMode, setFitMode] = useState<'width' | 'page'>('width');
+  const fitMode = fitModeOverride ?? internalFitMode;
   const [spreadMode, setSpreadMode] = useState<'single' | 'spread'>('single');
   const [rtlOrder, setRtlOrder] = useState<boolean>(() => isRtlText(title));
 
@@ -693,7 +698,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
   const readerPal = getResolvedPalette(theme === 'dark' ? 'dark' : 'light');
   const fg = readerPal.textPrimary;
   const muted = readerPal.textSecondary;
-  const panelBg = theme === 'sepia' ? '#EDE2C7' : readerPal.bgSurface;
+  const panelBg = theme === 'sepia' ? '#E2E2E2' : readerPal.bgSurface;
   const borderCol = readerPal.borderSubtle;
   const activeBg = readerPal.accentPrimary;
   const activeFg = readerPal.accentOnPrimary;
@@ -711,32 +716,41 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
         minHeight: 0,
       }}
     >
-      {/* Reader Sub-Toolbar: TOC, Thumbnails, In-Book Search, Fit & Spread */}
+      {/* Single Borderless Dark-Glass Floating Toolbar */}
+      {!hideInternalToolbar ? (
       <div
         style={{
           display: 'flex',
-          flexWrap: 'wrap',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 8,
-          padding: '8px 12px',
-          marginBottom: 8,
-          borderRadius: 6,
-          backgroundColor: panelBg,
-          border: `1px solid ${borderCol}`,
+          justifyContent: 'center',
           flexShrink: 0,
+          padding: '6px 8px 10px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <div
+          style={{
+            display: 'inline-flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 4,
+            padding: '4px 10px',
+            borderRadius: 9999,
+            backgroundColor: theme === 'dark' ? '#1A1A1A' : panelBg,
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+          }}
+        >
           <button
             type="button"
+            className="taffarus-pdf-tool-btn"
             onClick={() => setDrawerMode((m) => (m === 'outline' ? 'none' : 'outline'))}
             aria-expanded={drawerMode === 'outline'}
+            aria-label="Table of contents"
+            title={`Contents${outline.length > 0 ? ` (${outline.length})` : ''}`}
             style={{
               height: 30,
-              padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${borderCol}`,
+              padding: '0 10px',
+              borderRadius: 9999,
+              border: 'none',
               backgroundColor: drawerMode === 'outline' ? activeBg : 'transparent',
               color: drawerMode === 'outline' ? activeFg : fg,
               fontSize: 12,
@@ -744,27 +758,30 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 4,
+              gap: 5,
             }}
           >
-            <Ionicons
-              name="list-outline"
-              size={14}
+            <SolarIcon
+              name="list"
+              weight={drawerMode === 'outline' ? 'BoldDuotone' : 'LineDuotone'}
+              size={15}
               color={drawerMode === 'outline' ? activeFg : fg}
-              aria-hidden={true}
             />
             <span>Contents{outline.length > 0 ? ` (${outline.length})` : ''}</span>
           </button>
 
           <button
             type="button"
+            className="taffarus-pdf-tool-btn"
             onClick={() => setDrawerMode((m) => (m === 'thumbs' ? 'none' : 'thumbs'))}
             aria-expanded={drawerMode === 'thumbs'}
+            aria-label="Pages"
+            title="Pages"
             style={{
               height: 30,
-              padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${borderCol}`,
+              padding: '0 10px',
+              borderRadius: 9999,
+              border: 'none',
               backgroundColor: drawerMode === 'thumbs' ? activeBg : 'transparent',
               color: drawerMode === 'thumbs' ? activeFg : fg,
               fontSize: 12,
@@ -772,27 +789,30 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 4,
+              gap: 5,
             }}
           >
-            <Ionicons
-              name="grid-outline"
-              size={14}
+            <SolarIcon
+              name="pages"
+              weight={drawerMode === 'thumbs' ? 'BoldDuotone' : 'LineDuotone'}
+              size={15}
               color={drawerMode === 'thumbs' ? activeFg : fg}
-              aria-hidden={true}
             />
             <span>Pages</span>
           </button>
 
           <button
             type="button"
+            className="taffarus-pdf-tool-btn"
             onClick={() => setDrawerMode((m) => (m === 'search' ? 'none' : 'search'))}
             aria-expanded={drawerMode === 'search'}
+            aria-label="Find in book"
+            title="Find in book"
             style={{
               height: 30,
-              padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${borderCol}`,
+              padding: '0 10px',
+              borderRadius: 9999,
+              border: 'none',
               backgroundColor: drawerMode === 'search' ? activeBg : 'transparent',
               color: drawerMode === 'search' ? activeFg : fg,
               fontSize: 12,
@@ -800,66 +820,86 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 4,
+              gap: 5,
             }}
           >
-            <Ionicons
-              name="search-outline"
-              size={14}
+            <SolarIcon
+              name="search"
+              weight={drawerMode === 'search' ? 'BoldDuotone' : 'LineDuotone'}
+              size={15}
               color={drawerMode === 'search' ? activeFg : fg}
-              aria-hidden={true}
             />
             <span>Find</span>
           </button>
-        </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span aria-hidden="true" style={{ width: 1, height: 16, backgroundColor: 'rgba(255,255,255,0.12)', marginInline: 2 }} />
+
           <button
             type="button"
+            className="taffarus-pdf-tool-btn"
             onClick={() => setFitMode((m) => (m === 'width' ? 'page' : 'width'))}
+            aria-label={fitMode === 'width' ? 'Fit page height' : 'Fit width'}
+            title={fitMode === 'width' ? 'Fit width (click for full page)' : 'Fit page (click for full width)'}
             style={{
               height: 30,
-              padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${borderCol}`,
+              padding: '0 10px',
+              borderRadius: 9999,
+              border: 'none',
               backgroundColor: 'transparent',
               color: fg,
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
             }}
           >
-            {fitMode === 'width' ? 'Fit width' : 'Fit page'}
+            <SolarIcon name="full-screen" weight="LineDuotone" size={14} color={fg} />
+            <span>{fitMode === 'width' ? 'Fit width' : 'Fit page'}</span>
           </button>
 
           <button
             type="button"
+            className="taffarus-pdf-tool-btn"
             onClick={() => setSpreadMode((s) => (s === 'single' ? 'spread' : 'single'))}
+            aria-label={spreadMode === 'spread' ? 'Switch to single page' : 'Switch to two-page spread'}
+            title={spreadMode === 'spread' ? '2-page spread' : 'Single page'}
             style={{
               height: 30,
-              padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${borderCol}`,
+              padding: '0 10px',
+              borderRadius: 9999,
+              border: 'none',
               backgroundColor: spreadMode === 'spread' ? activeBg : 'transparent',
               color: spreadMode === 'spread' ? activeFg : fg,
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
             }}
           >
-            {spreadMode === 'spread' ? '2-page spread' : 'Single page'}
+            <SolarIcon
+              name="book"
+              weight={spreadMode === 'spread' ? 'BoldDuotone' : 'LineDuotone'}
+              size={14}
+              color={spreadMode === 'spread' ? activeFg : fg}
+            />
+            <span>{spreadMode === 'spread' ? 'Spread' : 'Single'}</span>
           </button>
 
           {spreadMode === 'spread' ? (
             <button
               type="button"
+              className="taffarus-pdf-tool-btn"
               onClick={() => setRtlOrder((v) => !v)}
               title="Toggle Arabic/Urdu right-to-left spread order"
               style={{
                 height: 30,
-                padding: '0 12px',
-                borderRadius: 6,
-                border: `1px solid ${borderCol}`,
+                padding: '0 10px',
+                borderRadius: 9999,
+                border: 'none',
                 backgroundColor: 'transparent',
                 color: fg,
                 fontSize: 12,
@@ -867,7 +907,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 cursor: 'pointer',
               }}
             >
-              {rtlOrder ? 'RTL spread' : 'LTR spread'}
+              {rtlOrder ? 'RTL' : 'LTR'}
             </button>
           ) : null}
 
@@ -875,19 +915,29 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             <a
               href={proxiedPdfUrl}
               download={`${title.replace(/[^a-z0-9-_ ]/gi, '').trim() || 'taffarus-book'}.pdf`}
+              title="Download PDF"
+              aria-label="Download PDF"
+              className="taffarus-pdf-tool-btn"
               style={{
+                height: 30,
+                padding: '0 10px',
+                borderRadius: 9999,
                 color: fg,
                 fontSize: 12,
                 fontWeight: 600,
                 textDecoration: 'none',
-                padding: '0 8px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
               }}
             >
-              Download PDF
+              <SolarIcon name="download" weight="LineDuotone" size={14} color={fg} />
+              <span>PDF</span>
             </a>
           ) : null}
         </div>
       </div>
+      ) : null}
 
       {/* Main Split Area: Optional Drawer + PDF.js Canvas Stage */}
       <div
@@ -902,12 +952,13 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
         {drawerMode !== 'none' ? (
           <aside
             aria-label="Book navigation panel"
+            className="taffarus-pdf-stage"
             style={{
               width: drawerMode === 'search' ? 324 : 268,
               maxWidth: '82vw',
-              backgroundColor: panelBg,
-              border: `1px solid ${borderCol}`,
-              borderRadius: 6,
+              backgroundColor: theme === 'dark' ? '#181818' : panelBg,
+              border: 'none',
+              borderRadius: 12,
               padding: 12,
               overflowY: 'auto',
               flexShrink: 0,
@@ -938,7 +989,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   display: 'flex',
                 }}
               >
-                <Ionicons name="close" size={16} color={muted} aria-hidden={true} />
+                <SolarIcon name="close" weight="LineDuotone" size={16} color={muted} />
               </button>
             </div>
 
@@ -1006,9 +1057,9 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       onClick={() => onPageChanged(p, numPages)}
                       style={{
                         height: 36,
-                        borderRadius: 4,
-                        border: `1px solid ${active ? activeBg : borderCol}`,
-                        backgroundColor: active ? activeBg : 'transparent',
+                        borderRadius: 8,
+                        border: 'none',
+                        backgroundColor: active ? activeBg : 'rgba(255,255,255,0.06)',
                         color: active ? activeFg : fg,
                         fontSize: 12,
                         fontWeight: 600,
@@ -1044,8 +1095,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       flex: 1,
                       minWidth: 210,
                       height: 34,
-                      borderRadius: 6,
-                      border: `1px solid ${borderCol}`,
+                      borderRadius: 9999,
+                      border: 'none',
                       backgroundColor: readerPal.bgElevated,
                       color: fg,
                       fontSize: 13,
@@ -1077,8 +1128,9 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   <div
                     style={{
                       padding: 12,
-                      borderRadius: 6,
-                      border: `1px solid ${borderCol}`,
+                      borderRadius: 8,
+                      border: 'none',
+                      backgroundColor: 'rgba(255,255,255,0.05)',
                       color: muted,
                       fontSize: 12,
                       lineHeight: 1.55,
@@ -1095,10 +1147,10 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                         onClick={() => onPageChanged(hit.page, numPages)}
                         style={{
                           textAlign: 'left',
-                          padding: 8,
-                          borderRadius: 6,
-                          border: `1px solid ${borderCol}`,
-                          backgroundColor: 'transparent',
+                          padding: 10,
+                          borderRadius: 8,
+                          border: 'none',
+                          backgroundColor: 'rgba(255,255,255,0.05)',
                           color: fg,
                           cursor: 'pointer',
                         }}
@@ -1121,6 +1173,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
         {/* Centered High-DPI PDF.js Canvas Viewport */}
         <div
           ref={stageRef}
+          className="taffarus-pdf-stage"
           style={{
             flex: 1,
             minWidth: 0,
@@ -1253,9 +1306,9 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 maxWidth: 520,
                 marginTop: 40,
                 padding: 24,
-                borderRadius: 8,
-                backgroundColor: panelBg,
-                border: `1px solid ${borderCol}`,
+                borderRadius: 12,
+                backgroundColor: theme === 'dark' ? '#1A1A1A' : panelBg,
+                border: 'none',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 16,

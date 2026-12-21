@@ -1,3 +1,4 @@
+import { databaseFetch } from '../aeonRest.js';
 // ============================================================================
 // Taffarus Playlists API — Cloudflare Worker Module (JWT-authenticated)
 // Routes:
@@ -65,7 +66,7 @@ async function sbRest(
   if (!headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  return fetch(`${url}/rest/v1/${path}`, { ...init, headers });
+  return databaseFetch(env, `${url}/rest/v1/${path}`, { ...init, headers });
 }
 
 function sanitizeText(raw: unknown, maxLen: number): string {

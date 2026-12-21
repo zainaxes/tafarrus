@@ -25,6 +25,7 @@ import { MostReplayedHeatmapBar } from '../components/MostReplayedHeatmapBar';
 import { LyricsView, MobileLyricsPreviewCard } from '../components/encore/LyricsView';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { canDownloadTrack, getTrackTextTabLabel } from '../utils/trackCapabilities';
+import { formatMinimalProfileName, formatMinimalTitle, ONE_LINE_STYLE } from '../utils/minimalDisplay';
 
 interface NowPlayingModalProps {
   visible: boolean;
@@ -292,16 +293,19 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
             <div style={{ minWidth: 0, flex: 1 }}>
               <div
                 dir="auto"
+                title={track.title}
                 style={{
+                  ...ONE_LINE_STYLE,
                   color: ENCORE.textPrimary,
-                  fontSize: 24,
+                  fontSize: 22,
                   fontWeight: 600,
                   lineHeight: isRtlText(track.title) ? 1.5 : 1.25,
                 }}
               >
-                {track.title}
+                {formatMinimalTitle(track.title, track.reciter?.name, 42)}
               </div>
               <div
+                title={track.reciter?.name || 'Taffarus'}
                 onClick={() => {
                   if (track.reciter?.slug && onNavigate) {
                     onClose();
@@ -309,13 +313,14 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   }
                 }}
                 style={{
+                  ...ONE_LINE_STYLE,
                   color: ENCORE.textSecondary,
-                  fontSize: 16,
+                  fontSize: 15,
                   marginTop: 4,
                   cursor: track.reciter?.slug ? 'pointer' : 'default',
                 }}
               >
-                {track.reciter?.name || 'Taffarus'}
+                {formatMinimalProfileName(track.reciter?.name || 'Taffarus', 26)}
               </div>
             </div>
 
@@ -949,7 +954,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
             borderRadius={8}
           />
         </View>
-        <Text style={styles.nativeTitle}>{track.title}</Text>
+        <Text style={styles.nativeTitle} numberOfLines={1}>{formatMinimalTitle(track.title, track.reciter?.name, 42)}</Text>
         <Text style={styles.nativeSub}>{track.reciter?.name || 'Taffarus'}</Text>
         <View style={styles.nativeControls}>
           <TouchableOpacity

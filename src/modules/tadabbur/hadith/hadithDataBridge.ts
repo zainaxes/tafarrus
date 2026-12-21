@@ -11,6 +11,7 @@
  * Phase 2 language without ever invoking live AI translation.
  */
 
+import { needsBukhariRepair, sectionEntries, sectionIndex, UNASSIGNED, unassignedNumbers, usesFirstChapter } from './bukhariSections';
 import type { TadabburLanguageCode } from '../language/tadabburLanguageRegistry';
 import { loadHadithBook, type LoadedHadithBook } from '../realCorpusService';
 import {
@@ -150,7 +151,14 @@ export async function loadClassicalHadithBook(
     if (resp.ok && ct.includes('application/json')) {
       const data = (await resp.json()) as HadithBookChaptersResponse;
       if (data?.ok && Array.isArray(data.chapters) && data.chapters.length >= 1) {
-        const chapters = computeChaptersWithRanges(data.chapters, []);
+        const cleaned = data.chapters.map(ch => ({
+          ...ch,
+          title_ar: ch.title_ar && /\p{Script=Arabic}/u.test(ch.title_ar) ? ch.title_ar : null,
+          title_ur: ch.title_ur === ch.title_en ? null : ch.title_ur,
+        }));
+        // Counts alone cannot establish continuous numbering.
+        const chapters = needsBukhariRepair(cleaned) ? sectionIndex(cleaned)
+          : cleaned.map(ch => ({ ...ch, rangeStart: null, rangeEnd: null }));
         const result: LoadedClassicalHadithBookData = {
           bookSlug: def.slug,
           chapters,
@@ -177,6 +185,42 @@ export async function loadClassicalHadithBook(
     console.warn('[hadith]', { operation: 'load-pinned', cause: error instanceof Error ? error.name : 'unknown' });
   }
   throw new Error('This Hadith collection is unavailable. Retry when connected.');
+}
+
+// Share the first source chapter across corrected sections. Never cache
+// partial pages or failed downloads.
+const overflowRequests = new Map<string, Promise<HadithEntry[]>>();
+
+function loadChapterRows(slug: string, id: string): Promise<HadithEntry[]> {
+  if (id !== 'sahih-bukhari-ch-1') return fetchChapterRows(slug, id);
+  const cached = overflowRequests.get(id);
+  if (cached) return cached;
+  const request = fetchChapterRows(slug, id).catch(error => {
+    overflowRequests.delete(id);
+    throw error;
+  });
+  overflowRequests.set(id, request);
+  return request;
+}
+
+async function fetchChapterRows(slug: string, id: string): Promise<HadithEntry[]> {
+  const rows: HadithEntry[] = [];
+  let pages = 1;
+  for (let page = 1; page <= pages; page++) {
+    const response = await fetch(
+      `/api/tadabbur/hadith/book/${encodeURIComponent(slug)}/chapter/${encodeURIComponent(id)}?page=${page}&limit=100`,
+      { headers: { Accept: 'application/json' } }
+    );
+    if (!response.ok) throw new Error('Could not load the chapter.');
+    const data = await response.json() as HadithChapterEntriesResponse;
+    pages = Number(data.total_pages || 1);
+    if (!data.ok || !Array.isArray(data.results) || !data.results.length ||
+        !Number.isInteger(pages) || pages < page || pages > 20) {
+      throw new Error('Incomplete chapter.');
+    }
+    rows.push(...data.results);
+  }
+  return rows;
 }
 
 /**
@@ -208,16 +252,16 @@ export async function loadClassicalChapterEntries(args: {
   if (!entries) {
     if (bookData.source === 'worker_api' && chapter) {
       try {
-        const resp = await fetch(
-          `/api/tadabbur/hadith/book/${encodeURIComponent(def.slug)}/chapter/${encodeURIComponent(chapter.id)}?page=1&limit=100`,
-          { headers: { Accept: 'application/json' } }
-        );
-        const ct = resp.headers.get('content-type') || '';
-        if (resp.ok && ct.includes('application/json')) {
-          const data = (await resp.json()) as HadithChapterEntriesResponse;
-          if (data?.ok && Array.isArray(data.results) && data.results.length > 0) {
-            entries = data.results;
-          }
+        if (bookData.chapters.at(-1)?.id === UNASSIGNED) {
+          const first = bookData.chapters[0].id;
+          const [overflow, own] = await Promise.all([
+            usesFirstChapter(chapter.chapter_number) ? loadChapterRows(def.slug, first) : Promise.resolve([]),
+            chapter.id === first || chapter.id === UNASSIGNED
+              ? Promise.resolve([]) : loadChapterRows(def.slug, chapter.id),
+          ]);
+          entries = sectionEntries(chapter, [...own, ...overflow]);
+        } else {
+          entries = await loadChapterRows(def.slug, chapter.id);
         }
       } catch {
         // Fallback to pinned corpus
@@ -283,7 +327,7 @@ export async function resolveHadithAnchorTarget(
   }
 
   // Check chapter ranges to find the canonical chapter containing this Hadith number
-  const numInt = Number.parseInt(cleanNum, 10);
+  const numInt = Number(cleanNum);
   if (Number.isFinite(numInt) && numInt > 0) {
     const byRange = bookData.chapters.find(
       (ch) =>
@@ -301,11 +345,19 @@ export async function resolveHadithAnchorTarget(
     }
   }
 
-  return {
-    bookSlug: def.slug,
-    chapterId: bookData.chapters[0]?.id ?? `${def.slug}-ch-1`,
-    hadithNumber: cleanNum,
-  };
+  if (bookData.chapters.at(-1)?.id === UNASSIGNED && unassignedNumbers.includes(numInt)) {
+    return { bookSlug: def.slug, chapterId: UNASSIGNED, hadithNumber: cleanNum };
+  }
+  const id = def.slug + ':' + cleanNum;
+  const response = await fetch('/api/tadabbur/hadith/entry/' + encodeURIComponent(id));
+  if (response.ok) {
+    const { entry } = await response.json();
+    if (entry?.book_slug === def.slug && entry.hadith_number === cleanNum &&
+        bookData.chapters.some(ch => ch.id === entry.chapter_id)) {
+      return { bookSlug: def.slug, chapterId: entry.chapter_id, hadithNumber: cleanNum };
+    }
+  }
+  throw new Error('Could not locate this narration.');
 }
 
 /**

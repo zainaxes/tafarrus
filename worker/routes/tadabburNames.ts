@@ -36,7 +36,7 @@ export interface D1DatabaseLike {
 }
 
 export interface TadabburNamesWorkerEnv {
-  TADABBUR_DB: D1DatabaseLike;
+  TADABBUR_DB?: D1DatabaseLike;
   TADABBUR_ALLOWED_ORIGINS?: string;
 }
 

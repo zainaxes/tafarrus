@@ -6,11 +6,17 @@ import { getPlatform, isTauriDesktop } from '../../platform/detect';
 import { useVoiceSearch } from '../../hooks/useVoiceSearch';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 import { ThemeToggle } from './ThemeToggle';
+import { SolarIcon } from '../icons/SolarIcons';
 import { buildCreatorHref } from '../../services/creatorService';
 
 const LAWAIH_MARK_NATIVE = require('../../assets/images/lawaih-logo.png');
 
+import { shellLabel } from '../../modules/tadabbur/language/shellLabels';
+import type { TadabburLanguageCode } from '../../modules/tadabbur/language/tadabburLanguageRegistry';
+
 interface GlobalTopBarProps {
+  language?: TadabburLanguageCode;
+  rtl?: boolean;
   searchQuery: string;
   canGoBack: boolean;
   canGoForward: boolean;
@@ -503,6 +509,8 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
 };
 
 export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
+  language = 'en',
+  rtl = false,
   searchQuery,
   canGoBack,
   canGoForward,
@@ -590,17 +598,17 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
       data-testid="global-top-bar"
       data-tauri-drag-region={isTauriDesktop() ? '' : undefined}
       style={{
-        minHeight: 'calc(64px + var(--sat))',
-        paddingTop: 'max(8px, var(--sat))',
-        paddingBottom: 8,
+        minHeight: 'calc(56px + var(--sat))',
+        paddingTop: 'max(4px, var(--sat))',
+        paddingBottom: 4,
         paddingLeft: isMacDesktop
           ? 'max(80px, env(safe-area-inset-left))'
-          : 'max(16px, env(safe-area-inset-left))',
-        paddingRight: 'max(16px, env(safe-area-inset-right))',
+          : 'max(8px, env(safe-area-inset-left))',
+        paddingRight: 'max(8px, env(safe-area-inset-right))',
         display: 'grid',
-        gridTemplateColumns: 'minmax(130px, 1fr) minmax(0, 640px) minmax(max-content, 1fr)',
+        gridTemplateColumns: 'minmax(150px, 1fr) minmax(0, 520px) minmax(max-content, 1fr)',
         alignItems: 'center',
-        backgroundColor: LAWAIH_TOKENS.bgSidebar,
+        backgroundColor: LAWAIH_TOKENS.bgVoid,
         flexShrink: 0,
         gap: 12,
         position: 'relative',
@@ -644,9 +652,37 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
 
         <button
           type="button"
-          aria-label="Back"
-          title="Back"
-          data-tooltip="Back"
+          aria-label="Home"
+          title="Home"
+          data-tooltip="Home"
+          onClick={() => {
+            closeProfileMenu();
+            onGoHome();
+          }}
+          className="taffarus-chip lawaih-tooltip"
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: '50%',
+            backgroundColor: ENCORE.bgElevated,
+            border: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: ENCORE.textPrimary,
+            cursor: 'pointer',
+            marginLeft: 6,
+            flexShrink: 0,
+          }}
+        >
+          <SolarIcon name="home" weight="BoldDuotone" size={20} color="currentColor" />
+        </button>
+
+        <button
+          type="button"
+          aria-label={shellLabel(language, 'Back')}
+          title={shellLabel(language, 'Back')}
+          data-tooltip={shellLabel(language, 'Back')}
           disabled={!canGoBack}
           onClick={() => {
             closeProfileMenu();
@@ -657,25 +693,25 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             width: 32,
             height: 32,
             borderRadius: '50%',
-            backgroundColor: ENCORE.bgBase,
+            backgroundColor: ENCORE.bgElevated,
             border: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: ENCORE.textSecondary,
             cursor: canGoBack ? 'pointer' : 'not-allowed',
-            opacity: canGoBack ? 1 : 0.45,
-            marginLeft: 8,
+            opacity: canGoBack ? 1 : 0.4,
+            marginLeft: 4,
           }}
         >
-          <Ionicons name="chevron-back" size={18} color="currentColor" aria-hidden={true} />
+          <SolarIcon name={rtl ? 'chevron-right' : 'chevron-left'} weight="LineDuotone" size={18} color="currentColor" />
         </button>
 
         <button
           type="button"
-          aria-label="Forward"
-          title="Forward"
-          data-tooltip="Forward"
+          aria-label={shellLabel(language, 'Forward')}
+          title={shellLabel(language, 'Forward')}
+          data-tooltip={shellLabel(language, 'Forward')}
           disabled={!canGoForward}
           onClick={() => {
             closeProfileMenu();
@@ -686,17 +722,17 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             width: 32,
             height: 32,
             borderRadius: '50%',
-            backgroundColor: ENCORE.bgBase,
+            backgroundColor: ENCORE.bgElevated,
             border: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: ENCORE.textSecondary,
             cursor: canGoForward ? 'pointer' : 'not-allowed',
-            opacity: canGoForward ? 1 : 0.45,
+            opacity: canGoForward ? 1 : 0.4,
           }}
         >
-          <Ionicons name="chevron-forward" size={18} color="currentColor" aria-hidden={true} />
+          <SolarIcon name={rtl ? 'chevron-left' : 'chevron-right'} weight="LineDuotone" size={18} color="currentColor" />
         </button>
       </div>
 
@@ -706,7 +742,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           display: 'flex',
           alignItems: 'center',
           width: '100%',
-          maxWidth: 640,
+          maxWidth: 480,
           justifySelf: 'center',
           minWidth: 0,
         }}
@@ -715,23 +751,23 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           className="encore-search-pill"
           style={{
             flex: 1,
-            height: 48,
+            height: 46,
             borderRadius: 9999,
             backgroundColor: ENCORE.bgElevated,
             padding: '0 16px',
             display: 'flex',
             alignItems: 'center',
-            gap: 8,
-            border: focused ? `2px solid ${ENCORE.borderFocus}` : '2px solid transparent',
+            gap: 10,
+            border: focused ? `1px solid ${ENCORE.borderStrong}` : '1px solid transparent',
             transition: `background-color ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}, border-color ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}`,
             minWidth: 0,
           }}
         >
-          <Ionicons
+          <SolarIcon
             name="search"
+            weight={focused ? 'BoldDuotone' : 'LineDuotone'}
             size={20}
             color={focused ? ENCORE.textPrimary : ENCORE.textSecondary}
-            aria-hidden={true}
           />
           <input
             ref={inputRef as any}
@@ -743,8 +779,8 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             }}
             onBlur={() => setFocused(false)}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search audio, books and references…"
-            aria-label="Search audio, books and references"
+            placeholder={shellLabel(language, 'Search') + '…'}
+            aria-label={shellLabel(language, 'Search')}
             style={{
               flex: 1,
               minWidth: 0,
@@ -775,21 +811,37 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
               flexShrink: 0,
             }}
           >
-            <Ionicons
-              name={voice.listening ? 'mic' : 'mic-outline'}
+            <SolarIcon
+              name="mic"
+              weight={voice.listening ? 'BoldDuotone' : 'LineDuotone'}
               size={19}
               color="currentColor"
-              aria-hidden={true}
             />
           </button>
-          <div
+          <button
+            type="button"
+            aria-label="Verify Hadith"
+            title="Verify Hadith"
+            data-tooltip="Verify Hadith"
+            onClick={() => {
+              closeProfileMenu();
+              onNavigate?.('/verify');
+            }}
+            className="encore-icon-hover lawaih-tooltip"
             style={{
-              width: 1,
-              height: 22,
-              backgroundColor: ENCORE.borderStrong,
+              background: 'transparent',
+              border: 'none',
+              padding: 4,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              color: ENCORE.textSecondary,
               flexShrink: 0,
             }}
-          />
+          >
+            <SolarIcon name="shield-check" weight="LineDuotone" size={19} color="currentColor" />
+          </button>
           {searchQuery.trim().length > 0 ? (
             <button
               type="button"
@@ -809,14 +861,14 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
                 color: ENCORE.textSecondary,
               }}
             >
-              <Ionicons name="close" size={20} color="currentColor" aria-hidden={true} />
+              <SolarIcon name="close" weight="LineDuotone" size={19} color="currentColor" />
             </button>
           ) : (
             <button
               type="button"
-              aria-label="Browse categories"
-              title="Browse categories"
-              data-tooltip="Browse categories"
+              aria-label={shellLabel(language, 'Browse categories')}
+              title={shellLabel(language, 'Browse categories')}
+              data-tooltip={shellLabel(language, 'Browse categories')}
               onClick={() => {
                 closeProfileMenu();
                 onOpenBrowse();
@@ -833,7 +885,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
                 color: ENCORE.textSecondary,
               }}
             >
-              <Ionicons name="albums-outline" size={20} color="currentColor" aria-hidden={true} />
+              <SolarIcon name="layers" weight="LineDuotone" size={19} color="currentColor" />
             </button>
           )}
         </div>
@@ -855,9 +907,9 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
         {!isInstalled ? (
           <button
             type="button"
-            aria-label="Install app"
-            title="Install app"
-            data-tooltip="Install app"
+            aria-label={shellLabel(language, 'Install')}
+            title={shellLabel(language, 'Install')}
+            data-tooltip={shellLabel(language, 'Install')}
             onClick={() => {
               closeProfileMenu();
               onInstallApp();
@@ -866,7 +918,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 4,
+              gap: 6,
               background: 'transparent',
               border: 'none',
               color: ENCORE.textSecondary,
@@ -878,8 +930,8 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
               transition: `color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, transform ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
             }}
           >
-            <Ionicons name="arrow-down-circle-outline" size={16} color="currentColor" aria-hidden={true} />
-            <span>Install</span>
+            <SolarIcon name="download" weight="LineDuotone" size={18} color="currentColor" />
+            <span>{shellLabel(language, 'Install')}</span>
           </button>
         ) : null}
 

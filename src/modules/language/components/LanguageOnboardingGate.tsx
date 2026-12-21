@@ -5,12 +5,12 @@
  * Design Contract:
  *  - Zero overhead for returning users: when `hasCompletedLanguageOnboarding === true`,
  *    immediately renders `{children}` with zero extra wrapper DOM.
- *  - First-launch experience: 1 calm, self-explanatory Obsidian Black (`#0A0B0C`) screen with:
+ *  - First-launch experience: 1 calm, self-explanatory Obsidian Black (`#0B0B0B`) screen with:
  *      1. App Language radio group (mapped dynamically from `getEnabledAppLanguages()`)
  *      2. Reading & Content Language radio group (mapped dynamically from `getEnabledContentLanguages()`)
  *      3. Compact 2-line Live Preview of Surah Al-Fatihah (1:2) proving 3-script isolation
  *         (Quran Mushaf Arabic + Kanz-ul-Iman Urdu Nastaleeq / authentic English)
- *      4. Single Deep Ceramic Teal (`#348888`) primary CTA committing both independently
+ *      4. Single Deep Ceramic Teal (`#767676`) primary CTA committing both independently
  */
 
 import React, { useState } from 'react';

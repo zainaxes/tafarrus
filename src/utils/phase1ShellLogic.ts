@@ -34,7 +34,7 @@ export const HOME_TADABBUR_MODULES: ReadonlyArray<HomeTadabburModuleLink> = [
   {
     id: 'fiqh',
     title: 'Fiqh',
-    subtitle: 'Verified Hanafi Rulings',
+    subtitle: 'Hanafi rulings',
     path: '/tadabbur/fiqh',
     icon: 'scale-outline',
   },
@@ -48,7 +48,7 @@ export const HOME_TADABBUR_MODULES: ReadonlyArray<HomeTadabburModuleLink> = [
   {
     id: 'names',
     title: 'Names',
-    subtitle: 'Verified Muslim Names',
+    subtitle: 'Names and meanings',
     path: '/tadabbur/names',
     icon: 'sparkles-outline',
   },

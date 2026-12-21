@@ -15,6 +15,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SmartArtwork } from '../../../components/SmartArtwork';
 import { LAWAIH_TOKENS } from '../../../theme/tokens';
 import { useLawaih } from '../../../context/LawaihContext';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
@@ -197,20 +198,20 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
     () =>
       displayedBooks.map((book, idx) => {
         const title = normalizeBookTitle(book.title, 'Sunni Manuscript');
-        const author = normalizeAuthorName(book.author?.name, 'Verified Sunni Scholar');
+        const author = normalizeAuthorName(book.author?.name, '');
         const prog = progressMap[book.id];
         const pageCount = Number(book.page_count || 0);
         const meta = prog?.lastPage
           ? `${dict.page} ${formatNumber(prog.lastPage)}`
           : pageCount > 0 && pageCount !== 100 && pageCount !== 120
             ? `${formatNumber(pageCount)} ${dict.pages}`
-            : book.language || '';
+            : '';
         return {
           id: book.id,
           anchorId: `book:${book.id}`,
           number: idx + 1,
           primaryTitle: title,
-          secondaryTitle: author,
+          secondaryTitle: [author, book.language].filter(Boolean).join(' · '),
           metaText: meta,
           data: book,
         };
@@ -353,7 +354,18 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
         <ClassicalIndexTopBar
           onBack={onBack}
           backLabel={dict.back}
-          selectorSlot={subjectSelector}
+          selectorSlot={
+            <span
+              style={{
+                fontSize: 15,
+                fontWeight: 700,
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {dict.books}
+            </span>
+          }
           searchQuery={query}
           onSearchChange={setQuery}
           searchPlaceholder={dict.searchBooksPlaceholder}
@@ -361,180 +373,205 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
           onSelectPaperTheme={setPaperTheme}
         />
       }
-      bottomBar={
-        <ClassicalBottomPaginationBar
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          readingDirection={dir}
-          onPrevPage={handlePrevPage}
-          onNextPage={handleNextPage}
-          onGoToPage={handleJumpPage}
-          testId="books-index-pagination"
-        />
-      }
+      bottomBar={null}
     >
-      <OrnamentalBookFrame
-        contentContainerRef={pagination.containerRef}
-        canvasTouchHandlers={gestures.touchHandlers}
-        readingDirection={dir}
-        testId="books-index-frame"
-        headerStart={subject === 'All' ? dict.books : `${dict.books} · ${subject}`}
-        headerEnd={formatNumber(displayedBooks.length)}
+      <div
+        data-testid="books-index-frame"
+        dir={dir}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          padding: '16px clamp(16px, 3vw, 28px) 36px',
+          boxSizing: 'border-box',
+        }}
       >
-        {activeItems.length === 0 ? (
-          <div
-            data-testid="books-index-empty"
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--paper-ink-muted)',
-              fontSize: 14,
-            }}
-          >
-            {loading ? '…' : dict.noResults}
+        <div
+          style={{
+            maxWidth: 1160,
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 20,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 28,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+              }}
+            >
+              {subject === 'All' ? dict.books : `${dict.books} · ${subject}`}
+            </h1>
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {formatNumber(displayedBooks.length)}
+            </span>
           </div>
-        ) : (
-          <ClassicalPageTransition
-            pageKey={`books-idx-${pagination.currentPage}-${subject}-${query.trim()}`}
-            readingDirection={dir}
-            turnDirection={turnDirection}
+
+          {/* Borderless Category Filter Pills */}
+          <div
+            role="tablist"
+            aria-label={dict.books}
+            className="encore-no-scrollbar"
+            style={{ display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', paddingBottom: 2 }}
           >
-              <div
-                data-testid="books-index-grid"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns:
-                    pagination.columns === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
-                  columnGap: 16,
-                  rowGap: 8,
-                  alignContent: 'start',
-                }}
-              >
-                {activeItems.map((entry) => {
-                  const book = entry.data;
-                  const targetUrl = resolveBookReaderUrl(book.id, fromTadabburHub);
-                  return (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      data-testid={`books-index-item-${book.id}`}
-                      onClick={() => onOpenBook(book, targetUrl)}
+            {SUBJECT_FILTERS.map((item) => {
+              const active = subject === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSubject(item)}
+                  style={{
+                    flexShrink: 0,
+                    height: 34,
+                    paddingInline: 14,
+                    borderRadius: 9999,
+                    border: 'none',
+                    backgroundColor: active
+                      ? 'var(--taffarus-accent-primary, #FFFFFF)'
+                      : 'var(--taffarus-bg-elevated, #1F1F1F)',
+                    color: active
+                      ? 'var(--taffarus-accent-on-primary, #000000)'
+                      : 'var(--taffarus-text-primary, #FFFFFF)',
+                    fontSize: 13,
+                    fontWeight: active ? 600 : 500,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {item === 'All' ? dict.allCategories : item}
+                </button>
+              );
+            })}
+          </div>
+
+          {wrappedEntries.length === 0 ? (
+            <div
+              data-testid="books-index-empty"
+              style={{
+                padding: '64px 0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--paper-ink-muted)',
+                fontSize: 14,
+              }}
+            >
+              {loading ? '…' : dict.noResults}
+            </div>
+          ) : (
+            <div
+              data-testid="books-index-grid"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(176px, 1fr))',
+                gap: 20,
+                alignContent: 'start',
+              }}
+            >
+              {wrappedEntries.map((entry) => {
+                const book = entry.data;
+                const targetUrl = resolveBookReaderUrl(book.id, fromTadabburHub);
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    className="taffarus-hover-card"
+                    data-testid={`books-index-item-${book.id}`}
+                    onClick={() => onOpenBook(book, targetUrl)}
+                    style={{
+                      width: '100%',
+                      padding: 10,
+                      borderRadius: 12,
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: 'var(--taffarus-text-primary, var(--paper-ink))',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'stretch',
+                      gap: 10,
+                      textAlign: 'start',
+                      fontFamily: 'inherit',
+                      transition: 'background-color 180ms ease, transform 180ms ease',
+                    }}
+                  >
+                    <div
                       style={{
                         width: '100%',
-                        minHeight: 64,
-                        padding: '8px 12px',
-                        borderRadius: 6,
-                        border: 'none',
-                        borderBottom: '1px solid var(--paper-border-secondary)',
-                        backgroundColor: 'transparent',
-                        color: 'var(--paper-ink)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 12,
-                        textAlign: 'start',
-                        fontFamily: 'inherit',
+                        aspectRatio: '2 / 3',
+                        borderRadius: 8,
+                        overflow: 'hidden',
+                        boxShadow: '0 10px 24px rgba(0,0,0,0.42)',
+                        backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
-                        {/* Miniature classical book cover */}
+                      <SmartArtwork
+                        variant="book"
+                        seedId={book.id}
+                        uri={book.cover_url}
+                        title={entry.primaryTitle}
+                        subtitle={book.author?.name}
+                        subject={book.category}
+                        size={180}
+                        fill
+                        borderRadius={8}
+                      />
+                    </div>
+                    <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                      <div
+                        dir="auto"
+                        style={{
+                          fontSize: 14,
+                          fontWeight: 600,
+                          lineHeight: 1.3,
+                          color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
+                      >
+                        {entry.primaryTitle}
+                      </div>
+                      {entry.secondaryTitle ? (
                         <div
                           style={{
-                            width: 34,
-                            height: 48,
-                            borderRadius: 4,
-                            overflow: 'hidden',
-                            border: '1px solid var(--paper-border-primary)',
-                            backgroundColor: LAWAIH_TOKENS.bgCharcoal,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                          }}
-                        >
-                          {book.cover_url ? (
-                            <img
-                              src={book.cover_url}
-                              alt=""
-                              loading="lazy"
-                              style={{
-                                width: '100%',
-                                height: '100%',
-                                objectFit: 'cover',
-                                display: 'block',
-                              }}
-                              onError={(e) => {
-                                (e.currentTarget as HTMLImageElement).style.display = 'none';
-                              }}
-                            />
-                          ) : (
-                            <span
-                              aria-hidden="true"
-                              style={{
-                                fontSize: 12,
-                                fontWeight: 600,
-                                color: LAWAIH_TOKENS.textPrimary,
-                                fontVariantNumeric: 'tabular-nums',
-                              }}
-                            >
-                              {formatNumber(entry.number ?? 1)}
-                            </span>
-                          )}
-                        </div>
-
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div
-                            style={{
-                              fontSize: 14,
-                              fontWeight: 600,
-                              color: 'var(--paper-ink)',
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}
-                          >
-                            {entry.primaryTitle}
-                          </div>
-                          {entry.secondaryTitle ? (
-                            <div
-                              style={{
-                                fontSize: 12,
-                                color: 'var(--paper-ink-muted)',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                marginTop: 2,
-                              }}
-                            >
-                              {entry.secondaryTitle}
-                            </div>
-                          ) : null}
-                        </div>
-                      </div>
-
-                      {entry.metaText ? (
-                        <span
-                          style={{
-                            fontSize: 11,
-                            color: 'var(--paper-ink-muted)',
-                            fontVariantNumeric: 'tabular-nums',
-                            flexShrink: 0,
+                            fontSize: 12,
+                            color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
                             whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
                           }}
                         >
-                          {entry.metaText}
-                        </span>
+                          {entry.secondaryTitle}
+                        </div>
                       ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-          </ClassicalPageTransition>
-        )}
-      </OrnamentalBookFrame>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
     </ClassicalBookShell>
   );
 };

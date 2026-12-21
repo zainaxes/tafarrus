@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import type { StudioDateRange } from '../../shared/telemetry';
+import { getStoredThemeMode } from '../theme/tokens';
 import { creatorSupabase } from '../services/creatorService';
 import { NotificationCenter } from '../components/NotificationCenter';
 import {
@@ -90,7 +91,8 @@ export const StudioApp: React.FC<StudioAppProps> = ({
   const [themeMode, setThemeMode] = useState<StudioThemeMode>(() => {
     try {
       const stored = typeof window !== 'undefined' ? window.localStorage.getItem('taffarus_studio_theme') : null;
-      return stored === 'light' ? 'light' : 'dark';
+      if (stored === 'light' || stored === 'dark') return stored;
+      return getStoredThemeMode();
     } catch {
       return 'dark';
     }

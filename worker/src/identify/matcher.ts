@@ -1,3 +1,4 @@
+import { databaseFetch } from '../../aeonRest.js';
 /**
  * Taffarus Unified Audio Identifier — Worker Dual Matching Orchestrator
  *
@@ -114,7 +115,7 @@ async function fetchSupabaseJson<T>(
 ): Promise<T | null> {
   const { url, key } = getSupabaseConfig(env);
   try {
-    const res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
+    const res = await databaseFetch(env, `${url}/rest/v1/${pathAndQuery}`, {
       headers: {
         apikey: key,
         Authorization: `Bearer ${key}`,

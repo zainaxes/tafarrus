@@ -3,7 +3,6 @@ import {
   deleteCreatorTracks,
   fetchCreatorContentPage,
   updateTrackMetadata,
-  updateTracksVisibility,
   type ContentKeysetCursor,
   type StudioTrackSummary,
 } from '../studioApi';
@@ -52,9 +51,8 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
 }) => {
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [visibilityFilter, setVisibilityFilter] = useState<'all' | 'public' | 'unlisted' | 'private'>('all');
   const [typeFilter, setTypeFilter] = useState<'all' | 'audio' | 'video' | 'clip'>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'processing' | 'under_review'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'processing' | 'under_review' | 'rejected'>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'views' | 'watch_time' | 'likes' | 'ctr'>('newest');
 
   const [items, setItems] = useState<StudioTrackSummary[]>([]);
@@ -65,16 +63,13 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
-  const [bulkBusy, setBulkBusy] = useState(false);
   const [deleteTargets, setDeleteTargets] = useState<StudioTrackSummary[]>([]);
   const [deleting, setDeleting] = useState(false);
 
   const [editingTrack, setEditingTrack] = useState<StudioTrackSummary | null>(null);
   const [editTitle, setEditTitle] = useState('');
-  const [editDescription, setEditDescription] = useState('');
   const [editCategory, setEditCategory] = useState('naat');
   const [editLang, setEditLang] = useState('ur');
-  const [editVisibility, setEditVisibility] = useState<'public' | 'unlisted' | 'private'>('public');
   const [savingEdit, setSavingEdit] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -90,7 +85,6 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
     const res = await fetchCreatorContentPage({
       creatorId,
       search: debouncedSearch,
-      visibility: visibilityFilter,
       mediaType: typeFilter,
       status: statusFilter,
       sort: sortBy,
@@ -106,7 +100,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
       setSelectedIds(new Set());
     }
     setLoading(false);
-  }, [creatorId, debouncedSearch, visibilityFilter, typeFilter, statusFilter, sortBy]);
+  }, [creatorId, debouncedSearch, typeFilter, statusFilter, sortBy]);
 
   useEffect(() => {
     void loadFirstPage();
@@ -118,7 +112,6 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
     const res = await fetchCreatorContentPage({
       creatorId,
       search: debouncedSearch,
-      visibility: visibilityFilter,
       mediaType: typeFilter,
       status: statusFilter,
       sort: sortBy,
@@ -150,40 +143,6 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
     }
   };
 
-  const handleInlineVisibility = async (
-    trackId: string,
-    visibility: 'public' | 'unlisted' | 'private'
-  ) => {
-    const prevItems = items;
-    setItems((cur) => cur.map((it) => (it.id === trackId ? { ...it, visibility } : it)));
-    const res = await updateTracksVisibility([trackId], visibility, creatorId);
-    if (!res.ok) {
-      setItems(prevItems);
-      setError(res.error || 'Could not update visibility');
-    } else {
-      setNotice(`Visibility set to ${visibility}`);
-      setTimeout(() => setNotice(null), 2400);
-    }
-  };
-
-  const handleBulkVisibility = async (visibility: 'public' | 'unlisted' | 'private') => {
-    const ids = Array.from(selectedIds);
-    if (!ids.length) return;
-    setBulkBusy(true);
-    const prevItems = items;
-    setItems((cur) => cur.map((it) => (selectedIds.has(it.id) ? { ...it, visibility } : it)));
-    const res = await updateTracksVisibility(ids, visibility, creatorId);
-    if (!res.ok) {
-      setItems(prevItems);
-      setError(res.error || 'Bulk visibility update failed');
-    } else {
-      setSelectedIds(new Set());
-      setNotice(`${ids.length} track(s) set to ${visibility}`);
-      setTimeout(() => setNotice(null), 2400);
-    }
-    setBulkBusy(false);
-  };
-
   const confirmDelete = async () => {
     if (!deleteTargets.length) return;
     setDeleting(true);
@@ -209,10 +168,8 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
   const openEditor = (track: StudioTrackSummary) => {
     setEditingTrack(track);
     setEditTitle(track.title);
-    setEditDescription(track.description || '');
     setEditCategory(track.category_slug || 'naat');
     setEditLang(track.content_language || 'ur');
-    setEditVisibility(track.visibility || 'public');
   };
 
   const saveEditor = async () => {
@@ -220,10 +177,8 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
     setSavingEdit(true);
     const patch = {
       title: editTitle.trim(),
-      description: editDescription.trim(),
       category_slug: editCategory,
       content_language: editLang,
-      visibility: editVisibility,
     };
     const res = await updateTrackMetadata(editingTrack.id, creatorId, patch);
     if (!res.ok) {
@@ -242,6 +197,12 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
     if (s === 'under_review') return 'Review';
     if (s === 'rejected') return 'Rejected';
     return 'Live';
+  };
+
+  const formatLabel = (fmt?: string) => {
+    if (fmt === 'video') return 'Video';
+    if (fmt === 'clip') return 'Clip';
+    return 'Audio';
   };
 
   const selectStyle: React.CSSProperties = {
@@ -266,48 +227,33 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 10,
-          backgroundColor: palette.surface1,
-          border: `1px solid ${palette.border}`,
-          borderRadius: 8,
-          padding: 12,
         }}
       >
         <input
           type="search"
           aria-label="Search creator tracks"
-          placeholder="Filter by title..."
+          placeholder="Search tracks..."
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           style={{
-            height: 34,
+            height: 36,
             minWidth: 220,
             flex: '1 1 220px',
             maxWidth: 340,
             padding: '0 12px',
-            borderRadius: 6,
+            borderRadius: 8,
             border: `1px solid ${palette.border}`,
-            backgroundColor: palette.surface2,
+            backgroundColor: palette.surface1,
             color: palette.textPrimary,
             fontSize: 13,
           }}
         />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <select
-            aria-label="Filter visibility"
-            value={visibilityFilter}
-            onChange={(e) => setVisibilityFilter(e.target.value as any)}
-            style={selectStyle}
-          >
-            <option value="all">Visibility: All</option>
-            <option value="public">Public</option>
-            <option value="unlisted">Unlisted</option>
-            <option value="private">Private</option>
-          </select>
-          <select
             aria-label="Filter media type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as any)}
-            style={selectStyle}
+            style={{ ...selectStyle, height: 36, borderRadius: 8, backgroundColor: palette.surface1 }}
           >
             <option value="all">Type: All</option>
             <option value="audio">Audio</option>
@@ -318,18 +264,19 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
             aria-label="Filter status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            style={selectStyle}
+            style={{ ...selectStyle, height: 36, borderRadius: 8, backgroundColor: palette.surface1 }}
           >
             <option value="all">Status: All</option>
-            <option value="published">Published</option>
+            <option value="published">Live</option>
             <option value="processing">Processing</option>
-            <option value="under_review">Under Review</option>
+            <option value="under_review">Review</option>
+            <option value="rejected">Rejected</option>
           </select>
           <select
             aria-label="Sort tracks"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            style={selectStyle}
+            style={{ ...selectStyle, height: 36, borderRadius: 8, backgroundColor: palette.surface1 }}
           >
             <option value="newest">Sort: Newest</option>
             <option value="views">Views</option>
@@ -405,35 +352,17 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
               type="button"
-              disabled={bulkBusy}
-              onClick={() => void handleBulkVisibility('public')}
+              onClick={() => setSelectedIds(new Set())}
               style={selectStyle}
             >
-              Set Public
+              Clear
             </button>
             <button
               type="button"
-              disabled={bulkBusy}
-              onClick={() => void handleBulkVisibility('unlisted')}
-              style={selectStyle}
-            >
-              Set Unlisted
-            </button>
-            <button
-              type="button"
-              disabled={bulkBusy}
-              onClick={() => void handleBulkVisibility('private')}
-              style={selectStyle}
-            >
-              Set Private
-            </button>
-            <button
-              type="button"
-              disabled={bulkBusy}
               onClick={() => setDeleteTargets(items.filter((i) => selectedIds.has(i.id)))}
-              style={{ ...selectStyle, color: palette.negative, borderColor: palette.negative }}
+              style={{ ...selectStyle, color: palette.textPrimary, borderColor: palette.borderStrong }}
             >
-              Delete Selected
+              Delete selected
             </button>
           </div>
         </div>
@@ -444,7 +373,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
         style={{
           backgroundColor: palette.surface1,
           border: `1px solid ${palette.border}`,
-          borderRadius: 8,
+          borderRadius: 10,
           overflowX: 'auto',
         }}
       >
@@ -457,8 +386,8 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           }}
         >
           <thead>
-            <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textSecondary, fontSize: 12 }}>
-              <th style={{ width: 38, padding: '10px 12px', textAlign: 'center' }}>
+            <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted, fontSize: 12 }}>
+              <th style={{ width: 42, padding: '12px 12px', textAlign: 'center' }}>
                 <input
                   type="checkbox"
                   aria-label="Select all tracks"
@@ -466,35 +395,36 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
                   onChange={toggleSelectAll}
                 />
               </th>
-              <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: 500 }}>Track</th>
-              <th style={{ textAlign: 'left', padding: '10px 10px', fontWeight: 500 }}>Visibility</th>
-              <th style={{ textAlign: 'left', padding: '10px 10px', fontWeight: 500 }}>Status</th>
-              <th style={{ textAlign: 'left', padding: '10px 10px', fontWeight: 500 }}>Published</th>
-              <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Views</th>
-              <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Watch time</th>
-              <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Likes / Saves</th>
-              <th style={{ textAlign: 'right', padding: '10px 14px', fontWeight: 500 }}>CTR</th>
+              <th style={{ textAlign: 'left', padding: '12px 12px', fontWeight: 500 }}>Track</th>
+              <th style={{ textAlign: 'left', padding: '12px 12px', fontWeight: 500, width: 84 }}>Format</th>
+              <th style={{ textAlign: 'left', padding: '12px 12px', fontWeight: 500, width: 96 }}>Status</th>
+              <th style={{ textAlign: 'left', padding: '12px 12px', fontWeight: 500, width: 104 }}>Published</th>
+              <th style={{ textAlign: 'right', padding: '12px 12px', fontWeight: 500, width: 84 }}>Views</th>
+              <th style={{ textAlign: 'right', padding: '12px 12px', fontWeight: 500, width: 98 }}>Watch time</th>
+              <th style={{ textAlign: 'right', padding: '12px 12px', fontWeight: 500, width: 112 }}>Likes / Saves</th>
+              <th style={{ textAlign: 'right', padding: '12px 16px', fontWeight: 500, width: 70 }}>CTR</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               [0, 1, 2, 3, 4].map((idx) => (
                 <tr key={idx} style={{ borderBottom: `1px solid ${palette.border}` }}>
-                  <td colSpan={9} style={{ padding: '12px 14px' }}>
+                  <td colSpan={9} style={{ padding: '12px 16px' }}>
                     <div style={{ height: 22, backgroundColor: palette.surface2, borderRadius: 4 }} />
                   </td>
                 </tr>
               ))
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={9} style={{ padding: 28, textAlign: 'center', color: palette.textMuted }}>
-                  No tracks match current filters
+                <td colSpan={9} style={{ padding: '44px 16px', textAlign: 'center', color: palette.textMuted }}>
+                  No tracks found
                 </td>
               </tr>
             ) : (
               items.map((item) => (
                 <tr
                   key={item.id}
+                  className="studio-table-row"
                   style={{
                     borderBottom: `1px solid ${palette.border}`,
                     backgroundColor: selectedIds.has(item.id) ? palette.surface2 : 'transparent',
@@ -578,20 +508,23 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
                       </div>
                     </div>
                   </td>
-                  <td style={{ padding: '10px 10px' }}>
-                    <select
-                      aria-label={`Visibility for ${item.title}`}
-                      value={item.visibility || 'public'}
-                      onChange={(e) => void handleInlineVisibility(item.id, e.target.value as any)}
-                      style={{ ...selectStyle, height: 28, fontSize: 12 }}
-                    >
-                      <option value="public">Public</option>
-                      <option value="unlisted">Unlisted</option>
-                      <option value="private">Private</option>
-                    </select>
+                  <td style={{ padding: '12px 12px', color: palette.textSecondary, fontSize: 12 }}>
+                    {formatLabel(item.content_format || item.media_type)}
                   </td>
-                  <td style={{ padding: '10px 10px', color: palette.textSecondary, fontSize: 12 }}>
-                    {statusLabel(item.moderation_status)}
+                  <td style={{ padding: '12px 12px', color: palette.textSecondary, fontSize: 12 }}>
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        padding: '2px 8px',
+                        borderRadius: 9999,
+                        backgroundColor: palette.surface2,
+                        color: item.moderation_status === 'rejected' ? palette.textMuted : palette.textPrimary,
+                        fontSize: 11,
+                        fontWeight: 500,
+                      }}
+                    >
+                      {statusLabel(item.moderation_status)}
+                    </span>
                   </td>
                   <td style={{ padding: '10px 10px', color: palette.textSecondary, fontSize: 12, whiteSpace: 'nowrap' }}>
                     {item.created_at ? item.created_at.slice(0, 10) : '—'}
@@ -682,25 +615,6 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
               />
             </label>
 
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: palette.textSecondary }}>
-              <span>Description</span>
-              <textarea
-                dir="auto"
-                rows={4}
-                value={editDescription}
-                onChange={(e) => setEditDescription(e.target.value)}
-                style={{
-                  padding: 10,
-                  borderRadius: 6,
-                  border: `1px solid ${palette.border}`,
-                  backgroundColor: palette.surface2,
-                  color: palette.textPrimary,
-                  fontSize: 13,
-                  resize: 'vertical',
-                }}
-              />
-            </label>
-
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: palette.textSecondary }}>
                 <span>Category</span>
@@ -712,7 +626,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
               </label>
 
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: palette.textSecondary }}>
-                <span>Content language</span>
+                <span>Language</span>
                 <select value={editLang} onChange={(e) => setEditLang(e.target.value)} style={selectStyle}>
                   {LANGUAGES.map((l) => (
                     <option key={l.code} value={l.code}>{l.label}</option>
@@ -720,19 +634,6 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
                 </select>
               </label>
             </div>
-
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: palette.textSecondary }}>
-              <span>Visibility</span>
-              <select
-                value={editVisibility}
-                onChange={(e) => setEditVisibility(e.target.value as any)}
-                style={selectStyle}
-              >
-                <option value="public">Public</option>
-                <option value="unlisted">Unlisted</option>
-                <option value="private">Private</option>
-              </select>
-            </label>
 
             <div style={{ marginTop: 'auto', display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button type="button" onClick={() => setEditingTrack(null)} style={selectStyle}>

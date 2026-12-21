@@ -532,7 +532,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                       displayTracks.length === 1 ? 'track' : 'tracks'
                     }`
                   ) : (
-                    `${displayTracks.length}${hasMore ? '+' : ''} verified tracks`
+                    `${displayTracks.length}${hasMore ? '+' : ''} recordings`
                   )}
                 </span>
               </div>

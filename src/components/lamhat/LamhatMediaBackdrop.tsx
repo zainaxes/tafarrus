@@ -261,7 +261,7 @@ export const NativeClipVideo: React.FC<{
           width: '100%',
           height: '100%',
           objectFit: isPortraitFit ? 'cover' : 'contain',
-          backgroundColor: isPortraitFit ? '#0A0B0C' : 'transparent',
+          backgroundColor: isPortraitFit ? '#0B0B0B' : 'transparent',
           pointerEvents: 'none',
         }}
       />

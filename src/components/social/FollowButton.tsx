@@ -105,12 +105,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   buttonFollow: {
-    backgroundColor: '#E5E5E7',
-    borderColor: '#E5E5E7',
+    backgroundColor: '#E5E5E5',
+    borderColor: '#E5E5E5',
   },
   buttonFollowing: {
-    backgroundColor: '#141416',
-    borderColor: 'rgba(52,136,136,0.55)',
+    backgroundColor: '#141414',
+    borderColor: '#FFFFFF',
+    borderWidth: 1.5,
   },
   buttonPressed: {
     opacity: 0.85,
@@ -120,10 +121,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   labelFollow: {
-    color: '#0A0B0C',
+    color: '#0B0B0B',
   },
   labelFollowing: {
-    color: '#E5E5E7',
+    color: '#E5E5E5',
   },
   count: {
     fontSize: 12,
@@ -132,9 +133,9 @@ const styles = StyleSheet.create({
     ...(Platform.OS === 'web' ? ({ fontVariantNumeric: 'tabular-nums' } as any) : {}),
   },
   countFollow: {
-    color: '#242528',
+    color: '#252525',
   },
   countFollowing: {
-    color: '#8E9696',
+    color: '#C7C7C7',
   },
 });

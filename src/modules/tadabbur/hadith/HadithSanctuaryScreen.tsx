@@ -890,12 +890,12 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                   {search.books.map((book) => {
                     const locked = !book.is_published;
                     const coverBySlug: Record<string, string> = {
-                      'sahih-bukhari': '/images/tadabbur-covers/sahih-bukhari.webp',
-                      'sahih-muslim': '/images/tadabbur-covers/sahih-muslim.webp',
-                      'sunan-abi-dawud': '/images/tadabbur-covers/sunan-abi-dawud.webp',
-                      'jami-tirmidhi': '/images/tadabbur-covers/jami-tirmidhi.webp',
-                      'sunan-nasai': '/images/tadabbur-covers/sunan-nasai.webp',
-                      'sunan-ibn-majah': '/images/tadabbur-covers/sunan-ibn-majah.webp',
+                      'sahih-bukhari': '/images/tadabbur-covers/sahih-bukhari.webp?v=2',
+                      'sahih-muslim': '/images/tadabbur-covers/sahih-muslim.webp?v=2',
+                      'sunan-abi-dawud': '/images/tadabbur-covers/sunan-abi-dawud.webp?v=2',
+                      'jami-tirmidhi': '/images/tadabbur-covers/jami-tirmidhi.webp?v=2',
+                      'sunan-nasai': '/images/tadabbur-covers/sunan-nasai.webp?v=2',
+                      'sunan-ibn-majah': '/images/tadabbur-covers/sunan-ibn-majah.webp?v=2',
                     };
                     const bookCoverUrl = coverBySlug[book.slug];
                     return (
@@ -933,8 +933,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                             loading="lazy"
                             decoding="async"
                             style={{
-                              width: 72,
-                              height: 96,
+                              width: 68,
+                              height: 102,
                               borderRadius: 6,
                               objectFit: 'cover',
                               flexShrink: 0,

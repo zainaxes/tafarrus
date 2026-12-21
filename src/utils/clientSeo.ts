@@ -1,3 +1,5 @@
+import { categoryCopy } from '../../shared/catalogPresentation.js';
+
 /**
  * Pure client-side SEO helpers shared by AppShell and CreatorPortalApp.
  * Keeps client hydration aligned with Cloudflare Edge SSR so React never
@@ -33,6 +35,7 @@ const NOINDEX_ROUTE_NAMES = new Set([
   'profile',
   'user_profile',
   'mobile_auth_return',
+  'admin_panel',
   'admin_mlops',
   'embed_track',
 ]);
@@ -45,33 +48,6 @@ const CREATOR_PUBLIC_PATHS = new Set([
   '/guide',
   '/support',
 ]);
-
-const CATEGORY_SEO: Record<string, { title: string; desc: string }> = {
-  quran: {
-    title: 'Quran Tilawat with Synced Mushaf & Kanz-ul-Iman · Taffarus',
-    desc: 'Listen to Quran Tilawat by verified Ahl-us-Sunnah Qaris with synced Mushaf and Kanz-ul-Iman translation, 100% free and ad-free.',
-  },
-  bayans: {
-    title: 'Sunni Bayans & Islamic Lectures · Taffarus',
-    desc: 'Stream authentic Ahl-us-Sunnah wal-Jama’ah bayans, tafsir, seerah, and scholarly lectures free and ad-free on Taffarus.',
-  },
-  naats: {
-    title: 'Naat Sharif & Urdu Kalam (Vocals Only) · Taffarus',
-    desc: 'Listen to authentic vocals-only Sunni Naat Sharif, Hamd, and Manqabat with Urdu Nastaliq kalam, zero instruments, and zero ads.',
-  },
-  nasheeds: {
-    title: 'Halal Nasheeds & Qasidah (Vocals Only) · Taffarus',
-    desc: 'Stream vocals-only Islamic Nasheeds, Qasidah Burdah, and Hamd recordings without musical instruments, 100% free on Taffarus.',
-  },
-  azkar: {
-    title: 'Dua, Durood Shareef & Daily Azkar · Taffarus',
-    desc: 'Listen to authentic morning and evening Azkar, Masnoon Duas, and Durood Shareef recitations free and ad-free on Taffarus.',
-  },
-  radios: {
-    title: '24/7 Haramain & Scholar Live Radios · Taffarus',
-    desc: 'Stream live 24/7 Masjid al-Haram Makkah, Masjid an-Nabawi Madinah, and continuous Quran Tilawat radio channels free on Taffarus.',
-  },
-};
 
 export function normalizeCanonicalPath(rawPathname: string): string {
   const pathOnly = String(rawPathname || '/').split('?')[0].split('#')[0];
@@ -135,14 +111,17 @@ export function shouldDeferClientHeadUpdate(routeName: string, hasEntityData: bo
 
 export function getCategoryClientSeo(slug: string): { title: string; desc: string } {
   const key = String(slug || '').trim().toLowerCase();
-  if (CATEGORY_SEO[key]) return CATEGORY_SEO[key];
+  if (Object.prototype.hasOwnProperty.call(categoryCopy, key)) {
+    const { title, description } = categoryCopy[key as keyof typeof categoryCopy];
+    return { title, desc: description };
+  }
   const label = key
     .split(/[-_]+/)
     .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
     .join(' ') || 'Islamic Audio';
   return {
     title: `${label} · Taffarus`,
-    desc: `Listen to verified Ahl-us-Sunnah ${label} recordings free and ad-free on Taffarus.`,
+    desc: `Listen to ${label} recordings on Taffarus.`,
   };
 }
 

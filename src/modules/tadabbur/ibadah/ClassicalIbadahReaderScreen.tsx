@@ -261,7 +261,6 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 fontSize: fontScale.metrics.translationPx,
                 lineHeight: fontScale.metrics.translationLineHeight,
                 color: 'var(--paper-ink)',
-                textAlign: 'justify',
               }}
             >
               {instructionText}
@@ -282,7 +281,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 style={{
                   width: '100%',
                   display: 'block',
-                  padding: '12px 12px',
+                  padding: '12px 14px',
                   borderRadius: 6,
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: 'var(--paper-surface)',
@@ -299,7 +298,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
               </button>
             ) : null}
 
-            {showTranslation && stepTranslation ? (
+            {showTranslation && stepTranslation && stepTranslation !== instructionText ? (
               <p
                 style={{
                   margin: '8px 0 0 0',
@@ -420,25 +419,12 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
 
           {showTranslation ? (
             <div data-testid={`ibadah-dua-translation-${dua.id}`} style={{ marginTop: 8 }}>
-              {dua.transliteration && entry.segmentIndex === 0 ? (
-                <div
-                  style={{
-                    fontSize: Math.max(12, fontScale.metrics.translationPx - 1.5),
-                    color: 'var(--paper-ink-muted)',
-                    fontStyle: 'italic',
-                    marginBottom: 4,
-                  }}
-                >
-                  {dua.transliteration}
-                </div>
-              ) : null}
               <p
                 style={{
                   margin: 0,
                   fontSize: fontScale.metrics.translationPx,
                   lineHeight: fontScale.metrics.translationLineHeight,
                   color: 'var(--paper-ink)',
-                  textAlign: 'justify',
                 }}
               >
                 {displayTranslation}
@@ -446,16 +432,15 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
             </div>
           ) : null}
 
-          {entry.segmentIndex === entry.segmentCount - 1 ? (
+          {entry.segmentIndex === entry.segmentCount - 1 && dua.citation.sourceBook ? (
             <div
               style={{
-                marginTop: 8,
+                marginTop: 6,
                 fontSize: 11,
                 color: 'var(--paper-ink-muted)',
               }}
             >
-              {dict.reference}: {dua.citation.sourceBook}
-              {dua.citation.referenceDetail ? ` · ${dua.citation.referenceDetail}` : ''}
+              {dua.citation.sourceBook}
             </div>
           ) : null}
         </article>
@@ -622,9 +607,6 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {sec.title}
                 </span>
-                <span style={{ fontSize: 11, opacity: 0.65, flexShrink: 0 }}>
-                  {sec.badgeText}
-                </span>
               </button>
             );
           })}
@@ -670,7 +652,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
         readingDirection={dir}
         testId="ibadah-reader-frame"
         headerStart={activeTitle}
-        headerEnd={sectionType === 'guide' ? dict.guides : dict.duas}
+        headerEnd=""
       >
         {pagination.measureHost}
         <ClassicalPageTransition

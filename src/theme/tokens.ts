@@ -4,108 +4,108 @@ export type TaffarusThemeMode = 'light' | 'dark';
 
 export const THEME_PALETTES = {
   light: {
-    // Light-Mode-First Monochrome Surface Ladder
-    bgVoid: '#F4F4F2',
-    bgSidebar: '#ECECE8',
-    bgBase: '#F4F4F2',
-    bgCanvas: '#F4F4F2',
+    // Strictly Monochrome Light Surface Ladder (Pure Grayscale, R=G=B)
+    bgVoid: '#F5F5F5',
+    bgSidebar: '#EBEBEB',
+    bgBase: '#F5F5F5',
+    bgCanvas: '#F5F5F5',
     bgFlyout: '#FFFFFF',
-    bgSurface: '#ECECE8',
-    bgSurfaceHover: '#E4E4DF',
-    bgEditorial: '#ECECE8',
+    bgSurface: '#EBEBEB',
+    bgSurfaceHover: '#E0E0E0',
+    bgEditorial: '#EBEBEB',
     bgElevated: '#FFFFFF',
-    bgCharcoal: '#E4E4DF',
-    bgOverlay: 'rgba(17, 17, 17, 0.48)',
-    bgInverse: '#111111',
+    bgCharcoal: '#E0E0E0',
+    bgOverlay: 'rgba(0, 0, 0, 0.56)',
+    bgInverse: '#121212',
     textInverse: '#FFFFFF',
 
-    // Monochrome Actions & Functional States
-    accentPrimary: '#111111',
-    accentPrimaryHover: '#2B2B2E',
+    // Monochrome Actions & Functional States (WCAG 2.1 AA/AAA)
+    accentPrimary: '#121212',
+    accentPrimaryHover: '#262626',
     accentPrimaryActive: '#000000',
     accentOnPrimary: '#FFFFFF',
-    accentRing: 'rgba(17, 17, 17, 0.25)',
-    accentWarm: '#4A4A4D',
-    accentLive: '#B91C1C',
-    accentVerified: '#111111',
+    accentRing: 'rgba(0, 0, 0, 0.55)',
+    accentWarm: '#404040',
+    accentLive: '#000000',
+    accentVerified: '#121212',
 
-    // Functional Semantic States (used only for real status/error/live states)
-    stateDanger: '#B91C1C',
-    stateDangerSurface: 'rgba(185, 28, 28, 0.08)',
-    stateSuccess: '#15803D',
-    stateSuccessSurface: 'rgba(21, 128, 61, 0.08)',
-    stateWarning: '#854D0E',
-    stateWarningSurface: 'rgba(133, 77, 14, 0.08)',
+    // Monochrome Semantic States (paired with icons, border styles & explicit text labels)
+    stateDanger: '#000000',
+    stateDangerSurface: '#E0E0E0',
+    stateSuccess: '#121212',
+    stateSuccessSurface: '#EBEBEB',
+    stateWarning: '#262626',
+    stateWarningSurface: '#F0F0F0',
 
-    // High-Contrast Ink Hierarchy (WCAG AA >= 4.5:1)
-    textPrimary: '#111111',
-    textHeading: '#111111',
+    // High-Contrast Ink Hierarchy (WCAG AAA >= 7:1 on canvas/elevated, AA+ everywhere)
+    textPrimary: '#121212',
+    textHeading: '#000000',
     textEmphasis: '#000000',
-    textSecondary: '#4A4A4D',
-    textSubdued: '#5E5E63',
+    textSecondary: '#404040',
+    textSubdued: '#525252',
 
-    // 1px Hairline Dividers & Focus
-    borderSubtle: 'rgba(0, 0, 0, 0.08)',
-    borderHover: 'rgba(0, 0, 0, 0.16)',
-    borderStrong: 'rgba(0, 0, 0, 0.24)',
-    borderFocus: 'rgba(17, 17, 17, 0.45)',
+    // High-Contrast Borders & Focus (WCAG 1.4.11 >= 3:1 UI component contrast)
+    borderSubtle: 'rgba(0, 0, 0, 0.46)',
+    borderHover: 'rgba(0, 0, 0, 0.65)',
+    borderStrong: '#262626',
+    borderFocus: '#000000',
 
     // Neutral Elevation Shadows
-    shadowSm: '0 1px 2px rgba(0, 0, 0, 0.05)',
-    shadowMd: '0 4px 12px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04)',
-    shadowLg: '0 16px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06)',
+    shadowSm: '0 1px 2px rgba(0, 0, 0, 0.08)',
+    shadowMd: '0 4px 12px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06)',
+    shadowLg: '0 16px 40px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08)',
   },
   dark: {
-    // Toggleable Dark Monochrome Surface Ladder
-    bgVoid: '#0F0F10',
-    bgSidebar: '#0F0F10',
-    bgBase: '#121213',
-    bgCanvas: '#0F0F10',
-    bgFlyout: '#18181A',
-    bgSurface: '#18181A',
-    bgSurfaceHover: '#222225',
-    bgEditorial: '#18181A',
-    bgElevated: '#1C1C1F',
-    bgCharcoal: '#222225',
-    bgOverlay: 'rgba(0, 0, 0, 0.72)',
-    bgInverse: '#F4F4F5',
-    textInverse: '#111111',
+    // Spotify/YTM Obsidian Floating Island Dark Surface Ladder
+    bgVoid: '#000000',
+    bgSidebar: '#121212',
+    bgBase: '#121212',
+    bgCanvas: '#121212',
+    bgFlyout: '#1F1F1F',
+    bgSurface: '#1A1A1A',
+    bgSurfaceHover: '#2A2A2A',
+    bgEditorial: '#181818',
+    bgElevated: '#1F1F1F',
+    bgCharcoal: '#282828',
+    bgOverlay: 'rgba(0, 0, 0, 0.78)',
+    bgInverse: '#FFFFFF',
+    textInverse: '#000000',
 
-    // Inverted Monochrome Actions & Functional States
-    accentPrimary: '#F4F4F5',
-    accentPrimaryHover: '#D4D4D8',
+    // High-Contrast Monochrome Actions & Functional States
+    accentPrimary: '#FFFFFF',
+    accentPrimaryHover: '#E5E5E5',
     accentPrimaryActive: '#FFFFFF',
-    accentOnPrimary: '#111111',
-    accentRing: 'rgba(244, 244, 245, 0.28)',
-    accentWarm: '#A1A1AA',
-    accentLive: '#F87171',
-    accentVerified: '#F4F4F5',
+    accentOnPrimary: '#000000',
+    accentRing: 'rgba(255, 255, 255, 0.35)',
+    accentWarm: '#B3B3B3',
+    accentLive: '#FFFFFF',
+    accentVerified: '#FFFFFF',
 
-    // Functional Semantic States (WCAG AA on dark surfaces)
-    stateDanger: '#F87171',
-    stateDangerSurface: 'rgba(248, 113, 113, 0.12)',
-    stateSuccess: '#4ADE80',
-    stateSuccessSurface: 'rgba(74, 222, 128, 0.12)',
-    stateWarning: '#FACC15',
-    stateWarningSurface: 'rgba(250, 204, 21, 0.12)',
+    // Semantic States
+    stateDanger: '#FFFFFF',
+    stateDangerSurface: '#2A2A2A',
+    stateSuccess: '#FFFFFF',
+    stateSuccessSurface: '#1F1F1F',
+    stateWarning: '#E5E5E5',
+    stateWarningSurface: '#282828',
 
-    // High-Contrast Off-White Ink Hierarchy (WCAG AA >= 4.5:1)
-    textPrimary: '#F4F4F5',
-    textHeading: '#F4F4F5',
+    // High-Contrast Ink Hierarchy
+    textPrimary: '#FFFFFF',
+    textHeading: '#FFFFFF',
     textEmphasis: '#FFFFFF',
-    textSecondary: '#A1A1AA',
-    textSubdued: '#8E8E96',
+    textSecondary: '#B3B3B3',
+    textSubdued: '#B3B3B3',
 
-    // 1px Hairline Dividers & Focus
+    // Ultra-Subtle Hairlines (reserved for focus/inputs only — no wireframe borders)
     borderSubtle: 'rgba(255, 255, 255, 0.08)',
-    borderHover: 'rgba(255, 255, 255, 0.16)',
-    borderStrong: 'rgba(255, 255, 255, 0.24)',
-    borderFocus: 'rgba(244, 244, 245, 0.45)',
+    borderHover: 'rgba(255, 255, 255, 0.18)',
+    borderStrong: 'rgba(255, 255, 255, 0.28)',
+    borderFocus: 'rgba(255, 255, 255, 0.45)',
 
-    // Neutral Elevation Shadows
-    shadowSm: '0 1px 2px rgba(0, 0, 0, 0.32)',
-    shadowMd: '0 6px 20px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.28)',
-    shadowLg: '0 20px 48px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.4)',
+    // Elevation Shadows
+    shadowSm: '0 2px 6px rgba(0, 0, 0, 0.38)',
+    shadowMd: '0 8px 24px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.34)',
+    shadowLg: '0 18px 44px rgba(0, 0, 0, 0.68), 0 4px 12px rgba(0, 0, 0, 0.45)',
   },
 } as const;
 
@@ -228,7 +228,7 @@ export const LAWAIH_TOKENS = {
 
   // Typography
   fontSans:
-    "'Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "'Plus Jakarta Sans', 'Inter', 'Noto Sans Arabic', 'Noto Sans Thaana', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   fontArabic: "'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif",
   fontUrdu: "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif",
 } as const;

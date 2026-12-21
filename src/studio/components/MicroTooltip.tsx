@@ -34,13 +34,14 @@ export const MicroTooltip: React.FC<MicroTooltipProps> = React.memo(function Mic
           borderRadius: '50%',
           border: `1px solid ${palette.borderStrong}`,
           color: palette.textMuted,
-          fontSize: 10,
+          fontSize: 9,
           fontWeight: 600,
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
           lineHeight: 1,
           cursor: 'help',
+          flexShrink: 0,
         }}
       >
         ?

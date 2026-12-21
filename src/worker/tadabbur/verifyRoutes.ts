@@ -609,7 +609,7 @@ export async function handleTopicsList(
     `SELECT id, slug, category_group, intent_type, title_en, title_ur, title_ar,
             aeo_answer_en, editorial_status, is_indexable, last_meaningful_at
      FROM topic_hubs
-     ${onlyIndexable ? 'WHERE is_indexable = 1 OR editorial_status IN ("reviewed", "approved")' : ''}
+     ${onlyIndexable ? "WHERE is_indexable = 1 OR editorial_status IN ('reviewed', 'approved')" : ''}
      ORDER BY is_indexable DESC, category_group ASC, title_en ASC`
   )
     .all()

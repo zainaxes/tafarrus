@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
-const dist = path.resolve(__dirname, '../dist');
+const dist = path.resolve(process.env.TAFFARUS_WEB_DIR || path.join(__dirname, '../dist'));
 const base = 'http://localhost:8142';
 const shots = process.env.HOME_SHOTS;
 const before = !!process.env.BASELINE;
@@ -180,6 +180,7 @@ wav.writeUInt32LE(wav.length - 44, 40);
         await p.goto(base);
         await p.getByRole('group', { name: 'Home category filters' }).waitFor({ timeout: 12000 });
         await p.evaluate(() => document.fonts.ready);
+        assert.equal(await p.locator('main h1').count(), 1);
         await p.waitForTimeout(live ? 9500 : 1200);
         const appliedTheme = await p.evaluate(() => document.documentElement.getAttribute('data-theme'));
         assert.equal(appliedTheme, theme, `Expected data-theme=${theme}, got ${appliedTheme}`);

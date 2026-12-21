@@ -117,7 +117,7 @@ export type IdentifyWorkerInMessage =
         assetBaseUrl?: string;
         wasmPaths?: string;
         tier: 'auto' | 'lite' | 'full';
-        models: 'v2';
+        models: 'v3';
         cacheName: string;
         minLockConfidence: number;
         minRunnerUpMargin: number;

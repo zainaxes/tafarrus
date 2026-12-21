@@ -316,8 +316,8 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                 ) : (
                   <>
                     {typeof exactTotalCount === 'number'
-                      ? `${exactTotalCount.toLocaleString()} verified books`
-                      : `${filteredBooks.length}${hasMore ? '+' : ''} verified books`}{' '}
+                      ? `${exactTotalCount.toLocaleString()} books`
+                      : `${filteredBooks.length}${hasMore ? '+' : ''} books`}{' '}
                     · {offlineBooks.length} saved offline
                   </>
                 )}
@@ -597,7 +597,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
               title={isUnfiltered ? 'No books available yet' : 'No books match your filters'}
               message={
                 isUnfiltered
-                  ? 'Verified books will appear here as soon as they are published.'
+                  ? 'Books will appear here as they are published.'
                   : 'No books match your current search, subject, or language filter.'
               }
               onClearFilters={

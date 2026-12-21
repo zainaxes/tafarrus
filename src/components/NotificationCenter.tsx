@@ -195,17 +195,18 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
     <div ref={containerRef} style={{ position: 'relative' }}>
       <button
         type="button"
+        className="studio-btn-subtle"
         aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         style={{
           position: 'relative',
-          width: 36,
-          height: 36,
-          borderRadius: 6,
+          width: 32,
+          height: 32,
+          borderRadius: 7,
           border: `1px solid ${palette.border}`,
-          backgroundColor: open ? palette.hover : palette.surface2,
-          color: palette.textPrimary,
+          backgroundColor: open ? palette.hover : palette.surface1,
+          color: palette.textSecondary,
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
@@ -213,7 +214,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           transition: `background-color ${STUDIO_MOTION}`,
         }}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
           <path d="M13.73 21a2 2 0 0 1-3.46 0" />
         </svg>

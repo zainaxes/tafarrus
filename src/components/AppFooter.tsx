@@ -21,9 +21,9 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate }) => {
     <footer
       aria-label="Taffarus Footer"
       style={{
-        backgroundColor: LAWAIH_TOKENS.bgCanvas,
-        borderTop: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-        padding: '24px 24px 36px',
+        backgroundColor: 'transparent',
+        borderTop: 'none',
+        padding: '28px 24px 36px',
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',

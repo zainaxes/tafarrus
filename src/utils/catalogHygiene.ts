@@ -1,3 +1,7 @@
+import {
+  displayBookTitle,
+  isDirectoryProfile,
+} from '../../shared/catalogPresentation.js';
 import type React from 'react';
 import scholarPortraitsData from '../data/scholarPortraits.json';
 import type { Reciter } from '../types/catalog';
@@ -43,11 +47,12 @@ const EXCLUDED_SLUGS = new Set<string>([
 
 export function isExcludedScholar(
   name?: string | null,
-  slug?: string | null
+  slug?: string | null,
+  id?: string | null
 ): boolean {
   const s = String(slug || '').toLowerCase().trim();
   const n = String(name || '').toLowerCase().trim();
-  if (!n && !s) return true;
+  if (!n && !s && !id) return true;
   if (EXCLUDED_SLUGS.has(s) || EXCLUDED_SLUGS.has(n)) return true;
   return false;
 }
@@ -70,12 +75,11 @@ export function normalizeBookTitle(
   raw?: string | null,
   fallback = 'Sunni Manuscript'
 ): string {
-  const cleaned = String(raw || '')
-    .replace(/\.(pdf|epub|djvu|txt)$/i, '')
-    .replace(/[_]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return cleaned || fallback;
+  return displayBookTitle(raw) || fallback;
+}
+
+export function isDirectoryScholar(reciter: ScholarAvatarInput) {
+  return !isExcludedScholar(reciter.name, reciter.slug) && isDirectoryProfile(reciter.name, reciter.slug);
 }
 
 export function normalizeAuthorName(

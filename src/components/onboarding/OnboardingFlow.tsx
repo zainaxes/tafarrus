@@ -24,6 +24,7 @@ import {
   resolveScholarAvatar,
 } from '../../utils/catalogHygiene';
 import { LawaihMarkSvg } from '../encore/GlobalTopBar';
+import { formatMinimalProfileName } from '../../utils/minimalDisplay';
 import { MigrationImporter } from '../MigrationImporter';
 import {
   ImportTasteResult,
@@ -661,8 +662,8 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                           </View>
                         ) : null}
                       </View>
-                      <Text style={nativeStyles.scholarName} numberOfLines={2}>
-                        {s.name}
+                      <Text style={nativeStyles.scholarName} numberOfLines={1}>
+                        {formatMinimalProfileName(s.name, 22)}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -1325,20 +1326,21 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                         </div>
 
                         <span
+                          title={scholar.name}
                           style={{
                             color: isSelected ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSecondary,
                             fontSize: 13,
                             fontWeight: isSelected ? 600 : 500,
-                            lineHeight: 1.25,
+                            lineHeight: 1.3,
                             textAlign: 'center',
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical',
+                            display: 'block',
+                            whiteSpace: 'nowrap',
                             overflow: 'hidden',
+                            textOverflow: 'ellipsis',
                             width: '100%',
                           }}
                         >
-                          {scholar.name}
+                          {formatMinimalProfileName(scholar.name, 22)}
                         </span>
                       </button>
                     </div>

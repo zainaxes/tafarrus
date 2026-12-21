@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
+import { catalogTransport } from './catalogTransport';
 
 const SUPABASE_URL =
   process.env.EXPO_PUBLIC_SUPABASE_URL ||
@@ -13,6 +14,7 @@ export const supabase: SupabaseClient = createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
   {
+    global: { fetch: catalogTransport },
     auth: {
       persistSession: Platform.OS === 'web',
       autoRefreshToken: Platform.OS === 'web',

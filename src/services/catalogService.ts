@@ -207,7 +207,7 @@ function deduplicateRecitersList(reciters: Reciter[]): {
 
   for (const raw of reciters) {
     if (DROP_RECITER_IDS.has(raw.id)) continue;
-    if (isExcludedScholar(raw.name, raw.slug)) continue;
+    if (isExcludedScholar(raw.name, raw.slug, raw.id)) continue;
     if (byId.has(raw.id)) continue;
 
     const r: Reciter = {
@@ -258,7 +258,10 @@ function deduplicateTracksList(
     if (isQuarantinedTrackTitle(raw.title)) continue;
     const canonicalReciterId = redirectMap[raw.reciter_id] || raw.reciter_id;
     const resolvedReciter = recitersById.get(canonicalReciterId) || raw.reciter || null;
-    if (resolvedReciter && isExcludedScholar(resolvedReciter.name, resolvedReciter.slug)) {
+    if (
+      resolvedReciter &&
+      isExcludedScholar(resolvedReciter.name, resolvedReciter.slug, resolvedReciter.id)
+    ) {
       continue;
     }
 
@@ -495,8 +498,8 @@ export function sanitizeTrack(
           name: raw.reciter_name,
           slug: raw.reciter_slug || '',
           avatar_url: sanitizeAvatarUrl(raw.reciter_avatar_url, raw.reciter_id, raw.reciter_slug),
-          verified_badge: Boolean(raw.reciter_verified ?? true),
-          monthly_listeners_display: raw.reciter_listeners || '150K monthly listeners',
+          verified_badge: raw.reciter_verified === true,
+          monthly_listeners_display: raw.reciter_listeners || '',
         }
       : null);
 
@@ -765,7 +768,15 @@ export async function getCachedCatalog(): Promise<CatalogSnapshot | null> {
   try {
     const raw = await AsyncStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as CatalogSnapshot;
+    const parsed = JSON.parse(raw) as CatalogSnapshot;
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      ...parsed,
+      reciters: Array.isArray(parsed.reciters)
+        ? parsed.reciters.filter((r) => !isExcludedScholar(r?.name, r?.slug, r?.id))
+        : [],
+      tracks: Array.isArray(parsed.tracks) ? parsed.tracks : [],
+    };
   } catch {
     return null;
   }
@@ -901,7 +912,7 @@ export async function fetchRemoteCatalog(): Promise<CatalogSnapshot> {
       if (list) list.push(catSlug);
       else trackCatsByReciter.set(rid, [catSlug]);
     }
-    if (rid && !recitersById.has(rid) && t.reciter && !isExcludedScholar(t.reciter.name, t.reciter.slug)) {
+    if (rid && !recitersById.has(rid) && t.reciter && !isExcludedScholar(t.reciter.name, t.reciter.slug, rid)) {
       const synth: Reciter = {
         ...t.reciter,
         id: rid,
@@ -1597,7 +1608,7 @@ export async function fetchReciterBySlug(
     qb = UUID_REGEX.test(clean) ? qb.eq('id', clean) : qb.eq('slug', clean);
 
     const { data, error } = await qb.maybeSingle();
-    if (!error && data && !isExcludedScholar(data.name, data.slug)) {
+    if (!error && data && !isExcludedScholar(data.name, data.slug, data.id)) {
       return {
         ...data,
         role: resolveScholarRole(data),

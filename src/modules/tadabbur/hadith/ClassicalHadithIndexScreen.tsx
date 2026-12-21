@@ -252,159 +252,32 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
     onNextPage: handleNextPage,
   });
 
+  const allChaptersHaveUrdu = useMemo(() => {
+    const real = (bookData?.chapters ?? []).filter((ch) => ch.chapter_number > 0);
+    return real.length > 0 && real.every((ch) => Boolean(ch.title_ur && ch.title_ur.trim()));
+  }, [bookData]);
+
   const getLocalizedChapterTitle = (ch: ChapterWithRange): string => {
-    if (language === 'ur' && ch.title_ur) return ch.title_ur;
     if (language === 'ar' && ch.title_ar) return ch.title_ar;
+    if (language === 'ur' && allChaptersHaveUrdu && ch.title_ur) return ch.title_ur;
     return ch.title_en || ch.title_ar || `${dict.chapter} ${formatNumber(ch.chapter_number)}`;
   };
 
-  // Self-Labeling Active-Book Dropdown inside `ClassicalIndexTopBar`
+  // Compact active title badge inside top bar; collection switching lives in horizontal row below
   const bookSelectorSlot = (
-    <div ref={bookMenuRef} style={{ position: 'relative', maxWidth: '100%' }}>
-      <button
-        type="button"
-        data-testid="hadith-active-book-dropdown-trigger"
-        aria-haspopup="listbox"
-        aria-expanded={bookMenuOpen}
-        onClick={() => setBookMenuOpen((v) => !v)}
-        style={{
-          height: 36,
-          maxWidth: '100%',
-          paddingInline: 12,
-          borderRadius: 6,
-          border: bookMenuOpen
-            ? '1px solid var(--paper-accent)'
-            : '1px solid var(--paper-border-secondary)',
-          backgroundColor: 'var(--paper-surface)',
-          color: 'var(--paper-ink)',
-          fontSize: 13,
-          fontWeight: 600,
-          fontFamily: 'inherit',
-          cursor: 'pointer',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 8,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        <img
-          src={activeBookDef.coverImage}
-          alt=""
-          aria-hidden="true"
-          style={{
-            width: 17,
-            height: 23,
-            borderRadius: 4,
-            objectFit: 'cover',
-            flexShrink: 0,
-            boxShadow: ENCORE.shadowSm,
-          }}
-        />
-        <span
-          data-testid="hadith-active-book-label"
-          style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
-        >
-          {activeBookTitle}
-        </span>
-        <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.75, flexShrink: 0 }}>
-          ▾
-        </span>
-      </button>
-
-      {bookMenuOpen ? (
-        <div
-          role="listbox"
-          data-testid="hadith-book-dropdown-menu"
-          aria-label={dict.ahadith}
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            ...(isRtl ? { right: 0 } : { left: 0 }),
-            width: 264,
-            maxWidth: 'min(264px, 84vw)',
-            padding: 8,
-            borderRadius: 8,
-            backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: ENCORE.shadowMd,
-            overscrollBehavior: 'contain',
-            zIndex: 90,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 4,
-          }}
-        >
-          {CANONICAL_HADITH_BOOKS.map((book) => {
-            const selected = book.slug === activeBookDef.slug;
-            const localizedName = getLocalizedHadithBookTitle(book.slug, language);
-            return (
-              <button
-                key={book.slug}
-                type="button"
-                role="option"
-                aria-selected={selected}
-                data-testid={`hadith-book-option-${book.slug}`}
-                onClick={() => handleSelectBook(book.slug)}
-                style={{
-                  width: '100%',
-                  padding: '8px 12px',
-                  borderRadius: 6,
-                  border: selected
-                    ? '1px solid var(--paper-accent)'
-                    : '1px solid transparent',
-                  backgroundColor: selected ? 'var(--paper-highlight)' : 'transparent',
-                  color: selected ? 'var(--paper-accent)' : 'var(--paper-ink)',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                  fontFamily: 'inherit',
-                  fontSize: 13,
-                  fontWeight: selected ? 600 : 500,
-                  textAlign: 'start',
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                  <img
-                    src={book.coverImage}
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    style={{
-                      width: 24,
-                      height: 32,
-                      borderRadius: 4,
-                      objectFit: 'cover',
-                      flexShrink: 0,
-                      boxShadow: ENCORE.shadowSm,
-                    }}
-                  />
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {localizedName}
-                  </span>
-                </span>
-                {language !== 'ar' ? (
-                  <span
-                    dir="rtl"
-                    style={{
-                      fontFamily: ARABIC_DISPLAY_FONT,
-                      fontSize: 14,
-                      color: 'var(--paper-ink-muted)',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {book.titleAr}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-    </div>
+    <span
+      data-testid="hadith-active-book-label"
+      style={{
+        fontSize: 15,
+        fontWeight: 700,
+        color: 'var(--taffarus-text-heading, var(--paper-ink))',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+      }}
+    >
+      {activeBookTitle}
+    </span>
   );
 
   return (
@@ -423,51 +296,152 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
           onSelectPaperTheme={setPaperTheme}
         />
       }
-      bottomBar={
-        <ClassicalBottomPaginationBar
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          readingDirection={dir}
-          onPrevPage={handlePrevPage}
-          onNextPage={handleNextPage}
-          onGoToPage={handleJumpPage}
-        />
-      }
+      bottomBar={null}
     >
-      <OrnamentalBookFrame
-        headerStart={activeBookTitle}
-        headerEnd={
-          bookData
-            ? `${formatNumber(bookData.chapters.length)} ${dict.chapters}`
-            : activeBookDef.titleAr
-        }
-        readingDirection={dir}
-        canvasTouchHandlers={gestures.touchHandlers}
-        testId="classical-hadith-index-frame"
+      <div
+        data-testid="classical-hadith-index-frame"
+        dir={dir}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          padding: '16px clamp(16px, 3vw, 28px) 32px',
+          boxSizing: 'border-box',
+        }}
       >
         <div
           style={{
-            height: '100%',
-            width: '100%',
+            maxWidth: 1160,
+            margin: '0 auto',
             display: 'flex',
             flexDirection: 'column',
-            minHeight: 0,
-            overflow: 'hidden',
+            gap: 18,
           }}
         >
-          {/* Subtle localized 2-pill Search Scope Switcher — shown cleanly only while searching */}
+          {/* Horizontal Sihah Sitta Collection Cards (zero overlap with chapters) */}
+          <div
+            role="tablist"
+            aria-label={dict.ahadith}
+            className="encore-no-scrollbar"
+            style={{
+              display: 'flex',
+              alignItems: 'stretch',
+              gap: 10,
+              overflowX: 'auto',
+              paddingBottom: 4,
+            }}
+          >
+            {CANONICAL_HADITH_BOOKS.map((book) => {
+              const selected = book.slug === activeBookDef.slug;
+              const localizedName = getLocalizedHadithBookTitle(book.slug, language);
+              return (
+                <button
+                  key={book.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  data-testid={`hadith-book-option-${book.slug}`}
+                  onClick={() => handleSelectBook(book.slug)}
+                  style={{
+                    flexShrink: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    padding: '10px 16px',
+                    borderRadius: 12,
+                    border: 'none',
+                    backgroundColor: selected
+                      ? 'var(--taffarus-accent-primary, #FFFFFF)'
+                      : 'var(--taffarus-bg-editorial, #181818)',
+                    color: selected
+                      ? 'var(--taffarus-accent-on-primary, #000000)'
+                      : 'var(--taffarus-text-primary, #FFFFFF)',
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                    fontSize: 13,
+                    fontWeight: selected ? 700 : 500,
+                    whiteSpace: 'nowrap',
+                    transition: 'background-color 150ms ease, color 150ms ease',
+                  }}
+                >
+                  <img
+                    src={book.coverImage}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    style={{
+                      width: 22,
+                      height: 33,
+                      borderRadius: 4,
+                      objectFit: 'cover',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1 }}>
+                    <span>{localizedName}</span>
+                    {language !== 'ar' ? (
+                      <span
+                        dir="rtl"
+                        style={{
+                          fontFamily: ARABIC_DISPLAY_FONT,
+                          fontSize: 12,
+                          opacity: selected ? 0.72 : 0.65,
+                          fontWeight: 500,
+                        }}
+                      >
+                        {book.titleAr}
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 26,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+              }}
+            >
+              {activeBookTitle}
+            </h1>
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {bookData
+                ? `${formatNumber(bookData.chapters.filter((ch) => ch.chapter_number > 0).length)} ${dict.chapters}`
+                : activeBookDef.titleAr}
+            </span>
+          </div>
+
+          {/* Search Scope Switcher — shown cleanly only while searching */}
           {isSearchMode ? (
             <div
               data-testid="hadith-search-scope-bar"
               style={{
-                flexShrink: 0,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 8,
-                paddingBottom: 8,
-                marginBottom: 8,
-                borderBottom: '1px solid var(--paper-highlight)',
               }}
             >
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
@@ -477,21 +451,18 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                   aria-pressed={searchScope === 'active_book'}
                   onClick={() => setSearchScope('active_book')}
                   style={{
-                    height: 28,
-                    paddingInline: 12,
-                    borderRadius: 6,
-                    border:
-                      searchScope === 'active_book'
-                        ? '1px solid var(--paper-accent)'
-                        : '1px solid var(--paper-border-secondary)',
+                    height: 32,
+                    paddingInline: 14,
+                    borderRadius: 9999,
+                    border: 'none',
                     backgroundColor:
                       searchScope === 'active_book'
-                        ? 'var(--paper-highlight)'
-                        : 'transparent',
+                        ? 'var(--taffarus-accent-primary, #FFFFFF)'
+                        : 'var(--taffarus-bg-elevated, #1F1F1F)',
                     color:
                       searchScope === 'active_book'
-                        ? 'var(--paper-accent)'
-                        : 'var(--paper-ink-muted)',
+                        ? 'var(--taffarus-accent-on-primary, #000000)'
+                        : 'var(--taffarus-text-primary, #FFFFFF)',
                     fontSize: 12,
                     fontWeight: 600,
                     fontFamily: 'inherit',
@@ -506,21 +477,18 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                   aria-pressed={searchScope === 'all_books'}
                   onClick={() => setSearchScope('all_books')}
                   style={{
-                    height: 28,
-                    paddingInline: 12,
-                    borderRadius: 6,
-                    border:
-                      searchScope === 'all_books'
-                        ? '1px solid var(--paper-accent)'
-                        : '1px solid var(--paper-border-secondary)',
+                    height: 32,
+                    paddingInline: 14,
+                    borderRadius: 9999,
+                    border: 'none',
                     backgroundColor:
                       searchScope === 'all_books'
-                        ? 'var(--paper-highlight)'
-                        : 'transparent',
+                        ? 'var(--taffarus-accent-primary, #FFFFFF)'
+                        : 'var(--taffarus-bg-elevated, #1F1F1F)',
                     color:
                       searchScope === 'all_books'
-                        ? 'var(--paper-accent)'
-                        : 'var(--paper-ink-muted)',
+                        ? 'var(--taffarus-accent-on-primary, #000000)'
+                        : 'var(--taffarus-text-primary, #FFFFFF)',
                     fontSize: 12,
                     fontWeight: 600,
                     fontFamily: 'inherit',
@@ -533,7 +501,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
               <span
                 style={{
                   fontSize: 12,
-                  color: 'var(--paper-ink-muted)',
+                  color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
@@ -542,263 +510,251 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
             </div>
           ) : null}
 
-          <div ref={pagination.containerRef} style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
-            <ClassicalPageTransition
-              pageKey={`${activeBookSlug}-${pagination.currentPage}-${searchQuery.trim()}-${searchScope}`}
-              readingDirection={dir}
-              turnDirection={turnDirection}
+          {loading || searching ? (
+            <div
+              style={{
+                padding: '64px 0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--paper-ink-muted)',
+                fontSize: 14,
+              }}
             >
-              {loading || searching ? (
-                <div
-                  style={{
-                    height: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: 'var(--paper-ink-muted)',
-                    fontSize: 14,
-                  }}
-                >
-                  {dict.loading}
-                </div>
-              ) : pagination.pageItems.length === 0 ? (
-                <div
-                  data-testid="hadith-index-empty"
-                  style={{
-                    height: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: 'var(--paper-ink-muted)',
-                    fontSize: 14,
-                    textAlign: 'center',
-                  }}
-                >
-                  {dict.noResults}
-                </div>
-              ) : (
-                <div
-                  data-testid="hadith-index-grid"
-                  data-book-slug={activeBookSlug}
-                  data-columns={pagination.columns}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns:
-                      pagination.columns === 2
-                        ? 'repeat(2, minmax(0, 1fr))'
-                        : 'minmax(0, 1fr)',
-                    columnGap: 16,
-                    rowGap: 8,
-                    width: '100%',
-                    alignContent: 'start',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  {pagination.pageItems.map((entryWrap) => {
-                    const item = entryWrap.data;
-                    if (item.kind === 'hadith_hit') {
-                      const { entry } = item;
-                      const hitBookTitle = getLocalizedHadithBookTitle(
-                        entry.book_slug,
-                        language
-                      );
-                      const snippet =
-                        language === 'ur'
-                          ? entry.text_urdu || entry.text_english || entry.text_arabic
-                          : language === 'ar'
-                            ? entry.text_arabic
-                            : entry.text_english || entry.text_urdu || entry.text_arabic;
-                      return (
-                        <button
-                          key={`hadith-hit-${entry.id}`}
-                          type="button"
-                          data-testid={`hadith-search-hit-${entry.book_slug}-${entry.hadith_number}`}
-                          onClick={() => onOpenHadith(entry.book_slug, entry.hadith_number)}
-                          style={{
-                            height: 74,
-                            padding: '8px 12px',
-                            borderRadius: 6,
-                            border: 'none',
-                            borderBottom: '1px solid var(--paper-highlight)',
-                            backgroundColor: 'transparent',
-                            color: 'var(--paper-ink)',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'center',
-                            gap: 4,
-                            fontFamily: 'inherit',
-                            textAlign: 'start',
-                            boxSizing: 'border-box',
-                            overflow: 'hidden',
-                          }}
-                        >
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: 8,
-                              width: '100%',
-                            }}
-                          >
-                            <span
-                              style={{
-                                fontSize: 12,
-                                fontWeight: 600,
-                                fontVariantNumeric: 'tabular-nums',
-                                color: 'var(--paper-accent)',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {hitBookTitle} · {dict.hadith} #{formatNumber(entry.hadith_number)}
-                            </span>
-                            {entry.chapter_title_en ? (
-                              <span
-                                style={{
-                                  fontSize: 11,
-                                  color: 'var(--paper-ink-muted)',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                {entry.chapter_title_en}
-                              </span>
-                            ) : null}
-                          </div>
-                          <div
-                            style={{
-                              fontSize: 13,
-                              color: 'var(--paper-ink-muted)',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                              width: '100%',
-                            }}
-                          >
-                            {snippet}
-                          </div>
-                        </button>
-                      );
-                    }
-
-                    const { chapter } = item;
-                    const rangeLabel =
-                      chapter.rangeStart !== null && chapter.rangeEnd !== null
-                        ? chapter.rangeStart === chapter.rangeEnd
-                          ? `${dict.hadith} ${formatNumber(chapter.rangeStart)}`
-                          : `${formatNumber(chapter.rangeStart)} – ${formatNumber(chapter.rangeEnd)}`
-                        : `${formatNumber(chapter.hadith_count)} ${dict.ahadith}`;
-
-                    return (
-                      <button
-                        key={chapter.id}
-                        type="button"
-                        data-testid={`hadith-chapter-row-${chapter.chapter_number}`}
-                        onClick={() => onOpenChapter(chapter.book_slug, chapter.id)}
+              {dict.loading}
+            </div>
+          ) : listItems.length === 0 ? (
+            <div
+              data-testid="hadith-index-empty"
+              style={{
+                padding: '64px 0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--paper-ink-muted)',
+                fontSize: 14,
+                textAlign: 'center',
+              }}
+            >
+              {dict.noResults}
+            </div>
+          ) : (
+            <div
+              data-testid="hadith-index-grid"
+              data-book-slug={activeBookSlug}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: hasHadithHits
+                  ? 'minmax(0, 1fr)'
+                  : 'repeat(auto-fill, minmax(280px, 1fr))',
+                gap: 12,
+                width: '100%',
+                alignContent: 'start',
+                boxSizing: 'border-box',
+              }}
+            >
+              {listItems.map((item) => {
+                if (item.kind === 'hadith_hit') {
+                  const { entry } = item;
+                  const hitBookTitle = getLocalizedHadithBookTitle(
+                    entry.book_slug,
+                    language
+                  );
+                  const snippet =
+                    language === 'ur'
+                      ? entry.text_urdu || entry.text_english || entry.text_arabic
+                      : language === 'ar'
+                        ? entry.text_arabic
+                        : entry.text_english || entry.text_urdu || entry.text_arabic;
+                  return (
+                    <button
+                      key={`hadith-hit-${entry.id}`}
+                      type="button"
+                      className="taffarus-surah-card"
+                      data-testid={`hadith-search-hit-${entry.book_slug}-${entry.hadith_number}`}
+                      onClick={() => onOpenHadith(entry.book_slug, entry.hadith_number)}
+                      style={{
+                        padding: '14px 16px',
+                        borderRadius: 12,
+                        border: 'none',
+                        backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
+                        color: 'var(--taffarus-text-primary, #FFFFFF)',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'center',
+                        gap: 6,
+                        fontFamily: 'inherit',
+                        textAlign: 'start',
+                        boxSizing: 'border-box',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <div
                         style={{
-                          height: 56,
-                          padding: '0 8px',
-                          borderRadius: 6,
-                          border: 'none',
-                          borderBottom: '1px solid var(--paper-highlight)',
-                          backgroundColor: 'transparent',
-                          color: 'var(--paper-ink)',
-                          cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           gap: 8,
-                          fontFamily: 'inherit',
-                          textAlign: 'start',
-                          boxSizing: 'border-box',
-                          minWidth: 0,
+                          width: '100%',
                         }}
                       >
-                        <div
+                        <span
                           style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 8,
-                            minWidth: 0,
-                            flex: 1,
+                            fontSize: 12,
+                            fontWeight: 700,
+                            fontVariantNumeric: 'tabular-nums',
+                            whiteSpace: 'nowrap',
                           }}
                         >
+                          {hitBookTitle} · {dict.hadith} #{formatNumber(entry.hadith_number)}
+                        </span>
+                        {entry.chapter_title_en ? (
                           <span
                             style={{
-                              width: 30,
-                              height: 30,
-                              borderRadius: '50%',
-                              border: '1px solid var(--paper-border-secondary)',
-                              backgroundColor: 'var(--paper-surface)',
-                              color: 'var(--paper-accent)',
-                              fontSize: 12,
-                              fontWeight: 600,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                              fontVariantNumeric: 'tabular-nums',
-                            }}
-                          >
-                            {formatNumber(chapter.chapter_number)}
-                          </span>
-
-                          <div style={{ minWidth: 0, flex: 1 }}>
-                            <div
-                              style={{
-                                fontSize: 14,
-                                fontWeight: 600,
-                                color: 'var(--paper-ink)',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {getLocalizedChapterTitle(chapter)}
-                            </div>
-                            <div
-                              style={{
-                                fontSize: 11,
-                                color: 'var(--paper-ink-muted)',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                                fontVariantNumeric: 'tabular-nums',
-                              }}
-                            >
-                              {rangeLabel}
-                            </div>
-                          </div>
-                        </div>
-
-                        {chapter.title_ar && language !== 'ar' ? (
-                          <span
-                            dir="rtl"
-                            style={{
-                              fontFamily: ARABIC_DISPLAY_FONT,
-                              fontSize: 16,
-                              color: 'var(--paper-ink-muted)',
-                              flexShrink: 0,
-                              maxWidth: '34%',
+                              fontSize: 11,
+                              color: 'var(--taffarus-text-secondary, #B3B3B3)',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
                             }}
                           >
-                            {chapter.title_ar}
+                            {entry.chapter_title_en}
                           </span>
                         ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </ClassicalPageTransition>
-          </div>
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 13,
+                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          width: '100%',
+                        }}
+                      >
+                        {snippet}
+                      </div>
+                    </button>
+                  );
+                }
+
+                const { chapter } = item;
+                const rangeLabel =
+                  chapter.rangeStart !== null && chapter.rangeEnd !== null
+                    ? chapter.rangeStart === chapter.rangeEnd
+                      ? `${dict.hadith} ${formatNumber(chapter.rangeStart)}`
+                      : `${dict.hadith} ${formatNumber(chapter.rangeStart)} – ${formatNumber(chapter.rangeEnd)}`
+                    : `${formatNumber(chapter.hadith_count)} ${dict.ahadith}`;
+
+                const chTitle = getLocalizedChapterTitle(chapter);
+
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    className="taffarus-surah-card"
+                    data-testid={`hadith-chapter-row-${chapter.chapter_number}`}
+                    onClick={() => onOpenChapter(chapter.book_slug, chapter.id)}
+                    style={{
+                      padding: '14px 16px',
+                      borderRadius: 12,
+                      border: 'none',
+                      backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
+                      color: 'var(--taffarus-text-primary, #FFFFFF)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      fontFamily: 'inherit',
+                      textAlign: 'start',
+                      boxSizing: 'border-box',
+                      minWidth: 0,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        minWidth: 0,
+                        flex: 1,
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: 10,
+                          border: 'none',
+                          backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
+                          color: 'var(--taffarus-text-primary, #FFFFFF)',
+                          fontSize: 12,
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {chapter.chapter_number ? formatNumber(chapter.chapter_number) : '–'}
+                      </span>
+
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div
+                          style={{
+                            fontSize: 14,
+                            fontWeight: 600,
+                            color: 'var(--taffarus-text-heading, #FFFFFF)',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {chTitle}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 12,
+                            color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            fontVariantNumeric: 'tabular-nums',
+                            marginTop: 2,
+                          }}
+                        >
+                          {rangeLabel}
+                        </div>
+                      </div>
+                    </div>
+
+                    {chapter.title_ar && chapter.title_ar !== chTitle ? (
+                      <span
+                        dir="rtl"
+                        style={{
+                          fontFamily: ARABIC_DISPLAY_FONT,
+                          fontSize: 16,
+                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                          flexShrink: 0,
+                          maxWidth: '34%',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {chapter.title_ar}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
-      </OrnamentalBookFrame>
+      </div>
     </ClassicalBookShell>
   );
 };

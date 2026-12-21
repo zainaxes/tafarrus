@@ -1,6 +1,7 @@
 name = "taffarus"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
 
 [assets]
 directory = "./dist"
@@ -27,6 +28,10 @@ database_name = "taffarus-tadabbur-db"
 database_id = "eb93ae9e-8b51-46a1-95c1-e36eaafcad68"
 migrations_dir = "migrations"
 
+[[hyperdrive]]
+binding = "AEON_DB"
+id = "bcdb8aa27d01495cb45592f14ca33bb8"
+
 [[kv_namespaces]]
 binding = "SEARCH_KV"
 id = "d73ab8e68ec8401192a7c00a48764f97"
@@ -50,6 +55,8 @@ MEDIA_ORIGIN = "https://taffarusmain.taffarus.com"
 ASSETS_ORIGIN = "https://cdn.taffarus.com"
 WORKER_ORIGIN = "https://taffarus.info-zainaxes.workers.dev"
 ENABLE_TYPO_DOMAIN_REDIRECT = "1"
+DATABASE_PRIMARY = "aeon"
+MAINTENANCE_MODE = "0"
 TADABBUR_ALLOWED_ORIGINS = "https://taffarus.com,https://www.taffarus.com,https://creator.taffarus.com,https://creators.taffarus.com,https://taffarusmain.taffarus.com,https://tadabburstorage.taffarus.com,https://cdn.taffarus.com,https://taffarus.info-zainaxes.workers.dev,http://localhost:3000,http://localhost:8081,capacitor://localhost,ionic://localhost,tauri://localhost"
 R2_PUBLIC_BASE_URL = "https://tadabburstorage.taffarus.com"
 

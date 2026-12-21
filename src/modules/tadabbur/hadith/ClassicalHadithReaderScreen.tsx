@@ -177,13 +177,22 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
     if (initialChapterId) {
       setChapterId(initialChapterId);
     } else if (anchorHadithNumber) {
+      let active = true;
+      setChapterId('');
+      setLoading(true);
+      setFailed(false);
       resolveHadithAnchorTarget(resolvedBook, anchorHadithNumber)
-        .then((target) => {
-          setChapterId(target.chapterId);
+        .then(target => {
+          if (active) setChapterId(target.chapterId);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!active) return;
+          setFailed(true);
+          setLoading(false);
+        });
+      return () => { active = false; };
     }
-  }, [initialBookSlug, initialChapterId, anchorHadithNumber]);
+  }, [initialBookSlug, initialChapterId, anchorHadithNumber, retry]);
 
   // Hydrate & reconcile translation toggle with Supabase user_metadata + cross-tab storage
   useEffect(() => {
@@ -282,6 +291,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
 
   // Load book chapters & active chapter entries
   useEffect(() => {
+    if (anchorHadithNumber && !chapterId) return;
     let active = true;
     setLoading(true);
     setFailed(false);
@@ -317,7 +327,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
     return () => {
       active = false;
     };
-  }, [bookSlug, chapterId, editionLanguage, requestKey, retry]);
+  }, [bookSlug, chapterId, editionLanguage, requestKey, retry, anchorHadithNumber]);
 
   // Close Book & Chapter Dropdown on outside tap or Escape
   useEffect(() => {
@@ -965,7 +975,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                         loading="lazy"
                         style={{
                           width: 22,
-                          height: 30,
+                          height: 33,
                           borderRadius: 4,
                           objectFit: 'cover',
                           flexShrink: 0,

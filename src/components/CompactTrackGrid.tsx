@@ -7,6 +7,7 @@ import { formatDuration } from '../utils/formatDuration';
 import { getUiTextAlign, getUiTextDir } from '../constants/encoreTheme';
 import { SmartArtwork } from './SmartArtwork';
 import { EqualizerBars } from './encore/EqualizerBars';
+import { SolarIcon } from './icons/SolarIcons';
 import type { TrafficSource } from '../../shared/telemetry';
 import { useImpressionTracker } from '../telemetry/useImpressionTracker';
 
@@ -160,8 +161,8 @@ const TrackedCompactRow: React.FC<TrackedCompactRowProps> = React.memo(function 
             position: 'absolute',
             inset: 0,
             backgroundColor: isActivePlaying
-              ? 'rgba(10, 11, 12, 0.62)'
-              : 'rgba(10, 11, 12, 0.56)',
+              ? 'rgba(11, 11, 11, 0.62)'
+              : 'rgba(11, 11, 11, 0.56)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -350,38 +351,40 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
             <button
               type="button"
+              className="taffarus-chip"
               onClick={() => onPlayTrack(tracks[0], tracks)}
               style={{
-                height: 30,
-                padding: '0 12px',
+                height: 34,
+                padding: '0 14px',
                 borderRadius: 9999,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                border: 'none',
+                backgroundColor: LAWAIH_TOKENS.bgElevated,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: 500,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 4,
+                gap: 6,
               }}
             >
-              <Ionicons name="play" size={12} color={LAWAIH_TOKENS.accentPrimaryHover} aria-hidden={true} />
+              <SolarIcon name="play" weight="BoldDuotone" size={13} color="currentColor" />
               <span>Play all</span>
             </button>
 
             {canScrollHoriz ? (
-              <div data-testid="compact-track-grid-arrows" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div data-testid="compact-track-grid-arrows" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <button
                   type="button"
+                  className="taffarus-chip"
                   aria-label={`Scroll ${title} left`}
                   onClick={() => handleScrollBy(-1)}
                   style={{
-                    width: 30,
-                    height: 30,
+                    width: 32,
+                    height: 32,
                     borderRadius: '50%',
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    border: 'none',
+                    backgroundColor: LAWAIH_TOKENS.bgElevated,
                     color: LAWAIH_TOKENS.textPrimary,
                     display: 'flex',
                     alignItems: 'center',
@@ -389,18 +392,19 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name="chevron-back" size={15} color="currentColor" aria-hidden={true} />
+                  <SolarIcon name="chevron-left" weight="LineDuotone" size={16} color="currentColor" />
                 </button>
                 <button
                   type="button"
+                  className="taffarus-chip"
                   aria-label={`Scroll ${title} right`}
                   onClick={() => handleScrollBy(1)}
                   style={{
-                    width: 30,
-                    height: 30,
+                    width: 32,
+                    height: 32,
                     borderRadius: '50%',
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    border: 'none',
+                    backgroundColor: LAWAIH_TOKENS.bgElevated,
                     color: LAWAIH_TOKENS.textPrimary,
                     display: 'flex',
                     alignItems: 'center',
@@ -408,7 +412,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name="chevron-forward" size={15} color="currentColor" aria-hidden={true} />
+                  <SolarIcon name="chevron-right" weight="LineDuotone" size={16} color="currentColor" />
                 </button>
               </div>
             ) : null}

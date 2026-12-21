@@ -53,7 +53,7 @@ async function fetchPage(env, restPath, timeoutMs = 12000) {
   }
 }
 
-async function fetchSupabaseJson(env, path) {
+export async function fetchSupabaseJson(env, path) {
   const first = await fetchPage(env, path);
   return first.ok ? first : fetchPage(env, path);
 }

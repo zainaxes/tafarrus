@@ -33,6 +33,7 @@ import { Book, Reciter, Track } from '../types/catalog';
 import { buildQariMushafTracks } from '../services/quranReciterCatalog';
 import { SmartArtwork } from '../components/SmartArtwork';
 import { EncoreCard } from '../components/encore/EncoreCard';
+import { formatMinimalProfileName, ONE_LINE_STYLE } from '../utils/minimalDisplay';
 import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
 import {
   getCanonicalScholarAvatar,
@@ -802,6 +803,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
 
             <h1
               dir="auto"
+              title={reciter.name}
               lang={isRtlText(reciter.name) ? 'ar' : 'en'}
               style={{
                 margin: 0,
@@ -810,13 +812,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                 fontWeight: 600,
                 letterSpacing: -0.8,
                 lineHeight: isRtlText(reciter.name) ? 1.38 : 1.15,
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
+                ...ONE_LINE_STYLE,
               }}
             >
-              {reciter.name}
+              {formatMinimalProfileName(reciter.name, 28)}
             </h1>
 
             <div

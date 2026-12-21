@@ -32,6 +32,7 @@ import {
 } from '../types/catalog';
 import { SmartArtwork } from '../components/SmartArtwork';
 import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
+import { formatMinimalBookTitle, formatMinimalProfileName, formatMinimalTitle, ONE_LINE_STYLE } from '../utils/minimalDisplay';
 import {
   getCanonicalScholarAvatar,
   getScholarRoleLabel,
@@ -39,6 +40,7 @@ import {
 } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { SkeletonBlock } from '../components/ui/SkeletonBlock';
+import { SolarIcon } from '../components/icons/SolarIcons';
 
 export type ExploreMode = 'home' | 'new-releases' | 'charts' | 'moods' | 'mood-detail';
 
@@ -87,69 +89,84 @@ function formatChartTimestamp(iso?: string | null): string | null {
   });
 }
 
+const MOOD_JEWEL_TONES = ['#16222A', '#1F1C2C', '#192821', '#2A1F18'] as const;
+
 const ReleaseFallbackCover: React.FC<{ release: Release }> = ({ release }) => {
-  const rtl = isRtlText(release.title || '');
   const typeLabel = RELEASE_TYPE_LABELS[release.release_type] || 'Release';
-  const attribution = release.creator?.name || release.language || 'Taffarus';
+  const meshBgs = [
+    'radial-gradient(circle at 20% 20%, #1F4E43 0%, #142622 55%, #0D1614 100%)',
+    'radial-gradient(circle at 22% 18%, #362C52 0%, #1B1628 55%, #110E19 100%)',
+    'radial-gradient(circle at 20% 22%, #4A3920 0%, #241C11 55%, #14100B 100%)',
+  ];
+  const seed = Math.abs(
+    String(release.id || release.slug || release.title || '')
+      .split('')
+      .reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7)
+  );
+  const bg = meshBgs[seed % meshBgs.length];
   return (
     <div
       data-testid="release-fallback-cover"
       style={{
+        position: 'relative',
         width: '100%',
         height: '100%',
-        backgroundColor: LAWAIH_TOKENS.bgElevated,
-        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+        background: bg,
+        border: 'none',
         borderRadius: 8,
         padding: 14,
         display: 'flex',
         flexDirection: 'column',
+        alignItems: 'flex-start',
         justifyContent: 'space-between',
         boxSizing: 'border-box',
-        textAlign: rtl ? 'right' : 'left',
+        overflow: 'hidden',
       }}
     >
-      <span
-        dir={rtl ? 'rtl' : 'ltr'}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 100"
         style={{
-          color: LAWAIH_TOKENS.textSubdued,
-          fontSize: 11,
+          position: 'absolute',
+          right: -18,
+          bottom: -18,
+          width: '72%',
+          height: '72%',
+          opacity: 0.14,
+          pointerEvents: 'none',
+        }}
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="1.2"
+      >
+        <g transform="translate(50 50)">
+          <rect x="-26" y="-26" width="52" height="52" rx="2" />
+          <rect x="-26" y="-26" width="52" height="52" rx="2" transform="rotate(45)" />
+          <circle cx="0" cy="0" r="14" />
+        </g>
+      </svg>
+      <span
+        style={{
+          position: 'relative',
+          padding: '4px 10px',
+          borderRadius: 9999,
+          backgroundColor: 'rgba(255,255,255,0.12)',
+          color: '#FFFFFF',
+          fontSize: 10,
           fontWeight: 600,
-          letterSpacing: 0.4,
+          letterSpacing: '0.06em',
           textTransform: 'uppercase',
+          whiteSpace: 'nowrap',
         }}
       >
         {typeLabel}
       </span>
-      <span
-        dir="auto"
-        style={{
-          color: LAWAIH_TOKENS.textHeading,
-          fontSize: rtl ? 15 : 14,
-          fontWeight: 600,
-          lineHeight: rtl ? 1.5 : 1.28,
-          unicodeBidi: 'plaintext',
-          display: '-webkit-box',
-          WebkitLineClamp: 3,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-        }}
-      >
-        <bdi style={{ unicodeBidi: 'isolate' }}>{release.title}</bdi>
-      </span>
-      <span
-        dir="auto"
-        style={{
-          color: LAWAIH_TOKENS.textSecondary,
-          fontSize: 12,
-          fontWeight: 500,
-          paddingInlineEnd: 42,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        <bdi style={{ unicodeBidi: 'isolate' }}>{attribution}</bdi>
-      </span>
+      <SolarIcon
+        name={release.release_type === 'mushaf' ? 'book-bookmark' : 'headphones'}
+        weight="BoldDuotone"
+        size={30}
+        color="rgba(255,255,255,0.85)"
+      />
     </div>
   );
 };
@@ -375,35 +392,41 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           }
           onNavigate(`/explore/moods/${encodeURIComponent(tag.slug)}`);
         }}
+        className="taffarus-hover-card"
         style={{
           display: 'flex',
-          alignItems: 'center',
-          minHeight: 48,
-          height: 'auto',
-          backgroundColor: isSelected ? LAWAIH_TOKENS.bgSurfaceHover : LAWAIH_TOKENS.bgSurface,
-          border: `1px solid ${isSelected ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.borderSubtle}`,
-          borderRadius: 8,
-          padding: '10px 12px',
+          alignItems: 'flex-end',
+          minHeight: 96,
+          height: 96,
+          backgroundColor: MOOD_JEWEL_TONES[
+            Math.abs(
+              String(tag.slug || '')
+                .split('')
+                .reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 11)
+            ) % MOOD_JEWEL_TONES.length
+          ],
+          border: 'none',
+          borderRadius: 12,
+          padding: 16,
           cursor: 'pointer',
           textAlign: 'left',
-          transition: 'background-color 120ms ease, border-color 120ms ease',
+          outline: isSelected ? '2px solid rgba(255,255,255,0.6)' : 'none',
+          transition: 'transform 160ms ease, filter 160ms ease',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgCharcoal;
+          e.currentTarget.style.filter = 'brightness(1.16)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = isSelected
-            ? LAWAIH_TOKENS.bgSurfaceHover
-            : LAWAIH_TOKENS.bgSurface;
+          e.currentTarget.style.filter = 'none';
         }}
       >
         <span
           dir="auto"
           style={{
-            color: LAWAIH_TOKENS.textPrimary,
-            fontSize: 14,
-            fontWeight: 600,
-            lineHeight: 1.3,
+            color: '#FFFFFF',
+            fontSize: 15,
+            fontWeight: 700,
+            lineHeight: 1.25,
             display: '-webkit-box',
             WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
@@ -429,12 +452,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       <div
         key={rel.id || rel.slug}
         data-testid="explore-release-card"
-        className="lawaih-borderless-card"
+        className="taffarus-hover-card"
         style={{
           display: 'flex',
           flexDirection: 'column',
           textAlign: getUiTextAlign(),
           minWidth: 0,
+          padding: 12,
+          borderRadius: 12,
+          backgroundColor: 'transparent',
+          border: 'none',
+          transition: 'background-color 180ms ease',
         }}
       >
         <div
@@ -446,6 +474,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             overflow: 'hidden',
             marginBottom: 10,
             backgroundColor: LAWAIH_TOKENS.bgSurface,
+            boxShadow: LAWAIH_TOKENS.shadowMd,
           }}
         >
           <button
@@ -490,7 +519,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               e.stopPropagation();
               void handlePlayRelease(rel);
             }}
-            className="encore-card-fab play-btn"
+            className={`taffarus-hover-fab play-btn${isPlayingRel ? ' is-playing' : ''}`}
             style={{
               position: 'absolute',
               right: 10,
@@ -503,17 +532,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: LAWAIH_TOKENS.shadowMd,
+              boxShadow: LAWAIH_TOKENS.shadowLg,
               zIndex: Z_LAYERS.cardOverlay,
               cursor: isPlayingRel ? 'wait' : 'pointer',
             }}
           >
-            <Ionicons
-              name={isPlayingRel ? 'hourglass-outline' : 'play'}
-              size={16}
+            <SolarIcon
+              name={isPlayingRel ? 'clock' : 'play'}
+              weight="BoldDuotone"
+              size={18}
               color={LAWAIH_TOKENS.accentOnPrimary}
-              style={{ marginLeft: isPlayingRel ? 0 : 2 }}
-              aria-hidden={true}
+              style={{ marginLeft: isPlayingRel ? 0 : 1 }}
             />
           </button>
         </div>
@@ -532,20 +561,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         >
           <div
             dir={getUiTextDir()}
+            title={rel.title}
             style={{
+              ...ONE_LINE_STYLE,
               color: LAWAIH_TOKENS.textHeading,
               fontSize: 14,
               fontWeight: 600,
               lineHeight: 1.3,
               textAlign: getUiTextAlign(),
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden',
-              width: '100%',
             }}
           >
-            <bdi style={{ unicodeBidi: 'isolate' }}>{rel.title}</bdi>
+            <bdi style={{ unicodeBidi: 'isolate' }}>{formatMinimalTitle(rel.title, rel.creator?.name, 34)}</bdi>
           </div>
         </button>
         <div
@@ -608,9 +634,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               style={{
                 margin: 0,
                 color: LAWAIH_TOKENS.textHeading,
-                fontSize: isDesktop ? 32 : 24,
-                fontWeight: 600,
-                letterSpacing: -0.5,
+                fontFamily: LAWAIH_TOKENS.fontSans,
+                fontSize: isDesktop ? 32 : 26,
+                fontWeight: 700,
+                letterSpacing: '-0.03em',
               }}
             >
               Explore
@@ -635,17 +662,18 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 <button
                   key={link.path}
                   type="button"
+                  className="taffarus-chip"
                   data-testid="explore-shortcut-card"
                   onClick={() => onNavigate(link.path)}
                   style={{
-                    minHeight: 36,
-                    padding: '6px 14px',
+                    minHeight: 34,
+                    padding: '6px 16px',
                     borderRadius: 9999,
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    backgroundColor: LAWAIH_TOKENS.bgElevated,
+                    border: 'none',
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 13,
-                    fontWeight: 600,
+                    fontWeight: 500,
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
                   }}
@@ -671,13 +699,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </h2>
               <button
                 type="button"
+                className="encore-show-all"
                 onClick={() => onNavigate('/explore/new-releases')}
                 style={{
                   background: 'transparent',
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  borderRadius: 9999,
-                  padding: '5px 14px',
-                  color: LAWAIH_TOKENS.textPrimary,
+                  border: 'none',
+                  padding: 0,
+                  color: LAWAIH_TOKENS.textSecondary,
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -716,13 +744,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </h2>
               <button
                 type="button"
+                className="encore-show-all"
                 onClick={() => onNavigate('/explore/moods')}
                 style={{
                   background: 'transparent',
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  borderRadius: 9999,
-                  padding: '5px 14px',
-                  color: LAWAIH_TOKENS.textPrimary,
+                  border: 'none',
+                  padding: 0,
+                  color: LAWAIH_TOKENS.textSecondary,
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -761,13 +789,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </h2>
               <button
                 type="button"
+                className="encore-show-all"
                 onClick={() => onNavigate('/explore/charts')}
                 style={{
                   background: 'transparent',
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  borderRadius: 9999,
-                  padding: '5px 14px',
-                  color: LAWAIH_TOKENS.textPrimary,
+                  border: 'none',
+                  padding: 0,
+                  color: LAWAIH_TOKENS.textSecondary,
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -778,8 +806,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </div>
             <div
               style={{
-                backgroundColor: LAWAIH_TOKENS.bgElevated,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                border: 'none',
                 borderRadius: 12,
                 padding: '6px 8px',
               }}
@@ -821,13 +849,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 </h2>
                 <button
                   type="button"
+                  className="encore-show-all"
                   onClick={() => onNavigate('/books')}
                   style={{
                     background: 'transparent',
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                    borderRadius: 9999,
-                    padding: '5px 14px',
-                    color: LAWAIH_TOKENS.textPrimary,
+                    border: 'none',
+                    padding: 0,
+                    color: LAWAIH_TOKENS.textSecondary,
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -898,23 +926,23 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     </div>
                     <div
                       dir={getUiTextDir()}
+                      title={b.title}
                       style={{
+                        ...ONE_LINE_STYLE,
                         color: LAWAIH_TOKENS.textHeading,
                         fontSize: 14,
                         fontWeight: 600,
                         lineHeight: 1.35,
                         textAlign: getUiTextAlign(),
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
                       }}
                     >
-                      <bdi style={{ unicodeBidi: 'isolate' }}>{b.title}</bdi>
+                      <bdi style={{ unicodeBidi: 'isolate' }}>{formatMinimalBookTitle(b.title, 34)}</bdi>
                     </div>
                     <div
                       dir={getUiTextDir()}
+                      title={b.author?.name || 'Classical Library'}
                       style={{
+                        ...ONE_LINE_STYLE,
                         color: LAWAIH_TOKENS.textSubdued,
                         fontSize: 12,
                         marginTop: 4,
@@ -922,7 +950,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       }}
                     >
                       <bdi style={{ unicodeBidi: 'isolate' }}>
-                        {b.language || 'Urdu'} · {b.author?.name || 'Classical Library'}
+                        {formatMinimalProfileName(b.author?.name || 'Classical Library', 24)}
                       </bdi>
                     </div>
                   </button>
@@ -938,8 +966,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             style={{
               borderRadius: 12,
               backgroundColor: LAWAIH_TOKENS.bgSurface,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              padding: '16px 18px',
+              border: 'none',
+              padding: '18px 20px',
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
@@ -957,16 +985,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </div>
             <button
               type="button"
+              className="taffarus-chip"
               onClick={() => onNavigate('/courses')}
               style={{
-                minHeight: 40,
+                minHeight: 38,
                 padding: '0 16px',
                 borderRadius: 9999,
-                border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
-                backgroundColor: 'transparent',
+                border: 'none',
+                backgroundColor: LAWAIH_TOKENS.bgElevated,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: 500,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
               }}
@@ -1008,15 +1037,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 <button
                   key={f.id}
                   type="button"
+                  className={active ? undefined : 'taffarus-chip'}
                   onClick={() => setReleaseFilter(f.id)}
                   style={{
                     padding: '7px 14px',
                     borderRadius: 9999,
-                    border: `1px solid ${active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderSubtle}`,
-                    backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
+                    border: 'none',
+                    backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgElevated,
                     color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                     fontSize: 13,
-                    fontWeight: 600,
+                    fontWeight: active ? 600 : 500,
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
                   }}
@@ -1078,8 +1108,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   </h2>
                   <div
                     style={{
-                      backgroundColor: LAWAIH_TOKENS.bgElevated,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      backgroundColor: LAWAIH_TOKENS.bgSurface,
+                      border: 'none',
                       borderRadius: 12,
                       padding: '6px 8px',
                     }}
@@ -1168,22 +1198,22 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                         </div>
                         <div
                           dir={getUiTextDir()}
+                          title={b.title}
                           style={{
+                            ...ONE_LINE_STYLE,
                             color: LAWAIH_TOKENS.textHeading,
                             fontSize: 14,
                             fontWeight: 600,
                             textAlign: getUiTextAlign(),
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
                           }}
                         >
-                          <bdi style={{ unicodeBidi: 'isolate' }}>{b.title}</bdi>
+                          <bdi style={{ unicodeBidi: 'isolate' }}>{formatMinimalBookTitle(b.title, 34)}</bdi>
                         </div>
                         <div
                           dir={getUiTextDir()}
+                          title={b.author?.name || 'Classical Library'}
                           style={{
+                            ...ONE_LINE_STYLE,
                             color: LAWAIH_TOKENS.textSubdued,
                             fontSize: 12,
                             marginTop: 4,
@@ -1191,7 +1221,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           }}
                         >
                           <bdi style={{ unicodeBidi: 'isolate' }}>
-                            {b.language || 'Urdu'} · {b.author?.name || 'Classical Library'}
+                            {formatMinimalProfileName(b.author?.name || 'Classical Library', 24)}
                           </bdi>
                         </div>
                       </button>
@@ -1848,8 +1878,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 height: 38,
                 padding: '0 16px',
                 borderRadius: 9999,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                backgroundColor: LAWAIH_TOKENS.bgSurface,
+                border: 'none',
+                backgroundColor: '#1F1F1F',
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
                 fontWeight: 600,

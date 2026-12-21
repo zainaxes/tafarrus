@@ -76,7 +76,7 @@ export const LikeButton = React.memo(function LikeButton({
       <Ionicons
         name={liked ? 'heart' : 'heart-outline'}
         size={size === 'sm' ? 16 : 18}
-        color={liked ? '#348888' : '#E5E5E7'}
+        color={liked ? '#FFFFFF' : '#E5E5E5'}
       />
       {showCount ? (
         <Text
@@ -108,24 +108,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   buttonIdle: {
-    backgroundColor: '#141416',
-    borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: '#141414',
+    borderColor: 'rgba(255,255,255,0.38)',
   },
   buttonActive: {
-    backgroundColor: '#1C1D20',
-    borderColor: 'rgba(52,136,136,0.45)',
+    backgroundColor: '#262626',
+    borderColor: '#FFFFFF',
+    borderWidth: 2,
   },
   buttonPressed: {
-    backgroundColor: '#242528',
+    backgroundColor: '#333333',
   },
   count: {
-    color: '#8E9696',
+    color: '#C7C7C7',
     fontSize: 13,
     fontWeight: '500',
     fontVariant: ['tabular-nums'],
     ...(Platform.OS === 'web' ? ({ fontVariantNumeric: 'tabular-nums' } as any) : {}),
   },
   countActive: {
-    color: '#E5E5E7',
+    color: '#E5E5E5',
   },
 });

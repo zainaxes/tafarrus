@@ -40,7 +40,9 @@ export type ParsedRoute =
   | { name: 'blend'; token?: string }
   | { name: 'recap'; period?: string }
   | { name: 'studio'; subPath?: string }
+  | { name: 'admin_panel' }
   | { name: 'admin_mlops' }
+  | { name: 'social_corner' }
   | { name: 'download' }
   | { name: 'import' }
   | { name: 'settings' }
@@ -221,7 +223,9 @@ export function parseAppPath(rawPath: string): ParsedRoute {
     const sub = normalized.slice('/studio'.length) || '/';
     return { name: 'studio', subPath: sub };
   }
+  if (normalized === '/admin') return { name: 'admin_panel' };
   if (normalized === '/admin/mlops') return { name: 'admin_mlops' };
+  if (normalized === '/social-corner' || normalized === '/social') return { name: 'social_corner' };
   if (normalized === '/tadabbur' || normalized.startsWith('/tadabbur/')) {
     const sub = normalized.slice('/tadabbur'.length) || '/';
     return { name: 'tadabbur', subPath: sub };

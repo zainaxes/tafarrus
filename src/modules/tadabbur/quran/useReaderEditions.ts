@@ -9,6 +9,7 @@ export function useReaderEditions(surah: number, translation: string, tafsir: st
   const [manifest, setManifest] = useState<Manifest>();
   const [translations, setTranslations] = useState<EditionPage | null>(null);
   const [commentary, setCommentary] = useState<TafseerBlock[]>([]);
+  const [loadingCommentary, setLoadingCommentary] = useState(true);
   const [retry, setRetry] = useState(0);
   const [failed, setFailed] = useState(false);
 
@@ -17,7 +18,11 @@ export function useReaderEditions(surah: number, translation: string, tafsir: st
     setFailed(false);
     globalQuranLoader.getManifest().then(value => {
       if (active) setManifest(value);
-    }).catch(() => { if (active) setFailed(true); });
+    }).catch(() => {
+      if (!active) return;
+      setFailed(true);
+      setTimeout(() => { if (active) setRetry((v) => (v < 2 ? v + 1 : v)); }, 3000);
+    });
     return () => { active = false; };
   }, [retry]);
 
@@ -38,6 +43,7 @@ export function useReaderEditions(surah: number, translation: string, tafsir: st
     let active = true;
     const controller = new AbortController();
     setCommentary([]);
+    setLoadingCommentary(true);
     Promise.all([
       globalQuranLoader.loadTafsirSurah(tafsir, surah),
       loadApprovals(tafsir, surah, controller.signal),
@@ -47,9 +53,9 @@ export function useReaderEditions(surah: number, translation: string, tafsir: st
         setCommentary([]);
         setFailed(true);
       }
-    });
+    }).finally(() => { if (active) setLoadingCommentary(false); });
     return () => { active = false; controller.abort(); };
   }, [surah, tafsir, retry]);
 
-  return { manifest, translations, commentary, failed, retryLoad: () => setRetry(v => v + 1) };
+  return { manifest, translations, commentary, loadingCommentary, failed, retryLoad: () => setRetry(v => v + 1) };
 }

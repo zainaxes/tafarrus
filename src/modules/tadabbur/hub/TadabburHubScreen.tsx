@@ -4,7 +4,7 @@
  * Timeless, tactile 6-Book Library Shelf with:
  *   - One-Time 13-Language Onboarding Gate (shown once on first visit)
  *   - Clean Single-Row Header with subtle Language Switcher Pill (`اردو ▾` / `EN ▾`)
- *   - Conditional Continue Reading Silk Ribbon (`#348888` bookmark ribbon; omitted when empty)
+ *   - Conditional Continue Reading Silk Ribbon (`#767676` bookmark ribbon; omitted when empty)
  *   - Symmetrical 6-Book Shelf (3×2 desktop/tablet >=768px, 2×3 mobile <768px)
  *   - Dedicated 2-Slot Tactile Utility Bar beneath shelf:
  *       1. Salah Tools (live next-prayer name & countdown updating every minute)
@@ -27,15 +27,13 @@ import {
 import { useUnifiedReadingProgress } from '../progress/useUnifiedReadingProgress';
 import type { TadabburColorScheme } from '../tadabburState';
 import { TadabburBookCover, type TadabburBookId } from './TadabburBookCover';
+import { SolarIcon } from '../../../components/icons/SolarIcons';
 
 export interface TadabburHubScreenProps {
   theme: TadabburColorScheme;
-  isEmbedded: boolean;
-  onBackToExplore: () => void;
   onNavigateRelative: (relativePath: string) => void;
   onNavigateApp?: (path: string) => void;
   onOpenCompanionTools?: (initialTab?: 'salah' | 'tasbih' | 'hijri') => void;
-  onToggleTheme: () => void;
   onOpenIdentify?: () => void;
 }
 
@@ -105,6 +103,7 @@ function DirectionalChevronSvg({
 function formatCountdownCompact(
   nextPrayerTime: Date,
   now: Date,
+  language: string,
   formatNumber: (n: number | string) => string
 ): string {
   const diffMin = Math.max(
@@ -113,23 +112,16 @@ function formatCountdownCompact(
   );
   const hours = Math.floor(diffMin / 60);
   const mins = diffMin % 60;
-  if (hours > 0 && mins > 0) {
-    return `${formatNumber(hours)}h ${formatNumber(mins)}m`;
-  }
-  if (hours > 0) {
-    return `${formatNumber(hours)}h`;
-  }
-  return `${formatNumber(mins)}m`;
+  const [hour, minute] = language === 'ar' ? [' س', ' د'] : language === 'ur' ? [' گھنٹے', ' منٹ'] : ['h', 'm'];
+  return [hours && formatNumber(hours) + hour, mins && formatNumber(mins) + minute]
+    .filter(Boolean).join(' ');
 }
 
 export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
   theme,
-  isEmbedded,
-  onBackToExplore,
   onNavigateRelative,
   onNavigateApp,
   onOpenCompanionTools,
-  onToggleTheme,
   onOpenIdentify,
 }) => {
   const {
@@ -138,6 +130,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
     dir,
     isRtl,
     dict,
+    languages,
     hasSelectedLanguage,
     selectLanguage,
     formatNumber,
@@ -190,6 +183,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
       const compactCountdown = formatCountdownCompact(
         progress.nextPrayerTime,
         now,
+        language,
         formatNumber
       );
       return {
@@ -202,7 +196,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
         text: dict.setLocationForPrayerTimes,
       };
     }
-  }, [salahState, clockTick, dict, formatNumber]);
+  }, [salahState, clockTick, dict, language, formatNumber]);
 
   const handleOpenSalahTools = () => {
     if (onOpenCompanionTools) {
@@ -348,11 +342,11 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
         }
         .tadabbur-hub-inner {
           width: 100%;
-          max-width: 760px;
+          max-width: 1120px;
           margin: 0 auto;
           display: flex;
           flex-direction: column;
-          gap: 20px;
+          gap: 24px;
           box-sizing: border-box;
         }
         .tadabbur-hub-header {
@@ -360,7 +354,9 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          min-height: 40px;
+          min-height: 44px;
+          padding-block: 4px 8px;
+          border-bottom: none;
         }
         .tadabbur-hub-header-start {
           display: flex;
@@ -380,37 +376,37 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           align-items: center;
           gap: 8px;
           height: 36px;
-          padding: 0 12px;
-          border-radius: 8px;
-          border: 1px solid var(--hub-border);
+          padding: 0 16px;
+          border-radius: 9999px;
+          border: none;
           background-color: var(--hub-surface);
-          color: var(--hub-text-secondary);
+          color: var(--hub-text-primary);
           font-size: 13px;
-          font-weight: 600;
+          font-weight: 500;
           cursor: pointer;
           white-space: nowrap;
           flex-shrink: 0;
-          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
+          transition: background-color 150ms ease, color 150ms ease;
         }
         .tadabbur-hub-ctrl-btn:hover {
           background-color: var(--hub-surface-hover);
-          border-color: var(--hub-border-hover);
           color: var(--hub-heading);
         }
         .tadabbur-hub-lang-pill {
-          border-color: var(--hub-border-teal);
-          color: var(--hub-teal-text);
-          background-color: var(--hub-teal-soft);
+          border: none;
+          color: var(--hub-text-primary);
+          background-color: var(--hub-surface);
         }
         .tadabbur-hub-lang-pill:hover {
-          border-color: var(--hub-teal);
+          background-color: var(--hub-surface-hover);
           color: var(--hub-heading);
         }
         .tadabbur-hub-title {
           margin: 0;
-          font-size: clamp(20px, 2.5vw, 24px);
+          font-family: Georgia, 'Noto Sans Arabic', 'Noto Sans Thaana', serif;
+          font-size: clamp(28px, 3vw, 38px);
           font-weight: 700;
-          letter-spacing: -0.02em;
+          letter-spacing: normal;
           color: var(--hub-heading);
           line-height: 1.4;
           padding-block: 2px;
@@ -422,26 +418,37 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           display: inline;
         }
 
-        /* Continue Reading Silk Ribbon */
+        /* Continue Reading Elevated Card (borderless + bottom 3px accent bar) */
         .tadabbur-continue-ribbon {
+          position: relative;
+          overflow: hidden;
           width: 100%;
+          max-width: 672px;
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          padding: 12px 16px;
+          padding: 16px 18px;
           border-radius: 12px;
-          background-color: var(--hub-surface);
-          border: 1px solid var(--hub-border-teal);
+          background-color: var(--hub-surface-elevated);
+          border: none;
           color: var(--hub-text-primary);
           cursor: pointer;
           text-align: start;
           box-sizing: border-box;
-          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), transform 180ms cubic-bezier(0.2, 0, 0, 1);
+          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), transform 180ms cubic-bezier(0.2, 0, 0, 1);
+        }
+        .tadabbur-continue-ribbon::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 3px;
+          background: linear-gradient(90deg, var(--hub-teal) 0%, var(--hub-teal) 38%, rgba(255,255,255,0.12) 38%);
         }
         .tadabbur-continue-ribbon:hover {
           background-color: var(--hub-surface-hover);
-          border-color: var(--hub-border-hover);
           transform: translateY(-1px);
         }
         .tadabbur-continue-ribbon-start {
@@ -475,13 +482,13 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           line-height: 1.35;
         }
 
-        /* Realistic 6-Book Shelf: Exact 3x2 desktop/tablet (>=768px), 2x3 mobile (<768px) */
+        /* Flush Start-Aligned Book Shelf: 6 cols desktop, 3 cols tablet, 2 cols mobile */
         .tadabbur-bookshelf-grid {
           width: 100%;
-          max-width: 610px;
-          margin: 0 auto;
+          max-width: 100%;
+          margin: 0;
           display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-template-columns: repeat(6, minmax(0, 1fr));
           gap: 20px;
           align-items: start;
         }
@@ -515,7 +522,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           position: relative;
           display: block;
           width: 100%;
-          aspect-ratio: 3 / 4;
+          aspect-ratio: 2 / 3;
           box-shadow:
             0 14px 26px -8px rgba(0, 0, 0, 0.52),
             0 4px 10px -2px rgba(0, 0, 0, 0.34);
@@ -535,10 +542,10 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           background:
             repeating-linear-gradient(
               180deg,
-              #EAE2D2 0px,
-              #EAE2D2 1px,
-              #D5CBB8 1px,
-              #D5CBB8 2px
+              #E3E3E3 0px,
+              #E3E3E3 1px,
+              #CCCCCC 1px,
+              #CCCCCC 2px
             );
         }
         .tadabbur-book-face {
@@ -602,7 +609,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           align-items: center;
           justify-content: center;
           gap: 3px;
-          padding-bottom: clamp(18px, 2.8vw, 28px);
+          padding-bottom: 22%;
           padding-top: 8px;
           box-sizing: border-box;
           width: 100%;
@@ -645,10 +652,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           width: 100%;
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
-          background-color: var(--hub-surface);
-          border: 1px solid var(--hub-border-teal);
-          border-radius: 12px;
-          overflow: hidden;
+          gap: 14px;
           box-sizing: border-box;
         }
         .tadabbur-utility-tile {
@@ -657,8 +661,9 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           justify-content: space-between;
           gap: 12px;
           padding: 16px 20px;
-          background: transparent;
+          background: var(--hub-surface-elevated);
           border: none;
+          border-radius: 12px;
           color: var(--hub-text-primary);
           cursor: pointer;
           text-align: start;
@@ -667,9 +672,6 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
         }
         .tadabbur-utility-tile:hover {
           background-color: var(--hub-surface-hover);
-        }
-        .tadabbur-utility-tile + .tadabbur-utility-tile {
-          border-inline-start: 1px solid var(--hub-border-teal);
         }
         .tadabbur-utility-copy {
           display: flex;
@@ -704,6 +706,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
 
         @media (max-width: 1024px) and (min-width: 768px) {
           .tadabbur-bookshelf-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 20px;
           }
         }
@@ -716,12 +719,9 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             gap: 16px;
           }
           .tadabbur-bookshelf-grid {
-            max-width: 100%;
+            max-width: 430px;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 16px;
-          }
-          .tadabbur-book-plate {
-            padding-bottom: 16px;
           }
           .tadabbur-hub-ctrl-btn {
             height: 32px;
@@ -732,7 +732,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             display: none;
           }
           .tadabbur-hub-title {
-            font-size: 20px;
+            font-size: 23px;
           }
         }
 
@@ -743,10 +743,6 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           .tadabbur-utility-tile {
             padding: 12px 16px;
           }
-          .tadabbur-utility-tile + .tadabbur-utility-tile {
-            border-inline-start: none;
-            border-top: 1px solid var(--hub-border-teal);
-          }
         }
       `}</style>
 
@@ -754,18 +750,6 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
         {/* Clean Single-Row Header */}
         <header className="tadabbur-hub-header">
           <div className="tadabbur-hub-header-start">
-            {isEmbedded ? (
-              <button
-                type="button"
-                data-testid="tadabbur-hub-back-explore"
-                aria-label={dict.home}
-                onClick={onBackToExplore}
-                className="tadabbur-hub-ctrl-btn"
-              >
-                <span aria-hidden="true">{isRtl ? '→' : '←'}</span>
-                <span className="tadabbur-mobile-hide-label">{dict.home}</span>
-              </button>
-            ) : null}
             <h1 className="tadabbur-hub-title">{dict.tadabbur}</h1>
           </div>
 
@@ -778,120 +762,52 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
               />
             ) : null}
 
-            <button
-              type="button"
-              data-testid="tadabbur-lang-switcher"
-              aria-label={`${dict.changeLanguage}: ${languageMeta.englishName}`}
-              onClick={() => setLangModalOpen(true)}
-              className="tadabbur-hub-ctrl-btn tadabbur-hub-lang-pill"
-            >
-              <GlobeOutlineSvg color={t.tealText} size={14} />
-              <span
-                dir={languageMeta.dir}
-                lang={languageMeta.code}
-                style={{ fontFamily: languageMeta.fontFamily }}
+            {hasSelectedLanguage ? (
+              <button
+                type="button"
+                data-testid="tadabbur-lang-switcher"
+                aria-label={`${dict.changeLanguage}: ${languageMeta.englishName}`}
+                onClick={() => setLangModalOpen(true)}
+                className="tadabbur-hub-ctrl-btn tadabbur-hub-lang-pill"
               >
-                {languageMeta.shortLabel}
-              </span>
-              <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.8 }}>
-                ▾
-              </span>
-            </button>
+                <GlobeOutlineSvg color={t.tealText} size={14} />
+                <span
+                  dir={languageMeta.dir}
+                  lang={languageMeta.code}
+                  style={{ fontFamily: languageMeta.fontFamily }}
+                >
+                  {languageMeta.shortLabel}
+                </span>
+                <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.8 }}>
+                  ▾
+                </span>
+              </button>
+            ) : null}
 
-            <button
-              type="button"
-              data-testid="tadabbur-theme-toggle"
-              aria-label={`Switch display mode (${theme === 'dark' ? dict.light : dict.dark})`}
-              title="Switch display mode"
-              onClick={onToggleTheme}
-              className="tadabbur-hub-ctrl-btn"
-            >
-              <span
-                aria-hidden="true"
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: 9999,
-                  border: `1.5px solid ${t.textSecondary}`,
-                  backgroundColor: theme === 'dark' ? 'transparent' : t.heading,
-                }}
-              />
-              <span className="tadabbur-mobile-hide-label">
-                {theme === 'dark' ? dict.light : dict.dark}
-              </span>
-            </button>
           </div>
         </header>
 
-        {/* Non-blocking first-visit reading language bar (shelf stays visible) */}
         {!hasSelectedLanguage ? (
-          <div
-            data-testid="tadabbur-first-visit-lang-banner"
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10,
-              padding: '12px 14px',
-              borderRadius: 10,
-              border: `1px solid ${t.borderTeal}`,
-              backgroundColor: t.surface,
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 180 }}>
-              <span style={{ color: t.heading, fontSize: 13, fontWeight: 600 }}>
-                Reading &amp; translation language
-              </span>
-              <span style={{ color: t.textSecondary, fontSize: 12 }}>
-                Choose your default or open any book now.
-              </span>
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-              {(
-                [
-                  { code: 'en', label: 'English' },
-                  { code: 'ur', label: 'اردو' },
-                  { code: 'ar', label: 'العربية' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.code}
-                  type="button"
-                  onClick={() => selectLanguage(opt.code)}
-                  style={{
-                    height: 32,
-                    padding: '0 12px',
-                    borderRadius: 9999,
-                    border: `1px solid ${language === opt.code ? t.teal : t.border}`,
-                    backgroundColor: language === opt.code ? t.teal : 'transparent',
-                    color: language === opt.code ? ENCORE.accentOnPrimary : t.textPrimary,
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {opt.label}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setLangModalOpen(true)}
+          <div data-testid="tadabbur-first-visit-lang-banner" style={{
+            display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 18px',
+            color: t.textSecondary, fontSize: 14,
+          }}>
+            <span>Read in</span>
+            {languages.filter(item => ['en', 'ur', 'ar'].includes(item.code)).map(item => (
+              <button key={item.code} type="button" lang={item.code} dir={item.dir}
+                onClick={() => selectLanguage(item.code)}
                 style={{
-                  height: 32,
-                  padding: '0 10px',
-                  borderRadius: 9999,
-                  border: `1px solid ${t.border}`,
-                  backgroundColor: 'transparent',
-                  color: t.textSecondary,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                All 13 languages
+                  background: 'none', border: 0, color: t.heading, cursor: 'pointer',
+                  fontFamily: item.fontFamily, fontSize: item.dir === 'rtl' ? 17 : 14,
+                  padding: '4px 0', minHeight: 36, fontWeight: 600,
+                }}>
+                {item.nativeName}
               </button>
-            </div>
+            ))}
+            <button type="button" data-testid="tadabbur-lang-switcher" onClick={() => setLangModalOpen(true)}
+              style={{ background: 'none', border: 0, padding: 0, color: t.textSecondary, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 4 }}>
+              All languages
+            </button>
           </div>
         ) : null}
 
@@ -908,7 +824,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
               <RibbonBookmarkSvg color={t.teal} />
               <span className="tadabbur-continue-ribbon-copy">
                 <span className="tadabbur-continue-ribbon-eyebrow">
-                  {dict.continueReading} · {activeModuleLabel} (Resume last position)
+                  {dict.continueReading} · {activeModuleLabel}
                 </span>
                 <span className="tadabbur-continue-ribbon-detail">
                   {formattedContinueSubtitle}
@@ -919,7 +835,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           </button>
         ) : null}
 
-        {/* Realistic 6-Book Library Shelf (3×2 Desktop/Tablet, 2×3 Mobile) */}
+        {/* Realistic 6-Book Library Shelf (6×1 Desktop, 3×2 Tablet, 2×3 Mobile) */}
         <section
           aria-label={dict.tadabbur}
           data-testid="tadabbur-bookshelf"
@@ -952,6 +868,20 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             onClick={handleOpenSalahTools}
             className="tadabbur-utility-tile"
           >
+            <span
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 12,
+                background: 'rgba(16, 185, 129, 0.14)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <SolarIcon name="clock" weight="BoldDuotone" size={22} color="#34D399" />
+            </span>
             <span className="tadabbur-utility-copy">
               <span className="tadabbur-utility-title">{dict.salahTools}</span>
               <span
@@ -965,7 +895,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
                 {salahSummary.text}
               </span>
             </span>
-            <DirectionalChevronSvg color={t.textMuted} isRtl={isRtl} />
+            <SolarIcon name={isRtl ? 'chevron-left' : 'chevron-right'} weight="LineDuotone" size={16} color={t.textMuted} />
           </button>
 
           <button
@@ -974,6 +904,20 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             onClick={() => onNavigateRelative('/halal-scanner')}
             className="tadabbur-utility-tile"
           >
+            <span
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 12,
+                background: 'rgba(217, 179, 98, 0.14)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <SolarIcon name="barcode" weight="BoldDuotone" size={22} color="#E6C37A" />
+            </span>
             <span className="tadabbur-utility-copy">
               <span className="tadabbur-utility-title">{dict.halalScanner}</span>
               <span className="tadabbur-utility-sub">

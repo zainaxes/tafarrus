@@ -9,6 +9,7 @@ import { mediaEngine, RecentlyPlayedEntry } from '../../services/mediaEngine';
 import { AyahSegment } from '../../types/catalog';
 import { SmartArtwork } from '../SmartArtwork';
 import { getCanonicalScholarAvatar } from '../../utils/catalogHygiene';
+import { formatMinimalProfileName, formatMinimalTitle, ONE_LINE_STYLE } from '../../utils/minimalDisplay';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 import { creatorSupabase } from '../../services/creatorService';
 import {
@@ -404,7 +405,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                               textAlign: getUiTextAlign(),
                             }}
                           >
-                            <bdi style={{ unicodeBidi: 'isolate' }}>{entry.track.title}</bdi>
+                            <bdi style={{ unicodeBidi: 'isolate' }}>{formatMinimalTitle(entry.track.title, entry.track.reciter?.name, 38)}</bdi>
                           </div>
                           <div
                             style={{
@@ -416,7 +417,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                               textOverflow: 'ellipsis',
                             }}
                           >
-                            {entry.track.reciter?.name || 'Taffarus'} · {formatRelativePlayedAt(entry.playedAt)}
+                            {formatMinimalProfileName(entry.track.reciter?.name || 'Taffarus', 24)} · {formatRelativePlayedAt(entry.playedAt)}
                           </div>
                         </div>
                       </div>
@@ -487,7 +488,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                         textAlign: getUiTextAlign(),
                       }}
                     >
-                      <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
+                      <bdi style={{ unicodeBidi: 'isolate' }}>{formatMinimalTitle(track.title, track.reciter?.name, 38)}</bdi>
                     </div>
                     <div
                       style={{
@@ -498,7 +499,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                         textOverflow: 'ellipsis',
                       }}
                     >
-                      {track.reciter?.name || 'Taffarus'}
+                      {formatMinimalProfileName(track.reciter?.name || 'Taffarus', 24)}
                     </div>
                   </div>
                 </div>
@@ -796,30 +797,34 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
             <div style={{ minWidth: 0, flex: 1 }}>
               <div
                 dir={getUiTextDir()}
+                title={track.title}
                 onClick={() => onNavigate(`/track/${encodeURIComponent(track.id)}`)}
                 className="encore-link-hover"
                 style={{
+                  ...ONE_LINE_STYLE,
                   color: ENCORE.textPrimary,
-                  fontSize: 20,
+                  fontSize: 18,
                   fontWeight: 600,
                   lineHeight: isRtlText(track.title) ? 1.55 : 1.3,
                   cursor: 'pointer',
                   textAlign: getUiTextAlign(),
                 }}
               >
-                <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
+                <bdi style={{ unicodeBidi: 'isolate' }}>{formatMinimalTitle(track.title, track.reciter?.name, 40)}</bdi>
               </div>
               <div
+                title={track.reciter?.name || track.album_or_collection || 'Taffarus'}
                 onClick={() => scholarPath && onNavigate(scholarPath)}
                 className={scholarPath ? 'encore-link-hover' : undefined}
                 style={{
+                  ...ONE_LINE_STYLE,
                   color: ENCORE.textSecondary,
-                  fontSize: 14,
-                  marginTop: 4,
+                  fontSize: 13.5,
+                  marginTop: 3,
                   cursor: scholarPath ? 'pointer' : 'default',
                 }}
               >
-                {track.reciter?.name || track.album_or_collection || 'Taffarus'}
+                {formatMinimalProfileName(track.reciter?.name || track.album_or_collection || 'Taffarus', 26)}
               </div>
             </div>
 

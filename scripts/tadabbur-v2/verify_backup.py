@@ -21,6 +21,7 @@ for env_file in ('.env', '.env.local'):
         if sep and private_key.search(k):
             keys[k.strip()] = v.strip().strip('"\'')
 secrets = {v.encode() for k, v in keys.items() if private_key.search(k) and len(v) > 7}
+secret_re = re.compile(b'|'.join(re.escape(s) for s in sorted(secrets, key=len, reverse=True))) if secrets else None
 
 def check(value, message):
     if not value:
@@ -30,7 +31,7 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 def scan(data, label):
-    if leak.search(data) or any(key in data for key in secrets):
+    if leak.search(data) or (secret_re is not None and secret_re.search(data)):
         raise ValueError("Credential pattern at " + str(label))
 
 def load(name):

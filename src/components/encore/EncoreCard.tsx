@@ -4,7 +4,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE, Z_LAYERS, getUiTextAlign, getUiTextDir, isRtlText } from '../../constants/encoreTheme';
 import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../../theme/tokens';
 import { ArtworkVariant, SmartArtwork } from '../SmartArtwork';
-import { bilingualClampStyle, splitBilingualTitle } from '../../utils/catalogHygiene';
+import { SolarIcon } from '../icons/SolarIcons';
+import { splitBilingualTitle } from '../../utils/catalogHygiene';
+import { formatMinimalProfileName, formatMinimalTitle, ONE_LINE_STYLE } from '../../utils/minimalDisplay';
 
 export type EncoreCardShape = 'square' | 'circle' | 'portrait';
 
@@ -55,8 +57,15 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
       : shape === 'portrait'
       ? 'book'
       : 'track');
-  const rtlTitle = isRtlText(title);
-  const bilingualTitle = splitBilingualTitle(title);
+  const rawTitle = title;
+  const displayTitle = shape === 'circle'
+    ? formatMinimalProfileName(title, 26) || title
+    : formatMinimalTitle(title, subtitle, 38);
+  const displaySubtitle = subtitle
+    ? (shape === 'square' ? formatMinimalProfileName(subtitle, 26) : subtitle)
+    : undefined;
+  const rtlTitle = isRtlText(displayTitle);
+  const bilingualTitle = splitBilingualTitle(displayTitle);
   const uiDir = getUiTextDir();
   const uiAlign = getUiTextAlign();
 
@@ -82,11 +91,11 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
         style={{
           width: cardWidth,
           flexShrink: 0,
-          padding: 0,
-          borderRadius: 8,
+          padding: 12,
+          borderRadius: 12,
           backgroundColor: 'transparent',
           border: 'none',
-          transition: `opacity ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}`,
+          transition: `background-color ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}`,
           cursor: 'pointer',
           display: 'flex',
           flexDirection: 'column',
@@ -182,12 +191,12 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
                 zIndex: Z_LAYERS.cardOverlay,
               }}
             >
-              <Ionicons
+              <SolarIcon
                 name={isPlaying ? 'pause' : 'play'}
+                weight="BoldDuotone"
                 size={18}
                 color={LAWAIH_TOKENS.accentOnPrimary}
-                aria-hidden={true}
-                style={isPlaying ? undefined : { marginLeft: 2 }}
+                style={isPlaying ? undefined : { marginLeft: 1 }}
               />
             </button>
           ) : null}
@@ -195,7 +204,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
 
         {bilingualTitle ? (
           <div
-            title={title}
+            title={rawTitle}
             style={{
               width: '100%',
               display: 'flex',
@@ -206,74 +215,54 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
             <bdi
               dir="ltr"
               style={{
+                ...ONE_LINE_STYLE,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 14,
                 fontWeight: 600,
                 lineHeight: 1.3,
                 textAlign: 'left',
                 unicodeBidi: 'isolate',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
               }}
             >
               {bilingualTitle.latin}
-            </bdi>
-            <bdi
-              style={{
-                color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 14,
-                fontWeight: 600,
-                lineHeight: 1.6,
-                textAlign: uiAlign,
-                unicodeBidi: 'isolate',
-                fontFamily: "'Noto Naskh Arabic', 'Noto Nastaliq Urdu', sans-serif",
-                fontSynthesis: 'none',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {bilingualTitle.rtl}
             </bdi>
           </div>
         ) : (
           <div
             dir={uiDir}
             className="bidi-text"
-            title={title}
+            title={rawTitle}
             style={{
-              width: '100%',
+              ...ONE_LINE_STYLE,
               color: LAWAIH_TOKENS.textPrimary,
               fontSize: 14,
               fontWeight: 600,
               lineHeight: rtlTitle ? 1.55 : 1.32,
               textAlign: uiAlign,
-              ...bilingualClampStyle(2),
             }}
           >
-            <bdi style={{ unicodeBidi: 'isolate' }}>{title}</bdi>
+            <bdi style={{ unicodeBidi: 'isolate', fontSynthesis: 'none' }}>{displayTitle}</bdi>
           </div>
         )}
 
-        {subtitle ? (
+        {displaySubtitle ? (
           <div
             dir="ltr"
             className="bidi-text"
+            title={subtitle}
             style={{
               ...TABULAR_NUMS_STYLE,
-              width: '100%',
+              ...ONE_LINE_STYLE,
               color: LAWAIH_TOKENS.textSubdued,
               fontSize: 12,
               fontWeight: 400,
               lineHeight: 1.4,
-              marginTop: 4,
+              marginTop: 3,
               textAlign: 'left',
               unicodeBidi: 'plaintext',
-              ...bilingualClampStyle(2),
             }}
           >
-            {subtitle}
+            {displaySubtitle}
           </div>
         ) : null}
       </div>
@@ -316,11 +305,11 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
         ) : null}
       </View>
       <Text style={styles.nativeTitle} numberOfLines={1}>
-        {title}
+        {displayTitle}
       </Text>
-      {subtitle ? (
-        <Text style={styles.nativeSub} numberOfLines={2}>
-          {subtitle}
+      {displaySubtitle ? (
+        <Text style={styles.nativeSub} numberOfLines={1}>
+          {displaySubtitle}
         </Text>
       ) : null}
     </TouchableOpacity>

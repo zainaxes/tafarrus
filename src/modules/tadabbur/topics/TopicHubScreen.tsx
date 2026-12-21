@@ -1,7 +1,7 @@
 /**
  * Taffarus Phases 4 & 6 — Curated Topic Hubs Directory (`/topics`) and Hub Detail (`/topics/:slug`)
  *
- * Uses crawlable `<a href>` anchors on web and preserves the `#162424` / `#1C2E2E` / `#348888` palette.
+ * Uses crawlable `<a href>` anchors on web and preserves the `#212121` / `#2A2A2A` / `#767676` palette.
  */
 
 import React, { useEffect, useState } from 'react';

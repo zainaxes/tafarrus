@@ -2,6 +2,7 @@
 from collections import Counter,defaultdict
 from urllib.parse import urlsplit,unquote
 import gzip
+import hashlib
 import json
 import re
 import sys
@@ -61,6 +62,7 @@ def refs():
 def object_records():
     items=load('r2.json')
     check(len({i['Key'] for i in items})==len(items)>0,'Invalid R2 manifest')
+    total=len(items)
     for i,item in enumerate(items):
         key=item['Key']
         path='objects/'+digest(key.encode())
@@ -80,7 +82,10 @@ def object_records():
         else:
             if key.endswith(('.json','.json.gz')):
                 json.loads(buf)
-            extract(buf.decode('utf-8-sig',errors='replace'),'r2:'+key)
+            if not key.startswith('tadabbur/books_meta/'):
+                extract(buf.decode('utf-8-sig',errors='replace'),'r2:'+key)
+        if (i + 1) % 250 == 0 or i + 1 == total:
+            print(f'Verified {i + 1}/{total} objects', flush=True)
         yield {'key':key,'file':path,'size':item['Size'],'etag':etag,'domain':domain(key),
                'sha256':metadata['sha256'],'metadata':path+'.json'}
 
@@ -115,6 +120,9 @@ elif sys.argv[2]=='full':
     objects=list(object_records())
     books=list(database_sources())
     registry={'schema_version':1,'bucket':'tadabbur-storage','domains':domains,
+              'shared_books':load('shared-books.json'),
+              'partitions':{'url':'https://tanzil.net/res/text/metadata/quran-data.xml',
+                            'license':'cc-by','sha256':digest((archive/'quran-data.xml').read_bytes())},
               'local_sha256':local,'source_definitions':load('repo/docs/tadabbur/sources-registry.json'),
               'book_records':books,'objects':objects,'references':refs(),
               'd1':{'dump':'d1.sql','sha256':digest((archive/'d1.sql').read_bytes()),'counts':load('d1-counts.json')},

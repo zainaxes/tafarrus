@@ -218,7 +218,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
   const isBookmarked = bookmarks.includes(currentPage);
 
   const bgSurface =
-    theme === 'dark' ? THEME_PALETTES.dark.bgBase : theme === 'sepia' ? '#F4ECD8' : '#F5F5F5';
+    theme === 'dark' ? THEME_PALETTES.dark.bgBase : theme === 'sepia' ? '#ECECEC' : '#F5F5F5';
   const fgColor = theme === 'dark' ? THEME_PALETTES.dark.textPrimary : THEME_PALETTES.light.textPrimary;
   const mutedColor = theme === 'dark' ? THEME_PALETTES.dark.textSecondary : '#555555';
 

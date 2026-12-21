@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -7,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 import { ENCORE } from '../../constants/encoreTheme';
 import { useLawaih } from '../../context/LawaihContext';
 import { EncoreTrackRow } from '../../components/encore/EncoreTrackRow';
@@ -37,6 +38,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
   const { catalog } = useLawaih();
   const [offsetDays, setOffsetDays] = useState<HijriOffsetDays>(0);
   const [monthOffset, setMonthOffset] = useState(0);
+  const [showOffsetPicker, setShowOffsetPicker] = useState(false);
   const [selectedCell, setSelectedCell] = useState<HijriCalendarCell | null>(null);
 
   useEffect(() => {
@@ -103,46 +105,69 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
             accessibilityLabel="Go back"
             accessibilityRole="button"
           >
-            <Ionicons name="arrow-back" size={22} color={ENCORE.textPrimary} />
+            <SolarIcon name="arrow-left" weight="LineDuotone" size={18} color="#FFFFFF" />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>{todayHijri.formatted}</Text>
-            <Text style={styles.headerSub}>
-              {todayGregorianLabel} · Local date adjustment ({offsetDays > 0 ? `+${offsetDays}` : offsetDays}d)
+            <Text style={styles.headerSub}>{todayGregorianLabel}</Text>
+          </View>
+          <TouchableOpacity
+            style={[styles.adjustTrigger, showOffsetPicker && styles.adjustTriggerActive]}
+            onPress={() => setShowOffsetPicker((v) => !v)}
+            accessibilityLabel={`Adjust Hijri moon sighting offset, currently ${offsetDays > 0 ? `+${offsetDays}` : offsetDays} days`}
+            accessibilityRole="button"
+          >
+            <SolarIcon
+              name="tuning"
+              weight="LineDuotone"
+              size={14}
+              color={showOffsetPicker ? '#34D399' : '#E5E5E5'}
+            />
+            <Text style={[styles.adjustText, showOffsetPicker && { color: '#34D399' }]}>
+              Adjust {offsetDays > 0 ? `+${offsetDays}` : offsetDays === 0 ? '±0' : offsetDays}d
             </Text>
-          </View>
-          <View style={styles.stepper}>
-            {([-2, -1, 0, 1, 2] as const).map((off) => (
-              <TouchableOpacity
-                key={off}
-                style={[styles.stepBtn, offsetDays === off && styles.stepBtnActive]}
-                onPress={() => changeOffset(off)}
-                accessibilityLabel={`Hijri offset ${off > 0 ? `+${off}` : off} days`}
-                accessibilityRole="button"
-              >
-                <Text
-                  style={[
-                    styles.stepText,
-                    offsetDays === off && { color: ENCORE.accentOnPrimary },
-                  ]}
-                >
-                  {off > 0 ? `+${off}` : off}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          </TouchableOpacity>
         </View>
+
+        {showOffsetPicker ? (
+          <View style={styles.offsetPopover}>
+            <Text style={styles.offsetLabel}>Moon-sighting adjustment</Text>
+            <View style={styles.stepper}>
+              {([-2, -1, 0, 1, 2] as const).map((off) => (
+                <TouchableOpacity
+                  key={off}
+                  style={[styles.stepBtn, offsetDays === off && styles.stepBtnActive]}
+                  onPress={() => {
+                    changeOffset(off);
+                    setShowOffsetPicker(false);
+                  }}
+                  accessibilityLabel={`Hijri offset ${off > 0 ? `+${off}` : off} days`}
+                  accessibilityRole="button"
+                >
+                  <Text
+                    style={[
+                      styles.stepText,
+                      offsetDays === off && { color: '#062016', fontWeight: '700' },
+                    ]}
+                  >
+                    {off > 0 ? `+${off}` : off}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        ) : null}
 
         {/* Month Navigation Bar (< Month Year AH > + Today button) */}
         <View style={styles.monthNavBar}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <TouchableOpacity
               style={styles.monthNavBtn}
               onPress={() => setMonthOffset((m) => m - 1)}
               accessibilityLabel="Previous Hijri month"
               accessibilityRole="button"
             >
-              <Ionicons name="chevron-back" size={18} color={ENCORE.textPrimary} />
+              <SolarIcon name="chevron-left" weight="LineDuotone" size={18} color="#FFFFFF" />
             </TouchableOpacity>
             <Text style={styles.monthNavTitle}>
               {grid.monthName} {grid.year} AH
@@ -153,7 +178,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
               accessibilityLabel="Next Hijri month"
               accessibilityRole="button"
             >
-              <Ionicons name="chevron-forward" size={18} color={ENCORE.textPrimary} />
+              <SolarIcon name="chevron-right" weight="LineDuotone" size={18} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
           {monthOffset !== 0 ? (
@@ -168,13 +193,13 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
           ) : null}
         </View>
 
-        {/* 7-Column Hijri Month Grid */}
+        {/* 7-Column LTR Hijri Month Grid */}
         <View style={styles.calendarCard}>
           <View style={styles.weekRow}>
             {WEEKDAYS.map((w) => (
               <Text
                 key={w}
-                style={[styles.weekLabel, w === 'Fri' && { color: ENCORE.textPrimary }]}
+                style={[styles.weekLabel, w === 'Fri' && { color: '#34D399' }]}
               >
                 {w}
               </Text>
@@ -193,7 +218,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
                   key={cell.hijriDay}
                   style={[
                     styles.dayCell,
-                    cell.isToday && styles.dayToday,
+                    cell.isToday && !isSelected && styles.dayToday,
                     isSelected && styles.daySelected,
                   ]}
                   onPress={() => setSelectedCell(cell)}
@@ -203,24 +228,24 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
                   <Text
                     style={[
                       styles.dayNum,
-                      cell.isFriday && { color: ENCORE.textPrimary, fontWeight: '600' },
-                      isSelected && { color: ENCORE.accentOnPrimary, fontWeight: '600' },
+                      cell.isFriday && !isSelected && { color: '#E5E5E5', fontWeight: '700' },
+                      cell.isToday && !isSelected && { color: '#34D399', fontWeight: '700' },
+                      isSelected && { color: '#062016', fontWeight: '700' },
                     ]}
                   >
                     {cell.hijriDay}
                   </Text>
                   {cell.isToday || hasOccasion ? (
-                    <Text
-                      style={{
-                        fontSize: 9,
-                        lineHeight: 10,
-                        fontWeight: '600',
-                        color: isSelected ? ENCORE.accentOnPrimary : ENCORE.textSubdued,
-                      }}
-                    >
-                      {cell.isToday ? 'Today' : '• Marked'}
-                    </Text>
-                  ) : null}
+                    <View
+                      style={[
+                        styles.goldDot,
+                        cell.isToday && { backgroundColor: '#34D399' },
+                        isSelected && { backgroundColor: '#062016' },
+                      ]}
+                    />
+                  ) : (
+                    <View style={styles.dotSpacer} />
+                  )}
                 </TouchableOpacity>
               );
             })}
@@ -268,7 +293,8 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: ENCORE.bgBase,
+    backgroundColor: '#111111',
+    ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   content: {
     paddingBottom: 130,
@@ -278,42 +304,81 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    gap: 12,
+    gap: 10,
+    ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   backBtn: {
-    width: 38,
-    height: 38,
+    width: 34,
+    height: 34,
     borderRadius: 9999,
-    backgroundColor: LAWAIH_TOKENS.bgEditorial,
+    backgroundColor: '#1A1A1A',
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
-    color: ENCORE.textPrimary,
-    fontSize: 20,
-    fontWeight: '600',
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '700',
   },
   headerSub: {
-    color: ENCORE.textSecondary,
+    color: '#A7A7A7',
     fontSize: 12,
+    marginTop: 2,
+  },
+  adjustTrigger: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#1F1F1F',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 9999,
+  },
+  adjustTriggerActive: {
+    backgroundColor: 'rgba(52, 211, 153, 0.14)',
+  },
+  adjustText: {
+    color: '#E5E5E5',
+    fontSize: 11,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
+  offsetPopover: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: '#1A1A1A',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
+  },
+  offsetLabel: {
+    color: '#A7A7A7',
+    fontSize: 12,
+    fontWeight: '500',
   },
   stepper: {
     flexDirection: 'row',
-    backgroundColor: LAWAIH_TOKENS.bgEditorial,
-    borderRadius: 12,
-    padding: 4,
+    backgroundColor: '#111111',
+    borderRadius: 9999,
+    padding: 3,
     gap: 2,
+    ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   stepBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 9999,
   },
   stepBtnActive: {
-    backgroundColor: ENCORE.accentPrimary,
+    backgroundColor: '#34D399',
   },
   stepText: {
-    color: ENCORE.textSecondary,
+    color: '#A7A7A7',
     fontSize: 12,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
@@ -324,83 +389,88 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginHorizontal: 16,
     marginBottom: 12,
+    ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   monthNavBtn: {
     width: 32,
     height: 32,
     borderRadius: 9999,
-    backgroundColor: LAWAIH_TOKENS.bgEditorial,
+    backgroundColor: '#1F1F1F',
     alignItems: 'center',
     justifyContent: 'center',
   },
   monthNavTitle: {
-    color: ENCORE.textPrimary,
-    fontSize: 16,
-    fontWeight: '600',
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
   },
   todayBtn: {
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 6,
     borderRadius: 9999,
-    backgroundColor: ENCORE.bgSurface,
-    borderWidth: 1,
-    borderColor: ENCORE.borderStrong,
+    backgroundColor: '#1F1F1F',
   },
   todayBtnText: {
-    color: ENCORE.textPrimary,
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '600',
   },
   calendarCard: {
-    backgroundColor: ENCORE.bgSurface,
-    borderWidth: 1,
-    borderColor: ENCORE.borderSubtle,
+    backgroundColor: '#1A1A1A',
     marginHorizontal: 16,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 20,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 18,
+    ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   weekRow: {
     flexDirection: 'row',
-    marginBottom: 12,
+    marginBottom: 10,
+    ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   weekLabel: {
     width: '14.28%',
     textAlign: 'center',
-    color: ENCORE.textSecondary,
-    fontSize: 12,
+    color: '#8E8E8E',
+    fontSize: 11,
     fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   daysGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   dayCell: {
     width: '14.28%',
     aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 8,
+    borderRadius: 10,
+    gap: 3,
   },
   dayToday: {
-    borderWidth: 1,
-    borderColor: ENCORE.accentPrimary,
+    backgroundColor: 'rgba(52, 211, 153, 0.14)',
   },
   daySelected: {
-    backgroundColor: ENCORE.accentPrimary,
+    backgroundColor: '#34D399',
   },
   dayNum: {
-    color: ENCORE.textPrimary,
+    color: '#D4D4D4',
     fontSize: 14,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
   goldDot: {
-    width: 5,
-    height: 5,
+    width: 4,
+    height: 4,
     borderRadius: 9999,
-    backgroundColor: ENCORE.accentPrimary,
-    marginTop: 4,
+    backgroundColor: '#E6C37A',
+  },
+  dotSpacer: {
+    width: 4,
+    height: 4,
   },
   occasionSection: {
     paddingHorizontal: 16,

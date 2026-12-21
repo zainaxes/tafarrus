@@ -26,7 +26,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
       trustAllCerts={false}
       style={[
         styles.nativePdf,
-        theme === 'sepia' && { backgroundColor: '#F4ECD8' },
+        theme === 'sepia' && { backgroundColor: '#ECECEC' },
         theme === 'light' && { backgroundColor: '#FFFFFF' },
       ]}
       onLoadComplete={onLoadComplete}

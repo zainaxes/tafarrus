@@ -8,6 +8,8 @@ import { formatDuration } from '../../utils/formatDuration';
 import { getUiTextAlign, getUiTextDir, isRtlText } from '../../constants/encoreTheme';
 import { SmartArtwork } from '../SmartArtwork';
 import { EqualizerBars } from './EqualizerBars';
+import { SolarIcon } from '../icons/SolarIcons';
+import { formatMinimalProfileName, formatMinimalTitle, ONE_LINE_STYLE } from '../../utils/minimalDisplay';
 
 interface TrendingNowShelfProps {
   tracks: Track[];
@@ -85,13 +87,13 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
   const renderRow = (track: Track, idx: number) => {
     const isActive = currentTrackId === track.id;
     const isActivePlaying = isActive && isPlaying;
-    const creatorName = track.reciter?.name || 'Taffarus';
+    const shortTitle = formatMinimalTitle(track.title, track.reciter?.name, 42);
+    const creatorName = formatMinimalProfileName(track.reciter?.name || 'Taffarus', 26) || 'Taffarus';
     const playsOrDur =
       formatPlaysLabel(track.play_count) ||
       (track.duration_sec > 0 ? formatDuration(track.duration_sec, false) : null);
-    const catLabel = track.category?.name || null;
-    const metaLine = [creatorName, playsOrDur, catLabel].filter(Boolean).join(' · ');
-    const rtl = isRtlText(track.title);
+    const metaLine = [creatorName, playsOrDur].filter(Boolean).join(' · ');
+    const rtl = isRtlText(shortTitle);
 
     return (
       <div
@@ -178,32 +180,25 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
               dir={uiDir}
               title={track.title}
               style={{
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflowWrap: 'anywhere',
+                ...ONE_LINE_STYLE,
                 fontSize: 14,
                 fontWeight: 600,
-                lineHeight: rtl ? 1.35 : 1.2,
+                lineHeight: rtl ? 1.5 : 1.3,
                 color: isActive ? LAWAIH_TOKENS.textEmphasis : LAWAIH_TOKENS.textPrimary,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
                 textAlign: uiAlign,
               }}
             >
-              <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
+              <bdi style={{ unicodeBidi: 'isolate' }}>{shortTitle}</bdi>
             </span>
             <span
               dir={uiDir}
+              title={track.reciter?.name || creatorName}
               style={{
-                display: 'block',
+                ...ONE_LINE_STYLE,
                 ...TABULAR_NUMS_STYLE,
                 fontSize: 13,
                 lineHeight: 1.35,
                 color: LAWAIH_TOKENS.textSubdued,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
                 textAlign: uiAlign,
                 marginTop: 2,
               }}
@@ -276,68 +271,70 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
               <button
                 type="button"
-                className="lawaih-play-all-btn"
+                className="lawaih-play-all-btn taffarus-chip"
                 onClick={() => void playTrack(tracks[0], tracks)}
                 style={{
-                  height: 44,
+                  height: 36,
                   padding: '0 16px',
                   borderRadius: 9999,
-                  background: 'transparent',
-                  border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
+                  border: 'none',
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
-                  fontWeight: 600,
+                  fontWeight: 500,
                   whiteSpace: 'nowrap',
                   cursor: 'pointer',
-                  transition: 'background-color 180ms cubic-bezier(0.2, 0, 0, 1)',
+                  transition: 'background-color 150ms ease',
                 }}
               >
                 Play all
               </button>
 
               {!isMobile && totalPages > 1 ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <button
                     type="button"
                     aria-label="Previous trending page"
+                    className="taffarus-chip"
                     disabled={page <= 0}
                     onClick={() => setPage((p) => Math.max(0, p - 1))}
                     style={{
-                      width: 44,
-                      height: 44,
+                      width: 36,
+                      height: 36,
                       borderRadius: '50%',
-                      backgroundColor: LAWAIH_TOKENS.bgSurface,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      backgroundColor: LAWAIH_TOKENS.bgElevated,
+                      border: 'none',
                       color: LAWAIH_TOKENS.textPrimary,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       cursor: page <= 0 ? 'not-allowed' : 'pointer',
-                      opacity: page <= 0 ? 0.45 : 1,
+                      opacity: page <= 0 ? 0.4 : 1,
                     }}
                   >
-                    <Ionicons name="chevron-back" size={16} color="currentColor" />
+                    <SolarIcon name="chevron-left" weight="LineDuotone" size={16} color="currentColor" />
                   </button>
                   <button
                     type="button"
                     aria-label="Next trending page"
+                    className="taffarus-chip"
                     disabled={page >= totalPages - 1}
                     onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                     style={{
-                      width: 44,
-                      height: 44,
+                      width: 36,
+                      height: 36,
                       borderRadius: '50%',
-                      backgroundColor: LAWAIH_TOKENS.bgSurface,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      backgroundColor: LAWAIH_TOKENS.bgElevated,
+                      border: 'none',
                       color: LAWAIH_TOKENS.textPrimary,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       cursor: page >= totalPages - 1 ? 'not-allowed' : 'pointer',
-                      opacity: page >= totalPages - 1 ? 0.45 : 1,
+                      opacity: page >= totalPages - 1 ? 0.4 : 1,
                     }}
                   >
-                    <Ionicons name="chevron-forward" size={16} color="currentColor" />
+                    <SolarIcon name="chevron-right" weight="LineDuotone" size={16} color="currentColor" />
                   </button>
                 </div>
               ) : null}

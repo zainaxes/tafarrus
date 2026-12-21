@@ -122,9 +122,9 @@ export const ENCORE = {
 const isWeb = Platform.OS === 'web';
 
 const DOMINANT_PALETTE = [
-  { rgb: '236, 236, 232', hex: isWeb ? 'var(--taffarus-bg-surface, #ECECE8)' : '#ECECE8' },
-  { rgb: '228, 228, 223', hex: isWeb ? 'var(--taffarus-bg-surface-hover, #E4E4DF)' : '#E4E4DF' },
-  { rgb: '244, 244, 242', hex: isWeb ? 'var(--taffarus-bg-canvas, #F4F4F2)' : '#F4F4F2' },
+  { rgb: '235, 235, 235', hex: isWeb ? 'var(--taffarus-bg-surface, #EBEBEB)' : '#EBEBEB' },
+  { rgb: '224, 224, 224', hex: isWeb ? 'var(--taffarus-bg-surface-hover, #E0E0E0)' : '#E0E0E0' },
+  { rgb: '245, 245, 245', hex: isWeb ? 'var(--taffarus-bg-canvas, #F5F5F5)' : '#F5F5F5' },
   { rgb: '255, 255, 255', hex: isWeb ? 'var(--taffarus-bg-elevated, #FFFFFF)' : '#FFFFFF' },
 ];
 
@@ -138,12 +138,12 @@ export function getDominantAccent(seed = 'lawaih'): { rgb: string; hex: string }
 
 export const BROWSE_TILE_COLORS = isWeb
   ? [
-      'var(--taffarus-bg-surface, #ECECE8)',
-      'var(--taffarus-bg-surface-hover, #E4E4DF)',
+      'var(--taffarus-bg-surface, #EBEBEB)',
+      'var(--taffarus-bg-surface-hover, #E0E0E0)',
       'var(--taffarus-bg-elevated, #FFFFFF)',
-      'var(--taffarus-bg-charcoal, #E4E4DF)',
+      'var(--taffarus-bg-charcoal, #E0E0E0)',
     ]
-  : ['#ECECE8', '#E4E4DF', '#FFFFFF', '#E4E4DF'];
+  : ['#EBEBEB', '#E0E0E0', '#FFFFFF', '#E0E0E0'];
 
 export function isRtlText(value?: string | null): boolean {
   if (!value) return false;

@@ -6,7 +6,7 @@ import { LAWAIH_TOKENS } from '../../../../theme/tokens';
  *
  * Crash-Safety & Vault Preservation Contract:
  *  - Catches unexpected Quran R2 pack decode/render errors inside Taffarus's calm
- *    Obsidian Black (`#0A0B0C` / `#141416`) & Deep Ceramic Teal (`#348888`) surface.
+ *    Obsidian Black (`#0B0B0B` / `#141414`) & Deep Ceramic Teal (`#767676`) surface.
  *  - Offers 1-tap `Reset Quran Pack Cache & Reload` calling `clearQuranPackCacheOnly()`
  *    strictly on `lawaih_tadabbur_quran_r2_v1` — leaving `saved_ayahs`, `continue_quran`,
  *    study notes, and all other user vaults 100% untouched.

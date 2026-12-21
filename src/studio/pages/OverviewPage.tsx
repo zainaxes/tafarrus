@@ -171,21 +171,14 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
       : 'Views';
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-        gap: 16,
-        alignItems: 'start',
-      }}
-    >
+    <div className="studio-overview-grid">
       {/* LEFT COLUMN (Primary Performance) */}
       <div
         className="studio-overview-main"
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 16,
+          gap: 18,
           minWidth: 0,
         }}
       >
@@ -195,14 +188,14 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             style={{
               backgroundColor: palette.surface1,
               border: `1px solid ${palette.borderStrong}`,
-              borderRadius: 8,
+              borderRadius: 10,
               padding: '12px 16px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 12,
               fontSize: 13,
-              color: palette.negative,
+              color: palette.textPrimary,
             }}
           >
             <span>{error}</span>
@@ -232,16 +225,15 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           style={{
             backgroundColor: palette.surface1,
             border: `1px solid ${palette.border}`,
-            borderRadius: 8,
+            borderRadius: 10,
             overflow: 'hidden',
           }}
         >
           <div
             role="tablist"
             aria-label="Primary metrics"
+            className="studio-kpi-grid"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
               borderBottom: `1px solid ${palette.border}`,
             }}
           >
@@ -256,17 +248,18 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   title={tab.title}
                   onClick={() => setActiveKpi(tab.key)}
                   style={{
-                    padding: '14px 16px',
+                    padding: '16px 18px',
                     border: 'none',
                     borderRight: idx < tabs.length - 1 ? `1px solid ${palette.border}` : 'none',
-                    borderTop: selected ? `2px solid ${palette.accent}` : '2px solid transparent',
+                    borderBottom: selected ? `2px solid ${palette.accent}` : '2px solid transparent',
                     backgroundColor: selected ? palette.surface2 : 'transparent',
                     color: palette.textPrimary,
                     textAlign: 'left',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 4,
+                    gap: 6,
+                    minWidth: 0,
                     transition: `background-color ${STUDIO_MOTION}`,
                   }}
                 >
@@ -274,8 +267,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                     style={{
                       fontSize: 12,
                       fontWeight: 500,
-                      color: palette.textSecondary,
+                      color: selected ? palette.textPrimary : palette.textSecondary,
                       whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
                       display: 'inline-flex',
                       alignItems: 'center',
                     }}
@@ -283,11 +278,12 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                     {tab.label}
                     <MicroTooltip text={tab.tooltip} palette={palette} />
                   </span>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                     <span
                       style={{
-                        fontSize: 22,
-                        fontWeight: 700,
+                        fontSize: 24,
+                        fontWeight: 600,
+                        letterSpacing: '-0.02em',
                         fontVariantNumeric: 'tabular-nums',
                         color: palette.textPrimary,
                       }}
@@ -298,8 +294,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                       <span
                         style={{
                           fontSize: 12,
-                          fontWeight: 600,
-                          color: palette.textSecondary,
+                          fontWeight: 500,
+                          color: palette.textMuted,
                           fontVariantNumeric: 'tabular-nums',
                         }}
                       >
@@ -309,14 +305,9 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                       <span
                         style={{
                           fontSize: 12,
-                          fontWeight: 600,
+                          fontWeight: 500,
                           fontVariantNumeric: 'tabular-nums',
-                          color:
-                            tab.delta.direction === 'up'
-                              ? palette.positive
-                              : tab.delta.direction === 'down'
-                              ? palette.negative
-                              : palette.textMuted,
+                          color: palette.textMuted,
                         }}
                       >
                         {loading ? '' : tab.delta.text}
@@ -328,11 +319,10 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             })}
           </div>
 
-          {/* Secondary Spotify/YouTube Parity Metric Strip */}
+          {/* Secondary Metric Strip */}
           <div
+            className="studio-secondary-grid"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
               borderBottom: `1px solid ${palette.border}`,
               backgroundColor: palette.surface1,
             }}
@@ -341,16 +331,18 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               <div
                 key={m.label}
                 style={{
-                  padding: '10px 14px',
+                  padding: '12px 16px',
                   borderRight: idx < secondaryMetrics.length - 1 ? `1px solid ${palette.border}` : 'none',
+                  minWidth: 0,
                 }}
               >
                 <div
                   style={{
                     fontSize: 11,
-                    color: palette.textSecondary,
+                    color: palette.textMuted,
                     display: 'inline-flex',
                     alignItems: 'center',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   {m.label}
@@ -362,7 +354,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                     fontWeight: 600,
                     color: palette.textPrimary,
                     fontVariantNumeric: 'tabular-nums',
-                    marginTop: 2,
+                    marginTop: 4,
                   }}
                 >
                   {loading ? '—' : m.value}
@@ -437,7 +429,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           style={{
             backgroundColor: palette.surface1,
             border: `1px solid ${palette.border}`,
-            borderRadius: 8,
+            borderRadius: 10,
             overflow: 'hidden',
           }}
         >
@@ -497,6 +489,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   data!.top_tracks.map((track) => (
                     <tr
                       key={track.id}
+                      className="studio-table-row"
                       onClick={() => onOpenTrackAnalytics(track.id)}
                       style={{
                         borderBottom: `1px solid ${palette.border}`,

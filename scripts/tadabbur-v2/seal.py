@@ -28,6 +28,8 @@ def verify():
     objects=load('r2.json')
     check(len(objects)==len(registry['objects'])>0,'Incomplete R2 backup')
     check(len(registry['book_records'])==load('pg-counts.json')['books'],'Incomplete book mapping')
+    check(not registry['shared_books']['missing'],'Missing shared books')
+    check(len(registry['shared_books']['objects'])==220,'Shared book inventory drift')
     manifest={}
     for path in sorted(archive.rglob('*')):
         check(not path.is_symlink(),'Unexpected symlink')

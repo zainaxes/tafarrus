@@ -1,26 +1,19 @@
 /**
- * Taffarus Tadabbur — Classical Fiqh Topic Index Screen (Phase 5)
+ * Taffarus Tadabbur — Classical Fiqh Topic Index Screen
  *
- * Replaces legacy scrolling Masail Desk with the Universal Classical Index Engine:
- *  - Viewport-fitted paginated topic list (2 cols desktop / 1 col mobile, zero scrollbars)
+ * Minimalist card-grid topic index matching Quran, Hadith, Ibadah, Names, and Books:
+ *  - Clean scrollable grid (no boxed frame or bottom pagination bar)
  *  - Pre-translated 13-language topic & ruling headers via `useLocalizedTadabburData('fiqh')`
- *  - Universal deep search across chapters, ruling titles, and full ruling text
- *  - Strict single-row `ClassicalIndexTopBar` + `OrnamentalBookFrame` + Arabic page medallion
+ *  - Deep search across chapters, ruling titles, and full ruling text
  */
 
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   ClassicalBookShell,
-  ClassicalBottomPaginationBar,
   ClassicalIndexTopBar,
-  ClassicalPageTransition,
-  OrnamentalBookFrame,
-  useBookPageGestures,
-  useDynamicIndexPagination,
   useReaderTheme,
   type ClassicalIndexEntry,
-  type PageNavAction,
 } from '../classical-engine';
 import { useLocalizedTadabburData } from '../localized/useLocalizedTadabburData';
 import {
@@ -54,12 +47,6 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
   const masail = useMasailSearch();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
-
-  const categories = useMemo(
-    () => (masail.categories.length > 0 ? masail.categories : buildFallbackMasailCategories()),
-    [masail.categories]
-  );
 
   // Merge live API entries with curated fallback rulings so deep search always has full local reach
   const allEntries = useMemo<MasailEntry[]>(() => {
@@ -72,6 +59,12 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
     }
     return Array.from(map.values());
   }, [masail.results]);
+
+  const categories = useMemo(() => {
+    const available = new Set(allEntries.map(entry => entry.category_slug));
+    const topics = masail.categories.length ? masail.categories : buildFallbackMasailCategories();
+    return topics.filter(topic => (topic.published_count ?? 0) > 0 || available.has(topic.slug));
+  }, [masail.categories, allEntries]);
 
   const isSearching = searchQuery.trim().length > 0;
 
@@ -105,38 +98,6 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
     }));
   }, [isSearching, searchHits, categories, allEntries, language, dict.rulings, localized.pack]);
 
-  const pagination = useDynamicIndexPagination<FiqhIndexRowData>({
-    items: wrappedEntries,
-    searchQuery: '',
-    filterKey: `fiqh::${language}::${searchQuery.trim()}`,
-    rowHeightPx: isSearching ? 78 : 66,
-    enableTwoColumnsOnDesktop: !isSearching,
-  });
-
-  const handleNextPage = useCallback(() => {
-    setTurnDirection('next');
-    pagination.nextPage();
-  }, [pagination]);
-
-  const handlePrevPage = useCallback(() => {
-    setTurnDirection('prev');
-    pagination.prevPage();
-  }, [pagination]);
-
-  const handleJumpPage = useCallback(
-    (page: number) => {
-      setTurnDirection(page >= pagination.currentPage ? 'next' : 'prev');
-      pagination.goToPage(page);
-    },
-    [pagination]
-  );
-
-  const gestures = useBookPageGestures({
-    readingDirection: dir,
-    onPrevPage: handlePrevPage,
-    onNextPage: handleNextPage,
-  });
-
   const handleSearchChange = useCallback(
     (val: string) => {
       setSearchQuery(val);
@@ -144,8 +105,6 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
     },
     [masail]
   );
-
-  const activeItems = pagination.currentPageData?.items ?? [];
 
   return (
     <ClassicalBookShell
@@ -164,186 +123,193 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
             <span
               data-testid="fiqh-index-title-badge"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                height: 36,
-                paddingInline: 12,
-                borderRadius: 6,
-                border: '1px solid var(--paper-border-secondary)',
-                backgroundColor: 'var(--paper-surface)',
-                color: 'var(--paper-ink)',
-                fontSize: 13,
-                fontWeight: 600,
+                fontSize: 15,
+                fontWeight: 700,
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
                 whiteSpace: 'nowrap',
               }}
             >
-              <span>{dict.fiqh}</span>
-              <span style={{ fontSize: 11, color: 'var(--paper-ink-muted)', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
-                ({formatNumber(categories.length)})
-              </span>
+              {dict.fiqh}
             </span>
           }
         />
       }
-      bottomBar={
-        <ClassicalBottomPaginationBar
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          readingDirection={dir}
-          onPrevPage={handlePrevPage}
-          onNextPage={handleNextPage}
-          onGoToPage={handleJumpPage}
-          testId="fiqh-index-pagination"
-        />
-      }
+      bottomBar={null}
     >
-      <OrnamentalBookFrame
-        contentContainerRef={pagination.containerRef}
-        canvasTouchHandlers={gestures.touchHandlers}
-        readingDirection={dir}
-        testId="fiqh-index-frame"
-        headerStart={dict.fiqh}
-        headerEnd={
-          isSearching
-            ? `${formatNumber(searchHits.length)} ${dict.rulings}`
-            : `${formatNumber(categories.length)} ${dict.chapters}`
-        }
+      <div
+        data-testid="fiqh-index-frame"
+        dir={dir}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          padding: '16px clamp(16px, 3vw, 28px) 36px',
+          boxSizing: 'border-box',
+        }}
       >
-        {activeItems.length === 0 ? (
-          <div
-            data-testid="fiqh-index-empty"
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--paper-ink-muted)',
-              fontSize: 14,
-              textAlign: 'center',
-              padding: 24,
-            }}
-          >
-            {dict.noResults}
+        <div
+          style={{
+            maxWidth: 1160,
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 20,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 28,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+              }}
+            >
+              {dict.fiqh}
+            </h1>
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {formatNumber(isSearching ? searchHits.length : categories.length)}
+            </span>
           </div>
-        ) : (
-          <ClassicalPageTransition
-            pageKey={`fiqh-idx-${pagination.currentPage}-${searchQuery.trim()}`}
-            readingDirection={dir}
-            turnDirection={turnDirection}
-          >
-              <div
-                data-testid="fiqh-index-grid"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns:
-                    pagination.columns === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
-                  columnGap: 16,
-                  rowGap: 8,
-                  alignContent: 'start',
-                }}
-              >
-                {activeItems.map((entry) => {
-                  const row = entry.data;
-                  const onClick = () => {
-                    if (row.kind === 'category') {
-                      onOpenTopic(row.category.slug);
-                    } else {
-                      onOpenTopic(row.hit.categorySlug, row.hit.ruling?.id);
-                    }
-                  };
-                  return (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      data-testid={`fiqh-index-item-${entry.id}`}
-                      onClick={onClick}
-                      style={{
-                        width: '100%',
-                        minHeight: isSearching ? 68 : 58,
-                        padding: '8px 12px',
-                        borderRadius: 6,
-                        border: 'none',
-                        borderBottom: '1px solid var(--paper-border-secondary)',
-                        backgroundColor: 'transparent',
-                        color: 'var(--paper-ink)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        textAlign: 'start',
-                        fontFamily: 'inherit',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
+
+          {wrappedEntries.length === 0 ? (
+            <div
+              data-testid="fiqh-index-empty"
+              style={{
+                padding: '64px 0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--paper-ink-muted)',
+                fontSize: 14,
+              }}
+            >
+              {dict.noResults}
+            </div>
+          ) : (
+            <div
+              data-testid="fiqh-index-grid"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gap: 12,
+                alignContent: 'start',
+              }}
+            >
+              {wrappedEntries.map((entry) => {
+                const row = entry.data;
+                const onClick = () => {
+                  if (row.kind === 'category') {
+                    onOpenTopic(row.category.slug);
+                  } else {
+                    onOpenTopic(row.hit.categorySlug, row.hit.ruling?.id);
+                  }
+                };
+                const countText =
+                  row.kind === 'search_hit' ? entry.metaText || null : null;
+
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    className="taffarus-surah-card"
+                    data-testid={`fiqh-index-item-${entry.id}`}
+                    onClick={onClick}
+                    style={{
+                      width: '100%',
+                      padding: 16,
+                      borderRadius: 12,
+                      border: 'none',
+                      backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
+                      color: 'var(--taffarus-text-primary, #FFFFFF)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: isSearching ? 'column' : 'row',
+                      alignItems: isSearching ? 'flex-start' : 'center',
+                      justifyContent: 'space-between',
+                      gap: isSearching ? 6 : 12,
+                      textAlign: 'start',
+                      fontFamily: 'inherit',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+                      {!isSearching ? (
                         <span
                           style={{
-                            width: 28,
-                            height: 28,
-                            borderRadius: 6,
-                            border: '1px solid var(--paper-border-secondary)',
-                            backgroundColor: 'var(--paper-surface)',
-                            color: 'var(--paper-accent)',
                             fontSize: 12,
                             fontWeight: 600,
+                            color: 'var(--taffarus-text-secondary, #B3B3B3)',
                             fontVariantNumeric: 'tabular-nums',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
                             flexShrink: 0,
+                            minWidth: 20,
                           }}
                         >
                           {formatNumber(entry.number ?? 1)}
                         </span>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div
-                            style={{
-                              fontSize: 14,
-                              fontWeight: 600,
-                              color: 'var(--paper-ink)',
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}
-                          >
-                            {entry.primaryTitle}
-                          </div>
-                          {entry.secondaryTitle ? (
-                            <div
-                              style={{
-                                fontSize: 12,
-                                color: 'var(--paper-ink-muted)',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                marginTop: 2,
-                              }}
-                            >
-                              {entry.secondaryTitle}
-                            </div>
-                          ) : null}
-                        </div>
-                      </div>
-                      {entry.metaText ? (
-                        <span
-                          style={{
-                            fontSize: 11,
-                            color: 'var(--paper-ink-muted)',
-                            flexShrink: 0,
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {entry.metaText}
-                        </span>
                       ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-          </ClassicalPageTransition>
-        )}
-      </OrnamentalBookFrame>
+                      <span
+                        style={{
+                          fontSize: 15,
+                          fontWeight: 600,
+                          color: 'var(--taffarus-text-heading, #FFFFFF)',
+                          whiteSpace: isSearching ? 'normal' : 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {entry.primaryTitle}
+                      </span>
+                    </div>
+                    {isSearching && entry.secondaryTitle ? (
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                          width: '100%',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                          lineHeight: 1.4,
+                        }}
+                      >
+                        {entry.secondaryTitle}
+                      </div>
+                    ) : null}
+                    {countText ? (
+                      <span
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                          backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
+                          padding: '3px 10px',
+                          borderRadius: 9999,
+                          fontVariantNumeric: 'tabular-nums',
+                          flexShrink: 0,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {countText}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
     </ClassicalBookShell>
   );
 };

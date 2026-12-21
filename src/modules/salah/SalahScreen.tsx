@@ -1,17 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { LAWAIH_TOKENS, MOTION } from '../../theme/tokens';
-import {
-  ArrowLeft,
-  Bell,
-  BellOff,
-  ChevronDown,
-  ChevronUp,
-  Compass,
-  MapPin,
-  Settings2,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 import { CityRecord } from './data/pakistanCities';
 import { detectGpsSalahLocation, selectManualCity } from './locationService';
 import {
@@ -46,15 +35,15 @@ export interface SalahScreenProps {
 }
 
 const C = {
-  base: LAWAIH_TOKENS.bgCanvas,
-  surface: LAWAIH_TOKENS.bgElevated,
-  surfaceElevated: LAWAIH_TOKENS.bgSurface,
-  hairline: LAWAIH_TOKENS.borderSubtle,
-  hairlineStrong: LAWAIH_TOKENS.borderStrong,
+  base: '#111111',
+  surface: '#1A1A1A',
+  surfaceElevated: '#242424',
+  hairline: 'rgba(255, 255, 255, 0.06)',
+  hairlineStrong: 'rgba(255, 255, 255, 0.14)',
   textPrimary: LAWAIH_TOKENS.textPrimary,
-  textMuted: LAWAIH_TOKENS.textSecondary,
-  accent: LAWAIH_TOKENS.accentPrimary,
-  accentSurface: LAWAIH_TOKENS.bgCharcoal,
+  textMuted: '#A7A7A7',
+  accent: '#34D399',
+  accentSurface: 'rgba(52, 211, 153, 0.12)',
 };
 
 const ToggleSwitch: React.FC<{
@@ -88,7 +77,7 @@ const ToggleSwitch: React.FC<{
         width: 18,
         height: 18,
         borderRadius: '50%',
-        backgroundColor: checked ? LAWAIH_TOKENS.accentOnPrimary : C.textPrimary,
+        backgroundColor: checked ? '#091B14' : C.textPrimary,
       }}
     />
   </button>
@@ -250,12 +239,15 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
 
   return (
     <div
+      dir="ltr"
       style={{
         minHeight: '100%',
         backgroundColor: C.base,
         color: C.textPrimary,
-        padding: '16px 16px 120px',
+        padding: '14px 14px 120px',
         boxSizing: 'border-box',
+        direction: 'ltr',
+        textAlign: 'left',
       }}
     >
       <div
@@ -268,14 +260,14 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
           gap: 12,
         }}
       >
-        {/* Top Header: Back + City Selector + Qibla + Settings */}
+        {/* Top Header: Back + Location Pill + Settings */}
         <header
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 8,
-            minHeight: 44,
+            minHeight: 40,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -285,10 +277,10 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 aria-label="Back"
                 onClick={onBack}
                 style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 8,
-                  border: `1px solid ${C.hairline}`,
+                  width: 34,
+                  height: 34,
+                  borderRadius: 9999,
+                  border: 'none',
                   backgroundColor: C.surface,
                   color: C.textPrimary,
                   display: 'inline-flex',
@@ -298,7 +290,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                   flexShrink: 0,
                 }}
               >
-                <ArrowLeft size={16} strokeWidth={1.5} aria-hidden={true} />
+                <SolarIcon name="arrow-left" weight="LineDuotone" size={16} color={C.textPrimary} />
               </button>
             ) : null}
 
@@ -307,23 +299,23 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               aria-label={`Change location, current ${state.location.pillLabel}`}
               onClick={() => setCityModalOpen(true)}
               style={{
-                height: 36,
+                height: 34,
                 padding: '0 12px',
-                borderRadius: 8,
-                border: `1px solid ${C.hairline}`,
+                borderRadius: 9999,
+                border: 'none',
                 backgroundColor: C.surface,
                 color: C.textPrimary,
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: 600,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 8,
+                gap: 6,
                 cursor: 'pointer',
-                maxWidth: 230,
+                maxWidth: 240,
                 whiteSpace: 'nowrap',
               }}
             >
-              <MapPin size={14} strokeWidth={1.5} color={C.accent} aria-hidden={true} style={{ flexShrink: 0 }} />
+              <SolarIcon name="map-point" weight="BoldDuotone" size={15} color={C.accent} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {state.location.pillLabel}
               </span>
@@ -332,50 +324,44 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                   fontSize: 10,
                   fontWeight: 600,
                   color: C.textMuted,
-                  borderLeft: `1px solid ${C.hairline}`,
-                  paddingLeft: 6,
+                  paddingLeft: 4,
+                  opacity: 0.85,
                 }}
               >
                 {state.location.source === 'gps' ? 'GPS' : 'City'}
               </span>
-              <ChevronDown
-                size={14}
-                strokeWidth={1.5}
-                color={C.textMuted}
-                aria-hidden={true}
-                style={{ flexShrink: 0 }}
-              />
+              <SolarIcon name="chevron-down" weight="LineDuotone" size={14} color={C.textMuted} />
             </button>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
             <button
               type="button"
               aria-label={activeView === 'qibla' ? 'Show prayer times' : 'Show Qibla compass'}
               aria-pressed={activeView === 'qibla'}
               onClick={() => setActiveView((v) => (v === 'qibla' ? 'times' : 'qibla'))}
               style={{
-                height: 36,
+                height: 34,
                 padding: '0 12px',
-                borderRadius: 8,
-                border: `1px solid ${activeView === 'qibla' ? C.accent : C.hairline}`,
+                borderRadius: 9999,
+                border: 'none',
                 backgroundColor: activeView === 'qibla' ? C.accentSurface : C.surface,
-                color: activeView === 'qibla' ? C.textPrimary : C.textMuted,
-                fontSize: 13,
+                color: activeView === 'qibla' ? C.accent : C.textPrimary,
+                fontSize: 12,
                 fontWeight: 600,
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 8,
+                gap: 6,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              <Compass
-                size={14}
-                strokeWidth={1.5}
+              <SolarIcon
+                name="compass"
+                weight={activeView === 'qibla' ? 'BoldDuotone' : 'LineDuotone'}
+                size={15}
                 color={activeView === 'qibla' ? C.accent : C.textMuted}
-                aria-hidden={true}
               />
               <span>{bearingDeg}°</span>
             </button>
@@ -385,10 +371,10 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               aria-label="Salah calculation settings"
               onClick={() => setSettingsModalOpen(true)}
               style={{
-                width: 36,
-                height: 36,
-                borderRadius: 8,
-                border: `1px solid ${C.hairline}`,
+                width: 34,
+                height: 34,
+                borderRadius: 9999,
+                border: 'none',
                 backgroundColor: C.surface,
                 color: C.textPrimary,
                 display: 'inline-flex',
@@ -397,20 +383,20 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 cursor: 'pointer',
               }}
             >
-              <Settings2 size={16} strokeWidth={1.5} aria-hidden={true} />
+              <SolarIcon name="settings" weight="LineDuotone" size={16} color={C.textPrimary} />
             </button>
           </div>
         </header>
 
         {activeView === 'qibla' ? (
-          /* Minimalist Qibla View */
+          /* Minimalist Borderless Qibla View */
           <section
             aria-label="Qibla Compass"
             style={{
-              backgroundColor: C.surface,
-              border: `1px solid ${C.hairline}`,
-              borderRadius: 12,
-              padding: '24px 16px',
+              background: 'radial-gradient(circle at 50% 20%, #163026 0%, #1A1A1A 70%)',
+              border: 'none',
+              borderRadius: 16,
+              padding: '28px 18px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -418,36 +404,36 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             }}
           >
             <div style={{ textAlign: 'center' }}>
-              <div style={{ color: C.textPrimary, fontSize: 16, fontWeight: 600 }}>
+              <div style={{ color: C.textMuted, fontSize: 12, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                 Qibla direction
               </div>
               <div
                 style={{
-                  color: C.accent,
-                  fontSize: 24,
+                  color: C.textPrimary,
+                  fontSize: 28,
                   fontWeight: 700,
                   fontVariantNumeric: 'tabular-nums',
-                  marginTop: 2,
+                  marginTop: 4,
                 }}
               >
-                {bearingDeg}° from north
+                {bearingDeg}° <span style={{ fontSize: 15, color: C.accent, fontWeight: 600 }}>from North</span>
               </div>
             </div>
 
-            <svg width="200" height="200" viewBox="0 0 200 200" role="img" aria-label={`Qibla bearing ${bearingDeg} degrees`}>
+            <svg width="208" height="208" viewBox="0 0 200 200" role="img" aria-label={`Qibla bearing ${bearingDeg} degrees`}>
               <circle
                 cx="100"
                 cy="100"
                 r="88"
-                stroke={C.hairlineStrong}
+                stroke="rgba(255,255,255,0.12)"
                 strokeWidth="1.5"
-                fill={C.base}
+                fill="rgba(0,0,0,0.28)"
               />
               <circle
                 cx="100"
                 cy="100"
                 r="66"
-                stroke={C.hairlineStrong}
+                stroke="rgba(255,255,255,0.08)"
                 strokeWidth="1"
                 fill="none"
               />
@@ -457,18 +443,18 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 textAnchor="middle"
                 fill={C.textMuted}
                 fontSize="11"
-                fontWeight="600"
+                fontWeight="700"
               >
                 N
               </text>
               <polygon
-                points="100,32 108,104 100,92 92,104"
+                points="100,30 108,104 100,90 92,104"
                 fill={C.accent}
                 transform={`rotate(${bearingDeg} 100 100)`}
               />
               <polygon
-                points="100,168 106,104 100,112 94,104"
-                fill={C.hairlineStrong}
+                points="100,170 106,104 100,114 94,104"
+                fill="rgba(255,255,255,0.22)"
                 transform={`rotate(${bearingDeg} 100 100)`}
               />
               <circle cx="100" cy="100" r="5" fill={C.textPrimary} />
@@ -479,77 +465,114 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             </div>
             <div
               data-testid="qibla-calibration-note"
-              style={{ color: C.textMuted, fontSize: 12, textAlign: 'center', maxWidth: 360, lineHeight: 1.5 }}
+              style={{ color: '#8A8A8A', fontSize: 11, textAlign: 'center', maxWidth: 340, lineHeight: 1.5 }}
             >
-              Bearing is relative to True North. If aligning by phone compass, move the device in a figure-8 away from magnets and verify location permissions in browser or OS settings.
+              Bearing is relative to True North. Move your phone in a figure-8 away from magnets to calibrate.
             </div>
           </section>
         ) : (
           <>
-            {/* Compact Hero Strip */}
+            {/* Block 1: Emerald/Charcoal Next Prayer Hero Card */}
             <section
               aria-label="Next prayer summary"
               style={{
-                backgroundColor: C.surface,
-                border: `1px solid ${C.hairline}`,
-                borderRadius: 12,
-                padding: '16px 16px',
+                background: 'radial-gradient(circle at 16% 18%, #1F4435 0%, #142620 55%, #1A1A1A 100%)',
+                border: 'none',
+                borderRadius: 16,
+                padding: '18px 18px 16px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 12,
+                gap: 14,
               }}
             >
               <div
                 style={{
                   display: 'flex',
-                  alignItems: 'baseline',
+                  alignItems: 'flex-start',
                   justifyContent: 'space-between',
                   gap: 12,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
-                  <span
-                    style={{
-                      color: C.textPrimary,
-                      fontSize: 24,
-                      fontWeight: 700,
-                      letterSpacing: '-0.02em',
-                    }}
-                  >
-                    {progress.nextPrayerLabel}
-                  </span>
-                  <span
+                <div style={{ minWidth: 0 }}>
+                  <div
                     style={{
                       color: C.accent,
-                      fontSize: 14,
-                      fontWeight: 600,
-                      fontVariantNumeric: 'tabular-nums',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: '0.06em',
+                      textTransform: 'uppercase',
+                      marginBottom: 4,
                     }}
                   >
-                    {progress.countdownShort}
-                  </span>
+                    Next prayer · {progress.countdownShort}
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'baseline',
+                      gap: 10,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <span
+                      style={{
+                        color: C.textPrimary,
+                        fontSize: 28,
+                        fontWeight: 700,
+                        letterSpacing: '-0.025em',
+                        lineHeight: 1.1,
+                      }}
+                    >
+                      {progress.nextPrayerLabel}
+                    </span>
+                    <span
+                      dir="ltr"
+                      style={{
+                        color: '#E6F4EE',
+                        fontSize: 20,
+                        fontWeight: 600,
+                        fontVariantNumeric: 'tabular-nums',
+                        unicodeBidi: 'isolate',
+                      }}
+                    >
+                      {formatClockTime(progress.nextPrayerTime, utcOffsetMin)}
+                    </span>
+                  </div>
                 </div>
 
-                <div
+                <button
+                  type="button"
+                  onClick={() => setActiveView('qibla')}
                   style={{
-                    color: C.textPrimary,
-                    fontSize: 16,
+                    height: 30,
+                    padding: '0 10px',
+                    borderRadius: 9999,
+                    border: 'none',
+                    backgroundColor: 'rgba(255, 255, 255, 0.09)',
+                    color: '#E6F4EE',
+                    fontSize: 11,
                     fontWeight: 600,
-                    fontVariantNumeric: 'tabular-nums',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    cursor: 'pointer',
                     whiteSpace: 'nowrap',
+                    fontVariantNumeric: 'tabular-nums',
+                    flexShrink: 0,
                   }}
                 >
-                  {formatClockTime(progress.nextPrayerTime, utcOffsetMin)}
-                </div>
+                  <SolarIcon name="compass" weight="BoldDuotone" size={14} color={C.accent} />
+                  <span>{bearingDeg}° · {state.location.pillLabel.split(',')[0]}</span>
+                </button>
               </div>
 
-              {/* Hairline Progress Bar */}
+              {/* Slim Progress Bar */}
               <div
                 aria-hidden="true"
                 style={{
                   width: '100%',
-                  height: 2,
-                  backgroundColor: C.hairline,
+                  height: 3,
+                  backgroundColor: 'rgba(255, 255, 255, 0.14)',
                   borderRadius: 9999,
                   overflow: 'hidden',
                 }}
@@ -559,158 +582,121 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                     width: `${Math.round(progress.progressRatio * 100)}%`,
                     height: '100%',
                     backgroundColor: C.accent,
+                    borderRadius: 9999,
                     transition: `width ${MOTION.slow}ms linear`,
                   }}
                 />
               </div>
 
-              {/* Single Muted Makruh / Sun Boundary Row */}
+              {/* Sun Boundaries + Master Alarm Toggle */}
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 8,
+                  gap: 10,
                   flexWrap: 'wrap',
-                  color: C.textMuted,
-                  fontSize: 12,
-                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                <span>
+                <div
+                  dir="ltr"
+                  style={{
+                    color: 'rgba(255, 255, 255, 0.72)',
+                    fontSize: 12,
+                    fontVariantNumeric: 'tabular-nums',
+                    lineHeight: 1.4,
+                    unicodeBidi: 'isolate',
+                  }}
+                >
                   Sunrise {formatClockTime(schedule.makruh.sunrise.start, utcOffsetMin)} · Zawal{' '}
                   {formatClockTime(schedule.makruh.zawal.start, utcOffsetMin)} · Sunset{' '}
                   {formatClockTime(schedule.makruh.sunset.start, utcOffsetMin)}
-                </span>
-                <span>
+                </div>
+                <span style={{ color: 'rgba(255, 255, 255, 0.56)', fontSize: 11, fontWeight: 500 }}>
                   {state.madhab === 'hanafi' ? 'Hanafi' : "Shafi'i"} · {presetShortLabel}
                 </span>
               </div>
             </section>
 
-            {/* Quick Controls Row */}
+            {/* Block 2: Borderless 5-Row Fard Prayer List & Inline Alarm Row */}
             <section
-              aria-label="Alarm and Auto-Silent controls"
+              aria-label="Daily Fard prayers"
               style={{
                 backgroundColor: C.surface,
-                border: `1px solid ${C.hairline}`,
-                borderRadius: 12,
-                padding: '12px 16px',
+                border: 'none',
+                borderRadius: 16,
+                padding: '12px 14px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 12,
+                gap: 6,
               }}
             >
+              {/* Compact Inline Alarm Control */}
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 12,
+                  padding: '4px 4px 10px',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Bell
-                    size={15}
-                    strokeWidth={1.5}
+                  <SolarIcon
+                    name={allNamazAlarmsEnabled ? 'bell' : 'bell-off'}
+                    weight={allNamazAlarmsEnabled ? 'BoldDuotone' : 'LineDuotone'}
+                    size={17}
                     color={allNamazAlarmsEnabled ? C.accent : C.textMuted}
-                    aria-hidden={true}
                   />
                   <span style={{ color: C.textPrimary, fontSize: 14, fontWeight: 600 }}>
                     All Namaz alarms
                   </span>
                 </div>
-                <ToggleSwitch
-                  checked={allNamazAlarmsEnabled}
-                  label="All Namaz alarms"
-                  onChange={handleToggleAllAlarms}
-                />
-              </div>
-
-              <div style={{ height: 1, backgroundColor: C.hairline }} />
-
-              {isAndroid ? (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <VolumeX
-                      size={15}
-                      strokeWidth={1.5}
-                      color={state.masjidAutoSilentEnabled ? C.accent : C.textMuted}
-                      aria-hidden={true}
-                    />
-                    <span style={{ color: C.textPrimary, fontSize: 14, fontWeight: 600 }}>
-                      Masjid auto-silent
-                    </span>
-                    <span
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  {isAndroid ? (
+                    <button
+                      type="button"
+                      onClick={handleToggleMasjidAutoSilent}
                       style={{
-                        color: C.textMuted,
-                        fontSize: 12,
-                        fontVariantNumeric: 'tabular-nums',
+                        height: 26,
+                        padding: '0 10px',
+                        borderRadius: 9999,
+                        border: 'none',
+                        backgroundColor: state.masjidAutoSilentEnabled ? C.accentSurface : C.surfaceElevated,
+                        color: state.masjidAutoSilentEnabled ? C.accent : C.textMuted,
+                        fontSize: 11,
+                        fontWeight: 600,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        cursor: 'pointer',
                       }}
                     >
-                      ±5m
-                    </span>
-                    {!dndGranted ? (
-                      <span style={{ color: C.accent, fontSize: 12 }}>· Allow DND</span>
-                    ) : null}
-                  </div>
+                      <SolarIcon name="volume-mute" weight="LineDuotone" size={13} color={state.masjidAutoSilentEnabled ? C.accent : C.textMuted} />
+                      <span>{!dndGranted ? 'Allow DND' : 'Auto-silent'}</span>
+                    </button>
+                  ) : null}
                   <ToggleSwitch
-                    checked={state.masjidAutoSilentEnabled}
-                    label="Masjid auto-silent"
-                    onChange={handleToggleMasjidAutoSilent}
+                    checked={allNamazAlarmsEnabled}
+                    label="All Namaz alarms"
+                    onChange={handleToggleAllAlarms}
                   />
                 </div>
-              ) : (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    color: C.textMuted,
-                    fontSize: 13,
-                  }}
-                >
-                  <VolumeX size={14} strokeWidth={1.5} color={C.textMuted} aria-hidden={true} />
-                  <span>Auto-silent available on Taffarus Android app</span>
-                </div>
-              )}
-
-              <div style={{ color: C.textMuted, fontSize: 12 }}>
-                {isAndroid
-                  ? 'Alarms & auto-silent sync 5 min before each time on Android'
-                  : 'Browser mode: 5-min reminders require notification permission and an open browser; full background alarms & DND sync on Android.'}
               </div>
-            </section>
 
-            {/* 5 Fard Prayer Tabular List */}
-            <section
-              aria-label="Daily Fard prayers"
-              style={{
-                backgroundColor: C.surface,
-                border: `1px solid ${C.hairline}`,
-                borderRadius: 12,
-                overflow: 'hidden',
-              }}
-            >
               {/* Column Headers */}
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'minmax(74px, 1.1fr) minmax(74px, 1fr) minmax(82px, 1fr) 40px 40px',
+                  gridTemplateColumns: 'minmax(74px, 1.15fr) minmax(76px, 1fr) minmax(80px, 1fr) 36px 36px',
                   alignItems: 'center',
-                  gap: 8,
-                  padding: '8px 16px',
-                  borderBottom: `1px solid ${C.hairline}`,
-                  color: C.textMuted,
-                  fontSize: 12,
-                  fontWeight: 500,
+                  gap: 6,
+                  padding: '4px 8px 6px',
+                  color: '#808080',
+                  fontSize: 11,
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
                 }}
               >
                 <span>Prayer</span>
@@ -720,7 +706,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 <span style={{ textAlign: 'center' }}>Silent</span>
               </div>
 
-              {FARD_PRAYER_ORDER.map((id, idx) => {
+              {FARD_PRAYER_ORDER.map((id) => {
                 const cfg = state.fardConfigs[id];
                 const azanTime = schedule.fard[id];
                 const jamaatTime = resolveJamaatTime(azanTime, cfg, utcOffsetMin);
@@ -730,73 +716,85 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 return (
                   <div
                     key={id}
+                    className="taffarus-salah-row"
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'minmax(74px, 1.1fr) minmax(74px, 1fr) minmax(82px, 1fr) 40px 40px',
+                      gridTemplateColumns: 'minmax(74px, 1.15fr) minmax(76px, 1fr) minmax(80px, 1fr) 36px 36px',
                       alignItems: 'center',
-                      gap: 8,
-                      minHeight: 50,
-                      padding: '8px 16px',
-                      borderBottom:
-                        idx < FARD_PRAYER_ORDER.length - 1 ? `1px solid ${C.hairline}` : 'none',
-                      borderLeft: isNextOrCurrent
-                        ? `2px solid ${C.accent}`
-                        : '2px solid transparent',
+                      gap: 6,
+                      minHeight: 46,
+                      padding: '6px 8px',
+                      borderRadius: 10,
+                      border: 'none',
                       backgroundColor: isNextOrCurrent ? C.accentSurface : 'transparent',
                     }}
                   >
                     {/* Prayer Name */}
-                    <div style={{ minWidth: 0 }}>
-                      <div
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                      <span
+                        aria-hidden="true"
                         style={{
-                          color: C.textPrimary,
+                          width: 6,
+                          height: 6,
+                          borderRadius: 9999,
+                          backgroundColor: isNextOrCurrent ? C.accent : 'transparent',
+                          flexShrink: 0,
+                        }}
+                      />
+                      <span
+                        style={{
+                          color: isNextOrCurrent ? '#FFFFFF' : '#E5E5E5',
                           fontSize: 14,
-                          fontWeight: isNextOrCurrent ? 600 : 500,
+                          fontWeight: isNextOrCurrent ? 700 : 500,
                         }}
                       >
                         {label}
-                      </div>
+                      </span>
                     </div>
 
                     {/* Azan Time */}
                     <div
+                      dir="ltr"
                       style={{
                         textAlign: 'right',
-                        color: C.textPrimary,
+                        color: '#C7C7C7',
                         fontSize: 13,
                         fontWeight: 500,
                         fontVariantNumeric: 'tabular-nums',
                         whiteSpace: 'nowrap',
+                        unicodeBidi: 'isolate',
                       }}
                     >
                       {formatClockTime(azanTime, utcOffsetMin)}
                     </div>
 
-                    {/* Tappable Jama'at Time */}
+                    {/* Borderless Tappable Jama'at Time */}
                     <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                       <button
                         type="button"
+                        dir="ltr"
                         aria-label={`Edit ${label} Jama'at time, currently ${formatClockTime(jamaatTime, utcOffsetMin)}`}
                         onClick={() => setEditingJamaatPrayer(id)}
                         style={{
-                          height: 32,
+                          height: 30,
                           padding: '0 8px',
-                          borderRadius: 6,
-                          border: `1px solid ${C.hairline}`,
-                          backgroundColor: C.surfaceElevated,
-                          color: C.textPrimary,
+                          borderRadius: 8,
+                          border: 'none',
+                          backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                          color: isNextOrCurrent ? '#FFFFFF' : '#E5E5E5',
                           fontSize: 13,
                           fontWeight: 600,
                           fontVariantNumeric: 'tabular-nums',
                           cursor: 'pointer',
                           whiteSpace: 'nowrap',
+                          unicodeBidi: 'isolate',
                         }}
                       >
                         {formatClockTime(jamaatTime, utcOffsetMin)}
                       </button>
                     </div>
 
-                    {/* Bell Toggle (5m early) */}
+                    {/* Bell Toggle */}
                     <div style={{ display: 'flex', justifyContent: 'center' }}>
                       <button
                         type="button"
@@ -804,23 +802,24 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                         aria-pressed={cfg.alarmEnabled}
                         onClick={() => handleToggleFardBell(id)}
                         style={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: 8,
-                          border: `1px solid ${cfg.alarmEnabled ? C.accent : 'transparent'}`,
-                          backgroundColor: cfg.alarmEnabled ? C.accentSurface : 'transparent',
-                          color: cfg.alarmEnabled ? C.accent : C.textMuted,
+                          width: 32,
+                          height: 32,
+                          borderRadius: 9999,
+                          border: 'none',
+                          backgroundColor: cfg.alarmEnabled ? 'rgba(52, 211, 153, 0.14)' : 'transparent',
+                          color: cfg.alarmEnabled ? C.accent : '#7A7A7A',
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           cursor: 'pointer',
                         }}
                       >
-                        {cfg.alarmEnabled ? (
-                          <Bell size={15} strokeWidth={1.6} aria-hidden={true} />
-                        ) : (
-                          <BellOff size={15} strokeWidth={1.5} aria-hidden={true} />
-                        )}
+                        <SolarIcon
+                          name={cfg.alarmEnabled ? 'bell' : 'bell-off'}
+                          weight={cfg.alarmEnabled ? 'BoldDuotone' : 'LineDuotone'}
+                          size={16}
+                          color={cfg.alarmEnabled ? C.accent : '#7A7A7A'}
+                        />
                       </button>
                     </div>
 
@@ -832,46 +831,72 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                         aria-pressed={cfg.autoSilentEnabled}
                         onClick={() => setFardAutoSilent(id, !cfg.autoSilentEnabled)}
                         style={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: 8,
-                          border: `1px solid ${
-                            cfg.autoSilentEnabled && (isAndroid ? state.masjidAutoSilentEnabled : true)
-                              ? C.hairlineStrong
-                              : 'transparent'
-                          }`,
-                          backgroundColor: 'transparent',
+                          width: 32,
+                          height: 32,
+                          borderRadius: 9999,
+                          border: 'none',
+                          backgroundColor:
+                            cfg.autoSilentEnabled && isAndroid && state.masjidAutoSilentEnabled
+                              ? 'rgba(52, 211, 153, 0.14)'
+                              : 'transparent',
                           color: cfg.autoSilentEnabled
                             ? isAndroid && state.masjidAutoSilentEnabled
                               ? C.accent
-                              : C.textPrimary
-                            : C.textMuted,
-                          opacity: isAndroid ? 1 : 0.65,
+                              : '#E5E5E5'
+                            : '#7A7A7A',
+                          opacity: isAndroid ? 1 : 0.72,
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           cursor: 'pointer',
                         }}
                       >
-                        {cfg.autoSilentEnabled ? (
-                          <VolumeX size={15} strokeWidth={1.5} aria-hidden={true} />
-                        ) : (
-                          <Volume2 size={15} strokeWidth={1.5} aria-hidden={true} />
-                        )}
+                        <SolarIcon
+                          name={cfg.autoSilentEnabled ? 'volume-mute' : 'volume-loud'}
+                          weight="LineDuotone"
+                          size={16}
+                          color={
+                            cfg.autoSilentEnabled
+                              ? isAndroid && state.masjidAutoSilentEnabled
+                                ? C.accent
+                                : '#E5E5E5'
+                              : '#7A7A7A'
+                          }
+                        />
                       </button>
                     </div>
                   </div>
                 );
               })}
+
+              {/* Compact 1-line Android hint inside card footer */}
+              <div
+                style={{
+                  marginTop: 4,
+                  padding: '8px 8px 2px',
+                  fontSize: 12,
+                  color: '#8E8E8E',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <span>
+                  {isAndroid
+                    ? 'Alarms & auto-silent sync 5 min before each prayer.'
+                    : 'Get full background Azan alarms on Android →'}
+                </span>
+              </div>
             </section>
 
-            {/* Collapsible Nawafil Section (Tahajjud, Ishraq, Chasht) */}
+            {/* Block 3: Collapsible Borderless Nawafil Section */}
             <section
               aria-label="Nawafil prayer times"
               style={{
                 backgroundColor: C.surface,
-                border: `1px solid ${C.hairline}`,
-                borderRadius: 12,
+                border: 'none',
+                borderRadius: 16,
+                padding: '6px 14px',
                 overflow: 'hidden',
               }}
             >
@@ -881,8 +906,8 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 onClick={() => setNawafilExpanded((v) => !v)}
                 style={{
                   width: '100%',
-                  minHeight: 44,
-                  padding: '12px 16px',
+                  minHeight: 42,
+                  padding: '6px 4px',
                   border: 'none',
                   backgroundColor: 'transparent',
                   display: 'flex',
@@ -896,20 +921,21 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                   <span style={{ color: C.textPrimary, fontSize: 14, fontWeight: 600 }}>
                     Nawafil
                   </span>
-                  <span style={{ color: C.textMuted, fontSize: 12 }}>
+                  <span style={{ color: '#8E8E8E', fontSize: 12 }}>
                     Tahajjud · Ishraq · Chasht
                   </span>
                 </div>
-                {nawafilExpanded ? (
-                  <ChevronUp size={16} strokeWidth={1.5} color={C.textMuted} aria-hidden={true} />
-                ) : (
-                  <ChevronDown size={16} strokeWidth={1.5} color={C.textMuted} aria-hidden={true} />
-                )}
+                <SolarIcon
+                  name={nawafilExpanded ? 'chevron-up' : 'chevron-down'}
+                  weight="LineDuotone"
+                  size={16}
+                  color={C.textMuted}
+                />
               </button>
 
               {nawafilExpanded ? (
-                <div style={{ borderTop: `1px solid ${C.hairline}` }}>
-                  {NAFL_PRAYER_ORDER.map((id, idx) => {
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 8 }}>
+                  {NAFL_PRAYER_ORDER.map((id) => {
                     const naflData = schedule.nawafil[id];
                     const cfg = state.naflConfigs[id];
                     const label = PRAYER_LABELS[id];
@@ -917,23 +943,22 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                       id === 'tahajjud'
                         ? `Last third · until ${formatClockTime(naflData.end, utcOffsetMin)}`
                         : id === 'ishraq'
-                        ? `Sunrise +20m`
+                        ? 'Sunrise +20m'
                         : `${formatClockTime(naflData.start, utcOffsetMin)} – ${formatClockTime(naflData.end, utcOffsetMin)}`;
 
                     return (
                       <div
                         key={id}
+                        className="taffarus-salah-row"
                         style={{
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           gap: 8,
-                          minHeight: 48,
-                          padding: '8px 16px',
-                          borderBottom:
-                            idx < NAFL_PRAYER_ORDER.length - 1
-                              ? `1px solid ${C.hairline}`
-                              : 'none',
+                          minHeight: 46,
+                          padding: '6px 8px',
+                          borderRadius: 10,
+                          border: 'none',
                         }}
                       >
                         <div style={{ minWidth: 0 }}>
@@ -941,10 +966,12 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                             {label}
                           </div>
                           <div
+                            dir="ltr"
                             style={{
-                              color: C.textMuted,
+                              color: '#8E8E8E',
                               fontSize: 12,
                               fontVariantNumeric: 'tabular-nums',
+                              unicodeBidi: 'isolate',
                             }}
                           >
                             {subtitle}
@@ -966,9 +993,9 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                               style={{
                                 height: 30,
                                 padding: '0 8px',
-                                borderRadius: 6,
-                                border: `1px solid ${C.accent}`,
-                                backgroundColor: C.base,
+                                borderRadius: 8,
+                                border: 'none',
+                                backgroundColor: C.surfaceElevated,
                                 color: C.textPrimary,
                                 fontSize: 13,
                                 fontVariantNumeric: 'tabular-nums',
@@ -977,32 +1004,36 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                           ) : id === 'chasht' ? (
                             <button
                               type="button"
+                              dir="ltr"
                               aria-label={`Edit Chasht reminder time, currently ${formatClockTime(naflData.anchor, utcOffsetMin)}`}
                               onClick={() => setEditingChasht(true)}
                               style={{
                                 height: 30,
                                 padding: '0 8px',
-                                borderRadius: 6,
-                                border: `1px solid ${C.hairline}`,
-                                backgroundColor: C.surfaceElevated,
+                                borderRadius: 8,
+                                border: 'none',
+                                backgroundColor: 'rgba(255, 255, 255, 0.06)',
                                 color: C.textPrimary,
                                 fontSize: 13,
                                 fontWeight: 600,
                                 fontVariantNumeric: 'tabular-nums',
                                 cursor: 'pointer',
                                 whiteSpace: 'nowrap',
+                                unicodeBidi: 'isolate',
                               }}
                             >
                               {formatClockTime(naflData.anchor, utcOffsetMin)}
                             </button>
                           ) : (
                             <span
+                              dir="ltr"
                               style={{
-                                color: C.textPrimary,
+                                color: '#E5E5E5',
                                 fontSize: 13,
                                 fontWeight: 600,
                                 fontVariantNumeric: 'tabular-nums',
                                 whiteSpace: 'nowrap',
+                                unicodeBidi: 'isolate',
                               }}
                             >
                               {formatClockTime(naflData.anchor, utcOffsetMin)}
@@ -1015,23 +1046,24 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                             aria-pressed={cfg.alarmEnabled}
                             onClick={() => handleToggleNaflBell(id)}
                             style={{
-                              width: 34,
-                              height: 34,
-                              borderRadius: 8,
-                              border: `1px solid ${cfg.alarmEnabled ? C.accent : 'transparent'}`,
-                              backgroundColor: cfg.alarmEnabled ? C.accentSurface : 'transparent',
-                              color: cfg.alarmEnabled ? C.accent : C.textMuted,
+                              width: 32,
+                              height: 32,
+                              borderRadius: 9999,
+                              border: 'none',
+                              backgroundColor: cfg.alarmEnabled ? 'rgba(52, 211, 153, 0.14)' : 'transparent',
+                              color: cfg.alarmEnabled ? C.accent : '#7A7A7A',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               cursor: 'pointer',
                             }}
                           >
-                            {cfg.alarmEnabled ? (
-                              <Bell size={15} strokeWidth={1.6} aria-hidden={true} />
-                            ) : (
-                              <BellOff size={15} strokeWidth={1.5} aria-hidden={true} />
-                            )}
+                            <SolarIcon
+                              name={cfg.alarmEnabled ? 'bell' : 'bell-off'}
+                              weight={cfg.alarmEnabled ? 'BoldDuotone' : 'LineDuotone'}
+                              size={16}
+                              color={cfg.alarmEnabled ? C.accent : '#7A7A7A'}
+                            />
                           </button>
                         </div>
                       </div>

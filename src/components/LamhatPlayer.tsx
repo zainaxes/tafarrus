@@ -729,7 +729,7 @@ const NativeClipVideo: React.FC<{
           width: '100%',
           height: '100%',
           objectFit: isPortraitFit ? 'cover' : 'contain',
-          backgroundColor: isPortraitFit ? '#0A0B0C' : 'transparent',
+          backgroundColor: isPortraitFit ? '#0B0B0B' : 'transparent',
           pointerEvents: 'none',
         }}
       />
@@ -1034,7 +1034,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
           alignItems: 'center',
           justifyContent: 'center',
           overflow: 'hidden',
-          backgroundColor: '#0A0B0C',
+          backgroundColor: '#0B0B0B',
           userSelect: 'none',
         }}
       >
@@ -1063,7 +1063,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 }),
             overflow: 'hidden',
             containerType: 'size',
-            backgroundColor: '#0A0B0C',
+            backgroundColor: '#0B0B0B',
             cursor: 'pointer',
           }}
         >
@@ -1264,7 +1264,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     fontSize: 12,
                     letterSpacing: '0.06em',
                     fontWeight: 500,
-                    color: '#E5E5E7',
+                    color: '#E5E5E5',
                     textShadow: '0 2px 14px rgba(0, 0, 0, 0.82)',
                   }}
                 >
@@ -1383,7 +1383,7 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                           margin: '8px 0 0',
                           fontSize: 'clamp(12px, 2.8cqi, 14px)',
                           fontWeight: 400,
-                          color: 'rgba(229, 229, 231, 0.84)',
+                          color: 'rgba(229, 229, 229, 0.84)',
                           textShadow: '0 2px 14px rgba(0, 0, 0, 0.82)',
                           textAlign: 'center',
                           maxWidth: '100%',
@@ -1439,9 +1439,9 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 width: 58,
                 height: 58,
                 borderRadius: 9999,
-                backgroundColor: 'rgba(20, 20, 22, 0.72)',
+                backgroundColor: 'rgba(20, 20, 20, 0.72)',
                 backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(229, 229, 231, 0.2)',
+                border: '1px solid rgba(229, 229, 229, 0.2)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1473,8 +1473,8 @@ const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 zIndex: Z_LOCAL.CHROME,
                 padding: '8px 16px',
                 borderRadius: 9999,
-                border: '1px solid rgba(229, 229, 231, 0.2)',
-                backgroundColor: 'rgba(20, 20, 22, 0.78)',
+                border: '1px solid rgba(229, 229, 229, 0.2)',
+                backgroundColor: 'rgba(20, 20, 20, 0.78)',
                 backdropFilter: 'blur(10px)',
                 color: '#FFFFFF',
                 fontSize: 13,
@@ -3574,7 +3574,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         height: '100dvh',
         width: '100%',
         zIndex: Z_INDEX.DRAWER_PANEL,
-        backgroundColor: '#0A0B0C',
+        backgroundColor: '#0B0B0B',
         overflow: 'hidden',
       }}
     >
@@ -3629,7 +3629,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   border: 'none',
                   borderBottom: selected ? '2px solid #FFFFFF' : '2px solid transparent',
                   backgroundColor: 'transparent',
-                  color: selected ? '#FFFFFF' : 'rgba(229, 229, 231, 0.65)',
+                  color: selected ? '#FFFFFF' : 'rgba(229, 229, 229, 0.65)',
                   fontSize: 13,
                   fontWeight: selected ? 600 : 500,
                   textShadow: '0 1px 8px rgba(0, 0, 0, 0.75)',
@@ -3654,9 +3654,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               height: 34,
               borderRadius: 9999,
               border: '1px solid rgba(255, 255, 255, 0.14)',
-              backgroundColor: 'rgba(20, 20, 22, 0.72)',
+              backgroundColor: 'rgba(20, 20, 20, 0.72)',
               backdropFilter: 'blur(10px)',
-              color: '#E5E5E7',
+              color: '#E5E5E5',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -3665,7 +3665,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               flexShrink: 0,
             }}
           >
-            <Ionicons name="close" size={18} color="#E5E5E7" aria-hidden={true} />
+            <Ionicons name="close" size={18} color="#E5E5E5" aria-hidden={true} />
           </button>
         ) : null}
       </div>
@@ -3712,9 +3712,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               width: 40,
               height: 40,
               borderRadius: 9999,
-              backgroundColor: 'rgba(20, 20, 22, 0.78)',
-              border: '1px solid rgba(229, 229, 231, 0.14)',
-              color: '#E5E5E7',
+              backgroundColor: 'rgba(20, 20, 20, 0.78)',
+              border: '1px solid rgba(229, 229, 229, 0.14)',
+              color: '#E5E5E5',
               opacity: activeIndex === 0 ? 0.45 : 0.92,
               cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
               display: 'flex',
@@ -3722,7 +3722,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="chevron-up" size={20} color="#E5E5E7" aria-hidden={true} />
+            <Ionicons name="chevron-up" size={20} color="#E5E5E5" aria-hidden={true} />
           </button>
           <button
             type="button"
@@ -3733,9 +3733,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               width: 40,
               height: 40,
               borderRadius: 9999,
-              backgroundColor: 'rgba(20, 20, 22, 0.78)',
-              border: '1px solid rgba(229, 229, 231, 0.14)',
-              color: '#E5E5E7',
+              backgroundColor: 'rgba(20, 20, 20, 0.78)',
+              border: '1px solid rgba(229, 229, 229, 0.14)',
+              color: '#E5E5E5',
               opacity: activeIndex >= clips.length - 1 ? 0.45 : 0.92,
               cursor: activeIndex >= clips.length - 1 ? 'not-allowed' : 'pointer',
               display: 'flex',
@@ -3743,7 +3743,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="chevron-down" size={20} color="#E5E5E7" aria-hidden={true} />
+            <Ionicons name="chevron-down" size={20} color="#E5E5E5" aria-hidden={true} />
           </button>
         </div>
       ) : null}
@@ -3757,7 +3757,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#0A0B0C',
+            backgroundColor: '#0B0B0B',
           }}
         >
           <div
@@ -3800,15 +3800,15 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             gap: 12,
             padding: '0 24px',
             textAlign: 'center',
-            backgroundColor: '#0A0B0C',
-            color: 'rgba(229, 229, 231, 0.72)',
+            backgroundColor: '#0B0B0B',
+            color: 'rgba(229, 229, 229, 0.72)',
           }}
         >
           <span style={{ fontSize: 16, fontWeight: 600, color: '#FFFFFF' }}>
             {feedError ? 'Could not load clips' : 'No clips available right now'}
           </span>
           {feedError ? (
-            <span style={{ fontSize: 13, color: 'rgba(229, 229, 231, 0.72)', maxWidth: 320 }}>
+            <span style={{ fontSize: 13, color: 'rgba(229, 229, 229, 0.72)', maxWidth: 320 }}>
               {feedError}
             </span>
           ) : null}
@@ -3914,7 +3914,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     width: '100%',
                     scrollSnapAlign: 'start',
                     scrollSnapStop: 'always',
-                    backgroundColor: '#0A0B0C',
+                    backgroundColor: '#0B0B0B',
                   }}
                 />
               );

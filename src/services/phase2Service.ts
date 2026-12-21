@@ -3,7 +3,10 @@ import { safeParseJsonArray, safeReadStorageItem } from '../types/fetchResult';
 import { Track } from '../types/catalog';
 import { telemetryService } from './telemetryService';
 import { trackClipEvent } from '../telemetry/playbackTelemetry';
-import { isExcludedScholar, isQuarantinedTrackTitle } from '../utils/catalogHygiene';
+import {
+  isExcludedScholar,
+  isQuarantinedTrackTitle,
+} from '../utils/catalogHygiene';
 import { getApiOrigin } from '../platform/detect';
 import {
   VirtualClipContentType,
@@ -312,7 +315,7 @@ function buildLocalLamhatFallback(
       !t.is_live_stream &&
       Boolean(getTrackAudioUrl(t) || t.video_url) &&
       !isQuarantinedTrackTitle(t.title) &&
-      !(t.reciter && isExcludedScholar(t.reciter.name, t.reciter.slug))
+      !(t.reciter && isExcludedScholar(t.reciter.name, t.reciter.slug, t.reciter.id))
   );
   const eligible = baseValid.filter((t) => {
     const cat = (t.category_slug || t.category?.slug || '').toLowerCase();
@@ -569,7 +572,7 @@ function normalizeServerClips(
       (c) =>
         Boolean(c && c.track_id) &&
         !isQuarantinedTrackTitle(c.title) &&
-        !isExcludedScholar(c.reciter_name, c.reciter_slug)
+        !isExcludedScholar(c.reciter_name, c.reciter_slug, c.reciter_id)
     )
     .map((c) => {
       const isNative =

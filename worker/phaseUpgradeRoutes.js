@@ -1,3 +1,4 @@
+import { databaseFetch } from './aeonRest.js';
 export async function handlePhaseUpgradeRoutes(request, env, url, corsHeaders) {
   // 1. Serve R2 thumbnails cleanly
   if (request.method === 'GET' && url.pathname.startsWith('/api/r2/')) {
@@ -59,7 +60,7 @@ export async function handlePhaseUpgradeRoutes(request, env, url, corsHeaders) {
       const city = request.cf?.city || null;
 
       if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
-        await fetch(`${env.SUPABASE_URL}/rest/v1/play_events`, {
+        await databaseFetch(env, `${env.SUPABASE_URL}/rest/v1/play_events`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

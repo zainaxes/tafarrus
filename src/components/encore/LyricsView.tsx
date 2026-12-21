@@ -32,13 +32,13 @@ import { getApiOrigin } from '../../platform/detect';
 
 // Curated WCAG AA mid-dark tones (guaranteed >= 7:1 contrast with #FFFFFF)
 const LYRICS_CANVAS_PALETTE = [
-  '#14532D',
-  '#114B5F',
-  '#5B1A26',
-  '#1D3557',
-  '#3B285C',
-  '#4A3319',
-  '#1B4332',
+  '#1A1A1A',
+  '#242424',
+  '#141414',
+  '#2B2B2B',
+  '#1F1F1F',
+  '#303030',
+  '#171717',
 ];
 
 function pickDeterministicCanvasColor(seed: string): string {
@@ -1550,7 +1550,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               padding: '0 16px',
               borderRadius: 9999,
               border: '1px solid rgba(255,255,255,0.18)',
-              backgroundColor: 'rgba(18, 19, 21, 0.92)',
+              backgroundColor: 'rgba(19, 19, 19, 0.92)',
               color: '#FFFFFF',
               fontSize: 13,
               fontWeight: 600,

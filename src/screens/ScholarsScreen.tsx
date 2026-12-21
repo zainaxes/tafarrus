@@ -16,11 +16,12 @@ import { SmartArtwork } from '../components/SmartArtwork';
 import {
   getCanonicalScholarAvatar,
   getScholarRoleLabel,
-  isExcludedScholar,
+  isDirectoryScholar,
   resolveScholarRole,
   ScholarRole,
 } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { formatMinimalProfileName, ONE_LINE_STYLE } from '../utils/minimalDisplay';
 
 interface ScholarsScreenProps {
   onNavigate: (path: string) => void;
@@ -85,7 +86,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
         !existingIds.has(t.reciter_id) &&
         !extras.has(t.reciter_id) &&
         t.reciter &&
-        !isExcludedScholar(t.reciter.name, t.reciter.slug)
+        isDirectoryScholar(t.reciter)
       ) {
         extras.set(t.reciter_id, t.reciter);
       }
@@ -98,42 +99,42 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
     };
   }, [catalog?.tracks, catalog?.reciters]);
 
-  const allVerifiedReciters = useMemo(() => {
+  const directoryReciters = useMemo(() => {
     const base = [...(catalog?.reciters || []), ...synthesizedFromTracks];
-    return base.filter((r) => !isExcludedScholar(r.name, r.slug));
+    return base.filter((r) => isDirectoryScholar(r));
   }, [catalog?.reciters, synthesizedFromTracks]);
 
   const roleByReciterId = useMemo(() => {
     const map = new Map<string, ScholarRole>();
-    for (const r of allVerifiedReciters) {
+    for (const r of directoryReciters) {
       map.set(r.id, resolveScholarRole(r, trackCategoriesByReciter.get(r.id)));
     }
     return map;
-  }, [allVerifiedReciters, trackCategoriesByReciter]);
+  }, [directoryReciters, trackCategoriesByReciter]);
 
   const roleCounts = useMemo(() => {
     let scholarsCount = 0;
     let qarisCount = 0;
     let naatCount = 0;
-    for (const r of allVerifiedReciters) {
+    for (const r of directoryReciters) {
       const role = roleByReciterId.get(r.id) || 'scholar';
       if (role === 'qari') qarisCount += 1;
       else if (role === 'naat_khwan') naatCount += 1;
       else scholarsCount += 1;
     }
     return {
-      all: allVerifiedReciters.length,
+      all: directoryReciters.length,
       scholars: scholarsCount,
       qaris: qarisCount,
       naat_khwans: naatCount,
     };
-  }, [allVerifiedReciters, roleByReciterId]);
+  }, [directoryReciters, roleByReciterId]);
 
   const scholars = useMemo(() => {
     const q = normalizeSearchStr(query);
     const followedSet = new Set(followedScholarIds);
 
-    const filtered = allVerifiedReciters.filter((r) => {
+    const filtered = directoryReciters.filter((r) => {
       const role = roleByReciterId.get(r.id) || 'scholar';
       if (q) {
         const hay = normalizeSearchStr(
@@ -161,7 +162,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
       if (aCount !== bCount) return bCount - aCount;
       return a.name.localeCompare(b.name);
     });
-  }, [allVerifiedReciters, query, filter, followedScholarIds, trackCountByReciter, roleByReciterId]);
+  }, [directoryReciters, query, filter, followedScholarIds, trackCountByReciter, roleByReciterId]);
 
   const paginatedScholars = useMemo(
     () => scholars.slice(0, visibleCount),
@@ -174,7 +175,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
     setFilter('all');
   };
   const hasActiveFilters = filter !== 'all' || query.trim().length > 0;
-  const hasDirectoryFailure = Boolean(catalogError) || (!isOnline && allVerifiedReciters.length === 0);
+  const hasDirectoryFailure = Boolean(catalogError) || (!isOnline && directoryReciters.length === 0);
 
   if (Platform.OS === 'web') {
     const avatarSize = isDesktop ? 132 : 104;
@@ -219,23 +220,13 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              {isCatalogLoading && allVerifiedReciters.length === 0
+              {isCatalogLoading && directoryReciters.length === 0
                 ? 'Loading directory…'
-                : hasDirectoryFailure && allVerifiedReciters.length === 0
+                : hasDirectoryFailure && directoryReciters.length === 0
                 ? 'Directory count unavailable while offline.'
                 : hasDirectoryFailure
                 ? `Showing ${scholars.length} cached scholars & Qaris (refresh unavailable)`
                 : `${scholars.length} Ahl-us-Sunnah scholars, Quran Qaris & Naat Khwans`}
-            </p>
-            <p
-              data-testid="scholars-verification-basis"
-              style={{
-                margin: '4px 0 0',
-                color: LAWAIH_TOKENS.textSubdued,
-                fontSize: 12,
-              }}
-            >
-              Inclusion and verified marks follow editorial review of scholarly credentials and catalog provenance.
             </p>
           </div>
 
@@ -296,10 +287,10 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {(
             [
-              { id: 'all', label: hasDirectoryFailure && allVerifiedReciters.length === 0 ? 'All' : `All (${roleCounts.all})` },
-              { id: 'scholars', label: hasDirectoryFailure && allVerifiedReciters.length === 0 ? 'Scholars & Khutaba' : `Scholars & Khutaba (${roleCounts.scholars})` },
-              { id: 'qaris', label: hasDirectoryFailure && allVerifiedReciters.length === 0 ? 'Quran Qaris' : `Quran Qaris (${roleCounts.qaris})` },
-              { id: 'naat_khwans', label: hasDirectoryFailure && allVerifiedReciters.length === 0 ? 'Naat Khwans' : `Naat Khwans (${roleCounts.naat_khwans})` },
+              { id: 'all', label: hasDirectoryFailure && directoryReciters.length === 0 ? 'All' : `All (${roleCounts.all})` },
+              { id: 'scholars', label: hasDirectoryFailure && directoryReciters.length === 0 ? 'Scholars & Khutaba' : `Scholars & Khutaba (${roleCounts.scholars})` },
+              { id: 'qaris', label: hasDirectoryFailure && directoryReciters.length === 0 ? 'Quran Qaris' : `Quran Qaris (${roleCounts.qaris})` },
+              { id: 'naat_khwans', label: hasDirectoryFailure && directoryReciters.length === 0 ? 'Naat Khwans' : `Naat Khwans (${roleCounts.naat_khwans})` },
             ] as const
           ).map((pill) => {
             const active = filter === pill.id;
@@ -363,7 +354,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
             }}
           >
             <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
-              {allVerifiedReciters.length > 0
+              {directoryReciters.length > 0
                 ? 'Could not refresh directory. Showing last loaded scholars and Qaris.'
                 : 'Could not reach the directory right now.'}
             </span>
@@ -501,19 +492,16 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                     />
                     <div style={{ width: '100%' }}>
                       <div
+                        title={rec.name}
                         style={{
                           color: ENCORE.textPrimary,
                           fontSize: 14,
                           fontWeight: 600,
-                          lineHeight: 1.3,
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                          minHeight: '2.6em',
+                          lineHeight: 1.35,
+                          ...ONE_LINE_STYLE,
                         }}
                       >
-                        {rec.name}
+                        {formatMinimalProfileName(rec.name, 24)}
                       </div>
                       <div
                         style={{
@@ -532,14 +520,14 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                       </div>
                       {rec.verified_badge ? (
                         <div
-                          title="Verified against the Taffarus Ahl-us-Sunnah directory and catalog provenance"
+                          title="Verified profile"
                           style={{
                             color: LAWAIH_TOKENS.textSubdued,
                             fontSize: 11,
                             marginTop: 3,
                           }}
                         >
-                          Verified · Directory reviewed
+                          Verified
                         </div>
                       ) : null}
                     </div>

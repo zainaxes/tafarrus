@@ -33,7 +33,7 @@ export interface RealtimePulsePanelProps {
 
 /**
  * YouTube Studio Signature Realtime Pulse Panel (v2)
- *  - Header: `Realtime` + `#348888` live pulse dot + `Updating live`
+ *  - Header: `Realtime` + `#767676` live pulse dot + `Updating live`
  *  - Live Followers Ticker (WebSocket-synced on `creator_profiles`)
  *  - Concurrent Now active listeners count (`last_heartbeat_at > 90s`)
  *  - Segmented Toggle: `48 hours` (48 hourly bars) | `60 minutes` (60 per-minute bars)
@@ -189,11 +189,11 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
         style={{
           backgroundColor: palette.surface1,
           border: `1px solid ${palette.border}`,
-          borderRadius: 8,
-          padding: 16,
+          borderRadius: 10,
+          padding: 18,
           display: 'flex',
           flexDirection: 'column',
-          gap: 14,
+          gap: 16,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -288,9 +288,9 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
             style={{
               display: 'inline-flex',
               backgroundColor: palette.surface2,
-              border: `1px solid ${palette.border}`,
-              borderRadius: 6,
+              borderRadius: 7,
               padding: 2,
+              gap: 2,
             }}
           >
             {(

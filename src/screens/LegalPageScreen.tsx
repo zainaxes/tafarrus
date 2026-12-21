@@ -66,7 +66,7 @@ const PAGE_DATA: Record<
       {
         heading: 'Credits',
         body: [
-          'On-device Quran recitation recognition powered by Tilawa (@tilawa/core, MIT) and Tilawa v2 acoustic models (CC BY 4.0).',
+          'On-device Quran recitation recognition powered by Tilawa (@tilawa/core, MIT) and Tilawa v3 acoustic models (CC BY 4.0).',
         ],
       },
       {

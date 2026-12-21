@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'taffarus-shell-v5';
+const SHELL_CACHE = 'taffarus-shell-v6';
 const FONT_CACHE = 'taffarus-fonts-v2';
 const ASSETS_CACHE = 'taffarus-assets-v3';
 const MAX_ASSET_ENTRIES = 40;
@@ -76,7 +76,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => !activeCaches.has(k))
+            .filter((k) => /^taffarus-(shell|fonts|assets)-v\d+$/.test(k) && !activeCaches.has(k))
             .map((k) => caches.delete(k))
         )
       )
@@ -101,6 +101,22 @@ self.addEventListener('fetch', (event) => {
     url.hostname.endsWith('.supabase.co') ||
     request.headers.has('range')
   ) {
+    return;
+  }
+
+  // Cache the matching JS + WASM runtime only after Identify is requested.
+  // Keep the model library's own verified cache intact across shell upgrades.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/tadabbur-workers/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok && /javascript|application\/wasm/.test(response.headers.get('content-type') || '')) {
+        await cache.put(request, response.clone()).catch(() => undefined);
+      }
+      return response;
+    })());
     return;
   }
 

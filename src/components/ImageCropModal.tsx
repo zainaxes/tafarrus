@@ -284,7 +284,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            backgroundColor: '#0A0B0C',
+            backgroundColor: '#0B0B0B',
             borderRadius: 12,
             padding: 16,
             overflow: 'hidden',
@@ -308,7 +308,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               touchAction: 'none',
               userSelect: 'none',
               WebkitUserSelect: 'none',
-              backgroundColor: '#141416',
+              backgroundColor: '#141414',
             }}
           >
             <img

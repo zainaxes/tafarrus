@@ -84,7 +84,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
         AHKAM_AQIQAH_GUIDE_REGISTRY.length,
         language,
         localized.pack
-      ),
+      ).filter(category => category.count > 0),
     [dataset.entries, language, localized.pack]
   );
 
@@ -397,237 +397,253 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
             <span
               data-testid="names-index-title-badge"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                height: 36,
-                paddingInline: 12,
-                borderRadius: 6,
-                border: '1px solid var(--paper-border-secondary)',
-                backgroundColor: 'var(--paper-surface)',
-                color: 'var(--paper-ink)',
-                fontSize: 13,
-                fontWeight: 600,
+                fontSize: 15,
+                fontWeight: 700,
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
                 whiteSpace: 'nowrap',
               }}
             >
-              <span>{dict.names}</span>
-              <span style={{ fontSize: 11, color: 'var(--paper-ink-muted)', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>
-                ({formatNumber(dataset.entries.length)})
-              </span>
+              {dict.names}
             </span>
           }
         />
       }
-      bottomBar={
-        <ClassicalBottomPaginationBar
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          readingDirection={dir}
-          onPrevPage={handlePrevPage}
-          onNextPage={handleNextPage}
-          onGoToPage={handleJumpPage}
-          testId="names-index-pagination"
-        />
-      }
+      bottomBar={null}
     >
-      <OrnamentalBookFrame
-        contentContainerRef={pagination.containerRef}
-        canvasTouchHandlers={gestures.touchHandlers}
-        readingDirection={dir}
-        testId="names-index-frame"
-        headerStart={
-          isFilteredOrSearching
-            ? `${dict.names} (${formatNumber(filteredNames.length)})`
-            : dict.names
-        }
-        headerEnd={
-          isFilteredOrSearching ? (
-            <button
-              type="button"
-              data-testid="names-index-open-filtered-grid"
-              onClick={() => onOpenCategory(filters.category, filters)}
+      <div
+        data-testid="names-index-frame"
+        dir={dir}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          padding: '16px clamp(16px, 3vw, 28px) 36px',
+          boxSizing: 'border-box',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1160,
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 18,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <h1
               style={{
-                border: '1px solid var(--paper-accent)',
-                backgroundColor: 'var(--paper-highlight)',
-                color: 'var(--paper-accent)',
-                borderRadius: 6,
-                padding: '2px 8px',
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-                fontFamily: 'inherit',
+                margin: 0,
+                fontSize: 28,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
               }}
             >
-              {dict.allNames}
-            </button>
-          ) : (
-            `${formatNumber(categories.length)} ${dict.allCategories}`
-          )
-        }
-      >
-        {activeItems.length === 0 ? (
-          <div
-            data-testid="names-index-empty"
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 12,
-              color: 'var(--paper-ink-muted)',
-              fontSize: 14,
-            }}
-          >
-            <span>{dict.noResults}</span>
+              {isFilteredOrSearching
+                ? `${dict.names} (${formatNumber(filteredNames.length)})`
+                : dict.names}
+            </h1>
             {isFilteredOrSearching ? (
               <button
                 type="button"
-                onClick={handleResetFilters}
+                data-testid="names-index-open-filtered-grid"
+                onClick={() => onOpenCategory(filters.category, filters)}
                 style={{
-                  border: '1px solid var(--paper-border-secondary)',
-                  backgroundColor: 'var(--paper-surface)',
-                  color: 'var(--paper-accent)',
-                  borderRadius: 6,
-                  padding: '4px 12px',
+                  border: 'none',
+                  backgroundColor: 'var(--taffarus-bg-elevated, #1F1F1F)',
+                  color: 'var(--taffarus-text-primary, #FFFFFF)',
+                  borderRadius: 9999,
+                  padding: '6px 14px',
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
                   fontFamily: 'inherit',
                 }}
               >
-                {dict.reset}
+                {dict.allNames}
               </button>
-            ) : null}
-          </div>
-        ) : (
-          <ClassicalPageTransition
-            pageKey={`names-idx-${pagination.currentPage}-${filters.query}-${activeFilterCount}`}
-            readingDirection={dir}
-            turnDirection={turnDirection}
-          >
-              <div
-                data-testid="names-index-grid"
+            ) : (
+              <span
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns:
-                    pagination.columns === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
-                  columnGap: 16,
-                  rowGap: 8,
-                  alignContent: 'start',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                  fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                {activeItems.map((entry) => {
-                  const row = entry.data;
-                  if (row.kind === 'category') {
-                    return (
-                      <button
-                        key={entry.id}
-                        type="button"
-                        data-testid={`names-category-row-${row.category.slug}`}
-                        onClick={() => onOpenCategory(row.category.slug)}
-                        style={{
-                          width: '100%',
-                          minHeight: 54,
-                          padding: '8px 12px',
-                          borderRadius: 6,
-                          border: 'none',
-                          borderBottom: '1px solid var(--paper-border-secondary)',
-                          backgroundColor:
-                            row.category.slug === 'all'
-                              ? 'var(--paper-highlight)'
-                              : 'transparent',
-                          color: 'var(--paper-ink)',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 12,
-                          textAlign: 'start',
-                          fontFamily: 'inherit',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                          <span
-                            style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: 6,
-                              border: '1px solid var(--paper-border-secondary)',
-                              backgroundColor: 'var(--paper-surface)',
-                              color: 'var(--paper-accent)',
-                              fontSize: 12,
-                              fontWeight: 600,
-                              fontVariantNumeric: 'tabular-nums',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              flexShrink: 0,
-                            }}
-                          >
-                            {formatNumber(entry.number ?? 1)}
-                          </span>
-                          <span
-                            style={{
-                              fontSize: 14,
-                              fontWeight: 600,
-                              color:
-                                row.category.slug === 'all'
-                                  ? 'var(--paper-accent)'
-                                  : 'var(--paper-ink)',
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}
-                          >
-                            {entry.primaryTitle}
-                          </span>
-                        </div>
-                        <span
-                          style={{
-                            fontSize: 12,
-                            color: 'var(--paper-ink-muted)',
-                            fontVariantNumeric: 'tabular-nums',
-                            flexShrink: 0,
-                          }}
-                        >
-                          {entry.metaText}
-                        </span>
-                      </button>
-                    );
-                  }
+                {formatNumber(categories.length)} {dict.allCategories}
+              </span>
+            )}
+          </div>
 
-                  const nameEntry = row.entry;
+          {/* Prominent Borderless Gender Toggle */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {(['all', 'boy', 'girl'] as Array<'all' | NameGender>).map((g) => {
+              const active = filters.gender === g;
+              const label = g === 'all' ? dict.all : g === 'boy' ? dict.boy : dict.girl;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilters((prev) => ({ ...prev, gender: g }))}
+                  style={{
+                    height: 34,
+                    paddingInline: 16,
+                    borderRadius: 9999,
+                    border: 'none',
+                    backgroundColor: active
+                      ? 'var(--taffarus-accent-primary, #FFFFFF)'
+                      : 'var(--taffarus-bg-elevated, #1F1F1F)',
+                    color: active
+                      ? 'var(--taffarus-accent-on-primary, #000000)'
+                      : 'var(--taffarus-text-primary, #FFFFFF)',
+                    fontSize: 13,
+                    fontWeight: active ? 600 : 500,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Scrollable Alphabetical Letter Strip */}
+          <div
+            className="encore-no-scrollbar"
+            style={{ display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto', paddingBottom: 2 }}
+          >
+            <button
+              type="button"
+              aria-pressed={filters.startingLetter === ''}
+              onClick={() => setFilters((prev) => ({ ...prev, startingLetter: '' }))}
+              style={{
+                flexShrink: 0,
+                height: 32,
+                paddingInline: 12,
+                borderRadius: 9999,
+                border: 'none',
+                backgroundColor:
+                  filters.startingLetter === ''
+                    ? 'var(--taffarus-accent-primary, #FFFFFF)'
+                    : 'var(--taffarus-bg-editorial, #181818)',
+                color:
+                  filters.startingLetter === ''
+                    ? 'var(--taffarus-accent-on-primary, #000000)'
+                    : 'var(--taffarus-text-secondary, #B3B3B3)',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                fontFamily: 'inherit',
+              }}
+            >
+              {dict.all}
+            </button>
+            {alphabet.map((letter) => {
+              const active = filters.startingLetter === letter;
+              return (
+                <button
+                  key={letter}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      startingLetter: prev.startingLetter === letter ? '' : letter,
+                    }))
+                  }
+                  style={{
+                    flexShrink: 0,
+                    minWidth: 32,
+                    height: 32,
+                    paddingInline: 8,
+                    borderRadius: 8,
+                    border: 'none',
+                    backgroundColor: active
+                      ? 'var(--taffarus-accent-primary, #FFFFFF)'
+                      : 'var(--taffarus-bg-editorial, #181818)',
+                    color: active
+                      ? 'var(--taffarus-accent-on-primary, #000000)'
+                      : 'var(--taffarus-text-primary, #FFFFFF)',
+                    fontSize: isRtl ? 15 : 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  {letter}
+                </button>
+              );
+            })}
+          </div>
+
+          {wrappedEntries.length === 0 ? (
+            <div
+              data-testid="names-index-empty"
+              style={{
+                padding: '64px 0',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 12,
+                color: 'var(--paper-ink-muted)',
+                fontSize: 14,
+              }}
+            >
+              <span>{dict.noResults}</span>
+              {isFilteredOrSearching ? (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  style={{
+                    border: 'none',
+                    backgroundColor: 'var(--taffarus-bg-elevated, #1F1F1F)',
+                    color: 'var(--taffarus-text-primary, #FFFFFF)',
+                    borderRadius: 9999,
+                    padding: '6px 14px',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  {dict.reset}
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            <div
+              data-testid="names-index-grid"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gap: 12,
+                alignContent: 'start',
+              }}
+            >
+              {wrappedEntries.map((entry) => {
+                const row = entry.data;
+                if (row.kind === 'category') {
                   return (
                     <button
                       key={entry.id}
                       type="button"
-                      data-testid={`names-search-hit-${nameEntry.id}`}
-                      onClick={(ev) => {
-                        const rect = ev.currentTarget.getBoundingClientRect();
-                        setCopiedFlag(false);
-                        setSelectedPopover({
-                          entry: nameEntry,
-                          anchorRect: {
-                            left: rect.left,
-                            top: rect.top,
-                            right: rect.right,
-                            bottom: rect.bottom,
-                            width: rect.width,
-                            height: rect.height,
-                          },
-                        });
-                      }}
+                      className="taffarus-surah-card"
+                      data-testid={`names-category-row-${row.category.slug}`}
+                      onClick={() => onOpenCategory(row.category.slug)}
                       style={{
                         width: '100%',
-                        minHeight: 62,
-                        padding: '8px 12px',
-                        borderRadius: 6,
+                        padding: 16,
+                        borderRadius: 12,
                         border: 'none',
-                        borderBottom: '1px solid var(--paper-border-secondary)',
-                        backgroundColor: 'transparent',
-                        color: 'var(--paper-ink)',
+                        backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
+                        color: 'var(--taffarus-text-primary, #FFFFFF)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -637,53 +653,122 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                         fontFamily: 'inherit',
                       }}
                     >
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                          <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--paper-ink)' }}>
-                            {localized.resolveNameDisplay(nameEntry)}
-                          </span>
-                          {language !== 'ar' ? (
-                            <span
-                              dir="rtl"
-                              style={{
-                                fontFamily: ARABIC_SCRIPT_FONT,
-                                fontSize: 14,
-                                color: 'var(--paper-accent)',
-                              }}
-                            >
-                              {nameEntry.arabic}
-                            </span>
-                          ) : null}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: 12,
-                            color: 'var(--paper-ink-muted)',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            marginTop: 2,
-                          }}
-                        >
-                          {localized.resolveNameMeaningText(nameEntry)}
-                        </div>
-                      </div>
                       <span
                         style={{
-                          fontSize: 11,
-                          color: 'var(--paper-ink-muted)',
+                          fontSize: 15,
+                          fontWeight: 600,
+                          color: 'var(--taffarus-text-heading, #FFFFFF)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {entry.primaryTitle}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 600,
+                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                          backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
+                          padding: '3px 10px',
+                          borderRadius: 9999,
+                          fontVariantNumeric: 'tabular-nums',
                           flexShrink: 0,
                         }}
                       >
-                        {nameEntry.gender === 'boy' ? dict.boy : dict.girl}
+                        {entry.metaText}
                       </span>
                     </button>
                   );
-                })}
-              </div>
-          </ClassicalPageTransition>
-        )}
-      </OrnamentalBookFrame>
+                }
+
+                const nameEntry = row.entry;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    className="taffarus-surah-card"
+                    data-testid={`names-search-hit-${nameEntry.id}`}
+                    onClick={(ev) => {
+                      const rect = ev.currentTarget.getBoundingClientRect();
+                      setCopiedFlag(false);
+                      setSelectedPopover({
+                        entry: nameEntry,
+                        anchorRect: {
+                          left: rect.left,
+                          top: rect.top,
+                          right: rect.right,
+                          bottom: rect.bottom,
+                          width: rect.width,
+                          height: rect.height,
+                        },
+                      });
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: 16,
+                      borderRadius: 12,
+                      border: 'none',
+                      backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
+                      color: 'var(--taffarus-text-primary, #FFFFFF)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      textAlign: 'start',
+                      fontFamily: 'inherit',
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--taffarus-text-heading, #FFFFFF)' }}>
+                          {localized.resolveNameDisplay(nameEntry)}
+                        </span>
+                        {language !== 'ar' ? (
+                          <span
+                            dir="rtl"
+                            style={{
+                              fontFamily: ARABIC_SCRIPT_FONT,
+                              fontSize: 14,
+                              color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                            }}
+                          >
+                            {nameEntry.arabic}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          marginTop: 2,
+                        }}
+                      >
+                        {localized.resolveNameMeaningText(nameEntry)}
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 600,
+                        color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {nameEntry.gender === 'boy' ? dict.boy : dict.girl}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
 
       <ClassicalContextPopover
         open={Boolean(selectedPopover)}

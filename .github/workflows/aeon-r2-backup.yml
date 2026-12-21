@@ -1,0 +1,175 @@
+name: YugabyteDB Aeon Daily Backup to R2
+
+on:
+  schedule:
+    - cron: '0 3 * * *' # Daily at 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aeon-r2-backup
+  cancel-in-progress: false
+
+env:
+  RETENTION_DAYS: '14'
+  BACKUP_PREFIX: 'aeon-polite-tuna'
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Install PostgreSQL 19 client & ensure AWS CLI v2
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq curl ca-certificates gnupg lsb-release
+          if ! command -v aws >/dev/null 2>&1; then
+            curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "$RUNNER_TEMP/awscliv2.zip"
+            unzip -q "$RUNNER_TEMP/awscliv2.zip" -d "$RUNNER_TEMP"
+            sudo "$RUNNER_TEMP/aws/install"
+            rm -rf "$RUNNER_TEMP/awscliv2.zip" "$RUNNER_TEMP/aws"
+          fi
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          CODENAME="$(lsb_release -cs)"
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${CODENAME}-pgdg main 19" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          if sudo apt-get install -y -qq postgresql-client-19; then
+            echo "PG_BIN=/usr/lib/postgresql/19/bin" >> "$GITHUB_ENV"
+            echo "/usr/lib/postgresql/19/bin" >> "$GITHUB_PATH"
+          else
+            echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${CODENAME}-pgdg-snapshot main 19" | sudo tee /etc/apt/sources.list.d/pgdg-snapshot.list > /dev/null
+            sudo apt-get update -qq
+            if sudo apt-get install -y -qq postgresql-client-19; then
+              echo "PG_BIN=/usr/lib/postgresql/19/bin" >> "$GITHUB_ENV"
+              echo "/usr/lib/postgresql/19/bin" >> "$GITHUB_PATH"
+            else
+              echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${CODENAME}-pgdg-testing main 19" | sudo tee /etc/apt/sources.list.d/pgdg-testing.list > /dev/null
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq postgresql-client-19
+              echo "PG_BIN=/usr/lib/postgresql/19/bin" >> "$GITHUB_ENV"
+              echo "/usr/lib/postgresql/19/bin" >> "$GITHUB_PATH"
+            fi
+          fi
+          aws --version
+          /usr/lib/postgresql/19/bin/psql --version
+          /usr/lib/postgresql/19/bin/pg_dump --version
+          /usr/lib/postgresql/19/bin/pg_restore --version
+
+      - name: Validate required secrets (no secret values logged)
+        env:
+          AEON_DATABASE_URL: ${{ secrets.AEON_DATABASE_URL }}
+          AEON_CA_CERT: ${{ secrets.AEON_CA_CERT }}
+          R2_BACKUP_ENDPOINT: ${{ secrets.R2_BACKUP_ENDPOINT }}
+          R2_BACKUP_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
+          R2_BACKUP_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for v in AEON_DATABASE_URL AEON_CA_CERT R2_BACKUP_ENDPOINT R2_BACKUP_BUCKET R2_BACKUP_ACCESS_KEY_ID R2_BACKUP_SECRET_ACCESS_KEY; do
+            if [ -z "${!v:-}" ]; then
+              echo "::error::Missing required GitHub secret: $v"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Write CA certificate & run pg_dump -Fc (TLS verify-full)
+        env:
+          AEON_DATABASE_URL: ${{ secrets.AEON_DATABASE_URL }}
+          AEON_CA_CERT: ${{ secrets.AEON_CA_CERT }}
+        run: |
+          set -euo pipefail
+          umask 077
+          CERT_FILE="$RUNNER_TEMP/aeon-ca.crt"
+          printf '%s\n' "$AEON_CA_CERT" > "$CERT_FILE"
+          STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+          OUT_FILE="$RUNNER_TEMP/taffarus-aeon-${STAMP}.dump"
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          echo "OUT_FILE=$OUT_FILE" >> "$GITHUB_ENV"
+          echo "DUMP_NAME=taffarus-aeon-${STAMP}.dump" >> "$GITHUB_ENV"
+
+          # Verify TLS connectivity with verify-full before dumping
+          PGSSLMODE=verify-full PGSSLROOTCERT="$CERT_FILE" psql "$AEON_DATABASE_URL" -Atc "SELECT version();"
+          PGSSLMODE=verify-full PGSSLROOTCERT="$CERT_FILE" pg_dump \
+            --format=custom \
+            --compress=6 \
+            --no-owner \
+            --no-acl \
+            --file="$OUT_FILE" \
+            "$AEON_DATABASE_URL"
+
+          ls -lh "$OUT_FILE"
+          pg_restore --list "$OUT_FILE" > "$RUNNER_TEMP/pg_restore_toc.txt"
+          TOC_LINES="$(wc -l < "$RUNNER_TEMP/pg_restore_toc.txt")"
+          echo "pg_restore --list verified: ${TOC_LINES} TOC entries"
+          sha256sum "$OUT_FILE" | awk '{print $1}' > "${OUT_FILE}.sha256"
+          rm -f "$CERT_FILE"
+
+      - name: Upload dump + checksum to private R2 & run read-back restore check
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_BACKUP_ENDPOINT: ${{ secrets.R2_BACKUP_ENDPOINT }}
+          R2_BACKUP_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
+        run: |
+          set -euo pipefail
+          aws s3 cp "$OUT_FILE" "s3://${R2_BACKUP_BUCKET}/${BACKUP_PREFIX}/${DUMP_NAME}" \
+            --endpoint-url "$R2_BACKUP_ENDPOINT" --no-progress
+          aws s3 cp "${OUT_FILE}.sha256" "s3://${R2_BACKUP_BUCKET}/${BACKUP_PREFIX}/${DUMP_NAME}.sha256" \
+            --endpoint-url "$R2_BACKUP_ENDPOINT" --no-progress
+
+          # Read-back HEAD verification
+          aws s3api head-object \
+            --bucket "$R2_BACKUP_BUCKET" \
+            --key "${BACKUP_PREFIX}/${DUMP_NAME}" \
+            --endpoint-url "$R2_BACKUP_ENDPOINT" \
+            --query '{Key:Key,ContentLength:ContentLength,ETag:ETag}' \
+            --output json
+
+          # Round-trip download & integrity check
+          VERIFY_FILE="$RUNNER_TEMP/verify-readback.dump"
+          aws s3 cp "s3://${R2_BACKUP_BUCKET}/${BACKUP_PREFIX}/${DUMP_NAME}" "$VERIFY_FILE" \
+            --endpoint-url "$R2_BACKUP_ENDPOINT" --no-progress
+          EXPECTED_SHA="$(cat "${OUT_FILE}.sha256")"
+          ACTUAL_SHA="$(sha256sum "$VERIFY_FILE" | awk '{print $1}')"
+          if [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
+            echo "::error::SHA-256 mismatch on R2 read-back!"
+            exit 1
+          fi
+          VERIFY_TOC="$(pg_restore --list "$VERIFY_FILE" | wc -l)"
+          echo "R2 read-back verified: SHA-256 OK, pg_restore --list OK (${VERIFY_TOC} TOC entries)"
+          rm -f "$VERIFY_FILE" "$OUT_FILE" "${OUT_FILE}.sha256"
+
+      - name: Prune backups older than 14 days (belt-and-suspenders with R2 lifecycle rule)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_BACKUP_ENDPOINT: ${{ secrets.R2_BACKUP_ENDPOINT }}
+          R2_BACKUP_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
+        run: |
+          set -euo pipefail
+          CUTOFF="$(date -u -d "-${RETENTION_DAYS} days" +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Pruning objects under s3://${R2_BACKUP_BUCKET}/${BACKUP_PREFIX}/ older than ${CUTOFF}"
+          aws s3api list-objects-v2 \
+            --bucket "$R2_BACKUP_BUCKET" \
+            --prefix "${BACKUP_PREFIX}/" \
+            --endpoint-url "$R2_BACKUP_ENDPOINT" \
+            --query "Contents[?LastModified<'${CUTOFF}'].Key" \
+            --output text | tr '\t' '\n' | while read -r key; do
+              if [ -n "$key" ] && [ "$key" != "None" ]; then
+                echo "Deleting expired backup: $key"
+                aws s3api delete-object \
+                  --bucket "$R2_BACKUP_BUCKET" \
+                  --key "$key" \
+                  --endpoint-url "$R2_BACKUP_ENDPOINT"
+              fi
+            done

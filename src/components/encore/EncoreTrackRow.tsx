@@ -22,6 +22,7 @@ import { EqualizerBars } from './EqualizerBars';
 import { canDownloadTrack } from '../../utils/trackCapabilities';
 import type { TrafficSource } from '../../../shared/telemetry';
 import { useImpressionTracker } from '../../telemetry/useImpressionTracker';
+import { formatMinimalProfileName, formatMinimalTitle } from '../../utils/minimalDisplay';
 
 interface EncoreTrackRowProps {
   track: Track;
@@ -84,7 +85,12 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
     : formatTrackDuration(track.duration_sec);
 
   if (Platform.OS === 'web') {
-    const hasRtl = isRtlText(track.title);
+    const shortTitle = formatMinimalTitle(track.title, track.reciter?.name, 46);
+    const shortReciter = formatMinimalProfileName(
+      track.reciter?.name || track.album_or_collection || 'Taffarus',
+      28
+    );
+    const hasRtl = isRtlText(shortTitle);
     const uiDir = getUiTextDir();
     const uiAlign = getUiTextAlign();
 
@@ -193,7 +199,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
                 textOverflow: 'ellipsis',
               }}
             >
-              <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
+              <bdi style={{ unicodeBidi: 'isolate' }}>{shortTitle}</bdi>
             </div>
             <div
               style={{
@@ -213,6 +219,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               ) : null}
               <bdi
                 dir="auto"
+                title={track.reciter?.name || track.album_or_collection || 'Taffarus'}
                 className={
                   track.reciter?.slug && onScholarPress
                     ? 'encore-link-hover bidi-text'
@@ -233,7 +240,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
                   unicodeBidi: 'isolate',
                 }}
               >
-                {track.reciter?.name || track.album_or_collection || 'Taffarus'}
+                {shortReciter}
               </bdi>
             </div>
           </div>

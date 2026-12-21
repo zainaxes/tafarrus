@@ -21,6 +21,7 @@ import { RestoreBackupModal } from '../components/RestoreBackupModal';
 import { cleanTrackTitle } from '../services/artworkResolver';
 import { getCanonicalScholarAvatar, normalizeBookTitle } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { formatMinimalProfileName, formatMinimalTitle } from '../utils/minimalDisplay';
 
 export type CompanionRoute = 'salah' | 'tasbih' | 'hijri';
 
@@ -753,6 +754,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                     />
                     <div style={{ flex: 1, minWidth: 0, textAlign: 'start' }}>
                       <div
+                        title={dl.track.title}
                         style={{
                           color: ENCORE.textPrimary,
                           fontSize: 14,
@@ -764,17 +766,20 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                           unicodeBidi: 'plaintext',
                         }}
                       >
-                        {dl.track.title}
+                        {formatMinimalTitle(dl.track.title, dl.track.reciter?.name, 42)}
                       </div>
                       <div
                         style={{
                           color: ENCORE.textSecondary,
                           fontSize: 12,
                           textAlign: 'start',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
                           fontVariantNumeric: 'tabular-nums',
                         }}
                       >
-                        {dl.track.reciter?.name || 'Audio'} · {formatBytesMB(dl.fileSizeBytes)}
+                        {formatMinimalProfileName(dl.track.reciter?.name || 'Audio', 24)} · {formatBytesMB(dl.fileSizeBytes)}
                       </div>
                     </div>
                     <button

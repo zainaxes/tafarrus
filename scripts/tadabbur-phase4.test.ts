@@ -83,7 +83,7 @@ describe('Tadabbur Phase 4 — Masail Routing, BBox, Safe R2 URL & Fallback Cata
     );
     assert.equal(
       traversalBlocked,
-      'https://pub-example.r2.dev/tadabbur/books/bahar-e-shariat-en-v1.pdf'
+      'https://pub-example.r2.dev/tadabbur/books/bahar-e-shariat-en/vol_01.pdf'
     );
 
     const schemeBlocked = resolveSafeR2PdfUrl(
@@ -93,7 +93,7 @@ describe('Tadabbur Phase 4 — Masail Routing, BBox, Safe R2 URL & Fallback Cata
     );
     assert.equal(
       schemeBlocked,
-      'https://pub-example.r2.dev/tadabbur/books/bahar-e-shariat-en-v1.pdf'
+      'https://pub-example.r2.dev/tadabbur/books/bahar-e-shariat-en/vol_01.pdf'
     );
   });
 
@@ -126,7 +126,7 @@ describe('Tadabbur Phase 4 — Masail Routing, BBox, Safe R2 URL & Fallback Cata
     assert.ok(findFallbackMasailById(sample.id));
 
     const pdfUrl = buildMasailPdfViewerRelativeUrl(sample, '/masail?q=bleeding');
-    assert.ok(pdfUrl.startsWith('/masail/book/'));
+    assert.ok(pdfUrl.startsWith('/fiqh/book/'));
     assert.ok(pdfUrl.includes('returnTo=%2Fmasail%3Fq%3Dbleeding'));
   });
 });

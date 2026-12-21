@@ -5,7 +5,7 @@
  * over Taffarus's verified 6,236-Ayah corpus (`quran-kanzuliman-all.json`).
  *
  * Non-Negotiable Quran Integrity Law:
- *  - Outputs ONLY integer coordinates `(surah, ayah)` + confidence score.
+ *  - Locked results include canonical corpus metadata, integer coordinates `(surah, ayah)` + confidence score.
  *  - Never outputs raw Whisper text as Quranic scripture.
  *  - Enforces the exact same Strict Lock Gate as Phase 1:
  *      `MIN_QURAN_LOCK_SCORE = 0.78` and `MIN_QURAN_RUNNER_UP_MARGIN = 0.30`.

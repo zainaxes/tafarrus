@@ -1,3 +1,4 @@
+import { databaseFetch } from '../../aeonRest.js';
 import {
   CandidateTrack,
   TasteProfile,
@@ -102,7 +103,7 @@ async function sbFetch(env: EnvLike, path: string, init: RequestInit = {}): Prom
   headers.set('apikey', env.SUPABASE_SERVICE_ROLE_KEY || '');
   headers.set('Authorization', `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY || ''}`);
   if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-  return fetch(url, { ...init, headers });
+  return databaseFetch(env, url, { ...init, headers });
 }
 
 function parseVector(raw: unknown): number[] | null {
@@ -306,7 +307,7 @@ async function processTelemetryBackground(
   }
 
   for (const [actorId, actorEvents] of byActor.entries()) {
-    const profRes = await sbFetch(env, `user_taste_profiles?actor_id=eq.${encodeURIComponent(actorId)}&limit=1`);
+    const profRes = await sbFetch(env, `user_taste_profiles?user_id=eq.${encodeURIComponent(actorId)}&limit=1`);
     const profRows = (await profRes.json().catch(() => [])) as Array<Record<string, unknown>>;
     const existing = profRows[0] || {};
 
@@ -420,19 +421,13 @@ async function processTelemetryBackground(
     }
     const sessionVec = computeSessionVector(posVecs, skipVecs);
 
-    await sbFetch(env, 'user_taste_profiles?on_conflict=actor_id', {
+    await sbFetch(env, 'user_taste_profiles?on_conflict=user_id', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify({
-        actor_id: actorId,
-        user_id: userId,
+        user_id: actorId,
         long_term_vector: formatVector(longVec),
         session_vector: formatVector(sessionVec),
-        recent_track_ids: recentIds,
-        recent_skip_ids: skipIds,
-        category_weights: catWeights,
-        scholar_weights: schWeights,
-        total_interactions: totalInt,
         updated_at: new Date().toISOString(),
       }),
     });
@@ -458,7 +453,7 @@ async function fetchCandidatesAndProfile(
     }),
     sbFetch(
       env,
-      `user_taste_profiles?actor_id=eq.${encodeURIComponent(actorId)}&select=actor_id,total_interactions,category_weights,scholar_weights,recent_track_ids,recent_skip_ids&limit=1`
+      `user_taste_profiles?user_id=eq.${encodeURIComponent(actorId)}&select=user_id,session_event_count,blocked_item_ids,favorite_reciter_ids,format_calibration_ratios&limit=1`
     ),
   ]);
 

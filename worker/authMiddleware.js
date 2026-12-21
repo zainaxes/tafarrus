@@ -1,3 +1,4 @@
+import { databaseFetch, primary } from './aeonRest.js';
 /**
  * Taffarus Phase 0 — Server-Side Supabase JWT Auth Middleware & /api/v1 Envelope Helpers
  *
@@ -89,7 +90,7 @@ export function getSupabaseConfig(env) {
  */
 export async function supabaseServiceFetch(env, restPath, init = {}) {
   const { url, serviceKey } = getSupabaseConfig(env);
-  if (!serviceKey) {
+  if (!serviceKey && !primary(env)) {
     throw new Error('SUPABASE_SERVICE_ROLE_KEY is not configured');
   }
   const headers = new Headers(init.headers || {});
@@ -98,7 +99,7 @@ export async function supabaseServiceFetch(env, restPath, init = {}) {
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  return fetch(`${url}/rest/v1/${restPath}`, {
+  return databaseFetch(env, `${url}/rest/v1/${restPath}`, {
     ...init,
     headers,
   });
@@ -199,7 +200,14 @@ export async function requireAuth(request, env, allowedRoles = null) {
     sleep_exclude_taste: true,
   };
 
-  if (serviceKey) {
+  if (primary(env)) {
+    const scoped = {...env, AEON_SUBJECT:authUser.id};
+    const response = await supabaseServiceFetch(scoped,'user_profiles?select=*&id=eq.'+authUser.id+'&limit=1');
+    if (!response.ok) return {ok:false,response:v1Json(request,{ok:false,error:'Profile service unavailable'},503)};
+    const [record]=await response.json();
+    if (record && record.id!==authUser.id) return {ok:false,response:v1Json(request,{ok:false,error:'Profile mismatch'},403)};
+    if (record) profile=record;
+  } else if (serviceKey) {
     try {
       const pRes = await supabaseServiceFetch(
         env,

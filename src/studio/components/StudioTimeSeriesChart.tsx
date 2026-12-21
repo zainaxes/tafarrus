@@ -33,7 +33,7 @@ export interface StudioTimeSeriesChartProps {
 
 /**
  * Lightweight, zero-dependency SVG monochrome time-series chart with:
- *  - Deep Ceramic Teal (#348888) primary line
+ *  - Deep Ceramic Teal (#767676) primary line
  *  - Dashed previous-period comparison line
  *  - Optional secondary axis overlay (Dual-Metric Overlay)
  *  - Optional 2–3 track comparison multi-series lines (Calendar or Day-0 aligned)
@@ -63,7 +63,11 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
     const plotW = width - padLeft - padRight;
     const plotH = height - padTop - padBottom;
 
-    const multiColors = [palette.accent, palette.textPrimary, palette.textSecondary];
+    const multiStyles = [
+      { color: palette.accent, dash: undefined, width: 2.5, marker: 'circle' as const },
+      { color: palette.textPrimary, dash: '7 4', width: 2, marker: 'square' as const },
+      { color: palette.textSecondary, dash: '2 3', width: 2, marker: 'diamond' as const },
+    ];
 
     const { maxVal, maxSecondary, curPath, prevPath, secPath, multiPaths, coords, yTicks } = useMemo(() => {
       if (!points.length) {
@@ -73,7 +77,7 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
           curPath: '',
           prevPath: '',
           secPath: '',
-          multiPaths: [] as Array<{ id: string; label: string; color: string; dashed: boolean; d: string; ys: number[] }>,
+          multiPaths: [] as Array<{ id: string; label: string; color: string; dash?: string; strokeWidth: number; marker: 'circle' | 'square' | 'diamond'; d: string; ys: number[] }>,
           coords: [],
           yTicks: [0, 1],
         };
@@ -138,11 +142,14 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
               return padTop + plotH - (v / safeMax) * plotH;
             });
             const d = toPath(pts.map((pt, idx) => ({ x: pt.x, y: ys[idx] })));
+            const st = multiStyles[lIdx] || multiStyles[multiStyles.length - 1];
             return {
               id: line.id,
               label: line.label,
-              color: multiColors[lIdx] || palette.textSecondary,
-              dashed: lIdx === 2,
+              color: st.color,
+              dash: st.dash,
+              strokeWidth: st.width,
+              marker: st.marker,
               d,
               ys,
             };
@@ -264,15 +271,15 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
             );
           })}
 
-          {/* Multi-series comparison lines */}
+          {/* Multi-series comparison lines (distinct stroke patterns & weights) */}
           {multiPaths.map((mp) => (
             <path
               key={mp.id}
               d={mp.d}
               fill="none"
               stroke={mp.color}
-              strokeWidth={2}
-              strokeDasharray={mp.dashed ? '4 4' : undefined}
+              strokeWidth={mp.strokeWidth}
+              strokeDasharray={mp.dash}
               strokeLinejoin="round"
               strokeLinecap="round"
             />
@@ -344,17 +351,45 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
                 strokeWidth={1}
               />
               {hasMulti
-                ? multiPaths.map((mp) => (
-                    <circle
-                      key={mp.id}
-                      cx={active.x}
-                      cy={mp.ys[hoverIdx]}
-                      r={4}
-                      fill={mp.color}
-                      stroke={palette.surface1}
-                      strokeWidth={1.5}
-                    />
-                  ))
+                ? multiPaths.map((mp) => {
+                    const cy = mp.ys[hoverIdx];
+                    if (mp.marker === 'square') {
+                      return (
+                        <rect
+                          key={mp.id}
+                          x={active.x - 3.5}
+                          y={cy - 3.5}
+                          width={7}
+                          height={7}
+                          fill={mp.color}
+                          stroke={palette.surface1}
+                          strokeWidth={1.5}
+                        />
+                      );
+                    }
+                    if (mp.marker === 'diamond') {
+                      return (
+                        <polygon
+                          key={mp.id}
+                          points={`${active.x},${cy - 5} ${active.x + 5},${cy} ${active.x},${cy + 5} ${active.x - 5},${cy}`}
+                          fill={palette.surface1}
+                          stroke={mp.color}
+                          strokeWidth={1.75}
+                        />
+                      );
+                    }
+                    return (
+                      <circle
+                        key={mp.id}
+                        cx={active.x}
+                        cy={cy}
+                        r={4.2}
+                        fill={mp.color}
+                        stroke={palette.surface1}
+                        strokeWidth={1.5}
+                      />
+                    );
+                  })
                 : (
                   <>
                     {active.py !== null ? (

@@ -1,3 +1,4 @@
+import { databaseFetch } from '../aeonRest.js';
 /**
  * Cloudflare Worker Route: GET /api/categories/:category/feed?limit=24
  * Unified Track-First Category Browse API with Cloudflare Cache API (s-maxage=300, swr=600).
@@ -165,7 +166,7 @@ function interleaveByReciter(list, limit, maxPerReciter = 2) {
   return out;
 }
 
-async function fetchFallbackFeed(baseUrl, apiKey, category, limit) {
+async function fetchFallbackFeed(env, baseUrl, apiKey, category, limit) {
   const headers = {
     apikey: apiKey,
     Authorization: `Bearer ${apiKey}`,
@@ -185,12 +186,14 @@ async function fetchFallbackFeed(baseUrl, apiKey, category, limit) {
     filterPath += `&category_slug=eq.${encodeURIComponent(category)}&order=created_at.desc`;
   }
 
-  let res = await fetch(`${baseUrl}/rest/v1/${filterPath}&clip_source=neq.native_clip`, { headers });
+  let res = await databaseFetch(env, `${baseUrl}/rest/v1/${filterPath}&clip_source=neq.native_clip`, { headers });
   if (!res.ok && res.status === 400) {
-    res = await fetch(`${baseUrl}/rest/v1/${filterPath}`, { headers });
+    res = await databaseFetch(env, `${baseUrl}/rest/v1/${filterPath}`, { headers });
   }
   const rawRows = res.ok ? await res.json() : [];
-  let rows = (Array.isArray(rawRows) ? rawRows : []).filter((r) => r?.clip_source !== 'native_clip');
+  let rows = (Array.isArray(rawRows) ? rawRows : []).filter(
+    (r) => r?.clip_source !== 'native_clip'
+  );
 
   if (category === 'quran') {
     rows = rows.filter((r) => !LECTURE_MARKER_RE.test(r.title || ''));
@@ -280,7 +283,7 @@ export async function handleCategoryFeedApi(request, env, ctx, url, corsHeaders 
 
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const cacheKey = new Request(
-    `${url.origin}/__cat_feed_v1/${encodeURIComponent(category)}?limit=${limit}`,
+    `${url.origin}/__cat_feed_v2/${encodeURIComponent(category)}?limit=${limit}`,
     { method: 'GET' }
   );
   if (cache) {
@@ -297,7 +300,7 @@ export async function handleCategoryFeedApi(request, env, ctx, url, corsHeaders 
 
   let payload = null;
   try {
-    const rpcRes = await fetch(`${baseUrl}/rest/v1/rpc/get_category_browse_feed`, {
+    const rpcRes = await databaseFetch(env, `${baseUrl}/rest/v1/rpc/get_category_browse_feed`, {
       method: 'POST',
       headers: {
         apikey: apiKey,
@@ -311,9 +314,15 @@ export async function handleCategoryFeedApi(request, env, ctx, url, corsHeaders 
       if (rpcJson && typeof rpcJson === 'object' && Array.isArray(rpcJson.trending)) {
         payload = {
           category: rpcJson.category || category,
-          trending: rpcJson.trending.filter((r) => r?.clip_source !== 'native_clip').map(hydrateTrackRow),
-          new_releases: (rpcJson.new_releases || []).filter((r) => r?.clip_source !== 'native_clip').map(hydrateTrackRow),
-          most_listened: (rpcJson.most_listened || []).filter((r) => r?.clip_source !== 'native_clip').map(hydrateTrackRow),
+          trending: rpcJson.trending
+            .filter((r) => r?.clip_source !== 'native_clip')
+            .map(hydrateTrackRow),
+          new_releases: (rpcJson.new_releases || [])
+            .filter((r) => r?.clip_source !== 'native_clip')
+            .map(hydrateTrackRow),
+          most_listened: (rpcJson.most_listened || [])
+            .filter((r) => r?.clip_source !== 'native_clip')
+            .map(hydrateTrackRow),
           creators: Array.isArray(rpcJson.creators) ? rpcJson.creators : [],
         };
       }
@@ -323,7 +332,7 @@ export async function handleCategoryFeedApi(request, env, ctx, url, corsHeaders 
   }
 
   if (!payload) {
-    payload = await fetchFallbackFeed(baseUrl, apiKey, category, limit);
+    payload = await fetchFallbackFeed(env, baseUrl, apiKey, category, limit);
   }
 
   const response = new Response(JSON.stringify(payload), {

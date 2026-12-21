@@ -2,9 +2,9 @@
  * Taffarus Unified Audio Identifier — Focused Blurred-Backdrop Modal & Trigger Icon
  *
  * Design System (Strict Compliance):
- *  - Dull Matte Black canvas/surfaces: #0A0B0C / #141416 / #1C1D20
- *  - Primary text: #E5E5E7, metadata: #8E9696
- *  - Deep Ceramic Teal accent strictly: #348888 / #162424
+ *  - Dull Matte Black canvas/surfaces: #0B0B0B / #141414 / #1D1D1D
+ *  - Primary text: #E5E5E5, metadata: #949494
+ *  - Deep Ceramic Teal accent strictly: #767676 / #212121
  *  - Zero emojis, zero AI sparkle/robot icons, zero neon gradients, zero pill clutter
  *  - Compositor-only ring pulse (`transform`, `opacity`) driven at 60fps via rAF
  *  - Guaranteed instant microphone & network release on Close, Backdrop click, Esc, or Back
@@ -13,6 +13,8 @@
 import React, { useEffect, useRef } from 'react';
 import { ENCORE, MOTION, RADIUS } from '../../../constants/encoreTheme';
 import { HARD_TIMEOUT_MS } from './config';
+import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
+import { shellLabel } from '../language/shellLabels';
 import { useIdentifyOrchestrator } from './useIdentifyOrchestrator';
 import type { VerifiedMushafCandidate } from './types';
 
@@ -72,6 +74,7 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
   variant = 'hub',
   testId = 'tadabbur-identify-trigger',
 }) => {
+  const { language } = useTadabburLanguage();
   const isMushaf = variant === 'mushaf';
 
   return (
@@ -85,15 +88,14 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
         onClick();
       }}
       style={{
-        height: isMushaf ? 30 : 34,
+        height: isMushaf ? 30 : 36,
         minWidth: isMushaf ? 34 : 40,
-        padding: isMushaf ? '0 8px' : '0 12px',
-        borderRadius: isMushaf ? RADIUS.sm : RADIUS.md,
-        border: isMushaf ? 'none' : `1px solid ${ENCORE.borderSubtle}`,
-        borderLeft: isMushaf ? `1px solid ${ENCORE.borderSubtle}` : undefined,
-        backgroundColor: isMushaf ? 'transparent' : ENCORE.bgSurface,
+        padding: isMushaf ? '0 8px' : '0 16px',
+        borderRadius: 9999,
+        border: 'none',
+        backgroundColor: isMushaf ? 'transparent' : ENCORE.bgElevated,
         color: ENCORE.textPrimary,
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: 500,
         cursor: 'pointer',
         display: 'inline-flex',
@@ -102,13 +104,10 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
         gap: 8,
         whiteSpace: 'nowrap',
         flexShrink: 0,
-        transition: `background-color ${MOTION.fast}ms ${MOTION.easing}, border-color ${MOTION.fast}ms ${MOTION.easing}, color ${MOTION.fast}ms ${MOTION.easing}`,
+        transition: `background-color ${MOTION.fast}ms ${MOTION.easing}, color ${MOTION.fast}ms ${MOTION.easing}`,
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.backgroundColor = ENCORE.bgSurfaceHover;
-        if (!isMushaf) {
-          e.currentTarget.style.borderColor = ENCORE.borderHover;
-        }
         e.currentTarget.style.color = ENCORE.textPrimary;
       }}
       onMouseLeave={(e) => {
@@ -120,7 +119,7 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
       }}
     >
       <IdentifyWaveIcon color={ENCORE.textPrimary} size={15} />
-      {!isMushaf ? <span>Identify</span> : null}
+      {!isMushaf ? <span>{shellLabel(language, 'Identify')}</span> : null}
     </button>
   );
 };

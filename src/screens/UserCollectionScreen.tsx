@@ -15,6 +15,7 @@ import { Book, CustomPlaylist, LiveStream, Reciter, Release, Track } from '../ty
 import { SmartArtwork } from '../components/SmartArtwork';
 import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
 import { getCanonicalScholarAvatar, normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
+import { formatMinimalBookTitle, formatMinimalProfileName, ONE_LINE_STYLE } from '../utils/minimalDisplay';
 import { InlineErrorRetry } from '../components/InlineErrorRetry';
 import type { FetchFailure } from '../types/fetchResult';
 import {
@@ -1194,9 +1195,9 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   height: 34,
                   padding: '0 14px',
                   borderRadius: 9999,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  backgroundColor: 'transparent',
-                  color: LAWAIH_TOKENS.textSubdued,
+                  border: 'none',
+                  backgroundColor: '#1F1F1F',
+                  color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -1432,31 +1433,28 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                     </div>
                     <div
                       dir="auto"
+                      title={normalizeBookTitle(book.title)}
                       style={{
                         color: LAWAIH_TOKENS.textHeading,
                         fontSize: 14,
                         fontWeight: 600,
                         unicodeBidi: 'plaintext',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 2,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
+                        ...ONE_LINE_STYLE,
                       }}
                     >
-                      {normalizeBookTitle(book.title)}
+                      {formatMinimalBookTitle(book.title, 34)}
                     </div>
                     <div
                       dir="auto"
+                      title={normalizeAuthorName(book.author?.name, book.category || 'Book')}
                       style={{
                         color: LAWAIH_TOKENS.textSubdued,
                         fontSize: 13,
                         unicodeBidi: 'plaintext',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
+                        ...ONE_LINE_STYLE,
                       }}
                     >
-                      {normalizeAuthorName(book.author?.name, book.category || 'Book')}
+                      {formatMinimalProfileName(normalizeAuthorName(book.author?.name, book.category || 'Book'), 24)}
                     </div>
                   </div>
                 );

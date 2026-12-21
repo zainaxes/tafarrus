@@ -1,16 +1,16 @@
 :root {
-  --paper: #f4f4f2;
-  --ink: #111;
-  --secondary: #4a4a4d;
-  --rule: #d4d4d1;
-  --shade: #e4e4df;
+  --paper: #F5F5F5;
+  --ink: #121212;
+  --secondary: #404040;
+  --rule: #767676;
+  --shade: #E0E0E0;
 }
 :root[data-theme="dark"] {
-  --paper: #0f0f10;
-  --ink: #f4f4f5;
-  --secondary: #c4c4c8;
-  --rule: #38383b;
-  --shade: #242428;
+  --paper: #0F0F0F;
+  --ink: #F5F5F5;
+  --secondary: #C7C7C7;
+  --rule: #767676;
+  --shade: #242424;
 }
 * { box-sizing: border-box; }
 body {

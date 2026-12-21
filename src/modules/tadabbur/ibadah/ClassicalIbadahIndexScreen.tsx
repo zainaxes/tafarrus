@@ -1,27 +1,16 @@
 /**
- * Taffarus Tadabbur — Classical Ibadah Guide & Du'a Index Screen (Phase 5)
+ * Taffarus Tadabbur — Classical Ibadah Guide & Du'a Index Screen
  *
- * Unified viewport-fitted paginated index of all 17 canonical Hanafi Worship Guides
- * AND all 9 authentic Du'a & Azkar categories inside `ClassicalBookShell` + `OrnamentalBookFrame`:
- *  - Zero vertical scrollbars; 2 cols desktop / 1 col mobile
- *  - Universal deep search across guide titles, step instructions, Arabic Du'as,
- *    transliterations, and localized translations
- *  - Pre-translated 13-language headings via `useLocalizedTadabburData('ibadah')`
+ * Minimalist grouped card grid for Hanafi worship guides and Du'a collections.
  */
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   ClassicalBookShell,
-  ClassicalBottomPaginationBar,
   ClassicalIndexTopBar,
-  ClassicalPageTransition,
-  OrnamentalBookFrame,
-  useBookPageGestures,
-  useDynamicIndexPagination,
   useReaderTheme,
   type ClassicalIndexEntry,
-  type PageNavAction,
 } from '../classical-engine';
 import { useLocalizedTadabburData } from '../localized/useLocalizedTadabburData';
 import {
@@ -64,8 +53,16 @@ export function buildCompleteGuideRecords(packGuides: readonly GuideRecord[]): G
             rulingType: 'fard',
             heading: entry.title,
             instruction: {
-              en: `Canonical Hanafi rulings and practical steps for ${entry.title.en} (${v.summaryCounts.fard ? `${v.summaryCounts.fard} Fard` : ''}${v.summaryCounts.wajib ? `${v.summaryCounts.fard ? ', ' : ''}${v.summaryCounts.wajib} Wajib` : ''}${v.summaryCounts.sunnah ? `, ${v.summaryCounts.sunnah} Sunnah` : ''}).`,
-              ur: `${entry.title.ur} کے مستند حنفی احکام اور عملی مسنون طریقہ۔`,
+              en: [
+                v.summaryCounts.fard ? `${v.summaryCounts.fard} Fard` : '',
+                v.summaryCounts.wajib ? `${v.summaryCounts.wajib} Wajib` : '',
+                v.summaryCounts.sunnah ? `${v.summaryCounts.sunnah} Sunnah` : '',
+              ].filter(Boolean).join(' · '),
+              ur: [
+                v.summaryCounts.fard ? `${v.summaryCounts.fard} فرض` : '',
+                v.summaryCounts.wajib ? `${v.summaryCounts.wajib} واجب` : '',
+                v.summaryCounts.sunnah ? `${v.summaryCounts.sunnah} سنت` : '',
+              ].filter(Boolean).join(' · '),
             },
             clip: { startSec: 0, endSec: Math.max(30, v.video.durationSec) },
           },
@@ -93,7 +90,6 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
   const ibadah = useIbadahStore();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
 
   const guides = useMemo(
     () => buildCompleteGuideRecords(ibadah.pack.guides),
@@ -150,39 +146,35 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
     }));
   }, [isSearching, searchHits, sections]);
 
-  const pagination = useDynamicIndexPagination<IbadahIndexRow>({
-    items: wrappedEntries,
-    searchQuery: '',
-    filterKey: `ibadah::${language}::${searchQuery.trim()}`,
-    rowHeightPx: isSearching ? 76 : 66,
-    enableTwoColumnsOnDesktop: !isSearching,
-  });
-
-  const handleNextPage = useCallback(() => {
-    setTurnDirection('next');
-    pagination.nextPage();
-  }, [pagination]);
-
-  const handlePrevPage = useCallback(() => {
-    setTurnDirection('prev');
-    pagination.prevPage();
-  }, [pagination]);
-
-  const handleJumpPage = useCallback(
-    (p: number) => {
-      setTurnDirection(p >= pagination.currentPage ? 'next' : 'prev');
-      pagination.goToPage(p);
-    },
-    [pagination]
-  );
-
-  const gestures = useBookPageGestures({
-    readingDirection: dir,
-    onPrevPage: handlePrevPage,
-    onNextPage: handleNextPage,
-  });
-
-  const activeItems = pagination.currentPageData?.items ?? [];
+  const groupedSections = useMemo(() => {
+    const isRtlUi = dir === 'rtl';
+    if (isSearching) {
+      return [{ id: 'search', heading: isRtlUi ? 'نتائج' : 'Results', rows: wrappedEntries }];
+    }
+    const groups: Array<{ id: string; heading: string; rows: typeof wrappedEntries }> = [
+      { id: 'purification', heading: isRtlUi ? 'طہارت و وضو' : 'Purification & Ablution', rows: [] },
+      { id: 'obligatory', heading: isRtlUi ? 'فرض و واجب نمازیں' : 'Obligatory & Witr Prayers', rows: [] },
+      { id: 'sunnah', heading: isRtlUi ? 'نوافل و خصوصی نمازیں' : 'Sunnah & Special Prayers', rows: [] },
+      { id: 'duas', heading: isRtlUi ? 'دعائیں اور اذکار' : "Du'as & Azkar", rows: [] },
+    ];
+    for (const entry of wrappedEntries) {
+      const row = entry.data;
+      if (row.kind !== 'section') continue;
+      if (row.section.sectionType === 'dua_category') {
+        groups[3].rows.push(entry);
+        continue;
+      }
+      const key = `${row.section.sectionId} ${row.section.title}`.toLowerCase();
+      if (/wudu|ghusl|tayammum|tahar|purif|وضو|غسل|تیمم|طہارت/.test(key)) {
+        groups[0].rows.push(entry);
+      } else if (/fajr|dhuhr|zuhr|asr|maghrib|isha|witr|jumuah|jummah|فرض|واجب|وتر|فجر|ظہر|عصر|مغرب|عشاء|جمعہ/.test(key)) {
+        groups[1].rows.push(entry);
+      } else {
+        groups[2].rows.push(entry);
+      }
+    }
+    return groups.filter((g) => g.rows.length > 0);
+  }, [dir, isSearching, wrappedEntries]);
 
   return (
     <ClassicalBookShell
@@ -201,195 +193,182 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
             <span
               data-testid="ibadah-index-title-badge"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                height: 36,
-                paddingInline: 12,
-                borderRadius: 6,
-                border: '1px solid var(--paper-border-secondary)',
-                backgroundColor: 'var(--paper-surface)',
-                color: 'var(--paper-ink)',
-                fontSize: 13,
-                fontWeight: 600,
+                fontSize: 15,
+                fontWeight: 700,
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
                 whiteSpace: 'nowrap',
               }}
             >
-              <span>{dict.ibadah}</span>
-              <span
-                style={{
-                  fontSize: 11,
-                  color: 'var(--paper-ink-muted)',
-                  fontWeight: 500,
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
-                ({formatNumber(sections.length)})
-              </span>
+              {dict.ibadah}
             </span>
           }
         />
       }
-      bottomBar={
-        <ClassicalBottomPaginationBar
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          readingDirection={dir}
-          onPrevPage={handlePrevPage}
-          onNextPage={handleNextPage}
-          onGoToPage={handleJumpPage}
-          testId="ibadah-index-pagination"
-        />
-      }
+      bottomBar={null}
     >
-      <OrnamentalBookFrame
-        contentContainerRef={pagination.containerRef}
-        canvasTouchHandlers={gestures.touchHandlers}
-        readingDirection={dir}
-        testId="ibadah-index-frame"
-        headerStart={dict.ibadah}
-        headerEnd={
-          isSearching
-            ? formatNumber(searchHits.length)
-            : `${formatNumber(guides.length)} ${dict.guides} · ${formatNumber(duas.length)} ${dict.duas}`
-        }
+      <div
+        data-testid="ibadah-index-frame"
+        dir={dir}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          padding: '16px clamp(16px, 3vw, 28px) 36px',
+          boxSizing: 'border-box',
+        }}
       >
-        {activeItems.length === 0 ? (
-          <div
-            data-testid="ibadah-index-empty"
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--paper-ink-muted)',
-              fontSize: 14,
-            }}
-          >
-            {dict.noResults}
+        <div
+          style={{
+            maxWidth: 1160,
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 24,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 28,
+                fontWeight: 700,
+                letterSpacing: '-0.02em',
+                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+              }}
+            >
+              {dict.ibadah}
+            </h1>
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {isSearching
+                ? formatNumber(searchHits.length)
+                : formatNumber(guides.length + duas.length)}
+            </span>
           </div>
-        ) : (
-          <ClassicalPageTransition
-            pageKey={`ibadah-idx-${pagination.currentPage}-${searchQuery.trim()}`}
-            readingDirection={dir}
-            turnDirection={turnDirection}
-          >
-              <div
-                data-testid="ibadah-index-grid"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns:
-                    pagination.columns === 2 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
-                  columnGap: 20,
-                  rowGap: 8,
-                  alignContent: 'start',
-                }}
-              >
-                {activeItems.map((entry) => {
-                  const row = entry.data;
-                  const onClick = () => {
-                    if (row.kind === 'section') {
-                      onOpenSection(row.section.sectionType, row.section.sectionId);
-                    } else {
-                      onOpenSection(
-                        row.hit.sectionType,
-                        row.hit.sectionId,
-                        row.hit.focusItemId
-                      );
-                    }
-                  };
-                  return (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      data-testid={`ibadah-index-item-${entry.id}`}
-                      onClick={onClick}
-                      style={{
-                        width: '100%',
-                        minHeight: isSearching ? 68 : 58,
-                        padding: '8px 12px',
-                        borderRadius: 6,
-                        border: 'none',
-                        borderBottom: '1px solid var(--paper-border-secondary)',
-                        backgroundColor: 'transparent',
-                        color: 'var(--paper-ink)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 12,
-                        textAlign: 'start',
-                        fontFamily: 'inherit',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
-                        <span
+
+          {wrappedEntries.length === 0 ? (
+            <div
+              data-testid="ibadah-index-empty"
+              style={{
+                padding: '64px 0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--paper-ink-muted)',
+                fontSize: 14,
+              }}
+            >
+              {dict.noResults}
+            </div>
+          ) : (
+            <div data-testid="ibadah-index-grid" style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+              {groupedSections.map((group) => (
+                <section key={group.id} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <h2
+                    style={{
+                      margin: 0,
+                      fontSize: 17,
+                      fontWeight: 700,
+                      letterSpacing: '-0.015em',
+                      color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                    }}
+                  >
+                    {group.heading}
+                  </h2>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                      gap: 12,
+                    }}
+                  >
+                    {group.rows.map((entry) => {
+                      const row = entry.data;
+                      const onClick = () => {
+                        if (row.kind === 'section') {
+                          onOpenSection(row.section.sectionType, row.section.sectionId);
+                        } else {
+                          onOpenSection(
+                            row.hit.sectionType,
+                            row.hit.sectionId,
+                            row.hit.focusItemId
+                          );
+                        }
+                      };
+                      const countPill =
+                        row.kind === 'section' && row.section.sectionType === 'dua_category' && row.section.count > 0
+                          ? formatNumber(row.section.count)
+                          : null;
+                      return (
+                        <button
+                          key={entry.id}
+                          type="button"
+                          className="taffarus-surah-card"
+                          data-testid={`ibadah-index-item-${entry.id}`}
+                          onClick={onClick}
                           style={{
-                            width: 28,
-                            height: 28,
-                            borderRadius: 6,
-                            border: '1px solid var(--paper-border-secondary)',
-                            backgroundColor: 'var(--paper-surface)',
-                            color: 'var(--paper-accent)',
-                            fontSize: 12,
-                            fontWeight: 600,
-                            fontVariantNumeric: 'tabular-nums',
-                            display: 'inline-flex',
+                            width: '100%',
+                            padding: 16,
+                            borderRadius: 12,
+                            border: 'none',
+                            backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
+                            color: 'var(--taffarus-text-primary, #FFFFFF)',
+                            cursor: 'pointer',
+                            display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
+                            justifyContent: 'space-between',
+                            gap: 12,
+                            textAlign: 'start',
+                            fontFamily: 'inherit',
                           }}
                         >
-                          {formatNumber(entry.number ?? 1)}
-                        </span>
-                        <div style={{ minWidth: 0, flex: 1 }}>
                           <div
                             style={{
-                              fontSize: 14,
+                              fontSize: 15,
                               fontWeight: 600,
-                              color: 'var(--paper-ink)',
-                              whiteSpace: 'nowrap',
+                              color: 'var(--taffarus-text-heading, #FFFFFF)',
+                              minWidth: 0,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
                             }}
                           >
                             {entry.primaryTitle}
                           </div>
-                          {entry.secondaryTitle ? (
-                            <div
+                          {countPill ? (
+                            <span
                               style={{
                                 fontSize: 12,
-                                color: 'var(--paper-ink-muted)',
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                marginTop: 2,
+                                fontWeight: 600,
+                                color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                                backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
+                                padding: '3px 10px',
+                                borderRadius: 9999,
+                                fontVariantNumeric: 'tabular-nums',
+                                flexShrink: 0,
                               }}
                             >
-                              {entry.secondaryTitle}
-                            </div>
+                              {countPill}
+                            </span>
                           ) : null}
-                        </div>
-                      </div>
-                      {entry.metaText ? (
-                        <span
-                          style={{
-                            fontSize: 11,
-                            color: 'var(--paper-ink-muted)',
-                            flexShrink: 0,
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {entry.metaText}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-          </ClassicalPageTransition>
-        )}
-      </OrnamentalBookFrame>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </ClassicalBookShell>
   );
 };

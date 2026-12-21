@@ -106,7 +106,7 @@ async function checkModelCacheHint(): Promise<boolean> {
     if (typeof caches === 'undefined') return false;
     const cache = await caches.open(TILAWA_CACHE_NAME);
     const keys = await cache.keys();
-    return keys.some((req) => req.url.includes('model.onnx'));
+    return keys.some((req) => req.url.includes('tilawa-' + TILAWA_MODEL_SET + '-') && req.url.endsWith('/model.onnx'));
   } catch {
     return false;
   }

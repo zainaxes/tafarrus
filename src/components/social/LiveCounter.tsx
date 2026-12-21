@@ -70,7 +70,7 @@ export const LiveCounter = React.memo(function LiveCounter({
 
 const styles = StyleSheet.create({
   text: {
-    color: '#8E9696',
+    color: '#C7C7C7',
     fontSize: 12,
     fontWeight: '500',
     fontVariant: ['tabular-nums'],

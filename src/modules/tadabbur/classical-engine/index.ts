@@ -55,3 +55,9 @@ export {
   ClassicalContextPopover,
   type ClassicalContextPopoverProps,
 } from './ClassicalContextPopover';
+export {
+  FullScreenReaderShell,
+  FullScreenExpandIcon,
+  FullScreenMinimizeIcon,
+  type FullScreenReaderShellProps,
+} from './FullScreenReaderShell';

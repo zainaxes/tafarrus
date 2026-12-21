@@ -5,6 +5,7 @@ import {
   handleAdminTopicHubUpdate,
 } from './adminRoutes';
 import { handleTadabburPreflight, tadabburError } from './cors';
+import { handleTadabburNamesRequest } from '../../../worker/routes/tadabburNames';
 import { handleAeonRoute } from './aeonRoutes';
 import {
   handleHadithCanonicalById,
@@ -57,6 +58,11 @@ export async function handleTadabburWorkerRequest(
   const rawPathname = url.pathname;
   if (rawPathname !== '/api/tadabbur' && !rawPathname.startsWith('/api/tadabbur/')) {
     return null;
+  }
+
+  // The names handler also handles its own allowlisted preflight requests.
+  if (rawPathname.startsWith('/api/tadabbur/names/')) {
+    return handleTadabburNamesRequest(request, env);
   }
 
   // Handle strict CORS preflight

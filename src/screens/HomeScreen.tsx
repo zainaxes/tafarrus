@@ -26,6 +26,7 @@ import { EncoreCard } from '../components/encore/EncoreCard';
 import { HorizontalShelf } from '../components/encore/HorizontalShelf';
 import { RadioMixCard } from '../components/encore/RadioMixCard';
 import { TrendingNowShelf } from '../components/encore/TrendingNowShelf';
+import { formatMinimalProfileName, formatMinimalTitle, ONE_LINE_STYLE } from '../utils/minimalDisplay';
 import { BooksCategoryBrowseView, CategoryBrowseView } from '../components/CategoryBrowseView';
 import { observeShelfImpression, telemetryService } from '../services/telemetryService';
 import {
@@ -33,7 +34,7 @@ import {
   fetchTrendingNowFeed,
 } from '../services/recommendationService';
 import {
-  isExcludedScholar,
+  isDirectoryScholar,
   normalizeAuthorName,
   normalizeBookTitle,
   resolveScholarAvatar,
@@ -45,6 +46,7 @@ import { HOME_TADABBUR_MODULES } from '../utils/phase1ShellLogic';
 import { SmartArtwork } from '../components/SmartArtwork';
 import { getSnapshot, subscribe } from '../store/playbackProgressStore';
 import { formatDuration, formatPosition } from '../utils/formatDuration';
+import { SolarIcon, type SolarIconName } from '../components/icons/SolarIcons';
 
 const ObservedShelfSlot: React.FC<{
   track: Track;
@@ -79,9 +81,6 @@ interface RadioShelfItem {
   targetPath: string;
 }
 
-/**
- * Calm 5-pill Spotify-style top bar (sub-categories live in /search Browse All).
- */
 const PRIMARY_CHIPS = [
   { key: 'all', label: 'All', path: '/' },
   { key: 'quran', label: 'Quran', path: '/quran' },
@@ -224,29 +223,14 @@ const HomeResumeRow: React.FC<{
   const remSec = durSec > 0 ? Math.max(0, durSec - posSec) : 0;
   const pct = durSec > 0 ? Math.min(100, Math.max(0, (posSec / durSec) * 100)) : 0;
 
-  const sourceParts: string[] = [];
-  const pushUnique = (val?: string | null) => {
-    const clean = (val || '').trim();
-    if (!clean) return;
-    if (!sourceParts.some((p) => p.toLowerCase() === clean.toLowerCase())) {
-      sourceParts.push(clean);
-    }
-  };
-  pushUnique(track.reciter?.name);
-  pushUnique(track.album_or_collection || track.category?.name);
-  if (isDownloaded) {
-    pushUnique('Downloaded');
-  } else if (sourceLabel && sourceLabel !== 'Now Playing' && sourceLabel !== 'Saved session') {
-    pushUnique(sourceLabel);
-  }
-  const sourceText = sourceParts.join(' · ') || 'Saved recording';
-
-  const timingText =
-    durSec > 0
-      ? `${formatPosition(posSec)} of ${formatPosition(durSec)} · ${formatPosition(remSec)} left`
-      : posSec > 0
-      ? `At ${formatPosition(posSec)}`
-      : 'Ready to resume';
+  const shortTitle = formatMinimalTitle(track.title, track.reciter?.name, 44);
+  const shortReciter = formatMinimalProfileName(track.reciter?.name, 26);
+  const metaParts: string[] = [];
+  if (shortReciter) metaParts.push(shortReciter);
+  if (durSec > 0) metaParts.push(`${formatPosition(posSec)} / ${formatPosition(durSec)}`);
+  else if (posSec > 0) metaParts.push(formatPosition(posSec));
+  else if (isDownloaded) metaParts.push('Downloaded');
+  const sourceText = metaParts.join(' · ') || 'Saved recording';
 
   const readTarget = resolveSurahReadTarget(track);
   const showReadSurah = readTarget.label === 'Read Surah';
@@ -270,13 +254,15 @@ const HomeResumeRow: React.FC<{
         {heading}
       </h2>
       <div
+        className="taffarus-resume-card"
         style={{
           position: 'relative',
           overflow: 'hidden',
           borderRadius: 12,
+          maxWidth: 672,
           backgroundColor: LAWAIH_TOKENS.bgSurface,
-          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-          padding: isDesktop ? '14px 16px 16px' : '12px 14px 14px',
+          border: 'none',
+          padding: isDesktop ? '16px 18px 18px' : '14px 14px 16px',
           display: 'flex',
           flexWrap: isDesktop ? 'nowrap' : 'wrap',
           alignItems: 'center',
@@ -311,44 +297,24 @@ const HomeResumeRow: React.FC<{
                 fontWeight: 600,
                 lineHeight: 1.3,
                 cursor: 'pointer',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                maxWidth: '100%',
-                overflowWrap: 'anywhere',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
+                ...ONE_LINE_STYLE,
               }}
               title={track.title}
             >
-              <bdi style={{ unicodeBidi: 'isolate' }}>{track.title}</bdi>
+              <bdi style={{ unicodeBidi: 'isolate' }}>{shortTitle}</bdi>
             </button>
             <div
+              title={track.reciter?.name || sourceText}
               style={{
-                marginTop: 2,
-                color: LAWAIH_TOKENS.textSecondary,
+                ...TABULAR_NUMS_STYLE,
+                ...ONE_LINE_STYLE,
+                marginTop: 3,
+                color: LAWAIH_TOKENS.textSubdued,
                 fontSize: 13,
                 lineHeight: 1.35,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
               }}
             >
               <bdi style={{ unicodeBidi: 'isolate' }}>{sourceText}</bdi>
-            </div>
-            <div
-              style={{
-                ...TABULAR_NUMS_STYLE,
-                marginTop: 2,
-                color: LAWAIH_TOKENS.textSubdued,
-                fontSize: 12,
-                lineHeight: 1.35,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {timingText}
             </div>
           </div>
         </div>
@@ -357,16 +323,17 @@ const HomeResumeRow: React.FC<{
           {showReadSurah ? (
             <button
               type="button"
+              className="taffarus-chip"
               onClick={() => onNavigate(readTarget.path)}
               style={{
-                minHeight: 44,
-                padding: '0 14px',
+                minHeight: 38,
+                padding: '0 16px',
                 borderRadius: 9999,
-                backgroundColor: 'transparent',
-                border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                backgroundColor: LAWAIH_TOKENS.bgElevated,
+                border: 'none',
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: 500,
                 whiteSpace: 'nowrap',
                 cursor: 'pointer',
               }}
@@ -395,11 +362,11 @@ const HomeResumeRow: React.FC<{
               cursor: 'pointer',
             }}
           >
-            <Ionicons
+            <SolarIcon
               name={isPlaying ? 'pause' : 'play'}
+              weight="BoldDuotone"
               size={15}
               color="currentColor"
-              aria-hidden={true}
             />
             <span>{action}</span>
           </button>
@@ -455,8 +422,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     homeRecFeed,
     feedSeed,
     recordSeenHomeTracks,
+    loadHomeFeed,
     refreshHomeFeed,
   } = useLawaih();
+
+  useEffect(() => {
+    void loadHomeFeed();
+  }, [loadHomeFeed]);
 
   const [activePill, setActivePill] = useState<string>('all');
   const [refreshing, setRefreshing] = useState(false);
@@ -493,7 +465,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     return downloads.some((d) => d.trackId === resumeTrack.id);
   }, [downloads, resumeTrack]);
   const allReciters = useMemo(
-    () => (catalog?.reciters || []).filter((r) => !isExcludedScholar(r.name, r.slug)),
+    () => (catalog?.reciters || []).filter((r) => isDirectoryScholar(r)),
     [catalog?.reciters]
   );
   const allBooks = catalog?.books || [];
@@ -534,11 +506,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   }, [allTracks.length, feedSeed, catalog, onboarding.scholarIds, onboarding.languages]);
 
   const trendingNowTracks = useMemo(
-    () =>
-      apiTrendingTracks && apiTrendingTracks.length >= 12
-        ? apiTrendingTracks
-        : localTrendingTracks,
-    [apiTrendingTracks, localTrendingTracks]
+    () => (apiTrendingTracks && apiTrendingTracks.length >= 12
+        ? apiTrendingTracks : localTrendingTracks)
+      .filter(track => track.id !== (resumeTrack || starterTrack)?.id),
+    [apiTrendingTracks, localTrendingTracks, resumeTrack, starterTrack]
   );
 
   useEffect(() => {
@@ -605,7 +576,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     const renderedTrackIds = new Set<string>();
     const renderedTitleKeys = new Set<string>();
 
-    for (const tr of trendingNowTracks) {
+    const lead = resumeTrack || starterTrack;
+    for (const tr of lead ? [lead, ...trendingNowTracks] : trendingNowTracks) {
       renderedTrackIds.add(tr.id);
       renderedTitleKeys.add(normalizeTrackDedupeKey(tr));
     }
@@ -766,10 +738,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     onboarding.scholarIds,
     personalizedFeed,
     recentTrackIds,
+    resumeTrack,
+    starterTrack,
     trendingNowTracks,
   ]);
 
-  // Popular Series & Complete Quran (strict 1 per scholar/collection, diverse covers)
+  // Quran recitations and series (strict 1 per scholar/collection, diverse covers)
   const quranAndSeries = useMemo(() => {
     const map = new Map<
       string,
@@ -876,7 +850,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     return items.slice(0, 10);
   }, [allStreams, featuredReciters, tracksByReciter, bayanAndTrending]);
 
-  // Tab-filtered Home shelves (render cleanly on the exact same #141416 matte canvas)
+  // Tab-filtered Home shelves (render cleanly on the exact same #141414 matte canvas)
   const filteredTabShelves = useMemo(() => {
     const quranTracks = dedupeShelfTracks(
       allTracks.filter((t) => matchesCategoryHint(t, ['quran', 'tilawat', 'surah'])),
@@ -1038,7 +1012,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         ) : null}
 
-        {/* Sticky Top Category Strip (edge-to-edge on mobile, single row, never wraps) */}
+        <h1 style={{
+          margin: 0, paddingInline: hPad, paddingTop: isDesktop ? 24 : 16, paddingBottom: 12,
+          fontFamily: LAWAIH_TOKENS.fontSans,
+          fontSize: isDesktop ? 32 : 26,
+          fontWeight: 700,
+          lineHeight: 1.15,
+          letterSpacing: '-0.03em',
+          color: LAWAIH_TOKENS.textHeading,
+          position: 'relative',
+          zIndex: 1,
+        }}>Listen &amp; read</h1>
         <div
           className="encore-no-scrollbar"
           role="group"
@@ -1048,16 +1032,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             top: 0,
             zIndex: Z_INDEX.STICKY_SUBHEADER,
             backgroundColor: ENCORE.bgCanvas,
-            borderBottom: `1px solid ${ENCORE.borderSubtle}`,
-            paddingTop: isDesktop ? 12 : 8,
-            paddingBottom: isDesktop ? 12 : 10,
+            borderBottom: 'none',
+            paddingTop: 6,
+            paddingBottom: 12,
             paddingInlineStart: hPad,
             paddingInlineEnd: hPad,
             marginBottom: isDesktop ? 16 : 12,
             display: 'flex',
             flexWrap: width < 360 ? 'wrap' : 'nowrap',
             alignItems: 'center',
-            gap: width < 375 ? 3 : 6,
+            gap: 8,
             overflowX: 'auto',
           }}
         >
@@ -1069,24 +1053,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 type="button"
                 aria-pressed={active}
                 data-active={active ? 'true' : 'false'}
-                className="lawaih-home-pill"
+                className={active ? 'lawaih-home-pill' : 'lawaih-home-pill taffarus-chip'}
                 onClick={() => setActivePill(chip.key)}
                 style={{
-                  minHeight: 44,
-                  minWidth: 44,
-                  padding: isDesktop ? '0 14px' : width < 375 ? '0 5px' : '0 8px',
+                  minHeight: 34,
+                  padding: '6px 14px',
                   borderRadius: 9999,
-                  border: active
-                    ? `1px solid ${LAWAIH_TOKENS.textPrimary}`
-                    : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  backgroundColor: active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.bgSurface,
-                  color: active ? LAWAIH_TOKENS.bgVoid : LAWAIH_TOKENS.textPrimary,
+                  border: 'none',
+                  boxShadow: 'none',
+                  textDecoration: 'none',
+                  backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgElevated,
+                  color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
-                  fontWeight: 600,
+                  fontWeight: active ? 600 : 500,
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
                   cursor: 'pointer',
-                  transition: 'background-color 180ms ease, color 180ms ease, border-color 180ms ease',
+                  transition: 'background-color 150ms ease, color 150ms ease',
                 }}
               >
                 {chip.key === 'naats' && width < 480 ? 'Naats' : chip.label}
@@ -1121,9 +1104,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '10px 14px',
-                    borderRadius: 10,
+                    borderRadius: 12,
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    border: 'none',
                   }}
                 >
                   <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
@@ -1133,14 +1116,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   </span>
                   <button
                     type="button"
+                    className="taffarus-chip"
                     onClick={() => void handlePullRefresh()}
                     disabled={refreshing}
                     style={{
-                      minHeight: 44,
-                      padding: '0 12px',
+                      minHeight: 36,
+                      padding: '0 14px',
                       borderRadius: 9999,
-                      border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
-                      backgroundColor: 'transparent',
+                      border: 'none',
+                      backgroundColor: LAWAIH_TOKENS.bgElevated,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 12,
                       fontWeight: 600,
@@ -1172,113 +1156,42 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <section
                   aria-label="Start here"
                   data-testid="home-starter-card"
-                  style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+                  style={{
+                    position: 'relative', overflow: 'hidden', isolation: 'isolate', borderRadius: 12,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    color: LAWAIH_TOKENS.textPrimary,
+                    border: 'none',
+                    padding: isDesktop ? '28px 32px' : '22px 18px',
+                  }}
                 >
-                  <h2
-                    style={{
-                      margin: 0,
-                      color: LAWAIH_TOKENS.textHeading,
-                      fontSize: isDesktop ? 20 : 18,
-                      fontWeight: 600,
-                      letterSpacing: '-0.02em',
-                      lineHeight: 1.25,
-                    }}
-                  >
+                  <img alt="" src={resolveSurahReadTarget(starterTrack).label === 'Read Surah'
+                    ? '/categories/quran-tilawat.webp' : '/categories/madinah-courtyard.webp'}
+                    style={{ position: 'absolute', insetBlock: 0, right: 0, height: '100%',
+                      width: isDesktop ? '45%' : '58%', objectFit: 'cover', objectPosition: '50% 55%', zIndex: -2 }} />
+                  <div aria-hidden="true" style={{
+                    position: 'absolute', inset: 0, zIndex: -1,
+                    background: isDesktop
+                      ? `linear-gradient(90deg, ${LAWAIH_TOKENS.bgSurface} 55%, color-mix(in srgb, ${LAWAIH_TOKENS.bgSurface} 75%, transparent) 64%, transparent 87%)`
+                      : `linear-gradient(90deg, ${LAWAIH_TOKENS.bgSurface} 42%, color-mix(in srgb, ${LAWAIH_TOKENS.bgSurface} 85%, transparent) 62%, color-mix(in srgb, ${LAWAIH_TOKENS.bgSurface} 18%, transparent))`,
+                  }} />
+                  <h2 style={{ fontSize: 12, margin: 0, color: LAWAIH_TOKENS.textSecondary, fontWeight: 600, letterSpacing: '.04em' }}>
                     Start here
                   </h2>
-                  <div
-                    style={{
-                      borderRadius: 12,
-                      backgroundColor: LAWAIH_TOKENS.bgSurface,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                      padding: isDesktop ? '14px 16px' : '12px 14px',
-                      display: 'flex',
-                      flexWrap: isDesktop ? 'nowrap' : 'wrap',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 12,
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 12,
-                        minWidth: 0,
-                        flex: isDesktop ? '1 1 220px' : '1 1 100%',
-                      }}
-                    >
-                      <SmartArtwork
-                        uri={starterTrack.cover_url}
-                        scholarAvatarUri={starterTrack.reciter?.avatar_url}
-                        seedId={starterTrack.id}
-                        variant="track"
-                        title={starterTrack.title}
-                        subtitle={starterTrack.reciter?.name}
-                        categoryHint={starterTrack.category?.slug || starterTrack.category_slug}
-                        size={56}
-                        borderRadius={8}
-                      />
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onNavigate(`/track/${encodeURIComponent(starterTrack.id)}`)
-                          }
-                          style={{
-                            background: 'transparent',
-                            border: 'none',
-                            padding: 0,
-                            margin: 0,
-                            textAlign: 'left',
-                            color: LAWAIH_TOKENS.textPrimary,
-                            fontSize: 15,
-                            fontWeight: 600,
-                            lineHeight: 1.3,
-                            cursor: 'pointer',
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical',
-                            maxWidth: '100%',
-                            overflowWrap: 'anywhere',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                          title={starterTrack.title}
-                        >
-                          <bdi style={{ unicodeBidi: 'isolate' }}>{starterTrack.title}</bdi>
-                        </button>
-                        <div
-                          style={{
-                            ...TABULAR_NUMS_STYLE,
-                            marginTop: 3,
-                            color: LAWAIH_TOKENS.textSecondary,
-                            fontSize: 13,
-                            lineHeight: 1.35,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical',
-                            overflowWrap: 'anywhere',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          <bdi style={{ unicodeBidi: 'isolate' }}>
-                            {[
-                              starterTrack.reciter?.name,
-                              starterTrack.duration_sec > 0
-                                ? formatDuration(starterTrack.duration_sec, false)
-                                : null,
-                              !starterTrack.reciter?.name ? starterTrack.category?.name : null,
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </bdi>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                  <button type="button" onClick={() => onNavigate('/track/' + encodeURIComponent(starterTrack.id))}
+                    title={starterTrack.title} style={{
+                      background: 'none', color: LAWAIH_TOKENS.textHeading, border: 0, textAlign: 'start', padding: 0,
+                      margin: '8px 0 4px', cursor: 'pointer', ...ONE_LINE_STYLE,
+                      maxWidth: isDesktop ? '62%' : '82%', fontFamily: "Georgia, 'Noto Naskh Arabic', serif",
+                      fontSize: 'clamp(22px, 2.8vw, 36px)', lineHeight: 1.25,
+                    }}>
+                    <bdi>{formatMinimalTitle(starterTrack.title, starterTrack.reciter?.name, 42)}</bdi>
+                  </button>
+                  <div style={{ ...TABULAR_NUMS_STYLE, ...ONE_LINE_STYLE, lineHeight: 1.5, color: LAWAIH_TOKENS.textSecondary, fontSize: 14, maxWidth: isDesktop ? '62%' : '83%' }}>
+                    <bdi>{[formatMinimalProfileName(starterTrack.reciter?.name || starterTrack.category?.name, 26),
+                      starterTrack.duration_sec > 0 && formatDuration(starterTrack.duration_sec, false)]
+                      .filter(Boolean).join(' · ')}</bdi>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 20 }}>
                       <button
                         type="button"
                         data-testid="home-starter-listen"
@@ -1291,7 +1204,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         style={{
                           minHeight: 44,
                           padding: '0 18px',
-                          borderRadius: 9999,
+                          borderRadius: 6,
                           border: 'none',
                           backgroundColor: LAWAIH_TOKENS.textPrimary,
                           color: LAWAIH_TOKENS.bgVoid,
@@ -1325,21 +1238,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         data-testid="home-starter-read"
                         onClick={() => onNavigate(resolveSurahReadTarget(starterTrack).path)}
                         style={{
-                          minHeight: 44,
-                          padding: '0 16px',
+                          minHeight: 40,
+                          padding: '0 18px',
                           borderRadius: 9999,
-                          backgroundColor: 'transparent',
-                          border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                          backgroundColor: LAWAIH_TOKENS.bgElevated,
+                          border: 'none',
                           color: LAWAIH_TOKENS.textPrimary,
                           fontSize: 13,
-                          fontWeight: 600,
+                          fontWeight: 500,
+                          display: 'inline-flex',
+                          alignItems: 'center',
                           whiteSpace: 'nowrap',
                           cursor: 'pointer',
                         }}
                       >
                         {resolveSurahReadTarget(starterTrack).label}
                       </button>
-                    </div>
                   </div>
                 </section>
               ) : null}
@@ -1386,7 +1300,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   style={{
                     borderRadius: 12,
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    border: 'none',
                     padding: isDesktop ? '20px 22px' : '16px 16px',
                     display: 'flex',
                     flexDirection: 'column',
@@ -1445,8 +1359,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                           minHeight: 44,
                           padding: '0 16px',
                           borderRadius: 9999,
-                          backgroundColor: 'transparent',
-                          border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                          backgroundColor: '#1F1F1F',
+                          border: 'none',
                           color: LAWAIH_TOKENS.textPrimary,
                           fontSize: 13,
                           fontWeight: 600,
@@ -1463,8 +1377,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         minHeight: 44,
                         padding: '0 16px',
                         borderRadius: 9999,
-                        backgroundColor: 'transparent',
-                        border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                        backgroundColor: '#1F1F1F',
+                        border: 'none',
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 13,
                         fontWeight: 600,
@@ -1676,10 +1590,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </HorizontalShelf>
               ) : null}
 
-              {/* 8. Popular Series & Complete Quran */}
+              {/* 8. Quran recitations and series */}
               {quranAndSeries.length >= minShelfItems ? (
                 <HorizontalShelf
-                  title="Popular series & complete Quran"
+                  title="Quran recitations and series"
                   onShowAll={() => onNavigate('/quran')}
                 >
                   {quranAndSeries.map((col) => {
@@ -1846,67 +1760,105 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     boxSizing: 'border-box',
                   }}
                 >
-                  {HOME_TADABBUR_MODULES.map((mod) => (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      data-testid={`home-tadabbur-card-${mod.id}`}
-                      onClick={() => onNavigate(mod.path)}
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'flex-start',
-                        justifyContent: 'center',
-                        gap: 4,
-                        minHeight: isDesktop ? 98 : 88,
-                        padding: isDesktop ? '14px 16px' : '12px 13px',
-                        borderRadius: 12,
-                        backgroundColor: LAWAIH_TOKENS.bgSurface,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                        cursor: 'pointer',
-                        textAlign: 'left',
-                        minWidth: 0,
-                        width: '100%',
-                        boxSizing: 'border-box',
-                        transition: 'background-color 120ms ease, border-color 120ms ease',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurfaceHover;
-                        e.currentTarget.style.borderColor = LAWAIH_TOKENS.borderHover;
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurface;
-                        e.currentTarget.style.borderColor = LAWAIH_TOKENS.borderSubtle;
-                      }}
-                    >
-                      <span
+                  {HOME_TADABBUR_MODULES.map((mod, idx) => {
+                    const iconMap: Record<string, SolarIconName> = {
+                      quran: 'book-bookmark',
+                      ahadith: 'document',
+                      hadith: 'document',
+                      fiqh: 'layers',
+                      masail: 'layers',
+                      ibadah: 'clock',
+                      names: 'star',
+                      books: 'book',
+                    };
+                    const jewelTones = [
+                      '#142620',
+                      '#26181A',
+                      '#16202E',
+                      '#251F15',
+                      '#1E192B',
+                      '#1A2326',
+                    ];
+                    const tileBg = jewelTones[idx % jewelTones.length];
+                    const modIcon: SolarIconName = iconMap[mod.id] || 'book';
+                    return (
+                      <button
+                        key={mod.id}
+                        type="button"
+                        data-testid={`home-tadabbur-card-${mod.id}`}
+                        onClick={() => onNavigate(mod.path)}
                         style={{
-                          color: LAWAIH_TOKENS.textPrimary,
-                          fontSize: 14,
-                          fontWeight: 600,
-                          letterSpacing: '-0.015em',
-                          whiteSpace: 'nowrap',
+                          position: 'relative',
                           overflow: 'hidden',
-                          textOverflow: 'ellipsis',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'flex-start',
+                          justifyContent: 'flex-start',
+                          gap: 4,
+                          height: 96,
+                          padding: 16,
+                          borderRadius: 12,
+                          backgroundColor: tileBg,
+                          border: 'none',
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                          minWidth: 0,
                           width: '100%',
+                          boxSizing: 'border-box',
+                          transition: 'filter 160ms ease, transform 160ms ease',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.filter = 'brightness(1.14)';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.filter = 'none';
                         }}
                       >
-                        {mod.title}
-                      </span>
-                      <span
-                        style={{
-                          color: LAWAIH_TOKENS.textSubdued,
-                          fontSize: 12,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          width: '100%',
-                        }}
-                      >
-                        {mod.subtitle}
-                      </span>
-                    </button>
-                  ))}
+                        <div style={{ position: 'relative', zIndex: 1, width: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                          <span
+                            style={{
+                              color: '#FFFFFF',
+                              fontSize: 15,
+                              fontWeight: 700,
+                              letterSpacing: '-0.015em',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              width: '100%',
+                            }}
+                          >
+                            {mod.title}
+                          </span>
+                          <span
+                            style={{
+                              color: '#B3B3B3',
+                              fontSize: 12,
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              width: '100%',
+                            }}
+                          >
+                            {mod.subtitle}
+                          </span>
+                        </div>
+                        <SolarIcon
+                          name={modIcon}
+                          weight="BoldDuotone"
+                          size={64}
+                          color="#FFFFFF"
+                          style={{
+                            position: 'absolute',
+                            right: -8,
+                            bottom: -10,
+                            opacity: 0.2,
+                            transform: 'rotate(-10deg)',
+                            pointerEvents: 'none',
+                          }}
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             </>

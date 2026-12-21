@@ -2,11 +2,11 @@
  * Taffarus Creator Studio — Unslopped Monochrome Design System (Dark & Light)
  *
  * Strictly enforces:
- *  - Dark default: #0A0B0C canvas, #141416 surface 1, #1C1D20 surface 2, #242528 hover,
- *    1px solid rgba(255,255,255,0.08) borders, #E5E5E7 primary, #8E9696 secondary, #636A6A muted.
- *  - Light: #F4F4F5 canvas, #FAFAFA surface, 1px solid rgba(0,0,0,0.08) borders,
- *    #141416 primary, #52525B secondary.
- *  - Accent restraint: Deep Ceramic Teal #348888 ONLY for active nav rail indicator,
+ *  - Dark default: #0B0B0B canvas, #141414 surface 1, #1D1D1D surface 2, #252525 hover,
+ *    1px solid rgba(255,255,255,0.08) borders, #E5E5E5 primary, #949494 secondary, #696969 muted.
+ *  - Light: #F4F4F4 canvas, #FAFAFA surface, 1px solid rgba(0,0,0,0.08) borders,
+ *    #141414 primary, #535353 secondary.
+ *  - Accent restraint: Deep Ceramic Teal #767676 ONLY for active nav rail indicator,
  *    live pulse dot, primary chart series line, and primary CTA button.
  *  - Tabular numerals on every numeric cell; dir="auto" + line-height 2.2 on Arabic/Urdu.
  */
@@ -36,40 +36,40 @@ export interface StudioPalette {
 
 export const STUDIO_DARK: StudioPalette = {
   mode: 'dark',
-  canvas: '#0A0B0C',
-  surface1: '#141416',
-  surface2: '#1C1D20',
-  hover: '#242528',
+  canvas: '#0C0C0F',
+  surface1: '#151518',
+  surface2: '#1D1D22',
+  hover: '#26262D',
   border: 'rgba(255, 255, 255, 0.08)',
   borderStrong: 'rgba(255, 255, 255, 0.16)',
-  textPrimary: '#E5E5E7',
-  textSecondary: '#8E9696',
-  textMuted: '#636A6A',
-  accent: '#348888',
-  accentOn: '#FFFFFF',
-  positive: '#4ADE80',
-  negative: '#F87171',
-  chartGrid: 'rgba(255, 255, 255, 0.06)',
-  chartCompare: '#636A6A',
+  textPrimary: '#F5F5F7',
+  textSecondary: '#A1A1AA',
+  textMuted: '#71717A',
+  accent: '#FFFFFF',
+  accentOn: '#0C0C0F',
+  positive: '#E4E4E7',
+  negative: '#A1A1AA',
+  chartGrid: 'rgba(255, 255, 255, 0.07)',
+  chartCompare: '#71717A',
 };
 
 export const STUDIO_LIGHT: StudioPalette = {
   mode: 'light',
-  canvas: '#F4F4F5',
-  surface1: '#FAFAFA',
-  surface2: '#EFEFF1',
-  hover: '#E4E4E7',
+  canvas: '#F6F7F9',
+  surface1: '#FFFFFF',
+  surface2: '#F0F1F4',
+  hover: '#E6E8ED',
   border: 'rgba(0, 0, 0, 0.08)',
-  borderStrong: 'rgba(0, 0, 0, 0.16)',
-  textPrimary: '#141416',
+  borderStrong: 'rgba(0, 0, 0, 0.15)',
+  textPrimary: '#111114',
   textSecondary: '#52525B',
   textMuted: '#71717A',
-  accent: '#348888',
+  accent: '#111114',
   accentOn: '#FFFFFF',
-  positive: '#16A34A',
-  negative: '#DC2626',
+  positive: '#18181B',
+  negative: '#52525B',
   chartGrid: 'rgba(0, 0, 0, 0.07)',
-  chartCompare: '#A1A1AA',
+  chartCompare: '#71717A',
 };
 
 export function getStudioPalette(mode: StudioThemeMode): StudioPalette {

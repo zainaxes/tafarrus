@@ -173,6 +173,9 @@ export function validatePlaybackStatePayload(body) {
  * Dispatches all `/api/v1/me/*` and `/api/v1/account` routes.
  */
 export async function handleLibraryV1Route(request, env, pathname, url) {
+  if (pathname==='/api/v1/account' && env.DATABASE_PRIMARY==='aeon') {
+    return v1Json(request,{ok:false,error:'Account removal unavailable during database migration'},503);
+  }
   // DELETE /api/v1/account — App Store & Play Store compliant permanent deletion
   if (pathname === '/api/v1/account') {
     if (request.method !== 'DELETE') {
@@ -235,6 +238,7 @@ export async function handleLibraryV1Route(request, env, pathname, url) {
   const auth = await requireAuth(request, env);
   if (!auth.ok) return auth.response;
   const userId = auth.user.id;
+  if (env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_SUBJECT:userId};
 
   // GET /api/v1/me/profile
   if (pathname === '/api/v1/me/profile') {

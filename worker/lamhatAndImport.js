@@ -1,3 +1,4 @@
+import { databaseFetch } from './aeonRest.js';
 /**
  * Taffarus Phase 2 — "Lamhat" Vertical Clips Flywheel & Zero-Friction Spotify/YouTube Importer
  * Cloudflare Worker Module (`worker/lamhatAndImport.js`)
@@ -96,7 +97,7 @@ async function sbFetch(env, pathAndQuery, { method = 'GET', body = null, useServ
   };
   if (prefer) headers.Prefer = prefer;
   try {
-    const res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
+    const res = await databaseFetch(env, `${url}/rest/v1/${pathAndQuery}`, {
       method,
       headers,
       body: body !== null ? JSON.stringify(body) : undefined,

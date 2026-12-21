@@ -1,3 +1,4 @@
+import { databaseFetch } from './aeonRest.js';
 /**
  * Taffarus Phase 3 — Social Lock-In, Viral Sharing & Creator Studio Routes
  * Cloudflare Worker Module (`worker/socialRoutes.js`)
@@ -64,7 +65,7 @@ async function sbFetch(env, pathAndQuery, { method = 'GET', body = null, useServ
   };
   if (prefer) headers.Prefer = prefer;
   try {
-    const res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
+    const res = await databaseFetch(env, `${url}/rest/v1/${pathAndQuery}`, {
       method,
       headers,
       body: body !== null ? JSON.stringify(body) : undefined,
@@ -623,7 +624,8 @@ export async function handleCreatorStudioApi(request, env, pathname) {
       return p3Json({ error: authz.error || 'Unauthorized' }, authz.status);
     }
 
-    const res = await sbFetch(env, 'rpc/get_creator_diagnostics', {
+    const rpcEnv = env.DATABASE_PRIMARY === 'aeon' ? { ...env, AEON_RPC_USER: authz.userId } : env;
+    const res = await sbFetch(rpcEnv, 'rpc/get_creator_diagnostics', {
       method: 'POST',
       body: { p_scholar_id: scholarId },
       useService: Boolean(env.SUPABASE_SERVICE_ROLE_KEY),

@@ -109,7 +109,7 @@
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background-color: #F4F4F5;
+  background-color: #F5F5F5;
   flex-shrink: 0;
   animation: taffarusBufferDotPulse 1.6s ease-in-out infinite;
 }

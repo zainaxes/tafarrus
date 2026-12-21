@@ -19,210 +19,210 @@ type RawParentTuple = [
 ];
 
 const RAW_TAXONOMY_30X5: ReadonlyArray<RawParentTuple> = [
-  ['wudu-and-ablution', 'Wudu & Ablution', 'وضو اور طہارت', '#38BDF8', true, [
+  ['wudu-and-ablution', 'Wudu & Ablution', 'وضو اور طہارت', '#A5A5A5', true, [
     ['wudu-faraid-and-sunan', 'Faraid & Sunan of Wudu', 'وضو کے فرائض اور سنتیں'],
     ['wudu-nullifiers-and-bleeding', 'Nullifiers, Bleeding & Discharge', 'نواقضِ وضو، خون اور رطوبت'],
     ['wudu-sleep-and-laughter', 'Sleep, Fainting & Laughter', 'نیند، بے ہوشی اور قہقہہ'],
     ['wudu-mazoor-excused-person', "Rulings of the Excused (Ma'zoor)", 'شرعی معذور کے احکام'],
     ['wudu-barriers-cosmetics-water', 'Barriers, Nail Polish & Water Types', 'مانع اشیاء، نیل پالش اور پانی کی اقسام'],
   ]],
-  ['ghusl-and-ritual-bath', 'Ghusl & Ritual Bath', 'غسل کے مسائل', '#0EA5E9', false, [
+  ['ghusl-and-ritual-bath', 'Ghusl & Ritual Bath', 'غسل کے مسائل', '#8A8A8A', false, [
     ['ghusl-causes-and-obligation', 'Causes Requiring Ghusl', 'غسل واجب ہونے کے اسباب'],
     ['ghusl-faraid-and-method', 'Faraid & Complete Method', 'غسل کے فرائض اور مسنون طریقہ'],
     ['ghusl-mouth-nose-hair-braids', 'Mouth, Nose, Hair & Fillings', 'کلی، ناک، بال اور دانتوں کی بھرائی'],
     ['ghusl-sunnah-and-recommended', 'Sunnah & Recommended Baths', 'مسنون اور مستحب غسل'],
     ['ghusl-janabah-restrictions', 'Acts Prohibited in Janabah', 'جنابت کی حالت میں ممنوع اعمال'],
   ]],
-  ['tayammum-and-masah', 'Tayammum & Masah', 'تیمم اور مسح', '#14B8A6', false, [
+  ['tayammum-and-masah', 'Tayammum & Masah', 'تیمم اور مسح', '#949494', false, [
     ['tayammum-valid-excuses', 'Valid Excuses for Tayammum', 'تیمم کے شرعی اعذار'],
     ['tayammum-surfaces-and-method', 'Permissible Surfaces & Method', 'تیمم کی جائز چیزیں اور طریقہ'],
     ['masah-on-khuffain-socks', 'Masah on Khuffain & Socks', 'موزوں اور جرابوں پر مسح'],
     ['masah-on-bandages-wounds', 'Masah on Bandages & Casts', 'پٹی، پلاسٹر اور زخم پر مسح'],
     ['tayammum-and-masah-nullifiers', 'Nullifiers & Duration Limits', 'تیمم اور مسح توڑنے والی چیزیں'],
   ]],
-  ['najasat-and-purification', 'Impurities & Purification', 'نجاست اور پاکی', '#2DD4BF', false, [
+  ['najasat-and-purification', 'Impurities & Purification', 'نجاست اور پاکی', '#AFAFAF', false, [
     ['najasat-heavy-and-light', 'Heavy vs. Light Impurities', 'نجاستِ غلیظہ اور خفیفہ'],
     ['najasat-excused-amounts', 'Excused Amounts (Dirham Rule)', 'معاف شدہ مقدارِ نجاست'],
     ['purifying-clothes-and-carpets', 'Washing Clothes, Carpets & Machines', 'کپڑوں، قالین اور واشنگ مشین سے پاکی'],
     ['istinja-and-restroom-etiquette', 'Istinja & Restroom Etiquette', 'استنجا اور بیت الخلا کے آداب'],
     ['animals-saliva-and-wells', 'Animals, Saliva & Leftover Water', 'جانوروں کا جھوٹا اور کنویں کے احکام'],
   ]],
-  ['womens-purity', "Women's Purity", 'حیض، نفاس اور استحاضہ', '#EC4899', true, [
+  ['womens-purity', "Women's Purity", 'حیض، نفاس اور استحاضہ', '#717171', true, [
     ['hayd-duration-and-habit', 'Hayd Duration & Monthly Habit', 'حیض کی مدت اور عادت کے مسائل'],
     ['istihadah-irregular-bleeding', 'Istihadah & Irregular Spotting', 'استحاضہ اور غیر معمولی خون'],
     ['nifas-postnatal-bleeding', 'Nifas (Postnatal Bleeding)', 'نفاس کے احکام اور مدت'],
     ['worship-during-hayd-and-nifas', 'Salah, Fasting & Quran During Hayd', 'حیض و نفاس میں نماز، روزہ اور تلاوت'],
     ['purity-signs-and-pregnancy', 'Signs of Purity, Spotting & Pregnancy', 'پاکی کی علامت اور دورانِ حمل مسائل'],
   ]],
-  ['adhan-and-prayer-times', 'Adhan & Prayer Times', 'اذان اور اوقاتِ نماز', '#818CF8', false, [
+  ['adhan-and-prayer-times', 'Adhan & Prayer Times', 'اذان اور اوقاتِ نماز', '#919191', false, [
     ['five-daily-prayer-windows', 'Start & End Times of Five Prayers', 'پانچوں نمازوں کے اوقات'],
     ['makruh-and-prohibited-times', 'Prohibited & Disliked Prayer Times', 'ممنوع اور مکروہ اوقات'],
     ['adhan-words-and-conditions', "Adhan Words, Mu'adhdhin & Etiquette", 'اذان کے کلمات اور شرائط'],
     ['iqamah-and-answering-adhan', 'Iqamah & Responding to Adhan', 'اقامت اور اذان کا جواب'],
     ['high-latitude-and-timetables', 'High Latitudes & Prayer Timetables', 'قطبی علاقے اور اوقاتِ نماز کے نقشے'],
   ]],
-  ['salah-essentials', 'Salah Essentials & Postures', 'شرائط و فرائضِ نماز', '#6366F1', false, [
+  ['salah-essentials', 'Salah Essentials & Postures', 'شرائط و فرائضِ نماز', '#6F6F6F', false, [
     ['salah-preconditions-qiblah-satr', 'Conditions, Qiblah & Covering Awrah', 'شرائطِ نماز، قبلہ اور سترِ عورت'],
     ['salah-niyyah-and-takbir', 'Niyyah & Takbir Tahrimah', 'نیت اور تکبیرِ تحریمہ'],
     ['qiyam-qiraat-and-surahs', 'Qiyam, Fatihah & Recitation', 'قیام، قراءت اور سورت ملانا'],
     ['ruku-sujood-and-jalsah', 'Ruku, Sujood & Sitting Postures', 'رکوع، سجود اور قعدہ کے احکام'],
     ['tashahhud-durood-and-salam', 'Tashahhud, Durood & Closing Salam', 'تشہد، درود، دعا اور سلام'],
   ]],
-  ['salah-breakers-and-sajdah-sahw', 'Salah Breakers & Sajdah Sahw', 'مفسداتِ نماز اور سجدۂ سہو', '#A855F7', true, [
+  ['salah-breakers-and-sajdah-sahw', 'Salah Breakers & Sajdah Sahw', 'مفسداتِ نماز اور سجدۂ سہو', '#727272', true, [
     ['mufsidat-actions-that-break-salah', 'Actions & Speech Breaking Salah', 'نماز توڑنے والے اعمال اور کلام'],
     ['recitation-mistakes-zallat-ul-qari', 'Recitation Mistakes (Zallat-ul-Qari)', 'قراءت کی غلطیاں اور زلت القاری'],
     ['makruhat-disliked-acts-in-salah', 'Makruh Acts Inside Salah', 'مکروہاتِ نماز اور سترہ'],
     ['sajdah-sahw-causes-and-method', 'Sajdah Sahw Causes & Exact Method', 'سجدۂ سہو کے اسباب اور طریقہ'],
     ['doubt-in-rakaat-and-hadath', "Doubt in Raka'at & Losing Wudu", 'رکعتوں میں شک اور دورانِ نماز حدث'],
   ]],
-  ['congregational-and-jummah', "Jama'ah, Jummah & Eid", 'جماعت، جمعہ اور عیدین', '#8B5CF6', false, [
+  ['congregational-and-jummah', "Jama'ah, Jummah & Eid", 'جماعت، جمعہ اور عیدین', '#717171', false, [
     ['imamat-conditions-and-rows', 'Conditions of Imamat & Rows', 'امامت کی شرائط اور صف بندی'],
     ['masbooq-latecomer-rulings', 'Joining Late (Masbooq & Lahiq)', 'مسبوق اور لاحق کے احکام'],
     ['jummah-conditions-and-khutbah', 'Jummah Conditions & Khutbah', 'جمعہ کی شرائط اور خطبہ کے احکام'],
     ['eid-salah-and-takbirat', 'Eid Salah & Takbirat-e-Tashriq', 'نمازِ عیدین اور تکبیراتِ تشریق'],
     ['loudspeaker-and-jamaat-excuses', "Excuse from Jama'ah & Microphones", 'جماعت ترک کرنے کے اعذار اور مائیک'],
   ]],
-  ['traveler-sick-and-qada-salah', 'Traveler, Sick & Qada Salah', 'مسافر، مریض اور قضا نماز', '#60A5FA', false, [
+  ['traveler-sick-and-qada-salah', 'Traveler, Sick & Qada Salah', 'مسافر، مریض اور قضا نماز', '#9C9C9C', false, [
     ['safar-distance-and-qasr', 'Travel Distance (Safar) & Qasr', 'شرعی مسافت اور قصرِ نماز'],
     ['watan-asli-and-iqamah', 'Homeland (Watan Asli) & 15-Day Stay', 'وطنِ اصلی اور وطنِ اقامت'],
     ['praying-on-planes-trains-cars', 'Salah on Planes, Trains & Vehicles', 'ہوائی جہاز، ٹرین اور گاڑی میں نماز'],
     ['salah-sitting-chair-and-illness', 'Praying Sitting, on a Chair or Lying', 'بیماری میں بیٹھ کر یا کرسی پر نماز'],
     ['qada-missed-prayers-and-tartib', 'Qada Prayers, Tartib & Qada-e-Umri', 'قضا نماز، ترتیب اور قضائے عمری'],
   ]],
-  ['witr-sunnah-and-nafl', 'Witr, Sunnah & Nafl Prayers', 'وتر، سنن اور نوافل', '#34D399', false, [
+  ['witr-sunnah-and-nafl', 'Witr, Sunnah & Nafl Prayers', 'وتر، سنن اور نوافل', '#ADADAD', false, [
     ['witr-and-dua-qunoot', 'Witr Prayer & Dua-e-Qunoot', 'نمازِ وتر اور دعائے قنوت'],
     ['sunnah-muakkadah-and-ghayr', "Sunnah Mu'akkadah & Non-Emphasized", 'سننِ مؤکدہ اور غیر مؤکدہ'],
     ['taraweeh-and-tahajjud', 'Taraweeh, Tahajjud & Ishraq', 'تراویح، تہجد، اشراق اور چاشت'],
     ['sajdah-tilawah-and-shukr', 'Sajdah Tilawah & Sajdah Shukr', 'سجدۂ تلاوت اور سجدۂ شکر'],
     ['istikhara-hajah-and-eclipse', 'Istikhara, Hajah, Tasbih & Eclipse', 'استخارہ، حاجت، صلوٰۃ التسبیح اور کسوف'],
   ]],
-  ['janazah-and-burial', 'Janazah, Death & Burial', 'جنازہ، تدفین اور تعزیت', '#94A3B8', false, [
+  ['janazah-and-burial', 'Janazah, Death & Burial', 'جنازہ، تدفین اور تعزیت', '#A1A1A1', false, [
     ['near-death-talqin-and-ghusl', 'Near-Death Etiquette, Ghusl & Kafan', 'نزع، غسلِ میت اور کفن کے احکام'],
     ['janazah-prayer-method-and-duas', 'Janazah Prayer Method & Conditions', 'نمازِ جنازہ کا طریقہ اور شرائط'],
     ['burial-grave-and-condolence', "Burial, Grave Rules & Ta'ziyah", 'تدفین، قبر کے احکام اور تعزیت'],
     ['isal-e-sawab-and-visiting-graves', 'Isal-e-Sawab & Visiting Graves', 'ایصالِ ثواب اور زیارتِ قبور'],
     ['martyr-stillborn-and-fidyah', 'Shahid, Stillborn & Fidyah of Missed Acts', 'شہید، سقط اور فدیۂ صوم و صلوٰۃ'],
   ]],
-  ['sawm-and-fasting', 'Sawm & Fasting', 'روزہ اور اعتکاف', '#F59E0B', true, [
+  ['sawm-and-fasting', 'Sawm & Fasting', 'روزہ اور اعتکاف', '#A6A6A6', true, [
     ['sawm-niyyah-suhoor-and-iftar', 'Niyyah, Suhoor & Iftar Rulings', 'روزے کی نیت، سحری اور افطاری'],
     ['sawm-breakers-qada-and-kaffarah', 'Breakers Requiring Qada vs. Kaffarah', 'روزہ توڑنے والی چیزیں، قضا اور کفارہ'],
     ['sawm-medical-drops-inhalers-injections', 'Injections, Inhalers & Medical Drops', 'انجیکشن، انہیلر اور طبی قطرے'],
     ['sawm-exemptions-travel-pregnancy-fidyah', 'Illness, Travel, Pregnancy & Fidyah', 'بیماری، سفر، حمل اور فدیہ'],
     ['itikaf-and-voluntary-fasts', "I'tikaf & Voluntary Fasts", 'اعتکاف اور نفلی روزے'],
   ]],
-  ['zakah-and-sadaqah', 'Zakah, Ushr & Sadaqah', 'زکوٰۃ، عشر اور صدقۂ فطر', '#10B981', true, [
+  ['zakah-and-sadaqah', 'Zakah, Ushr & Sadaqah', 'زکوٰۃ، عشر اور صدقۂ فطر', '#919191', true, [
     ['zakah-nisab-hawl-and-gold-silver', 'Nisab, Hawl, Gold & Jewelry', 'نصاب، حولانِ حول اور سونا چاندی'],
     ['zakah-business-stocks-crypto-debts', 'Business Goods, Shares & Debts', 'مالِ تجارت، شیئرز اور قرض پر زکوٰۃ'],
     ['zakah-eligible-recipients-masarif', 'Eligible Recipients (Masarif) & Tamlik', 'مصارفِ زکوٰۃ اور تملیک کی شرط'],
     ['sadaqah-al-fitr-and-ushr', 'Sadaqah al-Fitr & Ushr on Crops', 'صدقۂ فطر اور زرعی عشر'],
     ['zakah-calculation-and-advance-payment', 'Calculation, Advance Payment & Agents', 'حسابِ زکوٰۃ، پیشگی ادائیگی اور وکالت'],
   ]],
-  ['hajj-and-umrah', 'Hajj & Umrah', 'حج، عمرہ اور زیارت', '#D97706', false, [
+  ['hajj-and-umrah', 'Hajj & Umrah', 'حج، عمرہ اور زیارت', '#848484', false, [
     ['hajj-obligation-and-mahram', 'Obligation, Ability & Mahram Rules', 'فرضیتِ حج، استطاعت اور محرم'],
     ['ihram-miqat-and-prohibitions', 'Ihram, Miqat & Restrictions', 'احرام، میقات اور ممنوعاتِ احرام'],
     ['tawaf-sai-and-umrah-rites', "Tawaf, Sa'i & Complete Umrah", 'طواف، سعی اور عمرہ کے احکام'],
     ['mina-arafat-muzdalifah-and-rami', 'Mina, Arafat, Muzdalifah & Rami', 'منیٰ، عرفات، مزدلفہ اور رمی جمار'],
     ['jinayat-dam-and-hajj-badal', 'Penalties (Dam), Hajj Badal & Madinah', 'جنایات، دم، حجِ بدل اور زیارتِ مدینہ'],
   ]],
-  ['qurbani-and-aqiqah', 'Qurbani, Aqiqah & Zabiha', 'قربانی، عقیقہ اور ذبیحہ', '#F97316', false, [
+  ['qurbani-and-aqiqah', 'Qurbani, Aqiqah & Zabiha', 'قربانی، عقیقہ اور ذبیحہ', '#898989', false, [
     ['qurbani-obligation-and-nisab', 'Who Must Perform Qurbani (Nisab)', 'وجوبِ قربانی اور نصاب'],
     ['qurbani-animal-age-and-defects', 'Animal Age, Shares & Disqualifying Defects', 'جانور کی عمر، حصے اور عیوب'],
     ['qurbani-days-meat-and-skin', 'Days of Sacrifice, Meat & Hide', 'ایامِ قربانی، گوشت اور کھال کے احکام'],
     ['zabiha-slaughter-conditions', 'Islamic Slaughter (Zabiha) Conditions', 'شرعی ذبح کی شرائط اور آداب'],
     ['aqiqah-and-newborn-sunan', 'Aqiqah, Naming & Newborn Sunan', 'عقیقہ اور نومولود کے احکام'],
   ]],
-  ['nikah-and-marriage', 'Nikah & Marriage', 'نکاح، مہر اور ولیمہ', '#F43F5E', true, [
+  ['nikah-and-marriage', 'Nikah & Marriage', 'نکاح، مہر اور ولیمہ', '#686868', true, [
     ['nikah-pillars-witnesses-and-wali', "Pillars, Witnesses, Wali & Kafa'ah", 'نکاح کے ارکان، گواہ، ولی اور کفو'],
     ['mahram-and-prohibited-relations', "Mahram, Fosterage (Rada'ah) & Barriers", 'محرماتِ نکاح اور رضاعت کے احکام'],
     ['mahr-dowry-and-walimah', 'Mahr (Dower), Walimah & Gifts', 'مہر، ولیمہ اور جہیز کے احکام'],
     ['spousal-rights-and-marital-intimacy', 'Spousal Rights & Marital Rulings', 'حقوقِ زوجین اور ازدواجی احکام'],
     ['online-nikah-and-interfaith-rules', 'Proxy/Online Nikah & Interfaith Limits', 'وکیل یا آن لائن نکاح اور اہلِ کتاب'],
   ]],
-  ['talaq-khula-and-iddah', 'Talaq, Khula & Iddah', 'طلاق، خلع اور عدت', '#FB7185', false, [
+  ['talaq-khula-and-iddah', 'Talaq, Khula & Iddah', 'طلاق، خلع اور عدت', '#909090', false, [
     ['talaq-explicit-allusive-and-counts', 'Explicit, Allusive & Triple Talaq', 'طلاقِ صریح، کنایہ اور تین طلاق'],
     ['talaq-anger-written-and-conditional', 'Anger, Written/SMS & Conditional Talaq', 'غصے، تحریری اور معلق طلاق'],
     ['ruju-revocation-and-remarriage', "Revocation (Ruju') & Re-Contracting", 'رجعت اور تجدیدِ نکاح کے احکام'],
     ['khula-mubarat-and-faskh', 'Khula, Judicial Separation (Faskh)', 'خلع اور فسخِ نکاح کے احکام'],
     ['iddah-divorce-and-widowhood', 'Iddah of Divorce & Widowhood', 'عدتِ طلاق اور عدتِ وفات کے احکام'],
   ]],
-  ['family-rights-and-upbringing', 'Family Rights & Maintenance', 'نفقہ، حضانت اور حقوقِ والدین', '#E879F9', false, [
+  ['family-rights-and-upbringing', 'Family Rights & Maintenance', 'نفقہ، حضانت اور حقوقِ والدین', '#9A9A9A', false, [
     ['nafaqah-spousal-maintenance', 'Spousal Maintenance (Nafaqah) & Housing', 'بیوی کا نفقہ اور رہائش'],
     ['child-custody-hizanat-and-support', 'Child Custody (Hizanat) & Maintenance', 'حضانت اور اولاد کا نفقہ'],
     ['parents-rights-and-obedience', 'Rights of Parents & Relatives', 'والدین اور رشتہ داروں کے حقوق'],
     ['adoption-kafalah-and-lineage', 'Kafalah, Adoption & Lineage Rules', 'لے پالک بچہ اور نسب کے احکام'],
     ['family-gifts-and-equal-treatment', 'Gifting Children (Hibah) & Fairness', 'اولاد کو ہبہ اور عدل کے احکام'],
   ]],
-  ['trade-and-business', 'Trade & Business', 'بیع و شراء اور تجارت', '#22C55E', true, [
+  ['trade-and-business', 'Trade & Business', 'بیع و شراء اور تجارت', '#9B9B9B', true, [
     ['valid-void-and-corrupt-sales', 'Valid, Fasid & Void Sales', 'بیعِ صحیح، فاسد اور باطل'],
     ['ecommerce-dropshipping-and-salam', 'E-Commerce, Dropshipping & Salam', 'آن لائن کاروبار، ڈراپ شپنگ اور سلم'],
     ['returns-options-and-defects', 'Returns, Warranties & Khiyar Options', 'واپسی، خیارِ عیب اور شرط'],
     ['installments-and-deferred-sales', 'Installment Sales & Murabahah', 'اقساط پر خرید و فروخت اور مرابحہ'],
     ['brokerage-commissions-and-fraud', 'Commissions, Affiliate & Fair Pricing', 'کمیشن، دلالی اور دھوکہ دہی'],
   ]],
-  ['finance-riba-and-banking', 'Finance, Riba & Banking', 'سود، بینکاری اور مالی معاملات', '#EAB308', true, [
+  ['finance-riba-and-banking', 'Finance, Riba & Banking', 'سود، بینکاری اور مالی معاملات', '#B2B2B2', true, [
     ['riba-interest-loans-and-penalties', 'Riba, Interest Loans & Late Fees', 'سود، قرض پر نفع اور لیٹ فیس'],
     ['banks-cards-and-mortgages', 'Bank Accounts, Credit Cards & Mortgages', 'بینک اکاؤنٹ، کریڈٹ کارڈ اور مورگیج'],
     ['stocks-etfs-forex-and-crypto', 'Stocks, Forex, Gold & Digital Assets', 'اسٹاک مارکیٹ، فاریکس اور کرپٹو'],
     ['insurance-pensions-and-takaful', 'Insurance, Pensions & Takaful', 'انشورنس، پنشن اور تکافل'],
     ['disposing-of-haram-income', 'Purifying Unlawful & Interest Income', 'حرام اور سودی رقم کے مصرف'],
   ]],
-  ['partnerships-hire-and-debts', 'Partnerships, Wages & Debts', 'شرکت، اجارہ اور قرض', '#84CC16', false, [
+  ['partnerships-hire-and-debts', 'Partnerships, Wages & Debts', 'شرکت، اجارہ اور قرض', '#B0B0B0', false, [
     ['shirkah-and-mudarabah-partnerships', 'Partnerships (Shirkah) & Mudarabah', 'شرکت اور مضاربت کے احکام'],
     ['ijarah-renting-and-leases', 'Renting Property & Leases (Ijarah)', 'کرایہ داری اور اجارہ کے احکام'],
     ['employment-wages-and-freelancing', 'Employment, Salaries & Freelancing', 'ملازمت، تنخواہ اور فری لانسنگ'],
     ['loans-guarantees-and-collateral', 'Loans (Qard), Collateral & Guarantees', 'قرض، رہن اور کفالت کے احکام'],
     ['trusts-deposits-and-lost-property', 'Trusts (Amanah) & Lost Items (Luqatah)', 'امانت، عاریت اور لقطہ'],
   ]],
-  ['inheritance-and-wills', 'Inheritance & Wills', 'میراث اور وصیت', '#A3E635', false, [
+  ['inheritance-and-wills', 'Inheritance & Wills', 'میراث اور وصیت', '#CBCBCB', false, [
     ['estate-order-debts-and-funeral', 'Funeral Costs, Debts & Estate Order', 'تجہیز و تکفین، قرض اور ترکہ کی ترتیب'],
     ['fixed-quranic-shares-dhawil-furud', 'Fixed Shares (Spouse, Parents, Daughters)', 'ذوی الفروض کے مقررہ حصے'],
     ['residuaries-and-exclusion-hajb', 'Residuaries (Asabah) & Exclusion (Hajb)', 'عصبات اور حجب کے قواعد'],
     ['wasiyyah-one-third-rule', 'Wills (Wasiyyah) & One-Third Limit', 'وصیت اور ایک تہائی کی حد'],
     ['lifetime-gifts-vs-inheritance', 'Lifetime Distribution vs. Inheritance', 'زندگی میں تقسیم اور وراثت کا فرق'],
   ]],
-  ['oaths-vows-and-kaffarah', 'Oaths, Vows & Kaffarah', 'قسم، نذر اور کفارہ', '#C084FC', false, [
+  ['oaths-vows-and-kaffarah', 'Oaths, Vows & Kaffarah', 'قسم، نذر اور کفارہ', '#999999', false, [
     ['types-of-oaths-yamin', "Types of Oaths (Mun'aqidah, Laghw, Ghamus)", 'قسم کی اقسام اور ان کے احکام'],
     ['kaffarah-for-broken-oaths', 'Expiation (Kaffarah) for Breaking Oaths', 'قسم توڑنے کا کفارہ'],
     ['valid-and-invalid-vows-nadhr', 'Vows (Nadhr) & Fulfillment Conditions', 'نذر و منت کے شرائط اور احکام'],
     ['vows-of-fasting-salah-and-charity', 'Vowing Fasts, Prayers or Charity', 'روزہ، نماز اور صدقہ کی منت'],
     ['zihar-and-ila-expiation', 'Zihar & Ila Expiation Rulings', 'ظہار اور ایلاء کے احکام'],
   ]],
-  ['halal-food-and-drink', 'Halal Food & Drink', 'حلال و حرام کھانے پینے کے احکام', '#4ADE80', false, [
+  ['halal-food-and-drink', 'Halal Food & Drink', 'حلال و حرام کھانے پینے کے احکام', '#B8B8B8', false, [
     ['halal-animals-and-seafood', 'Land Animals, Birds & Seafood (Hanafi)', 'حلال و حرام جانور اور سمندری خوراک'],
     ['gelatin-rennet-and-additives', 'Gelatin, Rennet, Alcohol & Additives', 'جیلیٹن، الکحل اور فوڈ ایڈیٹوز'],
     ['machine-slaughter-and-stunning', 'Machine Slaughter & Stunning Rulings', 'مشینی ذبیحہ اور اسٹننگ کے احکام'],
     ['intoxicants-tobacco-and-vaping', 'Intoxicants, Smoking & Vaping', 'نشہ آور اشیاء، تمباکو اور ویپنگ'],
     ['dining-etiquette-and-utensils', 'Eating Etiquette & Gold/Silver Utensils', 'کھانے پینے کے آداب اور برتن'],
   ]],
-  ['dress-adornment-and-hijab', 'Dress, Adornment & Hijab', 'لباس، زینت اور پردہ', '#F472B6', false, [
+  ['dress-adornment-and-hijab', 'Dress, Adornment & Hijab', 'لباس، زینت اور پردہ', '#939393', false, [
     ['mens-awrah-silk-and-gold', "Men's Dress, Silk, Gold & Rings", 'مردوں کا لباس، ریشم اور سونا'],
     ['womens-hijab-niqab-and-modesty', 'Hijab, Niqab & Modesty Boundaries', 'پردہ، حجاب اور ستر کے احکام'],
     ['beard-haircuts-and-grooming', 'Beard, Haircuts, Dye & Eyebrows', 'داڑھی، بال، خضاب اور زیب و زینت'],
     ['tattoos-piercings-and-perfume', 'Tattoos, Piercings & Alcohol Perfumes', 'ٹیٹو، ناک کان چھدوانا اور پرفیوم'],
     ['looking-and-gender-interaction', 'Lowering the Gaze & Gender Interaction', 'نگاہ کی حفاظت اور اختلاط کے احکام'],
   ]],
-  ['mosques-and-waqf', 'Masjid Etiquette & Waqf', 'مساجد اور وقف کے احکام', '#22D3EE', false, [
+  ['mosques-and-waqf', 'Masjid Etiquette & Waqf', 'مساجد اور وقف کے احکام', '#AFAFAF', false, [
     ['masjid-adab-and-prohibitions', 'Masjid Etiquette & Prohibited Acts', 'مسجد کے آداب اور ممنوع کام'],
     ['masjid-funds-and-donations', 'Masjid Funds, Electricity & Donations', 'مسجد کا چندہ اور اخراجات'],
     ['waqf-endowment-rules', 'Waqf Creation & Permanence Rules', 'وقف کے شرائط اور احکام'],
     ['madrasah-and-charity-trusts', 'Madrasah & Public Charity Trusts', 'مدارس اور رفاہی اوقاف کے مسائل'],
     ['mushaf-respect-and-disposal', 'Respect & Disposal of Sacred Texts', 'قرآن اور مقدس اوراق کا ادب'],
   ]],
-  ['aqeedah-and-blasphemy-rulings', 'Aqeedah & Faith Boundaries', 'عقائد اور احکامِ ایمان', '#3B82F6', false, [
+  ['aqeedah-and-blasphemy-rulings', 'Aqeedah & Faith Boundaries', 'عقائد اور احکامِ ایمان', '#7B7B7B', false, [
     ['foundations-of-sunni-aqeedah', 'Essentials of Ahl-us-Sunnah Faith', 'ضروریاتِ دین اور عقائدِ اہلِ سنت'],
     ['tawassul-intercession-and-barakah', "Tawassul, Shafa'ah & Tabarruk", 'توسل، شفاعت اور تبرک کے احکام'],
     ['words-of-kufr-and-tajdid-iman', 'Words of Kufr & Renewing Faith/Nikah', 'کفریہ کلمات اور تجدیدِ ایمان و نکاح'],
     ['magic-astrology-and-taweez', "Magic, Horoscopes, Ruqyah & Ta'weez", 'جادو، نجوم، دم اور تعویذ کے احکام'],
     ['innovation-bidah-and-commemorations', "Bid'ah Hasanah vs. Sayyi'ah & Gatherings", 'بدعت کی اقسام اور دینی محافل'],
   ]],
-  ['ethics-speech-and-media', 'Ethics, Speech & Modern Media', 'اخلاقیات، زبان اور جدید ذرائع', '#64748B', false, [
+  ['ethics-speech-and-media', 'Ethics, Speech & Modern Media', 'اخلاقیات، زبان اور جدید ذرائع', '#727272', false, [
     ['backbiting-slander-and-lying', 'Backbiting, Slander & Truthfulness', 'غیبت، چغلی، بہتان اور جھوٹ'],
     ['music-vocals-and-entertainment', 'Musical Instruments, Naat & Nasheeds', 'موسیقی، دف، نعت اور تفریح'],
     ['photography-video-and-social-media', 'Photos, Video & Digital Content', 'تصویر، ویڈیو اور سوشل میڈیا'],
     ['privacy-copyright-and-piracy', 'Privacy, Software & Intellectual Property', 'پرائیویسی، کاپی رائٹ اور سافٹ ویئر'],
     ['greetings-neighbors-and-gifts', 'Salam, Neighbors & Social Conduct', 'سلام، پڑوسیوں کے حقوق اور معاشرت'],
   ]],
-  ['medical-and-contemporary-fiqh', 'Medical & Contemporary Fiqh', 'طبی اور جدید فقہی مسائل', '#06B6D4', false, [
+  ['medical-and-contemporary-fiqh', 'Medical & Contemporary Fiqh', 'طبی اور جدید فقہی مسائل', '#939393', false, [
     ['organ-blood-and-transfusions', 'Blood Transfusion & Organ Donation', 'خون اور اعضاء کا عطیہ'],
     ['contraception-ivf-and-abortion', 'Family Planning, IVF & Abortion', 'منصوبہ بندی، آئی وی ایف اور اسقاطِ حمل'],
     ['cosmetic-and-reconstructive-surgery', 'Medical vs. Cosmetic Procedures', 'علاج اور کاسمیٹک سرجری کے احکام'],

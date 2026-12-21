@@ -91,7 +91,7 @@ export function buildQariMushafTracks(reciter: Reciter): Track[] {
         name: 'Quran Tilawat',
         description: null,
         cover_url: '/categories/quran-tilawat.jpg',
-        gradient_colors: ['#162424', '#348888'],
+        gradient_colors: ['#1A1A1A', '#404040'],
         is_active: true,
         sort_order: 1,
       },
