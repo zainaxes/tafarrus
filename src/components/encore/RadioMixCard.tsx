@@ -30,8 +30,8 @@ export interface RadioMixCardProps {
 
 /**
  * Dull Matte Black 24/7 Haramain & Scholar Radio Card:
- * #1C1D20 matte card with subtle ceramic-teal border, single clean centered circular
- * visual on #141416 canvas (zero pastel blocks, zero flanking unrelated portraits),
+ * #1D1D1D matte card with subtle ceramic-teal border, single clean centered circular
+ * visual on #141414 canvas (zero pastel blocks, zero flanking unrelated portraits),
  * compact top-left ● LIVE / 24/7 badges, and 2-line title + 1-line subtitle below.
  */
 export const RadioMixCard: React.FC<RadioMixCardProps> = ({

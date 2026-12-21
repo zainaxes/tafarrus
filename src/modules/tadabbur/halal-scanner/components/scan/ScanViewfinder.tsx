@@ -82,10 +82,11 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
           <div className="hs-camera-fallback">
             <CameraOff size={28} aria-hidden="true" />
             <p className="hs-fallback-copy" dir={isUrdu ? 'rtl' : 'ltr'}>
-              {errorMessage ||
-                (isUrdu
-                  ? 'کیمرہ دستیاب نہیں۔ نیچے بارکوڈ یا اجزاء درج کریں۔'
-                  : 'Camera unavailable. Enter a barcode or paste ingredients below.')}
+              {isUrdu
+                ? status === 'denied'
+                  ? 'کیمرے کی اجازت نہیں ملی۔ بارکوڈ درج کریں، تصویر منتخب کریں یا اجزاء لکھیں۔'
+                  : 'کیمرہ دستیاب نہیں۔ نیچے بارکوڈ یا اجزاء درج کریں۔'
+                : errorMessage || 'Camera unavailable. Enter a barcode or paste ingredients below.'}
             </p>
             <button
               type="button"

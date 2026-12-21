@@ -18,26 +18,7 @@ export interface VerifyScreenProps {
   onNavigate: (path: string) => void;
 }
 
-const EXAMPLE_QUERIES: ReadonlyArray<{ label: string; query: string }> = [
-  { label: 'Controlling Anger (Bukhari 6116)', query: 'Bukhari 6116' },
-  { label: 'Ayatul Kursi (Quran 2:255)', query: '2:255' },
-  {
-    label: 'Gussa control karne ki hadees',
-    query: 'Do not become angry anger advice to the Prophet',
-  },
-  {
-    label: 'Actions judged by intentions',
-    query: 'Actions are judged by intentions and every person will get what they intended',
-  },
-  {
-    label: 'Arabic: إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ',
-    query: 'إنما الأعمال بالنيات وإنما لكل امرئ ما نوى',
-  },
-  {
-    label: 'Unverified forward check',
-    query: 'Forward this message to 10 people tonight or face bad luck tomorrow',
-  },
-];
+const EXAMPLE_QUERIES = ['Bukhari 6116', 'Quran 2:255', 'إنما الأعمال بالنيات'];
 
 const VERDICT_BADGE_MAP: Record<string, { bg: string; border: string; text: string }> = {
   exact_reference_match: { bg: LAWAIH_TOKENS.stateSuccessSurface, border: LAWAIH_TOKENS.stateSuccess, text: LAWAIH_TOKENS.stateSuccess },
@@ -118,10 +99,10 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
       {/* Header */}
       <View style={{ gap: 8 }}>
         <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 24, fontWeight: '700' }}>
-          Verify a Hadith or Quran reference
+          Find a Quran or Hadith reference
         </Text>
         <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14, lineHeight: 20 }}>
-          Paste any WhatsApp forward, Arabic quote, English/Urdu phrase, or reference (e.g. Bukhari 6116 or 2:255) to trace verified Ahl-us-Sunnah sources.
+          Search by verse number, Hadith number or a few words from the passage.
         </Text>
       </View>
 
@@ -142,7 +123,7 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
           multiline
           numberOfLines={4}
           accessibilityLabel="Hadith or Quran reference to verify"
-          placeholder="Paste a forwarded Hadith message, Arabic text, or reference like 'Bukhari 6116' or '2:255'…"
+          placeholder="Paste a passage or enter a reference"
           placeholderTextColor={LAWAIH_TOKENS.textSubdued}
           style={{
             minHeight: 96,
@@ -174,7 +155,7 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
             }}
           >
             <Text style={{ color: LAWAIH_TOKENS.accentOnPrimary, fontSize: 14, fontWeight: '600' }}>
-              {loading ? 'Checking corpus…' : 'Check source'}
+              {loading ? 'Searching…' : 'Check source'}
             </Text>
           </Pressable>
 
@@ -197,28 +178,24 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
       {/* Example Quick Checks */}
       <View style={{ gap: 8 }}>
         <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, fontWeight: '600' }}>
-          Example checks
+          Try an example
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {EXAMPLE_QUERIES.map((ex) => (
             <Pressable
-              key={ex.label}
+              key={ex}
               accessibilityRole="button"
               onPress={() => {
-                setQuote(ex.query);
-                void runVerify(ex.query);
+                setQuote(ex);
+                void runVerify(ex);
               }}
               style={{
                 minHeight: 36,
-                paddingHorizontal: 12,
+                paddingEnd: 12,
                 paddingVertical: 8,
-                borderRadius: 9999,
-                borderWidth: 1,
-                borderColor: LAWAIH_TOKENS.borderSubtle,
-                backgroundColor: LAWAIH_TOKENS.bgElevated,
               }}
             >
-              <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 12 }}>{ex.label}</Text>
+              <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, textDecorationLine: 'underline' }}>{ex}</Text>
             </Pressable>
           ))}
         </View>

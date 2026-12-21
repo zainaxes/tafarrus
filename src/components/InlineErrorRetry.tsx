@@ -176,8 +176,20 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
         data-testid={testID}
         data-variant={variant}
         style={{
-          backgroundColor: SURFACE,
-          border: `1px solid ${BORDER}`,
+          backgroundColor:
+            variant === 'error' ? LAWAIH_TOKENS.stateDangerSurface : SURFACE,
+          border:
+            variant === 'error'
+              ? `1.5px solid ${LAWAIH_TOKENS.stateDanger}`
+              : variant === 'filtered-empty'
+              ? `1.5px dashed ${LAWAIH_TOKENS.borderStrong}`
+              : `1px solid ${BORDER}`,
+          borderInlineStart:
+            variant === 'error'
+              ? `4px solid ${LAWAIH_TOKENS.stateDanger}`
+              : variant === 'permission'
+              ? `4px double ${LAWAIH_TOKENS.textPrimary}`
+              : undefined,
           borderRadius: 12,
           padding: compact ? '12px 16px' : '24px 20px',
           display: 'flex',

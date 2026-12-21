@@ -816,7 +816,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
                   position: 'absolute',
                   inset: 0,
                   background:
-                    'linear-gradient(180deg, rgba(12, 18, 18, 0.35) 0%, rgba(10, 14, 14, 0.42) 52%, rgba(10, 14, 14, 0.85) 100%)',
+                    'linear-gradient(180deg, rgba(17, 17, 17, 0.35) 0%, rgba(13, 13, 13, 0.42) 52%, rgba(13, 13, 13, 0.85) 100%)',
                   pointerEvents: 'none',
                 }}
               />
@@ -862,7 +862,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
                           minHeight: 40,
                           padding: '6px 14px',
                           background: 'transparent',
-                          border: '1px solid rgba(52, 136, 136, 0.55)',
+                          border: '1.5px solid rgba(255, 255, 255, 0.72)',
                           borderRadius: 6,
                           color: '#FFFFFF',
                           fontSize: 13,

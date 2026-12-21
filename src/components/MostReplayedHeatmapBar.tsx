@@ -79,6 +79,8 @@ export const MostReplayedHeatmapBar: React.FC<MostReplayedHeatmapBarProps> = ({
       <svg
         viewBox="0 0 100 22"
         preserveAspectRatio="none"
+        role="img"
+        aria-label="Most replayed listening heatmap"
         style={{ width: '100%', height: '100%', display: 'block', cursor: 'pointer' }}
         onClick={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
@@ -86,14 +88,20 @@ export const MostReplayedHeatmapBar: React.FC<MostReplayedHeatmapBarProps> = ({
           onSeekToSec(Math.round(ratio * durationSec));
         }}
       >
-        <path d={peakInfo.pathD} fill={LAWAIH_TOKENS.accentRing} />
+        <path
+          d={peakInfo.pathD}
+          fill={LAWAIH_TOKENS.accentRing}
+          stroke={LAWAIH_TOKENS.textPrimary}
+          strokeWidth={0.5}
+        />
         <line
           x1={(peakInfo.peakSec / Math.max(1, durationSec)) * 100}
           y1={0}
           x2={(peakInfo.peakSec / Math.max(1, durationSec)) * 100}
           y2={22}
           stroke={LAWAIH_TOKENS.accentPrimary}
-          strokeWidth={0.9}
+          strokeWidth={1.1}
+          strokeDasharray="2 1.5"
         />
       </svg>
 

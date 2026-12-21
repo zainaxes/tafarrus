@@ -81,7 +81,9 @@ export function buildFiqhCategoryIndexItems(
       number: idx + 1,
       primaryTitle: resolveFiqhCategoryTitle(cat, language, pack),
       secondaryTitle: subPreview,
-      metaText: liveCount > 0 ? `${liveCount} ${rulingsUnitLabel}` : undefined,
+      metaText: liveCount > 0
+        ? [liveCount, language === 'en' && liveCount === 1 ? 'Ruling' : rulingsUnitLabel].join(' ')
+        : undefined,
       data: cat,
     };
   });

@@ -199,7 +199,7 @@ export const ShareSheet = React.memo(function ShareSheet({
               accessibilityLabel="Close share sheet"
               style={styles.closeBtn}
             >
-              <Ionicons name="close" size={18} color="#8E9696" />
+              <Ionicons name="close" size={18} color="#D4D4D4" />
             </Pressable>
           </View>
 
@@ -215,7 +215,7 @@ export const ShareSheet = React.memo(function ShareSheet({
               style={styles.timestampRow}
             >
               <View style={[styles.checkbox, includeTimestamp && styles.checkboxChecked]}>
-                {includeTimestamp ? <Ionicons name="checkmark" size={12} color="#0A0B0C" /> : null}
+                {includeTimestamp ? <Ionicons name="checkmark" size={12} color="#0A0A0A" /> : null}
               </View>
               <Text style={styles.timestampLabel}>
                 Start at {formatTimestampMmSs(safeSeconds)}
@@ -234,7 +234,7 @@ export const ShareSheet = React.memo(function ShareSheet({
               style={[styles.copyBtn, copied && styles.copyBtnDone]}
             >
               <Text style={[styles.copyBtnText, copied && styles.copyBtnTextDone]}>
-                {copied ? 'Copied' : 'Copy'}
+                {copied ? '✓ Copied' : 'Copy'}
               </Text>
             </Pressable>
           </View>
@@ -247,7 +247,7 @@ export const ShareSheet = React.memo(function ShareSheet({
                 accessibilityLabel="Native share"
                 style={styles.channelBtn}
               >
-                <Ionicons name="share-outline" size={18} color="#E5E5E7" />
+                <Ionicons name="share-outline" size={18} color="#E5E5E5" />
                 <Text style={styles.channelText}>Device</Text>
               </Pressable>
             ) : null}
@@ -258,7 +258,7 @@ export const ShareSheet = React.memo(function ShareSheet({
               accessibilityLabel="Share on WhatsApp"
               style={styles.channelBtn}
             >
-              <Ionicons name="logo-whatsapp" size={18} color="#E5E5E7" />
+              <Ionicons name="logo-whatsapp" size={18} color="#E5E5E5" />
               <Text style={styles.channelText}>WhatsApp</Text>
             </Pressable>
 
@@ -268,7 +268,7 @@ export const ShareSheet = React.memo(function ShareSheet({
               accessibilityLabel="Share on Telegram"
               style={styles.channelBtn}
             >
-              <Ionicons name="paper-plane-outline" size={18} color="#E5E5E7" />
+              <Ionicons name="paper-plane-outline" size={18} color="#E5E5E5" />
               <Text style={styles.channelText}>Telegram</Text>
             </Pressable>
 
@@ -278,7 +278,7 @@ export const ShareSheet = React.memo(function ShareSheet({
               accessibilityLabel="Share on X"
               style={styles.channelBtn}
             >
-              <Ionicons name="logo-twitter" size={18} color="#E5E5E7" />
+              <Ionicons name="logo-twitter" size={18} color="#E5E5E5" />
               <Text style={styles.channelText}>X</Text>
             </Pressable>
           </View>
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   sheet: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#141416',
+    backgroundColor: '#141414',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
@@ -317,12 +317,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   heading: {
-    color: '#E5E5E7',
+    color: '#E5E5E5',
     fontSize: 15,
     fontWeight: '600',
   },
   shareCount: {
-    color: '#8E9696',
+    color: '#C7C7C7',
     fontSize: 12,
     fontWeight: '500',
     fontVariant: ['tabular-nums'],
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   trackTitle: {
-    color: '#8E9696',
+    color: '#C7C7C7',
     fontSize: 13,
     lineHeight: 20,
   },
@@ -351,17 +351,17 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-    backgroundColor: '#0A0B0C',
+    borderColor: 'rgba(255,255,255,0.46)',
+    backgroundColor: '#0A0A0A',
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxChecked: {
-    backgroundColor: '#348888',
-    borderColor: '#348888',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
   },
   timestampLabel: {
-    color: '#E5E5E7',
+    color: '#F5F5F5',
     fontSize: 13,
     fontVariant: ['tabular-nums'],
     ...(Platform.OS === 'web' ? ({ fontVariantNumeric: 'tabular-nums' } as any) : {}),
@@ -370,9 +370,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#0A0B0C',
+    backgroundColor: '#0A0A0A',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.38)',
     borderRadius: 8,
     paddingLeft: 12,
     paddingRight: 4,
@@ -380,27 +380,30 @@ const styles = StyleSheet.create({
   },
   urlText: {
     flex: 1,
-    color: '#8E9696',
+    color: '#C7C7C7',
     fontSize: 12,
   },
   copyBtn: {
     minHeight: 36,
     paddingHorizontal: 12,
     borderRadius: 6,
-    backgroundColor: '#E5E5E7',
+    backgroundColor: '#F5F5F5',
+    borderWidth: 1.5,
+    borderColor: '#F5F5F5',
     justifyContent: 'center',
     alignItems: 'center',
   },
   copyBtnDone: {
-    backgroundColor: '#348888',
+    backgroundColor: '#121212',
+    borderColor: '#FFFFFF',
   },
   copyBtnText: {
-    color: '#0A0B0C',
+    color: '#0A0A0A',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   copyBtnTextDone: {
-    color: '#FAFAFA',
+    color: '#FFFFFF',
   },
   channelRow: {
     flexDirection: 'row',
@@ -412,7 +415,7 @@ const styles = StyleSheet.create({
     minWidth: 84,
     minHeight: 44,
     borderRadius: 8,
-    backgroundColor: '#1C1D20',
+    backgroundColor: '#1D1D1D',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     flexDirection: 'row',
@@ -422,7 +425,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   channelText: {
-    color: '#E5E5E7',
+    color: '#E5E5E5',
     fontSize: 12,
     fontWeight: '500',
   },

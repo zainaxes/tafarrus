@@ -13,12 +13,14 @@
  *  - Zero orphaned audio streams on unmount
  */
 
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { claimAudioFocus, releaseAudioFocus } from '../../../services/audioFocus';
 import {
   EVERYAYAH_RECITERS,
   getAyahAudioUrl,
   getEveryAyahFallbackUrl,
   getResolvedReciters,
+  loadAyahWordTimings,
 } from '../realCorpusService';
 import {
   NEXT_PLAYBACK_RATE,
@@ -43,6 +45,7 @@ export interface UseQuranRecitationOptions {
 }
 
 export interface UseQuranRecitationResult {
+  activeWordId: string;
   state: RecitationMachineState;
   reciters: ReturnType<typeof getResolvedReciters>;
   toggleReciteFromTopBar: () => void;
@@ -172,9 +175,7 @@ export function useQuranRecitation(
 
   // Bidirectional audio exclusivity: if host global media player starts/resumes,
   // immediately pause Quran recitation and preserve exact timestamp
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onHostMediaPlaying = () => {
+  const onHostMediaPlaying = useCallback(() => {
       const cur = stateRef.current;
       if (cur.status === 'playing' || cur.status === 'loading') {
         loadGenRef.current += 1;
@@ -190,10 +191,12 @@ export function useQuranRecitation(
         releaseWakeLock();
         dispatch({ type: 'PAUSE', currentTimeMs: ms });
       }
-    };
+  }, [releaseWakeLock]);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     window.addEventListener(HOST_MEDIA_PLAYING_EVENT, onHostMediaPlaying);
     return () => window.removeEventListener(HOST_MEDIA_PLAYING_EVENT, onHostMediaPlaying);
-  }, [releaseWakeLock]);
+  }, [onHostMediaPlaying]);
 
   // Manage WakeLock lifecycle with playback status
   useEffect(() => {
@@ -282,6 +285,7 @@ export function useQuranRecitation(
     audio.addEventListener('error', onError);
 
     return () => {
+      releaseAudioFocus(audio);
       loadGenRef.current += 1;
       audio.removeEventListener('playing', onPlaying);
       audio.removeEventListener('timeupdate', onTimeUpdate);
@@ -314,6 +318,7 @@ export function useQuranRecitation(
     if (!audio) return;
 
     if (state.status === 'idle' || state.surah === null || state.ayah === null) {
+      releaseAudioFocus(audio);
       loadGenRef.current += 1;
       if (!audio.paused) audio.pause();
       loadedTrackKeyRef.current = '';
@@ -321,11 +326,13 @@ export function useQuranRecitation(
     }
 
     if (state.status === 'paused') {
+      releaseAudioFocus(audio);
       loadGenRef.current += 1;
       if (!audio.paused) audio.pause();
       return;
     }
 
+    claimAudioFocus(audio, onHostMediaPlaying);
     const trackKey = `${state.reciterId}:${state.surah}:${state.ayah}`;
     const needsLoad = loadedTrackKeyRef.current !== trackKey;
 
@@ -364,6 +371,7 @@ export function useQuranRecitation(
       });
     }
   }, [
+    onHostMediaPlaying,
     state.status,
     state.surah,
     state.ayah,
@@ -477,7 +485,26 @@ export function useQuranRecitation(
     [activeSurah]
   );
 
+  const [timing, setTiming] = useState<{
+    reciter: string;
+    track: import('../types').AyahAudioTimingTrack;
+  } | null>(null);
+  useEffect(() => {
+    if (!state.surah || !state.ayah || state.status !== 'playing') return;
+    let active = true;
+    void loadAyahWordTimings(state.reciterId, state.surah, state.ayah).then(track => {
+      if (active && track) setTiming({ reciter: state.reciterId, track });
+    });
+    return () => { active = false; };
+  }, [state.surah, state.ayah, state.reciterId, state.status]);
+  const key = state.surah + ':' + state.ayah;
+  const activeSegment = timing?.reciter === state.reciterId && timing.track.verse_key === key &&
+    audioRef.current?.getAttribute('src') === timing.track.audio_url
+    ? timing.track.segments.find(segment =>
+        segment.start_ms <= state.currentTimeMs && state.currentTimeMs < segment.end_ms)
+    : null;
   return {
+    activeWordId: activeSegment ? key + ':' + activeSegment.word_position : '',
     state,
     reciters: getResolvedReciters(),
     toggleReciteFromTopBar,

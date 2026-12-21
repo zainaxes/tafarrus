@@ -157,7 +157,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             width: '100%',
             maxWidth: 440,
             backgroundColor: SURFACE,
-            border: `1px solid ${BORDER}`,
+            border: destructive ? `2px solid ${DESTRUCTIVE}` : `1px solid ${BORDER}`,
+            borderInlineStart: destructive ? `5px solid ${DESTRUCTIVE}` : `1px solid ${BORDER}`,
             borderRadius: 12,
             padding: 20,
             boxShadow: LAWAIH_TOKENS.shadowLg,
@@ -167,18 +168,38 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             boxSizing: 'border-box',
           }}
         >
-          <h2
-            id={titleId}
-            style={{
-              margin: 0,
-              color: TEXT_PRIMARY,
-              fontSize: 18,
-              fontWeight: 600,
-              lineHeight: 1.35,
-            }}
-          >
-            {title}
-          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {destructive ? (
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={DESTRUCTIVE}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                style={{ flexShrink: 0 }}
+              >
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            ) : null}
+            <h2
+              id={titleId}
+              style={{
+                margin: 0,
+                color: TEXT_PRIMARY,
+                fontSize: 18,
+                fontWeight: 700,
+                lineHeight: 1.35,
+              }}
+            >
+              {title}
+            </h2>
+          </div>
 
           {description ? (
             <p
@@ -272,11 +293,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
                 height: 38,
                 padding: '0 16px',
                 borderRadius: 8,
-                border: destructive ? `1px solid ${DESTRUCTIVE}` : 'none',
+                border: destructive ? `2px solid ${DESTRUCTIVE}` : '2px solid transparent',
                 backgroundColor: destructive ? LAWAIH_TOKENS.stateDangerSurface : ACCENT,
                 color: destructive ? DESTRUCTIVE : LAWAIH_TOKENS.accentOnPrimary,
                 fontSize: 14,
-                fontWeight: 600,
+                fontWeight: 700,
+                textDecoration: destructive ? 'underline' : 'none',
+                textUnderlineOffset: 3,
                 cursor: canSubmit ? 'pointer' : 'not-allowed',
                 opacity: canSubmit ? 1 : 0.5,
               }}
@@ -431,7 +454,8 @@ const styles = StyleSheet.create({
   },
   confirmDestructive: {
     backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
-    borderWidth: 1,
+    borderWidth: 2,
+    borderLeftWidth: 4,
     borderColor: DESTRUCTIVE,
   },
   disabledBtn: {

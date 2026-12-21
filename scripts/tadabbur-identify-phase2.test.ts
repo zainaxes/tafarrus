@@ -117,7 +117,7 @@ test('Phase 2 Ring Buffer maintains exact 8s rolling window, encodes <=260KB WAV
   assert.equal(ring.snapshotPcm16().length, 0);
 });
 
-test('Worker Path A Noisy Quran Matcher locks unique noisy verses with coordinates ONLY and refuses false Mutashabihat lock', () => {
+test('Worker Path A Noisy Quran Matcher locks unique noisy verses with exact corpus metadata and refuses false Mutashabihat lock', () => {
   const index = loadRealQuranIndex();
   assert.equal(index.ayahs.length, 6236, 'Must index all 6,236 verified Ayahs');
 
@@ -127,7 +127,15 @@ test('Worker Path A Noisy Quran Matcher locks unique noisy verses with coordinat
     assert.equal(ikhlasMatch.surah, 112);
     assert.ok(ikhlasMatch.ayah === 1 || ikhlasMatch.ayah === 2);
     assert.ok(ikhlasMatch.confidence >= 0.78);
-    assert.deepEqual(Object.keys(ikhlasMatch).sort(), ['ayah', 'confidence', 'status', 'surah']);
+    const canonical = index.ayahs.find(row => row.surah === 112 && row.ayah === ikhlasMatch.ayah);
+    assert.ok(canonical?.ar);
+    assert.deepEqual(ikhlasMatch, {
+      status: 'quran_locked', surah: 112, ayah: canonical.ayah,
+      surahNumber: 112, ayahNumber: canonical.ayah,
+      surahNameAr: 'الإخلاص', surahNameEn: 'Al-Ikhlas',
+      ayahTextUthmani: canonical.ar, matchedExcerpt: canonical.ar.slice(0, 140),
+      confidence: ikhlasMatch.confidence,
+    });
   }
 
   const kursiMatch = matchQuranTranscript('الله لا اله الا هو الحي القيوم لا تاخذه سنه ولا نوم', index);

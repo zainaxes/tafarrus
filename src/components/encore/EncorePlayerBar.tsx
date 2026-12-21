@@ -61,28 +61,40 @@ const MarqueeTitle: React.FC<{ title: string; fontSize?: number }> = ({
       setOverflowPx(diff > 4 ? diff : 0);
     };
     measure();
-    if (typeof ResizeObserver !== 'undefined' && wrapRef.current) {
-      const ro = new ResizeObserver(measure);
-      ro.observe(wrapRef.current);
-      return () => ro.disconnect();
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(measure) : 0;
+    const fontsReady =
+      typeof document !== 'undefined' && (document as Document & { fonts?: FontFaceSet }).fonts?.ready;
+    if (fontsReady) {
+      fontsReady.then(measure).catch(() => {});
     }
-    return undefined;
+    const ro =
+      typeof ResizeObserver !== 'undefined' && wrapRef.current
+        ? new ResizeObserver(measure)
+        : null;
+    if (ro && wrapRef.current) ro.observe(wrapRef.current);
+    if (typeof window !== 'undefined') window.addEventListener('resize', measure);
+    return () => {
+      if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      if (typeof window !== 'undefined') window.removeEventListener('resize', measure);
+    };
   }, [title]);
 
   const isOverflowing = overflowPx > 0;
-  const shiftPx = overflowPx + 16;
-  const durationSec = Math.max(6, Number((2.5 + shiftPx / 32).toFixed(2)));
+  const rtl = isRtlText(title);
+  const shiftPx = overflowPx + 18;
+  const durationSec = Math.max(7, Number((3.2 + shiftPx / 28).toFixed(2)));
 
   return (
     <div
       ref={wrapRef}
-      dir="auto"
+      dir={rtl ? 'rtl' : 'ltr'}
       title={title}
       className={`lawaih-marquee-wrap${isOverflowing ? ' is-overflowing' : ''}`}
       style={
         isOverflowing
           ? ({
-              ['--marquee-shift' as any]: `-${shiftPx}px`,
+              ['--marquee-shift' as any]: `${rtl ? '' : '-'}${shiftPx}px`,
               ['--marquee-duration' as any]: `${durationSec}s`,
             } as React.CSSProperties)
           : undefined
@@ -96,6 +108,7 @@ const MarqueeTitle: React.FC<{ title: string; fontSize?: number }> = ({
           fontSize,
           fontWeight: 600,
           lineHeight: 1.3,
+          whiteSpace: 'nowrap',
           unicodeBidi: 'plaintext',
         }}
       >
@@ -622,7 +635,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
           userSelect: 'none',
         }}
       >
-        {/* 1. FLUSH TOP-EDGE SCRUBBER (2px resting -> 4px hover/drag with #6FB3B3 thumb) */}
+        {/* 1. FLUSH TOP-EDGE SCRUBBER (2px resting -> 4px hover/drag with #A5A5A5 thumb) */}
         <div
           ref={scrubberRef}
           role="slider"
@@ -813,13 +826,14 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 />
               </button>
 
-              <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ minWidth: 0, flex: 1, overflow: 'hidden' }}>
                 <button
                   type="button"
                   onClick={() => onToggleRightPanel('now-playing')}
                   style={{
                     display: 'block',
                     width: '100%',
+                    overflow: 'hidden',
                     textAlign: 'start',
                     background: 'transparent',
                     border: 'none',

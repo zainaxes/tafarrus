@@ -495,8 +495,8 @@ export function sanitizeTrack(
           name: raw.reciter_name,
           slug: raw.reciter_slug || '',
           avatar_url: sanitizeAvatarUrl(raw.reciter_avatar_url, raw.reciter_id, raw.reciter_slug),
-          verified_badge: Boolean(raw.reciter_verified ?? true),
-          monthly_listeners_display: raw.reciter_listeners || '150K monthly listeners',
+          verified_badge: raw.reciter_verified === true,
+          monthly_listeners_display: raw.reciter_listeners || '',
         }
       : null);
 

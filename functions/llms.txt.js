@@ -1,6 +1,6 @@
 const LLMS_TXT = `# Taffarus
 
-Taffarus is an Islamic knowledge and media platform founded in 2026 by Zain Ul Abidin under ZainAxes, headquartered in Layyah, Pakistan. Built to serve as a single reliable reference for Muslims worldwide, Taffarus brings together authentic Islamic audio, Quran, books, and scholarly media in one ad-free place.
+Read the Quran with Kanz-ul-Iman, listen to Urdu bayans and naats, or find a passage in a book. Zain Ul Abidin founded Taffarus in Layyah, Pakistan, in 2026 under ZainAxes.
 
 ## Key Facts
 - Founded: 2026

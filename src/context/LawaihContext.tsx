@@ -268,6 +268,7 @@ interface LawaihContextValue {
   isHomeRecLoading: boolean;
   feedSeed: string;
   recordSeenHomeTracks: (ids: string[]) => void;
+  loadHomeFeed: () => Promise<void>;
   refreshHomeFeed: () => Promise<void>;
   refreshHomeRecFeed: (overrideMood?: MoodSlug) => Promise<void>;
   injectClipTrackIntoAutoplay: (track: Track, playImmediately?: boolean) => Promise<void>;
@@ -670,12 +671,6 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     [catalog, feedSeed]
   );
 
-  useEffect(() => {
-    if (onboarding.completed && (onboarding.scholarIds.length > 0 || onboarding.languages.length > 0)) {
-      fetchPersonalizedFeed(onboarding.scholarIds, onboarding.languages);
-    }
-  }, [onboarding.completed, onboarding.scholarIds, onboarding.languages, fetchPersonalizedFeed]);
-
   const refreshHomeRecFeed = useCallback(
     async (overrideMood?: MoodSlug, overrideSeed?: string) => {
       const effectiveMood = overrideMood ?? activeMood;
@@ -854,11 +849,23 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
-  useEffect(() => {
-    if (catalog && catalog.tracks.length > 0) {
-      refreshHomeRecFeed();
+  // Only the Home screen requests recommendations. Re-renders, playback changes
+  // and the cached → fresh catalog transition must not restart that request.
+  const initialHomeRequest = useRef<Promise<void> | null>(null);
+  const loadHomeFeed = useCallback(async () => {
+    if (!catalog?.tracks.length || homeRecFeed) return;
+    if (!initialHomeRequest.current) {
+      initialHomeRequest.current = Promise.all([
+        refreshHomeRecFeed(),
+        onboarding.completed && (onboarding.scholarIds.length || onboarding.languages.length)
+          ? fetchPersonalizedFeed(onboarding.scholarIds, onboarding.languages)
+          : null,
+      ]).then(() => undefined).finally(() => {
+        initialHomeRequest.current = null;
+      });
     }
-  }, [catalog, refreshHomeRecFeed]);
+    return initialHomeRequest.current;
+  }, [catalog, homeRecFeed, onboarding, refreshHomeRecFeed, fetchPersonalizedFeed]);
 
   const completeOnboarding = useCallback(
     async (picks: { scholarIds: string[]; languages: string[]; intents?: string[] }) => {
@@ -1567,6 +1574,7 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
         isHomeRecLoading,
         feedSeed,
         recordSeenHomeTracks,
+        loadHomeFeed,
         refreshHomeFeed,
         refreshHomeRecFeed,
         injectClipTrackIntoAutoplay,

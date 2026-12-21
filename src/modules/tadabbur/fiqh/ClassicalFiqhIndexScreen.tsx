@@ -56,11 +56,6 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
 
-  const categories = useMemo(
-    () => (masail.categories.length > 0 ? masail.categories : buildFallbackMasailCategories()),
-    [masail.categories]
-  );
-
   // Merge live API entries with curated fallback rulings so deep search always has full local reach
   const allEntries = useMemo<MasailEntry[]>(() => {
     const map = new Map<string, MasailEntry>();
@@ -72,6 +67,12 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
     }
     return Array.from(map.values());
   }, [masail.results]);
+
+  const categories = useMemo(() => {
+    const available = new Set(allEntries.map(entry => entry.category_slug));
+    const topics = masail.categories.length ? masail.categories : buildFallbackMasailCategories();
+    return topics.filter(topic => (topic.published_count ?? 0) > 0 || available.has(topic.slug));
+  }, [masail.categories, allEntries]);
 
   const isSearching = searchQuery.trim().length > 0;
 
@@ -206,7 +207,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
         headerStart={dict.fiqh}
         headerEnd={
           isSearching
-            ? `${formatNumber(searchHits.length)} ${dict.rulings}`
+            ? `${formatNumber(searchHits.length)} ${language === 'en' && searchHits.length === 1 ? 'Ruling' : dict.rulings}`
             : `${formatNumber(categories.length)} ${dict.chapters}`
         }
       >

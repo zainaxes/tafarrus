@@ -9,6 +9,8 @@ interface NativePdfViewProps {
   page: number;
   theme: 'dark' | 'sepia' | 'light';
   zoom?: number;
+  fitModeOverride?: 'width' | 'page';
+  hideInternalToolbar?: boolean;
   title: string;
   onLoadComplete: (numPages: number) => void;
   onPageChanged: (page: number, numPages: number) => void;
@@ -80,6 +82,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
   page,
   theme,
   zoom = 1,
+  fitModeOverride,
+  hideInternalToolbar = false,
   title,
   onLoadComplete,
   onPageChanged,
@@ -105,7 +109,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pageRenderError, setPageRenderError] = useState<string | null>(null);
   const [pageRetryTick, setPageRetryTick] = useState<number>(0);
-  const [fitMode, setFitMode] = useState<'width' | 'page'>('width');
+  const [internalFitMode, setFitMode] = useState<'width' | 'page'>('width');
+  const fitMode = fitModeOverride ?? internalFitMode;
   const [spreadMode, setSpreadMode] = useState<'single' | 'spread'>('single');
   const [rtlOrder, setRtlOrder] = useState<boolean>(() => isRtlText(title));
 
@@ -693,7 +698,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
   const readerPal = getResolvedPalette(theme === 'dark' ? 'dark' : 'light');
   const fg = readerPal.textPrimary;
   const muted = readerPal.textSecondary;
-  const panelBg = theme === 'sepia' ? '#EDE2C7' : readerPal.bgSurface;
+  const panelBg = theme === 'sepia' ? '#E2E2E2' : readerPal.bgSurface;
   const borderCol = readerPal.borderSubtle;
   const activeBg = readerPal.accentPrimary;
   const activeFg = readerPal.accentOnPrimary;
@@ -712,6 +717,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
       }}
     >
       {/* Reader Sub-Toolbar: TOC, Thumbnails, In-Book Search, Fit & Spread */}
+      {!hideInternalToolbar ? (
       <div
         style={{
           display: 'flex',
@@ -888,6 +894,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           ) : null}
         </div>
       </div>
+      ) : null}
 
       {/* Main Split Area: Optional Drawer + PDF.js Canvas Stage */}
       <div

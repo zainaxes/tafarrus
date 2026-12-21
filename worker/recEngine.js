@@ -1,3 +1,4 @@
+import { databaseFetch } from './aeonRest.js';
 /**
  * Taffarus Engine V2 — Spotify + YouTube Music Superior Fusion (Cloudflare Worker)
  *
@@ -121,13 +122,13 @@ async function sbFetch(env, pathAndQuery, { method = 'GET', body = null, useServ
     ? `${pathAndQuery}&clip_source=neq.native_clip`
     : pathAndQuery;
   try {
-    let res = await fetch(`${url}/rest/v1/${primaryPath}`, {
+    let res = await databaseFetch(env, `${url}/rest/v1/${primaryPath}`, {
       method,
       headers,
       body: body !== null ? JSON.stringify(body) : undefined,
     });
     if (!res.ok && shouldFilterNativeClips && res.status === 400) {
-      res = await fetch(`${url}/rest/v1/${pathAndQuery}`, {
+      res = await databaseFetch(env, `${url}/rest/v1/${pathAndQuery}`, {
         method,
         headers,
         body: body !== null ? JSON.stringify(body) : undefined,

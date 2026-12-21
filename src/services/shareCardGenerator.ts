@@ -87,8 +87,8 @@ function extractAmbientColors(
 } {
   if (!img || typeof document === 'undefined') {
     return {
-      topRgb: 'rgb(24, 24, 26)',
-      bottomRgb: 'rgb(15, 15, 16)',
+      topRgb: 'rgb(24, 24, 24)',
+      bottomRgb: 'rgb(15, 15, 15)',
       accentHex: fallbackAccent,
     };
   }
@@ -132,8 +132,8 @@ function extractAmbientColors(
     };
   } catch {
     return {
-      topRgb: 'rgb(16, 46, 33)',
-      bottomRgb: 'rgb(7, 15, 12)',
+      topRgb: 'rgb(39, 39, 39)',
+      bottomRgb: 'rgb(13, 13, 13)',
       accentHex: fallbackAccent,
     };
   }
@@ -225,14 +225,14 @@ export async function generateQuoteShareCard(
   // 1. Ambient gradient background
   const bgGrad = ctx.createLinearGradient(0, 0, width * 0.25, height);
   bgGrad.addColorStop(0, palette.topRgb);
-  bgGrad.addColorStop(0.55, '#121213');
+  bgGrad.addColorStop(0.55, '#121212');
   bgGrad.addColorStop(1, palette.bottomRgb);
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
   // Subtle monochrome radial glow behind card
   const glow = ctx.createRadialGradient(width * 0.5, height * 0.32, 40, width * 0.5, height * 0.32, width * 0.72);
-  glow.addColorStop(0, 'rgba(244, 244, 245, 0.12)');
+  glow.addColorStop(0, 'rgba(244, 244, 244, 0.12)');
   glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
@@ -331,7 +331,7 @@ export async function generateQuoteShareCard(
     ctx.save();
     ctx.direction = isRtlSecondary ? 'rtl' : 'ltr';
     ctx.textAlign = isRtlSecondary ? 'right' : 'left';
-    ctx.fillStyle = rawArabic ? '#D9E5DF' : '#FFFFFF';
+    ctx.fillStyle = rawArabic ? '#E2E2E2' : '#FFFFFF';
     const fontSize = rawArabic ? (aspect === 'story' ? 36 : 28) : (aspect === 'story' ? 46 : 36);
     ctx.font = isRtlSecondary
       ? `500 ${fontSize}px "Noto Nastaliq Urdu", "Noto Naskh Arabic", sans-serif`
@@ -369,7 +369,7 @@ export async function generateQuoteShareCard(
   ctx.font = '800 28px "Inter", sans-serif';
   ctx.fillText('Taffarus', innerX + 58, footerY + 2);
 
-  ctx.fillStyle = '#A7B8AF';
+  ctx.fillStyle = '#B4B4B4';
   ctx.font = '500 21px "Inter", sans-serif';
   ctx.fillText('100% Free · Zero Ads · Ahl-us-Sunnah Audio', innerX + 58, footerY + 34);
 
@@ -409,8 +409,8 @@ export async function generateRecapStoryCard(
 
   const grad = ctx.createLinearGradient(0, 0, width, height);
   grad.addColorStop(0, palette.topRgb);
-  grad.addColorStop(0.5, '#121213');
-  grad.addColorStop(1, '#0F0F10');
+  grad.addColorStop(0.5, '#121212');
+  grad.addColorStop(1, '#0F0F0F');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
@@ -440,7 +440,7 @@ export async function generateRecapStoryCard(
   ctx.fillStyle = 'rgba(24, 24, 24, 0.90)';
   ctx.fill();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(244, 244, 245, 0.24)';
+  ctx.strokeStyle = 'rgba(244, 244, 244, 0.24)';
   ctx.stroke();
 
   ctx.fillStyle = accent;
@@ -464,9 +464,9 @@ export async function generateRecapStoryCard(
   if (payload.badgeTitle && height >= 1600) {
     const bY = boxY + boxH + 72;
     drawRoundedRect(ctx, pad, bY, width - pad * 2, 220, 28);
-    ctx.fillStyle = 'rgba(244, 244, 245, 0.08)';
+    ctx.fillStyle = 'rgba(244, 244, 244, 0.08)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(244, 244, 245, 0.22)';
+    ctx.strokeStyle = 'rgba(244, 244, 244, 0.22)';
     ctx.stroke();
 
     ctx.fillStyle = accent;
@@ -478,7 +478,7 @@ export async function generateRecapStoryCard(
     ctx.fillText(payload.badgeTitle, pad + 44, bY + 80);
 
     if (payload.badgeSubtitle) {
-      ctx.fillStyle = '#D2E2D8';
+      ctx.fillStyle = '#DEDEDE';
       ctx.font = '500 26px "Inter", sans-serif';
       const sub = wrapTextLines(ctx, payload.badgeSubtitle, width - pad * 2 - 88, 2);
       ctx.fillText(sub[0] || '', pad + 44, bY + 148);

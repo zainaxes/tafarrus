@@ -119,10 +119,8 @@ export interface TadabburRouterProps {
   packBaseUrl?: string;
   subPath?: string;
   theme: TadabburColorScheme;
-  onToggleTheme: () => void;
   onNavigateApp?: (path: string) => void;
   onOpenCompanionTools?: (initialTab?: 'salah' | 'tasbih' | 'hijri') => void;
-  onExitToHost: () => void;
   onPauseHostAudio?: () => Promise<void> | void;
   onPlayExternalTrack?: (trackId: string, startSec: number) => Promise<void> | void;
   requestWakeLock?: () => Promise<() => void>;
@@ -134,16 +132,14 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
   packBaseUrl,
   subPath = '/',
   theme,
-  onToggleTheme,
   onNavigateApp,
   onOpenCompanionTools,
-  onExitToHost,
   onPauseHostAudio,
   onPlayExternalTrack,
   requestWakeLock,
 }) => {
   const palette = TADABBUR_PALETTE[theme];
-  const { dict, isRtl } = useTadabburLanguage();
+  const { dict, isRtl, language } = useTadabburLanguage();
   const { catalog } = useLawaih();
   const isEmbedded = basePath !== '/' && Boolean(basePath);
   const [identifyOpen, setIdentifyOpen] = useState<boolean>(false);
@@ -210,13 +206,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
     navigateRelative('/');
   }, [navigateRelative]);
 
-  const handleBackToExplore = useCallback(() => {
-    if (onNavigateApp && isEmbedded) {
-      onNavigateApp('/');
-    } else {
-      onExitToHost();
-    }
-  }, [onNavigateApp, isEmbedded, onExitToHost]);
+
 
   // Resolve book for `/tadabbur/books/:bookSlug`
   const activeTadabburBook = useMemo<Book | null>(() => {
@@ -292,12 +282,9 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
       {route.kind === 'hub' || route.kind === 'engine_test' ? (
         <TadabburHubScreen
           theme={theme}
-          isEmbedded={isEmbedded}
-          onBackToExplore={handleBackToExplore}
           onNavigateRelative={navigateRelative}
           onNavigateApp={onNavigateApp}
           onOpenCompanionTools={onOpenCompanionTools}
-          onToggleTheme={onToggleTheme}
           onOpenIdentify={handleOpenIdentify}
         />
       ) : route.kind === 'saved' ? (
@@ -509,33 +496,10 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
               <span>{dict.tadabbur}</span>
             </button>
 
-            <button
-              type="button"
-              data-testid="tadabbur-theme-toggle"
-              aria-label={theme === 'dark' ? dict.light : dict.dark}
-              onClick={onToggleTheme}
-              style={{
-                height: 32,
-                padding: '0 12px',
-                borderRadius: 6,
-                border: `1px solid ${palette.border}`,
-                backgroundColor: palette.surface,
-                color: palette.textSecondary,
-                fontSize: 12,
-                fontWeight: 500,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <span>{theme === 'dark' ? dict.light : dict.dark}</span>
-            </button>
           </header>
 
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', width: '100%' }}>
-            <HalalScannerShell />
+            <HalalScannerShell initialLang={language === 'ur' ? 'ur' : 'en'} />
           </div>
         </div>
       ) : route.kind === 'quran' &&

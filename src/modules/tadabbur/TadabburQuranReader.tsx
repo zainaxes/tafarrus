@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { claimAudioFocus, releaseAudioFocus } from '../../services/audioFocus';
 import { Platform, View, Text, ScrollView } from 'react-native';
 import {
   BISMILLAH_UTHMANI,
@@ -603,6 +604,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
   }, []);
 
   const stopContinuousAudioElement = useCallback(() => {
+    releaseAudioFocus(continuousAudioRef);
     if (continuousRafRef.current !== null && typeof cancelAnimationFrame === 'function') {
       cancelAnimationFrame(continuousRafRef.current);
       continuousRafRef.current = null;
@@ -739,11 +741,19 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
       stopScopedClipPlayback(false);
       stopContinuousAudioElement();
 
+      const ownsFocus = claimAudioFocus(continuousAudioRef, () => {
+        const cursor = captureExactContinuousCursor();
+        stopContinuousAudioElement();
+        const paused = transitionManualPause(audioMachineRef.current, cursor);
+        audioMachineRef.current = paused;
+        setAudioMachine(paused);
+      });
       try {
         await onPauseHostAudio?.();
       } catch {
-        // ignore host audio pause errors
+        console.warn('[playback]', { operation: 'pause-host', source: 'mushaf' });
       }
+      if (!ownsFocus()) return;
 
       const startWordIdx = options?.startWordIdx ?? 0;
       const startTimestampMs = options?.startTimestampMs;
@@ -894,8 +904,10 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
           cancelContinuousFadeRef.current = rampAudioVolume(audio, 0, 1, fadeInMs);
         }
         await audio.play();
+        if (!ownsFocus()) return;
         continuousRafRef.current = requestAnimationFrame(syncFrame);
       } catch {
+        if (!ownsFocus()) return;
         setReciteError('Audio playback was blocked or unavailable.');
         stopContinuousAudioElement();
         const paused = transitionManualPause(audioMachineRef.current, initialCursor);
@@ -1049,11 +1061,13 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
     setReciteError(null);
     stopScopedClipPlayback(true);
 
+    const ownsFocus = claimAudioFocus(getScopedPlayer(), () => stopScopedClipPlayback(true));
     try {
       await onPauseHostAudio?.();
     } catch {
-      // ignore
+      console.warn('[playback]', { operation: 'pause-host', source: 'word' });
     }
+    if (!ownsFocus()) return;
 
     const runId = ++scopedRunIdRef.current;
     const nextMachine = transitionToScopedClip(audioMachineRef.current);
@@ -1135,6 +1149,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
       (window as unknown as Record<string, unknown>).__LAWAIH_LAST_SCOPED_CLIP__ = clipMeta;
 
       void player.playBoundedSlice({
+        onInterrupted: () => stopScopedClipPlayback(true),
         cacheKey: `${reciterId}:${seg.ayahKey}`,
         audioUrl: primaryUrl,
         fallbackAudioUrl: fallbackUrl,

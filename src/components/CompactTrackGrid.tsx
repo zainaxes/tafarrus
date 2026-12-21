@@ -160,8 +160,8 @@ const TrackedCompactRow: React.FC<TrackedCompactRowProps> = React.memo(function 
             position: 'absolute',
             inset: 0,
             backgroundColor: isActivePlaying
-              ? 'rgba(10, 11, 12, 0.62)'
-              : 'rgba(10, 11, 12, 0.56)',
+              ? 'rgba(11, 11, 11, 0.62)'
+              : 'rgba(11, 11, 11, 0.56)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

@@ -2,8 +2,8 @@
  * Taffarus Tadabbur — One-Time 13-Language Onboarding Gate,
  * Header Switcher Modal, and Profile Reading Language Card.
  *
- * Grounded classical dark-charcoal aesthetic (#162424 / #141416),
- * Deep Ceramic Teal (#348888) hairline accents, antique ivory/gold typography.
+ * Grounded classical dark-charcoal aesthetic (#212121 / #141414),
+ * Deep Ceramic Teal (#767676) hairline accents, antique ivory/gold typography.
  * Zero neon glows, zero generic SaaS glassmorphism.
  */
 
@@ -401,7 +401,9 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
               cursor: 'pointer',
             }}
           >
-            ✕
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="m3 3 10 10M13 3 3 13" />
+            </svg>
           </button>
         </div>
 

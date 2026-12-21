@@ -4,8 +4,8 @@
  * (`src/modules/language/components/ContentLanguageOverridePill.tsx`)
  *
  * Design & Safety Contract:
- *  - Calm, non-intrusive `#1C1D20` container with `1px solid #242528` default border.
- *  - Highlights subtle Deep Ceramic Teal (`#348888`) border ONLY when `activeLang !== globalContentLang`.
+ *  - Calm, non-intrusive `#1D1D1D` container with `1px solid #252525` default border.
+ *  - Highlights subtle Deep Ceramic Teal (`#767676`) border ONLY when `activeLang !== globalContentLang`.
  *  - Renders each option's native label via `<LocalizedText domain="ui" role="badge" langOverride={lang.code}>`
  *    with `overflow: 'visible'`, `letterSpacing: 0`, and `minHeight: 32` so `اردو` never clips.
  *  - Strictly ephemeral: invokes `onSelectOverride` / `onResetOverride` and NEVER mutates global `contentLanguage`.

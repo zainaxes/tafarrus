@@ -1,3 +1,4 @@
+import { displayBookTitle, isDirectoryProfile } from '../../shared/catalogPresentation.js';
 import type React from 'react';
 import scholarPortraitsData from '../data/scholarPortraits.json';
 import type { Reciter } from '../types/catalog';
@@ -70,12 +71,11 @@ export function normalizeBookTitle(
   raw?: string | null,
   fallback = 'Sunni Manuscript'
 ): string {
-  const cleaned = String(raw || '')
-    .replace(/\.(pdf|epub|djvu|txt)$/i, '')
-    .replace(/[_]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return cleaned || fallback;
+  return displayBookTitle(raw) || fallback;
+}
+
+export function isDirectoryScholar(reciter: ScholarAvatarInput) {
+  return !isExcludedScholar(reciter.name, reciter.slug) && isDirectoryProfile(reciter.name, reciter.slug);
 }
 
 export function normalizeAuthorName(

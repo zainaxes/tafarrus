@@ -1,5 +1,6 @@
 import { createClient, Session, SupabaseClient } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
+import { catalogTransport } from './catalogTransport';
 import { getApiOrigin, isCapacitorNative, isTauriDesktop } from '../platform/detect';
 import { signInWithGooglePlatform } from '../platform/authAdapter';
 import { sendReportViaFormSubmit } from './formSubmitService';
@@ -22,6 +23,7 @@ export const creatorSupabase: SupabaseClient = createClient(
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
   {
+    global: { fetch: catalogTransport },
     auth: {
       persistSession: Platform.OS === 'web',
       autoRefreshToken: Platform.OS === 'web',

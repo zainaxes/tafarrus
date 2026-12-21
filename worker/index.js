@@ -1,4 +1,7 @@
+import { databaseFetch, primary, aeonRest } from './aeonRest.js';
+import { aeonCorpus } from './aeonCorpus.js';
 import { marketingRedirect } from '../shared/marketingRoutes.js';
+import { maybeHandleMaintenanceRequest } from '../shared/maintenancePage.js';
 import {
   handleAutoplayQueueApi,
   handleEmbedBackfillApi,
@@ -50,6 +53,10 @@ import { handlePlaylistsRoutes } from './src/playlists.ts';
 import { handleCollectionRoutes } from './src/collection.ts';
 import { handleExploreAndMixRoutes, recomputeCharts } from './src/explore.ts';
 import { handleCategoryFeedApi } from './routes/categoryFeed.js';
+import {
+  handleSocialCornerPublicRoute,
+  handleSuperAdminRoute,
+} from './routes/socialCorner.js';
 import { handleLlmsTxtRoute } from './routes/llmsTxt.js';
 import { handlePodcastRssRoute } from './routes/podcastRss.js';
 import { flushIndexNowQueue, handleIndexNowKeyFile } from './routes/indexnowWorker.js';
@@ -78,7 +85,6 @@ import { handleVoiceSearchApi } from './routes/voiceSearch.js';
 import { handleCorsPreflight, withCors } from './cors.js';
 import { checkRateLimit } from './rateLimit.js';
 import { handleTadabburWorkerRequest, buildTadabburCorsHeaders } from '../src/worker/tadabbur/index.ts';
-import { handleTadabburNamesRequest } from './routes/tadabburNames.ts';
 import { handleIdentifyAudioApi } from './src/identify/route.ts';
 import { onRequest as handleReleasesLatest } from '../functions/releases/latest.json.js';
 import { onRequest as handleSbProxy } from '../functions/api/sb/[[path]].js';
@@ -111,7 +117,7 @@ function buildHtmlSecurityHeaders(allowFrameEmbed = false) {
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https: https://analytics.google.com https://www.google-analytics.com https://stats.g.doubleclick.net",
     "media-src 'self' blob: https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https:",
-    "connect-src 'self' https://formsubmit.co/ajax/contact@taffarus.com https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
+    "connect-src 'self' https://formsubmit.co/ajax/contact@taffarus.com https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://tilawa.dev/v3/ https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
     "worker-src 'self' blob:",
     "frame-src 'self' https://challenges.cloudflare.com",
     allowFrameEmbed ? 'frame-ancestors *' : "frame-ancestors 'self'",
@@ -993,7 +999,7 @@ async function handlePatchDurationApi(request, env, trackId) {
   let persisted = false;
   try {
     if (env.SUPABASE_SERVICE_ROLE_KEY) {
-      const r = await fetch(`${sb.url}/rest/v1/tracks?id=eq.${encodeURIComponent(trackId)}`, {
+      const r = await databaseFetch(env, `${sb.url}/rest/v1/tracks?id=eq.${encodeURIComponent(trackId)}`, {
         method: 'PATCH',
         headers: {
           apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -1004,7 +1010,7 @@ async function handlePatchDurationApi(request, env, trackId) {
       });
       persisted = r.ok;
     } else {
-      const r = await fetch(`${sb.url}/rest/v1/rpc/heal_track_duration`, {
+      const r = await databaseFetch(env, `${sb.url}/rest/v1/rpc/heal_track_duration`, {
         method: 'POST',
         headers: {
           apikey: sb.key,
@@ -1035,7 +1041,7 @@ async function querySupabaseRest(env, tableAndQuery) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3500);
   try {
-    const res = await fetch(`${url}/rest/v1/${tableAndQuery}`, {
+    const res = await databaseFetch(env, `${url}/rest/v1/${tableAndQuery}`, {
       headers: {
         apikey: key,
         Authorization: `Bearer ${key}`,
@@ -1634,6 +1640,15 @@ async function resolveRouteSeo(pathname, env, searchParams = null) {
     };
   }
 
+  if (cleanPath === '/social-corner' || cleanPath === '/social') {
+    return {
+      ...defaultMeta,
+      title: 'Social Corner — Official Islamic Posters | Taffarus',
+      description: 'Download and share official Tafarrus posters for Jumma, Ramadan, Eid, Ahadeeth, Ayahs, Fiqh Masail, and Islamic gatherings — 100% free and ad-free.',
+      canonical: `${SITE_ORIGIN}/social-corner`,
+    };
+  }
+
   if (cleanPath.startsWith('/track/') || cleanPath.startsWith('/t/')) {
     const prefix = cleanPath.startsWith('/t/') ? '/t/' : '/track/';
     const id = decodeURIComponent(cleanPath.slice(prefix.length));
@@ -1790,6 +1805,8 @@ const WORKER_KNOWN_NON_SSR_EXACT = new Set([
   '/player',
   '/clips',
   '/lamhat',
+  '/social-corner',
+  '/social',
   '/about-us',
   '/events',
   '/legal-notice',
@@ -2073,13 +2090,23 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     const isApiRoute = pathname === '/api' || pathname.startsWith('/api/');
+    if (pathname.startsWith('/api/catalog/v1/')) {
+      const headers=buildTadabburCorsHeaders(request,env);
+      if(request.method==='OPTIONS') return new Response(null,{status:204,headers});
+      if(!primary(env)) return Response.json({code:'CATALOG_DISABLED'},{status:503,headers});
+      const rate=checkRateLimit(request,{bucket:'catalog',maxRequests:180,windowMs:60000});
+      if(!rate.allowed) return rate.response;
+      const path=pathname.slice('/api/catalog/v1/'.length)+url.search;
+      const res=await aeonRest(env,path,{method:request.method,headers:{accept:request.headers.get('accept')||''},
+        body:request.method==='POST'?await request.text():undefined},'public');
+      for(const [name,value] of Object.entries(headers)) res.headers.set(name,value);
+      return res;
+    }
 
     // Phase 3: Standalone Tadabbur Edge Knowledge Engine (/api/tadabbur/*)
     // Mounted before generic CORS so strict TADABBUR_ALLOWED_ORIGINS rules stay intact.
     if (pathname === '/api/tadabbur' || pathname.startsWith('/api/tadabbur/')) {
-      if (pathname.startsWith('/api/tadabbur/names/')) {
-        return await handleTadabburNamesRequest(request, env);
-      }
+      if (primary(env)) env = {...env,TADABBUR_DB:aeonCorpus(env)};
       if (
         request.method === 'POST' &&
         (pathname === '/api/tadabbur/masail/search' ||
@@ -2112,7 +2139,8 @@ export default {
         pathname === '/api/reports' ||
         pathname === '/api/telemetry/batch' ||
         pathname.startsWith('/api/engage/') ||
-        pathname.startsWith('/api/studio/')
+        pathname.startsWith('/api/studio/') ||
+        pathname.startsWith('/api/admin/')
       ) {
         return handleV1Preflight(request);
       }
@@ -2223,7 +2251,7 @@ async function checkSupabaseConnectivity(env) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 2500);
   try {
-    const res = await fetch(`${url}/rest/v1/reciters?select=id&limit=1`, {
+    const res = await databaseFetch(env, `${url}/rest/v1/reciters?select=id&limit=1`, {
       method: 'GET',
       headers: {
         apikey: effectiveKey,
@@ -2254,6 +2282,26 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
           ...SECURITY_HEADERS,
         },
       });
+    }
+
+    // Serve self-hosted maintenance fonts directly across all hosts without domain redirects
+    if (pathname.startsWith('/fonts/horizon/') && (request.method === 'GET' || request.method === 'HEAD')) {
+      const fontRes = await env.ASSETS.fetch(request);
+      if (fontRes.ok || fontRes.status === 304) {
+        const headers = new Headers(fontRes.headers);
+        headers.set('Access-Control-Allow-Origin', '*');
+        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+        return new Response(request.method === 'HEAD' || fontRes.status === 304 ? null : fontRes.body, {
+          status: fontRes.status,
+          headers,
+        });
+      }
+    }
+
+    // Active maintenance gate across main web player, marketing site, and all web redirects
+    const maintenanceResp = maybeHandleMaintenanceRequest(request, env, pathname);
+    if (maintenanceResp) {
+      return maintenanceResp;
     }
 
     // Redirect typo domains (tafarrus.com -> taffarus.com) when enabled
@@ -2303,7 +2351,13 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     if (pathname === '/api/sb' || pathname.startsWith('/api/sb/')) {
       return handleSbProxy({ request, env, ctx });
     }
+    if (pathname.startsWith('/api/social/')) {
+      const socialRes = await handleSocialCornerPublicRoute(request, env, pathname, url);
+      if (socialRes) return socialRes;
+    }
     if (pathname === '/api/admin' || pathname.startsWith('/api/admin/')) {
+      const superAdminRes = await handleSuperAdminRoute(request, env, pathname, url);
+      if (superAdminRes) return superAdminRes;
       return handleAdminProxy({ request, env, ctx });
     }
 

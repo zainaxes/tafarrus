@@ -5,6 +5,8 @@ import {
   handleAdminTopicHubUpdate,
 } from './adminRoutes';
 import { handleTadabburPreflight, tadabburError } from './cors';
+import { handleTadabburNamesRequest } from '../../../worker/routes/tadabburNames';
+import { handleAeonRoute } from './aeonRoutes';
 import {
   handleHadithCanonicalById,
   handleHadithEditions,
@@ -58,6 +60,11 @@ export async function handleTadabburWorkerRequest(
     return null;
   }
 
+  // The names handler also handles its own allowlisted preflight requests.
+  if (rawPathname.startsWith('/api/tadabbur/names/')) {
+    return handleTadabburNamesRequest(request, env);
+  }
+
   // Handle strict CORS preflight
   if (request.method === 'OPTIONS') {
     return handleTadabburPreflight(request, env);
@@ -67,6 +74,7 @@ export async function handleTadabburWorkerRequest(
   const method = request.method.toUpperCase();
 
   try {
+    if (pathname.startsWith('/api/tadabbur/v2/')) return await handleAeonRoute(request, env, pathname);
     // -------------------------------------------------------------------------
     // A. Masail Endpoints
     // -------------------------------------------------------------------------

@@ -4,7 +4,7 @@
  * Architecture:
  *  - Runs `@tilawa/core/web` (`createTilawa`) + `onnxruntime-web` strictly off the React UI thread.
  *  - Lazy-initializes on the first user tap (`INIT_AND_START`) — zero download on page load.
- *  - Permanently caches SHA-256-verified v2 model + reference in browser Cache API (`tilawa-models`).
+ *  - Permanently caches SHA-256-verified v3 model + reference in browser Cache API (`tilawa-models`).
  *  - Enforces the Strict Lock Gate (`evaluateLockGate`) so Mutashabihat never auto-lock falsely.
  *  - Extensible for future Hifz memorization mode while Phase 1 exposes free-recitation identify.
  */
@@ -191,44 +191,6 @@ function createSafeTilawaStorage(cacheName: string): TilawaModelStorage {
   };
 }
 
-async function verifyLocalWasmReachable(
-  wasmPaths: string | undefined,
-  signal: AbortSignal
-): Promise<boolean> {
-  if (!wasmPaths) return false;
-  try {
-    const base = wasmPaths.endsWith('/') ? wasmPaths : `${wasmPaths}/`;
-    const res = await fetch(`${base}ort-wasm-simd-threaded.wasm`, {
-      method: 'GET',
-      headers: { Range: 'bytes=0-3' },
-      signal,
-    });
-    if (!res.ok) return false;
-    let header: Uint8Array;
-    if (res.body && typeof res.body.getReader === 'function') {
-      const reader = res.body.getReader();
-      try {
-        const { value } = await reader.read();
-        header = value ?? new Uint8Array(0);
-      } finally {
-        void reader.cancel().catch(() => undefined);
-      }
-    } else {
-      header = new Uint8Array(await res.arrayBuffer());
-    }
-    // Verify genuine WebAssembly magic bytes (`\0asm` = 0x00 0x61 0x73 0x6d), not HTML SPA fallback
-    return (
-      header.byteLength >= 4 &&
-      header[0] === 0x00 &&
-      header[1] === 0x61 &&
-      header[2] === 0x73 &&
-      header[3] === 0x6d
-    );
-  } catch {
-    return false;
-  }
-}
-
 async function ensureTilawaReady(
   config: Extract<IdentifyWorkerInMessage, { type: 'INIT_AND_START' }>['config']
 ): Promise<{ tilawa: Tilawa; fromCache: boolean }> {
@@ -256,16 +218,13 @@ async function ensureTilawaReady(
   let maxFraction = 0;
 
   const storage = createSafeTilawaStorage(config.cacheName || 'tilawa-models');
-  const localWasmOk = await verifyLocalWasmReachable(config.wasmPaths, controller.signal);
-  const effectiveWasmPaths = localWasmOk
-    ? config.wasmPaths
-    : 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/';
-
-  const instance = await createTilawa({
+  // Let ORT load the bundled runtime directly. A range probe bypasses the
+  // offline service worker and used to redirect cached readers to a CDN.
+  const loadModel = (tier: typeof config.tier) => createTilawa({
     models: config.models,
-    tier: config.tier,
+    tier,
     ...(config.assetBaseUrl ? { assetBase: config.assetBaseUrl } : {}),
-    ...(effectiveWasmPaths ? { wasmPaths: effectiveWasmPaths } : {}),
+    ...(config.wasmPaths ? { wasmPaths: config.wasmPaths } : {}),
     storage,
     providers: ['wasm'],
     threads: 1,
@@ -288,8 +247,23 @@ async function ensureTilawaReady(
     },
   });
 
-  if (initAbortController === controller) {
-    initAbortController = null;
+  let instance: Tilawa;
+  try {
+    try {
+      instance = await loadModel(config.tier);
+    } catch (error) {
+      // A failed Full transfer should still allow a cached Lite model to
+      // start. Only retry network failures, never an explicit cancellation.
+      const message = error instanceof Error ? error.message : String(error);
+      if (controller.signal.aborted || config.tier !== 'auto' ||
+          !/failed to fetch|networkerror|network request failed|load failed/i.test(message)) {
+        throw error;
+      }
+      maxFraction = 0;
+      instance = await loadModel('lite');
+    }
+  } finally {
+    if (initAbortController === controller) initAbortController = null;
   }
 
   tilawaInstance = instance;

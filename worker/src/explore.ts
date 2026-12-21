@@ -1,3 +1,4 @@
+import { databaseFetch } from '../aeonRest.js';
 // ============================================================================
 // Taffarus Explore, Charts, Releases, Infinite Radio Mix & Reports — Worker Module
 // Routes:
@@ -145,9 +146,9 @@ async function sbRest(
     path.startsWith('public_verified_tracks?') &&
     !path.includes('clip_source=');
   const queryPath = shouldFilterNativeClips ? `${path}&clip_source=neq.native_clip` : path;
-  let res = await fetch(`${url}/rest/v1/${queryPath}`, { ...init, headers });
+  let res = await databaseFetch(env, `${url}/rest/v1/${queryPath}`, { ...init, headers });
   if (!res.ok && shouldFilterNativeClips && res.status === 400) {
-    res = await fetch(`${url}/rest/v1/${path}`, { ...init, headers });
+    res = await databaseFetch(env, `${url}/rest/v1/${path}`, { ...init, headers });
   }
   // Some public Postgres views grant SELECT to anon/authenticated rather than service_role;
   // automatically retry GET reads with anonKey when serviceKey is rejected.
@@ -158,9 +159,9 @@ async function sbRest(
     if (!retryHeaders.has('Content-Type')) {
       retryHeaders.set('Content-Type', 'application/json');
     }
-    res = await fetch(`${url}/rest/v1/${queryPath}`, { ...init, headers: retryHeaders });
+    res = await databaseFetch(env, `${url}/rest/v1/${queryPath}`, { ...init, headers: retryHeaders });
     if (!res.ok && shouldFilterNativeClips && res.status === 400) {
-      res = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: retryHeaders });
+      res = await databaseFetch(env, `${url}/rest/v1/${path}`, { ...init, headers: retryHeaders });
     }
   }
   return res;

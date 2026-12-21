@@ -908,7 +908,8 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
   const { dict, isRtl } = useTadabburLanguage();
   const viewportWidth = useWindowWidth();
   const isVeryNarrow = viewportWidth < 430;
-  const isMobile = viewportWidth < 640;
+  // The desktop shell reserves 220px for the sidebar on tablets.
+  const isMobile = viewportWidth < 1040;
 
   return (
     <header
@@ -923,7 +924,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
         backgroundColor: 'var(--paper-bg)',
         display: 'flex',
         flexDirection: 'row',
-        flexWrap: 'nowrap',
+        flexWrap: isMobile ? 'wrap' : 'nowrap',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: isVeryNarrow ? 4 : isMobile ? 8 : 12,
@@ -977,7 +978,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
           <div
             data-testid="classical-reader-section-selector"
             style={{
-              maxWidth: isVeryNarrow ? 74 : isMobile ? 124 : 220,
+              maxWidth: isMobile ? 'min(220px, calc(100vw - 202px))' : 220,
               minWidth: 0,
               overflow: 'visible',
               position: 'relative',
@@ -1001,7 +1002,8 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             gap: isVeryNarrow ? 2 : isMobile ? 4 : 8,
-            flex: '0 1 auto',
+            order: isMobile ? 1 : undefined,
+            flex: isMobile ? '1 0 100%' : '0 1 auto',
             minWidth: 0,
             overflow: 'hidden',
           }}
@@ -1029,7 +1031,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
                 color: toggle.active
                   ? 'var(--paper-ink)'
                   : 'var(--paper-ink-muted)',
-                fontSize: isVeryNarrow ? 11 : isMobile ? 12 : 13,
+                fontSize: 13,
                 fontWeight: toggle.active ? 600 : 500,
                 fontFamily: 'inherit',
                 cursor: 'pointer',
@@ -1038,7 +1040,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
                 justifyContent: 'center',
                 gap: isVeryNarrow ? 2 : 4,
                 whiteSpace: 'nowrap',
-                flexShrink: 1,
+                flex: isMobile ? '1 1 auto' : '0 1 auto',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1), border-color 120ms cubic-bezier(0.2, 0, 0, 1)',

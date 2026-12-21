@@ -1,10 +1,7 @@
 /**
  * Taffarus Tadabbur — Realistic Physical 6-Book Covers
  *
- * Uses bespoke physical artwork in `/images/tadabbur-covers/*.webp` for Quran Shareef,
- * Ahadith, Fiqh & Masail, Ibadah, and Islamic Names, framed inside a tactile 3D
- * hardcover volume (3D spine crease, paper-edge strip, grounded shadow, hover lift).
- * Keeps restrained archival SVG binding only for `books` (no raster artwork supplied).
+ * Original covers where available, with cloth bindings for Ahadith, Books and missing images.
  */
 
 import React from 'react';
@@ -21,7 +18,6 @@ export type TadabburBookId =
 
 export const TADABBUR_HUB_COVER_URLS: Partial<Record<TadabburBookId, string>> = {
   quran: '/images/tadabbur-covers/quran-shareef.webp',
-  ahadith: '/images/tadabbur-covers/ahadith.webp',
   fiqh: '/images/tadabbur-covers/fiqh-masail.webp',
   ibadah: '/images/tadabbur-covers/ibadah.webp',
   names: '/images/tadabbur-covers/names.webp',
@@ -39,11 +35,11 @@ export interface TadabburBookCoverProps {
 }
 
 const FALLBACK_BOOKS_SPEC = {
-  baseBg: 'linear-gradient(155deg, #203F47 0%, #183036 54%, #102227 100%)',
-  spineBg: 'linear-gradient(90deg, #0C1A1E 0%, #24464F 55%, #12262B 100%)',
-  foilColor: '#E1D2AE',
-  foilMuted: 'rgba(225, 210, 174, 0.74)',
-  borderTint: 'rgba(225, 210, 174, 0.36)',
+  baseBg: 'linear-gradient(155deg, #364e6a 0%, #203756 54%, #15243b 100%)',
+  spineBg: 'linear-gradient(90deg, rgba(0,0,0,.6), rgba(255,255,255,.06) 55%, rgba(0,0,0,.35))',
+  foilColor: '#ffe3a1',
+  foilMuted: 'rgba(250, 219, 158, 0.82)',
+  borderTint: 'rgba(250, 219, 158, 0.45)',
 };
 
 function BooksFallbackOrnamentSvg({ foil, borderTint }: { foil: string; borderTint: string }) {
@@ -67,10 +63,14 @@ function BooksFallbackOrnamentSvg({ foil, borderTint }: { foil: string; borderTi
       <rect x="12" y="12" width="156" height="216" rx="2.5" stroke={borderTint} strokeWidth="1" />
       <line x1="22" y1="30" x2="158" y2="30" stroke={borderTint} strokeWidth="0.85" />
       <line x1="22" y1="214" x2="158" y2="214" stroke={borderTint} strokeWidth="0.85" />
-      <g transform="translate(90 78)" opacity="0.86">
-        <rect x="-32" y="-18" width="64" height="36" rx="4" stroke={foil} strokeWidth="1" />
-        <rect x="-27" y="-13" width="54" height="26" rx="2" stroke={borderTint} strokeWidth="0.7" />
-        <path d="M-12 -3 H12 M-8 4 H8" stroke={foil} strokeWidth="0.9" opacity="0.82" />
+      <g transform="translate(90 75)" stroke={foil}>
+        {[0, 22.5, 45, 67.5].map(angle => (
+          <rect key={angle} x="-24" y="-24" width="48" height="48" rx="2" transform={'rotate(' + angle + ')'} strokeWidth=".8" />
+        ))}
+        <circle r="19" strokeWidth=".6" />
+        {[0, 45, 90, 135].map(angle => (
+          <ellipse key={angle} rx="5" ry="16" transform={'rotate(' + angle + ')'} strokeWidth=".8" />
+        ))}
       </g>
     </svg>
   );
@@ -88,7 +88,8 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
 }) => {
   const isRtl = dir === 'rtl';
   const spineEdge: 'left' | 'right' = isRtl ? 'right' : 'left';
-  const coverImage = TADABBUR_HUB_COVER_URLS[bookId];
+  const [imageFailed, setImageFailed] = React.useState(false);
+  const coverImage = !imageFailed && TADABBUR_HUB_COVER_URLS[bookId];
   const isArabic = langCode === 'ar';
   const isUrdu = langCode === 'ur';
   const showSubtitle = arabicSubtitle.trim() !== title.trim();
@@ -127,7 +128,9 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
         <span
           className="tadabbur-book-face"
           style={{
-            background: coverImage ? ENCORE.bgCharcoal : FALLBACK_BOOKS_SPEC.baseBg,
+            background: coverImage ? ENCORE.bgCharcoal : bookId === 'ahadith'
+              ? 'linear-gradient(135deg, #733841, #4a1926 70%, #381420)'
+              : FALLBACK_BOOKS_SPEC.baseBg,
             left: isRtl ? 4 : 0,
             right: isRtl ? 0 : 4,
             borderRadius: isRtl ? '4px 8px 8px 4px' : '8px 4px 4px 8px',
@@ -136,6 +139,7 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
           {coverImage ? (
             <img
               src={coverImage}
+              onError={() => setImageFailed(true)}
               alt={title}
               loading="eager"
               decoding="async"

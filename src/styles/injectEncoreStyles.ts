@@ -22,11 +22,12 @@ function renderPaletteVars(mode: 'light' | 'dark'): string {
     `      --taffarus-hairline: ${palette.borderSubtle};`,
     `      --taffarus-hairline-strong: ${palette.borderHover};`,
     `      --taffarus-focus-ring: ${palette.borderFocus};`,
-    `      --taffarus-scrollbar: ${mode === 'light' ? 'rgba(0, 0, 0, 0.18)' : 'rgba(255, 255, 255, 0.18)'};`,
-    `      --taffarus-scrollbar-hover: ${mode === 'light' ? 'rgba(0, 0, 0, 0.32)' : 'rgba(255, 255, 255, 0.30)'};`,
-    `      --taffarus-row-hover: ${mode === 'light' ? 'rgba(0, 0, 0, 0.04)' : 'rgba(255, 255, 255, 0.06)'};`,
-    `      --taffarus-shimmer-a: ${mode === 'light' ? '#ECECE8' : '#18181A'};`,
-    `      --taffarus-shimmer-b: ${mode === 'light' ? '#E2E2DC' : '#222225'};`,
+    `      --taffarus-scrollbar: ${mode === 'light' ? 'rgba(0, 0, 0, 0.46)' : 'rgba(255, 255, 255, 0.38)'};`,
+    `      --taffarus-scrollbar-hover: ${mode === 'light' ? 'rgba(0, 0, 0, 0.65)' : 'rgba(255, 255, 255, 0.58)'};`,
+    `      --taffarus-row-hover: ${mode === 'light' ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.08)'};`,
+    `      --taffarus-shimmer-a: ${mode === 'light' ? '#EBEBEB' : '#181818'};`,
+    `      --taffarus-shimmer-b: ${mode === 'light' ? '#DBDBDB' : '#262626'};`,
+    `      --bg-primary: ${palette.bgVoid};`,
     `      --bg-void: ${palette.bgVoid};`,
     `      --bg-sidebar: ${palette.bgSidebar};`,
     `      --bg-base: ${palette.bgBase};`,
@@ -49,6 +50,13 @@ function renderPaletteVars(mode: 'light' | 'dark'): string {
     `      --border-subtle: ${palette.borderSubtle};`,
     `      --border-hover: ${palette.borderHover};`,
     `      --border-strong: ${palette.borderStrong};`,
+    `      --border-focus: ${palette.borderFocus};`,
+    `      --state-danger: ${palette.stateDanger};`,
+    `      --state-danger-surface: ${palette.stateDangerSurface};`,
+    `      --state-success: ${palette.stateSuccess};`,
+    `      --state-success-surface: ${palette.stateSuccessSurface};`,
+    `      --state-warning: ${palette.stateWarning};`,
+    `      --state-warning-surface: ${palette.stateWarningSurface};`,
   ];
   return [...entries, ...aliases].join('\n');
 }
@@ -103,6 +111,7 @@ ${renderPaletteVars('dark')}
     button:disabled,
     [aria-disabled="true"] {
       cursor: not-allowed;
+      opacity: 0.52;
     }
 
     select {
@@ -110,9 +119,65 @@ ${renderPaletteVars('dark')}
       color: var(--taffarus-text-primary);
     }
 
+    /* Strict monochrome filter for user-uploaded imagery, avatars & media */
     :focus-visible {
       outline: 2px solid var(--taffarus-border-focus);
       outline-offset: 2px;
+    }
+
+    /* Non-color interactive affordance: selected states & forced-colors */
+    [aria-current="page"],
+    [aria-pressed="true"],
+    [aria-selected="true"] {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2px;
+    }
+
+    @media (forced-colors: active) {
+      :focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+      button,
+      input,
+      select,
+      textarea,
+      [role="button"] {
+        border: 1px solid ButtonText;
+      }
+      [aria-current="page"],
+      [aria-pressed="true"],
+      [aria-selected="true"] {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+    }
+
+    /* Strictly monochrome status & button helper utilities */
+    .taffarus-status-error {
+      border: 1.5px solid var(--taffarus-state-danger);
+      border-inline-start: 4px solid var(--taffarus-state-danger);
+      background-color: var(--taffarus-state-danger-surface);
+      color: var(--taffarus-state-danger);
+    }
+    .taffarus-status-warning {
+      border: 1.5px dashed var(--taffarus-state-warning);
+      border-inline-start: 4px solid var(--taffarus-state-warning);
+      background-color: var(--taffarus-state-warning-surface);
+      color: var(--taffarus-state-warning);
+    }
+    .taffarus-status-success {
+      border: 1.5px solid var(--taffarus-state-success);
+      border-inline-start: 4px solid var(--taffarus-state-success);
+      background-color: var(--taffarus-state-success-surface);
+      color: var(--taffarus-state-success);
+    }
+    .taffarus-status-info {
+      border: 1px solid var(--taffarus-border-strong);
+      border-inline-start: 4px double var(--taffarus-text-primary);
+      background-color: var(--taffarus-bg-surface);
+      color: var(--taffarus-text-primary);
     }
 
     .taffarus-theme-toggle {
@@ -208,12 +273,58 @@ ${renderPaletteVars('dark')}
       min-height: 100vh;
       min-height: 100dvh;
     }
+    button, input, textarea, select { font-family: inherit; }
+    .encore-no-scrollbar,
     .lawaih-shelf-scroll {
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
+    .encore-no-scrollbar::-webkit-scrollbar,
     .lawaih-shelf-scroll::-webkit-scrollbar {
       display: none;
+    }
+    /* Single-line flowing marquee title for EncorePlayerBar (desktop & mobile) */
+    .lawaih-marquee-wrap {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      line-height: 1.3;
+    }
+    .lawaih-marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+      vertical-align: bottom;
+    }
+    .lawaih-marquee-wrap:not(.is-overflowing) .lawaih-marquee-track {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lawaih-marquee-wrap.is-overflowing {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+    }
+    .lawaih-marquee-wrap.is-overflowing .lawaih-marquee-track {
+      animation: lawaihMarquee var(--marquee-duration, 10s) ease-in-out infinite;
+    }
+    .lawaih-marquee-wrap.is-overflowing:hover .lawaih-marquee-track,
+    .lawaih-marquee-wrap.is-overflowing:focus-within .lawaih-marquee-track {
+      animation-play-state: paused;
+    }
+    @keyframes lawaihMarquee {
+      0%, 16% {
+        transform: translateX(0);
+      }
+      72%, 88% {
+        transform: translateX(var(--marquee-shift, -120px));
+      }
+      100% {
+        transform: translateX(0);
+      }
     }
     @keyframes lawaihEqBounce {
       0%, 100% { transform: scaleY(0.35); }
@@ -252,6 +363,17 @@ ${renderPaletteVars('dark')}
       .encore-skeleton {
         animation: none;
         background: var(--taffarus-shimmer-a);
+      }
+      .lawaih-marquee-wrap.is-overflowing {
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+      .lawaih-marquee-wrap.is-overflowing .lawaih-marquee-track {
+        animation: none !important;
+        transform: none !important;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
     }
   `;

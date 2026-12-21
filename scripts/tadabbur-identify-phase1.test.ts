@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import {
-  DEFAULT_TILAWA_V2_ASSET_BASE_URL,
+  DEFAULT_TILAWA_V3_ASSET_BASE_URL,
   HARD_TIMEOUT_MS,
   MIN_LOCK_CONFIDENCE,
   MIN_RUNNER_UP_MARGIN,
@@ -40,12 +40,12 @@ test('Phase 1 config thresholds and asset base URL resolution match spec', () =>
   assert.equal(SOFT_TIMEOUT_MS, 10_000);
   assert.equal(HARD_TIMEOUT_MS, 16_000);
   assert.equal(SILENCE_RMS_THRESHOLD, 0.008);
-  assert.equal(TILAWA_MODEL_SET, 'v2');
+  assert.equal(TILAWA_MODEL_SET, 'v3');
   assert.equal(TILAWA_MODEL_TIER, 'auto');
 
   assert.equal(
     resolveTilawaAssetBaseUrl({ VITE_TILAWA_ASSET_BASE_URL: '' }),
-    DEFAULT_TILAWA_V2_ASSET_BASE_URL
+    DEFAULT_TILAWA_V3_ASSET_BASE_URL
   );
   assert.equal(
     resolveTilawaAssetBaseUrl({
@@ -258,7 +258,7 @@ test('Phase 1 integrity & Phase 3 scope lock: Tier 3 stub, zero forbidden client
   const legalSrc = fs.readFileSync(path.join(ROOT, 'src/screens/LegalPageScreen.tsx'), 'utf8');
   assert.ok(
     legalSrc.includes(
-      'On-device Quran recitation recognition powered by Tilawa (@tilawa/core, MIT) and Tilawa v2 acoustic models (CC BY 4.0).'
+      'On-device Quran recitation recognition powered by Tilawa (@tilawa/core, MIT) and Tilawa v3 acoustic models (CC BY 4.0).'
     ),
     'Missing verbatim Tilawa attribution in /about Credits'
   );

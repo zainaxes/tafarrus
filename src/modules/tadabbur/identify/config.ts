@@ -3,17 +3,17 @@
  *
  * Asset Hosting:
  *  - Optional `VITE_TILAWA_ASSET_BASE_URL` (or `EXPO_PUBLIC_TILAWA_ASSET_BASE_URL`)
- *    allows serving immutable Tilawa v2 models/reference/WASM from Taffarus's Cloudflare R2 CDN.
- *  - When unset, falls back cleanly to `@tilawa/core`'s default `https://tilawa.dev/v2/`.
+ *    allows serving immutable Tilawa v3 models/reference/WASM from Taffarus's Cloudflare R2 CDN.
+ *  - When unset, falls back cleanly to `@tilawa/core`'s default `https://tilawa.dev/v3/`.
  *
  * Model Tiering:
  *  - `'auto'` automatically downloads Lite (~25 MB) on phones / < 4 GB RAM devices and
  *    Full (~68 MB) on desktop / high-RAM devices, cached permanently in Cache API.
  */
 
-export const DEFAULT_TILAWA_V2_ASSET_BASE_URL = 'https://tilawa.dev/v2/';
+export const DEFAULT_TILAWA_V3_ASSET_BASE_URL = 'https://tilawa.dev/v3/';
 
-export const TILAWA_MODEL_SET = 'v2' as const;
+export const TILAWA_MODEL_SET = 'v3' as const;
 export const TILAWA_MODEL_TIER = 'auto' as const;
 export const TILAWA_CACHE_NAME = 'tilawa-models';
 export const TILAWA_WORKER_SCRIPT_PATH = '/tadabbur-workers/tilawa-identify-worker.js';
@@ -40,7 +40,7 @@ export const SILENCE_WARN_AFTER_MS = 4_000;
 /** Brief confirmation hold before auto-navigating to the verified Mushaf Ayah */
 export const LOCK_NAVIGATE_DELAY_MS = 450;
 
-/** Target sample rate expected by Tilawa v2 acoustic models */
+/** Target sample rate expected by Tilawa v3 acoustic models */
 export const TARGET_SAMPLE_RATE = 16_000 as const;
 
 /** Frame emission interval (~128 ms = 2048 samples at 16 kHz) for smooth streaming & low overhead */
@@ -81,8 +81,8 @@ export function normalizeAssetBaseUrl(raw?: string | null): string | undefined {
 }
 
 /**
- * Resolves the active Tilawa v2 asset base URL from environment overrides,
- * defaulting to `https://tilawa.dev/v2/` when unset.
+ * Resolves the active Tilawa v3 asset base URL from environment overrides,
+ * defaulting to `https://tilawa.dev/v3/` when unset.
  */
 export function resolveTilawaAssetBaseUrl(
   envOverride?: Record<string, string | undefined>
@@ -121,7 +121,7 @@ export function resolveTilawaAssetBaseUrl(
     if (normalized) return normalized;
   }
 
-  return DEFAULT_TILAWA_V2_ASSET_BASE_URL;
+  return DEFAULT_TILAWA_V3_ASSET_BASE_URL;
 }
 
 /**

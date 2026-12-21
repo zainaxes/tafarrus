@@ -8,6 +8,7 @@
  */
 
 import { archiveEntry } from '../../shared/archiveEntries.js';
+import { categoryCopy, displayBookTitle, displayRecordingTitle, isDirectoryProfile } from '../../shared/catalogPresentation.js';
 import { installTitle, installSummary } from '../../shared/installOptions.js';
 import {
   buildKnowledgeRouteSeo,
@@ -24,10 +25,10 @@ const DEFAULT_SUPABASE_ANON_KEY =
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const CANONICAL_DESCRIPTION =
-  'Taffarus is an Islamic knowledge and media platform founded in 2026 by Zain Ul Abidin under ZainAxes, headquartered in Layyah, Pakistan. Built to serve as a single reliable reference for Muslims worldwide, Taffarus brings together authentic Islamic audio, Quran, books, and scholarly media in one ad-free place.';
+  'Read the Quran with Kanz-ul-Iman, listen to Urdu bayans and naats, or find a passage in a book. Zain Ul Abidin founded Taffarus in Layyah, Pakistan, in 2026 under ZainAxes.';
 
 export const META_DESCRIPTION =
-  'Taffarus is an ad-free Islamic knowledge and media platform founded by Zain Ul Abidin under ZainAxes. Access authentic Quran, lectures, books, and media.';
+  'Listen to Quran recitations, bayans and naats. Read the Mushaf with Kanz-ul-Iman or browse books in Urdu, Arabic and English.';
 
 export const SITELINK_TARGETS = [
   { name: 'Taffarus Web Player', url: `${SITE_URL}/`, href: '/' },
@@ -82,7 +83,7 @@ function publicMediaUrl(...sources) {
 }
 
 function formatReadableTitle(rawTitle) {
-  const s = cleanText(rawTitle);
+  const s = displayRecordingTitle(cleanText(rawTitle));
   if (!s) return '';
   if (!s.includes(' ') && /-/.test(s)) {
     return s
@@ -337,129 +338,39 @@ async function getCachedPayload(cacheKey, fetcher, ttlSeconds = 600, ctx = null)
 
 const CATEGORY_SSR_INFO = {
   '/quran': {
-    title: 'Quran Recitations — Complete 114 Surahs · Taffarus',
-    description:
-      'Stream complete 114-Surah Quran recitations with synchronized Mushaf text and Kanz-ul-Iman translation free and ad-free on Taffarus.',
-    h1: 'Quran Recitations',
-    intro:
-      'Listen to complete 114-Surah Murattal and Mujawwad Quran recitations by verified Sunni Qaris with synchronized word-by-word Mushaf text on Taffarus. Every Surah streams free with zero advertisements and offline PWA support.',
-    highlights: [
-      'Complete 114-Surah recitations by renowned Haramain and international Qaris',
-      'Word-by-word synchronized Mushaf with Urdu Kanz-ul-Iman and English translations',
-      'Continuous playback, sleep timer, and offline downloads with zero interruptions',
-    ],
+    ...categoryCopy.quran,
     filter: 'category_slug=in.(quran,quran-tilawat,tilawat)',
   },
   '/bayans': {
-    title: 'Bayans & Lectures — Authentic Islamic Audio · Taffarus',
-    description:
-      'Stream authentic Ahl-us-Sunnah bayans, tafsir series, seerah discourses, and scholarly lectures ad-free on Taffarus.',
-    h1: 'Bayans & Lectures',
-    intro:
-      'Explore structured Islamic bayans, Quran tafsir series, fiqh lessons, aqeedah courses, and spiritual discourses from verified Ahl-us-Sunnah scholars worldwide. Free and ad-free on Web, Android, and desktop.',
-    highlights: [
-      'Tafsir, Seerah, Aqeedah, and Fiqh lecture series in Urdu, Arabic, and English',
-      'Curated from verified Sunni scholars and established Islamic academies',
-      'Resume playback across sessions with chapter bookmarks and offline listening',
-    ],
+    ...categoryCopy.bayans,
     filter: 'category_slug=in.(bayan,bayans,bayan-lectures,tafsir-dars,dars,tafsir,seerah,fiqh)',
   },
   '/naats': {
-    title: 'Naat Sharif & Urdu Kalam — Vocals-Only · Taffarus',
-    description:
-      'Listen to vocals-only Naat Sharif, Hamd, and Manqabat with Urdu Nastaliq kalam and zero musical instruments on Taffarus.',
-    h1: 'Naat Sharif & Vocals-Only Kalam',
-    intro:
-      'Stream authentic vocals-only Hamd, Naat Sharif, Salaam, and Manqabat recited by verified Naat Khawans in Urdu, Arabic, Punjabi, and English. Strictly instrument-free and completely ad-free.',
-    highlights: [
-      '100% vocals-only Naat Sharif, Hamd, and Manqabat with zero musical instruments',
-      'Synchronized Urdu Nastaliq kalam lyrics where available',
-      'Curated classical and contemporary recitations by verified Naat Khawans',
-    ],
+    ...categoryCopy.naats,
     filter: 'category_slug=in.(naat,naats,naat-sharif,hamd,manqabat)',
   },
   '/nasheeds': {
-    title: 'Vocals-Only Islamic Nasheeds & Qasidah · Taffarus',
-    description:
-      'Listen to pure vocal Islamic Nasheeds, Qasidah Burdah, and Arabic, Urdu, and English devotional poetry without instruments on Taffarus.',
-    h1: 'Vocals-Only Islamic Nasheeds',
-    intro:
-      'Discover pure vocal Islamic Nasheeds, classical Arabic Qasidah, and spiritual anthems performed without musical instruments. Curated for distraction-free reflection, family listening, and daily remembrance.',
-    highlights: [
-      'Pure acapella and vocals-only Islamic Nasheeds across Arabic, Urdu, and English',
-      'Classical Qasidah Burdah, Prophetic praise, and Ramadan devotional collections',
-      'Zero ads, zero background music, and instant streaming in the web player',
-    ],
+    ...categoryCopy.nasheeds,
     filter: 'category_slug=in.(nasheed,nasheeds,vocals-only-nasheed,naat,naats)',
   },
   '/radios': {
-    title: '24/7 Haramain & Islamic Live Radios · Taffarus',
-    description:
-      'Listen to 24/7 Makkah Haram, Madinah Tilawat, and verified Ahl-us-Sunnah Quran live audio radio streams free and ad-free on Taffarus.',
-    h1: '24/7 Haramain & Islamic Live Radios',
-    intro:
-      'Tune in continuously to live 24/7 Quran Tilawat from Makkah al-Mukarramah, Madinah al-Munawwarah, and dedicated Ahl-us-Sunnah recitation and lecture channels. Low-latency audio streaming with zero ads.',
-    highlights: [
-      'Continuous 24/7 Makkah Haram and Madinah live Quran recitation broadcasts',
-      'Dedicated Tafsir, Durood Sharif, and soothing Tilawat radio channels',
-      'Instant background playback on desktop browsers, mobile PWA, and native apps',
-    ],
+    ...categoryCopy.radios,
     isRadios: true,
   },
   '/azkar': {
-    title: 'Morning & Evening Dua, Durood & Azkar · Taffarus',
-    description:
-      'Listen to authentic Prophetic morning and evening Azkar, Masnoon Duas, Ruqyah, and Durood Sharif free and ad-free on Taffarus.',
-    h1: 'Morning & Evening Dua & Azkar',
-    intro:
-      'Strengthen daily remembrance with authentic morning and evening Azkar, Masnoon Duas, Durood Sharif, and Quranic Ruqyah recitations. Stream cleanly without interruptions or pair with the Taffarus Digital Tasbih.',
-    highlights: [
-      'Morning and evening prophetic Adhkar and daily Masnoon supplications',
-      'Authentic Durood Sharif, Istighfar, and Quranic Ruqyah audio recitations',
-      'Companion tools for Salah times, Hijri calendar, and Digital Tasbih',
-    ],
+    ...categoryCopy.azkar,
     filter: 'category_slug=in.(azkar,dua,duas,durood)',
   },
   '/books': {
-    title: 'Islamic Books — Classical & Contemporary PDF Library · Taffarus',
-    description:
-      'Read and save over 10,000 verified classical Islamic books in Arabic, Urdu, and English free in the Taffarus PDF reader.',
-    h1: 'Islamic Books Library',
-    intro:
-      'Read and save classical and contemporary Ahl-us-Sunnah Islamic books across Tafsir, Hadith, Fiqh, Aqeedah, Seerah, and Tasawwuf free on Taffarus. Powered by fast byte-range PDF streaming and offline reading bookmarks.',
-    highlights: [
-      'Over 10,000 verified classical and contemporary Islamic PDF books',
-      'Full library coverage in Arabic, Urdu, English, and Persian',
-      'Instant browser PDF reader with page bookmarks and offline caching',
-    ],
+    ...categoryCopy.books,
     isBooks: true,
   },
   '/scholars': {
-    title: 'Verified Qaris, Scholars & Naat Khawans · Taffarus',
-    description:
-      'Browse verified Quran reciters, classical and contemporary Ahl-us-Sunnah scholars, authors, and Naat Khawans on Taffarus.',
-    h1: 'Verified Qaris, Scholars & Authors',
-    intro:
-      'Explore dedicated archive pages for verified Quran reciters (Qaris), Ahl-us-Sunnah scholars, classical Islamic book authors, and vocals-only Naat Khawans published on Taffarus.',
-    highlights: [
-      'Dedicated profiles linking each scholar to their verified audio recordings and books',
-      'International Haramain Qaris, Urdu and English speakers, and classical authors',
-      'Direct access to full Surah recitations, lecture series, and downloadable PDFs',
-    ],
+    ...categoryCopy.scholars,
     isScholars: true,
   },
   '/hadith': {
-    title: 'Sihah Sitta Hadith Collections — Arabic, Urdu & English · Taffarus',
-    description:
-      'Browse authentic Ahl-us-Sunnah Hadith collections including Sahih al-Bukhari, Sahih Muslim, Abu Dawud, Tirmidhi, Nasa’i, and Ibn Majah free on Taffarus.',
-    h1: 'Authentic Hadith Collections (Sihah Sitta)',
-    intro:
-      'Explore verified Hadith narrations with full Arabic Matn, collapsible narrator chains (Isnad), English and Urdu translations, classical Sunni Muhaddith grading, and thematic Topic Hubs.',
-    highlights: [
-      'Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami at-Tirmidhi, Sunan an-Nasa’i, and Sunan Ibn Majah',
-      'Strict classical Ahl-us-Sunnah Muhaddith grading with zero modern sectarian edits',
-      'Direct citation lookup, WhatsApp Hadith Verifier, and cross-linked Quran references',
-    ],
+    ...categoryCopy.hadith,
     isHadithHub: true,
   },
 };
@@ -873,14 +784,14 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const trackLinks = (data?.tracks || [])
       .map(
         (t) =>
-          `<li><a href="/track/${encodeURIComponent(t.id)}">${escapeHtml(t.title)}</a>${
+          `<li><a href="/track/${encodeURIComponent(t.id)}">${escapeHtml(formatReadableTitle(t.title))}</a>${
             t.reciter_name ? ` — ${escapeHtml(t.reciter_name)}` : ''
           }</li>`
       )
       .join('');
 
     const scholarLinks = (data?.scholars || [])
-      .filter((s) => isCleanScholarSlug(s.slug))
+      .filter((s) => isCleanScholarSlug(s.slug) && isDirectoryProfile(s.name, s.slug))
       .slice(0, 15)
       .map(
         (s) =>
@@ -891,7 +802,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const bookLinks = (data?.books || [])
       .map(
         (b) =>
-          `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(formatReadableTitle(b.title))}</a>${
+          `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(displayBookTitle(b.title))}</a>${
             b.author_name ? ` — ${escapeHtml(b.author_name)}` : ''
           }</li>`
       )
@@ -901,7 +812,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
 
     return {
       status: 200,
-      title: 'Taffarus — The Unified Islamic Knowledge and Media Platform',
+      title: 'Taffarus — Quran, Bayans, Naats & Books',
       description: META_DESCRIPTION,
       canonical: `${SITE_URL}/`,
       ogType: 'website',
@@ -913,9 +824,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
   <h1>Taffarus — Ad-Free Islamic Audio, Quran &amp; Books</h1>
   <p>${escapeHtml(CANONICAL_DESCRIPTION)}</p>
   ${knowledgeLinksHtml}
-  <section><h2>Top Verified Audio Recordings</h2><ul>${trackLinks}</ul></section>
-  <section><h2>Featured Verified Scholars &amp; Qaris</h2><ul>${scholarLinks}</ul></section>
-  ${bookLinks ? `<section><h2>Featured Classical Islamic Books</h2><ul>${bookLinks}</ul></section>` : ''}
+  ${trackLinks ? `<section><h2>Listen</h2><ul>${trackLinks}</ul></section>` : ''}
+  ${scholarLinks ? `<section><h2>Scholars and reciters</h2><ul>${scholarLinks}</ul></section>` : ''}
+  ${bookLinks ? `<section><h2>Books</h2><ul>${bookLinks}</ul></section>` : ''}
   ${footerHtml}
 </main>`,
     };
@@ -950,10 +861,6 @@ export async function buildRouteSeo(url, env, ctx = null) {
   <section>
     <h2>Sources and corrections</h2>
     <p>See the <a href="/creator-guidelines">publishing guidelines</a>. To <a href="/contact">send a correction</a>, include a link to the item, the page or timestamp and the source for your correction. For copyright issues, <a href="/dmca">request removal</a>.</p>
-  </section>
-  <section>
-    <h2>Our Mission &amp; Editorial Principles</h2>
-    <p>Taffarus curates verified Ahl-us-Sunnah wal-Jama’ah Quran Tilawat, scholarly Bayans, vocals-only Naat Sharif and Nasheeds without musical instruments, 24/7 Haramain live radios, and over 10,000 classical Islamic PDF books. Everything is 100% free forever with zero advertisements.</p>
   </section>
   <section>
     <h2>Platform Facts</h2>
@@ -1281,17 +1188,17 @@ export async function buildRouteSeo(url, env, ctx = null) {
       ? `${moodLabel} — Explore · Taffarus`
       : 'Explore — Quran, Bayans, Naats, Charts & Books · Taffarus';
     const description = isCharts
-      ? 'Explore top trending Quran recitations, Naat Sharif, Bayans, and verified Sunni scholars on Taffarus — 100% free and ad-free.'
+      ? 'See which Quran recitations, Naats and Bayans listeners are playing most.'
       : isNewReleases
-      ? 'Discover the newest verified Quran recitations, scholarly lectures, vocals-only Naats, and classical Islamic PDF books added to Taffarus.'
+      ? 'Find the latest recitations, lectures, Naats and books added to Taffarus.'
       : isMoods
       ? `Listen to curated Ahl-us-Sunnah Quran recitations, Naat Sharif, and Bayans for ${moodLabel} free on Taffarus.`
-      : 'Browse curated Islamic audio, top listening charts, newly added recordings, and classical PDF books free and ad-free on Taffarus.';
+      : 'Browse the charts or see the latest additions to the library.';
 
     const trackListHtml = (explorePayload?.tracks || [])
       .map(
         (t) =>
-          `<li><a href="/track/${encodeURIComponent(t.id)}">${escapeHtml(t.title)}</a>${
+          `<li><a href="/track/${encodeURIComponent(t.id)}">${escapeHtml(formatReadableTitle(t.title))}</a>${
             t.reciter_name ? ` — ${escapeHtml(t.reciter_name)}` : ''
           }${t.category_name ? ` (${escapeHtml(t.category_name)})` : ''}</li>`
       )
@@ -1299,7 +1206,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const bookListHtml = (explorePayload?.books || [])
       .map(
         (b) =>
-          `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(formatReadableTitle(b.title))}</a>${
+          `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(displayBookTitle(b.title))}</a>${
             b.author_name ? ` — ${escapeHtml(b.author_name)}` : ''
           }</li>`
       )
@@ -1345,7 +1252,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
   <h1>${escapeHtml(h1)}</h1>
   <p>${escapeHtml(description)}</p>
   <nav aria-label="Explore sections"><a href="/explore/charts">Top Charts</a> · <a href="/explore/new-releases">New Releases</a> · <a href="/quran">Quran</a> · <a href="/bayans">Bayans</a> · <a href="/naats">Naats</a> · <a href="/nasheeds">Nasheeds</a> · <a href="/radios">Radios</a> · <a href="/books">Books</a></nav>
-  ${trackListHtml ? `<section><h2>Featured Verified Recordings</h2><ul>${trackListHtml}</ul></section>` : ''}
+  ${trackListHtml ? `<section><h2>Featured recordings</h2><ul>${trackListHtml}</ul></section>` : ''}
   ${bookListHtml ? `<section><h2>Recent Islamic Books</h2><ul>${bookListHtml}</ul></section>` : ''}
   ${footerHtml}
 </main>`,
@@ -1422,7 +1329,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
         ogImage: defaultImage,
         noindex: true,
         jsonLd: null,
-        bodyHtml: `<main style="${MAIN_WRAPPER_STYLE}">${navHtml}<h1>Recording Not Found</h1><p>The requested recording is no longer in the verified Taffarus archive. <a href="/">Return to Taffarus</a>.</p></main>`,
+        bodyHtml: `<main style="${MAIN_WRAPPER_STYLE}">${navHtml}<h1>Recording Not Found</h1><p>The requested recording is no longer in the Taffarus archive. <a href="/">Return to Taffarus</a>.</p></main>`,
       };
     }
 
@@ -1431,7 +1338,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
 
     const canonical = `${SITE_URL}/track/${encodeURIComponent(track.id)}`;
     const trackTitle = formatReadableTitle(track.title) || 'Islamic Audio Recording';
-    const creatorName = cleanText(track.reciter_name) || 'Verified Scholar';
+    const creatorName = cleanText(track.reciter_name) || 'Unknown reciter';
     const creatorSlug = cleanText(track.reciter_slug);
     const hasCleanCreator = Boolean(creatorSlug && isCleanScholarSlug(creatorSlug));
     const catHub = mapCategoryToCanonicalPath(track.category_slug);
@@ -1453,7 +1360,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const description = truncateText(
       `Listen to "${trackTitle}" by ${creatorName} in ${catName}${
         humanDuration ? ` (${humanDuration})` : ''
-      }${albumName ? ` from ${albumName}` : ''} — stream free and ad-free on Taffarus.`
+      }${albumName ? ` from ${albumName}` : ''}.`
     );
 
     const detailsRows = [
@@ -1579,13 +1486,13 @@ export async function buildRouteSeo(url, env, ctx = null) {
   <nav aria-label="Breadcrumb"><a href="/">Taffarus Home</a> / <a href="${escapeHtml(catHub.path)}">${escapeHtml(catName)}</a> / ${escapeHtml(trackTitle)}</nav>
   <article>
     <h1>${escapeHtml(trackTitle)}</h1>
-    <p><strong>${escapeHtml(trackTitle)}</strong> is a verified ${escapeHtml(catName)} audio recording by ${
+    <p><strong>${escapeHtml(trackTitle)}</strong> is a ${escapeHtml(catName)} audio recording by ${
         hasCleanCreator
           ? `<a href="/scholar/${encodeURIComponent(creatorSlug)}">${escapeHtml(creatorName)}</a>`
           : escapeHtml(creatorName)
       }${albumName ? ` featured in <em>${escapeHtml(albumName)}</em>` : ''}${
         humanDuration ? ` with a runtime of ${escapeHtml(humanDuration)}` : ''
-      }. Listen online or save for offline playback free and ad-free in the Taffarus player.</p>
+      }.</p>
     <section>
       <h2>Recording Details</h2>
       <dl>
@@ -1602,7 +1509,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     }
     ${
       relatedListHtml
-        ? `<section><h2>More Verified Recordings from ${escapeHtml(creatorName)} &amp; ${escapeHtml(catName)}</h2><ul>${relatedListHtml}</ul></section>`
+        ? `<section><h2>More from ${escapeHtml(creatorName)} &amp; ${escapeHtml(catName)}</h2><ul>${relatedListHtml}</ul></section>`
         : ''
     }
   </article>
@@ -1734,7 +1641,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
   ${navHtml}
   <nav aria-label="Breadcrumb"><a href="/">Taffarus Home</a> / Clips</nav>
   <h1>Taffarus Clips — Short Islamic Reflections</h1>
-  <p>Watch and share vertical 9:16 Quran Tilawat highlights, vocals-only Naat Sharif couplets, and scholarly reminders from verified Ahl-us-Sunnah creators on Taffarus — completely free and ad-free.</p>
+  <p>Watch short excerpts from recitations, Naats and talks.</p>
   <section><h2>Explore Full Collections</h2><ul><li><a href="/quran">Complete 114-Surah Quran Recitations</a></li><li><a href="/bayans">Full Bayans &amp; Tafsir Series</a></li><li><a href="/naats">Vocals-Only Naat Sharif</a></li></ul></section>
   ${footerHtml}
 </main>`,
@@ -1755,7 +1662,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
         ogImage: defaultImage,
         noindex: true,
         jsonLd: null,
-        bodyHtml: `<main style="${MAIN_WRAPPER_STYLE}">${navHtml}<h1>Scholar Not Found</h1><p><a href="/scholars">Browse Verified Scholars</a></p></main>`,
+        bodyHtml: `<main style="${MAIN_WRAPPER_STYLE}">${navHtml}<h1>Scholar Not Found</h1><p><a href="/scholars">Browse profiles</a></p></main>`,
       };
     }
 
@@ -1826,7 +1733,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
         ogImage: defaultImage,
         noindex: true,
         jsonLd: null,
-        bodyHtml: `<main style="${MAIN_WRAPPER_STYLE}">${navHtml}<h1>Scholar Not Found</h1><p><a href="/scholars">Browse Verified Scholars</a></p></main>`,
+        bodyHtml: `<main style="${MAIN_WRAPPER_STYLE}">${navHtml}<h1>Scholar Not Found</h1><p><a href="/scholars">Browse profiles</a></p></main>`,
       };
     }
 
@@ -1835,7 +1742,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const s = res.scholar;
     const scholarSlug = cleanText(s.slug || s.id);
     const isDirtySlug = !isCleanScholarSlug(scholarSlug);
-    const scholarName = cleanText(s.name) || 'Verified Scholar';
+    const scholarName = cleanText(s.name) || 'Unnamed contributor';
     const canonical = isDirtySlug ? null : `${SITE_URL}/scholar/${encodeURIComponent(scholarSlug)}`;
     const ogImage = pickValidImage(s.avatar_url, defaultImage);
     const tracks = Array.isArray(res.tracks) ? res.tracks : [];
@@ -1843,7 +1750,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const archive = archiveEntry(scholarSlug, scholarName);
     const roleLabel = archive?.role ||
       cleanText(s.role || s.creator_role) ||
-      (res.isAuthor ? `${cleanText(s.era) || 'Classical'} Islamic Author` : 'Verified Ahl-us-Sunnah Reciter & Scholar');
+      (res.isAuthor ? 'Author' : 'Contributor');
 
     const categoriesSet = new Set();
     const collectionsSet = new Set();
@@ -1864,17 +1771,17 @@ export async function buildRouteSeo(url, env, ctx = null) {
       archive?.role === 'Book collection' ? 'Browse books from this collection. Each title carries its own catalogue credit.'
         : archive?.role === 'Archive entry' ? 'There is no confirmed biographical information for this name.'
         : tracks.length > 0 && books.length > 0
-        ? `Explore ${tracks.length} verified audio recordings and ${books.length} Islamic books by ${scholarName} (${roleLabel})${
+        ? `Explore ${tracks.length} recordings and ${books.length} Islamic books by ${scholarName} (${roleLabel})${
             categoriesList.length > 0 ? ` across ${categoriesList.join(', ')}` : ''
-          }, free and ad-free on Taffarus.`
+          }.`
         : tracks.length > 0
-        ? `Listen to ${tracks.length} verified ${
+        ? `Listen to ${tracks.length} ${
             categoriesList.length > 0 ? categoriesList.join(', ') : 'Islamic audio'
-          } recordings by ${scholarName} (${roleLabel}) free and ad-free on Taffarus.`
+          } recordings by ${scholarName} (${roleLabel}).`
         : books.length > 0
-        ? `Read ${books.length} verified Islamic PDF books authored by ${scholarName} (${roleLabel})${
+        ? `Read ${books.length} books by ${scholarName} (${roleLabel})${
             categoriesList.length > 0 ? ` in ${categoriesList.join(', ')}` : ''
-          } free and ad-free on Taffarus.`
+          }.`
         : archive ? ''
         : res.isAuthor
         ? `No books by ${scholarName} are currently available in the Taffarus library.`
@@ -1894,7 +1801,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const bookListHtml = books
       .map(
         (b) =>
-          `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(formatReadableTitle(b.title))}</a>${
+          `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(displayBookTitle(b.title))}</a>${
             b.language ? ` · ${escapeHtml(b.language)}` : ''
           }${b.category ? ` · ${escapeHtml(b.category)}` : ''}</li>`
       )
@@ -1905,8 +1812,8 @@ export async function buildRouteSeo(url, env, ctx = null) {
       `<dt>Role</dt><dd>${escapeHtml(roleLabel)}</dd>`,
       !archive && s.era ? `<dt>Era</dt><dd>${escapeHtml(s.era)}</dd>` : '',
       categoriesList.length > 0 ? `<dt>Categories</dt><dd>${escapeHtml(categoriesList.join(', '))}</dd>` : '',
-      tracks.length > 0 ? `<dt>Featured Audio Recordings</dt><dd>${tracks.length}+ verified tracks</dd>` : '',
-      books.length > 0 ? `<dt>Featured Islamic Books</dt><dd>${books.length}+ verified PDF titles</dd>` : '',
+      tracks.length > 0 ? `<dt>Featured Audio Recordings</dt><dd>${tracks.length} tracks</dd>` : '',
+      books.length > 0 ? `<dt>Featured Islamic Books</dt><dd>${books.length} PDF titles</dd>` : '',
       collectionsList.length > 0 ? `<dt>Collections &amp; Series</dt><dd>${escapeHtml(collectionsList.join(' · '))}</dd>` : '',
     ]
       .filter(Boolean)
@@ -1961,8 +1868,8 @@ export async function buildRouteSeo(url, env, ctx = null) {
       ${profileFacts}
       </dl>
     </section>
-    ${trackListHtml ? `<section><h2>Verified Audio Recordings by ${escapeHtml(scholarName)}</h2><ul>${trackListHtml}</ul></section>` : ''}
-    ${bookListHtml ? `<section><h2>${archive?.role === 'Book collection' ? 'Books in this collection' : 'Verified Islamic Books by ' + escapeHtml(scholarName)}</h2><ul>${bookListHtml}</ul></section>` : ''}
+    ${trackListHtml ? `<section><h2>Recordings by ${escapeHtml(scholarName)}</h2><ul>${trackListHtml}</ul></section>` : ''}
+    ${bookListHtml ? `<section><h2>${archive?.role === 'Book collection' ? 'Books in this collection' : 'Books by ' + escapeHtml(scholarName)}</h2><ul>${bookListHtml}</ul></section>` : ''}
   </article>
   ${footerHtml}
 </main>`,
@@ -2047,7 +1954,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const b = res?.row;
     if (!b) return null;
 
-    const bookTitle = formatReadableTitle(b.title) || 'Islamic Book';
+    const bookTitle = displayBookTitle(b.title) || 'Islamic Book';
     const nativeTitle = cleanText(b.native_title);
     const authorName = cleanText(b.author_name) || 'Classical Scholar';
     const authorSlug = cleanText(b.author_slug);
@@ -2066,7 +1973,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const uniqueSummary =
       `Read or download "${bookTitle}"${nativeTitle && nativeTitle !== bookTitle ? ` (${nativeTitle})` : ''} by ${authorName} in ${language} under ${category}${
         pageCount ? ` (${pageCount} pages)` : ''
-      }${publisher ? `, published by ${publisher}` : ''}. Available free and ad-free in the Taffarus browser PDF reader with offline bookmarking.`;
+      }${publisher ? `, published by ${publisher}` : ''}.`;
 
     const description = truncateText(rawDesc || uniqueSummary, 158);
 
@@ -2180,9 +2087,6 @@ export async function buildRouteSeo(url, env, ctx = null) {
             creators: [],
           };
         }
-        if (catInfo.isHadithHub) {
-          return `<li><a href="/hadith/${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></li>`;
-        }
         if (catInfo.isBooks) {
           const r = await fetchSupabase(
             env,
@@ -2207,7 +2111,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
             ...(Array.isArray(recRes.data) ? recRes.data : []),
             ...(Array.isArray(authRes.data) ? authRes.data : []),
           ]) {
-            if (isCleanScholarSlug(s.slug) && !seen.has(s.slug)) {
+            if (isCleanScholarSlug(s.slug) && isDirectoryProfile(s.name, s.slug) && !seen.has(s.slug)) {
               seen.add(s.slug);
               combined.push(s);
             }
@@ -2229,7 +2133,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
         const rows = Array.isArray(r.data) ? r.data : [];
         const creatorMap = new Map();
         for (const t of rows) {
-          if (t.reciter_slug && isCleanScholarSlug(t.reciter_slug) && !creatorMap.has(t.reciter_slug)) {
+          if (t.reciter_slug && isCleanScholarSlug(t.reciter_slug) && isDirectoryProfile(t.reciter_name, t.reciter_slug) && !creatorMap.has(t.reciter_slug)) {
             creatorMap.set(t.reciter_slug, { slug: t.reciter_slug, name: t.reciter_name || t.reciter_slug });
           }
         }
@@ -2240,25 +2144,13 @@ export async function buildRouteSeo(url, env, ctx = null) {
     );
 
     const listHtml = (payload?.items || [])
+      .filter(item => !catInfo.isScholars || isDirectoryProfile(item.name, item.slug))
       .map((item) => {
-        if (catInfo.isHadithHub) {
-          return {
-            items: [
-              { id: 'sahih-bukhari', title: 'Sahih al-Bukhari' },
-              { id: 'sahih-muslim', title: 'Sahih Muslim' },
-              { id: 'sunan-abi-dawud', title: 'Sunan Abi Dawud' },
-              { id: 'jami-tirmidhi', title: 'Jami at-Tirmidhi' },
-              { id: 'sunan-nasai', title: "Sunan an-Nasa'i" },
-              { id: 'sunan-ibn-majah', title: 'Sunan Ibn Majah' },
-            ],
-            creators: [],
-          };
-        }
         if (catInfo.isHadithHub) {
           return `<li><a href="/hadith/${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></li>`;
         }
         if (catInfo.isBooks) {
-          return `<li><a href="/book/${encodeURIComponent(item.id)}">${escapeHtml(formatReadableTitle(item.title))}</a>${
+          return `<li><a href="/book/${encodeURIComponent(item.id)}">${escapeHtml(displayBookTitle(item.title))}</a>${
             item.author_name ? ` — ${escapeHtml(item.author_name)}` : ''
           }${item.language ? ` (${escapeHtml(item.language)})` : ''}</li>`;
         }
@@ -2316,7 +2208,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
   <p>${escapeHtml(catInfo.intro)}</p>
   ${highlightsHtml}
   ${listHtml ? `<section><h2>Featured ${escapeHtml(catInfo.h1)}</h2><ul>${listHtml}</ul></section>` : ''}
-  ${creatorsHtml ? `<section><h2>Featured Verified Creators</h2><ul>${creatorsHtml}</ul></section>` : ''}
+  ${creatorsHtml ? `<section><h2>More from these contributors</h2><ul>${creatorsHtml}</ul></section>` : ''}
   ${footerHtml}
 </main>`,
     };

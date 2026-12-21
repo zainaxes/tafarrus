@@ -15,6 +15,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SmartArtwork } from '../../../components/SmartArtwork';
 import { LAWAIH_TOKENS } from '../../../theme/tokens';
 import { useLawaih } from '../../../context/LawaihContext';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
@@ -197,20 +198,20 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
     () =>
       displayedBooks.map((book, idx) => {
         const title = normalizeBookTitle(book.title, 'Sunni Manuscript');
-        const author = normalizeAuthorName(book.author?.name, 'Verified Sunni Scholar');
+        const author = normalizeAuthorName(book.author?.name, '');
         const prog = progressMap[book.id];
         const pageCount = Number(book.page_count || 0);
         const meta = prog?.lastPage
           ? `${dict.page} ${formatNumber(prog.lastPage)}`
           : pageCount > 0 && pageCount !== 100 && pageCount !== 120
             ? `${formatNumber(pageCount)} ${dict.pages}`
-            : book.language || '';
+            : '';
         return {
           id: book.id,
           anchorId: `book:${book.id}`,
           number: idx + 1,
           primaryTitle: title,
-          secondaryTitle: author,
+          secondaryTitle: [author, book.language].filter(Boolean).join(' · '),
           metaText: meta,
           data: book,
         };
@@ -440,53 +441,19 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
-                        {/* Miniature classical book cover */}
-                        <div
-                          style={{
-                            width: 34,
-                            height: 48,
-                            borderRadius: 4,
-                            overflow: 'hidden',
-                            border: '1px solid var(--paper-border-primary)',
-                            backgroundColor: LAWAIH_TOKENS.bgCharcoal,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                          }}
-                        >
-                          {book.cover_url ? (
-                            <img
-                              src={book.cover_url}
-                              alt=""
-                              loading="lazy"
-                              style={{
-                                width: '100%',
-                                height: '100%',
-                                objectFit: 'cover',
-                                display: 'block',
-                              }}
-                              onError={(e) => {
-                                (e.currentTarget as HTMLImageElement).style.display = 'none';
-                              }}
-                            />
-                          ) : (
-                            <span
-                              aria-hidden="true"
-                              style={{
-                                fontSize: 12,
-                                fontWeight: 600,
-                                color: LAWAIH_TOKENS.textPrimary,
-                                fontVariantNumeric: 'tabular-nums',
-                              }}
-                            >
-                              {formatNumber(entry.number ?? 1)}
-                            </span>
-                          )}
-                        </div>
+                        <SmartArtwork
+                          variant="book"
+                          seedId={book.id}
+                          uri={book.cover_url}
+                          title={entry.primaryTitle}
+                          size={36}
+                          height={48}
+                          borderRadius={3}
+                        />
 
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div
+                            dir="auto"
                             style={{
                               fontSize: 14,
                               fontWeight: 600,

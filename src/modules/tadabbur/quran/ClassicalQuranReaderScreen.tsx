@@ -15,6 +15,11 @@ import { LAWAIH_TOKENS } from '../../../theme/tokens';
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pause, Play, SkipBack, SkipForward, Loader } from 'lucide-react';
+import partitions from './data/partitions.json';
+import { alignedText, matchTafseer } from './readerAlignment';
+import { useReaderEditions } from './useReaderEditions';
+import { useWordPlayback } from './useWordPlayback';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { creatorSupabase } from '../../../services/creatorService';
 import {
@@ -23,6 +28,8 @@ import {
   ClassicalContextPopover,
   ClassicalPageTransition,
   ClassicalReaderTopBar,
+  FullScreenExpandIcon,
+  FullScreenReaderShell,
   OrnamentalBookFrame,
   useBookPageGestures,
   useDynamicReaderPagination,
@@ -34,6 +41,14 @@ import {
   type PopoverAnchorRect,
   type ReaderToggleControl,
 } from '../classical-engine';
+import {
+  MushafPageView,
+  buildAuthenticMushafPages,
+  INDOPAK_QURAN_FONT,
+  toEasternIndic,
+  type AuthenticMushafPage,
+} from './MushafPageView';
+import { AyahStudyDrawer } from './AyahStudyDrawer';
 import {
   BISMILLAH_UTHMANI,
   applyCachedWbwToPack,
@@ -47,7 +62,6 @@ import {
 import {
   getDefaultTafsirForLanguage,
   getDefaultTranslationForLanguage,
-  globalQuranLoader,
 } from '../../quran/globalLoader';
 import type { AyahRecord, SurahPackContent, WordToken } from '../types';
 import { useSavedAyahs } from '../vaults/useTadabburVaults';
@@ -147,7 +161,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     Math.max(1, Math.min(114, Math.floor(initialSurah || 1)))
   );
   const [surahsMeta, setSurahsMeta] = useState<SurahMeta[]>([]);
-  const [pack, setPack] = useState<SurahPackContent | null>(null);
+  const [loadedPack, setPack] = useState<SurahPackContent | null>(null);
+  const pack = loadedPack?.surah === surahNum ? loadedPack : null;
   const [loadingPack, setLoadingPack] = useState<boolean>(true);
 
   const [showTranslation, setShowTranslation] = useState<boolean>(() =>
@@ -157,20 +172,48 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     readBooleanPref(getStorageSafe(), QURAN_SHOW_TAFSEER_KEY, false)
   );
 
-  // Remote R2 13-language translation & tafseer maps for active Surah
-  const [r2Translations, setR2Translations] = useState<Record<number, string> | null>(null);
-  const [translationUsingFallback, setTranslationUsingFallback] = useState<boolean>(false);
-  const [r2Tafseer, setR2Tafseer] = useState<Record<number, string> | null>(null);
+  const [selectedTranslation, setSelectedTranslation] = useState('');
+  const [selectedTafsir, setSelectedTafsir] = useState('');
+  const [focusedAyah, setFocusedAyah] = useState<number | null>(null);
+  const translationId = selectedTranslation || getDefaultTranslationForLanguage(language);
+  const tafsirId = selectedTafsir || getDefaultTafsirForLanguage(language);
+  const editions = useReaderEditions(surahNum, translationId, tafsirId);
+  const r2Translations = editions.translations;
+  const translationMeta = editions.manifest?.translations.find(t => t.id === translationId);
+  const wordPlayback = useWordPlayback(surahNum);
+  const playWord = wordPlayback.play;
+  useEffect(() => {
+    setSelectedTranslation('');
+    setSelectedTafsir('');
+  }, [language]);
 
   // Surah Selector Dropdown state
   const [surahDropdownOpen, setSurahDropdownOpen] = useState<boolean>(false);
   const [surahFilter, setSurahFilter] = useState<string>('');
   const surahDropdownRef = useRef<HTMLDivElement | null>(null);
 
-  // Popover & Copy feedback state
+  // Popover, Study Drawer, Full-Screen & Copy feedback state
   const [popover, setPopover] = useState<PopoverState | null>(null);
+  const [drawerAyah, setDrawerAyah] = useState<AyahRecord | null>(null);
+  const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
+
+  // Keyboard `F` shortcut toggles distraction-free Full-Screen reading mode
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (document.activeElement?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        setIsFullScreen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const frameRef = useRef<HTMLDivElement | null>(null);
   const hasAuthSessionRef = useRef<boolean>(false);
@@ -325,9 +368,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     let active = true;
     setLoadingPack(true);
     setPopover(null);
-    setR2Translations(null);
-    setR2Tafseer(null);
-    setTranslationUsingFallback(false);
+    setFocusedAyah(null);
+    setPack(null);
 
     loadRealSurahBase(surahNum, undefined, packBaseUrl)
       .then((basePack) => {
@@ -351,56 +393,6 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
       active = false;
     };
   }, [surahNum, packBaseUrl]);
-
-  // Load R2 13-language translation for active Phase 2 language
-  useEffect(() => {
-    let active = true;
-    const editionId = getDefaultTranslationForLanguage(language);
-    // EN (en.ahmedraza) and UR (ur.kanzuliman) are already bundled locally in full 6,236 Ayahs;
-    // still allow R2 override for all languages gracefully.
-    globalQuranLoader
-      .loadTranslationSurah(editionId, surahNum)
-      .then((map) => {
-        if (!active) return;
-        if (map && Object.keys(map).length > 0) {
-          setR2Translations(map);
-          setTranslationUsingFallback(false);
-        } else {
-          setR2Translations(null);
-          setTranslationUsingFallback(language !== 'en' && language !== 'ur' && language !== 'ar');
-        }
-      })
-      .catch(() => {
-        if (!active) return;
-        setR2Translations(null);
-        setTranslationUsingFallback(language !== 'en' && language !== 'ur' && language !== 'ar');
-      });
-    return () => {
-      active = false;
-    };
-  }, [language, surahNum]);
-
-  // Load R2 Tafseer for active Phase 2 language
-  useEffect(() => {
-    let active = true;
-    const tafsirSlug = getDefaultTafsirForLanguage(language);
-    globalQuranLoader
-      .loadTafsirSurah(tafsirSlug, surahNum)
-      .then((map) => {
-        if (!active) return;
-        if (map && Object.keys(map).length > 0) {
-          setR2Tafseer(map);
-        } else {
-          setR2Tafseer(null);
-        }
-      })
-      .catch(() => {
-        if (active) setR2Tafseer(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [language, surahNum]);
 
   // Close Surah dropdown on outside tap or Escape
   useEffect(() => {
@@ -426,51 +418,19 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     [surahsMeta, surahNum]
   );
 
-  // Resolve clean localized translation for any Ayah (zero live AI translation)
-  const getAyahTranslation = useCallback(
-    (ayah: AyahRecord): string => {
-      const r2 = r2Translations?.[ayah.ayah];
-      if (r2 && r2.trim()) return stripHtmlTags(r2);
-      if (language === 'ur') {
-        const ur = ayah.translations.find((t) => t.language === 'ur')?.text;
-        if (ur) return ur;
-      }
-      const en = ayah.translations.find((t) => t.language === 'en')?.text;
-      if (en) return en;
-      return ayah.translations[0]?.text || '';
-    },
-    [r2Translations, language]
-  );
+  const getAyahTranslation = useCallback((ayah: AyahRecord) => {
+    if (ayah.surah !== surahNum) return '';
+    const text = alignedText(r2Translations, translationId, ayah);
+    const bundled = ayah.translations.find(t => t.edition_id === translationId);
+    return stripHtmlTags(text || bundled?.text || '');
+  }, [r2Translations, translationId, surahNum]);
 
-  // Resolve authentic classical Tafseer for any Ayah
-  const getAyahTafseer = useCallback(
-    (ayah: AyahRecord): { text: string; source: string } | null => {
-      const r2 = r2Tafseer?.[ayah.ayah];
-      if (r2 && r2.trim()) {
-        return {
-          text: stripHtmlTags(r2),
-          source: getDefaultTafsirForLanguage(language),
-        };
-      }
-      if (ayah.commentaries && ayah.commentaries.length > 0) {
-        const langMatch = ayah.commentaries.find((c) => c.language === language);
-        const arMatch = ayah.commentaries.find((c) => c.language === 'ar');
-        const enMatch = ayah.commentaries.find((c) => c.language === 'en');
-        const chosen =
-          langMatch ||
-          (language === 'ar' || language === 'ur' ? arMatch || enMatch : enMatch || arMatch) ||
-          ayah.commentaries[0];
-        if (chosen?.text?.trim()) {
-          return {
-            text: stripHtmlTags(chosen.text),
-            source: chosen.edition_label,
-          };
-        }
-      }
-      return null;
-    },
-    [r2Tafseer, language]
-  );
+  const getAyahTafseer = useCallback((ayah: AyahRecord) => {
+    if (ayah.surah !== surahNum || ayah.quarantined) return null;
+    if (ayah.key!==surahNum+':'+ayah.ayah || !editions.manifest?.tafsirs.some(t => t.id === tafsirId)) return null;
+    const block = matchTafseer(editions.commentary, tafsirId, surahNum, ayah.ayah);
+    return block ? {...block,text:stripHtmlTags(block.text)} : null;
+  }, [editions.commentary, editions.manifest, tafsirId, surahNum]);
 
   // Build ClassicalReaderItem list fed to `useDynamicReaderPagination` (supports automatic oversized splitting e.g. 2:282)
   const readerItems = useMemo<ClassicalReaderItem<QuranRenderUnit>[]>(() => {
@@ -495,8 +455,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
       const trText = showTranslation ? getAyahTranslation(ayah) : undefined;
       list.push({
         anchorId: `ayah-${ayah.key}`,
-        splittableText: ayah.words.map((w) => w.text_uthmani).join(' '),
-        splittableTranslation: trText,
+        // An edition without word alignment must stay attached to its complete Ayah.
+        splittableText: showTranslation ? undefined : ayah.words.map(w => w.text_uthmani).join(' '),
         data: {
           id: `ayah-unit-${ayah.key}-p0`,
           anchorId: `ayah-${ayah.key}`,
@@ -518,6 +478,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
   const openWordPopover = useCallback(
     (ev: React.MouseEvent | React.KeyboardEvent, ayah: AyahRecord, word: WordToken) => {
       ev.stopPropagation();
+      setFocusedAyah(ayah.ayah);
+      void playWord(ayah, word);
       const rect = (ev.currentTarget as HTMLElement).getBoundingClientRect();
       setPopover({
         kind: 'word',
@@ -544,7 +506,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             surah: pack.surah,
             lang: language,
             pack,
-            ayahTranslationsByNum: r2Translations,
+            ayahTranslationsByNum: r2Translations?.edition === translationId &&
+              r2Translations.surah === ayah.surah ? r2Translations.rows : null,
             targetAyahNums: [ayah.ayah],
           })
             .then((wbwMap) => {
@@ -568,7 +531,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         }
       }
     },
-    [pack, language, r2Translations]
+    [pack, language, r2Translations, translationId, playWord]
   );
 
   const openAyahPopover = useCallback(
@@ -595,7 +558,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     (
       entry: PaginatedReaderEntry<QuranRenderUnit>,
       isMeasure = false,
-      activeRecitedAyah: number | null = null
+      activeRecitedAyah: number | null = null,
+      activeWord = ''
     ) => {
       const unit = entry.item.data;
       if (unit.kind === 'surah_header') {
@@ -611,10 +575,10 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             }}
           >
             {/* Classical Illuminated Surah Cartouche */}
-            <div
+            <div dir="rtl"
               style={{
-                border: '1px solid var(--paper-border-primary)',
-                borderRadius: 6,
+                border: '3px double var(--paper-border-primary)',
+                borderRadius: '20px 4px',
                 padding: '6px 14px',
                 backgroundColor: 'var(--paper-surface)',
                 display: 'flex',
@@ -644,7 +608,10 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   lineHeight: 1.35,
                 }}
               >
-                {pack?.name_ar ? `سُورَةُ ${pack.name_ar}` : `${dict.surah} ${formatNumber(surahNum)}`}
+                {pack?.name_ar || dict.surah}
+                <small style={{ display: 'block', fontSize: 12, lineHeight: 1.9 }}>
+                  {partitions.makkah[surahNum - 1] ? 'مكية' : 'مدنية'} · {formatNumber(partitions.order[surahNum - 1])}
+                </small>
               </span>
               <span
                 style={{
@@ -654,10 +621,14 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   whiteSpace: 'nowrap',
                 }}
               >
-                {pack?.name_en || ''}
+                ع {formatNumber(partitions.rukuCounts[surahNum - 1])}
               </span>
             </div>
-
+            {showTranslation && (
+              <div style={{ paddingBlock: 5, fontSize: 12, lineHeight: 1.9 }}>
+                {pack?.name_en} · {formatNumber(pack?.ayah_count ?? 0)} {dict.ayahs} · {pack?.revelation_place} · {formatNumber(partitions.rukuCounts[surahNum - 1])} Ruku
+              </div>
+            )}
             {showBismillah ? (
               <div
                 dir="rtl"
@@ -703,6 +674,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         <div
           data-testid={isMeasure ? undefined : `quran-ayah-block-${ayah.key}-p${entry.segmentIndex}`}
           data-ayah-key={ayah.key}
+          data-canonical-id={'quran:' + ayah.key}
+          onClick={isMeasure ? undefined : () => setFocusedAyah(ayah.ayah)}
           data-reciting={isRecitingThisAyah ? 'true' : 'false'}
           onPointerDown={
             isMeasure
@@ -738,7 +711,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             width: '100%',
             boxSizing: 'border-box',
-            padding: showTranslation ? '6px 6px 8px' : '4px 6px',
+            display: showTranslation ? 'block' : 'inline',
+            padding: showTranslation ? '6px 0' : 0,
             marginBottom: showTranslation ? 6 : 2,
             borderRadius: 6,
             backgroundColor: isRecitingThisAyah ? 'var(--paper-highlight)' : 'transparent',
@@ -751,6 +725,9 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             dir="rtl"
             lang="ar"
             style={{
+              display: showTranslation ? 'block' : 'inline',
+              background: showTranslation ? 'var(--paper-highlight)' : undefined,
+              overflowWrap: 'anywhere',
               fontFamily: ARABIC_QURAN_FONT,
               fontSize: 'var(--reader-arabic-size, 25px)',
               lineHeight: 'var(--reader-arabic-line-height, 2.02)',
@@ -760,6 +737,14 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               wordSpacing: '0.06em',
             }}
           >
+            {!startIdx && (ayah.sajdah_hanafi || partitions.ruku.includes(surahNum * 1000 + ayah.ayah) ||
+              partitions.quarter.includes(surahNum * 1000 + ayah.ayah)) && (
+              <small style={{ fontSize: '0.56em', paddingInlineEnd: 5 }}>
+                {partitions.ruku.includes(surahNum * 1000 + ayah.ayah) ? 'ع ' : ''}
+                {partitions.quarter.includes(surahNum * 1000 + ayah.ayah) ? '۞ ' : ''}
+                {ayah.sajdah_hanafi ? '۩ ' : ''}
+              </small>
+            )}
             {words.map((w, idx) => (
               <React.Fragment key={w.id || `${ayah.key}-${idx}`}>
                 {w.waqf_before ? (
@@ -769,6 +754,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 ) : null}
                 <span
                   role={isMeasure ? undefined : 'button'}
+                  data-active-word={!isMeasure && activeWord === w.id ? 'true' : undefined}
                   tabIndex={isMeasure ? undefined : 0}
                   data-testid={
                     isMeasure ? undefined : `quran-word-${ayah.key}-${w.position}`
@@ -796,6 +782,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   }
                   style={{
                     cursor: isMeasure ? 'default' : 'pointer',
+                    background: activeWord === w.id ? 'var(--paper-ink)' : undefined,
+                    color: activeWord === w.id ? 'var(--paper-bg)' : undefined,
                     borderRadius: 4,
                     paddingInline: 1,
                     transition: 'background-color 120ms ease',
@@ -822,6 +810,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                     ? undefined
                     : (ev) => {
                         ev.stopPropagation();
+                        setFocusedAyah(ayah.ayah);
                         openAyahPopover(ev.currentTarget, ayah);
                       }
                 }
@@ -838,7 +827,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   lineHeight: 1,
                 }}
               >
-                ﴿{toArabicIndic(ayah.ayah)}﴾
+                ۝{toArabicIndic(ayah.ayah)}
               </button>
             ) : (
               <span
@@ -857,14 +846,20 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           {/* Toggleable 1-line Interlinear Translation directly underneath */}
           {showTranslation && segmentTranslationText ? (
             <div
-              dir={dir}
+              dir={translationMeta?.dir ?? dir}
+              lang={translationMeta?.lang ?? language}
+              data-translation-for={'quran:' + ayah.key}
+              data-edition-id={translationId}
               data-testid={isMeasure ? undefined : `quran-interlinear-${ayah.key}-p${entry.segmentIndex}`}
               style={{
                 marginTop: 4,
                 paddingTop: 4,
                 borderTop: '0.5px solid var(--paper-highlight)',
                 fontSize: 'var(--reader-translation-size, 15px)',
-                lineHeight: 'var(--reader-translation-line-height, 1.62)',
+                lineHeight: (translationMeta?.lang ?? language) === 'ur' ? 2.65 : 1.85,
+                fontFamily: (translationMeta?.lang ?? language) === 'ur' ? '"Noto Nastaliq Urdu", serif' : undefined,
+                paddingBlock: '0.4em',
+                overflowWrap: 'anywhere',
                 color: 'var(--paper-ink-muted)',
                 textAlign: 'start',
               }}
@@ -878,7 +873,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   fontSize: '0.88em',
                 }}
               >
-                ({formatNumber(ayah.ayah)})
+                ۝{ayah.ayah.toLocaleString('ar-EG')}
               </span>
               {segmentTranslationText}
             </div>
@@ -886,7 +881,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         </div>
       );
     },
-    [pack, surahNum, showTranslation, dict, formatNumber, dir, openWordPopover, openAyahPopover]
+    [pack, surahNum, showTranslation, dict, formatNumber, dir, openWordPopover, openAyahPopover, translationMeta, translationId, language]
   );
 
   // Dynamic exact-fit pagination (zero scrollbars, auto-splits 2:282 at max font!)
@@ -895,7 +890,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     renderItem: (entry, isMeasurement) => renderQuranEntry(entry, isMeasurement, null),
     itemGapPx: showTranslation ? 6 : 2,
     dir: 'rtl',
-    layoutKey: `${surahNum}-${fontScale.step}-${showTranslation ? 1 : 0}-${showTafseer ? 1 : 0}-${language}-${r2Translations ? 1 : 0}`,
+    layoutKey: [surahNum, fontScale.step, showTranslation, showTafseer, language, translationId, r2Translations?.edition, r2Translations?.surah].join('-'),
     initialAnchorId: initialAyah ? `ayah-${surahNum}:${initialAyah}` : undefined,
   });
 
@@ -913,16 +908,20 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     }
   }, [pagination.isMeasuring, pack, surahNum]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Determine Ayahs strictly visible on `currentPage` (used by Hashiya Tafseer & Recitation!)
-  const visibleAyahNumbers = useMemo<number[]>(() => {
-    const nums = new Set<number>();
-    for (const entry of pagination.pageItems) {
-      const u = entry.item.data;
-      if (u.kind === 'ayah_part') nums.add(u.ayahNumber);
-    }
-    return Array.from(nums).sort((a, b) => a - b);
-  }, [pagination.pageItems]);
-
+  // Deterministic real multi-ayah Mushaf pages (NEVER 1 ayah per page!)
+  const authenticMushafPages = useMemo<AuthenticMushafPage[]>(
+    () =>
+      pack
+        ? buildAuthenticMushafPages(pack.ayahs, surahNum, partitions.ruku, partitions.quarter)
+        : [],
+    [pack, surahNum]
+  );
+  const totalMushafPages = Math.max(1, authenticMushafPages.length);
+  const [activeMushafPage, setActiveMushafPage] = useState<number>(1);
+  const currentMushafPageObj = authenticMushafPages[activeMushafPage - 1] ?? null;
+  const visibleAyahNumbers = useMemo(() =>
+    currentMushafPageObj?.segments.map(segment => segment.ayah.ayah) ?? [],
+    [currentMushafPageObj]);
   const firstVisibleAyahOnPage = visibleAyahNumbers[0] ?? 1;
 
   // Auto-turn page when recitation advances to an Ayah outside `currentPage`
@@ -956,7 +955,21 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     onSurahCompleted: handleSurahCompleted,
   });
 
-  // Manual page turns: gracefully redirect recitation if playing (never yanks back!)
+  wordPlayback.reciter.current = recitation.state.reciterId;
+  const reciting = recitation.state.surah === surahNum && recitation.state.status === 'playing';
+  const activeNumber = reciting ? recitation.state.ayah : (focusedAyah && visibleAyahNumbers.includes(focusedAyah) ? focusedAyah : firstVisibleAyahOnPage);
+  const activeWord = wordPlayback.spokenId || (reciting ? recitation.activeWordId : '');
+  useEffect(() => {
+    if (!showTafseer || !activeNumber) return;
+    frameRef.current?.querySelector('[data-tafseer-ayah="' + activeNumber + '"]')
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [showTafseer, activeNumber, editions.commentary]);
+  useEffect(() => {
+    if (activeWord) frameRef.current?.querySelector('[data-active-word="true"]')
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [activeWord]);
+
+  // Redirect recitation on manual page turns.
   const handleManualNextPage = useCallback(() => {
     if (pagination.currentPage >= pagination.totalPages) return;
     const targetPage = pagination.currentPage + 1;
@@ -1311,7 +1324,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             fontSize: 14,
           }}
         >
-          {isRtl ? '⏭' : '⏮'}
+          {isRtl ? <SkipForward size={16} /> : <SkipBack size={16} />}
         </button>
 
         <button
@@ -1334,10 +1347,10 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           }}
         >
           {recitation.state.status === 'playing'
-            ? '❚❚'
+            ? <Pause size={16} fill="currentColor" />
             : recitation.state.status === 'loading'
-              ? '…'
-              : '▶'}
+              ? <Loader size={16} />
+              : <Play size={16} fill="currentColor" />}
         </button>
 
         <button
@@ -1356,7 +1369,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             fontSize: 14,
           }}
         >
-          {isRtl ? '⏮' : '⏭'}
+          {isRtl ? <SkipBack size={16} /> : <SkipForward size={16} />}
         </button>
 
         <span
@@ -1483,17 +1496,452 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     </div>
   ) : null;
 
+  const mushafScrollLaneRef = useRef<HTMLDivElement | null>(null);
+  const fsPageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const normalPageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const initialScrollDoneRef = useRef<string>('');
+
+  // Reset active page when Surah changes
+  useEffect(() => {
+    setActiveMushafPage(1);
+    initialScrollDoneRef.current = '';
+    if (mushafScrollLaneRef.current) {
+      mushafScrollLaneRef.current.scrollTop = 0;
+    }
+  }, [surahNum]);
+
+  // Jump cleanly to initialAyah page when opening deep links like /quran/2/255
+  useEffect(() => {
+    if (!pack || !authenticMushafPages.length || !initialAyah) return;
+    const key = `${surahNum}:${initialAyah}`;
+    if (initialScrollDoneRef.current === key) return;
+    const target = authenticMushafPages.find(
+      (p) => initialAyah >= p.firstAyah && initialAyah <= p.lastAyah
+    );
+    if (target) {
+      initialScrollDoneRef.current = key;
+      setActiveMushafPage(target.pageNumber);
+      setTimeout(() => {
+        const refMap = isFullScreen ? fsPageRefs.current : normalPageRefs.current;
+        refMap.get(target.pageNumber)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }, 60);
+    }
+  }, [pack, authenticMushafPages, initialAyah, surahNum, isFullScreen]);
+
+  // Track currently visible Mushaf page automatically while scrolling vertically
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || !authenticMushafPages.length) return;
+    const refMap = isFullScreen ? fsPageRefs.current : normalPageRefs.current;
+    const nodes = Array.from(refMap.values());
+    if (!nodes.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        let bestPage = -1;
+        let bestRatio = 0;
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
+            const p = Number((entry.target as HTMLElement).getAttribute('data-mushaf-page') || 0);
+            if (p > 0) {
+              bestRatio = entry.intersectionRatio;
+              bestPage = p;
+            }
+          }
+        }
+        if (bestPage > 0) setActiveMushafPage(bestPage);
+      },
+      {
+        root: isFullScreen ? null : mushafScrollLaneRef.current,
+        threshold: [0.15, 0.35, 0.6],
+      }
+    );
+    nodes.forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, [authenticMushafPages, isFullScreen, showTranslation, showTafseer]);
+
+  const scrollToMushafPage = useCallback(
+    (pageNum: number) => {
+      if (pageNum > totalMushafPages) {
+        if (surahNum < 114) {
+          recitation.closeAndStop();
+          setSurahNum(surahNum + 1);
+          onNavigateSurah(surahNum + 1, 1);
+        }
+        return;
+      }
+      if (pageNum < 1) {
+        if (surahNum > 1) {
+          recitation.closeAndStop();
+          setSurahNum(surahNum - 1);
+          onNavigateSurah(surahNum - 1, 1);
+        }
+        return;
+      }
+      setActiveMushafPage(pageNum);
+      const refMap = isFullScreen ? fsPageRefs.current : normalPageRefs.current;
+      const targetEl = refMap.get(pageNum);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    [totalMushafPages, surahNum, isFullScreen, onNavigateSurah, recitation]
+  );
+
+  const handleMushafPrev = useCallback(() => scrollToMushafPage(activeMushafPage - 1), [activeMushafPage, scrollToMushafPage]);
+  const handleMushafNext = useCallback(() => scrollToMushafPage(activeMushafPage + 1), [activeMushafPage, scrollToMushafPage]);
+
+  const isPureMushafMode = !showTranslation && !showTafseer;
+
+  const activePageFirstAyah = currentMushafPageObj?.firstAyah ?? 1;
+
+  const activeManzilNumber = useMemo(
+    () =>
+      Math.max(
+        1,
+        Math.min(
+          7,
+          partitions.manzil.filter((mark) => mark <= surahNum * 1000 + activePageFirstAyah).length
+        )
+      ),
+    [surahNum, activePageFirstAyah]
+  );
+
+  // Save Continue Reading position silently when scrolling or paging through Mushaf
+  useEffect(() => {
+    if (!pack || !currentMushafPageObj) return;
+    saveUnifiedReadingPosition({
+      module: 'quran',
+      title: `${dict.surah} ${pack.name_en}`,
+      subtitle: `${dict.ayah} ${formatNumber(currentMushafPageObj.firstAyah)} · ${dict.page} ${formatNumber(activeMushafPage)}`,
+      route: `/tadabbur/quran/${pack.surah}/${currentMushafPageObj.firstAyah}`,
+      pageNumber: activeMushafPage,
+      itemId: `${pack.surah}:${currentMushafPageObj.firstAyah}`,
+    });
+  }, [pack, currentMushafPageObj, activeMushafPage, dict.surah, dict.ayah, dict.page, formatNumber]);
+
+  const fullScreenButton = (
+    <button
+      type="button"
+      data-testid="quran-fullscreen-toggle"
+      aria-label="Full screen reading mode (F)"
+      title="Full screen (F)"
+      onClick={() => setIsFullScreen(true)}
+      style={{
+        width: 32,
+        height: 32,
+        borderRadius: 6,
+        border: '1px solid var(--paper-border-secondary)',
+        backgroundColor: 'transparent',
+        color: 'var(--paper-ink)',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'pointer',
+      }}
+    >
+      <FullScreenExpandIcon size={15} />
+    </button>
+  );
+
+  const renderScrollableMushafStack = (inFullScreen: boolean) => {
+    const refMap = inFullScreen ? fsPageRefs.current : normalPageRefs.current;
+    if (loadingPack || !pack) {
+      return (
+        <div
+          style={{
+            width: '100%',
+            minHeight: 320,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--paper-ink-muted)',
+            fontSize: 14,
+          }}
+        >
+          {dict.loading}
+        </div>
+      );
+    }
+
+    return (
+      <div
+        data-testid={inFullScreen ? 'mushaf-fs-scroll-stack' : 'mushaf-scroll-stack'}
+        style={{
+          width: '100%',
+          maxWidth: 680,
+          margin: '0 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 32,
+          paddingBlock: inFullScreen ? '8px 80px' : '10px 40px',
+          boxSizing: 'border-box',
+        }}
+      >
+        {authenticMushafPages.map((pg) => {
+          const pgManzil = Math.max(
+            1,
+            Math.min(7, partitions.manzil.filter((mark) => mark <= surahNum * 1000 + pg.firstAyah).length)
+          );
+          return (
+            <div
+              key={`${surahNum}-p${pg.pageNumber}`}
+              data-mushaf-page={pg.pageNumber}
+              ref={(el) => {
+                if (el) refMap.set(pg.pageNumber, el);
+                else refMap.delete(pg.pageNumber);
+              }}
+              style={{
+                width: '100%',
+                scrollMarginTop: inFullScreen ? 68 : 12,
+              }}
+            >
+              <MushafPageView
+                surahNum={surahNum}
+                surahNameAr={pack.name_ar || currentSurahMeta?.name_ar || dict.surah}
+                ayahCount={pack.ayah_count ?? currentSurahMeta?.ayah_count ?? 0}
+                rukuCount={partitions.rukuCounts[surahNum - 1] ?? 1}
+                isMakki={Boolean(partitions.makkah[surahNum - 1])}
+                juzNumber={pg.juzNumber}
+                pageNumber={pg.pageNumber}
+                manzilNumber={pgManzil}
+                showSurahBanner={pg.showSurahBanner}
+                showBismillah={Boolean(pack.requires_bismillah_header)}
+                segments={pg.segments}
+                fontSizePx={fontScale.metrics.arabicPx}
+                selectedAyahNum={drawerAyah?.ayah ?? focusedAyah}
+                activeWordId={activeWord}
+                recitingAyahNum={reciting ? recitation.state.ayah : null}
+                naturalHeight={true}
+                onSelectAyah={(ayah) => {
+                  setFocusedAyah(ayah.ayah);
+                  setDrawerAyah(ayah);
+                }}
+              />
+            </div>
+          );
+        })}
+
+        {/* Bottom Surah Navigation Card (seamless end-of-Surah continuation) */}
+        <div
+          dir="rtl"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            paddingTop: 12,
+            borderTop: '1px solid var(--paper-rule)',
+          }}
+        >
+          {surahNum > 1 ? (
+            <button
+              type="button"
+              onClick={() => handleSelectSurah(surahNum - 1)}
+              style={{
+                height: 36,
+                paddingInline: 14,
+                borderRadius: 6,
+                border: '1px solid var(--paper-border-secondary)',
+                backgroundColor: 'var(--paper-surface)',
+                color: 'var(--paper-ink)',
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              → {surahsMeta.find((s) => s.surah === surahNum - 1)?.name_ar || `سورة ${surahNum - 1}`}
+            </button>
+          ) : (
+            <span />
+          )}
+          {surahNum < 114 ? (
+            <button
+              type="button"
+              onClick={() => handleSelectSurah(surahNum + 1)}
+              style={{
+                height: 36,
+                paddingInline: 14,
+                borderRadius: 6,
+                border: '1px solid var(--paper-accent)',
+                backgroundColor: 'var(--paper-highlight)',
+                color: 'var(--paper-accent)',
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {surahsMeta.find((s) => s.surah === surahNum + 1)?.name_ar || `سورة ${surahNum + 1}`} ←
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  };
+
+  const renderScrollableStudyStack = () => {
+    if (loadingPack || !pack) {
+      return (
+        <div style={{ minHeight: 280, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--paper-ink-muted)' }}>
+          {dict.loading}
+        </div>
+      );
+    }
+    return (
+      <div
+        data-testid="quran-study-scroll-stack"
+        style={{
+          width: '100%',
+          maxWidth: 780,
+          margin: '0 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 18,
+          paddingBlock: '10px 48px',
+          paddingInline: 8,
+          boxSizing: 'border-box',
+        }}
+      >
+        {authenticMushafPages.map((pg) => (
+          <div
+            key={`study-${surahNum}-p${pg.pageNumber}`}
+            data-mushaf-page={pg.pageNumber}
+            ref={(el) => {
+              if (el) normalPageRefs.current.set(pg.pageNumber, el);
+              else normalPageRefs.current.delete(pg.pageNumber);
+            }}
+            style={{
+              backgroundColor: 'var(--paper-bg)',
+              border: '1px solid var(--paper-border-secondary)',
+              borderRadius: 8,
+              padding: 'clamp(12px, 2.2vw, 20px)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              scrollMarginTop: 12,
+            }}
+          >
+            <div dir="rtl" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--paper-ink-muted)', borderBottom: '1px solid var(--paper-rule)', paddingBottom: 6 }}>
+              <span>{pack.name_ar} · {toEasternIndic(surahNum)}</span>
+              <span>{dict.page} {formatNumber(pg.pageNumber)}</span>
+            </div>
+            {pg.segments.map((seg) => {
+              const ayah = seg.ayah;
+              const tr = showTranslation ? getAyahTranslation(ayah) : '';
+              const tf = showTafseer ? getAyahTafseer(ayah)?.text || '' : '';
+              const isActive = focusedAyah === ayah.ayah || (reciting && recitation.state.ayah === ayah.ayah);
+              return (
+                <div
+                  key={seg.key}
+                  data-canonical-id={'quran:' + ayah.key}
+                  data-reciting={reciting && recitation.state.ayah === ayah.ayah}
+                  onClick={() => {
+                    setFocusedAyah(ayah.ayah);
+                    setDrawerAyah(ayah);
+                  }}
+                  style={{
+                    padding: '8px 10px',
+                    borderRadius: 6,
+                    cursor: 'pointer',
+                    backgroundColor: isActive ? 'var(--paper-highlight)' : 'transparent',
+                    borderBottom: '1px solid var(--paper-highlight)',
+                  }}
+                >
+                  <div
+                    dir="rtl"
+                    lang="ar"
+                    style={{
+                      fontFamily: INDOPAK_QURAN_FONT,
+                      fontSize: fontScale.metrics.arabicPx,
+                      lineHeight: 2.1,
+                      color: 'var(--paper-ink)',
+                      textAlign: 'right',
+                    }}
+                  >
+                    {ayah.words?.length ? ayah.words.map((word, i) => (
+                      <React.Fragment key={word.id}>
+                        {i > 0 && ' '}
+                        <span role="button" tabIndex={0}
+                          data-testid={'quran-word-' + ayah.key + '-' + word.position}
+                          data-active-word={activeWord === word.id || undefined}
+                          onClick={event => openWordPopover(event, ayah, word)}
+                          onKeyDown={event => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              openWordPopover(event, ayah, word);
+                            }
+                          }}
+                          style={activeWord === word.id ? {
+                            background: 'var(--paper-ink)', color: 'var(--paper-bg)', borderRadius: 3,
+                          } : undefined}>
+                          {word.waqf_before}{word.text_uthmani}{word.waqf_after}
+                        </span>
+                      </React.Fragment>
+                    )) : seg.text}{' '}
+                    <span style={{ color: 'var(--paper-accent)', fontSize: '0.78em' }}>
+                      ({toEasternIndic(ayah.ayah)})
+                    </span>
+                  </div>
+                  {showTranslation && tr ? (
+                    <div
+                      data-translation-for={'quran:' + ayah.key}
+                      dir={translationMeta?.dir ?? dir}
+                      lang={translationMeta?.lang ?? language}
+                      style={{
+                        marginTop: 6,
+                        fontSize: (translationMeta?.lang ?? language) === 'ur' ? 16 : 14,
+                        lineHeight: (translationMeta?.lang ?? language) === 'ur' ? 2.45 : 1.75,
+                        fontFamily: (translationMeta?.lang ?? language) === 'ur' ? "'Noto Nastaliq Urdu', serif" : 'inherit',
+                        color: 'var(--paper-ink-muted)',
+                        textAlign: 'start',
+                      }}
+                    >
+                      {tr}
+                    </div>
+                  ) : null}
+                  {showTafseer && tf ? (
+                    <div
+                      data-tafseer-ayah={ayah.ayah}
+                      dir="auto"
+                      style={{
+                        marginTop: 8,
+                        paddingTop: 6,
+                        borderTop: '1px dashed var(--paper-rule)',
+                        fontSize: 13,
+                        lineHeight: 2.0,
+                        color: 'var(--paper-ink)',
+                        whiteSpace: 'pre-line',
+                      }}
+                    >
+                      {tf}
+                    </div>
+                  ) : showTafseer && activeNumber === ayah.ayah ? (
+                    <div role="status" data-testid="tafseer-status"
+                      style={{ marginTop: 8, fontSize: 13, color: 'var(--paper-ink-muted)' }}>
+                      {editions.loadingCommentary ? dict.loading : dict.tafseerUnavailable}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   return (
+    <>
     <ClassicalBookShell
       paperTheme={paperTheme}
       fontMetrics={fontScale.metrics}
       testId="classical-quran-reader-shell"
       topBar={
+        <div style={{ width: '100%', minWidth: 0 }}>
         <ClassicalReaderTopBar
           onBack={onBackToIndex}
           backLabel={dict.back}
           sectionSelectorSlot={surahSelectorSlot}
           toggles={topBarToggles}
+          endExtraSlot={fullScreenButton}
           onDecreaseFont={fontScale.decrease}
           onIncreaseFont={fontScale.increase}
           canDecreaseFont={fontScale.canDecrease}
@@ -1501,130 +1949,58 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           paperTheme={paperTheme}
           onSelectPaperTheme={setPaperTheme}
         />
+        {(showTranslation || showTafseer) && (
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: 4, flexWrap: 'wrap' }}>
+            {showTranslation && (
+              <select aria-label="Translation edition" value={translationId} onChange={e => setSelectedTranslation(e.target.value)}
+                style={{ maxWidth: showTranslation && showTafseer ? '48%' : '95%', minHeight: 30, color: 'inherit', backgroundColor: 'var(--paper-surface)', borderRadius: 6, border: '1px solid var(--paper-border-secondary)', padding: '2px 6px', fontSize: 12 }}>
+                {editions.manifest?.translations.map(t => <option key={t.id} value={t.id}>{/\([^)]+\)$/.test(t.title) ? t.title : t.lang + ' · ' + t.title}</option>)}
+              </select>
+            )}
+            {showTafseer && (
+              <select aria-label="Tafseer edition" value={tafsirId} onChange={e => setSelectedTafsir(e.target.value)}
+                style={{ maxWidth: showTranslation && showTafseer ? '48%' : '95%', minHeight: 30, color: 'inherit', backgroundColor: 'var(--paper-surface)', borderRadius: 6, border: '1px solid var(--paper-border-secondary)', padding: '2px 6px', fontSize: 12 }}>
+                {editions.manifest?.tafsirs.map(t => <option key={t.id} value={t.id}>{/\([^)]+\)$/.test(t.title) ? t.title : t.lang + ' · ' + t.title}</option>)}
+              </select>
+            )}
+          </div>
+        )}
+        {wordPlayback.notice && <div role="status" style={{ fontSize: 12, textAlign: 'center', padding: 2 }}>{wordPlayback.notice}</div>}
+        </div>
       }
       dockedBar={dockedRecitationBar}
       bottomBar={
         <ClassicalBottomPaginationBar
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
+          currentPage={activeMushafPage}
+          totalPages={totalMushafPages}
           readingDirection="rtl"
-          onPrevPage={handleManualPrevPage}
-          onNextPage={handleManualNextPage}
-          onGoToPage={handleManualJumpPage}
+          onPrevPage={handleMushafPrev}
+          onNextPage={handleMushafNext}
+          onGoToPage={scrollToMushafPage}
         />
       }
     >
-      {/* Hidden off-screen dynamic measurement host */}
-      {pagination.measureHost}
-
-      <OrnamentalBookFrame
-        frameRef={frameRef}
-        headerStart={
-          pack
-            ? `${pack.name_ar} · ${pack.name_en}`
-            : currentSurahMeta?.name_en || dict.quran
-        }
-        headerEnd={`${dict.juz} ${formatNumber(activeJuz)}`}
-        readingDirection="rtl"
-        showHashiya={showTafseer}
-        hashiyaTitle={`${dict.tafseer} · ${dict.hashiya}`}
-        onCloseHashiya={toggleTafseer}
-        hashiyaContent={
-          <div data-testid="quran-hashiya-list" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {hashiyaEntries.length === 0 ? (
-              <div style={{ color: 'var(--paper-ink-muted)', fontSize: 13 }}>
-                {dict.loading}
-              </div>
-            ) : (
-              hashiyaEntries.map(({ num, tafseer }) => (
-                <div
-                  key={`hashiya-${surahNum}-${num}`}
-                  data-testid={`quran-hashiya-ayah-${num}`}
-                  style={{
-                    paddingBottom: 8,
-                    borderBottom: '1px solid var(--paper-highlight)',
-                  }}
-                >
-                  <span
-                    style={{
-                      color: 'var(--paper-accent)',
-                      fontWeight: 600,
-                      marginInlineEnd: 6,
-                      fontVariantNumeric: 'tabular-nums',
-                    }}
-                  >
-                    ({formatNumber(num)})
-                  </span>
-                  <span>{tafseer?.text || dict.tafseerUnavailable}</span>
-                </div>
-              ))
-            )}
-          </div>
-        }
-        contentContainerRef={pagination.containerRef}
-        canvasTouchHandlers={gestures.touchHandlers}
-        testId="classical-quran-reader-frame"
+      {/* Smooth Vertically Scrollable Multi-Ayah Mushaf / Study Lane */}
+      <div
+        ref={(el) => {
+          mushafScrollLaneRef.current = el;
+          frameRef.current = el;
+        }}
+        data-testid={isPureMushafMode ? 'classical-quran-mushaf-lane' : 'classical-quran-study-lane'}
+        style={{
+          width: '100%',
+          height: '100%',
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          WebkitOverflowScrolling: 'touch',
+          paddingInline: 'clamp(4px, 1.5vw, 12px)',
+          boxSizing: 'border-box',
+        }}
       >
-        <ClassicalPageTransition
-          pageKey={`${surahNum}-${pagination.currentPage}`}
-          readingDirection="rtl"
-          turnDirection={turnDirection}
-        >
-          {loadingPack ? (
-            <div
-              style={{
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--paper-ink-muted)',
-                fontSize: 14,
-              }}
-            >
-              {dict.loading}
-            </div>
-          ) : (
-            <div
-              data-testid="quran-page-content"
-              style={{
-                width: '100%',
-                height: '100%',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'flex-start',
-                boxSizing: 'border-box',
-                overflow: 'hidden',
-              }}
-            >
-              {showTranslation && translationUsingFallback ? (
-                <div
-                  data-testid="quran-translation-fallback-note"
-                  style={{
-                    fontSize: 11,
-                    color: 'var(--paper-ink-muted)',
-                    paddingBottom: 4,
-                    marginBottom: 4,
-                    borderBottom: '0.5px dashed var(--paper-border-secondary)',
-                    flexShrink: 0,
-                  }}
-                >
-                  {dict.translationUnavailable}
-                </div>
-              ) : null}
-
-              {pagination.pageItems.map((entry) => (
-                <React.Fragment key={entry.instanceKey}>
-                  {renderQuranEntry(
-                    entry,
-                    false,
-                    recitation.state.surah === surahNum ? recitation.state.ayah : null
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
-          )}
-        </ClassicalPageTransition>
-      </OrnamentalBookFrame>
+        {isPureMushafMode ? renderScrollableMushafStack(false) : renderScrollableStudyStack()}
+      </div>
 
       {/* On-Demand Word & Ayah Context Popover (Active Even When Both Toggles Are OFF!) */}
       <ClassicalContextPopover
@@ -1887,6 +2263,79 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         ) : null}
       </ClassicalContextPopover>
     </ClassicalBookShell>
+
+    {/* Full-Screen Distraction-Free Scrollable Mushaf Reader Shell */}
+    <FullScreenReaderShell
+      active={isFullScreen}
+      onExit={() => setIsFullScreen(false)}
+      title={pack?.name_ar || currentSurahMeta?.name_en || dict.surah}
+      subtitle={`${dict.page} ${formatNumber(activeMushafPage)} / ${formatNumber(totalMushafPages)}`}
+      readingDirection="rtl"
+      currentPage={activeMushafPage}
+      totalPages={totalMushafPages}
+      onPrevPage={handleMushafPrev}
+      onNextPage={handleMushafNext}
+      onGoToPage={scrollToMushafPage}
+      paperTheme={paperTheme}
+      onSelectPaperTheme={setPaperTheme}
+      onDecreaseFont={fontScale.decrease}
+      onIncreaseFont={fontScale.increase}
+      canDecreaseFont={fontScale.canDecrease}
+      canIncreaseFont={fontScale.canIncrease}
+      overlayOpen={Boolean(drawerAyah)}
+      audioToggle={{
+        playing: recitation.state.status === 'playing',
+        onToggle: recitation.toggleReciteFromTopBar,
+      }}
+    >
+      {renderScrollableMushafStack(true)}
+    </FullScreenReaderShell>
+
+    {/* On-Demand Slide-Over Drawer (Desktop) / Bottom Sheet (Mobile) for Translation & Tafseer */}
+    <AyahStudyDrawer
+      open={Boolean(drawerAyah)}
+      ayah={drawerAyah}
+      surahNameAr={pack?.name_ar || currentSurahMeta?.name_ar || dict.surah}
+      surahNameEn={pack?.name_en || currentSurahMeta?.name_en || `Surah ${surahNum}`}
+      translationText={drawerAyah ? getAyahTranslation(drawerAyah) : ''}
+      translationLang={translationMeta?.lang ?? language}
+      translationDir={translationMeta?.dir ?? dir}
+      translationId={translationId}
+      translationEditions={editions.manifest?.translations ?? []}
+      onSelectTranslation={setSelectedTranslation}
+      tafseerText={drawerAyah ? getAyahTafseer(drawerAyah)?.text || '' : ''}
+      tafseerId={tafsirId}
+      tafseerEditions={editions.manifest?.tafsirs ?? []}
+      onSelectTafseer={setSelectedTafsir}
+      editionsFailed={editions.failed}
+      onRetryEditions={editions.retryLoad}
+      isBookmarked={Boolean(drawerAyah && savedAyahs.isSaved(drawerAyah.key))}
+      copied={Boolean(drawerAyah && copiedId === drawerAyah.key)}
+      onReciteFromHere={() => {
+        if (drawerAyah) recitation.playFromAyah(drawerAyah.surah, drawerAyah.ayah);
+      }}
+      onToggleBookmark={() => {
+        if (!drawerAyah) return;
+        savedAyahs.toggleSave({
+          id: drawerAyah.key,
+          surahId: drawerAyah.surah,
+          surahName: pack?.name_en || `Surah ${drawerAyah.surah}`,
+          ayahNumber: drawerAyah.ayah,
+          pageNumber: pagination.currentPage,
+          arabicSnippet: drawerAyah.text_uthmani,
+          translationSnippet: getAyahTranslation(drawerAyah),
+        });
+      }}
+      onCopy={() => {
+        if (!drawerAyah) return;
+        handleCopyText(
+          drawerAyah.key,
+          `${drawerAyah.text_uthmani}\n\n${getAyahTranslation(drawerAyah)}\n— ${pack?.name_en || dict.surah} (${drawerAyah.key})`
+        );
+      }}
+      onClose={() => setDrawerAyah(null)}
+    />
+    </>
   );
 };
 

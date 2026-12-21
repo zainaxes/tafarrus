@@ -8,6 +8,7 @@
 
 import { installTitle, installSummary } from '../shared/installOptions.js';
 import { marketingRedirect } from '../shared/marketingRoutes.js';
+import { maybeHandleMaintenanceRequest } from '../shared/maintenancePage.js';
 import { buildRouteSeo, buildCreatorRouteSeo, injectSeoHtml } from './middleware/seoSsr.js';
 import { handleCorsPreflight, withCors } from './_cors.js';
 
@@ -276,7 +277,7 @@ function buildSecurityHeaders(allowFrameEmbed = false) {
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https: https://analytics.google.com https://www.google-analytics.com https://stats.g.doubleclick.net",
     "media-src 'self' blob: https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https:",
-    "connect-src 'self' https://formsubmit.co/ajax/contact@taffarus.com https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
+    "connect-src 'self' https://formsubmit.co/ajax/contact@taffarus.com https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://tilawa.dev/v3/ https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://mirrors.quranicaudio.com https://audio.qurancdn.com https://world.openfoodfacts.org https://tessdata.projectnaptha.com https://taffarusmain.taffarus.com https://tadabburstorage.taffarus.com https://cdn.taffarus.com https://media.taffarus.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://taffarus.com https://creator.taffarus.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
     "worker-src 'self' blob:",
     "frame-src 'self' https://challenges.cloudflare.com",
     allowFrameEmbed ? 'frame-ancestors *' : "frame-ancestors 'self'",
@@ -1001,6 +1002,9 @@ export async function onRequest(context) {
   const normPath = url.pathname.replace(/\/+$/, '') || '/';
   const isEmbedRoute = !isCreatorSub && normPath.startsWith('/embed/');
   const response = await handleRequest(context);
+  if (response && response.headers && response.headers.get('X-Taffarus-Maintenance') === '1') {
+    return response;
+  }
   return applyGlobalSecurityHeaders(response, isEmbedRoute);
 }
 
@@ -1009,6 +1013,24 @@ async function handleRequest(context) {
   const url = new URL(request.url);
   const hostname = url.hostname.toLowerCase();
   const isCreatorHost = hostname === 'creator.taffarus.com' || hostname.startsWith('creator.');
+
+  // 0. Active maintenance gate across marketing site, main web player, and all web redirects
+  if (url.pathname.startsWith('/fonts/horizon/') && (request.method === 'GET' || request.method === 'HEAD')) {
+    const fontRes = await next();
+    if (fontRes.ok || fontRes.status === 304) {
+      const headers = new Headers(fontRes.headers);
+      headers.set('Access-Control-Allow-Origin', '*');
+      headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      return new Response(request.method === 'HEAD' || fontRes.status === 304 ? null : fontRes.body, {
+        status: fontRes.status,
+        headers,
+      });
+    }
+  }
+  const maintenanceResp = maybeHandleMaintenanceRequest(request, env, url.pathname);
+  if (maintenanceResp) {
+    return maintenanceResp;
+  }
 
   // 0. Redirect legacy creators.taffarus.com -> creator.taffarus.com
   if (hostname === 'creators.taffarus.com') {

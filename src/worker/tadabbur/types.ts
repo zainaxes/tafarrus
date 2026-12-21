@@ -80,6 +80,7 @@ export interface WorkersAiLike {
 }
 
 export interface TadabburWorkerEnv {
+  AEON_DB?: { connectionString: string };
   TADABBUR_DB?: D1DatabaseLike;
   MASAIL_VEC?: VectorizeIndexLike;
   HADITH_VEC?: VectorizeIndexLike;

@@ -14,7 +14,6 @@ import { isRtlText } from '../constants/encoreTheme';
 import { toDisplayImageUri } from '../services/artworkResolver';
 import { getCategoryThumbnail } from '../data/categoryThumbnails';
 import {
-  getScholarInitials,
   isWatermarkedCoverUrl,
   normalizeAuthorName,
   normalizeBookTitle,
@@ -44,40 +43,33 @@ interface SmartArtworkProps {
   imageStyle?: StyleProp<ImageStyle>;
 }
 
-// 16 rich editorial Spotify-grade track palettes (unique deterministic pick per track.id)
+// 16 strictly monochrome editorial track palettes (unique luminance & contrast pick per track.id)
 const EDITORIAL_TRACK_PALETTES: Array<{ bg: [string, string]; accent: string }> = [
-  { bg: ['#1B5E3F', '#0B2418'], accent: LAWAIH_TOKENS.accentPrimary },
-  { bg: ['#1D4E6B', '#0A1E2B'], accent: '#56CCF2' },
-  { bg: ['#6A2E35', '#260E12'], accent: '#F2994A' },
-  { bg: ['#432B66', '#170D26'], accent: '#BB86FC' },
-  { bg: ['#5E4419', '#231808'], accent: '#F2C94C' },
-  { bg: ['#1A535C', '#092126'], accent: '#4ECDC4' },
-  { bg: ['#2A4858', '#0E1C24'], accent: '#6FCF97' },
-  { bg: ['#5D2A42', '#210D17'], accent: '#FF9EBB' },
-  { bg: ['#3D405B', '#161826'], accent: '#E07A5F' },
-  { bg: ['#284B36', '#0D1E14'], accent: '#81B29A' },
-  { bg: ['#5C3D2E', '#22150E'], accent: '#E09F3E' },
-  { bg: ['#1F3B73', '#0B1730'], accent: '#64B5F6' },
-  { bg: ['#4E2A4F', '#1D0E1E'], accent: '#CE93D8' },
-  { bg: ['#2B5853', '#0F2421'], accent: '#80CBC4' },
-  { bg: ['#643A2A', '#26140D'], accent: '#FFAB91' },
-  { bg: ['#234F32', '#0B1D12'], accent: '#A5D6A7' },
+  { bg: ['#262626', '#0D0D0D'], accent: LAWAIH_TOKENS.accentPrimary },
+  { bg: ['#303030', '#121212'], accent: '#FFFFFF' },
+  { bg: ['#383838', '#141414'], accent: '#E5E5E5' },
+  { bg: ['#1F1F1F', '#0A0A0A'], accent: '#D4D4D4' },
+  { bg: ['#404040', '#1A1A1A'], accent: '#F5F5F5' },
+  { bg: ['#2B2B2B', '#0F0F0F'], accent: '#FFFFFF' },
+  { bg: ['#333333', '#141414'], accent: '#E0E0E0' },
+  { bg: ['#212121', '#080808'], accent: '#EBEBEB' },
+  { bg: ['#3D3D3D', '#171717'], accent: '#FFFFFF' },
+  { bg: ['#292929', '#0E0E0E'], accent: '#D9D9D9' },
+  { bg: ['#363636', '#141414'], accent: '#F0F0F0' },
+  { bg: ['#1C1C1C', '#050505'], accent: '#E5E5E5' },
+  { bg: ['#424242', '#1C1C1C'], accent: '#FFFFFF' },
+  { bg: ['#2E2E2E', '#111111'], accent: '#DEDEDE' },
+  { bg: ['#3B3B3B', '#161616'], accent: '#F5F5F5' },
+  { bg: ['#242424', '#0C0C0C'], accent: '#FFFFFF' },
 ];
 
-// 12 classical Islamic hardcover bookbinding palettes (unique deterministic pick per book.id)
-const BOOKBINDING_PALETTES: Array<{ spine: string; cover: [string, string]; foil: string }> = [
-  { spine: '#111615', cover: ['#1D2725', '#0D1211'], foil: '#D9C082' },
-  { spine: '#340F17', cover: ['#581B28', '#2A0B12'], foil: '#E2C275' },
-  { spine: '#0E1F38', cover: ['#183661', '#0B1A30'], foil: '#D9B96B' },
-  { spine: '#2D1C0E', cover: ['#4E3219', '#23150A'], foil: '#E5C37A' },
-  { spine: '#1E1433', cover: ['#36245C', '#180F2B'], foil: '#D8BD74' },
-  { spine: '#0E2A2D', cover: ['#184B50', '#0B2326'], foil: '#D4B76A' },
-  { spine: '#2E1525', cover: ['#522642', '#26101E'], foil: '#DFC178' },
-  { spine: '#1B2E1E', cover: ['#2F5234', '#162718'], foil: '#D7BA6E' },
-  { spine: '#2F1F18', cover: ['#54382B', '#261812'], foil: '#E3C680' },
-  { spine: '#142436', cover: ['#223D5C', '#101D2C'], foil: '#D5B86D' },
-  { spine: '#30230D', cover: ['#523C16', '#261B09'], foil: '#EAD08B' },
-  { spine: '#1A2421', cover: ['#2E403B', '#141D1B'], foil: '#D4B668' },
+// Cloth and foil bindings for books whose scans have no usable front cover.
+const BOOKBINDING_PALETTES = [
+  { spine: '#102826', cover: ['#25625c', '#113634'], foil: '#f4d990' },
+  { spine: '#391823', cover: ['#824252', '#481c29'], foil: '#f7dda0' },
+  { spine: '#15253b', cover: ['#375677', '#1d2c49'], foil: '#efe0ba' },
+  { spine: '#402915', cover: ['#8e5d35', '#563316'], foil: '#ffedb4' },
+  { spine: '#262c19', cover: ['#555d32', '#31381c'], foil: '#f1dfad' },
 ];
 
 function hashSeed(input: string): number {
@@ -402,10 +394,29 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
     );
   };
 
+  const portraitFallback = isCircle && Platform.OS === 'web' ? (
+    <div aria-hidden="true" style={{ width: webWidth, height: webHeight, borderRadius,
+      overflow: 'hidden', flexShrink: 0, color: LAWAIH_TOKENS.textSubdued,
+      backgroundColor: LAWAIH_TOKENS.bgSurface }}>
+      <svg viewBox="0 0 80 80" width="100%" height="100%" fill="none" stroke="currentColor">
+        <g transform="translate(40 40)" opacity=".27">
+          {[0, 22.5, 45, 67.5].map(angle => (
+            <rect key={angle} x="-28" y="-28" width="56" height="56" rx="4"
+              transform={'rotate(' + angle + ')'} strokeWidth=".7" />
+          ))}
+        </g>
+        <g strokeWidth="2.4" strokeLinecap="round">
+          {[9, 18, 30, 15, 24, 13, 7].map((n, i) => {
+            const half = (n + ((hash >>> (i * 4)) & 7)) / 2;
+            return <path key={i} d={'M' + (22 + i * 6) + ' ' + (40 - half) + 'v' + (2 * half)} />;
+          })}
+        </g>
+      </svg>
+    </div>
+  ) : null;
+
   if (!showFallback && activeSrc) {
     if (Platform.OS === 'web') {
-      const initials = isCircle ? getScholarInitials(title) : '';
-      const monoSize = Math.max(13, Math.min(44, Math.round(size * 0.36)));
       const fadeUntilLoaded = isCircle || isBookCard;
       return (
         <div
@@ -420,26 +431,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
           }}
         >
           {isCircle ? (
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: LAWAIH_TOKENS.textPrimary,
-                fontSize: monoSize,
-                fontWeight: 600,
-                letterSpacing: 0.5,
-                userSelect: 'none',
-                borderRadius,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                boxSizing: 'border-box',
-              }}
-            >
-              {initials}
-            </div>
+            <div style={{ position: 'absolute', inset: 0 }}>{portraitFallback}</div>
           ) : isBookCard ? (
             renderEditorialBookCover(true)
           ) : null}
@@ -503,35 +495,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
   const iconName = getFallbackIconName(isCircle, seed);
   const iconSize = Math.max(20, Math.min(44, Math.round(size * 0.36)));
 
-  // Crisp 2-letter monogram avatar for scholars without a portrait photo
-  if (Platform.OS === 'web' && isCircle) {
-    const initials = getScholarInitials(title);
-    const fontSize = Math.max(13, Math.min(44, Math.round(size * 0.36)));
-    return (
-      <div
-        style={{
-          width: webWidth,
-          height: webHeight,
-          borderRadius,
-          overflow: 'hidden',
-          flexShrink: 0,
-          backgroundColor: LAWAIH_TOKENS.bgElevated,
-          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: LAWAIH_TOKENS.textPrimary,
-          fontSize,
-          fontWeight: 600,
-          letterSpacing: 0.5,
-          userSelect: 'none',
-          boxSizing: 'border-box',
-        }}
-      >
-        {initials}
-      </div>
-    );
-  }
+  if (Platform.OS === 'web' && isCircle) return portraitFallback;
 
   // Minimal high-craft typographic fallback cover (zero geometric clipart SVGs, zero inner double border)
   if (Platform.OS === 'web') {

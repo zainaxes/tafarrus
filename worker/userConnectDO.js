@@ -1,3 +1,4 @@
+import { databaseFetch } from './aeonRest.js';
 /**
  * Taffarus Phase 4 — "Taffarus Connect" Cross-Device Handoff & Remote Control
  * Cloudflare Durable Object (`UserConnectDO`) using the WebSocket Hibernation API
@@ -173,7 +174,7 @@ export class UserConnectDO {
     const safeTrackId = UUID_RE.test(String(st.track_id || '')) ? st.track_id : null;
 
     try {
-      await fetch(`${sbUrl}/rest/v1/user_playback_state?on_conflict=user_id`, {
+      await databaseFetch(this.env, `${sbUrl}/rest/v1/user_playback_state?on_conflict=user_id`, {
         method: 'POST',
         headers: {
           apikey: key,

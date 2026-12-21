@@ -60,7 +60,7 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
     }, [daily, plotW, plotH, padLeft, padTop]);
 
     const active = hoverIdx !== null && coords[hoverIdx] ? coords[hoverIdx] : null;
-    const newLineColor = palette.mode === 'dark' ? '#E5E5E7' : '#52525B';
+    const newLineColor = palette.textSecondary;
 
     return (
       <section
@@ -81,8 +81,8 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
         >
           {[
             { label: 'Unique viewers', val: formatStudioCompact(summary.unique_viewers) },
-            { label: 'Returning viewers', val: formatStudioCompact(summary.returning_viewers), dot: palette.accent },
-            { label: 'New viewers', val: formatStudioCompact(summary.new_viewers), dot: newLineColor },
+            { label: 'Returning viewers', val: formatStudioCompact(summary.returning_viewers), dot: palette.accent, dashed: false },
+            { label: 'New viewers', val: formatStudioCompact(summary.new_viewers), dot: newLineColor, dashed: true },
             { label: 'Returning ratio', val: `${summary.returning_ratio_pct.toFixed(1)}%` },
           ].map((k, idx) => (
             <div
@@ -94,7 +94,15 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: palette.textSecondary }}>
                 {k.dot ? (
-                  <span style={{ width: 8, height: 2, backgroundColor: k.dot, display: 'inline-block' }} />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 14,
+                      height: 0,
+                      borderTop: `2.5px ${k.dashed ? 'dashed' : 'solid'} ${k.dot}`,
+                      display: 'inline-block',
+                    }}
+                  />
                 ) : null}
                 <span>{k.label}</span>
               </div>
@@ -147,13 +155,13 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
                     </g>
                   );
                 })}
-                <path d={newPath} fill="none" stroke={newLineColor} strokeWidth={1.75} opacity={0.75} />
-                <path d={returningPath} fill="none" stroke={palette.accent} strokeWidth={2} />
+                <path d={newPath} fill="none" stroke={newLineColor} strokeWidth={2} strokeDasharray="6 4" />
+                <path d={returningPath} fill="none" stroke={palette.accent} strokeWidth={2.5} />
                 {active ? (
                   <g>
                     <line x1={active.x} y1={padTop} x2={active.x} y2={padTop + plotH} stroke={palette.borderStrong} strokeWidth={1} />
-                    <circle cx={active.x} cy={active.yNew} r={3.5} fill={newLineColor} />
-                    <circle cx={active.x} cy={active.yRet} r={4} fill={palette.accent} />
+                    <rect x={active.x - 3.5} y={active.yNew - 3.5} width={7} height={7} fill={palette.surface1} stroke={newLineColor} strokeWidth={1.75} />
+                    <circle cx={active.x} cy={active.yRet} r={4.5} fill={palette.accent} stroke={palette.surface1} strokeWidth={1.5} />
                   </g>
                 ) : null}
               </svg>

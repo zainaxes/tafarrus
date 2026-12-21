@@ -26,6 +26,9 @@ export const SocialErrorToast = React.memo(function SocialErrorToast() {
       accessibilityLiveRegion="polite"
     >
       <View style={styles.toast}>
+        <Text style={styles.glyph} accessibilityElementsHidden>
+          !
+        </Text>
         <Text style={styles.message} numberOfLines={1}>
           {toast.message}
         </Text>
@@ -70,32 +73,45 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     maxWidth: 420,
-    minHeight: 40,
-    paddingLeft: 14,
+    minHeight: 42,
+    paddingLeft: 12,
     paddingRight: 8,
     borderRadius: 8,
-    backgroundColor: '#141416',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: '#121212',
+    borderWidth: 1.5,
+    borderLeftWidth: 4,
+    borderColor: '#FFFFFF',
+  },
+  glyph: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
+    textAlign: 'center',
+    lineHeight: 17,
   },
   message: {
     flexShrink: 1,
-    color: '#E5E5E7',
+    color: '#F5F5F5',
     fontSize: 13,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   retryBtn: {
     minHeight: 32,
     paddingHorizontal: 10,
     borderRadius: 6,
-    backgroundColor: '#242528',
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
   retryText: {
-    color: '#348888',
+    color: '#000000',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   dismissBtn: {
     minWidth: 32,
@@ -104,8 +120,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dismissText: {
-    color: '#8E9696',
-    fontSize: 16,
-    lineHeight: 18,
+    color: '#E5E5E5',
+    fontSize: 18,
+    lineHeight: 20,
+    fontWeight: '700',
   },
 });

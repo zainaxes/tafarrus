@@ -119,38 +119,8 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
         map.set(item.id, item);
       }
     }
-    const list = Array.from(map.values());
-    if (list.length > 0) return list;
-
-    // Synthesize authentic chapter-overview ruling entries from the 5 canonical subcategories
-    // whenever a live category has not yet synced detailed entries, so every topic opens cleanly
-    return activeCategory.subcategories.map((sub, idx) => ({
-      id: `${activeCategory.slug}::${sub.slug}`,
-      book_slug: 'bahar-e-shariat-en',
-      book_title_en: 'Bahar-e-Shariat',
-      book_title_ur: 'بہارِ شریعت',
-      book_author_en: 'Sadr-ush-Shariah Mufti Amjad Ali Azami',
-      book_author_ur: 'صدر الشریعہ مفتی امجد علی اعظمی رحمۃ اللہ علیہ',
-      book_priority: 1,
-      language: language === 'ur' ? 'ur' : 'en',
-      category_slug: activeCategory.slug,
-      subcategory_slug: sub.slug,
-      title_en: sub.label_en,
-      title_ur: sub.label_ur,
-      ruling_tag: 'Hanafi Jurisprudence',
-      short_answer_en: `Canonical Hanafi rulings on ${sub.label_en} under ${activeCategory.label_en}, compiled from Bahar-e-Shariat and classical Sunni jurisprudence.`,
-      short_answer_ur: `${activeCategory.label_ur} کے تحت "${sub.label_ur}" کے مستند حنفی شرعی احکام، بہارِ شریعت اور کتبِ فقہ سے ماخوذ۔`,
-      verbatim_text: `Chapter ${idx + 1}: ${sub.label_en}. Refer to Bahar-e-Shariat (${activeCategory.label_en}) for detailed conditions, exceptions, and primary citations.`,
-      conditions: [],
-      user_questions_text: `${sub.label_en} ${sub.label_ur}`,
-      is_essential: activeCategory.is_essential_topic,
-      pdf_ref: { volume: 1, part: 1, printed_page: 1 },
-      ocr_confidence: 1,
-      verification_status: 'published',
-      content_sha256: null,
-      updated_at: 0,
-    }));
-  }, [masail.results, activeCategory, language]);
+    return Array.from(map.values());
+  }, [masail.results, activeCategory]);
 
   const readerItems = useMemo(
     () => buildFiqhReaderItems(topicEntries, language, localized.pack),
@@ -598,7 +568,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
         readingDirection={dir}
         testId="fiqh-reader-frame"
         headerStart={activeTopicTitle}
-        headerEnd={`${formatNumber(topicEntries.length)} ${dict.rulings}`}
+        headerEnd={`${formatNumber(topicEntries.length)} ${language === 'en' && topicEntries.length === 1 ? 'Ruling' : dict.rulings}`}
       >
         {pagination.measureHost}
         <ClassicalPageTransition
@@ -607,6 +577,14 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
           turnDirection={turnDirection}
         >
           <div data-testid="fiqh-reader-page-content">
+            {!topicEntries.length && (
+              <p role="status" style={{ margin: 24, textAlign: 'center', color: 'var(--paper-ink-muted)' }}>
+                {masail.loading ? dict.loading : language === 'ur'
+                  ? 'اس باب کے لیے فی الحال کوئی مسئلہ دستیاب نہیں۔'
+                  : language === 'ar' ? 'لا توجد مسائل متاحة في هذا الباب حاليًا.'
+                  : language === 'en' ? 'No rulings are available for this chapter yet.' : dict.noResults}
+              </p>
+            )}
             {(pagination.currentPageData?.entries ?? []).map((entry) => (
               <React.Fragment key={entry.instanceKey}>
                 {renderRulingItem(entry)}

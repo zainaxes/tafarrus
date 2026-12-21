@@ -33,7 +33,8 @@ import {
 import { ThemeToggle } from './encore/ThemeToggle';
 import { GlobalTopBar, LawaihMarkSvg, ProfileDropdownButton } from './encore/GlobalTopBar';
 import { AppShellLayoutProvider, useAppShellLayout } from '../context/AppShellLayoutContext';
-import { TadabburLanguageProvider } from '../context/TadabburLanguageContext';
+import { shellLabel } from '../modules/tadabbur/language/shellLabels';
+import { TadabburLanguageProvider, useTadabburLanguage } from '../context/TadabburLanguageContext';
 import { resolveMasailRedirectPath } from '../utils/phase1ShellLogic';
 import { Sidebar } from './Sidebar';
 import { AppFooter } from './AppFooter';
@@ -97,6 +98,12 @@ const MigrationImporter = lazyWithRetry(() =>
 const AdminMLOpsDashboard = lazyWithRetry(() =>
   import('./AdminMLOpsDashboard').then((m) => ({ default: m.AdminMLOpsDashboard }))
 );
+const SuperAdminScreen = lazyWithRetry(() =>
+  import('../screens/SuperAdminScreen').then((m) => ({ default: m.SuperAdminScreen }))
+);
+const SocialCornerScreen = lazyWithRetry(() =>
+  import('../screens/SocialCornerScreen').then((m) => ({ default: m.SocialCornerScreen }))
+);
 const DevicePickerPopover = lazyWithRetry(() =>
   import('./DevicePickerPopover').then((m) => ({ default: m.DevicePickerPopover }))
 );
@@ -107,9 +114,7 @@ import { connectService } from '../services/connectService';
 import { mediaSessionController } from '../services/mediaSessionController';
 import { mediaEngine } from '../services/mediaEngine';
 import { offlineAutoCache } from '../services/offlineAutoCache';
-import { prewarmLamhatFirstClip, primeClipsFeedCache } from '../services/phase2Service';
-import { primeBackdropManifest } from '../services/clipBackdropService';
-import { getApiOrigin } from '../platform/detect';
+import { prewarmLamhatFirstClip } from '../services/phase2Service';
 import { recommendationSdk } from '../services/recommendationSdk';
 
 import { HomeScreen } from '../screens/HomeScreen';
@@ -253,6 +258,23 @@ const AppShellInner: React.FC = () => {
 
   const router = useWebRouter();
   const keyboardOpen = useKeyboardOpen();
+  const reading = useTadabburLanguage();
+  const inReader = router.route.name === 'tadabbur' && isTadabburEnabled();
+  const shellLanguage = inReader ? reading.language : 'en';
+  const shellDir = inReader ? reading.dir : 'ltr';
+  useEffect(() => {
+    if (typeof document === 'undefined' || !inReader) return;
+    const root = document.documentElement;
+    const previousLang = root.lang;
+    const previousDir = root.getAttribute('dir');
+    root.lang = shellLanguage;
+    root.dir = shellDir;
+    return () => {
+      root.lang = previousLang;
+      if (previousDir === null) root.removeAttribute('dir');
+      else root.setAttribute('dir', previousDir);
+    };
+  }, [inReader, shellDir, shellLanguage]);
   const { effectiveHideGlobalTopBar, setHideGlobalTopBar, setRouteMeta } = useAppShellLayout();
 
   useEffect(() => {
@@ -312,60 +334,6 @@ const AppShellInner: React.FC = () => {
     });
   }, []);
 
-  // Zero-wait /clips idle prewarm (skipped if Data Saver is enabled)
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    const navConn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
-    if (navConn?.saveData) return;
-
-    const runPrewarm = async () => {
-      try {
-        const origin = getApiOrigin();
-        const [feedRes, manifestRes] = await Promise.all([
-          fetch(`${origin}/api/clips/feed?limit=6`).catch(() => null),
-          fetch('https://taffarusmain.taffarus.com/clips-bg/manifest.json')
-            .then((r) => (r.ok ? r : fetch(`${origin}/clips-bg/manifest.json`)))
-            .catch(() => fetch(`${origin}/clips-bg/manifest.json`).catch(() => null)),
-        ]);
-        const feedData = feedRes && feedRes.ok ? await feedRes.json() : null;
-        const manifestData = manifestRes && manifestRes.ok ? await manifestRes.json() : null;
-        const normalizedManifest = manifestData ? primeBackdropManifest(manifestData) : null;
-        const normalizedClips = Array.isArray(feedData?.clips)
-          ? primeClipsFeedCache(feedData.clips)
-          : [];
-        const firstClip = normalizedClips[0] || null;
-        const firstPoster =
-          normalizedManifest?.madinah?.[0]?.posterUrl ||
-          normalizedManifest?.makkah?.[0]?.posterUrl ||
-          normalizedManifest?.nature?.[0]?.posterUrl ||
-          '';
-        if (firstPoster) {
-          const img = new window.Image();
-          img.src = firstPoster;
-        }
-        if (firstClip?.track_id) {
-          if (!firstClip.lyrics_slice?.lines?.length) {
-            const tMs = Math.round((Number(firstClip.clip_start_sec) || 0) * 1000);
-            fetch(`${origin}/api/lyrics/${encodeURIComponent(firstClip.track_id)}?lang=en&t_ms=${tMs}`).catch(() => {});
-          }
-          fetch(`${origin}/api/stream/${encodeURIComponent(firstClip.track_id)}?tier=low`, {
-            headers: { Range: 'bytes=0-65535' },
-          }).catch(() => {});
-        }
-      } catch {
-        // ignore idle prewarm failures
-      }
-    };
-
-    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    if (ric) {
-      ric(() => {
-        runPrewarm();
-      }, { timeout: 2500 });
-    } else {
-      window.setTimeout(runPrewarm, 1500);
-    }
-  }, []);
   const [iosInstallModalOpen, setIosInstallModalOpen] = useState<boolean>(false);
   const [shortcutsModalVisible, setShortcutsModalVisible] = useState<boolean>(false);
   const [connectOpen, setConnectOpen] = useState<boolean>(false);
@@ -775,7 +743,9 @@ const AppShellInner: React.FC = () => {
   useEffect(() => {
     recommendationSdk.init();
     if (Platform.OS !== 'web' || !catalog?.tracks?.length || !isOnline) return;
-    if (router.route.name === 'lamhat') return;
+    if (router.route.name !== 'home') return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
     const timer = setTimeout(() => {
       void prewarmLamhatFirstClip(catalog.tracks);
     }, 3000);
@@ -1178,6 +1148,12 @@ const AppShellInner: React.FC = () => {
     } else if (route.name === 'release') {
       title = `${route.slug.replace(/-/g, ' ')} · Official Release · Taffarus`;
       desc = `Stream ${route.slug.replace(/-/g, ' ')} free and ad-free on Taffarus.`;
+    } else if (route.name === 'social_corner') {
+      title = 'Social Corner — Official Islamic Posters · Taffarus';
+      desc = 'Download and share official Tafarrus posters for Jumma, Ramadan, Eid, Ahadeeth, Ayahs, and gatherings.';
+    } else if (route.name === 'admin_panel') {
+      title = 'Page Not Found · Taffarus';
+      desc = 'The requested Taffarus page could not be found.';
     } else if (route.name === 'search') {
       title = route.query.trim()
         ? `Search: ${route.query.trim()} · Taffarus`
@@ -1192,18 +1168,18 @@ const AppShellInner: React.FC = () => {
       title = `${activeBook.title} by ${authorLabel} · Taffarus Books`;
       desc = `Read or download ${activeBook.title} by ${authorLabel} (${activeBook.language || 'Islamic'}, ${activeBook.category || 'Islamic Books'}) free and ad-free on Taffarus.`;
     } else if (route.name === 'track' && activeTrack) {
-      const reciterLabel = activeTrack.reciter?.name || 'Verified Sunni Scholar';
+      const reciterLabel = activeTrack.reciter?.name || 'Taffarus';
       const catLabel = activeTrack.category?.name || activeTrack.category_slug || 'Islamic Audio';
       title = `${activeTrack.title} — ${reciterLabel} · Taffarus`;
       desc = `Listen to ${activeTrack.title} by ${reciterLabel} (${catLabel}) free and ad-free on Taffarus.`;
     } else if (route.name === 'scholars') {
-      title = 'Verified Ahl-us-Sunnah Scholars & Reciters · Taffarus';
-      desc = 'Browse verified Qaris, Naat Khawans, and classical Ahl-us-Sunnah scholars on Taffarus.';
+      title = 'Scholars & Reciters · Taffarus';
+      desc = 'Browse Qaris, Naat Khawans, and classical Ahl-us-Sunnah scholars on Taffarus.';
     } else if (route.name === 'scholar' && activeScholar) {
       title = `${activeScholar.name} — Recitations, Bayans & Books · Taffarus`;
       desc =
         ('bio' in activeScholar && activeScholar.bio && activeScholar.bio.trim()) ||
-        `Listen to verified Quran Tilawat, Naat Sharif, Bayans, and Islamic Books by ${activeScholar.name} on Taffarus.`;
+        `Explore recordings and books by ${activeScholar.name} on Taffarus.`;
     } else if (route.name === 'category') {
       const catSeo = getCategoryClientSeo(route.slug);
       title = catSeo.title;
@@ -1461,7 +1437,7 @@ const AppShellInner: React.FC = () => {
                 Book not found
               </div>
               <div style={{ color: ENCORE.textSecondary, fontSize: 14 }}>
-                This book isn&apos;t in the verified books library.
+                This book isn&apos;t in the library.
               </div>
               <button
                 type="button"
@@ -1561,6 +1537,10 @@ const AppShellInner: React.FC = () => {
         return <RecapStories initialPeriod={route.period} onNavigate={router.navigate} />;
       case 'download':
         return <DownloadPage onNavigate={router.navigate} />;
+      case 'social_corner':
+        return <SocialCornerScreen onNavigate={router.navigate} />;
+      case 'admin_panel':
+        return <SuperAdminScreen onNavigate={router.navigate} />;
       case 'admin_mlops':
         return <AdminMLOpsDashboard onNavigate={router.navigate} />;
       case 'verify':
@@ -1688,7 +1668,7 @@ const AppShellInner: React.FC = () => {
       );
     }
 
-    const isTadabburRoute = router.route.name === 'tadabbur' && isTadabburEnabled();
+    const isTadabburRoute = inReader;
     const mobileTabActive = (tab: 'home' | 'explore' | 'lamhat' | 'tadabbur' | 'library') => {
       if (tab === 'home') return router.route.name === 'home';
       if (tab === 'explore') {
@@ -1809,6 +1789,8 @@ const AppShellInner: React.FC = () => {
         {!effectiveHideGlobalTopBar ? (
           isDesktop ? (
             <GlobalTopBar
+              language={shellLanguage}
+              rtl={shellDir === 'rtl'}
               searchQuery={searchQuery}
               canGoBack={router.canGoBack}
               canGoForward={router.canGoForward}
@@ -1918,7 +1900,7 @@ const AppShellInner: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    aria-label="Voice Search"
+                    aria-label={shellLabel(shellLanguage, 'Voice search')}
                     onClick={() => router.navigate('/search?voice=1')}
                     style={{
                       width: 44,
@@ -2103,6 +2085,8 @@ const AppShellInner: React.FC = () => {
         >
           {isDesktop ? (
             <Sidebar
+              language={shellLanguage}
+              tadabburTitle={reading.dict.tadabbur}
               currentPath={router.path}
               onNavigate={router.navigate}
             />
@@ -2243,7 +2227,7 @@ const AppShellInner: React.FC = () => {
         ) : null}
 
         {/* Region 3: Persistent Audio Player Bar (hidden while viewing /clips for exclusive audio handoff) */}
-        {router.route.name !== 'lamhat' ? (
+        {router.route.name !== 'lamhat' && playback.currentTrack && (!isTadabburRoute || playback.isPlaying) ? (
           <EncorePlayerBar
             rightPanelOpen={showRightPanel}
             rightPanelMode={rightPanelMode}
@@ -2363,7 +2347,7 @@ const AppShellInner: React.FC = () => {
                     color={active ? ENCORE.textPrimary : ENCORE.textSecondary}
                   />
                   <span style={{ fontSize: 11, fontWeight: active ? 600 : 500 }}>
-                    {tab.label}
+                    {tab.key === 'tadabbur' && inReader ? reading.dict.tadabbur : shellLabel(shellLanguage, tab.label)}
                   </span>
                 </button>
               );
@@ -3016,7 +3000,14 @@ const AppShellInner: React.FC = () => {
                 </button>
               </div>
               <div style={{ flex: 1, overflowY: 'auto' }}>
-                <React.Suspense fallback={null}>
+                <React.Suspense fallback={
+                  <div role="status" style={{ padding: 24 }}>
+                    {reading.dict.loading}
+                    {[80, 55, 95, 70].map(width => (
+                      <div key={width} className="encore-skeleton" style={{ width: width + '%', height: 18, marginBlock: 20 }} />
+                    ))}
+                  </div>
+                }>
                   {companionTab === 'salah' ? (
                     <SalahScreen />
                   ) : companionTab === 'tasbih' ? (

@@ -438,7 +438,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
         headerStart={activeBookTitle}
         headerEnd={
           bookData
-            ? `${formatNumber(bookData.chapters.length)} ${dict.chapters}`
+            ? `${formatNumber(bookData.chapters.filter(ch => ch.chapter_number > 0).length)} ${dict.chapters}`
             : activeBookDef.titleAr
         }
         readingDirection={dir}
@@ -742,7 +742,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                               fontVariantNumeric: 'tabular-nums',
                             }}
                           >
-                            {formatNumber(chapter.chapter_number)}
+                            {chapter.chapter_number ? formatNumber(chapter.chapter_number) : '–'}
                           </span>
 
                           <div style={{ minWidth: 0, flex: 1 }}>
@@ -773,7 +773,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                           </div>
                         </div>
 
-                        {chapter.title_ar && language !== 'ar' ? (
+                        {chapter.title_ar && chapter.title_ar !== getLocalizedChapterTitle(chapter) ? (
                           <span
                             dir="rtl"
                             style={{

@@ -131,7 +131,7 @@ function drawTopMicroLockup(
     }
   }
 
-  ctx.fillStyle = '#E5E5E7';
+  ctx.fillStyle = '#E5E5E5';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, hasLogo ? startX + markSize + gap : startX, centerY);
@@ -152,7 +152,7 @@ export function drawClipFrame(opts: DrawClipFrameOptions): void {
   const { ctx, W, H, backdropVideo, backdropPosterImg, logoImg } = opts;
 
   // 1. Base Obsidian Black + Stock Backdrop Loop / Poster (never flash track cover photos)
-  ctx.fillStyle = '#0A0B0C';
+  ctx.fillStyle = '#0B0B0B';
   ctx.fillRect(0, 0, W, H);
 
   let drewBackdrop = false;
@@ -185,13 +185,13 @@ export function drawClipFrame(opts: DrawClipFrameOptions): void {
     }
   }
 
-  // 2. Dark Cinema Vignette (rgba(10,11,12,0.46)) + bottom scrim
-  ctx.fillStyle = 'rgba(10, 11, 12, 0.46)';
+  // 2. Dark Cinema Vignette (rgba(11, 11, 11,0.46)) + bottom scrim
+  ctx.fillStyle = 'rgba(11, 11, 11, 0.46)';
   ctx.fillRect(0, 0, W, H);
 
   const bottomScrim = ctx.createLinearGradient(0, H * 0.78, 0, H);
-  bottomScrim.addColorStop(0, 'rgba(10, 11, 12, 0)');
-  bottomScrim.addColorStop(1, 'rgba(10, 11, 12, 0.86)');
+  bottomScrim.addColorStop(0, 'rgba(11, 11, 11, 0)');
+  bottomScrim.addColorStop(1, 'rgba(11, 11, 11, 0.86)');
   ctx.fillStyle = bottomScrim;
   ctx.fillRect(0, H * 0.78, W, H * 0.22);
 

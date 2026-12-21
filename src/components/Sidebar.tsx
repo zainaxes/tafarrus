@@ -4,9 +4,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLawaih } from '../context/LawaihContext';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { Z_INDEX, Z_LAYERS } from '../theme/zIndex';
-import { LawaihMarkSvg } from './encore/GlobalTopBar';
+
+import { shellLabel } from '../modules/tadabbur/language/shellLabels';
+import type { TadabburLanguageCode } from '../modules/tadabbur/language/tadabburLanguageRegistry';
 
 interface SidebarProps {
+  language?: TadabburLanguageCode;
+  tadabburTitle?: string;
   currentPath: string;
   onNavigate: (path: string) => void;
 }
@@ -27,7 +31,8 @@ const COLLECTION_FLYOUT_ITEMS: FlyoutItem[] = [
   { label: 'Save for later', path: '/collection/saved', icon: 'bookmark-outline' },
 ];
 
-export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, language = 'en', tadabburTitle }) => {
+  const text = (label: string) => shellLabel(language, label);
   const { playlists, createPlaylist, showToast } = useLawaih();
 
   const [flyoutOpen, setFlyoutOpen] = useState(false);
@@ -133,6 +138,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
     currentPath.startsWith('/fiqh/') ||
     currentPath === '/masail' ||
     currentPath.startsWith('/masail/');
+  const isSocialCornerActive =
+    currentPath === '/social-corner' ||
+    currentPath.startsWith('/social-corner/') ||
+    currentPath === '/social';
 
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,7 +171,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
       }}
       className="lawaih-sidebar-item"
       aria-current={active ? 'page' : undefined}
-      title={label}
+      title={text(label)}
       style={{
         width: '100%',
         height: 40,
@@ -191,7 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
       />
       {!collapsed ? (
         <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {label}
+          {text(label)}
         </span>
       ) : null}
     </a>
@@ -226,9 +235,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
           gap: collapsed ? 12 : 8,
         }}
       >
-        <a
+        {!collapsed && <a
           href="/"
-          aria-label="Taffarus Home"
+          aria-label="Taffarus"
           title="Taffarus"
           onClick={(e) => {
             e.preventDefault();
@@ -243,8 +252,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
             minWidth: 0,
           }}
         >
-          <LawaihMarkSvg size={24} />
-          {!collapsed ? (
             <span
               style={{
                 fontSize: 16,
@@ -255,8 +262,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
             >
               Taffarus
             </span>
-          ) : null}
-        </a>
+        </a>}
         <button
           type="button"
           onClick={toggleCollapsed}
@@ -280,7 +286,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
           }}
         >
           <Ionicons
-            name={collapsed ? 'chevron-forward' : 'chevron-back'}
+            name={collapsed !== ['ar', 'ur', 'dv'].includes(language) ? 'chevron-forward' : 'chevron-back'}
             size={15}
             color="currentColor"
             aria-hidden={true}
@@ -293,7 +299,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
         {renderPrimaryItem('Home', '/', 'home-outline', 'home', isHomeActive)}
         {renderPrimaryItem('Explore', '/explore', 'compass-outline', 'compass', isExploreActive)}
         {renderPrimaryItem('Clips', '/clips', 'play-circle-outline', 'play-circle', isClipsActive)}
-        {renderPrimaryItem('Tadabbur', '/tadabbur', 'book-outline', 'book', isTadabburActive)}
+        {renderPrimaryItem(language !== 'en' && tadabburTitle ? tadabburTitle : 'Tadabbur', '/tadabbur', 'book-outline', 'book', isTadabburActive)}
+        {renderPrimaryItem('Social Corner', '/social-corner', 'images-outline', 'images', isSocialCornerActive)}
 
         {/* Collection > Trigger + Floating Flyout */}
         <div
@@ -308,7 +315,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
             className="lawaih-sidebar-item"
             aria-haspopup="menu"
             aria-expanded={flyoutOpen}
-            title="Collection"
+            title={text('Collection')}
             onClick={() => (flyoutOpen ? setFlyoutOpen(false) : openFlyout())}
             style={{
               width: '100%',
@@ -343,7 +350,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                 }
                 aria-hidden={true}
               />
-              {!collapsed ? <span>Collection</span> : null}
+              {!collapsed ? <span>{text('Collection')}</span> : null}
             </span>
             {!collapsed ? (
               <Ionicons
@@ -364,7 +371,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
               onMouseLeave={scheduleCloseFlyout}
               style={{
                 position: 'fixed',
-                left: collapsed ? 62 : 214,
+                insetInlineStart: collapsed ? 62 : 214,
                 top: flyoutTop,
                 paddingInlineStart: 12,
                 zIndex: Z_INDEX.POPOVER_MENU,
@@ -423,7 +430,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                         }
                         aria-hidden={true}
                       />
-                      <span>{item.label}</span>
+                      <span>{text(item.label)}</span>
                     </button>
                   );
                 })}
@@ -500,7 +507,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
           className="lawaih-sidebar-item"
           onClick={() => onNavigate('/liked')}
           aria-current={isLikedActive ? 'page' : undefined}
-          title="Liked"
+          title={text('Liked')}
           style={{
             width: '100%',
             height: 36,
@@ -526,7 +533,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
             color={isLikedActive ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued}
             aria-hidden={true}
           />
-          {!collapsed ? <span>Liked</span> : null}
+          {!collapsed ? <span>{text('Liked')}</span> : null}
         </button>
       </div>
 
@@ -576,7 +583,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate }) => 
                 color: LAWAIH_TOKENS.textSubdued,
               }}
             >
-              Playlists
+              {text('Playlists')}
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <button

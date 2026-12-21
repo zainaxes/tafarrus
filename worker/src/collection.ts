@@ -1,3 +1,4 @@
+import { databaseFetch } from '../aeonRest.js';
 // ============================================================================
 // Taffarus Collection, Listener Profiles, Follow Graph & Save for Later API
 // Routes:
@@ -75,7 +76,7 @@ async function sbRest(
   if (!headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  return fetch(`${url}/rest/v1/${path}`, { ...init, headers });
+  return databaseFetch(env, `${url}/rest/v1/${path}`, { ...init, headers });
 }
 
 function extractActorId(request: Request, url: URL, body?: Record<string, unknown>): string {

@@ -33,7 +33,7 @@ export interface RealtimePulsePanelProps {
 
 /**
  * YouTube Studio Signature Realtime Pulse Panel (v2)
- *  - Header: `Realtime` + `#348888` live pulse dot + `Updating live`
+ *  - Header: `Realtime` + `#767676` live pulse dot + `Updating live`
  *  - Live Followers Ticker (WebSocket-synced on `creator_profiles`)
  *  - Concurrent Now active listeners count (`last_heartbeat_at > 90s`)
  *  - Segmented Toggle: `48 hours` (48 hourly bars) | `60 minutes` (60 per-minute bars)

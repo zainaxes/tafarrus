@@ -10,7 +10,12 @@ import { buildCreatorHref } from '../../services/creatorService';
 
 const LAWAIH_MARK_NATIVE = require('../../assets/images/lawaih-logo.png');
 
+import { shellLabel } from '../../modules/tadabbur/language/shellLabels';
+import type { TadabburLanguageCode } from '../../modules/tadabbur/language/tadabburLanguageRegistry';
+
 interface GlobalTopBarProps {
+  language?: TadabburLanguageCode;
+  rtl?: boolean;
   searchQuery: string;
   canGoBack: boolean;
   canGoForward: boolean;
@@ -503,6 +508,8 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
 };
 
 export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
+  language = 'en',
+  rtl = false,
   searchQuery,
   canGoBack,
   canGoForward,
@@ -644,9 +651,9 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
 
         <button
           type="button"
-          aria-label="Back"
-          title="Back"
-          data-tooltip="Back"
+          aria-label={shellLabel(language, 'Back')}
+          title={shellLabel(language, 'Back')}
+          data-tooltip={shellLabel(language, 'Back')}
           disabled={!canGoBack}
           onClick={() => {
             closeProfileMenu();
@@ -668,14 +675,14 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             marginLeft: 8,
           }}
         >
-          <Ionicons name="chevron-back" size={18} color="currentColor" aria-hidden={true} />
+          <Ionicons name={rtl ? 'chevron-forward' : 'chevron-back'} size={18} color="currentColor" aria-hidden={true} />
         </button>
 
         <button
           type="button"
-          aria-label="Forward"
-          title="Forward"
-          data-tooltip="Forward"
+          aria-label={shellLabel(language, 'Forward')}
+          title={shellLabel(language, 'Forward')}
+          data-tooltip={shellLabel(language, 'Forward')}
           disabled={!canGoForward}
           onClick={() => {
             closeProfileMenu();
@@ -696,7 +703,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             opacity: canGoForward ? 1 : 0.45,
           }}
         >
-          <Ionicons name="chevron-forward" size={18} color="currentColor" aria-hidden={true} />
+          <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color="currentColor" aria-hidden={true} />
         </button>
       </div>
 
@@ -743,8 +750,8 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             }}
             onBlur={() => setFocused(false)}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search audio, books and references…"
-            aria-label="Search audio, books and references"
+            placeholder={shellLabel(language, 'Search') + '…'}
+            aria-label={shellLabel(language, 'Search')}
             style={{
               flex: 1,
               minWidth: 0,
@@ -814,9 +821,9 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           ) : (
             <button
               type="button"
-              aria-label="Browse categories"
-              title="Browse categories"
-              data-tooltip="Browse categories"
+              aria-label={shellLabel(language, 'Browse categories')}
+              title={shellLabel(language, 'Browse categories')}
+              data-tooltip={shellLabel(language, 'Browse categories')}
               onClick={() => {
                 closeProfileMenu();
                 onOpenBrowse();
@@ -855,9 +862,9 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
         {!isInstalled ? (
           <button
             type="button"
-            aria-label="Install app"
-            title="Install app"
-            data-tooltip="Install app"
+            aria-label={shellLabel(language, 'Install')}
+            title={shellLabel(language, 'Install')}
+            data-tooltip={shellLabel(language, 'Install')}
             onClick={() => {
               closeProfileMenu();
               onInstallApp();
@@ -879,7 +886,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             }}
           >
             <Ionicons name="arrow-down-circle-outline" size={16} color="currentColor" aria-hidden={true} />
-            <span>Install</span>
+            <span>{shellLabel(language, 'Install')}</span>
           </button>
         ) : null}
 

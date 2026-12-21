@@ -625,6 +625,7 @@ async function handleEngageLike(request, env) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,
@@ -676,6 +677,7 @@ async function handleEngageDislike(request, env) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,
@@ -737,6 +739,7 @@ async function handleEngageSave(request, env) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,
@@ -791,6 +794,7 @@ async function handleEngageFollow(request, env) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,
@@ -922,6 +926,7 @@ async function handleStudioOverview(request, env, url) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,
@@ -973,6 +978,7 @@ async function handleStudioTrackAnalytics(request, env, url, trackId) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,
@@ -1046,6 +1052,7 @@ async function handleStudioAudience(request, env, url) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,
@@ -1099,6 +1106,7 @@ async function handleStudioContent(request, env, url) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,
@@ -1146,6 +1154,7 @@ async function handleStudioLatestBenchmark(request, env, url) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,
@@ -1181,6 +1190,7 @@ async function handleStudioCompareTracks(request, env, url) {
     return jsonReply(request, { ok: false, error: 'Method not allowed' }, 405, { authenticated: true });
   }
   const auth = await requireAuth(request, env);
+  if (auth.ok && env.DATABASE_PRIMARY==='aeon') env = {...env,AEON_RPC_USER:auth.user.id};
   if (!auth.ok) {
     return jsonReply(request, { ok: false, error: 'Authentication required' }, auth.response.status, {
       authenticated: true,

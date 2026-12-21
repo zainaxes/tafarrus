@@ -253,6 +253,8 @@ export interface OrnamentalBookFrameProps {
   headerStart?: React.ReactNode;
   /** Optional top-margin end cartouche (e.g. Juz / Section / Module meta) */
   headerEnd?: React.ReactNode;
+  headerCenter?: React.ReactNode;
+  footer?: React.ReactNode;
   /** Reading direction for placing Desktop Hashiya on the outer binding-opposite margin */
   readingDirection?: ReadingDirection;
   /** Show responsive Hashiya (marginal Tafseer/notes) layout */
@@ -279,6 +281,8 @@ export interface OrnamentalBookFrameProps {
 export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
   headerStart,
   headerEnd,
+  headerCenter,
+  footer,
   readingDirection,
   showHashiya = false,
   hashiyaContent,
@@ -304,7 +308,8 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
   const safePadX = isCompact ? 12 : isMobile ? 12 : 24;
   const safePadY = isShortLandscape ? 8 : isCompact ? 8 : isMobile ? 12 : 16;
 
-  const hashiyaLayout = resolveHashiyaLayoutMode(viewportWidth);
+  const reader = testId === 'classical-quran-reader-frame' || testId === 'classical-hadith-reader-frame';
+  const hashiyaLayout = reader && viewportWidth >= 768 ? 'side-margin' : resolveHashiyaLayoutMode(viewportWidth);
   const showSideHashiya = showHashiya && hashiyaLayout === 'side-margin';
   const showBottomHashiya = showHashiya && hashiyaLayout === 'bottom-sheet';
 
@@ -428,7 +433,8 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
           dir={effectiveDirection}
           style={{
             flexShrink: 0,
-            display: 'flex',
+            display: headerCenter ? 'grid' : 'flex',
+            gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 8,
@@ -452,8 +458,12 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
             {headerStart}
           </div>
 
-          {/* Subtle center diamond ornament */}
-          <span
+          {headerCenter ? (
+            <span style={{ textAlign: 'center', minWidth: 32, padding: '3px 9px', fontSize: 13,
+              border: '3px double var(--paper-border-primary)', borderRadius: '50%', lineHeight: 1.4 }}>
+              {headerCenter}
+            </span>
+          ) : <span
             aria-hidden="true"
             style={{
               width: 5,
@@ -463,7 +473,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
               opacity: 0.7,
               flexShrink: 0,
             }}
-          />
+          />}
 
           <div
             style={{
@@ -499,6 +509,8 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
       >
         {children}
       </div>
+      {footer && <div style={{ alignSelf: 'center', fontSize: 11, border: '1px solid var(--paper-border-secondary)',
+        borderRadius: '50%', padding: '4px 16px', marginTop: 4 }}>{footer}</div>}
     </div>
   );
 

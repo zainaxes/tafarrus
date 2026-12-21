@@ -1,3 +1,4 @@
+import { displayRecordingTitle } from '../../shared/catalogPresentation.js';
 import { Platform } from 'react-native';
 import scholarPortraitsData from '../data/scholarPortraits.json';
 import dedupRulesData from '../data/dedupRules.json';
@@ -380,7 +381,7 @@ export function repairMojibakeTitle(raw: string): string {
  */
 export function cleanTrackTitle(val?: string | null, fallback = 'Taffarus Selection'): string {
   if (!val) return fallback;
-  let cleaned = repairMojibakeTitle(val)
+  let cleaned = displayRecordingTitle(repairMojibakeTitle(val))
     // Strip stray YouTube emojis / pictographs (e.g., 🥹, ❤️, 🔥) while keeping Arabic/Urdu/Latin text intact
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
     .replace(/https?:\/\/\S+/gi, '')

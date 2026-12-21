@@ -16,7 +16,7 @@ export interface ConcurrentBadgeProps {
 
 /**
  * Restrained monochrome concurrent listener badge backed by Supabase Presence.
- * Uses a single `#348888` status dot and `tabular-nums` count — zero neon glow.
+ * Uses a single high-contrast monochrome status dot and `tabular-nums` count — zero neon glow.
  */
 export const ConcurrentBadge = React.memo(function ConcurrentBadge({
   trackId,
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     minHeight: 28,
     borderRadius: 6,
-    backgroundColor: '#141416',
+    backgroundColor: '#141414',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
   },
@@ -83,17 +83,19 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#348888',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#000000',
   },
   count: {
-    color: '#E5E5E7',
+    color: '#E5E5E5',
     fontSize: 12,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
     ...(Platform.OS === 'web' ? ({ fontVariantNumeric: 'tabular-nums' } as any) : {}),
   },
   label: {
-    color: '#8E9696',
+    color: '#C7C7C7',
     fontSize: 12,
     fontWeight: '400',
   },

@@ -1,3 +1,4 @@
+import { databaseFetch } from '../aeonRest.js';
 /**
  * Cloudflare Worker Route: GET /api/categories/:category/feed?limit=24
  * Unified Track-First Category Browse API with Cloudflare Cache API (s-maxage=300, swr=600).
@@ -165,7 +166,7 @@ function interleaveByReciter(list, limit, maxPerReciter = 2) {
   return out;
 }
 
-async function fetchFallbackFeed(baseUrl, apiKey, category, limit) {
+async function fetchFallbackFeed(env, baseUrl, apiKey, category, limit) {
   const headers = {
     apikey: apiKey,
     Authorization: `Bearer ${apiKey}`,
@@ -185,9 +186,9 @@ async function fetchFallbackFeed(baseUrl, apiKey, category, limit) {
     filterPath += `&category_slug=eq.${encodeURIComponent(category)}&order=created_at.desc`;
   }
 
-  let res = await fetch(`${baseUrl}/rest/v1/${filterPath}&clip_source=neq.native_clip`, { headers });
+  let res = await databaseFetch(env, `${baseUrl}/rest/v1/${filterPath}&clip_source=neq.native_clip`, { headers });
   if (!res.ok && res.status === 400) {
-    res = await fetch(`${baseUrl}/rest/v1/${filterPath}`, { headers });
+    res = await databaseFetch(env, `${baseUrl}/rest/v1/${filterPath}`, { headers });
   }
   const rawRows = res.ok ? await res.json() : [];
   let rows = (Array.isArray(rawRows) ? rawRows : []).filter((r) => r?.clip_source !== 'native_clip');
@@ -297,7 +298,7 @@ export async function handleCategoryFeedApi(request, env, ctx, url, corsHeaders 
 
   let payload = null;
   try {
-    const rpcRes = await fetch(`${baseUrl}/rest/v1/rpc/get_category_browse_feed`, {
+    const rpcRes = await databaseFetch(env, `${baseUrl}/rest/v1/rpc/get_category_browse_feed`, {
       method: 'POST',
       headers: {
         apikey: apiKey,
@@ -323,7 +324,7 @@ export async function handleCategoryFeedApi(request, env, ctx, url, corsHeaders 
   }
 
   if (!payload) {
-    payload = await fetchFallbackFeed(baseUrl, apiKey, category, limit);
+    payload = await fetchFallbackFeed(env, baseUrl, apiKey, category, limit);
   }
 
   const response = new Response(JSON.stringify(payload), {

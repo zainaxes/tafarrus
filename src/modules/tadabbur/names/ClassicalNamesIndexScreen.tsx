@@ -84,7 +84,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
         AHKAM_AQIQAH_GUIDE_REGISTRY.length,
         language,
         localized.pack
-      ),
+      ).filter(category => category.count > 0),
     [dataset.entries, language, localized.pack]
   );
 

@@ -2,9 +2,9 @@
  * Taffarus Unified Audio Identifier — Focused Blurred-Backdrop Modal & Trigger Icon
  *
  * Design System (Strict Compliance):
- *  - Dull Matte Black canvas/surfaces: #0A0B0C / #141416 / #1C1D20
- *  - Primary text: #E5E5E7, metadata: #8E9696
- *  - Deep Ceramic Teal accent strictly: #348888 / #162424
+ *  - Dull Matte Black canvas/surfaces: #0B0B0B / #141414 / #1D1D1D
+ *  - Primary text: #E5E5E5, metadata: #949494
+ *  - Deep Ceramic Teal accent strictly: #767676 / #212121
  *  - Zero emojis, zero AI sparkle/robot icons, zero neon gradients, zero pill clutter
  *  - Compositor-only ring pulse (`transform`, `opacity`) driven at 60fps via rAF
  *  - Guaranteed instant microphone & network release on Close, Backdrop click, Esc, or Back
@@ -13,6 +13,8 @@
 import React, { useEffect, useRef } from 'react';
 import { ENCORE, MOTION, RADIUS } from '../../../constants/encoreTheme';
 import { HARD_TIMEOUT_MS } from './config';
+import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
+import { shellLabel } from '../language/shellLabels';
 import { useIdentifyOrchestrator } from './useIdentifyOrchestrator';
 import type { VerifiedMushafCandidate } from './types';
 
@@ -72,6 +74,7 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
   variant = 'hub',
   testId = 'tadabbur-identify-trigger',
 }) => {
+  const { language } = useTadabburLanguage();
   const isMushaf = variant === 'mushaf';
 
   return (
@@ -120,7 +123,7 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
       }}
     >
       <IdentifyWaveIcon color={ENCORE.textPrimary} size={15} />
-      {!isMushaf ? <span>Identify</span> : null}
+      {!isMushaf ? <span>{shellLabel(language, 'Identify')}</span> : null}
     </button>
   );
 };

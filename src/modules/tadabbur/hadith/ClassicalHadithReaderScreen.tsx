@@ -16,6 +16,8 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { HadithContext } from './HadithContext';
+import { buildCanonicalPackId, HADITH_LANGUAGE_OPTIONS, isHadithI18nLang } from './hadithI18nService';
 import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { creatorSupabase } from '../../../services/creatorService';
@@ -135,8 +137,17 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
   const [chapterId, setChapterId] = useState<string>(initialChapterId || '');
   const [chaptersList, setChaptersList] = useState<ChapterWithRange[]>([]);
   const [activeChapter, setActiveChapter] = useState<ChapterWithRange | null>(null);
-  const [entries, setEntries] = useState<HadithEntry[]>([]);
-  const [localizedPack, setLocalizedPack] = useState<Map<string, HadithPackItem> | null>(null);
+  const [chosenLanguage, setChosenLanguage] = useState('');
+  const editionLanguage = isHadithI18nLang(chosenLanguage) ? chosenLanguage :
+    isHadithI18nLang(language) && language !== 'ar' ? language : 'en';
+  const [showSharh, setShowSharh] = useState(false);
+  const [focusedEntry, setFocusedEntry] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const requestKey = JSON.stringify([bookSlug, chapterId, editionLanguage]);
+  const [loaded, setLoaded] = useState<{ key: string; entries: HadithEntry[]; pack: Map<string, HadithPackItem> | null }>();
+  const entries = useMemo(() => loaded?.key === requestKey ? loaded.entries : [], [requestKey, loaded]);
+  const localizedPack = loaded?.key === requestKey ? loaded.pack : null;
   const [loading, setLoading] = useState<boolean>(true);
 
   const [showTranslation, setShowTranslation] = useState<boolean>(() =>
@@ -166,13 +177,22 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
     if (initialChapterId) {
       setChapterId(initialChapterId);
     } else if (anchorHadithNumber) {
+      let active = true;
+      setChapterId('');
+      setLoading(true);
+      setFailed(false);
       resolveHadithAnchorTarget(resolvedBook, anchorHadithNumber)
-        .then((target) => {
-          setChapterId(target.chapterId);
+        .then(target => {
+          if (active) setChapterId(target.chapterId);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (!active) return;
+          setFailed(true);
+          setLoading(false);
+        });
+      return () => { active = false; };
     }
-  }, [initialBookSlug, initialChapterId, anchorHadithNumber]);
+  }, [initialBookSlug, initialChapterId, anchorHadithNumber, retry]);
 
   // Hydrate & reconcile translation toggle with Supabase user_metadata + cross-tab storage
   useEffect(() => {
@@ -271,8 +291,10 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
 
   // Load book chapters & active chapter entries
   useEffect(() => {
+    if (anchorHadithNumber && !chapterId) return;
     let active = true;
     setLoading(true);
+    setFailed(false);
     setPopover(null);
 
     loadClassicalHadithBook(bookSlug)
@@ -286,24 +308,26 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         return loadClassicalChapterEntries({
           bookSlug,
           chapterId: targetChapterId,
-          language,
+          language: editionLanguage,
         });
       })
       .then((chapterRes) => {
         if (!active || !chapterRes) return;
         setActiveChapter(chapterRes.chapter);
-        setEntries(chapterRes.entries);
-        setLocalizedPack(chapterRes.localizedPack);
+        setLoaded({ key: requestKey, entries: chapterRes.entries, pack: chapterRes.localizedPack });
         setLoading(false);
       })
       .catch(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setFailed(true);
+          setLoading(false);
+        }
       });
 
     return () => {
       active = false;
     };
-  }, [bookSlug, chapterId, language]);
+  }, [bookSlug, chapterId, editionLanguage, requestKey, retry, anchorHadithNumber]);
 
   // Close Book & Chapter Dropdown on outside tap or Escape
   useEffect(() => {
@@ -339,22 +363,21 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
   // Build ClassicalReaderItem list for dynamic pagination (auto-splits long Ahadith across pages)
   const readerItems = useMemo<ClassicalReaderItem<HadithRenderUnit>[]>(() => {
     return entries.map((entry) => {
-      const arabicWords = String(entry.text_arabic || '')
+      const arabicWords = String(entry.matn_ar || entry.text_arabic || '')
         .trim()
         .split(/\s+/)
         .filter(Boolean);
       const resolvedTr = resolveHadithTranslationForLanguage({
         entry,
-        language,
+        language: editionLanguage,
         localizedPack,
       });
       const translationText =
-        showTranslation && language !== 'ar' ? resolvedTr.text : undefined;
+        showTranslation && !resolvedTr.isFallback ? resolvedTr.text : undefined;
 
       return {
         anchorId: `hadith-${entry.hadith_number}`,
-        splittableText: String(entry.text_arabic || '').trim() || undefined,
-        splittableTranslation: translationText,
+        // Keep the narration, chain and translation together for unaligned editions.
         data: {
           id: `hadith-unit-${entry.id}-p0`,
           anchorId: `hadith-${entry.hadith_number}`,
@@ -364,12 +387,12 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           arabicWords,
           translationText,
           narratorText:
-            showTranslation && language !== 'ar' ? resolvedTr.narrator : null,
+            showTranslation && !resolvedTr.isFallback ? resolvedTr.narrator : null,
           isTranslationFallback: resolvedTr.isFallback,
         },
       };
     });
-  }, [entries, language, localizedPack, showTranslation]);
+  }, [entries, editionLanguage, localizedPack, showTranslation]);
 
   const openWordPopover = useCallback(
     (ev: React.MouseEvent | React.KeyboardEvent, entry: HadithEntry, rawWord: string) => {
@@ -417,6 +440,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
       const unit = paginatedEntry.item.data;
       const { entry } = unit;
       const gradeLabel = formatClassicalGradingLabel(entry);
+      const canonical = 'hadith:' + buildCanonicalPackId(entry.book_slug, entry.hadith_number);
+      const edition = localizedPack?.get(String(entry.hadith_number).toLowerCase())?.edition_id || editionLanguage;
       const isSplit = paginatedEntry.segmentCount > 1;
       const isFirstPart = paginatedEntry.segmentIndex === 0;
       const arabicWords = isSplit && paginatedEntry.segmentText
@@ -429,6 +454,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
 
       return (
         <article
+          data-canonical-id={canonical}
+          onClick={isMeasure ? undefined : () => setFocusedEntry(entry.id)}
           data-testid={
             isMeasure ? undefined : `hadith-block-${entry.hadith_number}-p${paginatedEntry.segmentIndex}`
           }
@@ -477,24 +504,19 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 </span>
               </button>
 
-              {gradeLabel ? (
-                <span
-                  style={{
-                    fontSize: 11,
-                    color: 'var(--paper-ink-muted)',
-                    fontWeight: 500,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
-                  {gradeLabel}
-                </span>
-              ) : null}
+              <span style={{ fontSize: 12, lineHeight: 1.7, textAlign: 'end', overflowWrap: 'anywhere' }}>
+                <span style={{ display: 'block' }}>Grade · {gradeLabel ? entry.classical_grade : 'Unavailable'}</span>
+                <span>Grader · {gradeLabel && entry.classical_grader || 'Unavailable'}</span>
+              </span>
             </div>
           ) : null}
 
-          {/* Classical Arabic Matn (interactive word spans) */}
+          {isFirstPart && entry.isnad_ar && (
+            <div dir="rtl" lang="ar" style={{ fontFamily: ARABIC_BOOK_FONT, color: 'var(--paper-ink-muted)',
+              fontSize: 'calc(var(--reader-arabic-size, 23px) * .86)', lineHeight: 2.1 }}>
+              {entry.isnad_ar}
+            </div>
+          )}
           {arabicWords.length > 0 ? (
             <div
               dir="rtl"
@@ -548,7 +570,10 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           translationText &&
           translationText.trim() !== (entry.text_arabic || '').trim() ? (
             <div
-              dir={dir}
+              dir={editionLanguage === 'ur' ? 'rtl' : 'ltr'}
+              lang={editionLanguage}
+              data-translation-for={canonical}
+              data-edition-id={edition}
               data-testid={
                 isMeasure
                   ? undefined
@@ -559,7 +584,10 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 paddingTop: 4,
                 borderTop: '0.5px solid var(--paper-highlight)',
                 fontSize: 'var(--reader-translation-size, 15px)',
-                lineHeight: 'var(--reader-translation-line-height, 1.62)',
+                lineHeight: editionLanguage === 'ur' ? 2.7 : 1.85,
+                fontFamily: editionLanguage === 'ur' ? '"Noto Nastaliq Urdu", serif' : undefined,
+                paddingBottom: '0.5em',
+                overflowWrap: 'anywhere',
                 color: 'var(--paper-ink-muted)',
                 textAlign: 'start',
               }}
@@ -583,7 +611,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         </article>
       );
     },
-    [dict, formatNumber, showTranslation, dir, openWordPopover, openHadithPopover]
+    [dict, formatNumber, showTranslation, editionLanguage, localizedPack, openWordPopover, openHadithPopover]
   );
 
   const pagination = useDynamicReaderPagination<HadithRenderUnit>({
@@ -591,7 +619,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
     renderItem: (paginatedEntry, isMeasurement) => renderHadithEntry(paginatedEntry, isMeasurement),
     itemGapPx: 8,
     dir,
-    layoutKey: `${bookSlug}-${chapterId}-${fontScale.step}-${showTranslation ? 1 : 0}-${language}-${entries.length}`,
+    layoutKey: [bookSlug, chapterId, fontScale.step, showTranslation, showSharh, editionLanguage, entries.length].join('-'),
     initialAnchorId: anchorHadithNumber ? `hadith-${anchorHadithNumber}` : undefined,
   });
 
@@ -712,7 +740,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
     );
   }, [chaptersList, chapterFilter]);
 
-  // STRICT Ahadith Reader Toggles: ONLY Translation (NO Tafseer, NO Recite!)
+  const activeEntry = pagination.pageItems.find(item => item.item.data.entry.id === focusedEntry)?.item.data.entry
+    ?? pagination.pageItems[0]?.item.data.entry;
   const readerToggles: ReaderToggleControl[] = useMemo(
     () => [
       {
@@ -722,8 +751,9 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         onToggle: toggleTranslation,
         testId: 'hadith-toggle-translation',
       },
+      { id: 'sharh', label: 'Sharh', active: showSharh, onToggle: () => setShowSharh(value => !value), testId: 'hadith-toggle-sharh' },
     ],
-    [dict.translation, showTranslation, toggleTranslation]
+    [dict.translation, showTranslation, toggleTranslation, showSharh]
   );
 
   // Book & Chapter Dropdown
@@ -971,7 +1001,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
     if (!popover || popover.kind !== 'word') return null;
     const tr = resolveHadithTranslationForLanguage({
       entry: popover.entry,
-      language,
+      language: editionLanguage,
       localizedPack,
     });
     return resolveHadithArabicWordGloss({
@@ -979,16 +1009,16 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
       lang: language,
       fallbackContextTranslation: tr.text,
     });
-  }, [popover, language, localizedPack]);
+  }, [popover, language, localizedPack, editionLanguage]);
 
   const hadithPopoverTranslation = useMemo(() => {
     if (!popover || popover.kind !== 'hadith') return null;
     return resolveHadithTranslationForLanguage({
       entry: popover.entry,
-      language,
+      language: editionLanguage,
       localizedPack,
     });
-  }, [popover, language, localizedPack]);
+  }, [popover, editionLanguage, localizedPack]);
 
   return (
     <ClassicalBookShell
@@ -996,6 +1026,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
       fontMetrics={fontScale.metrics}
       testId="classical-hadith-reader-shell"
       topBar={
+        <div style={{ width: '100%', minWidth: 0 }}>
         <ClassicalReaderTopBar
           onBack={() => onBackToBookIndex(bookSlug)}
           backLabel={dict.back}
@@ -1008,6 +1039,14 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           paperTheme={paperTheme}
           onSelectPaperTheme={setPaperTheme}
         />
+        {showTranslation && (
+          <select aria-label="Hadith translation" value={editionLanguage} onChange={e => setChosenLanguage(e.target.value)}
+            style={{ display: 'block', margin: '4px auto', color: 'inherit', background: 'var(--paper-surface)' }}>
+            {HADITH_LANGUAGE_OPTIONS.filter(option => option.code !== 'ar').map(option =>
+              <option key={option.code} value={option.code}>{option.nativeLabel}</option>)}
+          </select>
+        )}
+        </div>
       }
       bottomBar={
         <ClassicalBottomPaginationBar
@@ -1027,7 +1066,13 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         frameRef={frameRef}
         headerStart={activeBookTitle}
         headerEnd={activeChapterTitle}
-        readingDirection={dir}
+        headerCenter={activeEntry?.hadith_number}
+        readingDirection="rtl"
+        showHashiya={showSharh}
+        onCloseHashiya={() => setShowSharh(false)}
+        hashiyaTitle="Sharh"
+        hashiyaContent={showSharh && activeEntry && <HadithContext entry={activeEntry}
+          edition={localizedPack?.get(String(activeEntry.hadith_number).toLowerCase())?.edition_id || editionLanguage} />}
         contentContainerRef={pagination.containerRef}
         canvasTouchHandlers={gestures.touchHandlers}
         testId="classical-hadith-reader-frame"
@@ -1050,6 +1095,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
             >
               {dict.loading}
             </div>
+          ) : failed ? (
+            <div role="alert">Could not load this chapter. <button onClick={() => setRetry(n => n + 1)}>Retry</button></div>
           ) : pagination.pageItems.length === 0 ? (
             <div
               style={{
@@ -1073,13 +1120,13 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 flexDirection: 'column',
                 justifyContent: 'flex-start',
                 boxSizing: 'border-box',
-                overflow: 'hidden',
+                overflowY: 'auto',
+                overflowWrap: 'anywhere',
               }}
             >
               {showTranslation &&
               pagination.pageItems.some((e) => e.item.data.isTranslationFallback) &&
-              language !== 'en' &&
-              language !== 'ar' ? (
+              editionLanguage && (
                 <div
                   data-testid="hadith-translation-fallback-note"
                   style={{
@@ -1091,10 +1138,9 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                     flexShrink: 0,
                   }}
                 >
-                  {dict.translationUnavailable}
+                  Translation unavailable for this edition.
                 </div>
-              ) : null}
-
+              )}
               {pagination.pageItems.map((paginatedEntry) => (
                 <React.Fragment key={paginatedEntry.instanceKey}>
                   {renderHadithEntry(paginatedEntry, false)}

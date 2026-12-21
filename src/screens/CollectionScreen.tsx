@@ -909,7 +909,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   {mode === 'playlist' ? 'No tracks in this playlist yet' : 'No tracks available'}
                 </div>
                 <div style={{ color: LAWAIH_TOKENS.textSubdued, fontSize: 14, maxWidth: 380 }}>
-                  Explore verified Quran recitations, scholarly bayans, and Naats to start building this list.
+                  Save a recitation, bayan or Naat to start this list.
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8, flexWrap: 'wrap' }}>
                   <button

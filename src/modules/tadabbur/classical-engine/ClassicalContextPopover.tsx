@@ -2,7 +2,7 @@
  * Taffarus Tadabbur — ClassicalContextPopover (Boundary-Safe Selection Popover)
  *
  * Floating parchment card styled with the active paper theme (`ivory`, `dark`,
- * `sepia`) and a crisp `#348888` / `--paper-accent` border. Positions above or
+ * `sepia`) and a crisp `#767676` / `--paper-accent` border. Positions above or
  * below tapped word/Ayah coordinates and clamps strictly inside the ornamental
  * frame / viewport bounds on mobile and desktop. Closes on outside tap, Escape
  * key, or page turn.

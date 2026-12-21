@@ -18,7 +18,7 @@
     <meta name="twitter:title" content="Taffarus — Ahl-us-Sunnah Audio, Quran &amp; Books" />
     <meta name="twitter:description" content="Free, zero-ads Ahl-us-Sunnah wal-Jama'ah Islamic Audio, Quran Tilawat, Bayans, Naats, and Islamic Books streaming platform." />
     <meta name="twitter:image" content="https://taffarus.com/og-image.png" />
-    <meta name="theme-color" content="#F4F4F2" />
+    <meta name="theme-color" content="#F5F5F5" />
     <script src="/appearance.js"></script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -30,7 +30,7 @@
     <script type="application/ld+json" id="lawaih-base-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"Taffarus","url":"https://taffarus.com/","applicationCategory":"EducationApplication","operatingSystem":"Web, Android, iOS","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free, zero-ads Ahl-us-Sunnah wal-Jama'ah Islamic Audio, Quran Tilawat, Bayans, Naats, and Islamic Books streaming platform."}</script>
     <link rel="preload" as="font" type="font/ttf" href="/fonts/Ionicons.ttf" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter/inter-latin-wght-normal.woff2" crossorigin />
-    <link rel="stylesheet" href="/fonts/lawaih-fonts.css" />
+    <link rel="stylesheet" href="/fonts/lawaih-fonts.css?v=arabic-thaana-1" />
     <script src="/sw-register.js"></script>
     <style>
       @font-face {
@@ -48,28 +48,30 @@
         font-display: swap;
       }
       :root {
-        --bg-void: #F4F4F2;
-        --bg-sidebar: #ECECE8;
-        --bg-base: #F4F4F2;
-        --bg-canvas: #F4F4F2;
+        --bg-primary: #F5F5F5;
+        --bg-void: #F5F5F5;
+        --bg-sidebar: #EBEBEB;
+        --bg-base: #F5F5F5;
+        --bg-canvas: #F5F5F5;
         --bg-flyout: #FFFFFF;
-        --bg-surface: #ECECE8;
-        --bg-surface-hover: #E4E4DF;
-        --bg-editorial: #ECECE8;
+        --bg-surface: #EBEBEB;
+        --bg-surface-hover: #E0E0E0;
+        --bg-editorial: #EBEBEB;
         --bg-elevated: #FFFFFF;
-        --bg-charcoal: #E4E4DF;
-        --accent-primary: #111111;
-        --accent-primary-hover: #2B2B2E;
-        --accent-warm: #4A4A4D;
-        --accent-live: #B91C1C;
-        --accent-verified: #111111;
-        --text-primary: #111111;
-        --text-heading: #111111;
-        --text-secondary: #4A4A4D;
-        --text-subdued: #5E5E63;
-        --border-subtle: rgba(0, 0, 0, 0.08);
-        --border-hover: rgba(0, 0, 0, 0.16);
-        --border-strong: rgba(0, 0, 0, 0.24);
+        --bg-charcoal: #E0E0E0;
+        --accent-primary: #121212;
+        --accent-primary-hover: #262626;
+        --accent-warm: #404040;
+        --accent-live: #000000;
+        --accent-verified: #121212;
+        --text-primary: #121212;
+        --text-heading: #000000;
+        --text-secondary: #404040;
+        --text-subdued: #525252;
+        --border-subtle: rgba(0, 0, 0, 0.46);
+        --border-hover: rgba(0, 0, 0, 0.65);
+        --border-strong: #262626;
+        --border-focus: #000000;
         --radius-thumb-sm: 4px;
         --radius-card: 6px;
         --radius-panel: 8px;
@@ -85,13 +87,15 @@
         --player-bar-height: 88px;
         --sat: env(safe-area-inset-top, 0px);
         --sab: env(safe-area-inset-bottom, 0px);
-        --font-sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-sans: 'Inter', 'Noto Sans Arabic', 'Noto Sans Thaana', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         --font-arabic: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
         --font-urdu: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
       }
       :root[data-theme="dark"] {
-        --bg-void: #0F0F10;
-        --text-primary: #F4F4F5;
+        --bg-primary: #0F0F0F;
+        --bg-void: #0F0F0F;
+        --text-primary: #F5F5F5;
+        --border-focus: #FFFFFF;
       }
       html, body {
         height: 100dvh;
@@ -118,7 +122,7 @@
         color: var(--text-primary);
       }
       :focus-visible {
-        outline: 2px solid var(--taffarus-border-focus, rgba(17, 17, 17, 0.45));
+        outline: 2px solid var(--taffarus-border-focus, #000000);
         outline-offset: 2px;
         border-radius: 4px;
       }
@@ -239,7 +243,7 @@
     </style>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run Taffarus.</noscript>
+    <noscript>Turn on JavaScript to listen, read and save your place in Taffarus.</noscript>
     <div id="root"></div>
   </body>
 </html>

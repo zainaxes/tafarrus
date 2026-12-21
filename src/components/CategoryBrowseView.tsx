@@ -17,7 +17,7 @@ import { CreatorCarousel } from './CreatorCarousel';
 import { HorizontalShelf } from './encore/HorizontalShelf';
 import { EncoreCard } from './encore/EncoreCard';
 import { getApiOrigin } from '../platform/detect';
-import { normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
+import { isDirectoryScholar, normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
 
 export { clearCategoryFeedCache, isPureQuranRecitation };
 
@@ -29,71 +29,27 @@ interface CategoryBrowseViewProps {
   refreshNonce?: string;
 }
 
-/**
- * Deduplicates tracks across Trending, New Releases, and Most Listened rails
- * so identical tracks don't repeat across all 3 rails when enough unique items exist.
- */
-function buildDistinctRails(
-  rawTrending: Track[],
-  rawNew: Track[],
-  rawMost: Track[],
-  fallbackPool: Track[]
-): { trending: Track[]; new_releases: Track[]; most_listened: Track[] } {
-  const pool = [...rawTrending, ...rawNew, ...rawMost, ...fallbackPool];
-  const uniqueById = new Map<string, Track>();
-  for (const t of pool) {
-    if (t && t.id && !uniqueById.has(t.id)) uniqueById.set(t.id, t);
-  }
-  const allUnique = Array.from(uniqueById.values());
-
-  const takeUnique = (preferred: Track[], used: Set<string>, limit: number): Track[] => {
-    const out: Track[] = [];
-    for (const t of preferred) {
-      if (!t?.id || used.has(t.id)) continue;
-      used.add(t.id);
-      out.push(t);
-      if (out.length >= limit) break;
+// A small catalog gets a single shelf. Never repeat a track to fill space.
+export function buildDistinctRails(
+  rawTrending: Track[], rawNew: Track[], rawMost: Track[], fallbackPool: Track[]
+) {
+  const used = new Set<string>();
+  function take(tracks: Track[]) {
+    const rows: Track[] = [];
+    for (const track of tracks) {
+      if (!track?.id || used.has(track.id)) continue;
+      rows.push(track);
+      used.add(track.id);
+      if (rows.length === 18) break;
     }
-    return out;
-  };
-
-  const usedGlobal = new Set<string>();
-  const trending = takeUnique(rawTrending.length > 0 ? rawTrending : allUnique, usedGlobal, 18);
-
-  const newSorted =
-    rawNew.length > 0
-      ? rawNew
-      : [...allUnique].sort(
-          (a, b) => Date.parse(b.created_at || '0') - Date.parse(a.created_at || '0')
-        );
-  let newReleases = takeUnique(newSorted, usedGlobal, 18);
-  // If catalog pool is small (< 6 distinct items left), fill gracefully from remaining sorted items
-  if (newReleases.length < 4 && newSorted.length > newReleases.length) {
-    const localUsed = new Set(newReleases.map((t) => t.id));
-    for (const t of newSorted) {
-      if (localUsed.has(t.id)) continue;
-      localUsed.add(t.id);
-      newReleases.push(t);
-      if (newReleases.length >= Math.min(12, newSorted.length)) break;
-    }
+    return rows;
   }
-
-  const mostSorted =
-    rawMost.length > 0
-      ? rawMost
-      : [...allUnique].sort((a, b) => (b.play_count || 0) - (a.play_count || 0));
-  let mostListened = takeUnique(mostSorted, usedGlobal, 18);
-  if (mostListened.length < 4 && mostSorted.length > mostListened.length) {
-    const localUsed = new Set(mostListened.map((t) => t.id));
-    for (const t of mostSorted) {
-      if (localUsed.has(t.id)) continue;
-      localUsed.add(t.id);
-      mostListened.push(t);
-      if (mostListened.length >= Math.min(12, mostSorted.length)) break;
-    }
-  }
-
-  return { trending, new_releases: newReleases, most_listened: mostListened };
+  const trending = take(rawTrending.length ? rawTrending : fallbackPool);
+  const new_releases = take([...rawNew, ...[...fallbackPool].sort((a, b) =>
+    Date.parse(b.created_at || '0') - Date.parse(a.created_at || '0'))]);
+  const most_listened = take([...rawMost, ...[...fallbackPool].sort((a, b) =>
+    (b.play_count || 0) - (a.play_count || 0))]);
+  return { trending, new_releases, most_listened };
 }
 
 export const CategoryBrowseView: React.FC<CategoryBrowseViewProps> = ({
@@ -152,7 +108,7 @@ export const CategoryBrowseView: React.FC<CategoryBrowseViewProps> = ({
   // Local snapshot fallback (always sanitized & deduplicated)
   const fallbackFeed = useMemo<CategoryFeedResponse>(() => {
     const allTracks = catalog?.tracks || [];
-    const matched = allTracks.filter((t) => matchesNormalizedCategory(t, normCat));
+    const matched = allTracks.filter((t) => matchesNormalizedCategory(t, normCat) && (normCat !== 'quran' || !t.is_live_stream));
 
     const creatorMap = new Map<string, CategoryCreatorItem>();
     for (const t of matched) {
@@ -199,7 +155,7 @@ export const CategoryBrowseView: React.FC<CategoryBrowseViewProps> = ({
         return list.filter((t) => !isPureQuranRecitation(t));
       }
       if (normCat === 'quran') {
-        return list.filter((t) => isPureQuranRecitation(t));
+        return list.filter((t) => !t.is_live_stream && isPureQuranRecitation(t));
       }
       return list.filter((t) => !isPureQuranRecitation(t));
     };
@@ -243,7 +199,7 @@ export const CategoryBrowseView: React.FC<CategoryBrowseViewProps> = ({
   }
 
   const isInitialLoading = loading && !feed && fallbackFeed.trending.length === 0;
-  const trendingLabel = normCat === 'quran' ? 'Trending surahs' : 'Trending now';
+  const trendingLabel = normCat === 'quran' ? 'Recitations' : 'Trending now';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 32, minWidth: 0 }}>
@@ -284,7 +240,7 @@ export const CategoryBrowseView: React.FC<CategoryBrowseViewProps> = ({
 
       <CreatorCarousel
         category={normCat}
-        creators={activeData.creators}
+        creators={activeData.creators.filter(isDirectoryScholar)}
         loading={isInitialLoading}
         onNavigate={onNavigate}
       />
@@ -377,11 +333,13 @@ export const BooksCategoryBrowseView: React.FC<BooksCategoryBrowseViewProps> = (
       });
     }
 
+    const shown = new Set([...topIds, ...newReleases.map(b => b.id)]);
     for (const sec of BOOK_SUBJECT_SECTIONS) {
       const matched = cleanList
-        .filter((b) => sec.match.test(`${b.category || ''} ${b.title || ''} ${b.description || ''}`))
+        .filter((b) => !shown.has(b.id) && sec.match.test(`${b.category || ''} ${b.title || ''} ${b.description || ''}`))
         .slice(0, 14);
       if (matched.length > 0) {
+        matched.forEach(b => shown.add(b.id));
         result.push({
           key: sec.key,
           title: sec.title,

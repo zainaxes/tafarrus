@@ -40,44 +40,47 @@ export const READER_PAPER_THEMES: readonly ReaderPaperTheme[] = Object.freeze([
 
 export const READER_THEME_TOKENS: Readonly<Record<ReaderPaperTheme, ReaderThemeTokens>> =
   Object.freeze({
+    // 1. Classic Paper (Light): crisp Mushaf paper, deep ink, subtle teal ruled lines
     ivory: Object.freeze({
       id: 'ivory',
-      bg: '#F7F3E9',
-      surface: '#F0EAE0',
-      surfaceElevated: '#FBF8F1',
-      ink: '#1B1917',
-      inkMuted: '#575148',
-      borderPrimary: '#514F49',
-      borderSecondary: '#918D83',
-      accent: '#514F49',
-      highlight: 'rgba(27, 25, 23, 0.10)',
-      swatchRing: '#514F49',
+      bg: '#FAF8F2',
+      surface: '#F2EFE6',
+      surfaceElevated: '#FFFFFF',
+      ink: '#141414',
+      inkMuted: '#4A4640',
+      borderPrimary: '#2E7D6B',
+      borderSecondary: '#5A9A8B',
+      accent: '#2E7D6B',
+      highlight: 'rgba(46, 125, 107, 0.13)',
+      swatchRing: '#2E7D6B',
     }),
+    // 3. Night Monochrome (Dark): stark #0A0A0A canvas, #F0F0F0 ink, #262626 ruled lines
     dark: Object.freeze({
       id: 'dark',
-      bg: '#0F0F10',
-      surface: '#18181A',
-      surfaceElevated: '#222225',
-      ink: '#F4F4F5',
-      inkMuted: '#A1A1AA',
-      borderPrimary: '#85858C',
-      borderSecondary: '#525258',
-      accent: '#F4F4F5',
-      highlight: 'rgba(244, 244, 245, 0.12)',
-      swatchRing: '#F4F4F5',
+      bg: '#0A0A0A',
+      surface: '#141414',
+      surfaceElevated: '#1C1C1C',
+      ink: '#F0F0F0',
+      inkMuted: '#A8A8A8',
+      borderPrimary: '#3A3A3A',
+      borderSecondary: '#262626',
+      accent: '#E5E5E5',
+      highlight: 'rgba(255, 255, 255, 0.11)',
+      swatchRing: '#F0F0F0',
     }),
+    // 2. Warm Sepia: soft low-glare parchment with warm umber ink
     sepia: Object.freeze({
       id: 'sepia',
-      bg: '#EFE5D2',
-      surface: '#E6D9C2',
-      surfaceElevated: '#F5EDE0',
-      ink: '#2B2219',
-      inkMuted: '#6B5B4A',
-      borderPrimary: '#7A6343',
-      borderSecondary: '#9E8562',
-      accent: '#7A6343',
-      highlight: 'rgba(122, 99, 67, 0.16)',
-      swatchRing: '#7A6343',
+      bg: '#F4ECD8',
+      surface: '#EAE0C8',
+      surfaceElevated: '#FBF6EA',
+      ink: '#2C241B',
+      inkMuted: '#5C4F3E',
+      borderPrimary: '#8C7456',
+      borderSecondary: '#B39C7E',
+      accent: '#6F5434',
+      highlight: 'rgba(111, 84, 52, 0.14)',
+      swatchRing: '#6F5434',
     }),
   });
 
@@ -97,6 +100,12 @@ export function buildReaderThemeCssVars(
   theme: ReaderPaperTheme
 ): Record<string, string> {
   const t = READER_THEME_TOKENS[theme];
+  const ruleColor =
+    theme === 'ivory'
+      ? 'rgba(46, 125, 107, 0.24)'
+      : theme === 'sepia'
+      ? 'rgba(111, 84, 52, 0.22)'
+      : '#262626';
   return {
     '--paper-bg': t.bg,
     '--paper-surface': t.surface,
@@ -108,6 +117,7 @@ export function buildReaderThemeCssVars(
     '--paper-accent': t.accent,
     '--paper-on-accent': t.bg,
     '--paper-highlight': t.highlight,
+    '--paper-rule': ruleColor,
   };
 }
 

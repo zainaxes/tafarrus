@@ -385,22 +385,59 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
             {activeSlide.id === 'minutes' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4 }}>
                 {[
-                  { label: 'Quran', val: hydratedRecap.format_minutes.quran, color: LAWAIH_TOKENS.accentPrimary },
-                  { label: 'Bayans', val: hydratedRecap.format_minutes.lecture, color: '#60A5FA' },
-                  { label: 'Naats', val: hydratedRecap.format_minutes.naat, color: '#FBBF24' },
-                  { label: 'Kutub', val: hydratedRecap.format_minutes.book, color: '#C084FC' },
+                  {
+                    label: 'Quran (Solid)',
+                    val: hydratedRecap.format_minutes.quran,
+                    background: LAWAIH_TOKENS.textPrimary,
+                  },
+                  {
+                    label: 'Bayans (Diagonal)',
+                    val: hydratedRecap.format_minutes.lecture,
+                    background: `repeating-linear-gradient(45deg, ${LAWAIH_TOKENS.textPrimary} 0 4px, ${LAWAIH_TOKENS.bgElevated} 4px 8px)`,
+                  },
+                  {
+                    label: 'Naats (Vertical)',
+                    val: hydratedRecap.format_minutes.naat,
+                    background: `repeating-linear-gradient(90deg, ${LAWAIH_TOKENS.textPrimary} 0 3px, ${LAWAIH_TOKENS.bgElevated} 3px 7px)`,
+                  },
+                  {
+                    label: 'Kutub (Crosshatch)',
+                    val: hydratedRecap.format_minutes.book,
+                    background: `repeating-linear-gradient(-45deg, ${LAWAIH_TOKENS.textSecondary} 0 2px, transparent 2px 6px), repeating-linear-gradient(45deg, ${LAWAIH_TOKENS.textSecondary} 0 2px, ${LAWAIH_TOKENS.bgElevated} 2px 6px)`,
+                  },
                 ].map((row) => (
                   <div key={row.label}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: ENCORE.textSecondary, marginBottom: 4 }}>
-                      <span>{row.label}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            width: 14,
+                            height: 10,
+                            borderRadius: 2,
+                            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                            background: row.background,
+                            display: 'inline-block',
+                          }}
+                        />
+                        <span>{row.label}</span>
+                      </span>
                       <span style={{ ...TABULAR_NUMS_STYLE, color: LAWAIH_TOKENS.textPrimary, fontWeight: 600 }}>{row.val}m</span>
                     </div>
-                    <div style={{ height: 5, borderRadius: 9999, backgroundColor: LAWAIH_TOKENS.bgSurface, overflow: 'hidden' }}>
+                    <div
+                      style={{
+                        height: 8,
+                        borderRadius: 9999,
+                        backgroundColor: LAWAIH_TOKENS.bgSurface,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        overflow: 'hidden',
+                      }}
+                    >
                       <div
                         style={{
                           width: `${Math.max(3, Math.round((row.val / fmtTotal) * 100))}%`,
                           height: '100%',
-                          backgroundColor: row.color,
+                          background: row.background,
                         }}
                       />
                     </div>

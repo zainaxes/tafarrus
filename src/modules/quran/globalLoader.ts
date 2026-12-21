@@ -689,6 +689,12 @@ export function createGlobalQuranLoader(options?: GlobalQuranLoaderOptions): Glo
         throw new Error(`R2 pack fetch failed for ${relPath} (HTTP ${res.status})`);
       }
       const decoded = await decodeJsonOrGzipResponse<unknown>(res);
+      if (!decoded || typeof decoded !== 'object') throw new Error('Missing Quran pack');
+      const identity = decoded as { surah?: number; slug?: string; editionId?: string };
+      if ((identity.surah !== undefined && Number(identity.surah) !== surah) ||
+          (identity.editionId ?? identity.slug ?? edition.id) !== edition.id) {
+        throw new Error('Quran pack identity mismatch');
+      }
       const ayahMap = normalizePackAyahMap(decoded);
       packMemoryCache.set(storageKey, ayahMap);
       await storage.putPack(storageKey, ayahMap);

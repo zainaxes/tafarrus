@@ -4,8 +4,8 @@
  * (`src/modules/language/components/LanguageOptionPill.tsx`)
  *
  * Design & Anti-Clipping Invariants:
- *  - Obsidian surface (`#1C1D20` / `1px solid #242528`), selected Deep Ceramic Teal
- *    (`#162424` fill + `1.5px solid #348888` border).
+ *  - Obsidian surface (`#1D1D1D` / `1px solid #252525`), selected Deep Ceramic Teal
+ *    (`#212121` fill + `1.5px solid #767676` border).
  *  - Renders each language's `nativeName` in its own native script via `<LocalizedText>`
  *    so `اردو` ALWAYS renders in crisp, unclipped Noto Nastaliq Urdu (`letterSpacing: 0`,
  *    `overflow: 'visible'`, zero fixed height, `minHeight: 48`).
