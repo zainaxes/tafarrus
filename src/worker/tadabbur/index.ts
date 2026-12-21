@@ -5,6 +5,7 @@ import {
   handleAdminTopicHubUpdate,
 } from './adminRoutes';
 import { handleTadabburPreflight, tadabburError } from './cors';
+import { handleAeonRoute } from './aeonRoutes';
 import {
   handleHadithCanonicalById,
   handleHadithEditions,
@@ -67,6 +68,7 @@ export async function handleTadabburWorkerRequest(
   const method = request.method.toUpperCase();
 
   try {
+    if (pathname.startsWith('/api/tadabbur/v2/')) return await handleAeonRoute(request, env, pathname);
     // -------------------------------------------------------------------------
     // A. Masail Endpoints
     // -------------------------------------------------------------------------

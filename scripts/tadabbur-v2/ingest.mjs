@@ -38,11 +38,26 @@ async function load(db, table, rows, keys) {
 await run(async db => {
   if (mode==='verify-all') return verifyAll(db);
   const work = {sources,masail,quran,ibadah,halal};
-  if (!Object.hasOwn(work,mode) && mode!=='catalog') throw Error();
-  const data = mode==='catalog'?null:work[mode]();
+  if (!Object.hasOwn(work,mode) && !['catalog','passports'].includes(mode)) throw Error();
+  const data = Object.hasOwn(work,mode)?work[mode]():null;
   await db.query('BEGIN');
   try {
-    if (mode==='catalog') {
+    if (mode==='passports') {
+      await db.query(readFileSync(new URL('../aeon-migration/004_tadabbur.sql',import.meta.url),'utf8'));
+      // The database can only attest to the bytes. Editorial review and rights are independent.
+      const proof = await db.query(`INSERT INTO tadabbur.verification_passports
+        (canonical_id,edition_id,content_sha256,integrity_verified,evidence)
+        SELECT d.canonical_id,d.edition_id,d.content_sha256,
+          (d.body IS NOT NULL AND d.domain NOT IN ('book','name')) OR h.id IS NOT NULL,
+          jsonb_build_object('integrity_scope',CASE WHEN h.id IS NOT NULL THEN 'hadith_text'
+            WHEN d.body IS NULL THEN 'locator' ELSE 'stored_text' END)
+        FROM tadabbur.documents d JOIN tadabbur.sources s USING (source_id)
+        LEFT JOIN public.hadith_translations h ON d.domain='hadith' AND h.edition_id=d.edition_id
+          AND h.canonical_id=d.locator->>'canonical_id'
+          AND d.content_sha256=encode(sha256(convert_to(h.text_display,'UTF8')),'hex')
+        WHERE NOT s.quarantined ON CONFLICT DO NOTHING`);
+      console.log('New passports',proof.rowCount);
+    } else if (mode==='catalog') {
       await catalog(db);
     } else if (mode==='sources') {
       await db.query(readFileSync(new URL('../aeon-migration/004_tadabbur.sql',import.meta.url),'utf8'));

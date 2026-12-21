@@ -32,12 +32,19 @@ assert.equal(matchTafseer([span],'other',2,2), null);
 assert.equal(matchTafseer([span],'test',1,2), null);
 assert.equal(matchTafseer([{...span, verified:false}],'test',2,1), null);
 const token = {id: '1:1:1',position:1,text_uthmani:''};
-const verse = {surah:1,ayah:1,key:'1:1',words:[token]};
+const token2 = {id: '1:1:2',position:2,text_uthmani:''};
+const verse = {surah:1,ayah:1,key:'1:1',words:[token,token2]};
 const timing = {verse_key:'1:1',audio_url:'test',segments:[
   {word_position:1,start_ms:10,end_ms:450},{word_position:2,start_ms:390,end_ms:850},
 ]};
 assert.equal(exactWordWindow(timing,verse,token)?.endMs,390);
+assert.equal(exactWordWindow(timing,verse,token2)?.startMs,390);
+assert.equal(exactWordWindow(timing,verse,token2)?.endMs,850);
 assert.equal(exactWordWindow({...timing,verse_key:'1:2'},verse,token),null);
+assert.equal(exactWordWindow({...timing,segments:[...timing.segments,{word_position:1,start_ms:10,end_ms:300}]},verse,token),null);
+assert.equal(exactWordWindow({...timing,segments:[{word_position:1,start_ms:-5,end_ms:300}]},verse,token),null);
+assert.equal(exactWordWindow({...timing,segments:[{word_position:1,start_ms:10,end_ms:30}]},verse,token),null);
+assert.equal(exactWordWindow(timing,verse,{...token,id:'1:1:999'}),null);
 let checked = 0;
 for (const item of data(path.join(archive,'r2.json'))) {
   if (!item.Key.startsWith('quran/translations/')) continue;
@@ -61,11 +68,45 @@ async function browserTest() {
   try {
     const dist = path.resolve('dist');
     const base = 'http://127.0.0.1:47999';
+    const realAudio = process.argv.includes('--real-audio');
+    const realWidths = new Set<number>();
+    const collection = 'tadabbur/hadith/sihah/sahih-bukhari/';
+    const chapters = data(objectPath(collection+'chapters.json'));
+    const narrations = data(objectPath(collection+'ch/sahih-bukhari-ch-1.json'));
+    const chapter = narrations[0].chapter_id;
+    // A silent timing fixture exercises browser playback without contacting a reciter service.
+    const silence = Buffer.alloc(44 + 8 * 16000);
+    silence.write('RIFF');
+    silence.writeUInt32LE(silence.length - 8,4);
+    silence.write('WAVEfmt ',8);
+    silence.writeUInt32LE(16,16);
+    silence.writeUInt16LE(1,20);
+    silence.writeUInt16LE(1,22);
+    silence.writeUInt32LE(8000,24);
+    silence.writeUInt32LE(16000,28);
+    silence.writeUInt16LE(2,32);
+    silence.writeUInt16LE(16,34);
+    silence.write('data',36);
+    silence.writeUInt32LE(silence.length-44,40);
     const context = await browser.newContext({serviceWorkers:'block'});
     await context.routeWebSocket('**/*', () => {});
     await context.route('**/*', async route => {
       const request = route.request();
       const url = new URL(request.url());
+      if (realAudio && url.pathname.endsWith('/001001.mp3')) {
+        if (url.protocol!=='https:' || !['verses.quran.com','everyayah.com'].includes(url.hostname)) return route.abort();
+        return route.continue();
+      }
+      if (url.pathname==='/api/tadabbur/v2/tafsir') return route.fulfill({json:{
+        edition_id:url.searchParams.get('edition_id'),surah:Number(url.searchParams.get('surah')),entries:[],
+      }});
+      if (url.pathname.endsWith('/001001.mp3')) return route.fulfill({
+        body:silence,contentType:'audio/wav',headers:{'access-control-allow-origin':'*'}
+      });
+      if (url.pathname === '/api/tadabbur/hadith/book/sahih-bukhari/chapters')
+        return route.fulfill({json:{ok:true,...chapters}});
+      if (url.pathname === '/api/tadabbur/hadith/book/sahih-bukhari/chapter/'+chapter)
+        return route.fulfill({json:{ok:true,results:narrations}});
       const key = url.pathname.replace(/^\/(api\/r2-tadabbur\/)?/, '');
       if (key.startsWith('quran/') && existsSync(objectPath(key))) {
         return route.fulfill({body:readFileSync(objectPath(key)),contentType:'application/octet-stream',
@@ -77,6 +118,18 @@ async function browserTest() {
       return route.fulfill({status:404,json:{}});
     });
     const page=await context.newPage();
+    if (realAudio) page.on('response',res=>{
+      if (res.ok() && new URL(res.url()).pathname.endsWith('/001001.mp3')) realWidths.add(page.viewportSize()!.width);
+    });
+    await page.addInitScript(() => {
+      const start = AudioBufferSourceNode.prototype.start;
+      window.__slices = [];
+      AudioBufferSourceNode.prototype.start = function(...args) {
+        window.__slice = args;
+        window.__slices.push(args);
+        return start.apply(this,args);
+      };
+    });
     page.on('pageerror',error=>console.error('Page error',error.name));
     page.setDefaultTimeout(10000);
     for (const width of [390,768,1280]) {
@@ -107,6 +160,49 @@ async function browserTest() {
         assert.deepEqual(errors,[]);
         console.log('Quran reader',width,tr,tf);
       }
+      await page.evaluate(() => { window.__slice = null; window.__slices = []; });
+      await page.getByTestId('quran-word-1:1-1').click();
+      await page.waitForFunction(() => window.__slices.length >= 1);
+      const [,offset,duration]=await page.evaluate(()=>window.__slices[0]);
+      assert(offset >= 0.059 && offset + duration <= 0.611, 'Word 1 playback crossed its segment');
+      await page.getByTestId('quran-word-1:1-2').click();
+      await page.waitForFunction(() => window.__slices.length >= 2);
+      const [,offset2,duration2]=await page.evaluate(()=>window.__slices[1]);
+      assert(offset2 >= offset + duration - 0.005, 'Word 2 overlapped word 1 end');
+      assert(duration2 >= 0.025 && duration2 < 2.0, 'Word 2 duration unbounded');
+      await page.keyboard.press('Escape');
+      await page.getByTestId('quran-toggle-recite').click();
+      await page.locator('[data-reciting=true] [data-active-word=true]').first().waitFor();
+      await page.locator('[data-tafseer-ayah="1"]').first().waitFor();
+      if (realAudio) assert.ok(realWidths.has(width),'Real verse audio response missing');
+      console.log('Word 1+2 and continuous playback',width,{offset,duration,offset2,duration2});
+
+      await page.goto(base+'/tadabbur/hadith/book/sahih-bukhari/chapter/'+chapter);
+      const hadith=page.getByTestId('hadith-page-content');
+      await hadith.waitFor().catch(async error=>{
+        console.log('Reader state',await page.locator('[data-testid]').evaluateAll(nodes=>nodes.slice(-8).map(el=>el.getAttribute('data-testid'))));
+        throw error;
+      });
+      const toggle=page.getByTestId('hadith-toggle-translation');
+      if (await toggle.getAttribute('aria-pressed')!=='true') await toggle.click();
+      await hadith.locator('[data-translation-for]').first().waitFor();
+      await page.getByTestId('hadith-toggle-sharh').click();
+      await page.getByTestId('classical-hashiya-panel').waitFor();
+      await page.waitForTimeout(350);
+      const hadithCheck=await hadith.evaluate(el=>{
+        const ids=[...el.querySelectorAll('article[data-canonical-id]')].map(a=>a.getAttribute('data-canonical-id'));
+        const translations=[...el.querySelectorAll('[data-translation-for]')];
+        return {
+          noOverflow: el.scrollWidth<=el.clientWidth+1,
+          articleCount: ids.length,
+          uniqueIds: new Set(ids).size === ids.length,
+          allAligned: translations.every(t=>t.getAttribute('data-translation-for')===t.closest('article')?.getAttribute('data-canonical-id')),
+          allUnclipped: translations.every(t=>t.scrollWidth<=t.clientWidth+1 && t.scrollHeight<=t.clientHeight+1),
+        };
+      });
+      assert(hadithCheck.noOverflow && hadithCheck.articleCount > 0 && hadithCheck.uniqueIds && hadithCheck.allAligned && hadithCheck.allUnclipped, JSON.stringify(hadithCheck));
+      if (process.env.TADABBUR_SHOTS) await page.screenshot({path:path.join(process.env.TADABBUR_SHOTS,'hadith-'+width+'.png')});
+      console.log('Hadith reader',width);
     }
   } finally {await browser.close()}
 }

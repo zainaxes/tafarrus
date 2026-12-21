@@ -1,8 +1,8 @@
 # Tadabbur rebuild
 
-## Aeon 4 — original audio inventory and storage checks
+## Aeon 5 — release checks and reader integration
 
-**Next** Finish Worker and reader tests. Keep the private historical audio inventory separate from the live catalog and preserve maintenance.
+**Next** Check the recovered empty application schemas and document cutover dependencies. Keep the original databases and private source archive available.
 
 Keep Supabase Auth and the old Supabase and D1 databases intact for rollback. The pre-migration reset plan is obsolete. Do not run legacy cleanup. Preserve the Worker maintenance setting until cutover checks pass.
 
@@ -57,5 +57,11 @@ Files and exact commands with exit codes are recorded in the matching state.json
 ### Aeon 4 — original audio inventory and storage checks
 
 Private media_archive.original_sources stores 29,258 sanitized source locators from backups/audio_sources_backup.json.gz (SHA-256 b36cf147ef54e0ae24af1a76a9161a94bab546c2384db019ee3a96aa6f53671f). Exact read-back passed on 28,508 historic tracks, 371 code-defined tracks, 309 reciters, 13 reciter entries, 53 categories and 4 streams. URLs containing parameters stay in the original. Only 2,063 old track records match current audio URLs. Never bulk merge, recover by attribution and rights review. All 470 active R2 media keys exist in LAWAIH_R2. The 3,852 corpus and 220 MAIN_R2 book keys match original size and ETag. All 22 live D1 content counts matched the seal. Zero missing media/book locators and broken track-book links. External file availability remains separate from source inventory.
+
+Files and exact commands with exit codes are recorded in the matching state.json history entry.
+
+### Aeon 5 — release checks and reader integration
+
+Applied integrity-only evidence for 224,028 stored texts. All 336,022 documents have separate verification passports. Rights and scholarly approval remain unassigned. Excluded unresolved source disagreements from the release view. Added typed v2 context, Tafsir approval and exact-reference plus full-text search routes using the existing Aeon helper. The Quran reader checks each exact verse, edition and SHA-256 before displaying commentary. Confirmed the live context query for hadith:bukhari:1, ar_bukhari has integrity evidence and no release. Search and Tafsir return zero unapproved entries. Typecheck, web build, Worker dry run (312.94 KiB compressed), route safety tests, real 1:1 audio for words 1 and 2 and recitation highlights, plus both reader layouts at 390/768/1280 passed. Tested re-ingesting Ibadah in a rollback rehearsal with no additional rows. No deployment.
 
 Files and exact commands with exit codes are recorded in the matching state.json history entry.

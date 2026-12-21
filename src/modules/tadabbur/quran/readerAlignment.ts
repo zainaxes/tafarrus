@@ -7,11 +7,13 @@ export interface TafseerBlock {
   last: number;
   text: string;
   verified: boolean;
+  approvedAyah?: number;
 }
 
 export function matchTafseer(blocks: TafseerBlock[], edition: string, surah: number, ayah: number) {
   const matches = blocks.filter(block =>
     block.verified && block.editionId === edition && block.surah === surah &&
+    (block.approvedAyah===undefined || block.approvedAyah===ayah) &&
     Number.isInteger(block.first) && Number.isInteger(block.last) &&
     block.first > 0 && block.first <= ayah && ayah <= block.last && block.text.trim()
   );

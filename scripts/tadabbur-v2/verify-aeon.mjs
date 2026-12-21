@@ -34,6 +34,8 @@ export async function verifyAll(db) {
     console.log('Exact archive match',row.domain,docs.length);
   }
   const [checks] = await query(`SELECT
+    (SELECT count(*) FROM tadabbur.documents d LEFT JOIN tadabbur.verification_passports p
+      USING(canonical_id,edition_id,content_sha256) WHERE p.canonical_id IS NULL) AS missing_passports,
     (SELECT count(*) FROM tadabbur.documents d JOIN tadabbur.sources s USING (source_id) WHERE s.quarantined) AS quarantined_links,
     (SELECT count(*) FROM tadabbur.entities e WHERE NOT EXISTS
       (SELECT 1 FROM tadabbur.documents d WHERE d.canonical_id=e.canonical_id)) AS orphans,
@@ -51,5 +53,10 @@ export async function verifyAll(db) {
   console.log(checks);
   for (const count of Object.values(checks)) assert.equal(Number(count),0);
   console.log('Publication',await query('SELECT count(*) FROM tadabbur.published_documents'));
+  console.log('Passport evidence',await query(`SELECT count(*) AS passports,
+    count(*) FILTER (WHERE integrity_verified) AS integrity,
+    count(*) FILTER (WHERE rights_verified) AS rights,
+    count(*) FILTER (WHERE scholarly_reviewed) AS scholarly_review
+    FROM tadabbur.verification_passports`));
   await db.query('COMMIT');
 }

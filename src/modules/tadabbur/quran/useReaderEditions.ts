@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { globalQuranLoader } from '../../quran/globalLoader';
-import type { EditionPage } from './readerAlignment';
+import type { EditionPage, TafseerBlock } from './readerAlignment';
+import { loadApprovals, verifyTafsirPage } from './verifiedTafsir';
 
 type Manifest = Awaited<ReturnType<typeof globalQuranLoader.getManifest>>;
 
 export function useReaderEditions(surah: number, translation: string, tafsir: string) {
   const [manifest, setManifest] = useState<Manifest>();
   const [translations, setTranslations] = useState<EditionPage | null>(null);
-  const [commentary, setCommentary] = useState<EditionPage | null>(null);
+  const [commentary, setCommentary] = useState<TafseerBlock[]>([]);
   const [retry, setRetry] = useState(0);
   const [failed, setFailed] = useState(false);
 
@@ -35,15 +36,19 @@ export function useReaderEditions(surah: number, translation: string, tafsir: st
 
   useEffect(() => {
     let active = true;
-    globalQuranLoader.loadTafsirSurah(tafsir, surah).then(rows => {
-      if (active) setCommentary({ surah, edition: tafsir, rows });
-    }).catch(() => {
+    const controller = new AbortController();
+    setCommentary([]);
+    Promise.all([
+      globalQuranLoader.loadTafsirSurah(tafsir, surah),
+      loadApprovals(tafsir, surah, controller.signal),
+    ]).then(([rows, approvals]) => verifyTafsirPage(tafsir, surah, rows, approvals))
+    .then(blocks => { if (active) setCommentary(blocks); }).catch(() => {
       if (active) {
-        setCommentary(null);
+        setCommentary([]);
         setFailed(true);
       }
     });
-    return () => { active = false; };
+    return () => { active = false; controller.abort(); };
   }, [surah, tafsir, retry]);
 
   return { manifest, translations, commentary, failed, retryLoad: () => setRetry(v => v + 1) };

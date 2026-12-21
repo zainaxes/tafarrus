@@ -398,11 +398,9 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
 
   const getAyahTafseer = useCallback((ayah: AyahRecord) => {
     if (ayah.surah !== surahNum || ayah.quarantined) return null;
-    const text = alignedText(editions.commentary, tafsirId, ayah);
-    if (!text || !editions.manifest?.tafsirs.some(t => t.id === tafsirId)) return null;
-    const block = matchTafseer([{ first: ayah.ayah, last: ayah.ayah, surah: surahNum,
-      text: stripHtmlTags(text), verified: true, editionId: tafsirId }], tafsirId, surahNum, ayah.ayah);
-    return block;
+    if (ayah.key!==surahNum+':'+ayah.ayah || !editions.manifest?.tafsirs.some(t => t.id === tafsirId)) return null;
+    const block = matchTafseer(editions.commentary, tafsirId, surahNum, ayah.ayah);
+    return block ? {...block,text:stripHtmlTags(block.text)} : null;
   }, [editions.commentary, editions.manifest, tafsirId, surahNum]);
 
   // Build ClassicalReaderItem list fed to `useDynamicReaderPagination` (supports automatic oversized splitting e.g. 2:282)

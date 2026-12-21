@@ -91,6 +91,7 @@ CREATE OR REPLACE VIEW published_documents WITH (security_barrier=true) AS
   JOIN release_items i USING (canonical_id,edition_id,content_sha256)
   JOIN corpus_releases r USING(version)
   WHERE NOT s.quarantined AND p.source_verified AND p.identity_verified AND p.integrity_verified
+    AND d.metadata->>'source_disagreement' IS DISTINCT FROM 'true'
     AND p.rights_verified AND p.scholarly_reviewed AND r.published_at IS NOT NULL
     AND r.version=(SELECT version FROM corpus_releases WHERE published_at IS NOT NULL ORDER BY published_at DESC,version DESC LIMIT 1);
 REVOKE ALL ON ALL TABLES IN SCHEMA tadabbur FROM PUBLIC;
