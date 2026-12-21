@@ -1,8 +1,8 @@
 # Tadabbur rebuild
 
-## Aeon 3 — seven corpus domains loaded and checked
+## Aeon 4 — original audio inventory and storage checks
 
-**Next** Test the scoped v2 context, Tafsir and search routes against the private corpus. Verify the Worker bundle, typecheck and reader layouts. Do not lift maintenance.
+**Next** Finish Worker and reader tests. Keep the private historical audio inventory separate from the live catalog and preserve maintenance.
 
 Keep Supabase Auth and the old Supabase and D1 databases intact for rollback. The pre-migration reset plan is obsolete. Do not run legacy cleanup. Preserve the Worker maintenance setting until cutover checks pass.
 
@@ -51,5 +51,11 @@ Files and exact commands with exit codes are recorded in the matching state.json
 ### Aeon 3 — seven corpus domains loaded and checked
 
 Committed and re-read 336,022 private documents across 71 editions. Quran 153,172 (6,236 Arabic, 93,540 translations, 53,396 exact Tafsir references). Hadith 84,134 texts in 30 editions with 50,859 distinct IDs. Masail 40,041 indexed passages in 12 editions with verbatim SHA-256 and PDF links. Ibadah 44 duas plus 3 guides. Halal 30 rules and guides. Books 10,793 and names 47,805. Read-only comparison returned zero orphan identities, fixture links, missing PDF references, Arabic or Hadith mismatches, or published conflicts. Published count is zero. No rights or scholar approvals assumed. English 1:1 requires review.
+
+Files and exact commands with exit codes are recorded in the matching state.json history entry.
+
+### Aeon 4 — original audio inventory and storage checks
+
+Private media_archive.original_sources stores 29,258 sanitized source locators from backups/audio_sources_backup.json.gz (SHA-256 b36cf147ef54e0ae24af1a76a9161a94bab546c2384db019ee3a96aa6f53671f). Exact read-back passed on 28,508 historic tracks, 371 code-defined tracks, 309 reciters, 13 reciter entries, 53 categories and 4 streams. URLs containing parameters stay in the original. Only 2,063 old track records match current audio URLs. Never bulk merge, recover by attribution and rights review. All 470 active R2 media keys exist in LAWAIH_R2. The 3,852 corpus and 220 MAIN_R2 book keys match original size and ETag. All 22 live D1 content counts matched the seal. Zero missing media/book locators and broken track-book links. External file availability remains separate from source inventory.
 
 Files and exact commands with exit codes are recorded in the matching state.json history entry.
