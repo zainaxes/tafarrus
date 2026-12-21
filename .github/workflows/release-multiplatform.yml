@@ -319,6 +319,7 @@ jobs:
         run: |
           mkdir -p /tmp/release-sigs
           gh release download "$TAG" --pattern "*.sig" --dir /tmp/release-sigs || true
+          gh release view "$TAG" --json assets > /tmp/release-assets.json
 
           node -e '
             const fs = require("fs");
@@ -333,6 +334,28 @@ jobs:
               const f = fs.readdirSync(sigDir).find((n) => re.test(n));
               return f ? fs.readFileSync(path.join(sigDir, f), "utf8").trim() : "";
             };
+            let assets = [];
+            try {
+              const parsed = JSON.parse(fs.readFileSync("/tmp/release-assets.json", "utf8"));
+              assets = Array.isArray(parsed && parsed.assets) ? parsed.assets : [];
+            } catch {}
+            const findAsset = (re) => assets.find((a) => a && typeof a.name === "string" && re.test(a.name));
+            const downloads = {};
+            const addInstaller = (id, asset) => {
+              if (!asset || !asset.url || !Number.isSafeInteger(asset.size) || asset.size <= 0) return;
+              const sigAsset = assets.find((a) => a && a.name === `${asset.name}.sig`);
+              downloads[id] = {
+                url: asset.url,
+                bytes: asset.size,
+                version: ver,
+                ...(sigAsset && sigAsset.url === `${asset.url}.sig` ? { signatureUrl: sigAsset.url } : {}),
+              };
+            };
+            addInstaller("android", findAsset(/\.apk$/i));
+            addInstaller("windows", findAsset(/setup\.exe$/i) || findAsset(/\.msi$/i));
+            addInstaller("macos", findAsset(/\.dmg$/i));
+            addInstaller("linux", findAsset(/\.AppImage$/i) || findAsset(/\.deb$/i));
+
             const versionCode = Number(process.env.VERSION_CODE || 10032);
             const macSig = readSig(/universal\.app\.tar\.gz\.sig$/i) || readSig(/\.app\.tar\.gz\.sig$/i);
             const winSig = readSig(/setup\.exe\.sig$/i) || readSig(/\.nsis\.zip\.sig$/i);
@@ -345,6 +368,7 @@ jobs:
             };
             const manifest = {
               version: ver,
+              downloads,
               notes: `Taffarus ${tag} multi-platform release`,
               pub_date: new Date().toISOString(),
               android: {
@@ -352,6 +376,7 @@ jobs:
                 version_name: ver,
                 apk_url: `${base}/Taffarus-Android.apk`,
                 aab_url: `${base}/Taffarus-PlayStore.aab`,
+                ...(downloads.android ? { apk_size: downloads.android.bytes } : {}),
                 verified: true,
               },
               ios: {

@@ -287,7 +287,13 @@ function normalizeFallbackManifest(raw) {
 }
 
 export async function onRequest(context) {
-  const { request, env, waitUntil } = context;
+  const { request, env, ctx } = context;
+  const waitUntil =
+    typeof context.waitUntil === 'function'
+      ? context.waitUntil
+      : typeof ctx?.waitUntil === 'function'
+      ? (p) => ctx.waitUntil(p)
+      : null;
   const isHead = request.method === 'HEAD';
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const reqUrl = new URL(request.url);

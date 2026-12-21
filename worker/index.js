@@ -2346,7 +2346,12 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
     // Unified release manifest & same-origin Supabase / Admin Edge proxies (shared with Pages Functions)
     if (pathname === '/releases/latest.json') {
-      return handleReleasesLatest({ request, env, ctx });
+      return handleReleasesLatest({
+        request,
+        env,
+        ctx,
+        waitUntil: typeof ctx?.waitUntil === 'function' ? (p) => ctx.waitUntil(p) : undefined,
+      });
     }
     if (pathname === '/api/sb' || pathname.startsWith('/api/sb/')) {
       return handleSbProxy({ request, env, ctx });
