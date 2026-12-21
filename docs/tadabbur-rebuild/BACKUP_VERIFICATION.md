@@ -1,11 +1,21 @@
 # Tadabbur backup verification
 
-**Gate closed — incomplete transfers**
+**Local read-back passed**
 
-Archive `C:/Users/Lasani/projects/Taffarus/backups/tadabbur-archive-20261218-211034`
+Archive C:\Users\Lasani\projects\Taffarus\backups\tadabbur-archive-20261218-211034
 
-Local read-back passed for 484 files. SHA-256 of local.json is b7a9c1f27c5c97170b316eaa00990cb66a62daf683b5588371d29f788292e4b4. Code-only credential literals redacted in 13 files. D1 SQL read-back passed. SHA-256 4f2c1cf0835f32be0fbd8eef44f7c364630c8eb13d2250adf65cefbdb9ef53f1 (286,557,932 bytes).
+All 8,670 files in SHA256SUMS.txt were reopened and matched. The manifest excludes itself.
+SHA-256 of SHA256SUMS.txt is 364401a7416cb1b017aabbd94bcf7e5d9e3ac984c610598a8f1d1e56f6d0268a.
 
-The Wrangler export failed on FTS5. A paginated, read-only SQL export captured the schema, rows, rowids and binary search index tables. SQLite restored it in memory. All 58 application, migration, virtual and shadow table counts matched, with the empty quran_fts checked via docsize because the original content table has id in place of ayah_key. The provider-owned _cf_KV is internal. SQLite structural, foreign key and FTS integrity checks passed.
+The credential scan found zero matches for configured secret values and supported credential patterns. Private and attribution rows are isolated under private/.
 
-Inventory includes 3,852 R2 objects totaling 2,057,451,382 bytes, 36 Supabase tables and 1,582 local reference entries. Raw transfers, live reference mapping, complete archive checksum verification and leak scan are pending.
+- Local files verified against their captured hashes — 484. Credential literals were removed from archived code copies.
+- R2 — 3,852 raw objects, 2,057,451,382 bytes. Rechecked ETags, metadata pointers, gzip integrity, JSON parsing and PDF boundaries.
+- Supabase — 36 tables, 17,553 records including 10,793 books, 524 authors, 6,236 verses. Checked unique identities, author links and attribution ordering.
+- Master registry — 2,589 source references plus individual book and object mappings. External links are references. Rights and scholarly acceptance require explicit evidence.
+- Vectorize ID inventory — 65,984 Hadith and 0 Masail. Embeddings are derived indexes.
+- D1 — 58 tables including virtual and shadow tables. SHA-256 4f2c1cf0835f32be0fbd8eef44f7c364630c8eb13d2250adf65cefbdb9ef53f1.
+
+Wrangler rejected FTS5. A read-only, paginated SQL dump preserves application schema, rowids, triggers and FTS5 shadow data. The provider-owned _cf_KV is internal. SQLite restored the dump in memory. Counts, sequences, structural checks, foreign keys and FTS5 integrity checks passed. The legacy quran_fts column ayah_key mismatches id, so its count uses docsize with zero external rows.
+
+Check live drift and protected dependencies immediately before any production mutation.
