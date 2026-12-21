@@ -1,5 +1,8 @@
 import { run } from '../aeon-migration/connection.mjs';
 import { sources, masail } from './archive.mjs';
+import { quran, ibadah, halal } from './packs.mjs';
+import { catalog } from './catalog.mjs';
+import { verifyAll } from './verify-aeon.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -17,8 +20,8 @@ async function load(db, table, rows, keys) {
     const json = JSON.stringify(batch);
     const input = 'jsonb_populate_recordset(NULL::' + relation + ', $1::jsonb)';
     if (table==='documents') {
-      await db.query('INSERT INTO tadabbur.entities (canonical_id,domain) SELECT DISTINCT canonical_id,domain FROM '+
-        input+' ON CONFLICT DO NOTHING',[json]);
+      await db.query('INSERT INTO tadabbur.entities (canonical_id,domain) SELECT id,split_part(id,\':\',1) FROM '+
+        'unnest($1::text[]) AS t(id) ON CONFLICT DO NOTHING',[batch.map(row=>row.canonical_id)]);
     }
     const {rowCount} = await db.query('INSERT INTO '+relation+' SELECT * FROM '+input+' ON CONFLICT DO NOTHING',[json]);
     added += rowCount;
@@ -33,12 +36,15 @@ async function load(db, table, rows, keys) {
 }
 
 await run(async db => {
-  const work = {sources,masail};
-  if (!Object.hasOwn(work,mode)) throw Error();
-  const data = work[mode]();
+  if (mode==='verify-all') return verifyAll(db);
+  const work = {sources,masail,quran,ibadah,halal};
+  if (!Object.hasOwn(work,mode) && mode!=='catalog') throw Error();
+  const data = mode==='catalog'?null:work[mode]();
   await db.query('BEGIN');
   try {
-    if (mode==='sources') {
+    if (mode==='catalog') {
+      await catalog(db);
+    } else if (mode==='sources') {
       await db.query(readFileSync(new URL('../aeon-migration/004_tadabbur.sql',import.meta.url),'utf8'));
       await load(db,'sources',data,'source_id');
     } else {

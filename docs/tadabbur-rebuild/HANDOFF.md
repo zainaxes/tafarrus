@@ -1,8 +1,8 @@
 # Tadabbur rebuild
 
-## Aeon 2 — private registry and publication gate
+## Aeon 3 — seven corpus domains loaded and checked
 
-**Next** Check the running Masail transaction before retrying. Run the idempotent imports, verify the multilingual content and keep review gates closed.
+**Next** Test the scoped v2 context, Tafsir and search routes against the private corpus. Verify the Worker bundle, typecheck and reader layouts. Do not lift maintenance.
 
 Keep Supabase Auth and the old Supabase and D1 databases intact for rollback. The pre-migration reset plan is obsolete. Do not run legacy cleanup. Preserve the Worker maintenance setting until cutover checks pass.
 
@@ -45,5 +45,11 @@ Files and exact commands with exit codes are recorded in the matching state.json
 ### Aeon 2 — private registry and publication gate
 
 Rolled back the schema rehearsal then committed a private tadabbur schema and 6,664 sources. Read-back counts are 3,852 SHA-256 checked objects (114 Quran core fixtures quarantined), 220 shared references, 2,589 catalog references and three database locators. All 30 Hadith edition checksums match R2. No published documents. Archived English en.ahmedraza differs from quran_verses on 1:1. Retain both sources for review.
+
+Files and exact commands with exit codes are recorded in the matching state.json history entry.
+
+### Aeon 3 — seven corpus domains loaded and checked
+
+Committed and re-read 336,022 private documents across 71 editions. Quran 153,172 (6,236 Arabic, 93,540 translations, 53,396 exact Tafsir references). Hadith 84,134 texts in 30 editions with 50,859 distinct IDs. Masail 40,041 indexed passages in 12 editions with verbatim SHA-256 and PDF links. Ibadah 44 duas plus 3 guides. Halal 30 rules and guides. Books 10,793 and names 47,805. Read-only comparison returned zero orphan identities, fixture links, missing PDF references, Arabic or Hadith mismatches, or published conflicts. Published count is zero. No rights or scholar approvals assumed. English 1:1 requires review.
 
 Files and exact commands with exit codes are recorded in the matching state.json history entry.
