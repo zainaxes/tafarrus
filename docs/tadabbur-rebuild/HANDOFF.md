@@ -1,8 +1,8 @@
 # Tadabbur rebuild
 
-## Aeon 5 — release checks and reader integration
+## Aeon 6 — remaining application schemas
 
-**Next** Check the recovered empty application schemas and document cutover dependencies. Keep the original databases and private source archive available.
+**Next** Validate an additive edition import without changing live content and preserve scope in the handoff. Keep maintenance on and check the authorization path before a production switch.
 
 Keep Supabase Auth and the old Supabase and D1 databases intact for rollback. The pre-migration reset plan is obsolete. Do not run legacy cleanup. Preserve the Worker maintenance setting until cutover checks pass.
 
@@ -63,5 +63,11 @@ Files and exact commands with exit codes are recorded in the matching state.json
 ### Aeon 5 — release checks and reader integration
 
 Applied integrity-only evidence for 224,028 stored texts. All 336,022 documents have separate verification passports. Rights and scholarly approval remain unassigned. Excluded unresolved source disagreements from the release view. Added typed v2 context, Tafsir approval and exact-reference plus full-text search routes using the existing Aeon helper. The Quran reader checks each exact verse, edition and SHA-256 before displaying commentary. Confirmed the live context query for hadith:bukhari:1, ar_bukhari has integrity evidence and no release. Search and Tafsir return zero unapproved entries. Typecheck, web build, Worker dry run (312.94 KiB compressed), route safety tests, real 1:1 audio for words 1 and 2 and recitation highlights, plus both reader layouts at 390/768/1280 passed. Tested re-ingesting Ibadah in a rollback rehearsal with no additional rows. No deployment.
+
+Files and exact commands with exit codes are recorded in the matching state.json history entry.
+
+### Aeon 6 — remaining application schemas
+
+Rehearsed then created and reopened all 20 missing empty non-Tadabbur tables. All 173 columns matched after mapping vector(1024) to constrained real arrays. RLS is enabled and no anonymous grants were added. Account lifecycle stays with Supabase Auth. Three Auth identities did not have a matching profile at source. All 34 populated Supabase tables (40,171 rows) matched counts in the final audit. The only absent public tables are the 33 empty legacy Tadabbur tables superseded by the private schema. The original Aeon 001 and 002 schema files are included for continuity. They were previously applied by Antigravity, and were not reapplied to the live target.
 
 Files and exact commands with exit codes are recorded in the matching state.json history entry.

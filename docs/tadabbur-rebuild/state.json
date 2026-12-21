@@ -1,5 +1,5 @@
 {
-  "current_phase": "Aeon 5 — release checks and reader integration",
+  "current_phase": "Aeon 6 — remaining application schemas",
   "branch": "rebuild/tadabbur-clean-slate",
   "base": "1c5e527bdd23997f8c1f5eb1569e907c26b580cb",
   "archive": "C:/Users/Lasani/projects/Taffarus/backups/tadabbur-archive-20261218-211034",
@@ -16,9 +16,10 @@
     "Rolled back the schema rehearsal then committed a private tadabbur schema and 6,664 sources. Read-back counts are 3,852 SHA-256 checked objects (114 Quran core fixtures quarantined), 220 shared references, 2,589 catalog references and three database locators. All 30 Hadith edition checksums match R2. No published documents. Archived English en.ahmedraza differs from quran_verses on 1:1. Retain both sources for review.",
     "Committed and re-read 336,022 private documents across 71 editions. Quran 153,172 (6,236 Arabic, 93,540 translations, 53,396 exact Tafsir references). Hadith 84,134 texts in 30 editions with 50,859 distinct IDs. Masail 40,041 indexed passages in 12 editions with verbatim SHA-256 and PDF links. Ibadah 44 duas plus 3 guides. Halal 30 rules and guides. Books 10,793 and names 47,805. Read-only comparison returned zero orphan identities, fixture links, missing PDF references, Arabic or Hadith mismatches, or published conflicts. Published count is zero. No rights or scholar approvals assumed. English 1:1 requires review.",
     "Private media_archive.original_sources stores 29,258 sanitized source locators from backups/audio_sources_backup.json.gz (SHA-256 b36cf147ef54e0ae24af1a76a9161a94bab546c2384db019ee3a96aa6f53671f). Exact read-back passed on 28,508 historic tracks, 371 code-defined tracks, 309 reciters, 13 reciter entries, 53 categories and 4 streams. URLs containing parameters stay in the original. Only 2,063 old track records match current audio URLs. Never bulk merge, recover by attribution and rights review. All 470 active R2 media keys exist in LAWAIH_R2. The 3,852 corpus and 220 MAIN_R2 book keys match original size and ETag. All 22 live D1 content counts matched the seal. Zero missing media/book locators and broken track-book links. External file availability remains separate from source inventory.",
-    "Applied integrity-only evidence for 224,028 stored texts. All 336,022 documents have separate verification passports. Rights and scholarly approval remain unassigned. Excluded unresolved source disagreements from the release view. Added typed v2 context, Tafsir approval and exact-reference plus full-text search routes using the existing Aeon helper. The Quran reader checks each exact verse, edition and SHA-256 before displaying commentary. Confirmed the live context query for hadith:bukhari:1, ar_bukhari has integrity evidence and no release. Search and Tafsir return zero unapproved entries. Typecheck, web build, Worker dry run (312.94 KiB compressed), route safety tests, real 1:1 audio for words 1 and 2 and recitation highlights, plus both reader layouts at 390/768/1280 passed. Tested re-ingesting Ibadah in a rollback rehearsal with no additional rows. No deployment."
+    "Applied integrity-only evidence for 224,028 stored texts. All 336,022 documents have separate verification passports. Rights and scholarly approval remain unassigned. Excluded unresolved source disagreements from the release view. Added typed v2 context, Tafsir approval and exact-reference plus full-text search routes using the existing Aeon helper. The Quran reader checks each exact verse, edition and SHA-256 before displaying commentary. Confirmed the live context query for hadith:bukhari:1, ar_bukhari has integrity evidence and no release. Search and Tafsir return zero unapproved entries. Typecheck, web build, Worker dry run (312.94 KiB compressed), route safety tests, real 1:1 audio for words 1 and 2 and recitation highlights, plus both reader layouts at 390/768/1280 passed. Tested re-ingesting Ibadah in a rollback rehearsal with no additional rows. No deployment.",
+    "Rehearsed then created and reopened all 20 missing empty non-Tadabbur tables. All 173 columns matched after mapping vector(1024) to constrained real arrays. RLS is enabled and no anonymous grants were added. Account lifecycle stays with Supabase Auth. Three Auth identities did not have a matching profile at source. All 34 populated Supabase tables (40,171 rows) matched counts in the final audit. The only absent public tables are the 33 empty legacy Tadabbur tables superseded by the private schema. The original Aeon 001 and 002 schema files are included for continuity. They were previously applied by Antigravity, and were not reapplied to the live target."
   ],
-  "next_exact_step": "Check the recovered empty application schemas and document cutover dependencies. Keep the original databases and private source archive available.",
+  "next_exact_step": "Validate an additive edition import without changing live content and preserve scope in the handoff. Keep maintenance on and check the authorization path before a production switch.",
   "blockers": [
     "The only earlier content digest mismatch was chart_snapshots.computed_at on 204 scheduled refreshes. Keep analytics untouched. Refresh before cutover.",
     "Keep Supabase Auth authoritative. Three auth IDs have no source profile. Do not invent profiles. Verify account lifecycle, role enforcement, service writes, 20 empty-table policies and creator_analytics_daily shape before any cutover.",
@@ -750,6 +751,35 @@
         ],
         [
           "bun scripts/tadabbur-v2/aeon-reader.test.ts",
+          0
+        ]
+      ]
+    },
+    {
+      "step": "Rehearsed then created and reopened all 20 missing empty non-Tadabbur tables. All 173 columns matched after mapping vector(1024) to constrained real arrays. RLS is enabled and no anonymous grants were added. Account lifecycle stays with Supabase Auth. Three Auth identities did not have a matching profile at source. All 34 populated Supabase tables (40,171 rows) matched counts in the final audit. The only absent public tables are the 33 empty legacy Tadabbur tables superseded by the private schema. The original Aeon 001 and 002 schema files are included for continuity. They were previously applied by Antigravity, and were not reapplied to the live target.",
+      "files": [
+        "scripts/aeon-migration/001_aeon_schema.sql",
+        "scripts/aeon-migration/002_aeon_indexes_and_views.sql",
+        "scripts/aeon-migration/006_empty_application_tables.sql",
+        "scripts/aeon-migration/app-tables.mjs",
+        "docs/tadabbur-rebuild/HANDOFF.md",
+        "docs/tadabbur-rebuild/state.json"
+      ],
+      "commands": [
+        [
+          "$env:AEON_CLIENT_MODULE='C:/Users/Lasani/.gemini/antigravity/brain/8740822c-cdc7-4f6d-b13e-af19e5d0ab6f/scratch/aeon_conn.mjs'\nnode --env-file=.env --env-file=.env.local scripts/aeon-migration/app-tables.mjs",
+          0
+        ],
+        [
+          "$env:AEON_CLIENT_MODULE='C:/Users/Lasani/.gemini/antigravity/brain/8740822c-cdc7-4f6d-b13e-af19e5d0ab6f/scratch/aeon_conn.mjs'\nnode --env-file=.env --env-file=.env.local scripts/aeon-migration/app-tables.mjs --apply",
+          0
+        ],
+        [
+          "$env:AEON_CLIENT_MODULE='C:/Users/Lasani/.gemini/antigravity/brain/8740822c-cdc7-4f6d-b13e-af19e5d0ab6f/scratch/aeon_conn.mjs'\nnode --env-file=.env --env-file=.env.local scripts/aeon-migration/app-tables.mjs",
+          0
+        ],
+        [
+          "$env:AEON_CLIENT_MODULE='C:/Users/Lasani/.gemini/antigravity/brain/8740822c-cdc7-4f6d-b13e-af19e5d0ab6f/scratch/aeon_conn.mjs'\nnode --env-file=.env --env-file=.env.local scripts/aeon-migration/audit.mjs",
           0
         ]
       ]
