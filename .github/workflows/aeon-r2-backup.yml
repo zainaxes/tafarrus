@@ -34,12 +34,30 @@ jobs:
           fi
           sudo install -d /usr/share/postgresql-common/pgdg
           sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
-          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          CODENAME="$(lsb_release -cs)"
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${CODENAME}-pgdg main 19" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
           sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client-19 || sudo apt-get install -y -qq postgresql-client
+          if sudo apt-get install -y -qq postgresql-client-19; then
+            echo "PG_BIN=/usr/lib/postgresql/19/bin" >> "$GITHUB_ENV"
+            echo "/usr/lib/postgresql/19/bin" >> "$GITHUB_PATH"
+          else
+            echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${CODENAME}-pgdg-snapshot main 19" | sudo tee /etc/apt/sources.list.d/pgdg-snapshot.list > /dev/null
+            sudo apt-get update -qq
+            if sudo apt-get install -y -qq postgresql-client-19; then
+              echo "PG_BIN=/usr/lib/postgresql/19/bin" >> "$GITHUB_ENV"
+              echo "/usr/lib/postgresql/19/bin" >> "$GITHUB_PATH"
+            else
+              echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${CODENAME}-pgdg-testing main 19" | sudo tee /etc/apt/sources.list.d/pgdg-testing.list > /dev/null
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq postgresql-client-19
+              echo "PG_BIN=/usr/lib/postgresql/19/bin" >> "$GITHUB_ENV"
+              echo "/usr/lib/postgresql/19/bin" >> "$GITHUB_PATH"
+            fi
+          fi
           aws --version
-          pg_dump --version
-          pg_restore --version
+          /usr/lib/postgresql/19/bin/psql --version
+          /usr/lib/postgresql/19/bin/pg_dump --version
+          /usr/lib/postgresql/19/bin/pg_restore --version
 
       - name: Validate required secrets (no secret values logged)
         env:
