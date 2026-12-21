@@ -1,5 +1,5 @@
 {
-  "current_phase": "Aeon 1 — recovered missing live rows",
+  "current_phase": "Aeon 2 — private registry and publication gate",
   "branch": "rebuild/tadabbur-clean-slate",
   "base": "1c5e527bdd23997f8c1f5eb1569e907c26b580cb",
   "archive": "C:/Users/Lasani/projects/Taffarus/backups/tadabbur-archive-20261218-211034",
@@ -12,9 +12,10 @@
     "Supabase export and relational read-back passed. 220 book references point to shared MAIN_R2 /books/. Official Tanzil partition metadata saved and transformed for the Quran reader.",
     "Shared MAIN_R2 books/ inventory matched 220 out of 220 referenced keys. Implemented first reader pass. Typecheck, web build, 93,540 Quran row mappings, focus test, and 9 Chrome layout combinations passed for Surah 1.",
     "Phase 0 sealed & verified. Fixed multi-page Hadith chapter fetch (no partial caching) in hadithDataBridge.ts, passed expanded verify.ts --browser (Word 1->2 non-overlap + Hadith alignment across 390/768/1280), 10/10 in-memory v2 SQL contract tests, and bun run typecheck. Fixed import hashlib in registry.py, compiled secret_re in verify_backup.py, built SOURCE_REGISTRY.json (3,852 objects, 2,589 refs), and sealed SHA256SUMS.txt (8,670 files) + BACKUP_VERIFICATION.md. Live drift check: Supabase 0 drift, Vectorize exact match, 7 Tadabbur KV keys, D1 quota exceeded (code 7500).",
-    "Rehashed 8,670 sealed files with zero mismatches. Used read-only Supabase management queries after the REST 403s. A rollback rehearsal and committed import matched all 995 rows in course_waitlist (1), lamhat_clips (500), rec_model_configs (1), user_profiles (488) and user_recap_snapshots (5). RLS enabled, no public grants. Supabase Auth stays authoritative. Matched counts for 40,171 rows across 34 populated tables of 112 and all 22 D1 application table counts. Compared complete source rows with normalized numeric scales. 33 tables matched exactly. Only chart_snapshots.computed_at differed on 204 rows due to a more recent source refresh. All source data retained."
+    "Rehashed 8,670 sealed files with zero mismatches. Used read-only Supabase management queries after the REST 403s. A rollback rehearsal and committed import matched all 995 rows in course_waitlist (1), lamhat_clips (500), rec_model_configs (1), user_profiles (488) and user_recap_snapshots (5). RLS enabled, no public grants. Supabase Auth stays authoritative. Matched counts for 40,171 rows across 34 populated tables of 112 and all 22 D1 application table counts. Compared complete source rows with normalized numeric scales. 33 tables matched exactly. Only chart_snapshots.computed_at differed on 204 rows due to a more recent source refresh. All source data retained.",
+    "Rolled back the schema rehearsal then committed a private tadabbur schema and 6,664 sources. Read-back counts are 3,852 SHA-256 checked objects (114 Quran core fixtures quarantined), 220 shared references, 2,589 catalog references and three database locators. All 30 Hadith edition checksums match R2. No published documents. Archived English en.ahmedraza differs from quran_verses on 1:1. Retain both sources for review."
   ],
-  "next_exact_step": "Build a separate private Tadabbur schema in Aeon. Load the sealed registry and validate each Masail passage against its PDF reference and verbatim hash. Keep source R2 objects immutable.",
+  "next_exact_step": "Check the running Masail transaction before retrying. Run the idempotent imports, verify the multilingual content and keep review gates closed.",
   "blockers": [
     "The chart refresh job advanced computed_at on 204 rows after the first migration. Preserve analytics. Refresh schedules need a cutover plan.",
     "53 empty public tables have no Aeon counterpart, including 33 empty legacy Tadabbur tables. Check required write contracts and Supabase Auth lifecycle before serving users. No route switch or deployment yet.",
@@ -606,6 +607,22 @@
         [
           "$env:AEON_CLIENT_MODULE='C:/Users/Lasani/.gemini/antigravity/brain/8740822c-cdc7-4f6d-b13e-af19e5d0ab6f/scratch/aeon_conn.mjs'\nnode --env-file=.env --env-file=.env.local scripts/aeon-migration/audit.mjs --content --fields",
           1
+        ]
+      ]
+    },
+    {
+      "step": "Rolled back the schema rehearsal then committed a private tadabbur schema and 6,664 sources. Read-back counts are 3,852 SHA-256 checked objects (114 Quran core fixtures quarantined), 220 shared references, 2,589 catalog references and three database locators. All 30 Hadith edition checksums match R2. No published documents. Archived English en.ahmedraza differs from quran_verses on 1:1. Retain both sources for review.",
+      "files": [
+        "scripts/aeon-migration/004_tadabbur.sql",
+        "scripts/tadabbur-v2/archive.mjs",
+        "scripts/tadabbur-v2/ingest.mjs",
+        "docs/tadabbur-rebuild/HANDOFF.md",
+        "docs/tadabbur-rebuild/state.json"
+      ],
+      "commands": [
+        [
+          "$env:AEON_CLIENT_MODULE='C:/Users/Lasani/.gemini/antigravity/brain/8740822c-cdc7-4f6d-b13e-af19e5d0ab6f/scratch/aeon_conn.mjs'\nnode --env-file=.env --env-file=.env.local scripts/tadabbur-v2/ingest.mjs sources --apply",
+          0
         ]
       ]
     }

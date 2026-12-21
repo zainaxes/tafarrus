@@ -1,8 +1,8 @@
 # Tadabbur rebuild
 
-## Aeon 1 — recovered missing live rows
+## Aeon 2 — private registry and publication gate
 
-**Next** Build a separate private Tadabbur schema in Aeon. Load the sealed registry and validate each Masail passage against its PDF reference and verbatim hash. Keep source R2 objects immutable.
+**Next** Check the running Masail transaction before retrying. Run the idempotent imports, verify the multilingual content and keep review gates closed.
 
 Keep Supabase Auth and the old Supabase and D1 databases intact for rollback. The pre-migration reset plan is obsolete. Do not run legacy cleanup. Preserve the Worker maintenance setting until cutover checks pass.
 
@@ -39,5 +39,11 @@ The Quran and Hadith reader addendum is in `C:/Users/Lasani/.codex/attachments/b
 ### Aeon 1 — recovered missing live rows
 
 Rehashed 8,670 sealed files with zero mismatches. Used read-only Supabase management queries after the REST 403s. A rollback rehearsal and committed import matched all 995 rows in course_waitlist (1), lamhat_clips (500), rec_model_configs (1), user_profiles (488) and user_recap_snapshots (5). RLS enabled, no public grants. Supabase Auth stays authoritative. Matched counts for 40,171 rows across 34 populated tables of 112 and all 22 D1 application table counts. Compared complete source rows with normalized numeric scales. 33 tables matched exactly. Only chart_snapshots.computed_at differed on 204 rows due to a more recent source refresh. All source data retained.
+
+Files and exact commands with exit codes are recorded in the matching state.json history entry.
+
+### Aeon 2 — private registry and publication gate
+
+Rolled back the schema rehearsal then committed a private tadabbur schema and 6,664 sources. Read-back counts are 3,852 SHA-256 checked objects (114 Quran core fixtures quarantined), 220 shared references, 2,589 catalog references and three database locators. All 30 Hadith edition checksums match R2. No published documents. Archived English en.ahmedraza differs from quran_verses on 1:1. Retain both sources for review.
 
 Files and exact commands with exit codes are recorded in the matching state.json history entry.
