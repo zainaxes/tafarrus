@@ -87,6 +87,7 @@ import { checkRateLimit } from './rateLimit.js';
 import { handleTadabburWorkerRequest, buildTadabburCorsHeaders } from '../src/worker/tadabbur/index.ts';
 import { handleIdentifyAudioApi } from './src/identify/route.ts';
 import { onRequest as handleReleasesLatest } from '../functions/releases/latest.json.js';
+import { onRequestGet as handleCheckUpdate, onRequestHead as handleCheckUpdateHead } from '../functions/api/check-update.js';
 import { onRequest as handleSbProxy } from '../functions/api/sb/[[path]].js';
 import { onRequest as handleAdminProxy } from '../functions/api/admin/[[path]].js';
 import { buildTypoRedirectResponse } from '../shared/domains.js';
@@ -3052,14 +3053,24 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     }
 
     if (pathname === '/api/check-update') {
-      const versionMeta = await readR2Json(env, 'version.json', {
-        id: 'com.zainaxes.tafarrus',
-        latestVersionCode: 1,
-        latestVersionName: '1.0.0',
-        updateAvailable: false,
-        releaseNotes: 'Initial Taffarus release.',
+      if (request.method === 'HEAD') {
+        return handleCheckUpdateHead();
+      }
+      return handleCheckUpdate({
+        request,
+        env,
+        ctx,
+        getReleaseManifest: async () => {
+          const res = await handleReleasesLatest({
+            request: new Request(`${url.origin}/releases/latest.json`, { method: 'GET' }),
+            env,
+            ctx,
+            waitUntil: typeof ctx?.waitUntil === 'function' ? (p) => ctx.waitUntil(p) : undefined,
+          });
+          if (!res || !res.ok) return null;
+          return res.json();
+        },
       });
-      return jsonResponse(versionMeta, 200, 60);
     }
 
     if (

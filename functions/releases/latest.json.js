@@ -15,43 +15,68 @@ const GITHUB_RELEASES_LIST_API = 'https://api.github.com/repos/zainaxes/tafarrus
 
 // Verified HTTP-200 baseline fallback used only if GitHub API, R2, and static assets are all unreachable
 const VERIFIED_FALLBACK_MANIFEST = {
-  version: '1.0.72',
-  notes: 'Taffarus v1.0.72 multi-platform release for Android, Windows, macOS, and Linux.',
-  pub_date: '2026-12-13T07:36:58.579Z',
+  version: '1.0.101',
+  downloads: {
+    android: {
+      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus-Android.apk',
+      bytes: 39220170,
+      version: '1.0.101',
+    },
+    windows: {
+      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_x64-setup.exe',
+      bytes: 26941189,
+      version: '1.0.101',
+      signatureUrl: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_x64-setup.exe.sig',
+    },
+    macos: {
+      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_universal.dmg',
+      bytes: 57195737,
+      version: '1.0.101',
+    },
+    linux: {
+      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_amd64.AppImage',
+      bytes: 119671288,
+      version: '1.0.101',
+      signatureUrl: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_amd64.AppImage.sig',
+    },
+  },
+  notes: 'Taffarus v1.0.101 multi-platform release for Android, Windows, macOS, and Linux.',
+  pub_date: '2026-12-21T16:53:41Z',
   android: {
-    version_code: 10067,
-    version_name: '1.0.67',
-    apk_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.67/Lawaih-Android.apk',
-    aab_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.67/Lawaih-PlayStore.aab',
+    version_code: 10101,
+    version_name: '1.0.101',
+    apk_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus-Android.apk',
+    apk_size: 39220170,
+    aab_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus-PlayStore.aab',
     verified: true,
   },
   ios: {
-    version: '1.0.72',
+    version: '1.0.101',
     download_url: 'https://taffarus.com/download',
   },
   platforms: {
     'darwin-universal': {
-      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_universal.app.tar.gz',
-      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_universal.dmg',
+      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_universal.app.tar.gz',
+      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_universal.dmg',
     },
     'darwin-aarch64': {
-      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_universal.app.tar.gz',
-      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_universal.dmg',
+      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_universal.app.tar.gz',
+      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_universal.dmg',
     },
     'darwin-x86_64': {
-      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_universal.app.tar.gz',
-      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_universal.dmg',
+      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_universal.app.tar.gz',
+      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_universal.dmg',
     },
     'windows-x86_64': {
-      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_x64-setup.exe',
-      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_x64-setup.exe',
-      msi_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_x64_en-US.msi',
+      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_x64-setup.exe',
+      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_x64-setup.exe',
+      msi_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_x64_en-US.msi',
     },
     'linux-x86_64': {
-      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_amd64.AppImage',
-      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_amd64.AppImage',
-      deb_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus_1.0.72_amd64.deb',
-      rpm_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.72/Taffarus-1.0.72-1.x86_64.rpm',
+      url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_amd64.AppImage',
+      installer_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_amd64.AppImage',
+      deb_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus_1.0.101_amd64.deb',
+      rpm_url: 'https://github.com/zainaxes/tafarrus/releases/download/v1.0.101/Taffarus-1.0.101-1.x86_64.rpm',
     },
   },
 };

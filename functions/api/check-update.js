@@ -44,7 +44,7 @@ async function fetchOriginJson(reqUrl, env, path) {
 }
 
 export async function onRequestGet(context) {
-  const { request, env } = context;
+  const { request, env, getReleaseManifest } = context;
   const reqUrl = new URL(request.url);
   const currentVersion = (reqUrl.searchParams.get('currentVersion') || '').trim();
   const currentOta = (reqUrl.searchParams.get('otaVersion') || '').trim();
@@ -52,11 +52,16 @@ export async function onRequestGet(context) {
 
   const [otaManifest, releaseManifest] = await Promise.all([
     fetchOriginJson(reqUrl, env, '/ota/manifest.json'),
-    fetchOriginJson(reqUrl, env, '/releases/latest.json'),
+    typeof getReleaseManifest === 'function'
+      ? getReleaseManifest().catch((err) => {
+          console.warn('[api/check-update] release manifest callback failed:', err?.message || err);
+          return null;
+        })
+      : fetchOriginJson(reqUrl, env, '/releases/latest.json'),
   ]);
 
-  const latestVersionName = String(releaseManifest?.version || '1.0.72').replace(/^v/i, '');
-  const latestVersionCode = Number(releaseManifest?.android?.version_code || 10067);
+  const latestVersionName = String(releaseManifest?.version || '1.0.101').replace(/^v/i, '');
+  const latestVersionCode = Number(releaseManifest?.android?.version_code || 10101);
   const latestOtaVersion = otaManifest?.version ? String(otaManifest.version) : null;
 
   const nativeUpdateAvailable = Boolean(
