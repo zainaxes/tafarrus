@@ -65,7 +65,6 @@ import {
 import { handleLlmsTxtRoute } from './routes/llmsTxt.js';
 import { handlePodcastRssRoute } from './routes/podcastRss.js';
 import { flushIndexNowQueue, handleIndexNowKeyFile } from './routes/indexnowWorker.js';
-import { onRequestGet as handleRobotsTxtGet } from '../functions/robots.txt.js';
 import {
   handleWorkerSitemapIndex,
   handleWorkerSitemapIndexHead,

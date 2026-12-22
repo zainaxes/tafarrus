@@ -1,4 +1,5 @@
 import { injectSeoHtml, isCleanScholarSlug } from '../middleware/seoSsr.js';
+import { onRequestGet as handleRobotsTxtGet } from '../../functions/robots.txt.js';
 import {
   SITE_ORIGIN,
   SECURITY_HEADERS,

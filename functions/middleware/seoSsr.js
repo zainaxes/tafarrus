@@ -43,12 +43,43 @@ export const META_DESCRIPTION =
   'Listen to Quran recitations, bayans and naats. Read the Mushaf with Kanz-ul-Iman or browse books in Urdu, Arabic and English.';
 
 export const SITELINK_TARGETS = [
-  { name: 'Taffarus Web Player', url: `${SITE_URL}/`, href: '/' },
-  { name: 'Quran', url: `${SITE_URL}/quran`, href: '/quran' },
-  { name: 'Bayans & Lectures', url: `${SITE_URL}/bayans`, href: '/bayans' },
-  { name: 'Naats & Nasheeds', url: `${SITE_URL}/naats`, href: '/naats' },
-  { name: 'Download Taffarus App', url: `${SITE_URL}/download`, href: '/download' },
-  { name: 'Taffarus for Creators', url: `${CREATOR_URL}/`, href: `${CREATOR_URL}/`, external: true },
+  {
+    name: 'Quran',
+    url: `${SITE_URL}/quran`,
+    href: '/quran',
+    description: 'Read the Mushaf with Kanz-ul-Iman and listen to complete Surah recitations.',
+  },
+  {
+    name: 'Bayans & Lectures',
+    url: `${SITE_URL}/bayans`,
+    href: '/bayans',
+    description: 'Listen to verified Ahl-us-Sunnah lectures, tafsir, and Islamic talks.',
+  },
+  {
+    name: 'Naats & Nasheeds',
+    url: `${SITE_URL}/naats`,
+    href: '/naats',
+    description: 'Vocals-only Naat Sharif, Hamd, and Manqabat without ads.',
+  },
+  {
+    name: 'Books',
+    url: `${SITE_URL}/books`,
+    href: '/books',
+    description: 'Browse classical Sunni Islamic books in Urdu, Arabic, and English.',
+  },
+  {
+    name: 'Download Taffarus',
+    url: `${SITE_URL}/download`,
+    href: '/download',
+    description: 'Install Taffarus free on Android, Windows, macOS, Linux, or web.',
+  },
+  {
+    name: 'Taffarus for Creators',
+    url: `${CREATOR_URL}/`,
+    href: `${CREATOR_URL}/`,
+    external: true,
+    description: 'Publish Quran recitations, bayans, naats, and classical books on Taffarus.',
+  },
 ];
 
 const MAIN_WRAPPER_STYLE =
@@ -324,7 +355,7 @@ export function buildConnectedEntityGraph(env) {
 }
 
 function renderSsrHeaderNav() {
-  return `<header><nav aria-label="Primary"><a href="/">Taffarus</a> · <a href="/quran">Quran</a> · <a href="/hadith">Hadith</a> · <a href="/topics">Topics</a> · <a href="/verify">Verify</a> · <a href="/bayans">Bayans</a> · <a href="/naats">Naats</a> · <a href="/books">Books</a> · <a href="/scholars">Scholars</a></nav></header>`;
+  return `<header><nav aria-label="Primary"><a href="/">Taffarus</a> · <a href="/quran">Quran</a> · <a href="/bayans">Bayans</a> · <a href="/naats">Naats</a> · <a href="/books">Books</a> · <a href="/hadith">Hadith</a> · <a href="/topics">Topics</a> · <a href="/verify">Verify</a> · <a href="/scholars">Scholars</a> · <a href="/search">Search</a> · <a href="/download">Download</a> · <a href="${CREATOR_URL}/">Creators</a></nav></header>`;
 }
 
 function renderSsrFooterNav() {
@@ -845,6 +876,10 @@ export async function buildRouteSeo(url, env, ctx = null) {
       .join('');
 
     const knowledgeLinksHtml = await getHomepageKnowledgeLinksHtml(env);
+    const sitelinksHtml = `<section aria-label="Key sections"><h2>Explore Taffarus</h2><ul>${SITELINK_TARGETS.map(
+      (item) =>
+        `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.name)}</a> — ${escapeHtml(item.description)}</li>`
+    ).join('')}</ul></section>`;
 
     return {
       status: 200,
@@ -859,6 +894,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
   ${navHtml}
   <h1>Taffarus — Ad-Free Islamic Audio, Quran &amp; Books</h1>
   <p>${escapeHtml(HOME_HERO_LEAD)}</p>
+  ${sitelinksHtml}
   ${knowledgeLinksHtml}
   ${trackLinks ? `<section><h2>Listen</h2><ul>${trackLinks}</ul></section>` : ''}
   ${scholarLinks ? `<section><h2>Scholars and reciters</h2><ul>${scholarLinks}</ul></section>` : ''}
