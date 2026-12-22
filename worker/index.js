@@ -138,6 +138,7 @@ import {
   handleOtaManifestApi,
 } from './routes/bookCoverAndOta.js';
 import { handleDonateRoute } from './routes/donate.js';
+import { handleSupportTierRoute } from './routes/supportTier.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -580,6 +581,10 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
           });
         }
       }
+    }
+
+    if (pathname === '/api/support-tier' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return handleSupportTierRoute(request);
     }
 
     if (pathname === '/api/health') {

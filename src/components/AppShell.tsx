@@ -97,6 +97,9 @@ const RecapStories = lazyWithRetry(() =>
 const LawaihPlusModal = lazyWithRetry(() =>
   import('./LawaihPlusModal').then((m) => ({ default: m.LawaihPlusModal }))
 );
+const SupportModalHost = lazyWithRetry(() =>
+  import('./SupportModal').then((m) => ({ default: m.SupportModalHost }))
+);
 const MigrationImporter = lazyWithRetry(() =>
   import('./MigrationImporter').then((m) => ({ default: m.MigrationImporter }))
 );
@@ -2814,6 +2817,13 @@ const AppShellInner: React.FC = () => {
               onShowToast={showToast}
             />
           ) : null}
+          <SupportModalHost
+            hasActiveMembership={Boolean(
+              (authSession?.user as Record<string, any> | undefined)?.app_metadata?.is_supporter ||
+                (authSession?.user as Record<string, any> | undefined)?.app_metadata?.active_membership ||
+                (authSession?.user as Record<string, any> | undefined)?.user_metadata?.is_supporter
+            )}
+          />
         </React.Suspense>
         {router.route.name === 'import' ? (
           <React.Suspense fallback={null}>
