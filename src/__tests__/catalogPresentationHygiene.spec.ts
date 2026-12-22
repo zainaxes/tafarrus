@@ -188,5 +188,35 @@ describe('Catalog presentation & DOM hygiene fixes', () => {
       expect(seo?.canonical).toBe(expectedCanon);
       expect((seo?.bodyHtml || '').length).toBeGreaterThan(250);
     }
+
+    const r2Mock = {
+      get: async (key: string) => {
+        if (key === 'tadabbur/hadith/sihah/sahih-bukhari/number_map.json') {
+          return { json: async () => ({ '6116': 12 }) };
+        }
+        if (key === 'tadabbur/hadith/sihah/sahih-bukhari/idx/12.json') {
+          return {
+            json: async () => [
+              {
+                id: 'sahih-bukhari:6116',
+                book_slug: 'sahih-bukhari',
+                hadith_number: '6116',
+                text_arabic: 'لا تغضب',
+                text_english: 'Do not become angry.',
+                classical_grade: 'Sahih',
+              },
+            ],
+          };
+        }
+        return null;
+      },
+    };
+    const r2Seo = await buildKnowledgeRouteSeo(
+      new URL('https://taffarus.com/hadith/sahih-bukhari/6116'),
+      { TADABBUR_DB: emptyDb, BOOKS_R2: r2Mock }
+    );
+    expect(r2Seo?.status).toBe(200);
+    expect(r2Seo?.noindex).toBe(false);
+    expect(r2Seo?.bodyHtml).toContain('Do not become angry.');
   });
 });

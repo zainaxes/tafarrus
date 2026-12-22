@@ -194,6 +194,55 @@ function renderNavFooter() {
   return `<footer><nav aria-label="Directory"><a href="/explore">Explore</a> · <a href="/topics">All Topics</a> · <a href="/verify">Reference Verifier</a> · <a href="/scholars">Scholars</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></nav></footer>`;
 }
 
+const r2HadithCache = new Map();
+
+async function readR2HadithJson(bucket, key, cacheable = true) {
+  if (!bucket || typeof bucket.get !== 'function') return null;
+  if (cacheable) {
+    const hit = r2HadithCache.get(key);
+    if (hit && hit.expiresAt > Date.now()) return hit.value;
+  }
+  try {
+    const obj = await bucket.get(key);
+    if (!obj) return null;
+    const value = await obj.json();
+    if (cacheable && value) {
+      if (r2HadithCache.size >= 24) {
+        const oldest = r2HadithCache.keys().next().value;
+        if (oldest !== undefined) r2HadithCache.delete(oldest);
+      }
+      r2HadithCache.set(key, { expiresAt: Date.now() + 300_000, value });
+    }
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+async function loadR2HadithEntry(env, bookSlug, hadithNum) {
+  const bucket = env?.BOOKS_R2;
+  if (!bucket || !bookSlug || !hadithNum) return null;
+  const numPart = String(hadithNum).trim().toLowerCase();
+  const numberMap = await readR2HadithJson(bucket, `tadabbur/hadith/sihah/${bookSlug}/number_map.json`, true);
+  if (!numberMap || typeof numberMap[numPart] !== 'number') return null;
+  const chunk = await readR2HadithJson(bucket, `tadabbur/hadith/sihah/${bookSlug}/idx/${numberMap[numPart]}.json`, false);
+  if (!Array.isArray(chunk)) return null;
+  return (
+    chunk.find(
+      (e) =>
+        String(e?.id || '').toLowerCase() === `${bookSlug}:${numPart}` ||
+        String(e?.hadith_number || '').trim().toLowerCase() === numPart
+    ) || null
+  );
+}
+
+async function loadR2HadithChapters(env, bookSlug) {
+  const bucket = env?.BOOKS_R2;
+  if (!bucket || !bookSlug) return [];
+  const data = await readR2HadithJson(bucket, `tadabbur/hadith/sihah/${bookSlug}/chapters.json`, true);
+  return Array.isArray(data?.chapters) ? data.chapters : [];
+}
+
 async function safeD1First(db, sql, params = []) {
   if (!db) return null;
   try {
@@ -770,7 +819,7 @@ export async function buildKnowledgeRouteSeo(url, env) {
 
     // 4a) Single Hadith Page: /hadith/:book/:number
     if (hadithNum) {
-      const entry = await safeD1First(
+      let entry = await safeD1First(
         db,
         `SELECT id, book_slug, chapter_id, hadith_number, hadith_number_int,
                 narrator_en, narrator_ur, text_arabic, text_urdu, text_english,
@@ -781,7 +830,11 @@ export async function buildKnowledgeRouteSeo(url, env) {
         [bookSlug, hadithNum]
       );
 
-      if (!entry && db) {
+      if (!entry && env?.BOOKS_R2) {
+        entry = await loadR2HadithEntry(env, bookSlug, hadithNum);
+      }
+
+      if (!entry && (db || env?.BOOKS_R2)) {
         return {
           status: 404,
           title: 'Hadith Not Found · Taffarus',
@@ -874,11 +927,14 @@ export async function buildKnowledgeRouteSeo(url, env) {
     }
 
     // 4b) Hadith Book Collection Page: /hadith/:book
-    const chapters = await safeD1All(
+    let chapters = await safeD1All(
       db,
       `SELECT id, chapter_number, title_en, hadith_count FROM hadith_chapters WHERE book_slug = ? ORDER BY chapter_number ASC LIMIT 50`,
       [bookSlug]
     );
+    if (chapters.length === 0 && env?.BOOKS_R2) {
+      chapters = (await loadR2HadithChapters(env, bookSlug)).slice(0, 50);
+    }
     const canonical = `${SITE_URL}/hadith/${bookSlug}`;
     const title = `${bookMeta.title} (${bookMeta.ar}) — Arabic, Urdu & English | Taffarus`;
     const description = `Browse verified narrations from ${bookMeta.title} compiled by ${bookMeta.compiler} with Arabic Matn, English and Urdu translations, and classical Ahl-us-Sunnah grading on Taffarus.`;
