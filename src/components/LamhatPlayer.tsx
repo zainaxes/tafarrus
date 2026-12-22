@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE, Z_INDEX, slugifyLabel } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
+import { vaultStore } from '../features/vault/VaultStore';
 import { audioPhysics } from '../services/audioPhysics';
 import { toDisplayImageUri } from '../services/artworkResolver';
 import { telemetryService } from '../services/telemetryService';
@@ -2091,10 +2092,18 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         const next = new Set(prev);
         if (next.has(cid)) {
           next.delete(cid);
+          vaultStore.removeVaultItem('clip', cid, 'save');
           showToast('Removed from saved clips');
         } else {
           next.add(cid);
           feedEngine.recordAction(cid, 'saved');
+          vaultStore.upsertVaultItem('clip', cid, 'save', {
+            title: clip.title || 'Saved Clip',
+            subtitle: clip.reciter_name || undefined,
+            thumbnail_url: clip.artwork_url || clip.video_poster_url || clip.reciter_avatar_url || undefined,
+            deep_link: `/clips/${encodeURIComponent(cid)}`,
+            part_number: clip.part_number || undefined,
+          });
           showToast('Saved clip');
         }
         try {
@@ -3193,7 +3202,15 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     (clip: LamhatClip) => {
       if (likedSet.has(clip.track_id)) return;
       toggleLike(clip.track_id);
-      feedEngine.recordAction(clip.clip_id || clip.track_id, 'liked');
+      const cid = clip.clip_id || clip.track_id;
+      feedEngine.recordAction(cid, 'liked');
+      vaultStore.upsertVaultItem('clip', cid, 'like', {
+        title: clip.title || 'Liked Clip',
+        subtitle: clip.reciter_name || undefined,
+        thumbnail_url: clip.artwork_url || clip.video_poster_url || clip.reciter_avatar_url || undefined,
+        deep_link: `/clips/${encodeURIComponent(cid)}`,
+        part_number: clip.part_number || undefined,
+      });
       setLikesByTrackId((p) => ({
         ...p,
         [clip.track_id]: (p[clip.track_id] ?? 0) + 1,
@@ -3207,8 +3224,18 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     (clip: LamhatClip) => {
       const wasLiked = likedSet.has(clip.track_id);
       toggleLike(clip.track_id);
+      const cid = clip.clip_id || clip.track_id;
       if (!wasLiked) {
-        feedEngine.recordAction(clip.clip_id || clip.track_id, 'liked');
+        feedEngine.recordAction(cid, 'liked');
+        vaultStore.upsertVaultItem('clip', cid, 'like', {
+          title: clip.title || 'Liked Clip',
+          subtitle: clip.reciter_name || undefined,
+          thumbnail_url: clip.artwork_url || clip.video_poster_url || clip.reciter_avatar_url || undefined,
+          deep_link: `/clips/${encodeURIComponent(cid)}`,
+          part_number: clip.part_number || undefined,
+        });
+      } else {
+        vaultStore.removeVaultItem('clip', cid, 'like');
       }
       setLikesByTrackId((p) => ({
         ...p,

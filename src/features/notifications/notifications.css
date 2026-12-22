@@ -1,0 +1,236 @@
+/* Taffarus Global Notification Centre — Monochrome Matte Dark & Light Mode Parity */
+.tnotif-popover {
+  --tn-bg: #141416;
+  --tn-canvas: #0A0B0C;
+  --tn-elevated: #1C1D20;
+  --tn-hover: #242528;
+  --tn-border: rgba(255, 255, 255, 0.08);
+  --tn-border-strong: rgba(255, 255, 255, 0.16);
+  --tn-ink: #E5E5E7;
+  --tn-ink-muted: #8E9696;
+  --tn-teal: #348888;
+
+  position: fixed;
+  top: 60px;
+  right: 12px;
+  width: 400px;
+  max-width: calc(100vw - 24px);
+  max-height: min(620px, calc(100dvh - 80px));
+  background-color: var(--tn-bg);
+  border: 1px solid var(--tn-border-strong);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58);
+  color: var(--tn-ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1250;
+  font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+}
+
+:root[data-theme="light"] .tnotif-popover,
+:root[data-theme="light"] .tnotif-settings {
+  --tn-bg: #FFFFFF;
+  --tn-canvas: #F5F5F5;
+  --tn-elevated: #EBEBEB;
+  --tn-hover: #E0E0E0;
+  --tn-border: rgba(0, 0, 0, 0.10);
+  --tn-border-strong: rgba(0, 0, 0, 0.22);
+  --tn-ink: #121212;
+  --tn-ink-muted: #525252;
+  --tn-teal: #256B6B;
+}
+
+@media (max-width: 767px) {
+  .tnotif-popover {
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+}
+
+.tnotif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  gap: 8px;
+}
+
+.tnotif-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--tn-border);
+}
+
+.tnotif-tab {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 8px 0 10px;
+  color: var(--tn-ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tnotif-tab[data-active="true"] {
+  color: var(--tn-ink);
+  font-weight: 600;
+}
+
+.tnotif-tab[data-active="true"]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--tn-teal);
+}
+
+.tnotif-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+.tnotif-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.tnotif-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+.tnotif-item {
+  width: 100%;
+  text-align: start;
+  padding: 11px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--tn-border);
+  background-color: var(--tn-canvas);
+  color: var(--tn-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.tnotif-item:hover {
+  background-color: var(--tn-elevated);
+}
+
+.tnotif-item-ur {
+  font-family: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
+  line-height: 2.35;
+  letter-spacing: 0;
+}
+
+.tnotif-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #348888;
+  flex-shrink: 0;
+}
+
+.tnotif-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--tn-teal);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tnotif-link-btn:hover {
+  text-decoration: underline;
+}
+
+.tnotif-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--tn-border);
+  background-color: var(--tn-elevated);
+  color: var(--tn-ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tnotif-btn:hover {
+  background-color: var(--tn-hover);
+}
+
+/* Settings Panel */
+.tnotif-settings {
+  --tn-bg: #141416;
+  --tn-canvas: #0A0B0C;
+  --tn-elevated: #1C1D20;
+  --tn-hover: #242528;
+  --tn-border: rgba(255, 255, 255, 0.08);
+  --tn-border-strong: rgba(255, 255, 255, 0.16);
+  --tn-ink: #E5E5E7;
+  --tn-ink-muted: #8E9696;
+  --tn-teal: #348888;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--tn-ink);
+}
+
+.tnotif-section-box {
+  background-color: var(--tn-bg);
+  border: 1px solid var(--tn-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tnotif-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.tnotif-chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tn-border);
+  background-color: transparent;
+  color: var(--tn-ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.tnotif-chip[data-active="true"] {
+  background-color: var(--tn-elevated);
+  border-color: var(--tn-teal);
+  color: var(--tn-ink);
+}

@@ -26,6 +26,13 @@ import { getTrackTextTabLabel } from '../../utils/trackCapabilities';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 import { SolarIcon } from '../icons/SolarIcons';
 import { formatMinimalProfileName, formatMinimalTitle } from '../../utils/minimalDisplay';
+import { useVaultItem } from '../../features/vault/useVault';
+import { adhanAudioGuard } from '../../features/audio/AdhanAudioGuard';
+import {
+  SLEEP_TIMER_PRESETS,
+  formatSleepCountdown,
+  type SleepTimerOption,
+} from '../../features/audio/SleepTimerEngine';
 
 interface EncorePlayerBarProps {
   rightPanelOpen: boolean;
@@ -147,12 +154,11 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
     toggleShuffle,
     cycleRepeatMode,
     setPlaybackRate,
+    setSleepTimer,
     setVolume,
     toggleMute,
     likedTrackIds,
-    dislikedTrackIds,
     toggleLike,
-    toggleDislike,
     showToast,
   } = useLawaih();
 
@@ -179,7 +185,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
   );
 
   const isLiked = Boolean(track && likedTrackIds.includes(track.id));
-  const isDisliked = Boolean(track && dislikedTrackIds.includes(track.id));
+  const trackSaveVault = useVaultItem('track', track?.id || '__none__', 'save');
+  const isSavedToVault = Boolean(track && trackSaveVault.saved);
   const hasLoopA = Boolean(track && !isLive && playback.abLoop.aMillis !== null);
   const hasLoopB = Boolean(track && !isLive && playback.abLoop.bMillis !== null);
   const isABActive = hasLoopA || hasLoopB;
@@ -191,13 +198,38 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
   const [scrubberHovering, setScrubberHovering] = useState(false);
   const [hoverRatio, setHoverRatio] = useState<number | null>(null);
   const [scrubPreviewRatio, setScrubPreviewRatio] = useState<number | null>(null);
-  const [openBarPopover, setOpenBarPopover] = useState<'speed' | 'idle-more' | null>(null);
+  const [openBarPopover, setOpenBarPopover] = useState<'speed' | 'sleep' | 'idle-more' | null>(null);
   const [speedAnchorRect, setSpeedAnchorRect] = useState<{ left: number; top: number; width: number } | null>(null);
+  const [sleepAnchorRect, setSleepAnchorRect] = useState<{ left: number; top: number; width: number } | null>(null);
+  const [sleepNowMs, setSleepNowMs] = useState<number>(() => Date.now());
   const [playerMenuCoords, setPlayerMenuCoords] = useState<{ x: number; y: number } | null>(null);
 
   const scrubberRef = useRef<HTMLDivElement | null>(null);
   const speedBtnRef = useRef<HTMLButtonElement | null>(null);
   const draggingSeekRef = useRef(false);
+
+  // Calm 5s toast when Auto-Pause on Local Adhan smoothly fades playback
+  useEffect(() => {
+    return adhanAudioGuard.subscribeToast((msg) => {
+      showToast(msg);
+    });
+  }, [showToast]);
+
+  // Live tabular-nums countdown beside Sleep Timer icon when active
+  useEffect(() => {
+    if (!playback.sleepTimerEndsAt) return;
+    setSleepNowMs(Date.now());
+    const id = setInterval(() => {
+      setSleepNowMs(Date.now());
+    }, 1000);
+    return () => clearInterval(id);
+  }, [playback.sleepTimerEndsAt]);
+
+  const sleepCountdownLabel = playback.sleepTimerEndOfTrack
+    ? 'End'
+    : playback.sleepTimerEndsAt
+    ? formatSleepCountdown(Math.max(0, playback.sleepTimerEndsAt - sleepNowMs))
+    : null;
 
   // Close track-bound popovers immediately when returning to idle state
   useEffect(() => {
@@ -525,6 +557,117 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
     showToast(`Playback speed ${rate}×`);
   };
 
+  const handleSelectSleepTimer = (opt: SleepTimerOption) => {
+    if (!track) return;
+    setSleepTimer(opt);
+    setOpenBarPopover(null);
+    showToast(
+      opt === null
+        ? 'Sleep timer off'
+        : opt === 'end_of_track'
+        ? 'Will pause at end of track'
+        : `Sleep timer set for ${opt} min (8s fade + -30s rewind)`
+    );
+  };
+
+  const renderSleepMenu = () => {
+    const winW = typeof window !== 'undefined' ? window.innerWidth : 1200;
+    const winH = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const portalStyle: React.CSSProperties =
+      Platform.OS === 'web' && sleepAnchorRect
+        ? {
+            position: 'fixed',
+            bottom: Math.max(56, winH - sleepAnchorRect.top + 8),
+            left: Math.min(
+              winW - 168,
+              Math.max(12, sleepAnchorRect.left + sleepAnchorRect.width / 2 - 78)
+            ),
+            minWidth: 156,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            borderRadius: 12,
+            padding: 8,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+            boxShadow: LAWAIH_TOKENS.shadowLg,
+            zIndex: Z_INDEX.POPOVER_MENU + 10,
+          }
+        : {
+            position: 'absolute',
+            bottom: 42,
+            right: 0,
+            minWidth: 156,
+            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            borderRadius: 12,
+            padding: 8,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 2,
+            boxShadow: LAWAIH_TOKENS.shadowLg,
+            zIndex: Z_INDEX.POPOVER_MENU + 10,
+          };
+
+    return (
+      <div
+        role="menu"
+        aria-label="Sleep timer presets"
+        data-lawaih-speed-popover="1"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        style={portalStyle}
+      >
+        <div
+          style={{
+            padding: '4px 10px 6px',
+            fontSize: 11,
+            fontWeight: 600,
+            color: LAWAIH_TOKENS.textSubdued,
+            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            marginBottom: 2,
+          }}
+        >
+          Sleep timer
+        </div>
+        {SLEEP_TIMER_PRESETS.map((opt) => {
+          const isSelected =
+            (opt.value === null && !hasActiveSleep) ||
+            (opt.value === 'end_of_track' && playback.sleepTimerEndOfTrack);
+          return (
+            <button
+              key={opt.label}
+              type="button"
+              role="menuitemradio"
+              aria-checked={isSelected}
+              onClick={() => handleSelectSleepTimer(opt.value)}
+              style={{
+                ...TABULAR_NUMS_STYLE,
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '7px 10px',
+                borderRadius: 8,
+                border: 'none',
+                backgroundColor: isSelected ? LAWAIH_TOKENS.bgElevated : 'transparent',
+                color: isSelected ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSecondary,
+                fontSize: 13,
+                fontWeight: isSelected ? 600 : 500,
+                cursor: 'pointer',
+              }}
+            >
+              <span>{opt.label}</span>
+              {isSelected ? (
+                <Ionicons name="checkmark" size={14} color="#348888" aria-hidden={true} />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
   const renderSpeedMenu = () => {
     const winW = typeof window !== 'undefined' ? window.innerWidth : 1200;
     const winH = typeof window !== 'undefined' ? window.innerHeight : 800;
@@ -816,8 +959,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  <SolarIcon name="rewind-10" weight="LineDuotone" size={18} color="currentColor" />
-                  <span>-10s</span>
+                  <SolarIcon name="rewind-10" weight="LineDuotone" size={20} color="currentColor" />
                 </button>
 
                 <button
@@ -873,8 +1015,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  <span>+30s</span>
-                  <SolarIcon name="forward-30" weight="LineDuotone" size={18} color="currentColor" />
+                  <SolarIcon name="forward-30" weight="LineDuotone" size={20} color="currentColor" />
                 </button>
 
                 <button
@@ -1237,20 +1378,28 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
           <button
             type="button"
             aria-disabled={!track}
+            data-testid="player-bookmark-btn"
             onClick={() => {
               if (!track) return;
-              toggleDislike(track.id);
+              const nowSaved = trackSaveVault.toggle({
+                title: track.title,
+                subtitle: track.reciter?.name || 'Taffarus',
+                thumbnail_url: track.cover_url || track.reciter?.avatar_url || undefined,
+                deep_link: `/track/${encodeURIComponent(track.id)}`,
+                resume_sec: Math.floor((positionMillis || 0) / 1000),
+              });
+              showToast(nowSaved ? 'Saved to library' : 'Removed from saved');
             }}
             className="taffarus-player-icon-btn lawaih-tooltip"
-            data-tooltip={!track ? 'Play a track to use this control' : isDisliked ? 'Remove dislike' : 'Dislike · Less like this'}
+            data-tooltip={!track ? 'Play a track to use this control' : isSavedToVault ? 'Saved in library' : 'Save / Bookmark'}
             data-tooltip-pos="top"
-            aria-label={isDisliked ? 'Remove dislike' : 'Dislike · Less like this'}
-            aria-pressed={isDisliked}
+            aria-label={isSavedToVault ? 'Remove from saved library' : 'Save to library'}
+            aria-pressed={isSavedToVault}
             style={{
               width: 30,
               height: 30,
               borderRadius: '50%',
-              color: isDisliked ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
+              color: isSavedToVault ? '#348888' : LAWAIH_TOKENS.textSubdued,
               opacity: track ? 1 : 0.4,
               display: 'flex',
               alignItems: 'center',
@@ -1258,7 +1407,12 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               cursor: track ? 'pointer' : 'not-allowed',
             }}
           >
-            <SolarIcon name="dislike" weight={isDisliked ? 'BoldDuotone' : 'LineDuotone'} size={17} color="currentColor" />
+            <Ionicons
+              name={isSavedToVault ? 'bookmark' : 'bookmark-outline'}
+              size={17}
+              color="currentColor"
+              aria-hidden={true}
+            />
           </button>
 
           <button
@@ -1304,6 +1458,66 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               color="currentColor"
             />
           </button>
+
+          <div data-lawaih-bar-popover="1" style={{ position: 'relative', flexShrink: 0 }}>
+            <button
+              type="button"
+              disabled={!track}
+              aria-disabled={!track}
+              data-testid="player-sleep-timer-btn"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!track) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                setSleepAnchorRect({ left: rect.left, top: rect.top, width: rect.width });
+                setPlayerMenuCoords(null);
+                setOpenBarPopover((p) => (p === 'sleep' ? null : 'sleep'));
+              }}
+              className="taffarus-player-icon-btn lawaih-tooltip"
+              data-tooltip={
+                !track
+                  ? 'Play a track to use this control'
+                  : sleepCountdownLabel
+                  ? `Sleep timer (${sleepCountdownLabel})`
+                  : 'Sleep timer'
+              }
+              data-tooltip-pos="top"
+              aria-label={
+                sleepCountdownLabel ? `Sleep timer ${sleepCountdownLabel}` : 'Sleep timer'
+              }
+              aria-expanded={openBarPopover === 'sleep'}
+              style={{
+                ...TABULAR_NUMS_STYLE,
+                height: 28,
+                minWidth: 28,
+                padding: sleepCountdownLabel ? '0 8px' : '0 4px',
+                borderRadius: 9999,
+                border: 'none',
+                backgroundColor: hasActiveSleep ? LAWAIH_TOKENS.bgElevated : 'transparent',
+                color: hasActiveSleep ? '#348888' : LAWAIH_TOKENS.textSubdued,
+                opacity: track ? 1 : 0.4,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                fontSize: 11,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                cursor: track ? 'pointer' : 'not-allowed',
+              }}
+            >
+              <Ionicons
+                name={hasActiveSleep ? 'moon' : 'moon-outline'}
+                size={15}
+                color="currentColor"
+                aria-hidden={true}
+              />
+              {sleepCountdownLabel ? <span>{sleepCountdownLabel}</span> : null}
+            </button>
+            {openBarPopover === 'sleep' && track ? renderSleepMenu() : null}
+          </div>
 
           <div data-lawaih-bar-popover="1" style={{ position: 'relative', flexShrink: 0 }}>
             <button

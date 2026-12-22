@@ -133,16 +133,18 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    let enteredNativeFs = false;
     if (el && typeof el.requestFullscreen === 'function' && !document.fullscreenElement) {
-      el.requestFullscreen().catch(() => {
+      el.requestFullscreen().then(() => {
+        enteredNativeFs = true;
+      }).catch(() => {
         // iOS Safari & sandboxed views fall back seamlessly to fixed inset-0 overlay
       });
     }
 
     const onFsChange = () => {
-      // Only exit if user pressed Esc out of native fullscreen that WE entered
-      if (!document.fullscreenElement && active) {
-        // Keep manual exit smooth; don't yank out if requestFullscreen was simply rejected
+      if (enteredNativeFs && !document.fullscreenElement && active) {
+        onExit();
       }
     };
     document.addEventListener('fullscreenchange', onFsChange);
@@ -288,11 +290,12 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
       ref={rootRef}
       data-testid="fullscreen-reader-shell"
       data-paper-theme={paperTheme}
-      dir={readingDirection}
+      dir="ltr"
       onMouseMove={handleMouseMove}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onClick={handleCenterCanvasClick}
+      className="tquran-scroll-lane"
       style={{
         ...(themeVars as React.CSSProperties),
         position: 'fixed',
@@ -365,8 +368,48 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
         </>
       ) : null}
 
-      {/* Main Centered Reading Canvas with Generous Outer Margins (starts at top so scrollable pages never clip) */}
+      {/* Always-accessible subtle floating Exit Full-Screen pill (opacity 0.55 -> 1.0 on hover/tap) */}
+      <button
+        type="button"
+        data-testid="fullscreen-floating-exit-btn"
+        aria-label="Exit full screen (Escape)"
+        title="Exit full screen (Esc)"
+        onClick={(e) => {
+          e.stopPropagation();
+          onExit();
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.opacity = '1';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.opacity = '0.55';
+        }}
+        style={{
+          position: 'fixed',
+          top: 'max(14px, env(safe-area-inset-top))',
+          right: 'max(16px, env(safe-area-inset-right))',
+          width: 36,
+          height: 36,
+          borderRadius: 9999,
+          border: '1px solid var(--paper-border-secondary)',
+          backgroundColor: 'var(--paper-surface-elevated)',
+          color: 'var(--paper-ink)',
+          opacity: 0.55,
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          zIndex: 9998,
+          transition: 'opacity 140ms ease',
+          boxShadow: '0 4px 14px rgba(0,0,0,0.22)',
+        }}
+      >
+        <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>×</span>
+      </button>
+
+      {/* Main Centered Reading Canvas with Generous Outer Margins (dir restored inside so scrollbar stays on right edge!) */}
       <div
+        dir={readingDirection}
         style={{
           width: '100%',
           minHeight: '100dvh',
@@ -383,6 +426,7 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
 
       {/* Auto-Hiding Top Floating Pill */}
       <div
+        dir={readingDirection}
         onMouseEnter={() => {
           hoverPillRef.current = true;
           clearHideTimer();
@@ -573,6 +617,7 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
 
       {/* Auto-Hiding Bottom Floating Pill */}
       <div
+        dir={readingDirection}
         onMouseEnter={() => {
           hoverPillRef.current = true;
           clearHideTimer();

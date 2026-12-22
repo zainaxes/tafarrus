@@ -13,6 +13,7 @@ import { getScholarRoleLabel, resolveScholarRole } from '../../utils/catalogHygi
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 import { StatsForNerdsModal } from '../StatsForNerdsModal';
 import { canDownloadTrack } from '../../utils/trackCapabilities';
+import { adhanAudioGuard } from '../../features/audio/AdhanAudioGuard';
 
 export interface ContextMenuModalProps {
   track: Track | null;
@@ -29,6 +30,7 @@ export interface ContextMenuModalProps {
 
 const SLEEP_OPTIONS: { label: string; value: number | 'end_of_track' | null }[] = [
   { label: 'Off', value: null },
+  { label: '10m', value: 10 },
   { label: '15m', value: 15 },
   { label: '30m', value: 30 },
   { label: '45m', value: 45 },
@@ -80,6 +82,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
   const [abExpanded, setAbExpanded] = useState(false);
   const [includeTimestamp, setIncludeTimestamp] = useState(false);
   const [sleepRemainingSec, setSleepRemainingSec] = useState<number | null>(null);
+  const [autoPauseAdhan, setAutoPauseAdhan] = useState<boolean>(() => adhanAudioGuard.isEnabled());
 
   useEffect(() => {
     setSleepExpanded(false);
@@ -650,6 +653,21 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                 </div>
               );
             })() : null}
+
+            {renderRow(
+              autoPauseAdhan ? 'volume-mute-outline' : 'notifications-off-outline',
+              'Auto-pause on Adhan',
+              () => {
+                const next = !autoPauseAdhan;
+                adhanAudioGuard.setEnabled(next);
+                setAutoPauseAdhan(next);
+                showToast(next ? 'Will pause smoothly on Adhan' : 'Auto-pause on Adhan off');
+              },
+              {
+                active: autoPauseAdhan,
+                rightBadge: autoPauseAdhan ? 'On' : 'Off',
+              }
+            )}
 
             {onOpenFullPlayer
               ? renderRow('expand-outline', 'Expand full player', () => {

@@ -13,6 +13,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GOLDEN_SEED_PACK } from '../data/goldenSeedPack';
+import { vaultStore } from '../../../../features/vault/VaultStore';
 import { OfflineIbadahSearchIndex } from '../search/offlineSearchIndex';
 import {
   createLawaihMushafAdapter,
@@ -638,12 +639,28 @@ export function useIbadahStore(options: UseIbadahStoreOptions = {}): UseIbadahSt
           safeLocalWrite(SAVED_LOCAL_FALLBACK_KEY, next);
         }
         void storage.writeSavedDuaIds?.(next).catch(() => {});
+        if (!isCustomStorage) {
+          if (isNowSaved) {
+            const dua = pack.duas.find((d) => d.id === duaId);
+            vaultStore.upsertVaultItem('dua', duaId, 'bookmark', {
+              title: dua?.title?.en || dua?.title?.ur || duaId,
+              subtitle:
+                [dua?.citation?.sourceBook, dua?.citation?.referenceDetail]
+                  .filter(Boolean)
+                  .join(' · ') || 'Dua & Azkar',
+              excerpt: (dua?.arabic || dua?.translation?.en || dua?.translation?.ur || '').slice(0, 160),
+              deep_link: `/tadabbur/ibadah?dua=${encodeURIComponent(duaId)}`,
+            });
+          } else {
+            vaultStore.removeVaultItem('dua', duaId, 'bookmark');
+          }
+        }
         onSavedDuasSync?.(next, duaId, isNowSaved);
         return next;
       });
       return isNowSaved;
     },
-    [storage, isCustomStorage, onSavedDuasSync]
+    [storage, isCustomStorage, onSavedDuasSync, pack.duas]
   );
 
   const savedDuas = useMemo(() => {

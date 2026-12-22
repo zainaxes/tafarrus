@@ -1,0 +1,175 @@
+/* Dignified Creator & Scholar Archive — Monochrome matte + hover-only thin scrollbar */
+
+.tcreator-tabs {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 1px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tcreator-tabs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.tcreator-tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 10px 2px 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #8E9696;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tcreator-tab[data-active="true"] {
+  color: #E5E5E7;
+  font-weight: 600;
+}
+
+.tcreator-tab[data-active="true"]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: #348888;
+}
+
+.tcreator-clips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+
+.tcreator-clip-card {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #141416;
+  cursor: pointer;
+  padding: 0;
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.tcreator-clip-card-meta {
+  padding: 10px;
+  background: linear-gradient(180deg, rgba(10, 11, 12, 0) 0%, rgba(10, 11, 12, 0.88) 100%);
+  color: #E5E5E7;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.tcreator-series-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tcreator-action-pill {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #1C1D20;
+  color: #E5E5E7;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tcreator-bell-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tcreator-bell-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 170px;
+  background-color: #1C1D20;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 600;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.tcreator-bell-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #E5E5E7;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: start;
+}
+
+.tcreator-bell-opt:hover {
+  background-color: #242528;
+}
+
+[data-theme="light"] .tcreator-tabs {
+  border-bottom-color: rgba(10, 11, 12, 0.1);
+}
+
+[data-theme="light"] .tcreator-tab[data-active="true"] {
+  color: #0A0B0C;
+}
+
+[data-theme="light"] .tcreator-series-card,
+[data-theme="light"] .tcreator-action-pill {
+  background-color: #F4F5F7;
+  border-color: rgba(10, 11, 12, 0.1);
+  color: #0A0B0C;
+}
+
+[data-theme="light"] .tcreator-bell-menu {
+  background-color: #FFFFFF;
+  border-color: rgba(10, 11, 12, 0.12);
+}
+
+[data-theme="light"] .tcreator-bell-opt {
+  color: #0A0B0C;
+}
+
+[data-theme="light"] .tcreator-bell-opt:hover {
+  background-color: #F4F5F7;
+}

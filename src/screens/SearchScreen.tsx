@@ -42,6 +42,8 @@ import { useVoiceSearch } from '../hooks/useVoiceSearch';
 import { InlineErrorRetry } from '../components/InlineErrorRetry';
 import { classifyFetchError, FetchFailure } from '../types/fetchResult';
 import { trackSearchClick } from '../telemetry/playbackTelemetry';
+import { GlobalSearchInstantPanel } from '../features/search/GlobalSearchInstantPanel';
+import { resolveInstantTopHit } from '../features/search/romanUrduAliases';
 
 interface SearchScreenProps {
   query: string;
@@ -1160,7 +1162,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
             </div>
           </section>
           </>
-        ) : loading && totalResults === 0 ? (
+        ) : loading && totalResults === 0 && !resolveInstantTopHit(trimmed) ? (
           /* Loading State: 6 pulsing #242424 skeleton rows — NEVER "0 Results" */
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
@@ -1193,7 +1195,8 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
           tracksStatus !== 'error' &&
           booksStatus !== 'error' &&
           knowledgeStatus !== 'error' &&
-          totalResults === 0 ? (
+          totalResults === 0 &&
+          !resolveInstantTopHit(trimmed) ? (
           /* Genuine Filtered-Empty Search Result (only when all sources finished without error) */
           <InlineErrorRetry
             variant="filtered-empty"
@@ -1209,6 +1212,12 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
         ) : (
           /* Results View */
           <>
+            <GlobalSearchInstantPanel
+              query={trimmed}
+              onSelectQuery={onQueryChange}
+              onNavigate={onNavigate}
+              onListenTopHit={(listenQ) => onQueryChange(listenQ)}
+            />
             {/* Per-Source Status / Partial Failure Recovery Strip */}
             {(booksStatus === 'error' ||
               tracksStatus === 'error' ||

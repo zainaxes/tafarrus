@@ -31,6 +31,11 @@ import {
   searchQuranIndexAndAyahs,
   type QuranAyahSearchHit,
 } from '../phase4FlagshipLogic';
+import { useUnifiedReadingProgress } from '../progress/useUnifiedReadingProgress';
+import { useVaultLibrary } from '../../../features/vault/useVault';
+import { JUZ_NAMES_AR, toEasternIndic } from './MushafPageView';
+import { UI_CHROME_FONT } from './quranTypography';
+import './quranReaderPolish.css';
 
 export interface ClassicalQuranIndexScreenProps {
   onBackToHub: () => void;
@@ -56,6 +61,10 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
   const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
+  const [indexTab, setIndexTab] = useState<'surahs' | 'paras' | 'bookmarks'>('surahs');
+  const { activePosition } = useUnifiedReadingProgress();
+  const vault = useVaultLibrary({ tab: 'tadabbur', tadabburSub: 'ayah' });
+  const quranBookmarks = vault.filteredItems;
 
   // Load all 114 Surahs immediately from local verified metadata
   useEffect(() => {
@@ -217,6 +226,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
     >
       <div
         data-testid="classical-quran-index-frame"
+        className="tquran-scroll-lane"
         dir={dir}
         style={{
           flex: 1,
@@ -226,6 +236,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
           overflowX: 'hidden',
           padding: '16px clamp(16px, 3vw, 28px) 32px',
           boxSizing: 'border-box',
+          fontFamily: UI_CHROME_FONT,
         }}
       >
         <div
@@ -237,6 +248,44 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
             gap: 16,
           }}
         >
+          {/* Silk-Ribbon Resume Bar */}
+          {activePosition && activePosition.module === 'quran' ? (
+            <button
+              type="button"
+              data-testid="quran-index-resume-bar"
+              onClick={() => {
+                const m = /^(\d+):(\d+)$/.exec(String(activePosition.itemId || ''));
+                if (m) onOpenSurah(Number(m[1]), Number(m[2]));
+                else onOpenSurah(1);
+              }}
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                padding: '12px 16px',
+                borderRadius: 12,
+                backgroundColor: 'var(--paper-surface)',
+                border: '1px solid rgba(52, 136, 136, 0.3)',
+                color: 'var(--paper-ink)',
+                cursor: 'pointer',
+                textAlign: 'start',
+                fontFamily: UI_CHROME_FONT,
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: '#348888', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                  {dict.continueReading}
+                </div>
+                <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>
+                  {activePosition.title}{activePosition.subtitle ? ` · ${activePosition.subtitle}` : ''}
+                </div>
+              </div>
+              <span style={{ fontSize: 13, fontWeight: 600, color: '#348888' }}>→</span>
+            </button>
+          ) : null}
+
           <div
             style={{
               display: 'flex',
@@ -258,17 +307,149 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
               {dict.quran}
             </h1>
             <span
+              data-testid="quran-index-dynamic-count"
               style={{
                 fontSize: 13,
                 fontWeight: 600,
                 color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
-              {formatNumber(surahs.length || 114)} {dict.surah}
+              {indexTab === 'paras'
+                ? `${formatNumber(30)} Paras`
+                : indexTab === 'bookmarks'
+                ? `${formatNumber(quranBookmarks.length)} ${quranBookmarks.length === 1 ? 'Bookmark' : 'Bookmarks'}`
+                : `${formatNumber(searchResult.surahMatches.length)} ${searchResult.surahMatches.length === 1 ? 'Surah' : 'Surahs'}`}
             </span>
           </div>
 
-          {loading ? (
+          {/* Clean Underline Tabs: Surahs (114) | Paras (30) | Bookmarks */}
+          <div className="tqindex-tabs" role="tablist" aria-label="Quran index views">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={indexTab === 'surahs'}
+              data-active={indexTab === 'surahs' ? 'true' : 'false'}
+              data-testid="quran-index-tab-surahs"
+              className="tqindex-tab"
+              onClick={() => setIndexTab('surahs')}
+            >
+              Surahs ({formatNumber(surahs.length || 114)})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={indexTab === 'paras'}
+              data-active={indexTab === 'paras' ? 'true' : 'false'}
+              data-testid="quran-index-tab-paras"
+              className="tqindex-tab"
+              onClick={() => setIndexTab('paras')}
+            >
+              Paras ({formatNumber(30)})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={indexTab === 'bookmarks'}
+              data-active={indexTab === 'bookmarks' ? 'true' : 'false'}
+              data-testid="quran-index-tab-bookmarks"
+              className="tqindex-tab"
+              onClick={() => setIndexTab('bookmarks')}
+            >
+              Bookmarks ({formatNumber(quranBookmarks.length)})
+            </button>
+          </div>
+
+          {indexTab === 'paras' ? (
+            <div
+              data-testid="quran-index-paras-grid"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))',
+                gap: 12,
+                width: '100%',
+              }}
+            >
+              {JUZ_NAMES_AR.map((jName, idx) => {
+                const juzNum = idx + 1;
+                const startSurah = surahs.find((s) => s.juz_start === juzNum)?.surah || Math.max(1, Math.min(114, Math.round((juzNum - 1) * 3.8 + 1)));
+                return (
+                  <button
+                    key={juzNum}
+                    type="button"
+                    data-testid={`quran-para-card-${juzNum}`}
+                    className="taffarus-surah-card"
+                    onClick={() => onOpenSurah(startSurah, 1)}
+                    style={{
+                      padding: '14px 16px',
+                      borderRadius: 12,
+                      border: '1px solid rgba(255,255,255,0.08)',
+                      backgroundColor: 'var(--taffarus-bg-editorial, var(--paper-surface))',
+                      color: 'var(--taffarus-text-primary, var(--paper-ink))',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      fontFamily: UI_CHROME_FONT,
+                      textAlign: 'start',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <span style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'var(--taffarus-bg-charcoal, #252525)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                        {formatNumber(juzNum)}
+                      </span>
+                      <div>
+                        <div style={{ fontSize: 14, fontWeight: 600 }}>Para {formatNumber(juzNum)}</div>
+                        <div style={{ fontSize: 12, color: 'var(--paper-ink-muted)' }}>Juz {toEasternIndic(juzNum)}</div>
+                      </div>
+                    </div>
+                    <span dir="rtl" lang="ar" style={{ fontFamily: "'Scheherazade New', 'Amiri Quran', serif", fontSize: 20 }}>
+                      {jName}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : indexTab === 'bookmarks' ? (
+            quranBookmarks.length === 0 ? (
+              <div style={{ padding: '48px 0', textAlign: 'center', color: 'var(--paper-ink-muted)', fontSize: 14 }}>
+                No Quran bookmarks yet
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(280px, 100%), 1fr))', gap: 12 }}>
+                {quranBookmarks.map((bm) => {
+                  const m = /^surah:(\d+):ayah:(\d+)$/.exec(bm.entity_id);
+                  const s = m ? Number(m[1]) : 1;
+                  const a = m ? Number(m[2]) : 1;
+                  return (
+                    <button
+                      key={bm.entity_id}
+                      type="button"
+                      onClick={() => onOpenSurah(s, a)}
+                      style={{
+                        padding: '14px 16px',
+                        borderRadius: 12,
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        backgroundColor: 'var(--paper-surface)',
+                        color: 'var(--paper-ink)',
+                        cursor: 'pointer',
+                        textAlign: 'start',
+                        fontFamily: UI_CHROME_FONT,
+                      }}
+                    >
+                      <div style={{ fontSize: 14, fontWeight: 600 }}>{bm.snapshot.title}</div>
+                      {bm.snapshot.excerpt ? (
+                        <div dir="rtl" lang="ar" style={{ marginTop: 6, fontSize: 18, lineHeight: 1.9, fontFamily: "'Scheherazade New', 'Amiri Quran', serif" }}>
+                          {bm.snapshot.excerpt}
+                        </div>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            )
+          ) : loading ? (
             <div
               style={{
                 padding: '64px 0',
@@ -301,7 +482,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
               data-testid="quran-index-grid"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(295px, 100%), 1fr))',
                 gap: 12,
                 width: '100%',
                 alignContent: 'start',
@@ -492,12 +673,11 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div
                           style={{
-                            fontSize: 14,
+                            fontSize: 14.5,
                             fontWeight: 600,
                             color: 'var(--taffarus-text-heading, var(--paper-ink))',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
+                            lineHeight: 1.3,
+                            whiteSpace: 'normal',
                           }}
                         >
                           {meta.name_en}
@@ -506,9 +686,9 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                           style={{
                             fontSize: 12,
                             color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
+                            lineHeight: 1.35,
+                            whiteSpace: 'normal',
+                            fontVariantNumeric: 'tabular-nums',
                           }}
                         >
                           {formatRevelation(meta.revelation_type)} · {formatNumber(meta.ayah_count)}{' '}

@@ -1,4 +1,5 @@
 import { safeParseJsonArray } from '../../../types/fetchResult';
+import { vaultStore } from '../../../features/vault/VaultStore';
 
 /**
  * Taffarus Tadabbur — 3 Strictly Isolated Saved Vault Stores
@@ -250,6 +251,7 @@ export function createIsolatedVaultStore<T extends VaultItemBase>(params: {
       const exists = current.some((item) => item.id === input.id);
       if (exists) {
         writeItems(current.filter((item) => item.id !== input.id));
+        if (!params.storage) mirrorTadabburRemoveFromVault(vaultType, input.id);
         return false;
       }
       const now = Date.now();
@@ -259,6 +261,7 @@ export function createIsolatedVaultStore<T extends VaultItemBase>(params: {
         updatedAt: typeof input.updatedAt === 'number' ? input.updatedAt : now,
       } as T;
       writeItems([complete, ...current]);
+      if (!params.storage) mirrorTadabburSaveToVault(vaultType, complete);
       return true;
     },
     removeSaved(id: string) {
@@ -266,6 +269,7 @@ export function createIsolatedVaultStore<T extends VaultItemBase>(params: {
       const target = current.find((item) => item.id === id) ?? null;
       if (!target) return null;
       writeItems(current.filter((item) => item.id !== id));
+      if (!params.storage) mirrorTadabburRemoveFromVault(vaultType, id);
       return target;
     },
     restoreSaved(item: T) {
@@ -274,9 +278,11 @@ export function createIsolatedVaultStore<T extends VaultItemBase>(params: {
         writeItems(
           current.map((entry) => (entry.id === item.id ? { ...item, updatedAt: Date.now() } : entry))
         );
+        if (!params.storage) mirrorTadabburSaveToVault(vaultType, item);
         return;
       }
       writeItems([{ ...item, updatedAt: Date.now() }, ...current]);
+      if (!params.storage) mirrorTadabburSaveToVault(vaultType, item);
     },
     async syncWithAdapter(adapter) {
       const targetAdapter = adapter ?? activeSyncAdapter;
@@ -306,6 +312,53 @@ export function createIsolatedVaultStore<T extends VaultItemBase>(params: {
       };
     },
   };
+}
+
+function mirrorTadabburSaveToVault(vaultType: VaultType, item: VaultItemBase): void {
+  try {
+    if (vaultType === 'quran') {
+      const a = item as SavedAyahItem;
+      vaultStore.upsertVaultItem('ayah', a.id, 'bookmark', {
+        title: `${a.surahName} · ${a.surahId}:${a.ayahNumber}`,
+        subtitle: a.translationSnippet ? a.translationSnippet.slice(0, 120) : `Surah ${a.surahId}`,
+        excerpt: (a.arabicSnippet || '').slice(0, 160),
+        deep_link: `/tadabbur/quran/${a.surahId}/${a.ayahNumber}`,
+        page_number: a.pageNumber || undefined,
+      });
+    } else if (vaultType === 'hadith') {
+      const h = item as SavedHadithItem;
+      vaultStore.upsertVaultItem('hadith', h.id, 'bookmark', {
+        title: `${h.bookTitle} ${h.hadithNumber}`.trim(),
+        subtitle: h.grading
+          ? `${h.chapterTitle ? `${h.chapterTitle} · ` : ''}${h.grading}`
+          : h.chapterTitle,
+        excerpt: (h.arabicSnippet || h.translationSnippet || '').slice(0, 160),
+        deep_link: h.hadithNumber
+          ? `/tadabbur/hadith/${encodeURIComponent(h.bookSlug)}/${encodeURIComponent(h.hadithNumber)}`
+          : `/tadabbur/hadith/book/${encodeURIComponent(h.bookSlug)}`,
+      });
+    } else if (vaultType === 'masail') {
+      const m = item as SavedMaslaItem;
+      vaultStore.upsertVaultItem('fiqh', m.id, 'bookmark', {
+        title: m.title,
+        subtitle: m.citationLabel || m.categoryLabel,
+        excerpt: (m.shortAnswer || '').slice(0, 160),
+        deep_link: `/tadabbur/fiqh/${encodeURIComponent(m.categorySlug)}?masla=${encodeURIComponent(m.id)}`,
+        page_number: m.pdfPageIndex || undefined,
+      });
+    }
+  } catch {
+    // never block isolated Tadabbur store
+  }
+}
+
+function mirrorTadabburRemoveFromVault(vaultType: VaultType, id: string): void {
+  try {
+    const entityType = vaultType === 'quran' ? 'ayah' : vaultType === 'hadith' ? 'hadith' : 'fiqh';
+    vaultStore.removeVaultItem(entityType, id, 'bookmark');
+  } catch {
+    // never block isolated Tadabbur store
+  }
 }
 
 export const savedAyahsStore = createIsolatedVaultStore<SavedAyahItem>({

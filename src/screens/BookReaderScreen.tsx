@@ -22,6 +22,7 @@ import { NativePdfView } from '../components/NativePdfView';
 import { normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
 import { LAWAIH_TOKENS, THEME_PALETTES } from '../theme/tokens';
 import { saveUnifiedReadingPosition } from '../modules/tadabbur/progress/unifiedReadingProgress';
+import { vaultStore } from '../features/vault/VaultStore';
 import { ClassicalBookReaderScreen } from '../modules/tadabbur/books/ClassicalBookReaderScreen';
 
 interface BookReaderScreenProps {
@@ -140,6 +141,13 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
       itemId: book.id,
       updatedAt: now,
     });
+    vaultStore.upsertVaultItem('book_page', `${book.id}:last`, 'last_read', {
+      title: displayTitle,
+      subtitle: total ? `Page ${page} / ${total}` : `Page ${page}`,
+      thumbnail_url: book.cover_url || undefined,
+      deep_link: `/book/${encodeURIComponent(book.id)}?page=${page}`,
+      page_number: page,
+    });
   };
 
   const goToPage = (nextPage: number) => {
@@ -156,6 +164,17 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
       : [...bookmarks, currentPage].sort((a, b) => a - b);
     setBookmarks(next);
     persistProgress(currentPage, totalPages, next);
+    if (exists) {
+      vaultStore.removeVaultItem('book_page', `${book.id}:p:${currentPage}`, 'bookmark');
+    } else {
+      vaultStore.upsertVaultItem('book_page', `${book.id}:p:${currentPage}`, 'bookmark', {
+        title: displayTitle,
+        subtitle: `Page ${currentPage}`,
+        thumbnail_url: book.cover_url || undefined,
+        deep_link: `/book/${encodeURIComponent(book.id)}?page=${currentPage}`,
+        page_number: currentPage,
+      });
+    }
     showToast(exists ? `Removed bookmark on page ${currentPage}` : `Bookmarked page ${currentPage}`);
   };
 

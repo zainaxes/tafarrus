@@ -93,6 +93,7 @@ import {
 import { getApiOrigin } from '../platform/detect';
 import { clearCategoryFeedCache } from '../types/categories';
 import { creatorSupabase } from '../services/creatorService';
+import { vaultStore } from '../features/vault/VaultStore';
 import {
   handleAuthSessionTransition,
   registerSessionResetHandler,
@@ -339,8 +340,17 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
   const [reportModalTrack, setReportModalTrack] = useState<Track | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [onboarding, setOnboarding] = useState<OnboardingState>(() => readInitialOnboarding());
-  // Auto-open onboarding cleanly on first visit (web & native) until completed or skipped.
-  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(() => !readInitialOnboarding().completed);
+  // Auto-open onboarding cleanly on first visit until completed or skipped via FirstLaunchOverlay or OnboardingFlow.
+  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.localStorage) {
+      try {
+        if (window.localStorage.getItem('taffarus_onboarding_v1') === 'done') return false;
+      } catch {
+        // ignore storage errors
+      }
+    }
+    return !readInitialOnboarding().completed;
+  });
   const [personalizedFeed, setPersonalizedFeed] = useState<PersonalizedFeedData | null>(null);
   const [activeMood, setActiveMoodState] = useState<MoodSlug>('all');
   const [homeRecFeed, setHomeRecFeed] = useState<DynamicHomeFeedResponse | null>(null);
@@ -615,6 +625,45 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
         else next.delete(key);
         return next;
       });
+      if (entityType === 'track' || entityType === 'book' || entityType === 'clip') {
+        const vaultType = entityType;
+        const rel = bucket === 'liked_track' ? 'like' : 'save';
+        if (res.saved) {
+          const foundTrack =
+            entityType === 'track'
+              ? catalogRef.current?.tracks?.find((t) => t.id === entityId)
+              : undefined;
+          const foundBook =
+            entityType === 'book'
+              ? catalogRef.current?.books?.find((b) => b.id === entityId)
+              : undefined;
+          vaultStore.upsertVaultItem(vaultType, entityId, rel, {
+            title:
+              String(metadata?.title || '') ||
+              foundTrack?.title ||
+              foundBook?.title ||
+              entityId,
+            subtitle:
+              String(metadata?.subtitle || metadata?.reciter_name || '') ||
+              foundTrack?.reciter?.name ||
+              foundBook?.author?.name ||
+              undefined,
+            thumbnail_url:
+              (typeof metadata?.cover_url === 'string' && metadata.cover_url) ||
+              foundTrack?.cover_url ||
+              foundBook?.cover_url ||
+              undefined,
+            deep_link:
+              entityType === 'book'
+                ? `/book/${encodeURIComponent(entityId)}`
+                : entityType === 'clip'
+                ? `/clips/${encodeURIComponent(entityId)}`
+                : `/track/${encodeURIComponent(entityId)}`,
+          });
+        } else {
+          vaultStore.removeVaultItem(vaultType, entityId, rel);
+        }
+      }
       return res.saved;
     },
     [savedCollectionKeys]
@@ -1175,6 +1224,17 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
           source_surface: 'library_like',
         });
         toggleCollectionItem('liked_track', 'track', trackId).catch(() => {});
+        const trackMeta = catalogRef.current?.tracks?.find((t) => t.id === trackId);
+        if (!exists) {
+          vaultStore.upsertVaultItem('track', trackId, 'like', {
+            title: trackMeta ? cleanTrackTitle(trackMeta.title, 'Untitled Recitation') : 'Liked Track',
+            subtitle: trackMeta?.reciter?.name || undefined,
+            thumbnail_url: trackMeta?.cover_url || trackMeta?.reciter?.avatar_url || undefined,
+            deep_link: `/track/${encodeURIComponent(trackId)}`,
+          });
+        } else {
+          vaultStore.removeVaultItem('track', trackId, 'like');
+        }
         showToast(exists ? 'Removed from Liked' : 'Added to Liked');
         return next;
       });

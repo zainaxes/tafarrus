@@ -6,8 +6,15 @@ import { getPlatform, isTauriDesktop } from '../../platform/detect';
 import { useVoiceSearch } from '../../hooks/useVoiceSearch';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 import { ThemeToggle } from './ThemeToggle';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
+const GlobalNotificationBell = lazyWithRetry(() =>
+  import('../../features/notifications/GlobalNotificationBell').then((m) => ({
+    default: m.GlobalNotificationBell,
+  }))
+);
 import { SolarIcon } from '../icons/SolarIcons';
 import { buildCreatorHref } from '../../services/creatorService';
+import { useComfortMode } from '../../features/comfort/ComfortModeProvider';
 
 const LAWAIH_MARK_NATIVE = require('../../assets/images/lawaih-logo.png');
 
@@ -99,6 +106,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
   onSignOut,
   compact = false,
 }) => {
+  const { comfortView, toggleComfortView } = useComfortMode();
   if (Platform.OS !== 'web') return null;
 
   return (
@@ -307,6 +315,37 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
 
               <button
                 type="button"
+                role="menuitemcheckbox"
+                aria-checked={comfortView}
+                data-testid="profile-menu-comfort-view"
+                onClick={() => {
+                  onClose();
+                  toggleComfortView();
+                }}
+                className="encore-sidebar-row"
+                style={{
+                  width: '100%',
+                  padding: '8px 12px',
+                  borderRadius: 4,
+                  border: 'none',
+                  background: 'transparent',
+                  color: comfortView ? '#348888' : ENCORE.textPrimary,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
+              >
+                <Ionicons name="reader-outline" size={17} color={comfortView ? '#348888' : ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>Comfort View</div>
+                <span style={{ fontSize: 11, color: comfortView ? '#348888' : ENCORE.textSecondary }}>
+                  {comfortView ? 'On' : 'Off'}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 role="menuitem"
                 onClick={() => {
                   onClose();
@@ -446,6 +485,37 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                   </div>
                 </button>
               ) : null}
+
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={comfortView}
+                data-testid="profile-menu-comfort-view"
+                onClick={() => {
+                  onClose();
+                  toggleComfortView();
+                }}
+                className="encore-sidebar-row"
+                style={{
+                  width: '100%',
+                  padding: '8px 12px',
+                  borderRadius: 4,
+                  border: 'none',
+                  background: 'transparent',
+                  color: comfortView ? '#348888' : ENCORE.textPrimary,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
+              >
+                <Ionicons name="reader-outline" size={17} color={comfortView ? '#348888' : ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>Comfort View</div>
+                <span style={{ fontSize: 11, color: comfortView ? '#348888' : ENCORE.textSecondary }}>
+                  {comfortView ? 'On' : 'Off'}
+                </span>
+              </button>
 
               <button
                 type="button"
@@ -903,6 +973,37 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
         }}
       >
         <ThemeToggle />
+
+        <React.Suspense
+          fallback={
+            <button
+              type="button"
+              aria-label="Notifications"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 999,
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--taffarus-text-secondary, #8E9696)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <SolarIcon name="bell" weight="LineDuotone" size={18} color="currentColor" />
+            </button>
+          }
+        >
+          <GlobalNotificationBell
+            onNavigate={onNavigate}
+            onOpenSettings={() => {
+              closeProfileMenu();
+              onOpenSettings();
+            }}
+          />
+        </React.Suspense>
 
         {!isInstalled ? (
           <button

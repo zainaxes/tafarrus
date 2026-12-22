@@ -1,0 +1,354 @@
+/* Tadabbur: Quran — Minimal Top Contextual Bar, Custom Dropdowns, Synced Tafseer & Scrollbar Polish */
+
+/* Razor-thin right-edge hover-only scrollbars on Desktop; hidden on Mobile */
+.tquran-scroll-lane {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.tquran-scroll-lane:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+.tquran-scroll-lane::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.tquran-scroll-lane::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tquran-scroll-lane::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+.tquran-scroll-lane:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="light"] .tquran-scroll-lane:hover::-webkit-scrollbar-thumb,
+[data-paper-theme="ivory"] .tquran-scroll-lane:hover::-webkit-scrollbar-thumb {
+  background: rgba(10, 11, 12, 0.18);
+}
+
+@media (max-width: 767px) {
+  .tquran-scroll-lane {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .tquran-scroll-lane::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+/* Minimal Docked Top Contextual Ayah Bar (52px, ZERO overlap over Mushaf text) */
+.tayah-top-bar {
+  width: 100%;
+  min-height: 52px;
+  padding: 6px clamp(10px, 2vw, 18px);
+  background-color: #141416;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #E5E5E7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+  font-family: 'Inter', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', system-ui, sans-serif;
+  animation: tayah-slide-in 150ms ease-out;
+}
+
+@keyframes tayah-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tayah-ref {
+  font-size: 13px;
+  font-weight: 600;
+  color: #E5E5E7;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tayah-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tayah-actions::-webkit-scrollbar {
+  display: none;
+}
+
+.tayah-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #E5E5E7;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.tayah-action-btn:hover {
+  background-color: #1C1D20;
+}
+
+.tayah-action-btn[data-active="true"] {
+  background-color: rgba(52, 136, 136, 0.16);
+  border-color: rgba(52, 136, 136, 0.4);
+  color: #348888;
+}
+
+/* Single-Line Docked Word Meaning Strip (directly underneath Top Contextual Bar) */
+.tayah-meaning-strip {
+  width: 100%;
+  padding: 8px clamp(12px, 2vw, 18px);
+  background-color: #1C1D20;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #E5E5E7;
+  box-sizing: border-box;
+  animation: tayah-slide-in 150ms ease-out;
+}
+
+/* Custom Monochrome Dropdown (Zero native OS <select>) */
+.tm-select-wrap {
+  position: relative;
+  display: inline-flex;
+  font-family: 'Inter', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', system-ui, sans-serif;
+}
+
+.tm-select-trigger {
+  height: 30px;
+  max-width: 240px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: #141416;
+  color: #E5E5E7;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tm-select-trigger:hover {
+  background-color: #1C1D20;
+}
+
+.tm-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 220px;
+  max-width: min(320px, 90vw);
+  max-height: 280px;
+  overflow-y: auto;
+  background-color: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  z-index: 9995;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: thin;
+}
+
+.tm-select-option {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #E5E5E7;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: 'Inter', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: start;
+}
+
+.tm-select-option:hover {
+  background-color: #1C1D20;
+}
+
+.tm-select-option[data-selected="true"] {
+  background-color: rgba(52, 136, 136, 0.14);
+  color: #FFFFFF;
+}
+
+/* Desktop Synced Right-Hand Tafseer Sidebar (360–420px) */
+.tquran-body-split {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.tquran-tafseer-sidebar {
+  width: clamp(360px, 32vw, 420px);
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  background-color: #141416;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 18px 40px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: 'Inter', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', system-ui, sans-serif;
+}
+
+@media (max-width: 1023px) {
+  .tquran-tafseer-sidebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(56dvh, 460px);
+    z-index: 950;
+    border-inline-start: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Quran Index Underline Tabs (Surahs | Paras | Bookmarks) */
+.tqindex-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 1px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tqindex-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tqindex-tab {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 8px 2px 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #8E9696;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tqindex-tab[data-active="true"] {
+  color: #E5E5E7;
+  font-weight: 600;
+}
+
+.tqindex-tab[data-active="true"]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: #348888;
+}
+
+/* Light Paper Theme Overrides */
+[data-paper-theme="ivory"] .tayah-top-bar,
+[data-paper-theme="ivory"] .tayah-meaning-strip,
+[data-paper-theme="ivory"] .tm-select-trigger,
+[data-paper-theme="ivory"] .tm-select-menu,
+[data-paper-theme="ivory"] .tquran-tafseer-sidebar {
+  background-color: #F7F5F0;
+  color: #1A1916;
+  border-color: rgba(26, 25, 22, 0.12);
+}
+
+[data-paper-theme="ivory"] .tayah-ref,
+[data-paper-theme="ivory"] .tayah-action-btn,
+[data-paper-theme="ivory"] .tm-select-option {
+  color: #1A1916;
+}
+
+[data-paper-theme="ivory"] .tayah-action-btn:hover,
+[data-paper-theme="ivory"] .tm-select-option:hover,
+[data-paper-theme="ivory"] .tm-select-trigger:hover {
+  background-color: rgba(26, 25, 22, 0.06);
+}
+[data-theme="light"] .tqindex-tabs {
+  border-bottom-color: rgba(10, 11, 12, 0.1);
+}
+[data-theme="light"] .tqindex-tab[data-active="true"] {
+  color: #0A0B0C;
+}
+
+/* Warm Sepia Paper Theme Parity */
+[data-paper-theme="sepia"] .tayah-top-bar,
+[data-paper-theme="sepia"] .tayah-meaning-strip,
+[data-paper-theme="sepia"] .tm-select-trigger,
+[data-paper-theme="sepia"] .tm-select-menu,
+[data-paper-theme="sepia"] .tquran-tafseer-sidebar {
+  background-color: #EFE5CE;
+  color: #2C2217;
+  border-color: rgba(44, 34, 23, 0.14);
+}
+[data-paper-theme="sepia"] .tayah-ref,
+[data-paper-theme="sepia"] .tayah-action-btn,
+[data-paper-theme="sepia"] .tm-select-option {
+  color: #2C2217;
+}
+[data-paper-theme="sepia"] .tayah-action-btn:hover,
+[data-paper-theme="sepia"] .tm-select-option:hover,
+[data-paper-theme="sepia"] .tm-select-trigger:hover {
+  background-color: rgba(44, 34, 23, 0.08);
+}

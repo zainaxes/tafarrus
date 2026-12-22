@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, Text, View } from 'react-native';
 import { getApiOrigin } from '../platform/detect';
+import { vaultStore } from '../features/vault/VaultStore';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { SolarIcon } from '../components/icons/SolarIcons';
 import { formatMinimalTitle, ONE_LINE_STYLE } from '../utils/minimalDisplay';
@@ -273,6 +274,15 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
     void fetchPosts();
   }, [fetchPosts]);
 
+  // Honor ?post=<id> deep-link from Universal Vault to open poster lightbox directly
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || posts.length === 0) return;
+    const targetId = new URLSearchParams(window.location.search).get('post');
+    if (!targetId) return;
+    const idx = posts.findIndex((p) => p.id === targetId);
+    if (idx >= 0) setActiveIndex(idx);
+  }, [posts]);
+
   // Only show populated child categories cleanly
   const visibleChildCategories = useMemo(() => {
     if (selectedGroup === 'All' || selectedGroup === 'Saved') return [];
@@ -354,35 +364,54 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
 
   const toggleSave = useCallback(
     (postId: string) => {
+      const postMeta = posts.find((p) => p.id === postId);
       setSavedIds((prev) => {
         const next = new Set(prev);
         if (next.has(postId)) {
           next.delete(postId);
+          vaultStore.removeVaultItem('poster', postId, 'save');
           showToast('Removed from saved');
         } else {
           next.add(postId);
+          vaultStore.upsertVaultItem('poster', postId, 'save', {
+            title: postMeta?.title || 'Saved Poster',
+            subtitle: postMeta?.category_name || postMeta?.group_name || 'Social Corner',
+            thumbnail_url: postMeta?.image_url ? resolveMediaUrl(postMeta.image_url) : undefined,
+            deep_link: `/social-corner?post=${encodeURIComponent(postId)}`,
+          });
           showToast('Saved');
         }
         writeIdSet(SAVED_STORAGE_KEY, next);
         return next;
       });
     },
-    [showToast]
+    [posts, showToast]
   );
 
   const toggleLike = useCallback(
     (postId: string) => {
       const alreadyLiked = likedIds.has(postId);
+      const postMeta = posts.find((p) => p.id === postId);
       setLikedIds((prev) => {
         const next = new Set(prev);
-        if (alreadyLiked) next.delete(postId);
-        else next.add(postId);
+        if (alreadyLiked) {
+          next.delete(postId);
+          vaultStore.removeVaultItem('poster', postId, 'like');
+        } else {
+          next.add(postId);
+          vaultStore.upsertVaultItem('poster', postId, 'like', {
+            title: postMeta?.title || 'Liked Poster',
+            subtitle: postMeta?.category_name || postMeta?.group_name || 'Social Corner',
+            thumbnail_url: postMeta?.image_url ? resolveMediaUrl(postMeta.image_url) : undefined,
+            deep_link: `/social-corner?post=${encodeURIComponent(postId)}`,
+          });
+        }
         writeIdSet(LIKED_STORAGE_KEY, next);
         return next;
       });
       void recordMetric(postId, alreadyLiked ? 'unlike' : 'like');
     },
-    [likedIds, recordMetric]
+    [likedIds, posts, recordMetric]
   );
 
   const fetchPosterBlob = useCallback(async (post: SocialPost): Promise<Blob | null> => {

@@ -31,6 +31,10 @@ import { recordMeasuredPlayback } from '../utils/measuredListeningStats';
 import { playbackTelemetry } from '../telemetry/playbackTelemetry';
 import { playbackResume } from '../telemetry/playbackResume';
 import { claimAudioFocus, releaseAudioFocus } from './audioFocus';
+import { playbackSpeedMemory } from '../features/audio/PlaybackSpeedMemory';
+import { adhanAudioGuard, matchDueAdhan } from '../features/audio/AdhanAudioGuard';
+import { sleepTimerEngine, type SleepTimerOption } from '../features/audio/SleepTimerEngine';
+import type { PrayerKey } from '../features/notifications/types';
 
 const PLAYER_STATE_STORAGE_KEY = 'lawaih_player_state_v1';
 const VOLUME_STORAGE_KEY = 'taffarus_volume_v1';
@@ -191,7 +195,172 @@ class MediaEngine {
     this.hydrateRecentlyPlayedHistory();
     this.hydratePersistedWebSession();
     this.attachWebLifecyclePersistence();
+    this.bindSleepTimerEngine();
     this.startAdhanWatcher();
+  }
+
+  private bindSleepTimerEngine() {
+    sleepTimerEngine.bind({
+      getVolume: () => (this.state.isMuted ? 0 : this.state.volume),
+      getPositionSec: () => Math.max(0, this.getPreciseCurrentTimeSec()),
+      setVolume: (vol) => {
+        this.applyRawHardwareVolume(vol, vol <= 0.0001 && this.state.isMuted);
+      },
+      restoreVolume: (targetVol) => {
+        const restoreTo = Math.max(0, Math.min(1, targetVol > 0 ? targetVol : this.state.volume));
+        if (!this.state.isMuted) {
+          this.applyRawHardwareVolume(restoreTo, false);
+        }
+      },
+      seekToSec: async (sec) => {
+        await this.seekTo(Math.max(0, sec) * 1000);
+      },
+      pausePlayback: async () => {
+        await this.pause();
+      },
+      persistResumeSec: async (safeResumeSec) => {
+        const track = this.state.currentTrack;
+        if (!track || track.is_live_stream) return;
+        const durSec = this.state.durationMillis > 0 ? this.state.durationMillis / 1000 : track.duration_sec || 0;
+        void playbackResume.saveProgress(track.id, safeResumeSec, durSec, { immediate: true });
+        void savePlaybackResumeState({
+          trackId: track.id,
+          positionMillis: Math.round(safeResumeSec * 1000),
+          queueTrackIds: this.state.queue.map((t) => t.id),
+        });
+        try {
+          const { vaultStore } = await import('../features/vault/VaultStore');
+          vaultStore.upsertVaultItem('track', track.id, 'last_read', {
+            title: track.title,
+            subtitle: track.reciter?.name || 'Taffarus',
+            thumbnail_url: track.cover_url || track.reciter?.avatar_url || undefined,
+            deep_link: `/track/${encodeURIComponent(track.id)}`,
+            resume_sec: Math.round(safeResumeSec),
+          });
+        } catch {
+          // ignore vault persistence error during headless teardown
+        }
+      },
+      onStateChange: (snap) => {
+        this.emit({
+          sleepTimerEndsAt: snap.endsAt,
+          sleepTimerEndOfTrack: snap.endOfTrack,
+        });
+      },
+    });
+  }
+
+  private applyRawHardwareVolume(vol: number, isMuted: boolean) {
+    const clamped = Math.max(0, Math.min(1, vol));
+    if (Platform.OS === 'web') {
+      if (this.webAudio) {
+        this.webAudio.volume = isMuted ? 0 : clamped;
+        this.webAudio.muted = isMuted;
+      }
+      if (this.webVideo) {
+        this.webVideo.volume = isMuted ? 0 : clamped;
+        this.webVideo.muted = isMuted;
+      }
+      return;
+    }
+    if (this.nativeSound) {
+      try {
+        (this.nativeSound as AudioPlayer & { volume?: number }).volume = isMuted ? 0 : clamped;
+      } catch {
+        // ignore if unsupported
+      }
+    }
+    if (this.nativeVideoPlayer) {
+      try {
+        (this.nativeVideoPlayer as VideoPlayer & { volume?: number }).volume = isMuted ? 0 : clamped;
+      } catch {
+        // ignore if unsupported
+      }
+    }
+  }
+
+  public getAutoPauseOnAdhan(): boolean {
+    return adhanAudioGuard.isEnabled();
+  }
+
+  public setAutoPauseOnAdhan(enabled: boolean): void {
+    adhanAudioGuard.setEnabled(enabled);
+  }
+
+  public async checkAdhanGuardNow(nowOverride?: Date): Promise<void> {
+    if (!this.state.isPlaying || !adhanAudioGuard.isEnabled()) return;
+    try {
+      const settings = await getSalahSettings();
+      if (settings.autoPauseOnAdhan === false) return;
+
+      let prayerTimes: Partial<Record<PrayerKey, Date>> | null = null;
+      const now = nowOverride || new Date();
+
+      try {
+        let notifLat: number | null = null;
+        let notifLon: number | null = null;
+        let notifMethod = 'Karachi';
+        let notifMadhab = 'Hanafi';
+        if (typeof window !== 'undefined' && window.localStorage) {
+          const raw = window.localStorage.getItem('taffarus_notif_prefs_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Number.isFinite(parsed?.latitude) && Number.isFinite(parsed?.longitude)) {
+              notifLat = Number(parsed.latitude);
+              notifLon = Number(parsed.longitude);
+              notifMethod = parsed.calc_method || 'Karachi';
+              notifMadhab = parsed.madhab === 'Shafi' ? 'Shafi' : 'Hanafi';
+            }
+          }
+        }
+        if (notifLat !== null && notifLon !== null) {
+          const { computePrayerTimesForDate } = await import('../features/notifications/PrayerHijriEngine');
+          prayerTimes = computePrayerTimesForDate(now, {
+            latitude: notifLat,
+            longitude: notifLon,
+            calc_method: notifMethod as any,
+            madhab: notifMadhab as any,
+          });
+        }
+      } catch {
+        // fall through to salahService
+      }
+
+      if (!prayerTimes) {
+        const { computeSalahSchedule } = await import('./salahService');
+        const schedule = computeSalahSchedule(settings);
+        if (schedule) {
+          prayerTimes = {
+            fajr: schedule.fajr,
+            dhuhr: schedule.dhuhr,
+            asr: schedule.asr,
+            maghrib: schedule.maghrib,
+            isha: schedule.isha,
+          };
+        }
+      }
+      if (!prayerTimes) return;
+
+      const match = matchDueAdhan(now, prayerTimes);
+      if (!match || this.lastAdhanPausedMinute === match.minuteKey) return;
+      this.lastAdhanPausedMinute = match.minuteKey;
+
+      adhanAudioGuard.triggerAdhanPause({
+        match,
+        isPlaying: this.state.isPlaying,
+        fromVolume: this.state.isMuted ? 0 : this.state.volume,
+        cancelSleepTimer: () => sleepTimerEngine.cancel(),
+        setVolume: (vol) => this.applyRawHardwareVolume(vol, vol <= 0.0001 && this.state.isMuted),
+        pausePlayback: () => this.pause(),
+        restoreVolume: (vol) => {
+          if (!this.state.isMuted) {
+            this.applyRawHardwareVolume(vol > 0 ? vol : this.state.volume, false);
+          }
+        },
+      });
+    } catch {
+      // ignore unavailable prayer schedule
+    }
   }
 
   private hydrateRecentlyPlayedHistory() {
@@ -610,25 +779,16 @@ class MediaEngine {
 
   private startAdhanWatcher() {
     if (this.adhanCheckTimer) clearInterval(this.adhanCheckTimer);
-    this.adhanCheckTimer = setInterval(async () => {
-      if (!this.state.isPlaying) return;
-      try {
-        const settings = await getSalahSettings();
-        if (!settings.autoPauseOnAdhan) return;
-        const { computeSalahSchedule, isAdhanMinuteNow } = await import('./salahService');
-        const schedule = computeSalahSchedule(settings);
-        const adhanName = isAdhanMinuteNow(schedule);
-        const key = adhanName
-          ? `${new Date().toISOString().slice(0, 16)}-${adhanName}`
-          : null;
-        if (key && this.lastAdhanPausedMinute !== key) {
-          this.lastAdhanPausedMinute = key;
-          await this.pause();
+    this.adhanCheckTimer = setInterval(() => {
+      void this.checkAdhanGuardNow();
+    }, 5000);
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          void this.checkAdhanGuardNow();
         }
-      } catch {
-        // ignore
-      }
-    }, 15000);
+      });
+    }
   }
 
   public subscribe(listener: Listener): () => void {
@@ -1239,11 +1399,17 @@ class MediaEngine {
     await this.unloadCurrent();
     if (seq !== this.playSeq) return;
 
+    // Speed Isolation: apply category bucket speed BEFORE first frame plays
+    const bucketRate = track.is_live_stream
+      ? 1.0
+      : playbackSpeedMemory.getSpeedForTrack(track);
+
     this.emit({
       currentTrack: track,
       queue: nextQueue,
       queueIndex: nextIndex,
       mode: targetMode,
+      playbackRate: bucketRate,
       isBuffering: autoPlay,
       isPlaying: false,
       positionMillis: startPositionMillis,
@@ -1852,7 +2018,7 @@ class MediaEngine {
         );
       }
     }
-    if (this.state.sleepTimerEndOfTrack) {
+    if (sleepTimerEngine.handleNaturalTrackEnd() || this.state.sleepTimerEndOfTrack) {
       this.setSleepTimer(null);
       this.emit({ isPlaying: false });
       return;
@@ -1874,6 +2040,7 @@ class MediaEngine {
   }
 
   public async play() {
+    adhanAudioGuard.cancelActiveFade();
     this.takeFocus();
     this.wantsWebPlayback = true;
     if (Platform.OS === 'web') {
@@ -2042,16 +2209,17 @@ class MediaEngine {
 
   public async setPlaybackRate(rate: number) {
     if (!this.state.currentTrack || this.state.currentTrack.is_live_stream) return;
-    this.emit({ playbackRate: rate });
+    const applied = playbackSpeedMemory.setSpeedForTrack(this.state.currentTrack, rate);
+    this.emit({ playbackRate: applied });
     this.persistResumeIfNeeded(true);
     if (Platform.OS === 'web') {
-      if (this.webAudio) this.webAudio.playbackRate = rate;
-      if (this.webVideo) this.webVideo.playbackRate = rate;
+      if (this.webAudio) this.webAudio.playbackRate = applied;
+      if (this.webVideo) this.webVideo.playbackRate = applied;
       return;
     }
     if (this.state.mode === 'video' && this.nativeVideoPlayer) {
       try {
-        this.nativeVideoPlayer.playbackRate = rate;
+        this.nativeVideoPlayer.playbackRate = applied;
       } catch {
         // ignore
       }
@@ -2059,7 +2227,7 @@ class MediaEngine {
     }
     if (this.nativeSound) {
       try {
-        this.nativeSound.setPlaybackRate(rate);
+        this.nativeSound.setPlaybackRate(applied);
       } catch {
         // ignore
       }
@@ -2072,21 +2240,7 @@ class MediaEngine {
       clearTimeout(this.sleepTimeoutId);
       this.sleepTimeoutId = null;
     }
-    if (option === null) {
-      this.emit({ sleepTimerEndsAt: null, sleepTimerEndOfTrack: false });
-      return;
-    }
-    if (option === 'end_of_track') {
-      this.emit({ sleepTimerEndsAt: null, sleepTimerEndOfTrack: true });
-      return;
-    }
-    const ms = option * 60 * 1000;
-    const endsAt = Date.now() + ms;
-    this.emit({ sleepTimerEndsAt: endsAt, sleepTimerEndOfTrack: false });
-    this.sleepTimeoutId = setTimeout(() => {
-      this.setSleepTimer(null);
-      this.pause();
-    }, ms);
+    sleepTimerEngine.armMinutes(option as SleepTimerOption);
   }
 
   public setLoopPointA() {

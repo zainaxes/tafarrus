@@ -28,6 +28,7 @@ import { useUnifiedReadingProgress } from '../progress/useUnifiedReadingProgress
 import type { TadabburColorScheme } from '../tadabburState';
 import { TadabburBookCover, type TadabburBookId } from './TadabburBookCover';
 import { SolarIcon } from '../../../components/icons/SolarIcons';
+import { getSurahNameMetadata } from '../quran/data/surahNamesTable';
 
 export interface TadabburHubScreenProps {
   theme: TadabburColorScheme;
@@ -188,7 +189,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
       );
       return {
         hasLiveTime: true,
-        text: `${localizedPrayer} · ${compactCountdown}`,
+        text: isRtl ? `${localizedPrayer}  |  ${compactCountdown}` : `${localizedPrayer} · ${compactCountdown}`,
       };
     } catch {
       return {
@@ -196,7 +197,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
         text: dict.setLocationForPrayerTimes,
       };
     }
-  }, [salahState, clockTick, dict, language, formatNumber]);
+  }, [salahState, clockTick, dict, language, isRtl, formatNumber]);
 
   const handleOpenSalahTools = () => {
     if (onOpenCompanionTools) {
@@ -291,13 +292,26 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
       }[activePosition.module]
     : '';
 
-  const formattedContinueSubtitle = activePosition
-    ? formatNumber(
-        activePosition.subtitle
-          ? `${activePosition.title} · ${activePosition.subtitle}`
-          : activePosition.title
-      )
-    : '';
+  const formattedContinueSubtitle = useMemo(() => {
+    if (!activePosition) return '';
+    if (isRtl && activePosition.module === 'quran') {
+      const m = /^(\d+):/.exec(String(activePosition.itemId || ''));
+      const sNum = m ? Number(m[1]) : 0;
+      const found = sNum ? getSurahNameMetadata(sNum) : null;
+      const cleanAr = found ? found.nameArabic.replace(/^س\p{M}*و\p{M}*ر\p{M}*ة\p{M}*\s+/u, '').trim() : '';
+      const surahLabel = cleanAr
+        ? `${language === 'ur' ? 'سورۃ ' : 'سورة '}${cleanAr}`
+        : activePosition.title;
+      const pgNum = activePosition.pageNumber || 1;
+      const pageLabel = language === 'ur' ? `صفحہ ${formatNumber(pgNum)}` : `صفحة ${formatNumber(pgNum)}`;
+      return `${surahLabel}  |  ${pageLabel}`;
+    }
+    return formatNumber(
+      activePosition.subtitle
+        ? `${activePosition.title} · ${activePosition.subtitle}`
+        : activePosition.title
+    );
+  }, [activePosition, isRtl, language, formatNumber]);
 
   return (
     <div

@@ -20,9 +20,10 @@
 import React from 'react';
 import type { AyahRecord } from '../types';
 import { BISMILLAH_UTHMANI } from '../realCorpusService';
+import { QURAN_MUSHAF_FONT, UI_CHROME_FONT, normalizeQuranMarks } from './quranTypography';
+import './quranReaderPolish.css';
 
-export const INDOPAK_QURAN_FONT =
-  "'NooreHuda', 'PDMS Saleem QuranFont', 'Al-Mushaf', 'IndoPak', 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif";
+export const INDOPAK_QURAN_FONT = QURAN_MUSHAF_FONT;
 
 export const JUZ_NAMES_AR: readonly string[] = [
   'الم',
@@ -240,7 +241,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           paddingBottom: 6,
           flexShrink: 0,
           color: 'var(--paper-ink)',
-          fontFamily: INDOPAK_QURAN_FONT,
+          fontFamily: UI_CHROME_FONT,
         }}
       >
         <div
@@ -309,15 +310,16 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         <span aria-hidden="true" style={cornerSquareStyle('bottom', 'left')} />
         <span aria-hidden="true" style={cornerSquareStyle('bottom', 'right')} />
 
-        {/* Inner 1px Border & Safe Reading Field */}
+        {/* Inner 1px Border & Safe Reading Field (+8px horizontal padding so Ruku ع never touches border) */}
         <div
+          className="tquran-scroll-lane"
           style={{
             flex: naturalHeight ? '0 0 auto' : 1,
             minHeight: naturalHeight ? undefined : 0,
             width: '100%',
             boxSizing: 'border-box',
             border: '1px solid var(--paper-border-secondary)',
-            padding: 'clamp(10px, 2vw, 18px) clamp(12px, 2.5vw, 22px)',
+            padding: 'clamp(12px, 2vw, 20px) clamp(20px, 3.2vw, 30px) clamp(18px, 2.6vw, 26px)',
             overflowY: naturalHeight ? 'visible' : 'auto',
             overflowX: 'hidden',
             display: 'flex',
@@ -468,7 +470,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                       style={word.id === activeWordId ? {
                         background: 'var(--paper-ink)', color: 'var(--paper-bg)', borderRadius: 3,
                       } : undefined}>
-                      {word.waqf_before}{word.text_uthmani}{word.waqf_after}
+                      {normalizeQuranMarks(word.waqf_before)}{normalizeQuranMarks(word.text_uthmani)}{normalizeQuranMarks(word.waqf_after)}
                     </span>
                   );
                   return (
@@ -508,9 +510,9 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                       ) : null}
                       {words ? words.slice(0, -1).map(word => (
                         <React.Fragment key={word.id}>{renderWord(word)}{' '}</React.Fragment>
-                      )) : seg.text.slice(0, lastWordStart)}
+                      )) : normalizeQuranMarks(seg.text.slice(0, lastWordStart))}
                       <span style={{ whiteSpace: 'nowrap' }} data-mushaf-ending="">
-                        {words ? renderWord(words[words.length - 1]) : seg.text.slice(lastWordStart)}
+                        {words ? renderWord(words[words.length - 1]) : normalizeQuranMarks(seg.text.slice(lastWordStart))}
                         {seg.isFinalPart && (
                           <>
                             {'\u00A0'}
@@ -560,7 +562,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           fontSize: 13,
           fontWeight: 600,
           color: 'var(--paper-ink-muted)',
-          fontFamily: INDOPAK_QURAN_FONT,
+          fontFamily: UI_CHROME_FONT,
           flexShrink: 0,
         }}
       >

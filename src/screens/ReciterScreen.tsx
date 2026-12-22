@@ -47,6 +47,9 @@ import {
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { InlineErrorRetry } from '../components/InlineErrorRetry';
 import { classifyFetchError, FetchFailure } from '../types/fetchResult';
+import { CreatorBellButton } from '../features/creator/CreatorBellButton';
+import { offlineShield, formatBytesCompact } from '../features/offline/OfflineShield';
+import '../features/creator/creatorArchive.css';
 
 interface ReciterScreenProps {
   reciterSlug: string;
@@ -54,7 +57,7 @@ interface ReciterScreenProps {
   onOpenMenu: (track: Track, coords?: { x: number; y: number }) => void;
 }
 
-type ScholarTab = 'popular' | 'releases' | 'books' | 'about';
+type ScholarTab = 'popular' | 'audio' | 'clips' | 'releases' | 'books' | 'about';
 
 export const ReciterScreen: React.FC<ReciterScreenProps> = ({
   reciterSlug,
@@ -86,6 +89,21 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
   const [hasMoreTracks, setHasMoreTracks] = useState(false);
   const [loadingMoreTracks, setLoadingMoreTracks] = useState(false);
   const [tracksOffset, setTracksOffset] = useState(0);
+  useEffect(() => {
+    if (!reciterSlug.trim() || Platform.OS !== 'web') return;
+    let active = true;
+    fetch(`/api/clips/feed?creator_id=${encodeURIComponent(reciterSlug)}&limit=12`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: any) => {
+        if (!active || !data) return;
+        const rows = Array.isArray(data.clips) ? data.clips : Array.isArray(data.items) ? data.items : [];
+        setCreatorClips(rows.slice(0, 18));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [reciterSlug]);
   const [reciterLoadError, setReciterLoadError] = useState<FetchFailure | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [remoteReciter, setRemoteReciter] = useState<Reciter | null>(null);
@@ -98,6 +116,8 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
   const [banReportSubmitting, setBanReportSubmitting] = useState(false);
   const [banReportSubmitted, setBanReportSubmitted] = useState(false);
   const [banReportError, setBanReportError] = useState<string | null>(null);
+  const [creatorClips, setCreatorClips] = useState<Array<{ id: string; title: string; part_number?: number }>>([]);
+  const [savingSeriesSlug, setSavingSeriesSlug] = useState<string | null>(null);
 
   useEffect(() => {
     setTab('popular');
@@ -826,7 +846,17 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
 
             <div
               style={{
-                marginTop: 12,
+                marginTop: 4,
+                color: LAWAIH_TOKENS.textSecondary,
+                fontSize: 13.5,
+                fontWeight: 500,
+              }}
+            >
+              @{reciter.slug || reciterSlug}
+            </div>
+            <div
+              style={{
+                marginTop: 10,
                 color: LAWAIH_TOKENS.textSecondary,
                 fontSize: 14,
                 fontWeight: 500,
@@ -836,25 +866,11 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               {(() => {
                 const sunniSuffix = reciter.is_verified_sunni === true ? ' · Verified Ahl-us-Sunnah' : '';
                 const effectiveTotal = Math.max(tracks.length, exactTrackCount ?? 0);
-                if (effectiveTotal === 0) {
-                  if (scholarBooks.length > 0) {
-                    return `${scholarBooks.length} ${scholarBooks.length === 1 ? 'book' : 'books'}${sunniSuffix}`;
-                  }
-                  return reciter.is_verified_sunni === true ? 'Verified Ahl-us-Sunnah' : 'Creator';
-                }
-                const knownDurTracks = tracks.filter((t) => (t.duration_sec || 0) > 0);
-                const hasAllTracksLoaded = effectiveTotal <= tracks.length;
-                const hasReliableTotal =
-                  hasAllTracksLoaded &&
-                  tracks.length > 0 &&
-                  knownDurTracks.length / tracks.length >= 0.8;
-                const totalSec = hasReliableTotal
-                  ? knownDurTracks.reduce((sum, t) => sum + (t.duration_sec || 0), 0)
-                  : 0;
-                if (hasReliableTotal && totalSec > 0) {
-                  return `${formatCollectionDuration(effectiveTotal, totalSec)}${sunniSuffix}`;
-                }
-                return `${effectiveTotal.toLocaleString()} ${effectiveTotal === 1 ? 'track' : 'tracks'}${sunniSuffix}`;
+                const parts: string[] = [];
+                if (effectiveTotal > 0) parts.push(`${effectiveTotal.toLocaleString()} ${effectiveTotal === 1 ? 'Recitation' : 'Recitations'}`);
+                if (collections.length > 0) parts.push(`${collections.length} Series`);
+                if (scholarBooks.length > 0) parts.push(`${scholarBooks.length} ${scholarBooks.length === 1 ? 'Book' : 'Books'}`);
+                return parts.length > 0 ? `${parts.join(' · ')}${sunniSuffix}` : (reciter.is_verified_sunni === true ? 'Verified Ahl-us-Sunnah' : 'Archive');
               })()}
             </div>
           </div>
@@ -932,6 +948,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
 
           <button
             type="button"
+            data-testid="creator-follow-btn"
             onClick={() => toggleFollowScholar(reciter.id)}
             style={{
               height: 36,
@@ -947,6 +964,22 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
           >
             {isFollowing ? 'Following' : 'Follow'}
           </button>
+
+          {isFollowing ? (
+            <CreatorBellButton
+              creatorId={reciter.id}
+              creatorName={reciter.name}
+              onChange={(m) =>
+                showToast(
+                  m === 'all'
+                    ? 'All uploads from this creator'
+                    : m === 'off'
+                    ? 'Muted notifications for this creator'
+                    : 'Important updates only'
+                )
+              }
+            />
+          ) : null}
 
           <button
             type="button"
@@ -967,47 +1000,42 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
           </button>
         </div>
 
-        {/* Works Tabs */}
+        {/* Dignified Monochrome Underline Tabs */}
         <div
           style={{
             padding: isDesktop ? '4px 24px 16px' : '4px 16px 12px',
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: 8,
           }}
         >
-          {(
-            [
-              { key: 'popular', label: 'Popular' },
-              { key: 'releases', label: `All releases (${collections.length})` },
-              ...(scholarBooks.length > 0
-                ? [{ key: 'books' as ScholarTab, label: `Books (${scholarBooks.length})` }]
-                : []),
-              { key: 'about', label: 'About' },
-            ] as Array<{ key: ScholarTab; label: string }>
-          ).map((t) => {
-            const active = tab === t.key;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                style={{
-                  height: 32,
-                  padding: '0 14px',
-                  borderRadius: 9999,
-                  border: 'none',
-                  backgroundColor: active ? ENCORE.textPrimary : ENCORE.bgChip,
-                  color: active ? ENCORE.bgBlack : ENCORE.textPrimary,
-                  fontSize: 13,
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
-              >
-                {t.label}
-              </button>
-            );
-          })}
+          <div className="tcreator-tabs" role="tablist" aria-label="Creator archive sections">
+            {(
+              [
+                { key: 'popular', label: 'Overview' },
+                { key: 'audio', label: `Audio (${tracks.length})` },
+                { key: 'clips', label: `Clips (${creatorClips.length})` },
+                { key: 'releases', label: `Series (${collections.length})` },
+                ...(scholarBooks.length > 0
+                  ? [{ key: 'books' as ScholarTab, label: `Books (${scholarBooks.length})` }]
+                  : []),
+                { key: 'about', label: 'About' },
+              ] as Array<{ key: ScholarTab; label: string }>
+            ).map((t) => {
+              const active = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  data-active={active ? 'true' : 'false'}
+                  data-testid={`creator-tab-${t.key}`}
+                  className="tcreator-tab"
+                  onClick={() => setTab(t.key)}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Tab Body */}
@@ -1028,7 +1056,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               testID="reciter-error-retry"
             />
           ) : null}
-          {tab === 'popular' ? (
+          {tab === 'popular' || tab === 'audio' ? (
             <>
               <div>
                 <div
@@ -1317,6 +1345,28 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                 </p>
               </div>
             </>
+          ) : tab === 'clips' ? (
+            creatorClips.length === 0 ? (
+              <div style={{ color: ENCORE.textSecondary, fontSize: 14, padding: '16px 0' }}>
+                No clips available for this creator yet.
+              </div>
+            ) : (
+              <div className="tcreator-clips-grid">
+                {creatorClips.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="tcreator-clip-card"
+                    onClick={() => onNavigate(`/clips/${encodeURIComponent(c.id)}`)}
+                  >
+                    <div className="tcreator-clip-card-meta" dir="auto">
+                      {c.title}
+                      {c.part_number ? ` · Part ${c.part_number}` : ''}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )
           ) : tab === 'releases' ? (
             collections.length === 0 ? (
               <div
@@ -1329,31 +1379,72 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                   fontSize: 14,
                 }}
               >
-                No releases published yet.
+                No series published yet.
               </div>
             ) : (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: isDesktop
-                    ? 'repeat(auto-fill, minmax(184px, 1fr))'
-                    : 'repeat(2, minmax(0, 1fr))',
-                  gap: 12,
-                }}
-              >
-                {collections.map((col) => (
-                  <EncoreCard
-                    key={col.slug}
-                    title={col.title}
-                    subtitle={`${col.tracks.length} ${col.tracks.length === 1 ? 'track' : 'tracks'}`}
-                    imageUri={col.cover}
-                    compact={!isDesktop}
-                    onPress={() =>
-                      onNavigate(`/collection/${encodeURIComponent(col.slug)}`)
-                    }
-                    onPlayPress={() => playTrack(col.tracks[0], col.tracks)}
-                  />
-                ))}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {collections.map((col) => {
+                  const totalSec = col.tracks.reduce((sum, tr) => sum + (Number(tr.duration_sec) || 0), 0);
+                  const estBytes = totalSec > 0 ? totalSec * 8000 : col.tracks.length * 4_500_000;
+                  const saving = savingSeriesSlug === col.slug;
+                  return (
+                    <div key={col.slug} className="tcreator-series-card">
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div dir="auto" style={{ fontSize: 15, fontWeight: 600, color: ENCORE.textPrimary }}>
+                          {col.title}
+                        </div>
+                        <div style={{ fontSize: 12.5, color: ENCORE.textSecondary, fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
+                          {formatCollectionDuration(col.tracks.length, totalSec)} · ~{formatBytesCompact(estBytes)}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <button
+                          type="button"
+                          className="tcreator-action-pill"
+                          onClick={() => {
+                            if (col.tracks[0]) void playTrack(col.tracks[0], col.tracks);
+                          }}
+                        >
+                          <Ionicons name="play" size={14} color="currentColor" aria-hidden={true} />
+                          <span>Play All</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={saving}
+                          data-testid={`save-series-offline-${col.slug}`}
+                          className="tcreator-action-pill"
+                          onClick={async () => {
+                            setSavingSeriesSlug(col.slug);
+                            let savedCount = 0;
+                            try {
+                              for (const tr of col.tracks.slice(0, 10)) {
+                                const url = tr.audio_64k_url || tr.audio_320k_url;
+                                if (!url) continue;
+                                const res = await offlineShield.saveAssetForOffline({
+                                  id: `track:${tr.id}`,
+                                  kind: 'track',
+                                  title: tr.title,
+                                  url,
+                                });
+                                if (res.ok) savedCount += 1;
+                              }
+                              showToast(
+                                savedCount > 0
+                                  ? `Saved ${savedCount} episodes from ${col.title} offline`
+                                  : `Saved series info for ${col.title}`
+                              );
+                            } finally {
+                              setSavingSeriesSlug(null);
+                            }
+                          }}
+                        >
+                          <Ionicons name="cloud-download-outline" size={14} color="#348888" aria-hidden={true} />
+                          <span>{saving ? 'Saving…' : `Save Series (~${formatBytesCompact(estBytes)})`}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )
           ) : tab === 'books' ? (

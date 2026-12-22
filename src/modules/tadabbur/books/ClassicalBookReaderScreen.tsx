@@ -39,6 +39,8 @@ import {
   type ReaderToggleControl,
 } from '../classical-engine';
 import { saveUnifiedReadingPosition } from '../progress/unifiedReadingProgress';
+import { vaultStore } from '../../../features/vault/VaultStore';
+import { SaveForOfflineButton } from '../../../features/offline/SaveForOfflineButton';
 
 export interface ClassicalBookReaderScreenProps {
   book: Book;
@@ -137,8 +139,16 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
           setSourceUri(offline.localUri);
         }
         const saved = allProgress[book.id];
+        const urlPage =
+          typeof window !== 'undefined'
+            ? Number(new URLSearchParams(window.location.search).get('page') || 0)
+            : 0;
+        const targetPage =
+          Number.isFinite(urlPage) && urlPage >= 1
+            ? Math.floor(urlPage)
+            : Math.max(1, saved?.lastPage || 1);
+        setCurrentPage(targetPage);
         if (saved) {
-          setCurrentPage(Math.max(1, saved.lastPage || 1));
           const savedTotal =
             getKnownPageCount(saved.totalPages) ?? getKnownPageCount(book.page_count);
           if (savedTotal) setTotalPages(savedTotal);
@@ -187,6 +197,13 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
         itemId: book.id,
         updatedAt: now,
       });
+      vaultStore.upsertVaultItem('book_page', `${book.id}:last`, 'last_read', {
+        title: displayTitle,
+        subtitle: total > 1 ? `Page ${page} / ${total}` : `Page ${page}`,
+        thumbnail_url: book.cover_url || undefined,
+        deep_link: `/book/${encodeURIComponent(book.id)}?page=${page}`,
+        page_number: page,
+      });
     },
     [book.id, displayTitle, dict.page, formatNumber, fromTadabburHub]
   );
@@ -221,9 +238,20 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
         ? prev.filter((p) => p !== currentPage)
         : [...prev, currentPage].sort((a, b) => a - b);
       persistProgress(currentPage, totalPages, next);
+      if (exists) {
+        vaultStore.removeVaultItem('book_page', `${book.id}:p:${currentPage}`, 'bookmark');
+      } else {
+        vaultStore.upsertVaultItem('book_page', `${book.id}:p:${currentPage}`, 'bookmark', {
+          title: displayTitle,
+          subtitle: `Page ${currentPage}`,
+          thumbnail_url: book.cover_url || undefined,
+          deep_link: `/book/${encodeURIComponent(book.id)}?page=${currentPage}`,
+          page_number: currentPage,
+        });
+      }
       return next;
     });
-  }, [currentPage, totalPages, persistProgress]);
+  }, [currentPage, totalPages, persistProgress, book.id, book.cover_url, displayTitle]);
 
   const gestures = useBookPageGestures({
     readingDirection: dir,
@@ -412,27 +440,40 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
   );
 
   const fullScreenButton = (
-    <button
-      type="button"
-      data-testid="books-fullscreen-toggle"
-      aria-label="Full screen reading mode (F)"
-      title="Full screen (F)"
-      onClick={() => setIsFullScreen(true)}
-      style={{
-        width: 34,
-        height: 34,
-        borderRadius: 9999,
-        border: 'none',
-        backgroundColor: 'var(--taffarus-bg-elevated, #1F1F1F)',
-        color: 'var(--taffarus-text-primary, #FFFFFF)',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        cursor: 'pointer',
-      }}
-    >
-      <FullScreenExpandIcon size={15} />
-    </button>
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      {sourceUri ? (
+        <SaveForOfflineButton
+          compact
+          target={{
+            id: `book:${book.id}`,
+            kind: 'book',
+            title: displayTitle,
+            url: sourceUri,
+          }}
+        />
+      ) : null}
+      <button
+        type="button"
+        data-testid="books-fullscreen-toggle"
+        aria-label="Full screen reading mode (F)"
+        title="Full screen (F)"
+        onClick={() => setIsFullScreen(true)}
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 9999,
+          border: 'none',
+          backgroundColor: 'var(--taffarus-bg-elevated, #1F1F1F)',
+          color: 'var(--taffarus-text-primary, #FFFFFF)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+        }}
+      >
+        <FullScreenExpandIcon size={15} />
+      </button>
+    </div>
   );
 
   const renderDocumentViewport = (fullScreenActive: boolean) => (

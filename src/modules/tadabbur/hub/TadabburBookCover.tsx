@@ -90,7 +90,14 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
   const isRtl = dir === 'rtl';
   const spineEdge: 'left' | 'right' = isRtl ? 'right' : 'left';
   const [imageFailed, setImageFailed] = React.useState(false);
+  const [imageLoaded, setImageLoaded] = React.useState(false);
+  const imgRef = React.useRef<HTMLImageElement | null>(null);
   const coverImage = !imageFailed && TADABBUR_HUB_COVER_URLS[bookId];
+  React.useEffect(() => {
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setImageLoaded(true);
+    }
+  }, [coverImage]);
   const isArabic = langCode === 'ar';
   const isUrdu = langCode === 'ur';
   const showSubtitle = arabicSubtitle.trim() !== title.trim();
@@ -125,11 +132,11 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
           }}
         />
 
-        {/* Hardcover Face: Real Bespoke Artwork or Fallback Archival Cloth */}
+        {/* Hardcover Face: Matte #141416 skeleton + smooth 180ms cover fade-in (zero white flash) */}
         <span
           className="tadabbur-book-face"
           style={{
-            background: coverImage ? '#FCFBF8' : bookId === 'ahadith'
+            background: coverImage ? '#141416' : bookId === 'ahadith'
               ? 'linear-gradient(135deg, #733841, #4a1926 70%, #381420)'
               : FALLBACK_BOOKS_SPEC.baseBg,
             left: isRtl ? 4 : 0,
@@ -139,7 +146,9 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
         >
           {coverImage ? (
             <img
+              ref={imgRef}
               src={coverImage}
+              onLoad={() => setImageLoaded(true)}
               onError={() => setImageFailed(true)}
               alt={title}
               loading="eager"
@@ -155,6 +164,8 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
                 objectFit: 'cover',
                 display: 'block',
                 pointerEvents: 'none',
+                opacity: imageLoaded ? 1 : 0,
+                transition: 'opacity 180ms ease',
               }}
             />
           ) : (

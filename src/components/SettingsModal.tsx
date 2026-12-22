@@ -18,6 +18,13 @@ import { useLawaih } from '../context/LawaihContext';
 import { useTadabburLanguage } from '../context/TadabburLanguageContext';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { RestoreBackupModal } from './RestoreBackupModal';
+import { vaultStore } from '../features/vault/VaultStore';
+import { exportVaultBackupToPlatform } from '../features/vault/VaultBackup';
+import { VaultBackupModal } from '../features/vault/VaultBackupModal';
+import { NotificationSettingsPanel } from '../features/notifications/NotificationSettingsPanel';
+import { useComfortMode } from '../features/comfort/ComfortModeProvider';
+import { adhanAudioGuard } from '../features/audio/AdhanAudioGuard';
+import { formatBytesCompact, offlineShield } from '../features/offline/OfflineShield';
 import {
   checkForAppUpdates,
   forceRefreshAppBundle,
@@ -70,12 +77,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     languages: tadabburLanguages,
     selectLanguage: selectTadabburLanguage,
   } = useTadabburLanguage();
+  const { comfortView, setComfortView } = useComfortMode();
+  const [autoPauseAdhan, setAutoPauseAdhan] = useState<boolean>(() => adhanAudioGuard.isEnabled());
+  const [offlineBytes, setOfflineBytes] = useState<number>(() => offlineShield.getTotalCachedBytes());
+  const [clearingOffline, setClearingOffline] = useState(false);
   const [restoreModalOpen, setRestoreModalOpen] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
   const [updateSnap, setUpdateSnap] = useState<UpdateSnapshot>(() => getUpdateSnapshot());
   const [refreshing, setRefreshing] = useState(false);
   const [applyingUpdate, setApplyingUpdate] = useState(false);
-  const [subView, setSubView] = useState<'main' | 'feed_preferences' | 'reading_language'>('main');
+  const [subView, setSubView] = useState<'main' | 'feed_preferences' | 'reading_language' | 'notifications'>('main');
   const [prefLanguages, setPrefLanguages] = useState<string[]>(() => onboarding.languages || ['Arabic', 'Urdu', 'English']);
   const [prefIntents, setPrefIntents] = useState<string[]>(() => onboarding.intents || ['Quran Tilawat', 'Bayans', 'Naats']);
   const [savingPrefs, setSavingPrefs] = useState(false);
@@ -105,7 +116,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         ? onboarding.intents
         : ['Quran Tilawat', 'Bayans', 'Naats']
     );
-    return subscribeUpdateSnapshot((snap) => setUpdateSnap(snap));
+    setAutoPauseAdhan(adhanAudioGuard.isEnabled());
+    setOfflineBytes(offlineShield.getTotalCachedBytes());
+    const unsubOffline = offlineShield.subscribe(() => {
+      setOfflineBytes(offlineShield.getTotalCachedBytes());
+    });
+    const unsubAdhan = adhanAudioGuard.subscribePref((enabled) => {
+      setAutoPauseAdhan(enabled);
+    });
+    const unsubUpdate = subscribeUpdateSnapshot((snap) => setUpdateSnap(snap));
+    return () => {
+      unsubOffline();
+      unsubAdhan();
+      unsubUpdate();
+    };
   }, [settingsOpen]);
 
   useEffect(() => {
@@ -124,23 +148,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleExport = async () => {
     try {
-      const json = await exportBackupJson();
-      if (Platform.OS === 'web' && typeof document !== 'undefined') {
-        const blob = new Blob([json], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `lawaih-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        setStatusMsg({ text: 'Backup saved.', tone: 'success' });
-      } else {
-        await Share.share({
-          message: json,
-          title: 'Taffarus Library Backup',
-        });
-        setStatusMsg({ text: 'Backup shared.', tone: 'success' });
-      }
+      const res = await exportVaultBackupToPlatform(vaultStore);
+      const count = res.summary.total_items;
+      const msg = `Backup saved (${count} ${count === 1 ? 'item' : 'items'})`;
+      setStatusMsg({ text: msg, tone: 'success' });
+      showToast(msg);
     } catch (e: any) {
       setStatusMsg({ text: e?.message || 'Export failed.', tone: 'error' });
     }
@@ -220,6 +232,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   ? 'Feed preferences'
                   : subView === 'reading_language'
                   ? 'Reading language'
+                  : subView === 'notifications'
+                  ? 'Notifications'
                   : 'Settings'}
               </Text>
             </View>
@@ -238,7 +252,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.scrollBody}
           >
-            {subView === 'feed_preferences' ? (
+            {subView === 'notifications' ? (
+              <NotificationSettingsPanel />
+            ) : subView === 'feed_preferences' ? (
               <View style={{ gap: 16 }}>
                 <Text style={{ color: ENCORE.textSecondary, fontSize: 13, lineHeight: 19 }}>
                   Personalizes recommendations across Home and Explore.
@@ -394,21 +410,53 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </View>
             </View>
 
-            <Text style={styles.sectionLabel}>Library</Text>
+            <Text style={styles.sectionLabel}>Data &amp; Sync</Text>
             <View style={styles.group}>
               <TouchableOpacity style={styles.row} onPress={handleExport}>
                 <Ionicons name="download-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>Export backup</Text>
+                <Text style={styles.rowTitle}>Export Backup</Text>
                 <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.row, styles.rowLast]}
+                style={styles.row}
                 onPress={() => setRestoreModalOpen(true)}
               >
                 <Ionicons name="cloud-upload-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>Import backup</Text>
+                <Text style={styles.rowTitle}>Import Backup</Text>
                 <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                testID="settings-offline-storage-row"
+                style={[styles.row, styles.rowLast]}
+                disabled={clearingOffline}
+                onPress={async () => {
+                  if (clearingOffline) return;
+                  setClearingOffline(true);
+                  try {
+                    const cleared = await offlineShield.clearOfflineMediaCache();
+                    setOfflineBytes(0);
+                    const msg = cleared > 0
+                      ? `Cleared ${formatBytesCompact(cleared)} of offline files`
+                      : 'Offline media cache is already clear';
+                    setStatusMsg({ text: msg, tone: 'success' });
+                    showToast(msg);
+                  } finally {
+                    setClearingOffline(false);
+                  }
+                }}
+              >
+                <Ionicons name="cloud-offline-outline" size={18} color={ENCORE.textSecondary} />
+                <View style={styles.updateTextCol}>
+                  <Text style={styles.rowTitle}>Offline Storage</Text>
+                  <Text style={styles.updateSubText}>
+                    Clears cached media only — saved bookmarks stay intact
+                  </Text>
+                </View>
+                <Text style={styles.rowMeta}>
+                  {clearingOffline ? 'Clearing…' : `${formatBytesCompact(offlineBytes)} · Clear`}
+                </Text>
               </TouchableOpacity>
             </View>
 
@@ -421,14 +469,75 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </Text>
             ) : null}
 
-            <RestoreBackupModal
-              visible={restoreModalOpen}
-              onClose={() => setRestoreModalOpen(false)}
-              onRestored={() => setStatusMsg({ text: 'Library restored.', tone: 'success' })}
-            />
+            {Platform.OS === 'web' ? (
+              <VaultBackupModal
+                visible={restoreModalOpen}
+                onClose={() => setRestoreModalOpen(false)}
+                onToast={(msg) => {
+                  setStatusMsg({ text: msg, tone: 'success' });
+                  showToast(msg);
+                }}
+              />
+            ) : (
+              <RestoreBackupModal
+                visible={restoreModalOpen}
+                onClose={() => setRestoreModalOpen(false)}
+                onRestored={() => setStatusMsg({ text: 'Library restored.', tone: 'success' })}
+              />
+            )}
+
+            <Text style={styles.sectionLabel}>Appearance</Text>
+            <View style={styles.group}>
+              <TouchableOpacity
+                testID="settings-comfort-view-row"
+                accessibilityRole="switch"
+                accessibilityState={{ checked: comfortView }}
+                style={[styles.row, styles.rowLast]}
+                onPress={() => {
+                  const next = !comfortView;
+                  setComfortView(next);
+                  showToast(next ? 'Comfort View enabled' : 'Standard View restored');
+                }}
+              >
+                <Ionicons name="reader-outline" size={18} color={comfortView ? '#348888' : ENCORE.textSecondary} />
+                <View style={styles.updateTextCol}>
+                  <Text style={styles.rowTitle}>Comfort View</Text>
+                  <Text style={styles.updateSubText}>
+                    Larger Arabic &amp; Urdu type, spacious cards &amp; 56px targets
+                  </Text>
+                </View>
+                <Text style={[styles.rowMeta, comfortView ? { color: '#348888' } : null]}>
+                  {comfortView ? 'On' : 'Off'}
+                </Text>
+              </TouchableOpacity>
+            </View>
 
             <Text style={styles.sectionLabel}>Preferences</Text>
             <View style={styles.group}>
+              <TouchableOpacity
+                testID="settings-auto-pause-adhan-row"
+                accessibilityRole="switch"
+                accessibilityState={{ checked: autoPauseAdhan }}
+                style={styles.row}
+                onPress={() => {
+                  const next = !autoPauseAdhan;
+                  adhanAudioGuard.setEnabled(next);
+                  setAutoPauseAdhan(next);
+                  showToast(next ? 'Auto-pause on Adhan enabled' : 'Auto-pause on Adhan off');
+                }}
+              >
+                <Ionicons name="volume-mute-outline" size={18} color={autoPauseAdhan ? '#348888' : ENCORE.textSecondary} />
+                <View style={styles.updateTextCol}>
+                  <Text style={styles.rowTitle}>Auto-pause on Adhan</Text>
+                  <Text style={styles.updateSubText}>
+                    Smooth 6s fade-out when local Adhan begins
+                  </Text>
+                </View>
+                <Text style={[styles.rowMeta, autoPauseAdhan ? { color: '#348888' } : null]}>
+                  {autoPauseAdhan ? 'On' : 'Off'}
+                </Text>
+              </TouchableOpacity>
+
               <TouchableOpacity
                 testID="settings-reading-language-row"
                 style={styles.row}
@@ -437,6 +546,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Ionicons name="globe-outline" size={18} color={ENCORE.textSecondary} />
                 <Text style={styles.rowTitle}>Reading language</Text>
                 <Text style={styles.rowMeta}>{tadabburLanguageMeta.nativeName}</Text>
+                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                testID="settings-notifications-row"
+                style={styles.row}
+                onPress={() => setSubView('notifications')}
+              >
+                <Ionicons name="notifications-outline" size={18} color={ENCORE.textSecondary} />
+                <Text style={styles.rowTitle}>Notifications</Text>
                 <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
               </TouchableOpacity>
 

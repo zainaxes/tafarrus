@@ -38,6 +38,9 @@ import {
   handleCreatorUpload,
 } from './creatorUpload.js';
 import { handleLibraryV1Route } from './libraryRoutes.js';
+import { handleVaultRoute } from './vaultRoutes.js';
+import { handleNotificationRoute } from './notificationRoutes.js';
+import { handleForgivingSearchApi } from './searchRoutes.js';
 import { handleAdminMlopsRoute, runNightlyMlTuner } from './mlTunerCron.js';
 import {
   handleAdminExperimentsRoute,
@@ -2955,7 +2958,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     }
 
     if (pathname === '/api/search') {
-      return handleHybridSearchApi(request, env);
+      return handleForgivingSearchApi(request, env, url);
     }
 
     if (pathname === '/api/search/voice') {
@@ -2977,6 +2980,18 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     if (pathname.startsWith('/api/profile/') || pathname.startsWith('/api/uploads/')) {
       const studioRes = await handleStudioUploadsRoutes(request, env, url, pathname, ctx);
       if (studioRes) return studioRes;
+    }
+
+    if (pathname === '/api/vault/push' || pathname === '/api/vault/pull') {
+      return handleVaultRoute(request, env, pathname, url);
+    }
+
+    if (
+      pathname === '/api/location/bootstrap' ||
+      pathname === '/api/notifications' ||
+      pathname.startsWith('/api/notifications/')
+    ) {
+      return handleNotificationRoute(request, env, pathname, url);
     }
 
     if (

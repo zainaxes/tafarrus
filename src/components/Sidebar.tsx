@@ -130,7 +130,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
     currentPath.startsWith('/collection/profiles') ||
     currentPath.startsWith('/collection/saved') ||
     currentPath === '/library';
-  const isLikedActive = currentPath === '/liked';
+  const isLikedActive =
+    currentPath === '/saved' || currentPath.startsWith('/saved/') || currentPath === '/liked';
   const isTadabburActive =
     currentPath === '/tadabbur' ||
     currentPath.startsWith('/tadabbur/') ||
@@ -494,14 +495,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
       {/* Clean Spacer (zero divider hairline) */}
       <div style={{ height: 14, flexShrink: 0 }} />
 
-      {/* 3. Minimal Single-Row Liked */}
+      {/* 3. Minimal Single-Row Saved Library (Universal Vault) */}
       <div style={{ padding: '0 8px', flexShrink: 0 }}>
         <button
           type="button"
           className="lawaih-sidebar-item"
-          onClick={() => onNavigate('/liked')}
+          onClick={() => onNavigate('/saved')}
           aria-current={isLikedActive ? 'page' : undefined}
-          title={text('Liked')}
+          title={text('Saved')}
           style={{
             width: '100%',
             height: 38,
@@ -527,7 +528,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
             size={19}
             color={isLikedActive ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued}
           />
-          {!collapsed ? <span>{text('Liked')}</span> : null}
+          {!collapsed ? <span>{text('Saved')}</span> : null}
         </button>
       </div>
 

@@ -517,6 +517,9 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
           }
           initialSurah={route.surah ?? 1}
           initialAyah={route.ayah}
+          initialPage={route.page}
+          fromIdentify={route.fromIdentify}
+          fromReminder={route.fromReminder}
           packBaseUrl={packBaseUrl}
           onBackToIndex={() => navigateRelative('/quran')}
           onNavigateSurah={(surah, ayah) =>
@@ -529,7 +532,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
         <ClassicalQuranIndexScreen
           onBackToHub={handleBackToHub}
           onOpenSurah={(surah, ayah) =>
-            navigateRelative(ayah ? `/quran/${surah}/${ayah}` : `/quran/${surah}`)
+            navigateRelative(ayah ? `/quran/${surah}?ayah=${ayah}` : `/quran/${surah}`)
           }
         />
       )}

@@ -1,0 +1,318 @@
+/**
+ * Living Prayer-Cycle Home Strip (`LivingHomeHero.tsx`)
+ *
+ * Replaces static top slot with one calm monochrome contextual strip:
+ *  - Post-Fajr:  Continue Quran + Morning Azkar
+ *  - Jummah:     Surah Al-Kahf progress bar (collapses to checkmark when done) + Jummah Poster + Durood
+ *  - Late Night: Softer border contrast, Surah Al-Mulk (~4 min) + Sleeping Duas + 1-tap Sleep Timer
+ *  - Daytime:    Single-row Continue Listening & Reading resume strip (Audio, Quran, Book)
+ */
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookOpen, CheckCircle2, ChevronRight, Headphones, Moon, Sparkles, Sun } from 'lucide-react';
+import { Coordinates, PrayerTimes } from 'adhan';
+import { buildAdhanParams, createDefaultNotificationPrefs } from '../notifications/PrayerHijriEngine';
+import { NOTIF_CONTEXT_LS_KEY, NOTIF_PREFS_LS_KEY } from '../notifications/NotificationEngine';
+import type { NotificationPrefs, TadabburReadingContext } from '../notifications/types';
+import { useVaultSnapshot } from '../vault/useVault';
+import { useLawaih } from '../../context/LawaihContext';
+import {
+  SURAH_KAHF_TOTAL_AYAHS,
+  computeKahfProgressPct,
+  resolvePrayerCycleWindow,
+  type PrayerCycleWindow,
+} from './prayerCycleWindow';
+import './livingHomeHero.css';
+
+interface LivingHomeHeroProps {
+  onNavigate: (path: string) => void;
+  nowOverride?: Date;
+}
+
+function readStoredPrefs(): NotificationPrefs {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const raw = window.localStorage.getItem(NOTIF_PREFS_LS_KEY);
+      if (raw) {
+        return { ...createDefaultNotificationPrefs(), ...JSON.parse(raw) };
+      }
+    }
+  } catch {
+    // use defaults
+  }
+  return createDefaultNotificationPrefs();
+}
+
+function readStoredReadingCtx(): Partial<TadabburReadingContext> {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const raw = window.localStorage.getItem(NOTIF_CONTEXT_LS_KEY);
+      if (raw) return JSON.parse(raw) as Partial<TadabburReadingContext>;
+    }
+  } catch {
+    // ignore
+  }
+  return {};
+}
+
+export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowOverride }) => {
+  const vault = useVaultSnapshot();
+  const { playback, setSleepTimer, showToast } = useLawaih();
+  const [tickNow, setTickNow] = useState<Date>(() => nowOverride || new Date());
+
+  useEffect(() => {
+    if (nowOverride) {
+      setTickNow(nowOverride);
+      return;
+    }
+    const id = setInterval(() => setTickNow(new Date()), 60_000);
+    return () => clearInterval(id);
+  }, [nowOverride]);
+
+  const prefs = useMemo(() => readStoredPrefs(), [tickNow]);
+  const readingCtx = useMemo(() => readStoredReadingCtx(), [tickNow, vault.version]);
+
+  const windowKind: PrayerCycleWindow = useMemo(() => {
+    try {
+      const coords = new Coordinates(prefs.latitude, prefs.longitude);
+      const params = buildAdhanParams(prefs.calc_method, prefs.madhab, prefs.latitude, prefs.longitude);
+      const pt = new PrayerTimes(coords, tickNow, params);
+      return resolvePrayerCycleWindow(
+        tickNow,
+        {
+          fajr: pt.fajr,
+          sunrise: pt.sunrise,
+          dhuhr: pt.dhuhr,
+          asr: pt.asr,
+          maghrib: pt.maghrib,
+          isha: pt.isha,
+        },
+        prefs.timezone
+      );
+    } catch {
+      return 'daytime';
+    }
+  }, [prefs, tickNow]);
+
+  // Extract latest resume points from VaultStore + reading context
+  const lastQuran = useMemo(() => {
+    const fromVault = vault.items.find((i) => i.entity_type === 'ayah' && i.relation === 'last_read');
+    if (readingCtx.quranLastRead?.surahNum) {
+      return {
+        surahNum: readingCtx.quranLastRead.surahNum,
+        surahName: readingCtx.quranLastRead.surahName,
+        ayahNum: readingCtx.quranLastRead.ayahNum || 1,
+      };
+    }
+    if (fromVault) {
+      const match = /^surah:(\d+):ayah:(\d+)$/.exec(fromVault.entity_id);
+      if (match) {
+        return {
+          surahNum: Number(match[1]),
+          surahName: fromVault.snapshot.subtitle || fromVault.snapshot.title,
+          ayahNum: Number(match[2]),
+        };
+      }
+    }
+    return null;
+  }, [readingCtx.quranLastRead, vault.items]);
+
+  const lastBook = useMemo(() => {
+    return (
+      vault.items.find(
+        (i) => (i.entity_type === 'book_page' || i.entity_type === 'book') && i.relation === 'last_read'
+      ) || null
+    );
+  }, [vault.items]);
+
+  const lastAudio = useMemo(() => {
+    if (playback.currentTrack) {
+      return {
+        title: playback.currentTrack.title,
+        subtitle: playback.currentTrack.reciter?.name || 'Resume audio',
+        deepLink: `/track/${encodeURIComponent(playback.currentTrack.id)}`,
+      };
+    }
+    const fromVault = vault.items.find((i) => i.entity_type === 'track' && i.relation === 'last_read');
+    if (fromVault) {
+      return {
+        title: fromVault.snapshot.title,
+        subtitle: fromVault.snapshot.subtitle || 'Resume listening',
+        deepLink: fromVault.snapshot.deep_link || '/',
+      };
+    }
+    return null;
+  }, [playback.currentTrack, vault.items]);
+
+  const kahfLastAyah = readingCtx.kahfLastAyah || (lastQuran?.surahNum === 18 ? lastQuran.ayahNum : 1);
+  const kahfDone = Boolean(readingCtx.kahfCompletedThisFriday || kahfLastAyah >= SURAH_KAHF_TOTAL_AYAHS);
+  const kahfPct = computeKahfProgressPct(kahfLastAyah, kahfDone);
+
+  const handleQuickSleepTimer = () => {
+    if (!playback.currentTrack) {
+      onNavigate('/library');
+      showToast('Choose a recitation to start Sleep timer');
+      return;
+    }
+    setSleepTimer(30);
+    showToast('Sleep timer set for 30 min (8s fade + -30s rewind)');
+  };
+
+  if (windowKind === 'post_fajr') {
+    const quranLink = lastQuran
+      ? `/tadabbur/quran/${lastQuran.surahNum}?ayah=${lastQuran.ayahNum}`
+      : '/tadabbur/quran/1';
+    return (
+      <section className="living-home-hero" data-window="post_fajr" data-testid="living-home-hero" aria-label="Morning Tadabbur">
+        <button type="button" className="living-home-card" onClick={() => onNavigate(quranLink)}>
+          <div className="living-home-card-kicker">
+            <Sun size={13} color="#348888" aria-hidden="true" />
+            <span>After Fajr</span>
+          </div>
+          <div className="living-home-card-title" dir="auto">
+            {lastQuran ? `Continue ${lastQuran.surahName}` : 'Begin Reading Quran'}
+          </div>
+          <div className="living-home-card-sub">
+            {lastQuran ? `Ayah ${lastQuran.ayahNum}` : 'Start from Surah Al-Fatihah'}
+          </div>
+        </button>
+        <button type="button" className="living-home-card" onClick={() => onNavigate('/tadabbur/ibadah?tab=morning')}>
+          <div className="living-home-card-kicker">
+            <Sparkles size={13} color="#8E9696" aria-hidden="true" />
+            <span>Daily Remembrance</span>
+          </div>
+          <div className="living-home-card-title">Morning Azkar</div>
+          <div className="living-home-card-sub">Open calm morning adhkar</div>
+        </button>
+      </section>
+    );
+  }
+
+  if (windowKind === 'jummah') {
+    const kahfLink = kahfDone ? '/tadabbur/quran/18?ayah=1' : `/tadabbur/quran/18?ayah=${Math.max(1, kahfLastAyah)}`;
+    return (
+      <section className="living-home-hero" data-window="jummah" data-testid="living-home-hero" aria-label="Jummah Companion">
+        <button type="button" className="living-home-card" onClick={() => onNavigate(kahfLink)}>
+          <div className="living-home-card-kicker">
+            {kahfDone ? (
+              <CheckCircle2 size={13} color="#348888" aria-hidden="true" />
+            ) : (
+              <BookOpen size={13} color="#348888" aria-hidden="true" />
+            )}
+            <span>Jummah · Surah Al-Kahf</span>
+          </div>
+          <div className="living-home-card-title">
+            {kahfDone ? 'Surah Al-Kahf completed' : 'Continue Surah Al-Kahf'}
+          </div>
+          <div className="living-home-card-sub">
+            {kahfDone ? 'Read again anytime' : `Ayah ${Math.max(1, kahfLastAyah)} / ${SURAH_KAHF_TOTAL_AYAHS}`}
+          </div>
+          {!kahfDone ? (
+            <div className="living-home-progress-track" aria-hidden="true">
+              <div className="living-home-progress-fill" style={{ width: `${kahfPct}%` }} />
+            </div>
+          ) : null}
+        </button>
+        <div className="living-home-compact-stack">
+          <button type="button" className="living-home-mini-pill" onClick={() => onNavigate('/social-corner')}>
+            <span>Jummah Poster</span>
+            <ChevronRight size={14} color="#8E9696" aria-hidden="true" />
+          </button>
+          <button type="button" className="living-home-mini-pill" onClick={() => onNavigate('/tadabbur/ibadah?tab=durood')}>
+            <span>Durood &amp; Salawat</span>
+            <ChevronRight size={14} color="#8E9696" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (windowKind === 'late_night') {
+    return (
+      <section className="living-home-hero" data-window="late_night" data-testid="living-home-hero" aria-label="Night Reflection">
+        <button type="button" className="living-home-card" onClick={() => onNavigate('/tadabbur/quran/67?ayah=1')}>
+          <div className="living-home-card-kicker">
+            <Moon size={13} color="#348888" aria-hidden="true" />
+            <span>Before Sleep</span>
+          </div>
+          <div className="living-home-card-title">Surah Al-Mulk</div>
+          <div className="living-home-card-sub">~4 min calm nightly recitation</div>
+        </button>
+        <div className="living-home-compact-stack">
+          <button type="button" className="living-home-mini-pill" onClick={() => onNavigate('/tadabbur/ibadah?tab=sleeping')}>
+            <span>Sleeping Duas</span>
+            <ChevronRight size={14} color="#8E9696" aria-hidden="true" />
+          </button>
+          <button type="button" className="living-home-mini-pill" onClick={handleQuickSleepTimer}>
+            <span>Sleep Timer · 30m</span>
+            <Moon size={13} color="#348888" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  // Window D — Standard Daytime resume strip
+  return (
+    <section className="living-home-hero" data-window="daytime" data-testid="living-home-hero" aria-label="Continue Listening and Reading">
+      <button
+        type="button"
+        className="living-home-card"
+        onClick={() => onNavigate(lastAudio?.deepLink || '/explore')}
+      >
+        <div className="living-home-card-kicker">
+          <Headphones size={13} color="#348888" aria-hidden="true" />
+          <span>Audio</span>
+        </div>
+        <div className="living-home-card-title" dir="auto">
+          {lastAudio ? lastAudio.title : 'Listen to Recitations'}
+        </div>
+        <div className="living-home-card-sub" dir="auto">
+          {lastAudio ? lastAudio.subtitle : 'Quran, Naats & Bayans'}
+        </div>
+      </button>
+
+      <button
+        type="button"
+        className="living-home-card"
+        onClick={() =>
+          onNavigate(
+            lastQuran
+              ? `/tadabbur/quran/${lastQuran.surahNum}?ayah=${lastQuran.ayahNum}`
+              : '/tadabbur/quran/1'
+          )
+        }
+      >
+        <div className="living-home-card-kicker">
+          <BookOpen size={13} color="#348888" aria-hidden="true" />
+          <span>Quran</span>
+        </div>
+        <div className="living-home-card-title" dir="auto">
+          {lastQuran ? lastQuran.surahName : 'Read the Quran'}
+        </div>
+        <div className="living-home-card-sub">
+          {lastQuran ? `Resume at Ayah ${lastQuran.ayahNum}` : 'Surah Al-Fatihah'}
+        </div>
+      </button>
+
+      <button
+        type="button"
+        className="living-home-card"
+        onClick={() => onNavigate(lastBook?.snapshot.deep_link || '/books')}
+      >
+        <div className="living-home-card-kicker">
+          <Sparkles size={13} color="#8E9696" aria-hidden="true" />
+          <span>Book</span>
+        </div>
+        <div className="living-home-card-title" dir="auto">
+          {lastBook ? lastBook.snapshot.title : 'Browse Books'}
+        </div>
+        <div className="living-home-card-sub">
+          {lastBook?.snapshot.page_number
+            ? `Page ${lastBook.snapshot.page_number}`
+            : 'Classical Islamic library'}
+        </div>
+      </button>
+    </section>
+  );
+};

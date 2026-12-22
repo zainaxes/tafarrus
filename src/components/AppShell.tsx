@@ -36,6 +36,7 @@ import { GlobalTopBar, LawaihMarkSvg, ProfileDropdownButton } from './encore/Glo
 import { AppShellLayoutProvider, useAppShellLayout } from '../context/AppShellLayoutContext';
 import { shellLabel } from '../modules/tadabbur/language/shellLabels';
 import { TadabburLanguageProvider, useTadabburLanguage } from '../context/TadabburLanguageContext';
+import { ComfortModeProvider } from '../features/comfort/ComfortModeProvider';
 import { resolveMasailRedirectPath } from '../utils/phase1ShellLogic';
 import { Sidebar } from './Sidebar';
 import { AppFooter } from './AppFooter';
@@ -78,6 +79,9 @@ const SyncedMushafSheet = lazyWithRetry(() =>
 const OnboardingFlow = lazyWithRetry(() =>
   import('./onboarding/OnboardingFlow').then((m) => ({ default: m.OnboardingFlow }))
 );
+const FirstLaunchOverlay = lazyWithRetry(() =>
+  import('../features/onboarding/FirstLaunchOverlay').then((m) => ({ default: m.FirstLaunchOverlay }))
+);
 const LamhatPlayer = lazyWithRetry(() =>
   import('./LamhatPlayer').then((m) => ({ default: m.LamhatPlayer }))
 );
@@ -117,6 +121,7 @@ import { mediaEngine } from '../services/mediaEngine';
 import { offlineAutoCache } from '../services/offlineAutoCache';
 import { prewarmLamhatFirstClip } from '../services/phase2Service';
 import { recommendationSdk } from '../services/recommendationSdk';
+import { vaultStore } from '../features/vault/VaultStore';
 
 import { HomeScreen } from '../screens/HomeScreen';
 const ExploreScreen = lazyWithRetry(() =>
@@ -139,6 +144,9 @@ const BookReaderScreen = lazyWithRetry(() =>
 );
 const LibraryScreen = lazyWithRetry(() =>
   import('../screens/LibraryScreen').then((m) => ({ default: m.LibraryScreen }))
+);
+const UniversalVaultScreen = lazyWithRetry(() =>
+  import('../screens/UniversalVaultScreen').then((m) => ({ default: m.UniversalVaultScreen }))
 );
 const ReciterScreen = lazyWithRetry(() =>
   import('../screens/ReciterScreen').then((m) => ({ default: m.ReciterScreen }))
@@ -345,6 +353,14 @@ const AppShellInner: React.FC = () => {
   } | null>(null);
 
   const mainStageRef = useRef<HTMLDivElement | null>(null);
+  const [firstLaunchPending, setFirstLaunchPending] = useState<boolean>(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.localStorage) return false;
+    try {
+      return window.localStorage.getItem('taffarus_onboarding_v1') !== 'done';
+    } catch {
+      return false;
+    }
+  });
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   // Apply the complete palette before the first shell paint.
@@ -425,9 +441,58 @@ const AppShellInner: React.FC = () => {
     });
 
     // Listen for live moderation alerts (account ban / content removal) while signed in
+    vaultStore.attachRealtimeClient(creatorSupabase);
+    void vaultStore.hydrate();
+    // Silent Masjid & Travel Offline Shield pre-caching (respects navigator.connection.saveData)
+    if (Platform.OS === 'web') {
+      const idleRun = () => {
+        import('../features/offline/OfflineShield')
+          .then(({ offlineShield }) => {
+            const ctxRaw =
+              typeof window !== 'undefined' && window.localStorage
+                ? window.localStorage.getItem('taffarus_notif_tadabbur_ctx_v1')
+                : null;
+            let activeSurah: number | null = null;
+            try {
+              const parsed = ctxRaw ? JSON.parse(ctxRaw) : null;
+              if (Number.isFinite(parsed?.quranLastRead?.surahNum)) {
+                activeSurah = Number(parsed.quranLastRead.surahNum);
+              }
+            } catch {
+              // ignore malformed reading context
+            }
+            void offlineShield.precacheEssentials({
+              contentLanguage: reading.language,
+              activeSurah,
+            });
+          })
+          .catch(() => {});
+      };
+      if (typeof window !== 'undefined' && typeof (window as any).requestIdleCallback === 'function') {
+        (window as any).requestIdleCallback(idleRun, { timeout: 4000 });
+      } else {
+        setTimeout(idleRun, 2500);
+      }
+    }
+    const syncNotifEngine = (
+      sessionObj: { userId: string; accessToken: string } | null
+    ) => {
+      import('../features/notifications/NotificationEngine')
+        .then(({ notificationEngine }) => {
+          void notificationEngine.hydrate();
+          notificationEngine.bindAuth(sessionObj);
+        })
+        .catch(() => {});
+    };
     let modChannel: ReturnType<typeof creatorSupabase.channel> | null = null;
     creatorSupabase.auth.getSession().then(({ data }) => {
       if (active) setAuthSession(data.session ?? null);
+      const boundSession =
+        data.session?.user?.id && data.session?.access_token
+          ? { userId: data.session.user.id, accessToken: data.session.access_token }
+          : null;
+      void vaultStore.bindAuthSession(boundSession);
+      syncNotifEngine(boundSession);
       const uid = data.session?.user?.id;
       if (!uid || !active) return;
       fetchUserModerationAlerts(uid).then((alerts) => {
@@ -453,6 +518,12 @@ const AppShellInner: React.FC = () => {
 
     const { data: authSub } = creatorSupabase.auth.onAuthStateChange((_event, nextSession) => {
       if (active) setAuthSession(nextSession ?? null);
+      const boundSession =
+        nextSession?.user?.id && nextSession?.access_token
+          ? { userId: nextSession.user.id, accessToken: nextSession.access_token }
+          : null;
+      void vaultStore.bindAuthSession(boundSession);
+      syncNotifEngine(boundSession);
     });
 
     const normalizeDeepLinkPath = (raw: string): string | null => {
@@ -794,6 +865,11 @@ const AppShellInner: React.FC = () => {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        return;
+      }
       const action = resolvePlaybackShortcut(
         e,
         document.activeElement as HTMLElement | null,
@@ -1454,10 +1530,24 @@ const AppShellInner: React.FC = () => {
             onNavigate={router.navigate}
           />
         );
+      case 'vault':
+        return (
+          <UniversalVaultScreen
+            initialTab={route.tab || 'all'}
+            initialAudioSub={route.audioSub || 'all'}
+            isSignedIn={Boolean(authSession?.user?.id)}
+            onRequireSignIn={authSession?.user?.id ? undefined : () => setAuthModalMode('signin')}
+            onNavigate={router.navigate}
+            onOpenMenu={handleOpenMenu}
+          />
+        );
       case 'library':
         return (
-          <LibraryScreen
-            initialTab={route.tab || 'all'}
+          <UniversalVaultScreen
+            initialTab={route.tab === 'offline' ? 'audio' : 'all'}
+            initialAudioSub={route.tab === 'offline' ? 'offline' : 'all'}
+            isSignedIn={Boolean(authSession?.user?.id)}
+            onRequireSignIn={authSession?.user?.id ? undefined : () => setAuthModalMode('signin')}
             onNavigate={router.navigate}
             onOpenMenu={handleOpenMenu}
           />
@@ -1490,8 +1580,11 @@ const AppShellInner: React.FC = () => {
         );
       case 'offline':
         return (
-          <LibraryScreen
-            initialTab="offline"
+          <UniversalVaultScreen
+            initialTab="audio"
+            initialAudioSub="offline"
+            isSignedIn={Boolean(authSession?.user?.id)}
+            onRequireSignIn={authSession?.user?.id ? undefined : () => setAuthModalMode('signin')}
             onNavigate={router.navigate}
             onOpenMenu={handleOpenMenu}
           />
@@ -1669,6 +1762,7 @@ const AppShellInner: React.FC = () => {
       if (tab === 'tadabbur') return isTadabburRoute;
       if (tab === 'social') return router.route.name === 'social_corner';
       return (
+        router.route.name === 'vault' ||
         router.route.name === 'library' ||
         router.route.name === 'offline' ||
         router.route.name === 'playlist' ||
@@ -2303,9 +2397,9 @@ const AppShellInner: React.FC = () => {
                 },
                 {
                   key: 'library',
-                  label: 'Library',
-                  path: '/library',
-                  icon: 'library' as SolarIconName,
+                  label: 'Saved',
+                  path: '/saved',
+                  icon: 'heart' as SolarIconName,
                 },
               ] as const
             ).map((tab) => {
@@ -2623,7 +2717,13 @@ const AppShellInner: React.FC = () => {
               onNavigate={router.navigate}
             />
           ) : null}
-          {onboardingOpen &&
+          {firstLaunchPending &&
+          !shouldSuppressAutoOnboarding(
+            router.route.name,
+            typeof navigator !== 'undefined' ? navigator.userAgent : ''
+          ) ? (
+            <FirstLaunchOverlay onDone={() => setFirstLaunchPending(false)} />
+          ) : onboardingOpen &&
           !shouldSuppressAutoOnboarding(
             router.route.name,
             typeof navigator !== 'undefined' ? navigator.userAgent : ''
@@ -3272,11 +3372,13 @@ const AppShellInner: React.FC = () => {
 };
 
 export const AppShell: React.FC = () => (
-  <TadabburLanguageProvider>
-    <AppShellLayoutProvider>
-      <AppShellInner />
-    </AppShellLayoutProvider>
-  </TadabburLanguageProvider>
+  <ComfortModeProvider>
+    <TadabburLanguageProvider>
+      <AppShellLayoutProvider>
+        <AppShellInner />
+      </AppShellLayoutProvider>
+    </TadabburLanguageProvider>
+  </ComfortModeProvider>
 );
 
 const styles = StyleSheet.create({

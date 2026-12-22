@@ -11,6 +11,7 @@ import { GOLDEN_NAMES_CORE_PACK } from './data/goldenSeedNames';
 import { NamesHybridService } from './services/namesHybridService';
 import { createEmptyShortlistState } from './storage/namesDb';
 import type { NameEntry, NamesShortlistState } from './types/names.types';
+import { vaultStore } from '../../../features/vault/VaultStore';
 
 let sharedService: NamesHybridService | null = null;
 function getSharedNamesService(): NamesHybridService {
@@ -92,8 +93,19 @@ export function useClassicalNamesDataset(): UseClassicalNamesDatasetResult {
       const service = getSharedNamesService();
       const res = await service.toggleShortlist(entry.gender, entry.id);
       setShortlist(res.state);
+      if (res.isSaved) {
+        const full = entries.find((e) => e.id === entry.id);
+        vaultStore.upsertVaultItem('baby_name', entry.id, 'save', {
+          title: full?.english || full?.arabic || entry.id,
+          subtitle: entry.gender === 'boy' ? 'Boy Name' : 'Girl Name',
+          excerpt: (full?.meaning?.en || full?.meaning?.ur || '').slice(0, 160) || undefined,
+          deep_link: `/tadabbur/names?id=${encodeURIComponent(entry.id)}`,
+        });
+      } else {
+        vaultStore.removeVaultItem('baby_name', entry.id, 'save');
+      }
     },
-    []
+    [entries]
   );
 
   return {

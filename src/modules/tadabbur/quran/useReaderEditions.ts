@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { globalQuranLoader } from '../../quran/globalLoader';
 import type { EditionPage, TafseerBlock } from './readerAlignment';
 import { loadApprovals, verifyTafsirPage } from './verifiedTafsir';
+import { realignTafseerBlocksForDisplay } from './quranTypography';
 
 type Manifest = Awaited<ReturnType<typeof globalQuranLoader.getManifest>>;
 
@@ -48,7 +49,9 @@ export function useReaderEditions(surah: number, translation: string, tafsir: st
       globalQuranLoader.loadTafsirSurah(tafsir, surah),
       loadApprovals(tafsir, surah, controller.signal),
     ]).then(([rows, approvals]) => verifyTafsirPage(tafsir, surah, rows, approvals))
-    .then(blocks => { if (active) setCommentary(blocks); }).catch(() => {
+    .then(blocks => {
+      if (active) setCommentary(realignTafseerBlocksForDisplay(tafsir, surah, blocks));
+    }).catch(() => {
       if (active) {
         setCommentary([]);
         setFailed(true);

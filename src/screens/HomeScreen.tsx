@@ -47,6 +47,15 @@ import { SmartArtwork } from '../components/SmartArtwork';
 import { getSnapshot, subscribe } from '../store/playbackProgressStore';
 import { formatDuration, formatPosition } from '../utils/formatDuration';
 import { SolarIcon, type SolarIconName } from '../components/icons/SolarIcons';
+import { useComfortMode } from '../features/comfort/ComfortModeProvider';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+
+const LivingHomeHero = lazyWithRetry(() =>
+  import('../features/home/LivingHomeHero').then((m) => ({ default: m.LivingHomeHero }))
+);
+const ComfortHomeView = lazyWithRetry(() =>
+  import('../features/comfort/ComfortHomeView').then((m) => ({ default: m.ComfortHomeView }))
+);
 
 const ObservedShelfSlot: React.FC<{
   track: Track;
@@ -404,6 +413,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const { comfortView } = useComfortMode();
 
   const {
     catalog,
@@ -968,6 +978,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       }
     };
 
+    if (comfortView) {
+      return (
+        <div
+          ref={homeRootRef}
+          style={{
+            position: 'relative',
+            minHeight: '100%',
+            backgroundColor: LAWAIH_TOKENS.bgCanvas,
+          }}
+        >
+          <React.Suspense fallback={<div style={{ minHeight: 320 }} />}>
+            <ComfortHomeView onNavigate={onNavigate} />
+          </React.Suspense>
+        </div>
+      );
+    }
+
     return (
       <div
         ref={homeRootRef}
@@ -1092,6 +1119,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             gap: isDesktop ? 36 : 28,
           }}
         >
+          <React.Suspense fallback={<div style={{ minHeight: 92 }} />}>
+            <LivingHomeHero onNavigate={onNavigate} />
+          </React.Suspense>
           {activePill === 'all' ? (
             <>
               {(catalogError || !isOnline) && allTracks.length > 0 ? (

@@ -21,6 +21,11 @@ export type ParsedRoute =
   | { name: 'embed_track'; id: string }
   | { name: 'playlist'; id: string }
   | { name: 'library'; tab?: 'all' | 'offline' }
+  | {
+      name: 'vault';
+      tab?: 'all' | 'collections' | 'tadabbur' | 'audio' | 'clips' | 'books' | 'posters';
+      audioSub?: 'all' | 'liked' | 'saved' | 'offline';
+    }
   | { name: 'offline' }
   | {
       name: 'user_collection';
@@ -301,6 +306,22 @@ export function parseAppPath(rawPath: string): ParsedRoute {
   }
   if (normalized.startsWith('/playlist/')) {
     return { name: 'playlist', id: decodeURIComponent(normalized.slice(10)) };
+  }
+  if (normalized === '/saved' || normalized.startsWith('/saved/')) {
+    const sub = normalized === '/saved' ? 'all' : decodeURIComponent(normalized.slice(7)).toLowerCase();
+    const validTabs = new Set(['all', 'collections', 'tadabbur', 'audio', 'clips', 'books', 'posters']);
+    const tab = (validTabs.has(sub) ? sub : 'all') as
+      | 'all'
+      | 'collections'
+      | 'tadabbur'
+      | 'audio'
+      | 'clips'
+      | 'books'
+      | 'posters';
+    const rawSub = (params.get('sub') || '').toLowerCase();
+    const audioSub =
+      rawSub === 'liked' || rawSub === 'saved' || rawSub === 'offline' ? rawSub : 'all';
+    return { name: 'vault', tab, audioSub };
   }
   if (normalized === '/library') {
     return { name: 'library', tab: params.get('tab') === 'offline' ? 'offline' : 'all' };
