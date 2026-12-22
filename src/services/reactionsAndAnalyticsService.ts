@@ -1,35 +1,21 @@
 import { supabase } from './supabaseClient';
 
+/**
+ * Legacy `track_reactions` table is retired on Aeon/Supabase.
+ * Likes persist via `engagementClient.toggleLike` -> `/api/engage/like`,
+ * and clip dislike/not-interested signals batch via `feedEngine` -> `/api/clips/signals`.
+ * Keeping these signatures avoids breaking callers and prevents HTTP 404 requests.
+ */
 export async function toggleTrackReaction(
-  trackId: string,
-  userId: string,
-  reaction: 1 | -1 | 0
+  _trackId: string,
+  _userId: string,
+  _reaction: 1 | -1 | 0
 ): Promise<void> {
-  if (reaction === 0) {
-    await supabase
-      .from('track_reactions')
-      .delete()
-      .eq('track_id', trackId)
-      .eq('user_id', userId);
-    return;
-  }
-  await supabase.from('track_reactions').upsert(
-    {
-      track_id: trackId,
-      user_id: userId,
-      reaction,
-    },
-    { onConflict: 'user_id,track_id' }
-  );
+  return;
 }
 
-export async function fetchPublicLikeCount(trackId: string): Promise<number> {
-  const { count } = await supabase
-    .from('track_reactions')
-    .select('*', { count: 'exact', head: true })
-    .eq('track_id', trackId)
-    .eq('reaction', 1);
-  return count || 0;
+export async function fetchPublicLikeCount(_trackId: string): Promise<number> {
+  return 0;
 }
 
 export function reportPlayEvent(payload: {

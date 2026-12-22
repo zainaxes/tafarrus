@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BackdropLoopItem,
   BackdropQualityTier,
-  ResolvedBackdrop,
   resolveBackdropVideoUrl,
   selectInitialBackdropTier,
   stepDownBackdropTier,
 } from '../../services/clipBackdropService';
-import { resolveClipAudioUrl, WAVEFORM_BARS } from './lamhatHelpers';
+import { resolveClipAudioUrl } from './lamhatHelpers';
 
+// Adaptive multi-tier backdrop player (720p -> 540p -> 360p -> Ken Burns poster)
+// with strict decoder release on off-window slides (max 2 active decoders)
 export const WindowedBackdropVideo: React.FC<{
   item: BackdropLoopItem;
   isActive: boolean;
@@ -231,6 +232,7 @@ export const NativeClipVideo: React.FC<{
             height: 'calc(100% + 48px)',
             objectFit: 'cover',
             filter: 'blur(24px) brightness(0.42)',
+            transform: 'scale(1.08)',
             pointerEvents: 'none',
           }}
         />
@@ -261,43 +263,10 @@ export const NativeClipVideo: React.FC<{
           width: '100%',
           height: '100%',
           objectFit: isPortraitFit ? 'cover' : 'contain',
-          backgroundColor: isPortraitFit ? '#0B0B0B' : 'transparent',
+          backgroundColor: isPortraitFit ? '#0A0B0C' : 'transparent',
           pointerEvents: 'none',
         }}
       />
     </>
   );
 };
-
-// GPU compositor-only fallback waveform pulse when lyrics are processing/unavailable
-export const MinimalWaveformPulse: React.FC<{ isPlaying: boolean; isActive: boolean }> = React.memo(
-  ({ isPlaying, isActive }) => {
-    const running = isActive && isPlaying;
-    return (
-      <div
-        aria-hidden="true"
-        data-clip-waveform="24"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 4,
-          height: 28,
-        }}
-      >
-        {Array.from({ length: WAVEFORM_BARS }).map((_, i) => (
-          <span
-            key={i}
-            className="lawaih-waveform-bar"
-            style={{
-              backgroundColor: i % 3 === 0 ? '#FFFFFF' : 'rgba(255, 255, 255, 0.56)',
-              animationDelay: `${-((i % 7) * 0.14).toFixed(2)}s`,
-              animationPlayState: running ? 'running' : 'paused',
-            }}
-          />
-        ))}
-      </div>
-    );
-  }
-);
-

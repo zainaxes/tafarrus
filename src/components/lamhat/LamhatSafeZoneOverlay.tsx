@@ -1,32 +1,29 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { ENCORE, slugifyLabel } from '../../constants/encoreTheme';
 import { toDisplayImageUri } from '../../services/artworkResolver';
 import {
-  LYRICS_LANGUAGES_BY_CODE,
   LyricsPayload,
   SyncedLyricLine,
   detectScriptClass,
 } from '../../services/lyricsService';
-import {
-  BackdropQualityTier,
-  ResolvedBackdrop,
-  snapClipWindowToLyricLines,
-} from '../../services/clipBackdropService';
+import { ResolvedBackdrop } from '../../services/clipBackdropService';
 import { LamhatClip } from '../../services/phase2Service';
-import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../../theme/tokens';
+import { TABULAR_NUMS_STYLE } from '../../theme/tokens';
 import { Z_LOCAL } from '../../theme/zIndex';
 import { formatShortClipTitle } from '../../utils/clipTitleFormat';
+import { type SmartBufferSnapshot } from '../../hooks/useSmartClipBuffering';
+import {
+  filterWordsToClipWindow,
+  resolveFullTrackCtaLabel,
+  stripTimestampsFromTitle,
+} from '../../../shared/virtualClipsEngine';
 import {
   findActiveLyricLineIndex,
   formatCompactCount,
+  formatInstaUsername,
   hasReliableSyncedLyricsForWindow,
-  normalizeInlineLyricsSlice,
 } from './lamhatHelpers';
-import {
-  NativeClipVideo,
-  WindowedBackdropVideo,
-} from './LamhatMediaBackdrop';
+import { NativeClipVideo, WindowedBackdropVideo } from './LamhatMediaBackdrop';
 
 export interface ClipSlideProps {
   clip: LamhatClip;
@@ -44,6 +41,8 @@ export interface ClipSlideProps {
   lyrics?: LyricsPayload;
   translationLang: string;
   isLiked: boolean;
+  isSaved: boolean;
+  isFollowing: boolean;
   likeCount: number;
   windowStartSec: number;
   windowEndSec: number;
@@ -53,17 +52,23 @@ export interface ClipSlideProps {
   onClickStage: (e: React.MouseEvent<HTMLDivElement>) => void;
   onUnmuteTap: () => void;
   onToggleLike: (clip: LamhatClip) => void;
+  onToggleSave: (clip: LamhatClip) => void;
+  onToggleFollow: (clip: LamhatClip) => void;
+  onToggleMute: () => void;
   onShare: (clip: LamhatClip) => void;
+  onDownload: (clip: LamhatClip) => void;
+  isDownloading?: boolean;
+  downloadProgress?: number;
   onOpenBackdropMenu: () => void;
   onOpenTranslateMenu: () => void;
   onOpenMoreMenu: (clip: LamhatClip) => void;
   onListenFullTrack: (clip: LamhatClip) => void;
   onOpenCreator: (clip: LamhatClip) => void;
   onScrub: (clip: LamhatClip, frac: number) => void;
-  isBuffering: boolean;
-  streamFailed: boolean;
+  bufferState: SmartBufferSnapshot;
   backdropStallEpoch: number;
   onRetryStream: () => void;
+  onJumpNextClip: () => void;
   onNativeVideoRef: (el: HTMLVideoElement | null) => void;
   onNativeTimeTick: (curSec: number, durSec: number) => void;
   onNativeAutoplayBlocked: () => void;
@@ -87,6 +92,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
     lyrics,
     translationLang,
     isLiked,
+    isSaved,
+    isFollowing,
     likeCount,
     windowStartSec,
     windowEndSec,
@@ -96,17 +103,21 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
     onClickStage,
     onUnmuteTap,
     onToggleLike,
+    onToggleSave,
+    onToggleFollow,
+    onToggleMute,
     onShare,
-    onOpenBackdropMenu,
-    onOpenTranslateMenu,
-    onOpenMoreMenu,
+    onDownload,
+    isDownloading,
+    downloadProgress,
     onListenFullTrack,
     onOpenCreator,
+    onOpenMoreMenu,
     onScrub,
-    isBuffering,
-    streamFailed,
+    bufferState,
     backdropStallEpoch,
     onRetryStream,
+    onJumpNextClip,
     onNativeVideoRef,
     onNativeTimeTick,
     onNativeAutoplayBlocked,
@@ -114,42 +125,51 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
   }) => {
     const shouldHydrateVideo = isActive || isNextSlide;
     const isNativeClip = clip.clip_source === 'native_clip';
-    // Restrict coverUri strictly to native video clips so virtual audio clips NEVER flash track cover art
     const coverUri = isNativeClip ? toDisplayImageUri(clip.video_poster_url) : '';
+
+    const strictWindowLyrics = useMemo<LyricsPayload | undefined>(() => {
+      if (!lyrics || !Array.isArray(lyrics.lines) || lyrics.lines.length === 0) return lyrics;
+      const filtered = filterWordsToClipWindow(
+        lyrics.lines.map((ln) => ({
+          ...ln,
+          start_sec: Number(ln.start) || 0,
+          end_sec: Number(ln.end) || (Number(ln.start) || 0) + 3,
+        })),
+        windowStartSec,
+        windowEndSec
+      ).map((ln) => ({
+        ...ln,
+        start: ln.start_sec,
+        end: ln.end_sec,
+      }));
+      return { ...lyrics, lines: filtered as SyncedLyricLine[] };
+    }, [lyrics, windowStartSec, windowEndSec]);
 
     const hasReliableLyrics = useMemo(
       () =>
         !isNativeClip &&
         hasReliableSyncedLyricsForWindow(
-          lyrics,
+          strictWindowLyrics,
           windowStartSec,
           windowEndSec,
           clip.duration_sec
         ),
-      [isNativeClip, lyrics, windowStartSec, windowEndSec, clip.duration_sec]
+      [isNativeClip, strictWindowLyrics, windowStartSec, windowEndSec, clip.duration_sec]
     );
 
     const lyricsContainerRef = useRef<HTMLDivElement | null>(null);
     const scrubberFillRef = useRef<HTMLDivElement | null>(null);
     const draggingScrubRef = useRef(false);
-    const [scrubbingLabel, setScrubbingLabel] = useState<string | null>(null);
     const [activeLineIdx, setActiveLineIdx] = useState<number>(() =>
-      hasReliableLyrics ? findActiveLyricLineIndex(lyrics, windowStartSec) : -1
+      hasReliableLyrics ? findActiveLyricLineIndex(strictWindowLyrics, windowStartSec) : -1
     );
-
-    const formatScrubTime = (sec: number) => {
-      const s = Math.max(0, Math.floor(sec));
-      const m = Math.floor(s / 60);
-      const r = s % 60;
-      return `${m}:${r < 10 ? '0' : ''}${r}`;
-    };
 
     // 60fps requestAnimationFrame word highlight + ref-driven scrubber fill (zero React re-renders)
     useEffect(() => {
       if (!isActive) {
         if (scrubberFillRef.current) scrubberFillRef.current.style.width = '0%';
         setActiveLineIdx(
-          hasReliableLyrics ? findActiveLyricLineIndex(lyrics, windowStartSec) : -1
+          hasReliableLyrics ? findActiveLyricLineIndex(strictWindowLyrics, windowStartSec) : -1
         );
         return;
       }
@@ -172,8 +192,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
           scrubberFillRef.current.style.width = `${pct.toFixed(2)}%`;
         }
 
-        if (hasReliableLyrics && lyrics?.lines?.length) {
-          const nextLine = findActiveLyricLineIndex(lyrics, t);
+        if (hasReliableLyrics && strictWindowLyrics?.lines?.length) {
+          const nextLine = findActiveLyricLineIndex(strictWindowLyrics, t);
           if (nextLine !== lastLine) {
             lastLine = nextLine;
             setActiveLineIdx(nextLine);
@@ -209,7 +229,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
       isPlaying,
       isHiddenDoc,
       hasReliableLyrics,
-      lyrics,
+      strictWindowLyrics,
       getMediaTimeSec,
       windowStartSec,
       windowEndSec,
@@ -217,17 +237,17 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
     ]);
 
     const activeLine: SyncedLyricLine | null =
-      hasReliableLyrics && activeLineIdx >= 0 && lyrics?.lines?.[activeLineIdx]
-        ? lyrics.lines[activeLineIdx]
+      hasReliableLyrics && activeLineIdx >= 0 && strictWindowLyrics?.lines?.[activeLineIdx]
+        ? strictWindowLyrics.lines[activeLineIdx]
         : null;
 
     const hasReadyLyrics = hasReliableLyrics && Boolean(activeLine);
 
     const primaryText = activeLine?.text || '';
     const primaryScriptClass = detectScriptClass(
-      lyrics?.script,
-      lyrics?.language,
-      lyrics?.is_rtl,
+      strictWindowLyrics?.script,
+      strictWindowLyrics?.language,
+      strictWindowLyrics?.is_rtl,
       primaryText
     );
     const isUrduPrimary = primaryScriptClass === 'lawaih-script-urdu';
@@ -240,25 +260,43 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
         ? activeLine.tr || activeLine.translationEn || activeLine.translation || ''
         : '';
     const transScriptClass = detectScriptClass(
-      lyrics?.translation_script,
+      strictWindowLyrics?.translation_script,
       translationLang,
-      lyrics?.translation_is_rtl,
+      strictWindowLyrics?.translation_is_rtl,
       translationText
     );
     const isUrduTrans = transScriptClass === 'lawaih-script-urdu';
 
-    const activeLangLabel =
-      translationLang === 'off'
-        ? 'Off'
-        : translationLang.toUpperCase().slice(0, 2);
-
-    const creatorSubtitle = clip.reciter_name || 'Verified Sunni Scholar';
-    const shortDisplayTitle = formatShortClipTitle(clip.title, clip.reciter_name, 52);
+    const cleanDisplayTitle = stripTimestampsFromTitle(
+      formatShortClipTitle(clip.title, clip.reciter_name, 52)
+    );
+    const instaUsername = useMemo(
+      () => formatInstaUsername(clip.reciter_slug, clip.reciter_name),
+      [clip.reciter_slug, clip.reciter_name]
+    );
+    const avatarUri = toDisplayImageUri(clip.reciter_avatar_url || clip.artwork_url || '');
+    const [avatarFailed, setAvatarFailed] = useState(false);
+    const [captionExpanded, setCaptionExpanded] = useState(false);
+    useEffect(() => {
+      setAvatarFailed(false);
+      setCaptionExpanded(false);
+    }, [clip.clip_id, clip.reciter_avatar_url]);
+    const partNumber = Math.max(1, Number(clip.part_number) || 1);
+    const fullTrackCtaLabel =
+      clip.cta_label ||
+      resolveFullTrackCtaLabel(
+        clip.content_type || clip.category_slug,
+        clip.media_mode || clip.media_type || 'audio',
+        { surahNumber: clip.surah_number ?? null }
+      );
 
     return (
       <section
+        className="clip-slide"
         data-clip-slide={idx}
         data-clip-source={isNativeClip ? 'native_clip' : 'virtual_extract'}
+        data-creator-id={clip.reciter_id || ''}
+        data-clip-id={clip.clip_id || clip.track_id}
         style={{
           position: 'relative',
           height: '100dvh',
@@ -272,13 +310,13 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
           alignItems: 'center',
           justifyContent: 'center',
           overflow: 'hidden',
-          backgroundColor: '#0B0B0B',
+          backgroundColor: '#0A0B0C',
           userSelect: 'none',
         }}
       >
         {/* Centered 9:16 Cinema Frame on Desktop, Full-Bleed on Mobile */}
         <div
-          className="lawaih-clips-stage"
+          className={isDesktop ? 'lawaih-clips-stage clips-desktop-stage' : 'lawaih-clips-stage'}
           onPointerDown={onPointerDownStage}
           onPointerUp={onPointerUpStage}
           onPointerCancel={onPointerUpStage}
@@ -288,10 +326,12 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
             position: 'relative',
             ...(isDesktop
               ? {
-                  width: 'min(calc((100dvh - 88px) * 9 / 16), 450px)',
-                  height: 'min(calc(100dvh - 88px), 800px)',
-                  borderRadius: 16,
-                  boxShadow: ENCORE.shadowLg,
+                  aspectRatio: '9 / 16',
+                  maxHeight: 'calc(100dvh - 24px)',
+                  height: 'calc(100dvh - 24px)',
+                  width: 'auto',
+                  maxWidth: 'calc(100vw - 120px)',
+                  borderRadius: 14,
                   border: '1px solid rgba(255, 255, 255, 0.08)',
                 }
               : {
@@ -301,7 +341,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 }),
             overflow: 'hidden',
             containerType: 'size',
-            backgroundColor: '#0B0B0B',
+            backgroundColor: '#0A0B0C',
             cursor: 'pointer',
           }}
         >
@@ -345,6 +385,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                       src={backdrop.item.posterUrl}
                       alt=""
                       aria-hidden="true"
+                      className="lamhat-poster-kenburns"
                       style={{
                         position: 'absolute',
                         inset: 0,
@@ -367,108 +408,87 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 )
               ) : null}
 
-              {/* Subtle Full-Frame Dark Cinema Vignette */}
+              {/* Clean Dark Scrim Gradient for Crisp Contrast */}
               <div
                 aria-hidden="true"
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  background: 'rgba(11, 11, 11, 0.46)',
+                  background:
+                    'linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.44) 55%, rgba(0, 0, 0, 0.85) 100%)',
                   pointerEvents: 'none',
                 }}
               />
             </>
           )}
 
-          {/* Subtle 2px top buffering bar during slow seeks/stalls */}
-          {isActive && isBuffering && !streamFailed ? (
-            <div
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 2,
-                backgroundColor: 'rgba(255, 255, 255, 0.22)',
-                overflow: 'hidden',
-                zIndex: Z_LOCAL.CONTENT_RAISED + 2,
-                pointerEvents: 'none',
-              }}
-            >
-              <div className="lamhat-buffer-bar" />
-            </div>
-          ) : null}
-
-          {/* Inline Retry Stream overlay if consecutive-skip circuit breaker trips */}
-          {isActive && streamFailed ? (
-            <div
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                zIndex: Z_LOCAL.CONTENT_RAISED + 3,
-                pointerEvents: 'none',
-              }}
-            >
-              <div
-                style={{
-                  pointerEvents: 'auto',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 12,
-                  padding: '16px 24px',
-                  borderRadius: 12,
-                  backgroundColor: 'rgba(20, 20, 20, 0.9)',
-                  border: '1px solid rgba(255, 255, 255, 0.1)',
-                  boxShadow: ENCORE.shadowLg,
-                }}
-              >
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#E5E5E5' }}>
-                  Audio stream unavailable
-                </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRetryStream();
-                  }}
+          {/* Thin 2px #348888 indeterminate stall bar along bottom edge (>1000ms stalls only; zero spinner over text) */}
+          {isActive && bufferState.visible ? (
+            <>
+              <div className="clips-stall-bar" aria-hidden="true">
+                <div className="clips-stall-bar-fill" />
+              </div>
+              {bufferState.showRecoveryActions ? (
+                <div
+                  onClick={(e) => e.stopPropagation()}
                   style={{
-                    height: 34,
-                    padding: '0 16px',
-                    borderRadius: 9999,
-                    border: 'none',
-                    backgroundColor: '#FFFFFF',
-                    color: '#111111',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
+                    position: 'absolute',
+                    right: 16,
+                    bottom: isDesktop ? 18 : 'calc(18px + env(safe-area-inset-bottom, 0px))',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    zIndex: Z_LOCAL.CHROME + 2,
+                    backgroundColor: '#141416',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRadius: 8,
+                    padding: '4px 8px',
                   }}
                 >
-                  Retry stream
-                </button>
-              </div>
-            </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onRetryStream();
+                    }}
+                    style={{
+                      minHeight: 30,
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      border: '1px solid rgba(255, 255, 255, 0.14)',
+                      backgroundColor: '#1C1D20',
+                      color: '#E5E5E7',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Retry
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onJumpNextClip();
+                    }}
+                    style={{
+                      minHeight: 30,
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: '#8E9696',
+                      fontSize: 12,
+                      fontWeight: 500,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Next
+                  </button>
+                </div>
+              ) : null}
+            </>
           ) : null}
-
-          {/* Soft bottom-only scrim (<= 22% height) */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: '22%',
-              background:
-                'linear-gradient(180deg, rgba(11, 11, 11,0) 0%, rgba(11, 11, 11,0.82) 100%)',
-              pointerEvents: 'none',
-            }}
-          />
 
           {/* ================= MODE B: MICRO-BRANDING + SAFE-ZONE LYRICS ================= */}
           {!isNativeClip ? (
@@ -684,9 +704,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 width: 58,
                 height: 58,
                 borderRadius: 9999,
-                backgroundColor: 'rgba(20, 20, 20, 0.72)',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(229, 229, 229, 0.2)',
+                backgroundColor: '#141416',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -718,10 +737,9 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 zIndex: Z_LOCAL.CHROME,
                 padding: '8px 16px',
                 borderRadius: 9999,
-                border: '1px solid rgba(229, 229, 229, 0.2)',
-                backgroundColor: 'rgba(20, 20, 20, 0.78)',
-                backdropFilter: 'blur(10px)',
-                color: '#FFFFFF',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                backgroundColor: '#141416',
+                color: '#E5E5E7',
                 fontSize: 13,
                 fontWeight: 600,
                 display: 'inline-flex',
@@ -743,101 +761,189 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               pointerEvents: cleanView ? 'none' : 'auto',
             }}
           >
-            {/* Bottom-Left 2-Line Metadata + Listen Full Track (virtual_extract only) */}
+            {/* Bottom-Left: Exact Instagram Reels layout (round avatar + @username + Follow, tiny caption, subtle audio row) */}
             <div
               onClick={(e) => e.stopPropagation()}
               data-clips-lower-third="1"
               style={{
                 position: 'absolute',
-                left: 16,
-                right: 76,
-                bottom: isDesktop ? 22 : 'calc(22px + env(safe-area-inset-bottom, 0px))',
+                left: 14,
+                right: 68,
+                bottom: isDesktop ? 20 : 'calc(20px + env(safe-area-inset-bottom, 0px))',
                 zIndex: Z_LOCAL.CHROME,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'flex-start',
-                gap: 8,
+                gap: 7,
               }}
             >
               <div
-                dir="auto"
                 style={{
-                  color: '#FFFFFF',
-                  fontSize: 16,
-                  fontWeight: 600,
-                  lineHeight: 1.28,
-                  textShadow: '0 1px 10px rgba(0, 0, 0, 0.8)',
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 9,
                   maxWidth: '100%',
                 }}
               >
-                {shortDisplayTitle}
+                <button
+                  type="button"
+                  onClick={() => onOpenCreator(clip)}
+                  aria-label={`Open ${instaUsername}`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 0,
+                    margin: 0,
+                    cursor: 'pointer',
+                    minWidth: 0,
+                  }}
+                >
+                  {avatarUri && !avatarFailed ? (
+                    <img
+                      src={avatarUri}
+                      alt=""
+                      onError={() => setAvatarFailed(true)}
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 9999,
+                        objectFit: 'cover',
+                        border: '1px solid rgba(255, 255, 255, 0.25)',
+                        flexShrink: 0,
+                        backgroundColor: '#1C1D20',
+                      }}
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 9999,
+                        border: '1px solid rgba(255, 255, 255, 0.25)',
+                        backgroundColor: '#1C1D20',
+                        color: '#E5E5E7',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        textTransform: 'uppercase',
+                      }}
+                    >
+                      {instaUsername.charAt(0) || 'T'}
+                    </span>
+                  )}
+                  <span
+                    style={{
+                      color: '#FFFFFF',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      letterSpacing: '0.01em',
+                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.78)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '150px',
+                    }}
+                  >
+                    {instaUsername}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleFollow(clip)}
+                  aria-pressed={isFollowing}
+                  style={{
+                    height: 26,
+                    padding: '0 11px',
+                    borderRadius: 7,
+                    border: isFollowing
+                      ? '1px solid rgba(255, 255, 255, 0.28)'
+                      : '1px solid rgba(255, 255, 255, 0.7)',
+                    backgroundColor: 'transparent',
+                    color: '#FFFFFF',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
+                    textShadow: '0 1px 4px rgba(0, 0, 0, 0.65)',
+                  }}
+                >
+                  {isFollowing ? 'Following' : 'Follow'}
+                </button>
               </div>
 
               <button
                 type="button"
-                onClick={() => onOpenCreator(clip)}
+                onClick={() => setCaptionExpanded((prev) => !prev)}
+                dir="auto"
                 style={{
                   background: 'transparent',
                   border: 'none',
                   padding: 0,
                   margin: 0,
-                  color: 'rgba(229, 229, 229, 0.84)',
-                  fontSize: 13,
-                  fontWeight: 500,
-                  textShadow: '0 1px 8px rgba(0, 0, 0, 0.8)',
-                  cursor: 'pointer',
+                  color: 'rgba(255, 255, 255, 0.92)',
+                  fontSize: 12.5,
+                  fontWeight: 400,
+                  lineHeight: 1.35,
                   textAlign: 'left',
-                  whiteSpace: 'nowrap',
+                  textShadow: '0 1px 4px rgba(0, 0, 0, 0.85)',
+                  cursor: 'pointer',
+                  maxWidth: '100%',
+                  display: '-webkit-box',
+                  WebkitLineClamp: captionExpanded ? 3 : 1,
+                  WebkitBoxOrient: 'vertical',
                   overflow: 'hidden',
-                  textOverflow: 'ellipsis',
+                }}
+              >
+                {cleanDisplayTitle}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onListenFullTrack(clip)}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 0,
+                  margin: 0,
+                  color: 'rgba(255, 255, 255, 0.84)',
+                  fontSize: 12,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  textShadow: '0 1px 4px rgba(0, 0, 0, 0.85)',
                   maxWidth: '100%',
                 }}
               >
-                {creatorSubtitle}
+                <Ionicons name="musical-notes-outline" size={12} color="#FFFFFF" aria-hidden={true} />
+                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {fullTrackCtaLabel} · Part {partNumber}
+                </span>
               </button>
-
-              {!isNativeClip ? (
-                <button
-                  type="button"
-                  onClick={() => onListenFullTrack(clip)}
-                  style={{
-                    marginTop: 2,
-                    height: 28,
-                    padding: '0 12px',
-                    borderRadius: 9999,
-                    border: '1px solid rgba(255, 255, 255, 0.16)',
-                    backgroundColor: 'rgba(20, 20, 20, 0.72)',
-                    backdropFilter: 'blur(10px)',
-                    color: '#FFFFFF',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  Listen full track
-                </button>
-              ) : null}
             </div>
 
-            {/* Right Action Rail (Monochrome Icons + Translucent Backdrop & Translate Pills for Virtual) */}
+            {/* Right Rail: Exact Instagram Reels icon stack (no speaker/mute button; mute lives in ... menu) */}
             <div
               onClick={(e) => e.stopPropagation()}
               data-clips-action-rail="1"
               style={{
                 position: 'absolute',
-                right: 12,
-                bottom: isDesktop ? 22 : 'calc(22px + env(safe-area-inset-bottom, 0px))',
+                right: 10,
+                bottom: isDesktop ? 20 : 'calc(20px + env(safe-area-inset-bottom, 0px))',
                 zIndex: Z_LOCAL.CHROME,
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 16,
+                gap: 10,
               }}
             >
               <button
@@ -846,30 +952,59 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 aria-pressed={isLiked}
                 onClick={() => onToggleLike(clip)}
                 style={{
+                  minWidth: 42,
+                  minHeight: 42,
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  minWidth: 44,
-                  minHeight: 44,
                   gap: 2,
                   background: 'transparent',
                   border: 'none',
                   color: '#FFFFFF',
                   cursor: 'pointer',
                   padding: 0,
-                  filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
+                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
                 }}
               >
                 <Ionicons
                   name={isLiked ? 'heart' : 'heart-outline'}
-                  size={25}
+                  size={26}
+                  color={isLiked ? '#FF3040' : '#FFFFFF'}
+                  aria-hidden={true}
+                />
+                {likeCount > 0 ? (
+                  <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11, fontWeight: 600 }}>
+                    {formatCompactCount(likeCount)}
+                  </span>
+                ) : null}
+              </button>
+
+              <button
+                type="button"
+                aria-label={isSaved ? 'Remove saved clip' : 'Save clip'}
+                aria-pressed={isSaved}
+                onClick={() => onToggleSave(clip)}
+                style={{
+                  minWidth: 42,
+                  minHeight: 42,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  cursor: 'pointer',
+                  padding: 0,
+                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
+                }}
+              >
+                <Ionicons
+                  name={isSaved ? 'bookmark' : 'bookmark-outline'}
+                  size={24}
                   color="#FFFFFF"
                   aria-hidden={true}
                 />
-                <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11, fontWeight: 600 }}>
-                  {formatCompactCount(likeCount)}
-                </span>
               </button>
 
               <button
@@ -877,100 +1012,75 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 aria-label="Share clip"
                 onClick={() => onShare(clip)}
                 style={{
+                  minWidth: 42,
+                  minHeight: 42,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  cursor: 'pointer',
+                  padding: 0,
+                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
+                }}
+              >
+                <Ionicons name="paper-plane-outline" size={24} color="#FFFFFF" aria-hidden={true} />
+              </button>
+
+              <button
+                type="button"
+                aria-label="Download"
+                data-testid="clip-download-button"
+                onClick={() => onDownload(clip)}
+                style={{
+                  minWidth: 42,
+                  minHeight: 42,
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  minWidth: 44,
-                  minHeight: 44,
                   gap: 2,
                   background: 'transparent',
                   border: 'none',
                   color: '#FFFFFF',
                   cursor: 'pointer',
                   padding: 0,
-                  filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
+                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
                 }}
               >
-                <Ionicons name="share-social-outline" size={23} color="#FFFFFF" aria-hidden={true} />
-                <span style={{ fontSize: 11, fontWeight: 600 }}>Share</span>
-              </button>
-
-              {!isNativeClip ? (
-                <button
-                  type="button"
-                  aria-label="Translation language"
-                  onClick={onOpenTranslateMenu}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 2,
-                    minWidth: 44,
-                    minHeight: 44,
-                    background: 'transparent',
-                    border: 'none',
-                    padding: 0,
-                    color: '#FFFFFF',
-                    cursor: 'pointer',
-                    filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
-                  }}
-                >
-                  <Ionicons name="language-outline" size={22} color="#FFFFFF" aria-hidden={true} />
-                  <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11, fontWeight: 600, letterSpacing: '0.04em' }}>
-                    {activeLangLabel}
+                <Ionicons name="download-outline" size={24} color="#FFFFFF" aria-hidden={true} />
+                {isDownloading ? (
+                  <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 10, fontWeight: 700 }}>
+                    {Math.round(Math.max(0, Math.min(1, downloadProgress || 0)) * 100)}%
                   </span>
-                </button>
-              ) : null}
+                ) : null}
+              </button>
 
               <button
                 type="button"
-                aria-label="More clip options"
+                aria-label="More options"
+                data-testid="clip-more-button"
                 onClick={() => onOpenMoreMenu(clip)}
                 style={{
+                  minWidth: 42,
+                  minHeight: 42,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  minWidth: 44,
-                  minHeight: 44,
                   background: 'transparent',
                   border: 'none',
                   color: '#FFFFFF',
                   cursor: 'pointer',
                   padding: 0,
-                  filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.75))',
+                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
                 }}
               >
-                <Ionicons name="ellipsis-vertical" size={21} color="#FFFFFF" aria-hidden={true} />
+                <Ionicons name="ellipsis-vertical" size={22} color="#FFFFFF" aria-hidden={true} />
               </button>
             </div>
 
-            {/* Interactive Scrubber Floating Timestamp Pill */}
-            {scrubbingLabel ? (
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '50%',
-                  bottom: isDesktop ? 22 : 'calc(22px + env(safe-area-inset-bottom, 0px))',
-                  transform: 'translateX(-50%)',
-                  zIndex: Z_LOCAL.CHROME,
-                  padding: '4px 12px',
-                  borderRadius: 9999,
-                  backgroundColor: 'rgba(15, 15, 15, 0.9)',
-                  border: '1px solid rgba(255, 255, 255, 0.24)',
-                  color: '#E5E5E5',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  pointerEvents: 'none',
-                  ...TABULAR_NUMS_STYLE,
-                }}
-              >
-                {scrubbingLabel}
-              </div>
-            ) : null}
-
-            {/* Razor-Thin 2px -> 6px Ceramic-Teal Interactive Progress Scrubber */}
+            {/* Hairline 2px Progress Bar (zero numbers or timestamps) */}
             <div
               className="lawaih-clip-scrubber"
               onClick={(e) => e.stopPropagation()}
@@ -982,10 +1092,6 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 if (rect.width > 0) {
                   const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
                   if (scrubberFillRef.current) scrubberFillRef.current.style.width = `${(frac * 100).toFixed(2)}%`;
-                  const totalSpan = isNativeClip
-                    ? Math.max(1, clip.duration_sec || 30)
-                    : Math.max(1, windowEndSec - windowStartSec);
-                  setScrubbingLabel(`${formatScrubTime(frac * totalSpan)} / ${formatScrubTime(totalSpan)}`);
                   onScrub(clip, frac);
                 }
               }}
@@ -995,16 +1101,11 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 if (rect.width > 0) {
                   const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
                   if (scrubberFillRef.current) scrubberFillRef.current.style.width = `${(frac * 100).toFixed(2)}%`;
-                  const totalSpan = isNativeClip
-                    ? Math.max(1, clip.duration_sec || 30)
-                    : Math.max(1, windowEndSec - windowStartSec);
-                  setScrubbingLabel(`${formatScrubTime(frac * totalSpan)} / ${formatScrubTime(totalSpan)}`);
                   onScrub(clip, frac);
                 }
               }}
               onPointerUp={(e) => {
                 draggingScrubRef.current = false;
-                setScrubbingLabel(null);
                 try {
                   (e.currentTarget as HTMLDivElement).releasePointerCapture(e.pointerId);
                 } catch {
@@ -1013,7 +1114,6 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               }}
               onPointerCancel={() => {
                 draggingScrubRef.current = false;
-                setScrubbingLabel(null);
               }}
               style={{
                 position: 'absolute',
@@ -1040,7 +1140,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   style={{
                     height: '100%',
                     width: '0%',
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: '#348888',
                   }}
                 />
               </div>
@@ -1051,4 +1151,3 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
     );
   }
 );
-

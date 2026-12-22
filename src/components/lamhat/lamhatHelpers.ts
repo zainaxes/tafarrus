@@ -7,7 +7,6 @@ import {
   saveLyricsLang,
 } from '../../services/lyricsService';
 import { LamhatClip } from '../../services/phase2Service';
-import { adaptiveStreamService } from '../../services/adaptiveStreamService';
 import { Track } from '../../types/catalog';
 import { getApiOrigin } from '../../platform/detect';
 
@@ -19,12 +18,12 @@ export interface LamhatPlayerProps {
   onHandoffToFullTrack?: (track: Track, currentMillis: number, openMushaf: boolean) => void;
 }
 
-export const CLIPS_CATEGORY_FILTERS = [
-  { id: '', label: 'For You' },
+export const CLIPS_TOPIC_OPTIONS = [
+  { id: null as string | null, label: 'All (Auto)' },
   { id: 'quran', label: 'Quran' },
-  { id: 'naats', label: 'Naat Sharif' },
-  { id: 'bayans', label: 'Bayans' },
-  { id: 'calm', label: 'Serene' },
+  { id: 'bayan', label: 'Bayan' },
+  { id: 'naat', label: 'Naat' },
+  { id: 'hadith', label: 'Hadith' },
 ] as const;
 
 export const QUICK_TRANSLATION_LANGS = [
@@ -39,7 +38,6 @@ export const QUICK_TRANSLATION_LANGS = [
 ] as const;
 
 export const CLIPS_TRANS_LANG_KEY = 'lawaih_clips_trans_lang_v1';
-export const WAVEFORM_BARS = 24;
 
 export function loadInitialTranslationLang(): string {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return 'en';
@@ -73,6 +71,8 @@ export function resolveClipStreamUrl(clip: LamhatClip, attempt = 0): string {
     try {
       const host = new URL(directCandidate).hostname.toLowerCase();
       if (
+        host === 'taffarusmain.taffarus.com' ||
+        host === 'cdn.taffarus.com' ||
         host === 'lawaihmedia.zainaxes.com' ||
         host.endsWith('.r2.dev') ||
         host.endsWith('quranicaudio.com')
@@ -413,5 +413,16 @@ export function buildSocialLinksFallback(shareUrl: string, title: string) {
   };
 }
 
-// Adaptive multi-tier backdrop player (720p -> 540p -> 360p -> Ken Burns poster)
-// with strict decoder release on off-window slides (max 2 active decoders)
+export function formatInstaUsername(slug?: string | null, fallbackName?: string | null): string {
+  const raw = String(slug || fallbackName || 'taffarus').toLowerCase().trim();
+  const stripped = raw
+    .replace(
+      /^(?:(?:allama|maulana|molana|mufti|sheikh|shaikh|shaykh|qari|hafiz|hazrat|peer|pir|syed|sayyid|haji|dr|ustadh|imam|professor|prof)[-\s._]+)+/g,
+      ''
+    )
+    .trim();
+  const tokens = (stripped || raw).split(/[^a-z0-9]+/).filter(Boolean);
+  if (tokens.length === 0) return 'taffarus';
+  const joined = tokens.slice(0, 2).join('_');
+  return joined.length > 18 ? joined.slice(0, 18) : joined;
+}
