@@ -31,6 +31,7 @@ import {
 import {
   ASBAB_EMPTY_STATE_MESSAGE,
   HONEST_TAFSIR_FALLBACK_MESSAGE,
+  UNAVAILABLE_TAFSIR_BOOK_FALLBACKS,
   ensureThaanaFontLoaded,
   getScriptContainerProps,
   getScriptTextStyle,
@@ -905,6 +906,52 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                   <div style={{ fontSize: 12, fontWeight: 600, color: palette.text }}>
                     {HONEST_TAFSIR_FALLBACK_MESSAGE}
                   </div>
+                  {(['ur', 'tr', 'tt'] as const).map((code) => {
+                    const info = UNAVAILABLE_TAFSIR_BOOK_FALLBACKS[code];
+                    if (!info) return null;
+                    return (
+                      <div
+                        key={code}
+                        style={{
+                          padding: 10,
+                          borderRadius: RADIUS.sm,
+                          border: `1px solid ${palette.border}`,
+                          backgroundColor: palette.surface,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 6,
+                        }}
+                      >
+                        <div style={{ fontSize: 11, fontWeight: 700, color: palette.text }}>
+                          {info.heading}
+                        </div>
+                        <div style={{ fontSize: 11, lineHeight: 1.45, color: palette.textSecondary }}>
+                          {info.reason}
+                        </div>
+                        {info.books.map((bk) => (
+                          <a
+                            key={bk.id}
+                            href={bk.href}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              if (typeof window !== 'undefined') {
+                                window.history.pushState({}, '', bk.href);
+                                window.dispatchEvent(new PopStateEvent('popstate'));
+                              }
+                            }}
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 600,
+                              color: palette.accentText,
+                              textDecoration: 'underline',
+                            }}
+                          >
+                            Open {bk.title} directly in Books →
+                          </a>
+                        ))}
+                      </div>
+                    );
+                  })}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {FALLBACK_QUICK_TAFSIR_CHIPS.map((chip) => {
                       const available = tafsirOptions.some((o) => o.id === chip.editionId);

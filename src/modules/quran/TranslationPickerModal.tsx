@@ -9,6 +9,7 @@ import type { TadabburThemeTokens } from '../tadabbur/tadabburState';
 import { getScriptTextStyle } from './scriptTokens';
 import {
   GLOBAL_QURAN_LANGUAGES,
+  UNAVAILABLE_TAFSIR_BOOK_FALLBACKS,
   type GlobalManifestEditionEntry,
   type GlobalQuranManifest,
 } from './verifiedRegistryShared';
@@ -75,7 +76,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
           editions: filteredEditions,
         };
       })
-      .filter((group) => group.editions.length > 0);
+      .filter((group) => group.editions.length > 0 || Boolean(UNAVAILABLE_TAFSIR_BOOK_FALLBACKS[group.code]));
   }, [manifest, query]);
 
   if (!open) return null;
@@ -347,6 +348,53 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {group.editions.length === 0 && UNAVAILABLE_TAFSIR_BOOK_FALLBACKS[group.code] ? (
+                      <div
+                        data-testid={`translation-404-${group.code}`}
+                        style={{
+                          padding: 12,
+                          borderRadius: 8,
+                          border: `1px solid ${palette.borderStrong}`,
+                          backgroundColor: palette.surfaceSubtle,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 8,
+                        }}
+                      >
+                        <div style={{ fontSize: 12, fontWeight: 700, color: palette.text }}>
+                          {UNAVAILABLE_TAFSIR_BOOK_FALLBACKS[group.code]!.heading}
+                        </div>
+                        <div style={{ fontSize: 12, lineHeight: 1.5, color: palette.textSecondary }}>
+                          {UNAVAILABLE_TAFSIR_BOOK_FALLBACKS[group.code]!.reason}
+                        </div>
+                        {UNAVAILABLE_TAFSIR_BOOK_FALLBACKS[group.code]!.books.map((bk) => (
+                          <a
+                            key={bk.id}
+                            href={bk.href}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onClose();
+                              if (typeof window !== 'undefined') {
+                                window.history.pushState({}, '', bk.href);
+                                window.dispatchEvent(new PopStateEvent('popstate'));
+                              }
+                            }}
+                            style={{
+                              padding: '8px 10px',
+                              borderRadius: 6,
+                              border: `1px solid ${palette.accent}`,
+                              backgroundColor: palette.accentSoft,
+                              color: palette.accentText,
+                              fontSize: 12,
+                              fontWeight: 600,
+                              textDecoration: 'none',
+                            }}
+                          >
+                            {bk.title} →
+                          </a>
+                        ))}
+                      </div>
+                    ) : null}
                     {group.editions.map((ed) => {
                       const isSelected = activeSelectionId === ed.id;
                       const isPrimary = primaryEditionId === ed.id;

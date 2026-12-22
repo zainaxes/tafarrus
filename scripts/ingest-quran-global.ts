@@ -37,6 +37,7 @@ import {
 } from '@aws-sdk/client-s3';
 import {
   ALL_VERIFIED_GLOBAL_EDITIONS,
+  BANNED_EDITION_PATTERNS,
   GLOBAL_QURAN_LANGUAGES,
   assertNotBannedEdition,
   assertVerifiedGlobalEdition,
@@ -450,9 +451,19 @@ export function buildMergedManifest(
   const asbabMap = new Map<string, GlobalManifestEditionEntry>();
 
   if (existingManifest) {
-    for (const item of existingManifest.translations ?? []) translationsMap.set(item.id, item);
-    for (const item of existingManifest.tafsirs ?? []) tafsirsMap.set(item.id, item);
-    for (const item of existingManifest.asbab ?? []) asbabMap.set(item.id, item);
+    const isNotBanned = (id: string) => {
+      const lowered = String(id ?? '').trim().toLowerCase();
+      return !BANNED_EDITION_PATTERNS.some((b) => lowered.includes(b));
+    };
+    for (const item of existingManifest.translations ?? []) {
+      if (isNotBanned(item.id)) translationsMap.set(item.id, item);
+    }
+    for (const item of existingManifest.tafsirs ?? []) {
+      if (isNotBanned(item.id)) tafsirsMap.set(item.id, item);
+    }
+    for (const item of existingManifest.asbab ?? []) {
+      if (isNotBanned(item.id)) asbabMap.set(item.id, item);
+    }
   }
 
   for (const { bucket, entry } of updatedEntries.values()) {

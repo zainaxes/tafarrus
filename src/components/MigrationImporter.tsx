@@ -205,13 +205,13 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
           audio_320k_url: m.matched_audio_url,
           duration_sec: m.matched_duration_sec || 180,
           is_featured: false,
-          is_verified_sunni: true,
+          is_verified_sunni: false,
           reciter: {
             id: m.matched_reciter_id || 'reciter',
-            name: m.matched_reciter_name || 'Verified Sunni scholar',
+            name: m.matched_reciter_name || 'Scholar',
             slug: 'scholar',
-            verified_badge: true,
-            monthly_listeners_display: 'Verified Sunni',
+            verified_badge: false,
+            monthly_listeners_display: '',
           },
         });
       }

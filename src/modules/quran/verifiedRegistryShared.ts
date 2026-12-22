@@ -79,6 +79,81 @@ export const VERIFIED_TAFSIR_LANGUAGES: readonly GlobalQuranLanguageCode[] = [
 export const HONEST_TAFSIR_FALLBACK_MESSAGE =
   'Verified Tafseer available in Arabic, Urdu, English, Indonesian & Malay';
 
+export interface DirectBookLink {
+  readonly id: string;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly href: string;
+}
+
+export interface UnavailableTafsirFallback {
+  readonly lang: GlobalQuranLanguageCode;
+  readonly statusCode: 404;
+  readonly heading: string;
+  readonly reason: string;
+  readonly books: readonly DirectBookLink[];
+}
+
+export const UNAVAILABLE_TAFSIR_BOOK_FALLBACKS: Readonly<
+  Partial<Record<GlobalQuranLanguageCode, UnavailableTafsirFallback>>
+> = Object.freeze({
+  ur: {
+    lang: 'ur',
+    statusCode: 404,
+    heading: '404 — Ayah-by-Ayah Urdu Tafsir Not Available',
+    reason:
+      'These Urdu Tafsirs exist only as scanned Nastaleeq PDFs. Automated OCR is intentionally disabled to avoid altering Quranic or Tafsir wording. Tap any book below to open it directly in the Books reader:',
+    books: [
+      {
+        id: '14907a25-467a-4a54-9613-0c172f4755a9',
+        title: 'Khazain-ul-Irfan (مع کنز الایمان)',
+        subtitle: 'Urdu · Direct PDF Book',
+        href: '/book/14907a25-467a-4a54-9613-0c172f4755a9',
+      },
+      {
+        id: '25ce0be9-fdb1-4b21-9613-81f5cd94b954',
+        title: 'Tafsir Noor-ul-Irfan',
+        subtitle: 'Urdu · Direct PDF Book',
+        href: '/book/25ce0be9-fdb1-4b21-9613-81f5cd94b954',
+      },
+      {
+        id: 'f203f1e1-1c1d-4b44-9201-59ab5cbb450e',
+        title: 'Tafsir Sirat-ul-Jinan (Jild 1)',
+        subtitle: 'Urdu · Direct PDF Book',
+        href: '/book/f203f1e1-1c1d-4b44-9201-59ab5cbb450e',
+      },
+    ],
+  },
+  tr: {
+    lang: 'tr',
+    statusCode: 404,
+    heading: '404 — Ayah-by-Ayah Turkish Tafsir Not Available',
+    reason:
+      'No verified ayah-by-ayah Turkish Tafsir dataset is currently published. Automated OCR is disabled to preserve exact wording. Tap below to open the original scanned volume directly in Books:',
+    books: [
+      {
+        id: 'f5310ec0-931b-44d2-953c-53ea85d99b71',
+        title: "Hak Dini Kur'an Dili (Cilt 1) — Elmalılı Hamdi Yazır",
+        subtitle: 'Turkish · Direct PDF Book',
+        href: '/book/f5310ec0-931b-44d2-953c-53ea85d99b71',
+      },
+    ],
+  },
+  tt: {
+    lang: 'tt',
+    statusCode: 404,
+    heading: '404 — Verified Tatar Edition Unavailable',
+    reason:
+      "The previously listed Tanzil Tatar edition (tt.nugman) was quarantined because it was misattributed to 'Yakub Ibn Nugman' (an 11th-century historian who never translated the Quran) and its Surah 93:7 rendering conflicted with Ahl-us-Sunnah 'ismat al-anbiya. It will remain unavailable until an official ayah-keyed Tatar Kalam Sharif (DUM RT) edition is provided.",
+    books: [],
+  },
+});
+
+export function getUnavailableLanguageInfo(lang: string | null | undefined): UnavailableTafsirFallback | null {
+  const code = String(lang ?? '').trim().toLowerCase() as GlobalQuranLanguageCode;
+  return UNAVAILABLE_TAFSIR_BOOK_FALLBACKS[code] ?? null;
+}
+
 export const ASBAB_EMPTY_STATE_MESSAGE =
   "No specific occasion of revelation (Shan-e-Nuzul) is recorded for this ayah in Imam al-Wahidi's Asbab al-Nuzul.";
 
@@ -113,6 +188,7 @@ export const BANNED_EDITION_PATTERNS: readonly string[] = [
   'tawheed',
   'zakaria',
   'muhiuddin',
+  'tt.nugman',
 ] as const;
 
 export interface GlobalManifestSurahEntry {
@@ -204,7 +280,6 @@ export const DEFAULT_TRANSLATION_BY_LANG: Readonly<
   sq: 'sq.nahi',
   sw: 'sw.barwani',
   dv: 'dv.divehi',
-  tt: 'tt.nugman',
 });
 
 export const DEFAULT_TAFSIR_BY_LANG: Readonly<

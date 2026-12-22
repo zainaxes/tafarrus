@@ -56,12 +56,12 @@ function buildValidTanzilFixture(override20_5?: string): string {
   return lines.join('\n');
 }
 
-test('registry locks exact 16 Tanzil + 9 spa5k editions across 13 languages and blocks all 30 banned patterns', () => {
-  assert.equal(VERIFIED_TANZIL_EDITIONS.length, 16);
-  assert.equal(VERIFIED_SPA5K_EDITIONS.length, 9);
+test('registry locks exact 15 Tanzil + 10 spa5k editions across 13 language slots and blocks all 31 banned patterns', () => {
+  assert.equal(VERIFIED_TANZIL_EDITIONS.length, 15);
+  assert.equal(VERIFIED_SPA5K_EDITIONS.length, 10);
   assert.equal(ALL_VERIFIED_GLOBAL_EDITIONS.length, 25);
   assert.equal(GLOBAL_QURAN_LANGUAGES.length, 13);
-  assert.equal(BANNED_EDITION_PATTERNS.length, 30);
+  assert.equal(BANNED_EDITION_PATTERNS.length, 31);
 
   // Every allowlisted edition must pass both allowlist and denylist checks
   for (const ed of ALL_VERIFIED_GLOBAL_EDITIONS) {

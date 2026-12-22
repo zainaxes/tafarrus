@@ -219,8 +219,8 @@ test('Gate 2: Script, Direction & Typography Matrix covers all 13 verified langu
   }
 });
 
-test('Gate 3: Runtime Integrity Guard rejects all 30 BANNED_EDITION_PATTERNS, preserves sw.barwani, and blocks path traversal', async () => {
-  assert.equal(BANNED_EDITION_PATTERNS.length, 30);
+test('Gate 3: Runtime Integrity Guard rejects all 31 BANNED_EDITION_PATTERNS, preserves sw.barwani, and blocks path traversal', async () => {
+  assert.equal(BANNED_EDITION_PATTERNS.length, 31);
   for (const pattern of BANNED_EDITION_PATTERNS) {
     assert.throws(
       () => assertNotBannedRuntimeEdition(`en.${pattern}`),

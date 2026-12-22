@@ -3,7 +3,7 @@
  * (`scripts/config/quran-verified-registry.ts`)
  *
  * Non-Negotiable Provenance & Aqeedah Contract:
- *  - ONLY the 16 live-verified Tanzil.net editions and 9 live-verified
+ *  - ONLY the 15 live-verified Tanzil.net editions and 10 live-verified
  *    `spa5k/tafsir_api@v1.2.3` classical Sunni Tafsir / Shan-e-Nuzul editions
  *    listed below may ever be ingested or uploaded to `ltadabbur-storage`.
  *  - Any CLI flag, edition ID, slug, or URL matching `BANNED_EDITION_PATTERNS`
@@ -61,7 +61,13 @@ export const SPA5K_TAFSIR_BASE_URL =
 export const GLOBAL_QURAN_LANGUAGES = SHARED_GLOBAL_QURAN_LANGUAGES;
 
 /**
- * A. Verified Tanzil.net Editions (16 editions across 12 non-Arabic languages)
+ * A. Verified Tanzil.net Editions (15 editions across 11 non-Arabic languages)
+ * Note: `tt.nugman` removed & banned after 3x audit found (1) wrong attribution
+ * ("Yakub Ibn Nugman" was an 11th-c. historian who never translated the Quran;
+ * actual work is early 20th-c. Tafsir Nugmani / Numan ibn Amir as-Simani) and
+ * (2) Surah 93:7 stating the Prophet was "astray from the true religion before
+ * prophethood", violating Ahl-us-Sunnah 'ismat al-anbiya. Replace only when a
+ * verified Tatar Kalam Sharif (DUM RT) ayah-keyed edition is available.
  */
 export const VERIFIED_TANZIL_EDITIONS: readonly VerifiedTanzilEdition[] = [
   {
@@ -83,7 +89,7 @@ export const VERIFIED_TANZIL_EDITIONS: readonly VerifiedTanzilEdition[] = [
     script: 'latin',
     type: 'translation',
     title: 'Kanz-ul-Iman (English)',
-    scholar: 'Imam Ahmad Raza Khan',
+    scholar: 'Imam Ahmad Raza Khan (Eng. tr. Mufti Aqib Farid Qadri)',
     school: 'Hanafi/Sunni',
   },
   {
@@ -229,21 +235,12 @@ export const VERIFIED_TANZIL_EDITIONS: readonly VerifiedTanzilEdition[] = [
     scholar: 'Office of the President of Maldives',
     school: "Shafi'i/Ash'ari",
   },
-  {
-    source: 'tanzil',
-    editionId: 'tt.nugman',
-    lang: 'tt',
-    dir: 'ltr',
-    script: 'cyrillic',
-    type: 'translation',
-    title: 'Коръән тәфсире',
-    scholar: 'Yakub Ibn Nugman',
-    school: 'Hanafi/Maturidi',
-  },
 ] as const;
 
 /**
- * B. Verified `spa5k/tafsir_api@v1.2.3` Classical Sunni Tafsirs & Shan-e-Nuzul (9 editions)
+ * B. Verified `spa5k/tafsir_api@v1.2.3` Classical Sunni Tafsirs & Shan-e-Nuzul (10 editions)
+ * Note: `tafsir-al-baydawi` upstream in `spa5k@v1.2.3` stops at Surah 37:23 (3,811/6,236 ayahs);
+ * Surahs 38-114 are empty upstream and must never be fabricated or filled with placeholders.
  */
 export const VERIFIED_SPA5K_EDITIONS: readonly VerifiedSpa5kEdition[] = [
   {
@@ -322,6 +319,17 @@ export const VERIFIED_SPA5K_EDITIONS: readonly VerifiedSpa5kEdition[] = [
     title: 'مفاتيح الغيب',
     scholar: 'Imam Fakhr al-Din al-Razi',
     school: "Shafi'i/Ash'ari",
+  },
+  {
+    source: 'spa5k',
+    slug: 'tafsir-al-alusi',
+    lang: 'ar',
+    dir: 'rtl',
+    script: 'arabic',
+    type: 'tafsir',
+    title: 'روح المعاني',
+    scholar: 'Imam Shihab al-Din Mahmud al-Alusi',
+    school: 'Hanafi/Sunni',
   },
   {
     source: 'spa5k',

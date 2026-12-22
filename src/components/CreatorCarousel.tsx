@@ -3,6 +3,7 @@ import { Platform, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../theme/tokens';
 import { SmartArtwork } from './SmartArtwork';
+import { BlueTick } from './OfficialProfileBadge';
 
 import type { CategoryCreatorItem } from '../types/categories';
 export type { CategoryCreatorItem };
@@ -188,13 +189,7 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
                       {creator.name}
                     </span>
                     {creator.verified_badge ? (
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={13}
-                        color={LAWAIH_TOKENS.accentPrimaryHover}
-                        aria-hidden={true}
-                        style={{ flexShrink: 0 }}
-                      />
+                      <BlueTick size={13} />
                     ) : null}
                   </div>
                   <div

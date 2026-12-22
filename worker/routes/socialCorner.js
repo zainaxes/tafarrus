@@ -150,6 +150,8 @@ function isHandledAdminPath(pathname) {
     pathname.startsWith('/api/admin/social/') ||
     pathname === '/api/admin/users' ||
     pathname.startsWith('/api/admin/users/') ||
+    pathname.startsWith('/api/admin/reciters/') ||
+    pathname.startsWith('/api/admin/authors/') ||
     pathname === '/api/admin/content' ||
     pathname.startsWith('/api/admin/content/')
   );
@@ -412,6 +414,8 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
           SELECT
             (SELECT COUNT(*)::int FROM public.user_profiles) AS total_users,
             (SELECT COUNT(*)::int FROM public.creator_profiles) AS total_creators,
+            (SELECT COUNT(*)::int FROM public.reciters) AS total_reciters,
+            (SELECT COUNT(*)::int FROM public.authors) AS total_authors,
             (SELECT COUNT(*)::int FROM public.social_posts) AS total_posters,
             (SELECT COALESCE(SUM(downloads_count), 0)::bigint FROM public.social_posts) AS total_downloads,
             (SELECT COALESCE(SUM(shares_count), 0)::bigint FROM public.social_posts) AS total_shares,
@@ -780,50 +784,96 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
       return adminJson(request, { ok: true });
     }
 
-    // ---- USER & PROFILE GOVERNANCE ----
+    // ---- USER & ALL SYSTEM PROFILE GOVERNANCE (users, creators, reciters, authors) ----
     if (pathname === '/api/admin/users' && request.method === 'GET') {
       const q = String(url.searchParams.get('q') || '').trim().slice(0, 120);
       const roleFilter = String(url.searchParams.get('role') || '').trim();
       const statusFilter = String(url.searchParams.get('status') || '').trim();
-      const limit = Math.max(1, Math.min(100, Number(url.searchParams.get('limit') || 50)));
+      const sourceFilter = String(url.searchParams.get('source') || 'all').trim().toLowerCase();
+      const limit = Math.max(1, Math.min(200, Number(url.searchParams.get('limit') || 100)));
       const offset = Math.max(0, Number(url.searchParams.get('offset') || 0));
       const data = await withAeonClient(env, async (db) => {
         const where = [];
         const params = [];
+        if (sourceFilter && sourceFilter !== 'all') {
+          params.push(sourceFilter);
+          where.push(`p.profile_source = $${params.length}`);
+        }
         if (q) {
           params.push(`%${q}%`);
           const i = params.length;
-          where.push(`(COALESCE(u.display_name, c.display_name, '') ILIKE $${i} OR COALESCE(u.email, c.email, '') ILIKE $${i} OR COALESCE(u.handle, c.slug, '') ILIKE $${i})`);
+          where.push(`(COALESCE(p.display_name, '') ILIKE $${i} OR COALESCE(p.email, '') ILIKE $${i} OR COALESCE(p.handle, '') ILIKE $${i})`);
         }
         if (roleFilter && roleFilter !== 'all') {
           params.push(roleFilter);
-          where.push(`COALESCE(u.role, c.role) = $${params.length}`);
+          where.push(`p.role = $${params.length}`);
         }
         if (statusFilter && statusFilter !== 'all') {
           params.push(statusFilter);
-          where.push(`COALESCE(u.account_status, c.account_status, 'active') = $${params.length}`);
+          where.push(`p.account_status = $${params.length}`);
         }
         const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
         params.push(limit, offset);
         const res = await db.query(
-          `SELECT
-             COALESCE(u.id, c.id) AS id,
-             COALESCE(u.display_name, c.display_name, 'User') AS display_name,
-             COALESCE(NULLIF(u.email, ''), c.email) AS email,
-             COALESCE(NULLIF(u.handle, ''), c.slug) AS handle,
-             COALESCE(u.avatar_url, c.avatar_url) AS avatar_url,
-             COALESCE(u.role, c.role, 'user') AS role,
-             COALESCE(u.account_status, c.account_status, 'active') AS account_status,
-             COALESCE(u.can_upload, c.can_upload, true) AS can_upload,
-             (COALESCE(u.is_official, false) OR COALESCE(c.is_official, false)) AS is_official,
-             COALESCE(c.is_verified, false) AS is_verified,
-             COALESCE(c.is_banned, false) AS is_banned,
-             COALESCE(u.created_at, c.created_at) AS created_at
-           FROM public.user_profiles u
-           FULL OUTER JOIN public.creator_profiles c ON c.id = u.id
+          `WITH all_profiles AS (
+             SELECT
+               COALESCE(u.id, c.id) AS id,
+               'account'::text AS profile_source,
+               COALESCE(u.display_name, c.display_name, 'User') AS display_name,
+               COALESCE(NULLIF(u.email, ''), c.email) AS email,
+               COALESCE(NULLIF(u.handle, ''), c.slug) AS handle,
+               COALESCE(u.avatar_url, c.avatar_url) AS avatar_url,
+               COALESCE(u.role, c.role, 'user') AS role,
+               COALESCE(u.account_status, c.account_status, 'active') AS account_status,
+               COALESCE(u.can_upload, c.can_upload, true) AS can_upload,
+               (COALESCE(u.is_official, false) OR COALESCE(c.is_official, false)) AS is_official,
+               (COALESCE(u.is_verified, false) OR COALESCE(c.is_verified, false)) AS is_verified,
+               (COALESCE(u.is_green_tick, false) OR COALESCE(c.is_green_tick, false)) AS is_green_tick,
+               false AS is_verified_sunni,
+               COALESCE(c.is_banned, false) AS is_banned,
+               COALESCE(u.created_at, c.created_at) AS created_at
+             FROM public.user_profiles u
+             FULL OUTER JOIN public.creator_profiles c ON c.id = u.id
+             UNION ALL
+             SELECT
+               r.id,
+               'reciter'::text AS profile_source,
+               COALESCE(r.name, 'Scholar') AS display_name,
+               NULL::text AS email,
+               r.slug AS handle,
+               r.avatar_url,
+               COALESCE(NULLIF(r.role, ''), NULLIF(r.creator_role, ''), 'scholar') AS role,
+               'active'::text AS account_status,
+               false AS can_upload,
+               COALESCE(r.is_official, false) AS is_official,
+               COALESCE(r.verified_badge, false) AS is_verified,
+               COALESCE(r.is_green_tick, false) AS is_green_tick,
+               COALESCE(r.is_verified_sunni, false) AS is_verified_sunni,
+               false AS is_banned,
+               r.created_at
+             FROM public.reciters r
+             UNION ALL
+             SELECT
+               a.id,
+               'author'::text AS profile_source,
+               COALESCE(a.name, 'Author') AS display_name,
+               NULL::text AS email,
+               a.slug AS handle,
+               a.avatar_url,
+               'author'::text AS role,
+               'active'::text AS account_status,
+               false AS can_upload,
+               false AS is_official,
+               COALESCE(a.verified_badge, false) AS is_verified,
+               COALESCE(a.is_green_tick, false) AS is_green_tick,
+               COALESCE(a.is_verified_sunni, false) AS is_verified_sunni,
+               false AS is_banned,
+               a.created_at
+             FROM public.authors a
+           )
+           SELECT * FROM all_profiles p
            ${whereSql}
-           ORDER BY (COALESCE(u.is_official, false) OR COALESCE(c.is_official, false)) DESC,
-                    COALESCE(u.created_at, c.created_at) DESC NULLS LAST
+           ORDER BY p.is_green_tick DESC, p.is_verified DESC, p.created_at DESC NULLS LAST
            LIMIT $${params.length - 1} OFFSET $${params.length}`,
           params
         );
@@ -842,6 +892,13 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
       const cSets = ['updated_at = now()'];
       const cParams = [targetId];
 
+      if (body.display_name !== undefined) {
+        const dn = cleanText(body.display_name, 120);
+        if (dn) {
+          uParams.push(dn); uSets.push(`display_name = $${uParams.length}`);
+          cParams.push(dn); cSets.push(`display_name = $${cParams.length}`);
+        }
+      }
       if (body.role !== undefined) {
         const r = String(body.role);
         if (!VALID_ROLES.has(r)) return adminJson(request, { ok: false, error: 'Invalid role' }, 400);
@@ -864,22 +921,124 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
         cParams.push(Boolean(body.is_official)); cSets.push(`is_official = $${cParams.length}`);
       }
       if (body.is_verified !== undefined) {
+        uParams.push(Boolean(body.is_verified)); uSets.push(`is_verified = $${uParams.length}`);
         cParams.push(Boolean(body.is_verified)); cSets.push(`is_verified = $${cParams.length}`);
+      }
+      if (body.is_green_tick !== undefined) {
+        uParams.push(Boolean(body.is_green_tick)); uSets.push(`is_green_tick = $${uParams.length}`);
+        cParams.push(Boolean(body.is_green_tick)); cSets.push(`is_green_tick = $${cParams.length}`);
       }
 
       const updated = await withAeonClient(env, async (db) => {
         const uRes = await db.query(
-          `UPDATE public.user_profiles SET ${uSets.join(', ')} WHERE id = $1::uuid RETURNING id, display_name, role, account_status, can_upload, is_official`,
+          `UPDATE public.user_profiles SET ${uSets.join(', ')} WHERE id = $1::uuid
+           RETURNING id, display_name, role, account_status, can_upload, is_official, is_verified, is_green_tick`,
           uParams
         );
         const cRes = await db.query(
-          `UPDATE public.creator_profiles SET ${cSets.join(', ')} WHERE id = $1::uuid RETURNING id, display_name, role, account_status, can_upload, is_official, is_verified, is_banned`,
+          `UPDATE public.creator_profiles SET ${cSets.join(', ')} WHERE id = $1::uuid
+           RETURNING id, display_name, role, account_status, can_upload, is_official, is_verified, is_green_tick, is_banned`,
           cParams
         );
         if (!uRes.rowCount && !cRes.rowCount) return null;
-        return { ...(uRes.rows[0] || {}), ...(cRes.rows[0] || {}) };
+        return { ...(uRes.rows[0] || {}), ...(cRes.rows[0] || {}), profile_source: 'account' };
       });
       if (!updated) return adminJson(request, { ok: false, error: 'Account not found' }, 404);
+      return adminJson(request, { ok: true, user: updated });
+    }
+
+    // PATCH /api/admin/reciters/:id — System-created scholar/Qari/Naat Khawan profiles
+    const reciterIdMatch = pathname.match(/^\/api\/admin\/reciters\/([0-9a-fA-F-]{36})$/);
+    if (reciterIdMatch && request.method === 'PATCH') {
+      const targetId = reciterIdMatch[1];
+      if (!UUID_RE.test(targetId)) return adminJson(request, { ok: false, error: 'Invalid reciter ID' }, 400);
+      const body = await request.json().catch(() => ({}));
+      const sets = [];
+      const params = [targetId];
+      if (body.display_name !== undefined || body.name !== undefined) {
+        const nm = cleanText(body.display_name ?? body.name, 140);
+        if (nm) { params.push(nm); sets.push(`name = $${params.length}`); }
+      }
+      if (body.bio !== undefined) {
+        params.push(cleanText(body.bio, 1200)); sets.push(`bio = $${params.length}`);
+      }
+      if (body.role !== undefined) {
+        params.push(cleanText(body.role, 40)); sets.push(`role = $${params.length}`);
+      }
+      if (body.is_verified !== undefined || body.verified_badge !== undefined) {
+        const blue = Boolean(body.is_verified ?? body.verified_badge);
+        params.push(blue); sets.push(`verified_badge = $${params.length}`);
+        if (body.is_verified_sunni === undefined) {
+          params.push(blue); sets.push(`is_verified_sunni = $${params.length}`);
+        }
+      }
+      if (body.is_verified_sunni !== undefined) {
+        params.push(Boolean(body.is_verified_sunni)); sets.push(`is_verified_sunni = $${params.length}`);
+      }
+      if (body.is_green_tick !== undefined) {
+        params.push(Boolean(body.is_green_tick)); sets.push(`is_green_tick = $${params.length}`);
+      }
+      if (body.is_official !== undefined) {
+        params.push(Boolean(body.is_official)); sets.push(`is_official = $${params.length}`);
+      }
+      if (!sets.length) return adminJson(request, { ok: false, error: 'No fields to update' }, 400);
+      const updated = await withAeonClient(env, async (db) => {
+        const res = await db.query(
+          `UPDATE public.reciters SET ${sets.join(', ')} WHERE id = $1::uuid
+           RETURNING id, 'reciter'::text AS profile_source, name AS display_name, slug AS handle,
+                     avatar_url, COALESCE(role, creator_role, 'scholar') AS role,
+                     verified_badge AS is_verified, is_verified_sunni, is_green_tick, is_official`,
+          params
+        );
+        return res.rows[0] || null;
+      });
+      if (!updated) return adminJson(request, { ok: false, error: 'System profile not found' }, 404);
+      return adminJson(request, { ok: true, user: updated });
+    }
+
+    // PATCH /api/admin/authors/:id — System-created book author profiles
+    const authorIdMatch = pathname.match(/^\/api\/admin\/authors\/([0-9a-fA-F-]{36})$/);
+    if (authorIdMatch && request.method === 'PATCH') {
+      const targetId = authorIdMatch[1];
+      if (!UUID_RE.test(targetId)) return adminJson(request, { ok: false, error: 'Invalid author ID' }, 400);
+      const body = await request.json().catch(() => ({}));
+      const sets = [];
+      const params = [targetId];
+      if (body.display_name !== undefined || body.name !== undefined) {
+        const nm = cleanText(body.display_name ?? body.name, 140);
+        if (nm) { params.push(nm); sets.push(`name = $${params.length}`); }
+      }
+      if (body.bio !== undefined) {
+        params.push(cleanText(body.bio, 1200)); sets.push(`bio = $${params.length}`);
+      }
+      if (body.era !== undefined) {
+        params.push(cleanText(body.era, 40)); sets.push(`era = $${params.length}`);
+      }
+      if (body.is_verified !== undefined || body.verified_badge !== undefined) {
+        const blue = Boolean(body.is_verified ?? body.verified_badge);
+        params.push(blue); sets.push(`verified_badge = $${params.length}`);
+        if (body.is_verified_sunni === undefined) {
+          params.push(blue); sets.push(`is_verified_sunni = $${params.length}`);
+        }
+      }
+      if (body.is_verified_sunni !== undefined) {
+        params.push(Boolean(body.is_verified_sunni)); sets.push(`is_verified_sunni = $${params.length}`);
+      }
+      if (body.is_green_tick !== undefined) {
+        params.push(Boolean(body.is_green_tick)); sets.push(`is_green_tick = $${params.length}`);
+      }
+      if (!sets.length) return adminJson(request, { ok: false, error: 'No fields to update' }, 400);
+      const updated = await withAeonClient(env, async (db) => {
+        const res = await db.query(
+          `UPDATE public.authors SET ${sets.join(', ')} WHERE id = $1::uuid
+           RETURNING id, 'author'::text AS profile_source, name AS display_name, slug AS handle,
+                     avatar_url, 'author'::text AS role,
+                     verified_badge AS is_verified, is_verified_sunni, is_green_tick, false AS is_official`,
+          params
+        );
+        return res.rows[0] || null;
+      });
+      if (!updated) return adminJson(request, { ok: false, error: 'Author profile not found' }, 404);
       return adminJson(request, { ok: true, user: updated });
     }
 

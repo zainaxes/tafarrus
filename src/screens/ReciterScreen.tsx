@@ -32,6 +32,7 @@ import {
 import { Book, Reciter, Track } from '../types/catalog';
 import { buildQariMushafTracks } from '../services/quranReciterCatalog';
 import { SmartArtwork } from '../components/SmartArtwork';
+import { BLUE_TICK_TEXT, BlueTick, GreenTick, SOCIAL_MONO } from '../components/OfficialProfileBadge';
 import { EncoreCard } from '../components/encore/EncoreCard';
 import { formatMinimalProfileName, ONE_LINE_STYLE } from '../utils/minimalDisplay';
 import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
@@ -757,7 +758,12 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               width: isDesktop ? 192 : 120,
               height: isDesktop ? 192 : 120,
               borderRadius: '50%',
-              boxShadow: LAWAIH_TOKENS.shadowMd,
+              boxShadow:
+                reciter.is_green_tick === true
+                  ? `0 0 0 3px ${SOCIAL_MONO.verifiedGreen}`
+                  : LAWAIH_TOKENS.shadowMd,
+              border: reciter.is_green_tick === true ? `2px solid ${ENCORE.bgBase}` : 'none',
+              boxSizing: 'border-box',
               flexShrink: 0,
               overflow: 'hidden',
             }}
@@ -784,19 +790,15 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                   marginBottom: 8,
                 }}
               >
-                <Ionicons aria-hidden={true}
-                  name="checkmark-circle"
-                  size={18}
-                  color={ENCORE.accentVerified}
-                />
+                <BlueTick size={18} label={BLUE_TICK_TEXT} />
                 <span
                   style={{
-                    color: ENCORE.textPrimary,
+                    color: SOCIAL_MONO.officialBlue,
                     fontSize: 13,
                     fontWeight: 600,
                   }}
                 >
-                  {verifiedRoleBadgeLabel}
+                  {BLUE_TICK_TEXT}
                 </span>
               </div>
             ) : null}
@@ -807,15 +809,19 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               lang={isRtlText(reciter.name) ? 'ar' : 'en'}
               style={{
                 margin: 0,
-                color: ENCORE.textPrimary,
+                color: reciter.is_green_tick === true ? SOCIAL_MONO.verifiedGreen : ENCORE.textPrimary,
                 fontSize: isDesktop ? 'clamp(1.5rem, 2.5vw, 2.5rem)' : 24,
                 fontWeight: 600,
                 letterSpacing: -0.8,
                 lineHeight: isRtlText(reciter.name) ? 1.38 : 1.15,
-                ...ONE_LINE_STYLE,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                maxWidth: '100%',
               }}
             >
-              {formatMinimalProfileName(reciter.name, 28)}
+              <span style={ONE_LINE_STYLE}>{formatMinimalProfileName(reciter.name, 28)}</span>
+              {reciter.is_green_tick === true ? <GreenTick size={20} /> : null}
             </h1>
 
             <div

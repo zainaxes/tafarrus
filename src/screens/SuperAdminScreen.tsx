@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { DecorativeIonicons as Ionicons } from '../components/DecorativeIonicons';
-import { OfficialAvatar, OfficialVerifiedTick, SOCIAL_MONO } from '../components/OfficialProfileBadge';
+import { BLUE_TICK_TEXT, BlueTick, GreenTick, OfficialAvatar, SOCIAL_MONO } from '../components/OfficialProfileBadge';
 import { NotFoundScreen } from './NotFoundScreen';
 import { getApiOrigin } from '../platform/detect';
 import { creatorSupabase } from '../services/creatorService';
@@ -44,6 +44,7 @@ interface PostRow {
 
 interface UserRow {
   id: string;
+  profile_source?: 'account' | 'reciter' | 'author';
   display_name: string;
   email: string | null;
   handle: string | null;
@@ -53,6 +54,8 @@ interface UserRow {
   can_upload: boolean;
   is_official: boolean;
   is_verified: boolean;
+  is_green_tick?: boolean;
+  is_verified_sunni?: boolean;
   is_banned: boolean;
 }
 
@@ -209,6 +212,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
   const [postsFilter, setPostsFilter] = useState('');
   const [users, setUsers] = useState<UserRow[]>([]);
   const [userSearch, setUserSearch] = useState('');
+  const [userSourceFilter, setUserSourceFilter] = useState<'all' | 'account' | 'reciter' | 'author'>('all');
   const [userRoleFilter, setUserRoleFilter] = useState('all');
   const [userStatusFilter, setUserStatusFilter] = useState('all');
   const [contentItems, setContentItems] = useState<ContentRow[]>([]);
@@ -319,16 +323,17 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
   const loadUsers = useCallback(async () => {
     try {
       const params = new URLSearchParams();
+      if (userSourceFilter !== 'all') params.set('source', userSourceFilter);
       if (userSearch.trim()) params.set('q', userSearch.trim());
       if (userRoleFilter !== 'all') params.set('role', userRoleFilter);
       if (userStatusFilter !== 'all') params.set('status', userStatusFilter);
-      params.set('limit', '100');
+      params.set('limit', '150');
       const d = await adminFetch(`/api/admin/users?${params.toString()}`);
       setUsers(Array.isArray(d.users) ? d.users : []);
     } catch (e: unknown) {
-      notify(e instanceof Error ? e.message : 'Failed to load users', 'err');
+      notify(e instanceof Error ? e.message : 'Failed to load profiles', 'err');
     }
-  }, [adminFetch, userSearch, userRoleFilter, userStatusFilter, notify]);
+  }, [adminFetch, userSourceFilter, userSearch, userRoleFilter, userStatusFilter, notify]);
 
   const loadContent = useCallback(async () => {
     try {
@@ -594,14 +599,26 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
     }
   };
 
-  const patchUser = async (userId: string, patch: Partial<UserRow>) => {
+  const patchUser = async (target: UserRow, patch: Partial<UserRow>) => {
+    const endpoint =
+      target.profile_source === 'reciter'
+        ? `/api/admin/reciters/${encodeURIComponent(target.id)}`
+        : target.profile_source === 'author'
+        ? `/api/admin/authors/${encodeURIComponent(target.id)}`
+        : `/api/admin/users/${encodeURIComponent(target.id)}`;
     try {
-      await adminFetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+      await adminFetch(endpoint, {
         method: 'PATCH',
         body: JSON.stringify(patch),
       });
-      setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, ...patch } : u)));
-      notify('Account updated');
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === target.id && (u.profile_source || 'account') === (target.profile_source || 'account')
+            ? { ...u, ...patch }
+            : u
+        )
+      );
+      notify('Profile updated');
     } catch (err: unknown) {
       notify(err instanceof Error ? err.message : 'Update failed', 'err');
     }
@@ -973,7 +990,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
           [
             ['social', 'Social Corner'],
             ['categories', `Categories (${categories.length})`],
-            ['users', 'Users & Roles'],
+            ['users', 'Profiles & Ticks'],
             ['content', 'Content Moderation'],
             ['system', 'System Controls'],
           ] as Array<[AdminTab, string]>
@@ -1519,10 +1536,20 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
         </div>
       ) : null}
 
-      {/* ============ TAB 3: USER & PROFILE GOVERNANCE ============ */}
+      {/* ============ TAB 3: ALL PROFILES & TWO-TICK GOVERNANCE ============ */}
       {tab === 'users' ? (
         <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            <select
+              value={userSourceFilter}
+              onChange={(e) => setUserSourceFilter(e.target.value as 'all' | 'account' | 'reciter' | 'author')}
+              style={inputStyle}
+            >
+              <option value="all">All profiles (Accounts + System)</option>
+              <option value="account">User / Creator accounts</option>
+              <option value="reciter">System Scholar / Reciter profiles</option>
+              <option value="author">Book Author profiles</option>
+            </select>
             <input
               type="search"
               value={userSearch}
@@ -1534,6 +1561,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
               <option value="all">All roles</option>
               <option value="user">user</option>
               <option value="creator">creator</option>
+              <option value="scholar">scholar</option>
+              <option value="author">author</option>
               <option value="super_admin">super_admin</option>
             </select>
             <select value={userStatusFilter} onChange={(e) => setUserStatusFilter(e.target.value)} style={inputStyle}>
@@ -1548,78 +1577,123 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
             <table style={tableStyle}>
               <thead>
                 <tr>
-                  <th style={thStyle}>Account</th>
-                  <th style={thStyle}>Role</th>
-                  <th style={thStyle}>Status (Stealth)</th>
-                  <th style={thStyle}>Verified</th>
-                  <th style={thStyle}>Official</th>
+                  <th style={thStyle}>Profile (Live Preview)</th>
+                  <th style={thStyle}>Source</th>
+                  <th style={thStyle}>Role / Status</th>
+                  <th style={thStyle}>Blue Tick ({BLUE_TICK_TEXT})</th>
+                  <th style={thStyle}>Green Tick (Achievement)</th>
                   <th style={thStyle}>Uploads</th>
                 </tr>
               </thead>
               <tbody>
-                {users.map((u) => (
-                  <tr key={u.id} style={{ borderTop: `1px solid ${SOCIAL_MONO.border}` }}>
-                    <td style={tdStyle}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <OfficialAvatar
-                          src={u.avatar_url}
-                          alt={u.display_name}
-                          size={30}
-                          isOfficial={u.is_official}
-                          ringOffsetColor={SOCIAL_MONO.surface}
-                        />
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontWeight: 500 }}>
-                            <span>{u.display_name}</span>
-                            {u.is_official ? <OfficialVerifiedTick size={13} /> : null}
-                          </div>
-                          <div style={{ fontSize: 11, color: SOCIAL_MONO.textSubtle }}>
-                            {u.email || (u.handle ? `@${u.handle}` : u.id.slice(0, 8))}
+                {users.map((u) => {
+                  const src = u.profile_source || 'account';
+                  const isAccount = src === 'account';
+                  const hasGreen = Boolean(u.is_green_tick);
+                  const hasBlue = Boolean(u.is_verified);
+                  return (
+                    <tr key={`${src}-${u.id}`} style={{ borderTop: `1px solid ${SOCIAL_MONO.border}` }}>
+                      <td style={tdStyle}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <OfficialAvatar
+                            src={u.avatar_url}
+                            alt={u.display_name}
+                            size={32}
+                            isGreenTick={hasGreen}
+                            ringOffsetColor={SOCIAL_MONO.surface}
+                          />
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+                              <span style={{ color: hasGreen ? SOCIAL_MONO.verifiedGreen : SOCIAL_MONO.text }}>
+                                {u.display_name}
+                              </span>
+                              {hasBlue ? <BlueTick size={13} /> : null}
+                              {hasGreen ? <GreenTick size={13} /> : null}
+                            </div>
+                            {hasBlue ? (
+                              <div style={{ fontSize: 10, color: SOCIAL_MONO.officialBlue, fontWeight: 600 }}>
+                                {BLUE_TICK_TEXT}
+                              </div>
+                            ) : null}
+                            <div style={{ fontSize: 11, color: SOCIAL_MONO.textSubtle }}>
+                              {u.email || (u.handle ? `@${u.handle}` : u.id.slice(0, 8))}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td style={tdStyle}>
-                      <select
-                        value={u.role}
-                        onChange={(e) => patchUser(u.id, { role: e.target.value })}
-                        style={{ ...inputStyle, height: 30, fontSize: 12 }}
-                      >
-                        <option value="user">user</option>
-                        <option value="listener">listener</option>
-                        <option value="creator">creator</option>
-                        <option value="admin">admin</option>
-                        <option value="super_admin">super_admin</option>
-                      </select>
-                    </td>
-                    <td style={tdStyle}>
-                      <select
-                        value={u.account_status}
-                        onChange={(e) => patchUser(u.id, { account_status: e.target.value })}
-                        style={{ ...inputStyle, height: 30, fontSize: 12 }}
-                      >
-                        <option value="active">active</option>
-                        <option value="shadow_limited">shadow_limited</option>
-                        <option value="suspended">suspended</option>
-                      </select>
-                    </td>
-                    <td style={tdStyle}>
-                      <button type="button" onClick={() => patchUser(u.id, { is_verified: !u.is_verified })} style={u.is_verified ? miniPrimaryBtn : miniBtn}>
-                        {u.is_verified ? 'Verified' : 'Off'}
-                      </button>
-                    </td>
-                    <td style={tdStyle}>
-                      <button type="button" onClick={() => patchUser(u.id, { is_official: !u.is_official })} style={u.is_official ? miniPrimaryBtn : miniBtn}>
-                        {u.is_official ? 'Official' : 'Off'}
-                      </button>
-                    </td>
-                    <td style={tdStyle}>
-                      <button type="button" onClick={() => patchUser(u.id, { can_upload: !u.can_upload })} style={u.can_upload ? miniBtn : miniDangerBtn}>
-                        {u.can_upload ? 'Allowed' : 'Disabled'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td style={tdStyle}>
+                        <span style={chipStyle(src === 'reciter' ? '#60A5FA' : src === 'author' ? '#F59E0B' : '#A3A3A3')}>
+                          {src === 'reciter' ? 'System Scholar' : src === 'author' ? 'Author' : 'Account'}
+                        </span>
+                      </td>
+                      <td style={tdStyle}>
+                        {isAccount ? (
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            <select
+                              value={u.role}
+                              onChange={(e) => patchUser(u, { role: e.target.value })}
+                              style={{ ...inputStyle, height: 30, fontSize: 12 }}
+                            >
+                              <option value="user">user</option>
+                              <option value="listener">listener</option>
+                              <option value="creator">creator</option>
+                              <option value="admin">admin</option>
+                              <option value="super_admin">super_admin</option>
+                            </select>
+                            <select
+                              value={u.account_status}
+                              onChange={(e) => patchUser(u, { account_status: e.target.value })}
+                              style={{ ...inputStyle, height: 30, fontSize: 12 }}
+                            >
+                              <option value="active">active</option>
+                              <option value="shadow_limited">shadow_limited</option>
+                              <option value="suspended">suspended</option>
+                            </select>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: 12, color: SOCIAL_MONO.textMuted }}>{u.role}</span>
+                        )}
+                      </td>
+                      <td style={tdStyle}>
+                        <button
+                          type="button"
+                          onClick={() => patchUser(u, { is_verified: !hasBlue })}
+                          style={{
+                            ...miniBtn,
+                            backgroundColor: hasBlue ? SOCIAL_MONO.officialBlue : 'transparent',
+                            color: hasBlue ? '#FFFFFF' : SOCIAL_MONO.textMuted,
+                            border: `1px solid ${hasBlue ? SOCIAL_MONO.officialBlue : SOCIAL_MONO.borderStrong}`,
+                          }}
+                        >
+                          {hasBlue ? 'Blue Tick On' : 'Grant Blue'}
+                        </button>
+                      </td>
+                      <td style={tdStyle}>
+                        <button
+                          type="button"
+                          onClick={() => patchUser(u, { is_green_tick: !hasGreen })}
+                          style={{
+                            ...miniBtn,
+                            backgroundColor: hasGreen ? SOCIAL_MONO.verifiedGreen : 'transparent',
+                            color: hasGreen ? '#0A0A0A' : SOCIAL_MONO.textMuted,
+                            border: `1px solid ${hasGreen ? SOCIAL_MONO.verifiedGreen : SOCIAL_MONO.borderStrong}`,
+                          }}
+                        >
+                          {hasGreen ? 'Green Tick On' : 'Grant Green'}
+                        </button>
+                      </td>
+                      <td style={tdStyle}>
+                        {isAccount ? (
+                          <button type="button" onClick={() => patchUser(u, { can_upload: !u.can_upload })} style={u.can_upload ? miniBtn : miniDangerBtn}>
+                            {u.can_upload ? 'Allowed' : 'Disabled'}
+                          </button>
+                        ) : (
+                          <span style={{ fontSize: 11, color: SOCIAL_MONO.textSubtle }}>—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </section>

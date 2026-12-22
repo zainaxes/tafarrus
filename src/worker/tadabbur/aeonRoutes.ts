@@ -19,16 +19,18 @@ export const contextSQL = `
   FROM tadabbur.verification_passports p WHERE p.canonical_id=$1 AND p.edition_id=$2`;
 
 export const tafsirSQL = `
-  SELECT d.canonical_id, d.content_sha256, d.locator->>'first' AS first, d.locator->>'last' AS last
-  FROM tadabbur.published_documents d JOIN tadabbur.editions e USING(edition_id)
+  SELECT d.canonical_id, d.content_sha256, d.locator->>'first' AS first, d.locator->>'last' AS last,
+    d.scholarly_reviewed, d.rights_verified
+  FROM tadabbur.reader_documents d JOIN tadabbur.editions e USING(edition_id)
   WHERE e.kind='tafsir' AND d.edition_id=$2 AND d.canonical_id LIKE ('quran:'||$1||':%')
   ORDER BY d.canonical_id`;
 
 export const searchSQL = `
   WITH terms AS (SELECT plainto_tsquery('simple',public.taffarus_norm_text($1)) q)
   SELECT d.canonical_id,d.edition_id,e.lang,d.version,d.content_sha256,
+    d.scholarly_reviewed,d.rights_verified,
     left(coalesce(d.body,h.text_display),480) AS excerpt
-  FROM tadabbur.published_documents d JOIN tadabbur.editions e USING (edition_id)
+  FROM tadabbur.reader_documents d JOIN tadabbur.editions e USING (edition_id)
   CROSS JOIN terms
   LEFT JOIN public.hadith_translations h ON d.domain='hadith'
     AND h.edition_id=d.edition_id AND 'hadith:'||h.canonical_id=d.canonical_id

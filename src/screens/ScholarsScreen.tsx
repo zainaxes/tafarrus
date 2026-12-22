@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE } from '../constants/encoreTheme';
+import { BLUE_TICK_TEXT, BlueTick, GreenTick, SOCIAL_MONO } from '../components/OfficialProfileBadge';
 import { useLawaih } from '../context/LawaihContext';
 import { SmartArtwork } from '../components/SmartArtwork';
 import {
@@ -480,28 +481,47 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                       gap: 12,
                     }}
                   >
-                    <SmartArtwork
-                      uri={getCanonicalScholarAvatar(rec)}
-                      seedId={rec.id}
-                      categoryHint={rec.slug}
-                      title={rec.name}
-                      variant="scholar"
-                      size={avatarSize}
-                      borderRadius={avatarSize / 2}
-                      isPortrait
-                    />
+                    <div
+                      style={
+                        rec.is_green_tick === true
+                          ? {
+                              borderRadius: '50%',
+                              padding: 2,
+                              boxShadow: `0 0 0 2px ${SOCIAL_MONO.verifiedGreen}`,
+                              display: 'inline-flex',
+                            }
+                          : undefined
+                      }
+                    >
+                      <SmartArtwork
+                        uri={getCanonicalScholarAvatar(rec)}
+                        seedId={rec.id}
+                        categoryHint={rec.slug}
+                        title={rec.name}
+                        variant="scholar"
+                        size={avatarSize}
+                        borderRadius={avatarSize / 2}
+                        isPortrait
+                      />
+                    </div>
                     <div style={{ width: '100%' }}>
                       <div
                         title={rec.name}
                         style={{
-                          color: ENCORE.textPrimary,
+                          color: rec.is_green_tick === true ? SOCIAL_MONO.verifiedGreen : ENCORE.textPrimary,
                           fontSize: 14,
                           fontWeight: 600,
                           lineHeight: 1.35,
-                          ...ONE_LINE_STYLE,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 4,
+                          maxWidth: '100%',
                         }}
                       >
-                        {formatMinimalProfileName(rec.name, 24)}
+                        <span style={ONE_LINE_STYLE}>{formatMinimalProfileName(rec.name, 24)}</span>
+                        {rec.verified_badge ? <BlueTick size={13} /> : null}
+                        {rec.is_green_tick ? <GreenTick size={13} /> : null}
                       </div>
                       <div
                         style={{
@@ -520,14 +540,14 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                       </div>
                       {rec.verified_badge ? (
                         <div
-                          title="Verified profile"
                           style={{
-                            color: LAWAIH_TOKENS.textSubdued,
+                            color: SOCIAL_MONO.officialBlue,
                             fontSize: 11,
+                            fontWeight: 600,
                             marginTop: 3,
                           }}
                         >
-                          Verified
+                          {BLUE_TICK_TEXT}
                         </div>
                       ) : null}
                     </div>

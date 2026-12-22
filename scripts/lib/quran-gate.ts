@@ -63,6 +63,25 @@ export const AQEEDAH_20_5_CHECKSUMS: Readonly<Record<string, AqeedahGateRule>> =
   },
 });
 
+export const AQEEDAH_93_7_CHECKSUMS: Readonly<
+  Record<string, { readonly verseKey: '93:7'; readonly expectedSubstring: string; readonly description: string }>
+> = Object.freeze({
+  'ur.kanzuliman': {
+    verseKey: '93:7',
+    expectedSubstring: 'محبت میں خود رفتہ',
+    description: "Kanz-ul-Iman (Urdu) 'ismat al-anbiya 93:7",
+  },
+  'en.ahmedraza': {
+    verseKey: '93:7',
+    expectedSubstring: 'engrossed in his love',
+    description: "Kanz-ul-Iman (English) 'ismat al-anbiya 93:7",
+  },
+});
+
+export const FORBIDDEN_93_7_PATTERNS: readonly string[] = Object.freeze([
+  'хак диннән адашучы',
+]);
+
 export interface AqeedahGateResult {
   passed: boolean;
   verse20_5Preview: string;
@@ -320,31 +339,50 @@ export function runAqeedahChecksumGate(
   }
 
   const rule = AQEEDAH_20_5_CHECKSUMS[id];
-  if (!rule) {
-    return {
-      passed: true,
-      verse20_5Preview: verse20_5.slice(0, 90),
-      checkedRule: '20:5-presence-verified',
-    };
+  if (rule) {
+    const normalizedActual = verse20_5.toLocaleLowerCase();
+    const normalizedExpected = rule.expectedSubstring.toLocaleLowerCase();
+
+    if (!normalizedActual.includes(normalizedExpected)) {
+      return {
+        passed: false,
+        verse20_5Preview: verse20_5.slice(0, 120),
+        checkedRule: rule.description,
+        error:
+          `[Aqeedah Gate FAIL] ${id}: Surah 20:5 failed checksum ("${rule.expectedSubstring}" not found in "${verse20_5.slice(0, 140)}"). Upstream edition may have been swapped!`,
+      };
+    }
   }
 
-  const normalizedActual = verse20_5.toLocaleLowerCase();
-  const normalizedExpected = rule.expectedSubstring.toLocaleLowerCase();
-
-  if (!normalizedActual.includes(normalizedExpected)) {
-    return {
-      passed: false,
-      verse20_5Preview: verse20_5.slice(0, 120),
-      checkedRule: rule.description,
-      error:
-        `[Aqeedah Gate FAIL] ${id}: Surah 20:5 failed checksum ("${rule.expectedSubstring}" not found in "${verse20_5.slice(0, 140)}"). Upstream edition may have been swapped!`,
-    };
+  // Also guard Surah Ad-Duha 93:7 ('ismat al-anbiya check)
+  const verse93_7 = surahs.get(93)?.['7']?.trim() ?? '';
+  if (verse93_7) {
+    const norm93_7 = verse93_7.toLocaleLowerCase();
+    for (const forbidden of FORBIDDEN_93_7_PATTERNS) {
+      if (norm93_7.includes(forbidden.toLocaleLowerCase())) {
+        return {
+          passed: false,
+          verse20_5Preview: verse20_5.slice(0, 90),
+          checkedRule: "93:7-'ismat-al-anbiya-denylist",
+          error: `[Aqeedah Gate FAIL] ${id}: Surah 93:7 contains forbidden phrasing ("${forbidden}").`,
+        };
+      }
+    }
+    const rule93_7 = AQEEDAH_93_7_CHECKSUMS[id];
+    if (rule93_7 && !norm93_7.includes(rule93_7.expectedSubstring.toLocaleLowerCase())) {
+      return {
+        passed: false,
+        verse20_5Preview: verse20_5.slice(0, 90),
+        checkedRule: rule93_7.description,
+        error: `[Aqeedah Gate FAIL] ${id}: Surah 93:7 failed checksum ("${rule93_7.expectedSubstring}" not found in "${verse93_7.slice(0, 140)}").`,
+      };
+    }
   }
 
   return {
     passed: true,
     verse20_5Preview: verse20_5.slice(0, 90),
-    checkedRule: rule.description,
+    checkedRule: rule ? rule.description : '20:5-presence-verified',
   };
 }
 

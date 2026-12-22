@@ -544,8 +544,8 @@ export function sanitizeTrack(
       slug: 'hasan-saleh',
       role: 'qari',
       avatar_url: sanitizeAvatarUrl(null, null, 'hasan-saleh'),
-      verified_badge: true,
-      is_verified_sunni: true,
+      verified_badge: false,
+      is_verified_sunni: false,
       monthly_listeners_display: '180K monthly listeners',
     };
     effectiveReciterId = effectiveReciter.id;

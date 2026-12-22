@@ -33,6 +33,8 @@ export interface Reciter {
   is_verified_partner?: boolean;
   is_verified?: boolean;
   verified_badge?: boolean;
+  is_blue_tick?: boolean;
+  is_green_tick?: boolean;
   badge_tier?: BadgeTier | null;
   badge_tier_id?: string | null;
   followers_count?: number;
@@ -50,6 +52,8 @@ export interface Author {
   bio?: string | null;
   avatar_url?: string | null;
   is_verified_sunni?: boolean;
+  verified_badge?: boolean;
+  is_green_tick?: boolean;
 }
 
 export interface AyahSegment {
