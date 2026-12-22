@@ -210,28 +210,6 @@ body.clips-active-lock::-webkit-scrollbar {
   height: 3px;
 }
 
-@keyframes lamhatWavePulse {
-  0%,
-  100% {
-    transform: scaleY(0.28);
-    opacity: 0.55;
-  }
-  50% {
-    transform: scaleY(1);
-    opacity: 0.95;
-  }
-}
-
-.lawaih-waveform-bar {
-  display: inline-block;
-  width: 3px;
-  height: 22px;
-  border-radius: 999px;
-  transform-origin: center center;
-  animation: lamhatWavePulse 1.05s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
 @keyframes lamhatTapPulse {
   0% {
     opacity: 0.95;
@@ -255,7 +233,6 @@ body.clips-active-lock::-webkit-scrollbar {
 @media (prefers-reduced-motion: reduce) {
   .lamhat-poster-kenburns,
   .lawaih-clip-line-enter,
-  .lawaih-waveform-bar,
   .lawaih-clip-tap-pulse,
   .taffarus-buffer-overlay,
   .taffarus-buffer-dot,
