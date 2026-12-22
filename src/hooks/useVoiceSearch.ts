@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { getApiOrigin } from '../platform/detect';
+import { creatorSupabase } from '../services/creatorService';
 
 export interface VoiceSearchState {
   listening: boolean;
@@ -11,11 +12,57 @@ export interface VoiceSearchState {
   stopVoiceSearch: () => void;
 }
 
+type SpeechRecCtor = new () => {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  continuous: boolean;
+  onresult: ((ev: { results?: ArrayLike<ArrayLike<{ transcript?: string }>> }) => void) | null;
+  onerror: ((ev: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+function getBrowserSpeechRecognition(): SpeechRecCtor | null {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as {
+    SpeechRecognition?: SpeechRecCtor;
+    webkitSpeechRecognition?: SpeechRecCtor;
+  };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+
+function baseAudioMime(rawMime: string): string {
+  const clean = String(rawMime || '').split(';')[0].trim().toLowerCase();
+  if (
+    clean === 'audio/webm' ||
+    clean === 'audio/ogg' ||
+    clean === 'audio/mp4' ||
+    clean === 'audio/mpeg' ||
+    clean === 'audio/wav' ||
+    clean === 'audio/aac'
+  ) {
+    return clean;
+  }
+  return 'audio/webm';
+}
+
+function extensionForMime(mime: string): string {
+  if (mime === 'audio/mp4') return 'voice.m4a';
+  if (mime === 'audio/ogg') return 'voice.ogg';
+  if (mime === 'audio/mpeg') return 'voice.mp3';
+  if (mime === 'audio/wav') return 'voice.wav';
+  if (mime === 'audio/aac') return 'voice.aac';
+  return 'voice.webm';
+}
+
 /**
  * Unified Multilingual Voice Search Hook (Urdu, Arabic, English, Islamic terms).
- * - Uses native Android SpeechRecognizer when bridged, or MediaRecorder + 1.8s silence auto-stop
- *   sending <= 12s audio to `POST ${getApiOrigin()}/api/search/voice`
- *   (Groq whisper-large-v3-turbo + Workers AI fallback).
+ * 1. Native Android SpeechRecognizer bridge (when present in Capacitor).
+ * 2. MediaRecorder + 1.8s silence auto-stop -> POST /api/search/voice
+ *    (sends Supabase Bearer JWT when signed in; works for guests under IP rate limit).
+ * 3. Browser Web Speech API fallback (Chrome, Edge, Safari) when server STT is unavailable.
  */
 export function useVoiceSearch(
   onTranscript: (transcript: string, language?: string) => void
@@ -26,6 +73,7 @@ export function useVoiceSearch(
   const [level, setLevel] = useState(0);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const speechRecRef = useRef<{ stop: () => void } | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const maxTimerRef = useRef<number | null>(null);
   const rafRef = useRef<number>(0);
@@ -48,6 +96,14 @@ export function useVoiceSearch(
   }, []);
 
   const stopVoiceSearch = useCallback(() => {
+    if (speechRecRef.current) {
+      try {
+        speechRecRef.current.stop();
+      } catch {
+        // ignore
+      }
+      speechRecRef.current = null;
+    }
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
       try {
         recorderRef.current.stop();
@@ -60,11 +116,70 @@ export function useVoiceSearch(
     setListening(false);
   }, [cleanupMedia]);
 
+  const tryBrowserSpeechFallback = useCallback((): boolean => {
+    const SpeechRec = getBrowserSpeechRecognition();
+    if (!SpeechRec) return false;
+    try {
+      const rec = new SpeechRec();
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      const htmlLang =
+        typeof document !== 'undefined' ? document.documentElement?.lang || '' : '';
+      rec.lang = /^ur/i.test(htmlLang)
+        ? 'ur-PK'
+        : /^ar/i.test(htmlLang)
+        ? 'ar-SA'
+        : navigator.language || 'en-US';
+
+      let delivered = false;
+      rec.onresult = (ev) => {
+        const text = ev?.results?.[0]?.[0]?.transcript?.trim();
+        if (text) {
+          delivered = true;
+          setError(null);
+          onTranscript(text, rec.lang.slice(0, 2).toLowerCase());
+        }
+      };
+      rec.onerror = (ev) => {
+        speechRecRef.current = null;
+        setListening(false);
+        setProcessing(false);
+        if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
+          setError('Microphone permission denied. Please enable mic access.');
+        } else if (ev?.error !== 'aborted') {
+          setError('Could not recognize voice query. Try speaking again.');
+        }
+      };
+      rec.onend = () => {
+        speechRecRef.current = null;
+        setListening(false);
+        setProcessing(false);
+        if (!delivered) {
+          // leave any error message from onerror intact
+        }
+      };
+      speechRecRef.current = rec;
+      setListening(true);
+      setProcessing(false);
+      rec.start();
+      return true;
+    } catch {
+      speechRecRef.current = null;
+      return false;
+    }
+  }, [onTranscript]);
+
   const startVoiceSearch = useCallback(async () => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     setError(null);
 
-    // 1. Native Android SpeechRecognizer bridge if available (instant partial feedback)
+    if (window.isSecureContext === false) {
+      setError('Voice search requires a secure HTTPS connection.');
+      return;
+    }
+
+    // 1. Native Android SpeechRecognizer bridge if available
     const capPlugins = (window as unknown as {
       Capacitor?: { Plugins?: { LawaihVoice?: { startListening?: () => Promise<{ transcript?: string }> } } };
     }).Capacitor?.Plugins;
@@ -80,15 +195,15 @@ export function useVoiceSearch(
       } catch (err) {
         setListening(false);
         const msg = err instanceof Error ? err.message : String(err || '');
-        if (/cancel/i.test(msg)) {
-          return;
-        }
-        // Fall back to MediaRecorder -> POST /api/search/voice
+        if (/cancel/i.test(msg)) return;
       }
     }
 
+    // 2. If MediaRecorder is unavailable, go straight to browser SpeechRecognition
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setError('Microphone recording is unavailable in this browser.');
+      if (!tryBrowserSpeechFallback()) {
+        setError('Voice search is unavailable in this browser.');
+      }
       return;
     }
 
@@ -115,12 +230,12 @@ export function useVoiceSearch(
       };
 
       recorder.onstop = async () => {
-        const recordedMime = recorder.mimeType || mimeCandidate || 'audio/webm';
+        const cleanMime = baseAudioMime(recorder.mimeType || mimeCandidate || 'audio/webm');
         cleanupMedia();
         setListening(false);
         if (chunks.length === 0) return;
 
-        const blob = new Blob(chunks, { type: recordedMime });
+        const blob = new Blob(chunks, { type: cleanMime });
         if (blob.size < 400) {
           setError('No speech detected. Try speaking closer to the mic.');
           return;
@@ -129,18 +244,39 @@ export function useVoiceSearch(
         setProcessing(true);
         try {
           const form = new FormData();
-          form.append('file', blob, recordedMime.includes('mp4') ? 'voice.m4a' : 'voice.webm');
+          form.append('file', blob, extensionForMime(cleanMime));
+
+          const headers: Record<string, string> = {};
+          try {
+            const { data } = await creatorSupabase.auth.getSession();
+            const token = data?.session?.access_token;
+            if (token) {
+              headers.Authorization = `Bearer ${token}`;
+            }
+          } catch {
+            // Guest request proceeds under IP rate limit
+          }
+
           const apiBase = getApiOrigin();
           const res = await fetch(`${apiBase}/api/search/voice`, {
             method: 'POST',
+            headers,
             body: form,
           });
           const json = await res.json().catch(() => ({}));
           if (res.ok && json?.ok && json?.transcript) {
+            setError(null);
             onTranscript(String(json.transcript).trim(), json.language);
-          } else {
-            setError(json?.error || 'Could not recognize voice query.');
+            return;
           }
+
+          // Server STT rejected or failed -> offer transparent fallback hint
+          setError(
+            json?.error ||
+              (res.status === 401
+                ? 'Voice search needs an update. Tap mic again to retry.'
+                : 'Could not recognize voice query. Try speaking again.')
+          );
         } catch {
           setError('Voice search could not reach the server. Check your connection.');
         } finally {
@@ -204,17 +340,17 @@ export function useVoiceSearch(
         setError('Microphone permission denied. Please enable mic access.');
       } else if (name === 'NotFoundError') {
         setError('No microphone detected on this device.');
-      } else {
+      } else if (!tryBrowserSpeechFallback()) {
         setError('Could not access microphone.');
       }
     }
-  }, [cleanupMedia, onTranscript, stopVoiceSearch]);
+  }, [cleanupMedia, onTranscript, stopVoiceSearch, tryBrowserSpeechFallback]);
 
   useEffect(() => {
     return () => {
-      cleanupMedia();
+      stopVoiceSearch();
     };
-  }, [cleanupMedia]);
+  }, [stopVoiceSearch]);
 
   return {
     listening,

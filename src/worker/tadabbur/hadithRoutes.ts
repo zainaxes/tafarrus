@@ -485,10 +485,56 @@ export async function handleHadithSearch(
     ftsSearchPromise,
   ]);
 
+  // Substring LIKE fallback for pasted mid-hadith snippets (Arabic/Urdu/English)
+  // when FTS/Vectorize return zero matches.
+  let likeIds: string[] = [];
+  if (exactIds.length === 0 && vectorRes.ids.length === 0 && ftsIds.length === 0 && env.TADABBUR_DB) {
+    const cleanedSnippet = query
+      .replace(/[«»"'“”’‘`]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80);
+    if (cleanedSnippet.length >= 4) {
+      const pattern = `%${cleanedSnippet}%`;
+      const likeConds: string[] = [
+        `e.verification_status = 'published'`,
+        `(LOWER(COALESCE(e.text_english, '')) LIKE LOWER(?) OR COALESCE(e.text_urdu, '') LIKE ? OR COALESCE(e.text_arabic, '') LIKE ?)`,
+      ];
+      const likeParams: unknown[] = [pattern, pattern, pattern];
+      if (bookSlug) {
+        likeConds.push(`e.book_slug = ?`);
+        likeParams.push(bookSlug);
+      }
+      if (portionTag) {
+        likeConds.push(`e.portion_tag = ?`);
+        likeParams.push(portionTag);
+      }
+      if (topicSlug) {
+        likeConds.push(`e.topic_slug = ?`);
+        likeParams.push(topicSlug);
+      }
+      likeParams.push(limit);
+      try {
+        const likeRes = await env.TADABBUR_DB.prepare(
+          `SELECT e.id
+           FROM hadith_entries e
+           WHERE ${likeConds.join(' AND ')}
+           LIMIT ?`
+        )
+          .bind(...likeParams)
+          .all<{ id: string }>();
+        likeIds = (likeRes.results || []).map((r) => String(r.id || '')).filter(Boolean);
+      } catch {
+        likeIds = [];
+      }
+    }
+  }
+
   const fused = reciprocalRankFusion(
     [
       { ids: vectorRes.ids, weight: 1 },
       { ids: ftsIds, weight: 1 },
+      { ids: likeIds, weight: 1.1 },
     ],
     RRF_K
   );
@@ -577,7 +623,7 @@ export async function handleHadithSearch(
   const matchConfidence = classifyMatchConfidence({
     resultCount: results.length,
     topVectorScore: vectorRes.topScore,
-    hasFtsMatch: ftsIds.length > 0 || usedR2Fallback,
+    hasFtsMatch: ftsIds.length > 0 || likeIds.length > 0 || usedR2Fallback,
     hasExactCitation: exactCitationMatched,
   });
 

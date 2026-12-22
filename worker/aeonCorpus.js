@@ -20,11 +20,34 @@ export function corpusStatement(template, bindings) {
     const [,index,pos] = match;
     const [table,alias] = indexes[index];
     const literal = String(params[Number(pos)-1]);
-    const words = literal.match(/[\p{L}\p{M}\p{N}]+/gu)?.filter(t=>t!=='OR') || [];
-    params[Number(pos)-1] = words.map(w=>w+':*').join(literal.includes(' OR ')?' | ':' & ');
+    const isOr = literal.includes(' OR ');
+    const rawWords = literal.match(/[\p{L}\p{M}\p{N}]+/gu)?.filter(t=>t!=='OR' && t!=='AND' && t!=='NOT') || [];
+    const stripMarks = (s) =>
+      String(s || '')
+        .toLowerCase()
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200C-\u200F]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/[ىیئ]/g, 'ي')
+        .replace(/ے/g, 'ي')
+        .replace(/ؤ/g, 'و')
+        .replace(/[ةہھۀ]/g, 'ه')
+        .replace(/ک/g, 'ك')
+        .replace(/[^\p{L}\p{N}]/gu, '')
+        .trim();
+    const words = [];
+    const seen = new Set();
+    for (const rw of rawWords) {
+      const clean = stripMarks(rw);
+      if (clean.length >= 2 && !seen.has(clean)) {
+        seen.add(clean);
+        words.push(clean);
+      }
+      if (words.length >= 16) break;
+    }
+    params[Number(pos)-1] = words.length > 0 ? words.map(w=>w+':*').join(isOr?' | ':' & ') : 'islam:*';
     const vector = index==='topic_hubs_fts' ? "to_tsvector('simple',concat_ws(' ',t.title_en,t.title_ur,t.aliases_search))" :
       index==='media_segments_fts' ? "to_tsvector('simple',concat_ws(' ',m.track_title,m.chapter_title,m.segment_text))" : alias+'.search_tsv';
-    const query = "to_tsquery('simple',public.taffarus_norm_text($"+pos+"))";
+    const query = "to_tsquery('simple',$"+pos+")";
     const join = new RegExp('FROM '+index+'(?: f)?\\s+(?:INNER )?JOIN '+table+' '+alias+' ON '+alias+'\\.(?:id|rowid) = (?:f|'+index+')\\.rowid','i');
     if (!join.test(sql)) throw Error('Unknown search template');
     sql = sql.replace(join,'FROM '+table+' '+alias)

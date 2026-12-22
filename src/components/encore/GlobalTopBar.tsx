@@ -835,6 +835,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
       {/* Center Zone: Expanded Global Pill Search Bar */}
       <div
         style={{
+          position: 'relative',
           display: 'flex',
           alignItems: 'center',
           width: '100%',
@@ -891,7 +892,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           <button
             type="button"
             aria-label={voice.listening ? 'Stop voice search' : 'Voice search'}
-            title={voice.listening ? 'Listening… tap to stop' : voice.processing ? 'Transcribing…' : 'Voice search'}
+            title={voice.error || (voice.listening ? 'Listening… tap to stop' : voice.processing ? 'Transcribing…' : 'Voice search')}
             onClick={() => (voice.listening ? voice.stopVoiceSearch() : voice.startVoiceSearch())}
             className="encore-icon-hover"
             style={{
@@ -914,6 +915,31 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
               color="currentColor"
             />
           </button>
+          {voice.listening || voice.processing || voice.error ? (
+            <div
+              role="status"
+              aria-live="polite"
+              style={{
+                position: 'absolute',
+                top: 'calc(100% + 6px)',
+                left: 0,
+                right: 0,
+                padding: '6px 12px',
+                fontSize: 12,
+                color: ENCORE.textPrimary,
+                backgroundColor: ENCORE.bgElevated,
+                borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+                zIndex: Z_INDEX.POPOVER_MENU + 1,
+                pointerEvents: 'none',
+              }}
+            >
+              {voice.error
+                ? voice.error
+                : voice.processing
+                ? 'Transcribing voice query…'
+                : 'Listening… speak now'}
+            </div>
+          ) : null}
           {searchQuery.trim().length > 0 ? (
             <button
               type="button"

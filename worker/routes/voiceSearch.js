@@ -265,12 +265,21 @@ export async function handleVoiceSearchApi(request, env, testHooks = null) {
     return v1Json(request, { ok: false, error: 'Method not allowed' }, 405);
   }
 
-  // 1. Strict server-side Supabase JWT authentication
-  const auth = testHooks?.authOverride
-    ? await testHooks.authOverride(request, env)
-    : await requireAuth(request, env);
-  if (!auth?.ok) {
-    return auth?.response || v1Json(request, { ok: false, error: 'Unauthorized' }, 401);
+  // 1. Optional Supabase JWT auth — authenticated users get user+IP rate limits;
+  //    guests are allowed with strict IP-based rate limits (10/min, 30/day) and all payload/MIME guards.
+  let auth = { ok: false, user: null };
+  const hasAuthHeader = Boolean(String(request.headers.get('authorization') || '').trim());
+  if (testHooks?.authOverride) {
+    auth = await testHooks.authOverride(request, env);
+    if (!auth?.ok) {
+      return auth?.response || v1Json(request, { ok: false, error: 'Unauthorized' }, 401);
+    }
+  } else if (hasAuthHeader) {
+    const checked = await requireAuth(request, env);
+    if (checked?.ok) {
+      auth = checked;
+    }
+    // If token expired/invalid, gracefully continue as guest under strict IP limit.
   }
 
   // 2. Distributed KV + isolate rate limiting (10/min AND 60/day per user_id & per IP)

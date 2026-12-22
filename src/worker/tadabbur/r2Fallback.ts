@@ -109,27 +109,39 @@ export async function readR2Json<T>(
   }
 }
 
-function tokenizeQuery(query: string): string[] {
-  return String(query || '')
+function normalizeForMatch(raw: string): string {
+  return String(raw || '')
     .toLowerCase()
-    .trim()
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200C-\u200F]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/[ىیئے]/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/[ةہھۀ]/g, 'ه')
+    .replace(/ک/g, 'ك')
+    .replace(/[«»"'“”’‘`()[\]{}،؛:,.!؟?\-–—_/\\|*<>~]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function tokenizeQuery(query: string): string[] {
+  return normalizeForMatch(query)
     .split(/\s+/)
-    .map((t) => t.replace(/[^\p{L}\p{N}:_-]/gu, ''))
     .filter((t) => t.length >= 2)
-    .slice(0, 10);
+    .slice(0, 12);
 }
 
 function scoreTextMatch(haystack: string, phrase: string, tokens: readonly string[]): number {
   if (!haystack) return 0;
-  const lower = haystack.toLowerCase();
-  if (lower.includes(phrase)) return 100;
+  const normHay = normalizeForMatch(haystack);
+  const normPhrase = normalizeForMatch(phrase);
+  if (normPhrase.length >= 3 && normHay.includes(normPhrase)) return 100;
   if (tokens.length === 0) return 0;
   let hits = 0;
   for (const tok of tokens) {
-    if (lower.includes(tok)) hits += 1;
+    if (normHay.includes(tok)) hits += 1;
   }
   if (hits === tokens.length) return 60 + hits * 4;
-  if (hits > 0 && tokens.length >= 2 && hits >= Math.ceil(tokens.length * 0.6)) {
+  if (hits > 0 && tokens.length >= 2 && hits >= Math.ceil(tokens.length * 0.5)) {
     return hits * 10;
   }
   return tokens.length === 1 && hits === 1 ? 40 : 0;

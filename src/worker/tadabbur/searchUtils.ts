@@ -106,7 +106,7 @@ export function normalizeArabicSearchWorker(raw: string): string {
     .replace(/\uFDFA/g, ' صلي الله عليه وسلم ')
     .replace(ARABIC_STRIP_RE, '')
     .replace(/[أإآٱ]/g, 'ا')
-    .replace(/[ىیئ]/g, 'ي')
+    .replace(/[ىیئے]/g, 'ي')
     .replace(/ؤ/g, 'و')
     .replace(/[ةہھۀ]/g, 'ه')
     .replace(/ک/g, 'ك')
@@ -209,12 +209,16 @@ export function buildSafeFts5Query(rawQuery: string): string {
 
   for (const token of rawTokens) {
     const t = token.toLowerCase().replace(/"/g, '').trim();
-    addToken(t);
     const arNormToken = normalizeArabicSearchWorker(t);
-    if (arNormToken && arNormToken !== t && !arNormToken.includes(' ')) {
+    // Prioritize normalized token first so combining diacritics (harakat) never
+    // break FTS5/tsquery prefix matching or consume the token cap.
+    if (arNormToken && !arNormToken.includes(' ')) {
       addToken(arNormToken);
     }
-    const syns = MULTILINGUAL_SYNONYM_MAP[t];
+    if (arNormToken !== t) {
+      addToken(t);
+    }
+    const syns = MULTILINGUAL_SYNONYM_MAP[t] || MULTILINGUAL_SYNONYM_MAP[arNormToken];
     if (syns) {
       for (const syn of syns) addToken(syn);
     }
