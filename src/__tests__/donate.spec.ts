@@ -240,9 +240,17 @@ describe('Donation page & geo-detection', () => {
       expect(src).not.toMatch(/gtag|google-analytics|localStorage|sessionStorage|document\.cookie|Set-Cookie/i);
     }
 
-    expect(read('src/components/AppFooter.tsx')).toContain("{ label: 'Donate', path: '/donate' }");
+    expect(read('src/components/AppFooter.tsx')).toContain("{ label: 'Donate', href: '/donate' }");
     expect(read('public/support.html')).toContain('href="/donate"');
     expect(read('worker/routes/legacySeo.js')).toContain("'/donate'");
+
+    // Marketing site header and footer link directly to /donate
+    const marketingHtml = read('public/marketing/index.html');
+    const marketingMatches = marketingHtml.match(/href="https:\/\/taffarus\.com\/donate"/g) || [];
+    expect(marketingMatches.length).toBeGreaterThanOrEqual(3); // desktop header, drawer nav, footer
+    const webPlayerHtml = read('public/marketing/web-player/index.html');
+    const webPlayerMatches = webPlayerHtml.match(/href="https:\/\/taffarus\.com\/donate"/g) || [];
+    expect(webPlayerMatches.length).toBeGreaterThanOrEqual(2); // header + footer
 
     // Explicit Islamic compulsory-fund exclusion and team-distribution disclosure
     for (const doc of [donateTemplate, read('public/support.html')]) {
