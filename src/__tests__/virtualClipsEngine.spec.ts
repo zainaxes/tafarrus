@@ -70,7 +70,10 @@ function createFakeTimers() {
 
 function stripJsComments(source: string): string {
   return source
-    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, (m, offset, str) => {
+      const prev = str[offset - 1];
+      return prev === '*' || prev === ',' || prev === '\'' || prev === '"' ? m : '';
+    })
     .replace(/(^|[^:\\])\/\/.*$/gm, '$1');
 }
 
@@ -407,7 +410,7 @@ test('13. Smart progressive buffering: swipe reset immediately cancels all pendi
 
 test('14. SQL migration defines lightweight public.clips table with random_key index & unique part constraint', () => {
   const sql = fs.readFileSync(
-    path.resolve(process.cwd(), 'migrations/0003_virtual_clips_engine.sql'),
+    path.resolve(process.cwd(), 'supabase/migrations/20261213000001_virtual_clips_engine.sql'),
     'utf8'
   );
   assert.match(sql, /CREATE TABLE IF NOT EXISTS public\.clips/i);

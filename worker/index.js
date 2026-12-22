@@ -15,6 +15,8 @@ import {
   runEmbeddingBackfillBatch,
 } from './recEngine.js';
 import {
+  handleClipByIdApi,
+  handleClipsSignalsApi,
   handleImportCommitApi,
   handleImportMatchApi,
   handleImportParseApi,
@@ -2983,6 +2985,17 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       pathname === '/api/feed/lamhat'
     ) {
       return handleLamhatFeedApi(request, env, ctx);
+    }
+
+    if (pathname === '/api/clips/signals') {
+      return handleClipsSignalsApi(request, env, ctx);
+    }
+
+    if (pathname.startsWith('/api/clips/') && pathname.length > '/api/clips/'.length) {
+      const clipIdParam = pathname.slice('/api/clips/'.length).split('/')[0];
+      if (clipIdParam && clipIdParam !== 'feed' && clipIdParam !== 'signals') {
+        return handleClipByIdApi(request, env, clipIdParam);
+      }
     }
 
     if (pathname === '/api/lamhat/events') {

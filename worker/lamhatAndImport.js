@@ -1,4 +1,6 @@
 import { databaseFetch } from './aeonRest.js';
+import { hasAeonBinding, withAeonClient } from './aeonClient.js';
+import { extractBearerToken, requireAuth } from './authMiddleware.js';
 /**
  * Taffarus Phase 2 — "Lamhat" Vertical Clips Flywheel & Zero-Friction Spotify/YouTube Importer
  * Cloudflare Worker Module (`worker/lamhatAndImport.js`)
@@ -715,24 +717,33 @@ export async function handleLamhatFeedApi(request, env, ctx) {
   if (request.method !== 'GET') return p2Json({ error: 'Method not allowed' }, 405);
 
   const reqUrl = new URL(request.url);
+  const rawTab = String(reqUrl.searchParams.get('tab') || 'for_you').toLowerCase().trim();
+  const tab = rawTab === 'following' ? 'following' : 'for_you';
   const userId =
     sanitizeUserId(
       reqUrl.searchParams.get('actor_id') ||
         reqUrl.searchParams.get('userId') ||
+        reqUrl.searchParams.get('user_id') ||
         request.headers.get('X-Lawaih-User')
     ) || 'anon_guest';
-  const limit = clampInt(reqUrl.searchParams.get('limit'), 1, 30, 12);
+  const limit = clampInt(reqUrl.searchParams.get('limit'), 1, 50, 25);
   const cursor = clampInt(reqUrl.searchParams.get('cursor'), 0, 1000, 0);
-  const mood =
-    (
-      reqUrl.searchParams.get('category') ||
-      reqUrl.searchParams.get('tab') ||
-      reqUrl.searchParams.get('mood') ||
-      ''
-    )
+  const rawCategory = (
+    reqUrl.searchParams.get('category') ||
+    reqUrl.searchParams.get('mood') ||
+    ''
+  )
+    .toLowerCase()
+    .trim()
+    .slice(0, 32);
+  const mood = rawCategory && rawCategory !== 'all' && rawCategory !== 'for_you' && rawCategory !== 'auto'
+    ? rawCategory
+    : null;
+  const contentLanguage =
+    String(reqUrl.searchParams.get('content_language') || '')
       .toLowerCase()
       .trim()
-      .slice(0, 32) || null;
+      .slice(0, 16) || null;
   const rawSeed = reqUrl.searchParams.get('seedTrackId') || '';
   const seedTrackId = UUID_RE.test(rawSeed) ? rawSeed : null;
   const sessionSeed =
@@ -751,12 +762,83 @@ export async function handleLamhatFeedApi(request, env, ctx) {
     .filter(Boolean)
     .slice(-10);
 
-  const excludeIds = new Set(
-    String(reqUrl.searchParams.get('exclude') || reqUrl.searchParams.get('exclude_ids') || '')
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean)
-  );
+  const rawExcludeList = String(
+    reqUrl.searchParams.get('exclude_clip_ids') ||
+      reqUrl.searchParams.get('exclude') ||
+      reqUrl.searchParams.get('exclude_ids') ||
+      ''
+  )
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const excludeIds = new Set(rawExcludeList);
+  const excludeUuids = rawExcludeList.filter((id) => UUID_RE.test(id)).slice(-500);
+  const cooldownCreatorUuids = String(reqUrl.searchParams.get('cooldown_creator_ids') || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((id) => UUID_RE.test(id))
+    .slice(-200);
+
+  // 0. Primary Ranked Zero-AI PostgreSQL RPC Path (YugabyteDB Aeon)
+  if (hasAeonBinding(env)) {
+    let authUserUuid = null;
+    if (extractBearerToken(request)) {
+      const auth = await requireAuth(request, env).catch(() => null);
+      if (auth?.ok && auth.user?.id && UUID_RE.test(auth.user.id)) {
+        authUserUuid = auth.user.id;
+      }
+    }
+    try {
+      const rankedRows = await withAeonClient(
+        env,
+        async (client) => {
+          const res = await client.query(
+            `SELECT * FROM public.rpc_get_ranked_clips_feed(
+              $1::uuid, $2::text, $3::text, $4::text, $5::uuid[], $6::uuid[], $7::int
+            )`,
+            [
+              authUserUuid,
+              tab,
+              mood,
+              contentLanguage,
+              excludeUuids,
+              cooldownCreatorUuids,
+              limit,
+            ]
+          );
+          return res.rows || [];
+        },
+        { statementTimeoutMs: 10_000 }
+      );
+
+      if (tab === 'following' || rankedRows.length > 0) {
+        const mapped = rankedRows.map((row) => mapRankedRpcRowToClip(row));
+        if (seedTrackId) {
+          const sIdx = mapped.findIndex((c) => c.track_id === seedTrackId);
+          if (sIdx > 0) {
+            const [pinned] = mapped.splice(sIdx, 1);
+            mapped.unshift(pinned);
+          }
+        }
+        return p2Json({
+          ok: true,
+          tab,
+          engine: 'deterministic_sql_v2',
+          cursor,
+          next_cursor: cursor + 1,
+          cursor_rk: cursorRk,
+          next_cursor_rk: cursorRk,
+          session_seed: sessionSeed,
+          has_more: tab === 'for_you' ? true : mapped.length >= limit,
+          count: mapped.length,
+          clips: mapped,
+          items: mapped,
+        });
+      }
+    } catch {
+      // Fall through cleanly to legacy random_key path if RPC isn't reachable
+    }
+  }
 
   // Map requested tab/mood to canonical clips.content_type filter when applicable
   const contentTypeFilter = (() => {
@@ -1128,6 +1210,276 @@ export async function handleLamhatFeedApi(request, env, ctx) {
 // ============================================================================
 // 4. ROUTE 2: POST /api/lamhat/events
 // ============================================================================
+function mapRankedRpcRowToClip(row) {
+  const mediaMode = row.media_mode === 'video' ? 'video' : 'audio';
+  const cleanTitle = stripTimestampsFromTitle(row.title || 'Untitled');
+  const startSec = Math.max(0, Number(row.start_sec) || 0);
+  const endSec = Math.max(startSec + 1, Number(row.end_sec) || startSec + 45);
+  const durationMs = Math.max(
+    1000,
+    Number(row.duration_ms) || Math.round((endSec - startSec) * 1000)
+  );
+  const partNumber = Math.max(1, Number(row.part_number) || 1);
+  const totalParts = Math.max(partNumber, Number(row.total_parts) || partNumber);
+  const mediaUrl = String(row.media_url || '');
+  const category = String(row.category || 'audio');
+  return {
+    // Phase 1 canonical payload
+    clip_id: String(row.clip_id),
+    clip_key: row.clip_key ? String(row.clip_key) : `${row.track_id}::p${partNumber}`,
+    track_id: String(row.track_id),
+    creator_id: String(row.creator_id || row.track_id),
+    creator_name: String(row.creator_name || 'Taffarus Scholar'),
+    creator_avatar: row.creator_avatar || null,
+    creator_slug: row.creator_slug || null,
+    is_following: Boolean(row.is_following),
+    title: cleanTitle,
+    category,
+    part_number: partNumber,
+    total_parts: totalParts,
+    start_sec: startSec,
+    end_sec: endSec,
+    duration_ms: durationMs,
+    media_url: mediaUrl,
+    media_mode: mediaMode,
+    backdrop_url: row.backdrop_url || null,
+    backdrop_type: row.backdrop_type === 'video' ? 'video' : 'image',
+    backdrop_id: String(row.backdrop_id || 'img_madinah_1'),
+    lyrics_url: row.lyrics_url || `/api/lyrics/${encodeURIComponent(String(row.track_id))}`,
+    has_next_part: Boolean(row.has_next_part),
+    next_part_clip_id: row.next_part_clip_id ? String(row.next_part_clip_id) : null,
+    likes_count: Math.max(0, Number(row.likes_count) || 0),
+    comments_count: Math.max(0, Number(row.comments_count) || 0),
+    is_liked: Boolean(row.is_liked),
+    is_saved: Boolean(row.is_saved),
+    rank_bucket: String(row.rank_bucket || 'exploit'),
+    is_recycled: Boolean(row.is_recycled),
+    rank_score: typeof row.rank_score === 'number' ? Number(row.rank_score.toFixed(4)) : 0,
+    track_duration_sec: Math.max(1, Number(row.track_duration_sec) || Math.ceil(endSec)),
+    surah_number: row.surah_number ?? null,
+    // Backward-compatible aliases for existing helpers/components
+    id: String(row.clip_id),
+    source_id: String(row.track_id),
+    source_url: mediaUrl,
+    content_type: normalizeContentType(category, mediaMode, cleanTitle),
+    media_type: mediaMode,
+    clip_start_sec: startSec,
+    clip_end_sec: endSec,
+    reciter_id: row.creator_id ? String(row.creator_id) : null,
+    reciter_name: String(row.creator_name || 'Taffarus Scholar'),
+    reciter_slug: row.creator_slug || null,
+    reciter_avatar_url: row.creator_avatar || null,
+    category_slug: category,
+    duration_sec: Math.max(1, Number(row.track_duration_sec) || Math.ceil(endSec)),
+    audio_url: mediaMode === 'audio' ? mediaUrl : mediaUrl,
+    r2_audio_url: mediaMode === 'audio' ? mediaUrl : mediaUrl,
+    video_url: mediaMode === 'video' ? mediaUrl : null,
+    video_poster_url: row.backdrop_url || null,
+    artwork_url: row.backdrop_url || row.creator_avatar || null,
+    clip_source: 'virtual_extract',
+    source_track_id: String(row.track_id),
+    hook_source: 'deterministic_frontier_v2',
+    deep_link: `https://taffarus.com/clips/${encodeURIComponent(String(row.track_id))}`,
+  };
+}
+
+/**
+ * POST /api/clips/signals
+ * Accepts batched ClipSignalEvents (JSON or text/plain from navigator.sendBeacon).
+ * Authenticated users persist atomically via `public.rpc_record_clip_signals_batch`.
+ * Guests receive clean acknowledgment without spoofing server affinity rows.
+ */
+export async function handleClipsSignalsApi(request, env, ctx) {
+  if (request.method !== 'POST') return p2Json({ error: 'Method not allowed' }, 405);
+
+  let rawText = '';
+  try {
+    rawText = await request.text();
+  } catch {
+    return p2Json({ error: 'Unable to read request body' }, 400);
+  }
+  if (!rawText || rawText.length > 262_144) {
+    return p2Json({ error: 'Invalid payload size' }, 400);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(rawText);
+  } catch {
+    return p2Json({ error: 'Invalid JSON body' }, 400);
+  }
+
+  const rawEvents = Array.isArray(body?.events) ? body.events.slice(0, 100) : [];
+  if (rawEvents.length === 0) {
+    return p2Json({ ok: true, processed: 0, skipped: 0 });
+  }
+
+  const sanitizedEvents = [];
+  for (const ev of rawEvents) {
+    if (!ev || typeof ev !== 'object') continue;
+    const clipId = String(ev.clip_id || '').trim();
+    const trackId = String(ev.track_id || '').trim();
+    const creatorId = String(ev.creator_id || '').trim();
+    if (!UUID_RE.test(clipId) || !UUID_RE.test(trackId) || !UUID_RE.test(creatorId)) continue;
+    const durationMs = clampInt(ev.duration_ms, 1000, 600_000, 45_000);
+    const watchMs = clampInt(ev.watch_ms, 0, 3_600_000, 0);
+    const watchPct = clampFloat(ev.watch_pct, 0, 1000, (watchMs / durationMs) * 100);
+    sanitizedEvents.push({
+      clip_id: clipId,
+      track_id: trackId,
+      creator_id: creatorId,
+      category: String(ev.category || 'audio').toLowerCase().trim().slice(0, 32),
+      part_number: clampInt(ev.part_number, 1, 5000, 1),
+      duration_ms: durationMs,
+      watch_ms: watchMs,
+      watch_pct: Number(watchPct.toFixed(2)),
+      loop_count: clampInt(ev.loop_count, 0, 20, 0),
+      liked: Boolean(ev.liked),
+      saved: Boolean(ev.saved),
+      shared: Boolean(ev.shared),
+      clicked_full: Boolean(ev.clicked_full),
+      followed_creator: Boolean(ev.followed_creator),
+      not_interested: Boolean(ev.not_interested),
+    });
+  }
+
+  if (sanitizedEvents.length === 0) {
+    return p2Json({ ok: true, processed: 0, skipped: rawEvents.length });
+  }
+
+  // Only persist to DB for verified Bearer-authenticated users (never allow spoofed user_id mutations)
+  let verifiedUserId = null;
+  if (extractBearerToken(request)) {
+    const auth = await requireAuth(request, env).catch(() => null);
+    if (auth?.ok && auth.user?.id && UUID_RE.test(auth.user.id)) {
+      verifiedUserId = auth.user.id;
+    }
+  } else if (typeof body?.access_token === 'string' && /^[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+$/.test(body.access_token.trim())) {
+    const fakeReq = new Request(request.url, {
+      headers: { Authorization: `Bearer ${body.access_token.trim()}` },
+    });
+    const auth = await requireAuth(fakeReq, env).catch(() => null);
+    if (auth?.ok && auth.user?.id && UUID_RE.test(auth.user.id)) {
+      verifiedUserId = auth.user.id;
+    }
+  }
+
+  if (!verifiedUserId) {
+    return p2Json({ ok: true, guest: true, accepted: sanitizedEvents.length, processed: 0 }, 202);
+  }
+
+  if (!hasAeonBinding(env)) {
+    return p2Json({ ok: true, queued: false, accepted: sanitizedEvents.length, processed: 0 }, 202);
+  }
+
+  const runPersist = async () =>
+    withAeonClient(
+      env,
+      async (client) => {
+        const res = await client.query(
+          'SELECT public.rpc_record_clip_signals_batch($1::uuid, $2::jsonb) AS result',
+          [verifiedUserId, JSON.stringify(sanitizedEvents)]
+        );
+        return res.rows[0]?.result || { ok: false, processed: 0 };
+      },
+      { statementTimeoutMs: 10_000 }
+    );
+
+  try {
+    const result = await runPersist();
+    return p2Json({ ...result, accepted: sanitizedEvents.length }, 200);
+  } catch {
+    return p2Json({ ok: false, error: 'Failed to persist clip signals' }, 503);
+  }
+}
+
+/**
+ * GET /api/clips/:clipId
+ * Lightweight clip metadata lookup (supports deterministic clip_uuid OR legacy TEXT clip id)
+ * for dynamic next-part (Part k+1) injection in ClipFeedEngine.
+ */
+export async function handleClipByIdApi(request, env, rawClipId) {
+  if (request.method !== 'GET') return p2Json({ error: 'Method not allowed' }, 405);
+  const clipId = decodeURIComponent(String(rawClipId || '')).trim();
+  if (!clipId || clipId.length > 128) return p2Json({ error: 'Invalid clipId' }, 400);
+
+  if (!hasAeonBinding(env)) {
+    return p2Json({ ok: false, error: 'Database unavailable' }, 503);
+  }
+
+  let authUserUuid = null;
+  if (extractBearerToken(request)) {
+    const auth = await requireAuth(request, env).catch(() => null);
+    if (auth?.ok && auth.user?.id && UUID_RE.test(auth.user.id)) {
+      authUserUuid = auth.user.id;
+    }
+  }
+
+  const isUuid = UUID_RE.test(clipId);
+  try {
+    const row = await withAeonClient(
+      env,
+      async (client) => {
+        const sql = `
+          SELECT
+            c.clip_uuid AS clip_id,
+            c.id AS clip_key,
+            p.id AS track_id,
+            p.reciter_id AS creator_id,
+            COALESCE(p.reciter_name, 'Taffarus Scholar') AS creator_name,
+            p.reciter_avatar_url AS creator_avatar,
+            p.reciter_slug AS creator_slug,
+            CASE WHEN $2::uuid IS NULL THEN false ELSE (
+              EXISTS(SELECT 1 FROM public.creator_follows cf WHERE cf.follower_id = $2::uuid AND cf.creator_id = p.reciter_id)
+              OR EXISTS(SELECT 1 FROM public.user_followed_scholars ufs WHERE ufs.user_id = $2::uuid AND ufs.scholar_id = p.reciter_id)
+            ) END AS is_following,
+            c.title,
+            c.content_type AS category,
+            c.part_number,
+            c.total_parts,
+            c.start_sec,
+            c.end_sec,
+            COALESCE(c.duration_ms, GREATEST(1000, ROUND((c.end_sec - c.start_sec) * 1000)::int)) AS duration_ms,
+            c.source_url AS media_url,
+            c.media_mode,
+            p.cover_url AS backdrop_url,
+            c.backdrop_type,
+            c.backdrop_id,
+            NULL::text AS lyrics_url,
+            (c.part_number < c.total_parts) AS has_next_part,
+            CASE WHEN c.part_number < c.total_parts
+              THEN public.rpc_clip_deterministic_uuid(c.source_id || '::p' || (c.part_number + 1)::text)
+              ELSE NULL
+            END AS next_part_clip_id,
+            COALESCE(tr.like_count, 0)::int AS likes_count,
+            COALESCE(tr.comments_count, 0)::int AS comments_count,
+            CASE WHEN $2::uuid IS NULL THEN false ELSE EXISTS(SELECT 1 FROM public.track_likes tl WHERE tl.user_id = $2::uuid AND tl.track_id = p.id) END AS is_liked,
+            CASE WHEN $2::uuid IS NULL THEN false ELSE EXISTS(SELECT 1 FROM public.user_saved_tracks ust WHERE ust.user_id = $2::uuid AND ust.track_id = p.id) END AS is_saved,
+            'continuation'::text AS rank_bucket,
+            false AS is_recycled,
+            COALESCE(c.global_quality_score, 40.0) AS rank_score,
+            COALESCE(p.duration_sec, 180)::int AS track_duration_sec,
+            p.surah_number
+          FROM public.clips c
+          JOIN public.public_verified_tracks p ON p.id::text = c.source_id
+          LEFT JOIN public.tracks tr ON tr.id = p.id
+          WHERE c.is_active = true
+            AND ${isUuid ? 'c.clip_uuid = $1::uuid' : 'c.id = $1::text'}
+          LIMIT 1
+        `;
+        const res = await client.query(sql, [clipId, authUserUuid]);
+        return res.rows[0] || null;
+      },
+      { statementTimeoutMs: 6000 }
+    );
+    if (!row) return p2Json({ ok: false, error: 'Clip not found' }, 404);
+    const clip = mapRankedRpcRowToClip(row);
+    return p2Json({ ok: true, clip }, 200, 60);
+  } catch {
+    return p2Json({ ok: false, error: 'Failed to load clip' }, 503);
+  }
+}
+
 export async function handleLamhatEventsApi(request, env, ctx) {
   if (request.method !== 'POST') return p2Json({ error: 'Method not allowed' }, 405);
 

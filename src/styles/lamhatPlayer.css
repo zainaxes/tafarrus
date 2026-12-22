@@ -1,19 +1,106 @@
+/* Taffarus Clips — Full-Bleed Zero-Scrollbar Stage Styles (Matte Dark #0A0B0C + #348888 Teal Accent) */
+
+html.clips-active-lock,
+body.clips-active-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  background-color: #0A0B0C !important;
+}
+
+html.clips-active-lock::-webkit-scrollbar,
+body.clips-active-lock::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.clips-viewport-lock {
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background-color: #0A0B0C;
+}
+
+.clips-scroll-container,
+.clips-scroll-feed,
 .lamhat-shell,
 .lamhat-feed,
 .lamhat-scroller {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: none;         /* Firefox */
+  -ms-overflow-style: none;      /* IE / Legacy Edge */
 }
 
+.clips-scroll-container {
+  height: 100dvh;
+  width: 100%;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.clips-scroll-container::-webkit-scrollbar,
+.clips-scroll-feed::-webkit-scrollbar,
 .lamhat-shell::-webkit-scrollbar,
 .lamhat-feed::-webkit-scrollbar,
 .lamhat-scroller::-webkit-scrollbar {
-  display: none;
+  display: none;                 /* Chrome, Safari, Edge, Tauri WebView */
+  width: 0;
+  height: 0;
 }
 
+.clip-slide,
 .lamhat-slide {
+  height: 100dvh;
+  width: 100%;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
+  scroll-snap-stop: always;      /* Prevents fast flicks from skipping 2-3 clips */
+  position: relative;
+  overflow: hidden;
+}
+
+.clips-desktop-stage {
+  aspect-ratio: 9 / 16;
+  max-height: calc(100dvh - 24px);
+  height: calc(100dvh - 24px);
+  width: auto;
+  max-width: calc(100vw - 120px);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #0A0B0C;
+  overflow: hidden;
+  position: relative;
+}
+
+@keyframes clipsStallIndeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.clips-stall-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+  z-index: 40;
+}
+
+.clips-stall-bar-fill {
+  height: 100%;
+  width: 35%;
+  background-color: #348888;
+  animation: clipsStallIndeterminate 1.15s ease-in-out infinite;
 }
 
 @keyframes lamhatSpinDisc {
@@ -68,7 +155,7 @@
 }
 
 .lawaih-clip-word[data-state='active'] {
-  color: #FFFFFF;
+  color: #E5E5E7;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88);
 }
 
@@ -109,7 +196,7 @@
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background-color: #F5F5F5;
+  background-color: #348888;
   flex-shrink: 0;
   animation: taffarusBufferDotPulse 1.6s ease-in-out infinite;
 }
@@ -160,13 +247,19 @@
   animation: lamhatTapPulse 460ms ease-out forwards;
 }
 
+.lawaih-script-urdu {
+  letter-spacing: 0;
+  line-height: 2.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lamhat-poster-kenburns,
   .lawaih-clip-line-enter,
   .lawaih-waveform-bar,
   .lawaih-clip-tap-pulse,
   .taffarus-buffer-overlay,
-  .taffarus-buffer-dot {
+  .taffarus-buffer-dot,
+  .clips-stall-bar-fill {
     animation: none;
   }
 }
