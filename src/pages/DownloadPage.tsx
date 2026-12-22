@@ -119,9 +119,11 @@ export function DownloadPage({ onNavigate }: { onNavigate: (path: string) => voi
       <div role="status">
         {downloads === null ? 'Checking available installers…' : unavailable.length > 0 && (
           <section>
-            <h2>Installer details unavailable</h2>
-            <p>We couldn’t confirm the current files for {unavailable.map(id => devices[id]).join(', ')}.</p>
-            <button type="button" onClick={() => { setDownloads(null); setAttempt(n => n + 1); }}>Try again</button>
+            <h2>Direct installer pending</h2>
+            <p>
+              No signed direct installer is currently listed for {unavailable.map(id => devices[id]).join(', ')}. Use the web app below or check all releases.
+            </p>
+            <button type="button" onClick={() => { setDownloads(null); setAttempt(n => n + 1); }}>Refresh status</button>
           </section>
         )}
       </div>

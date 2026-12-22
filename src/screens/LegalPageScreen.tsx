@@ -52,15 +52,15 @@ const PAGE_DATA: Record<
         ],
       },
       {
-        heading: 'No Media Hosting',
+        heading: 'Editorial & Review Governance',
         body: [
-          'Taffarus does not host audio files or PDF books on its servers. Content is indexed from and streamed directly through publicly available third-party archives. All rights and licenses remain with their respective owners.',
+          'Taffarus is independently operated by Zain Ul Abidin (ZainAxes) in Layyah, Punjab, Pakistan. Every creator upload and community flag is screened against our Ahl-us-Sunnah wal-Jama’ah catalog guidelines (vocal-only Naats, clear attribution, and authentic sources). Flagged items are paused for manual review and removed when they violate guidelines or rights.',
         ],
       },
       {
-        heading: 'Publisher',
+        heading: 'No Media Hosting',
         body: [
-          'Published by Taffarus (taffarus.com).',
+          'Taffarus does not sell or lock media behind paywalls. Content is indexed from and streamed directly through publicly available third-party archives, with all rights and licenses remaining with their respective owners.',
         ],
       },
       {
@@ -72,69 +72,87 @@ const PAGE_DATA: Record<
       {
         heading: 'Contact & Reports',
         body: [
-          'General contact: contact@taffarus.com',
-          'Content & copyright reports: report@zainaxes.com',
+          'General support, privacy, and copyright notices: contact@taffarus.com',
         ],
       },
     ],
   },
   privacy: {
     title: 'Privacy Policy — Taffarus',
-    updated: 'Effective / Last Updated: December 11, 2026 · Maintained By: Zain Ul Abidin (ZainAxes) — Layyah, Pakistan',
+    updated: 'Effective / Last Updated: December 22, 2026 · Maintained By: Zain Ul Abidin (ZainAxes) — Layyah, Punjab, Pakistan',
     lead: 'Taffarus (taffarus.com) is a non-profit, non-commercial Islamic educational platform. Protecting user privacy is a core principle of the project. This Privacy Policy explains what data is processed, how third-party infrastructure supports the platform, and what choices you have.',
     sections: [
       {
-        heading: '1. Zero Commercial Use or Data Selling',
+        heading: '1. Zero Commercial Use, Ads, or Data Selling',
         body: [
-          'Taffarus never sells, rents, or trades your personal data to advertisers, data brokers, or marketers. Information is used exclusively to operate the platform, keep features working reliably, and maintain community safety.',
+          'Taffarus contains zero advertisements and never sells, rents, or trades your personal data to advertisers, data brokers, or marketers. Information is used exclusively to operate the platform, keep features working reliably, and maintain community safety.',
         ],
       },
       {
         heading: '2. Information We Process',
         body: [
-          'Guest (Non-Account) Usage: You can browse and use core features without creating an account. Preferences, bookmarks, and local settings remain stored on your own device.',
+          'Guest (Non-Account) Usage: You can browse and listen without creating an account. Preferences, bookmarks, and local settings remain stored on your own device.',
           'Account Data: If you choose to create an account, we store your account credentials and synced platform data (such as saved items, history, and preferences) using Supabase.',
           'Technical and Security Logs: Standard technical metadata (such as IP address, browser/device type, request timestamps, and error logs) is processed strictly for security, DDoS protection, abuse prevention, and platform stability.',
           'Creator Uploads: Content submitted by creators is processed through automated screening checks before publication to enforce platform safety standards.',
         ],
       },
       {
-        heading: '3. Voice Search and Camera (Barcode Scanner) Permissions',
+        heading: '3. Cookies & Local Storage',
         body: [
-          'Voice Search: When you use voice search, audio input is transmitted solely for speech-to-text transcription and is not stored or retained afterward.',
-          'Camera and Barcode Scanning: Camera access is used exclusively to scan product barcodes locally on your device to run product lookups (such as via Open Food Facts). Taffarus does not record, upload, or store camera images or video feeds.',
+          'Taffarus does not use advertising cookies or cross-site tracking pixels. We use essential browser localStorage and session cookies solely to keep you signed in, remember theme/language/playback preferences, and store guest bookmarks or offline queues on your device. You can clear these at any time in your browser or app settings.',
         ],
       },
       {
-        heading: '4. Google Sign-In & Google API Services User Data Policy',
+        heading: '4. Voice Search & Halal Scanner Permissions',
+        body: [
+          'Voice Search: When you use voice search, audio input is transmitted solely for speech-to-text transcription and is not stored or retained afterward.',
+          'Halal Scanner (Camera & Barcode Lookup): When you use the optional Halal Scanner tool, camera access is used exclusively to decode product barcodes locally on your device and query Open Food Facts for ingredient details. Taffarus does not record, upload, or store camera images or video feeds.',
+        ],
+      },
+      {
+        heading: '5. Google Sign-In & Google API Services User Data Policy',
         body: [
           'If you sign in with Google OAuth, Taffarus requests only minimal identity scopes (openid, email, profile) to authenticate your account via Supabase Auth and sync your saved library across devices. Taffarus strictly adheres to the Google API Services User Data Policy, including the Limited Use requirements.',
         ],
       },
       {
-        heading: '5. Third-Party Infrastructure and Services',
+        heading: '6. Third-Party Infrastructure and Services',
         body: [
           'Cloudflare: Content delivery (CDN), DNS, security, and network protection.',
           'Supabase: User authentication, database hosting, and account data syncing.',
           'Internet Archive: Hosting and retrieval of archived educational media and texts.',
           'Groq: AI processing and voice search transcription.',
-          'Open Food Facts: Product database lookups for barcode scanning.',
+          'Open Food Facts: Product database lookups for the optional Halal Scanner feature.',
         ],
       },
       {
-        heading: '6. Legal Compliance and Platform Safety',
+        heading: '7. Children’s Privacy',
         body: [
-          'While Taffarus minimizes data collection, stored account details or technical logs may be accessed, preserved, or disclosed to security agencies or government authorities when required by applicable law, valid legal process, or when necessary to protect the safety of users and the platform.',
+          'Accounts on Taffarus are intended for users aged 13 and older. We do not knowingly collect personal account data from children under 13. If you believe a child under 13 has created an account or submitted personal information, please email contact@taffarus.com so we can promptly remove it.',
         ],
       },
       {
-        heading: '7. Data Retention and Account Deletion',
+        heading: '8. International Data Transfers & Your Rights (GDPR / CCPA)',
         body: [
-          'Account data is kept only while your account remains active. You may request full account removal and deletion of your associated data at any time by emailing contact@taffarus.com. Requests are processed within a reasonable timeframe unless retention is legally required.',
+          'Our infrastructure providers (Cloudflare, Supabase, Groq, Internet Archive, Open Food Facts) may process data on servers outside your country of residence, subject to standard contractual and security safeguards.',
+          'Depending on your jurisdiction, you may request access to, correction of, export of, or deletion of your personal account data—and opt out of any non-essential processing—by emailing contact@taffarus.com. Taffarus never sells personal information.',
         ],
       },
       {
-        heading: '8. Policy Updates and Contact',
+        heading: '9. Legal Compliance and Platform Safety',
+        body: [
+          'While Taffarus minimizes data collection, stored account details or technical logs may be accessed, preserved, or disclosed to law enforcement or government authorities pursuant to valid legal process, or when necessary to protect the safety of users and the platform.',
+        ],
+      },
+      {
+        heading: '10. Data Retention & Account Deletion (30-Day SLA)',
+        body: [
+          'Account data is kept only while your account remains active. You may request full account deletion at any time via our dedicated page at /account-deletion or by emailing contact@taffarus.com. Verified deletion requests are completed within 30 calendar days, except where minimal security logs must be retained temporarily to comply with law or prevent abuse.',
+        ],
+      },
+      {
+        heading: '11. Policy Updates and Contact',
         body: [
           'This Privacy Policy may be updated as Taffarus adds or refines features. Continued use of the platform indicates acceptance of the revised policy. For privacy questions or deletion requests, contact Zain Ul Abidin (ZainAxes) at contact@taffarus.com.',
         ],
@@ -143,37 +161,33 @@ const PAGE_DATA: Record<
   },
   terms: {
     title: 'Terms of Use — Taffarus',
-    updated: 'Effective / Last Updated: December 11, 2026 · Maintained By: Zain Ul Abidin (ZainAxes) — Layyah, Pakistan',
+    updated: 'Effective / Last Updated: December 22, 2026 · Maintained By: Zain Ul Abidin (ZainAxes) — Layyah, Punjab, Pakistan',
     lead: 'By accessing or using Taffarus (taffarus.com), you agree to these Terms of Use. If you do not agree, please discontinue use of the platform.',
     sections: [
       {
-        heading: '1. Mission and Non-Commercial Framework',
+        heading: '1. Eligibility, Mission & Non-Commercial Framework',
         body: [
-          'Taffarus is an independent, non-profit, non-commercial Islamic educational project maintained by Zain Ul Abidin in Layyah, Pakistan. Access is provided strictly for personal, educational, and non-commercial use. You may not commercially resell, exploit, or redistribute platform services without prior written consent.',
+          'You must be at least 13 years old to create an account or submit content on Taffarus.',
+          'Taffarus is an independent, non-profit, non-commercial Islamic educational project maintained by Zain Ul Abidin (ZainAxes) in Layyah, Punjab, Pakistan. Access is provided strictly for personal, educational, and non-commercial use. You may not commercially resell, exploit, or redistribute platform services without prior written consent.',
         ],
       },
       {
         heading: '2. Ownership and Intellectual Property',
         body: [
-          'Taffarus and ZainAxes Assets: Zain Ul Abidin / ZainAxes retains all rights, title, and interest in the Taffarus name, logo, visual identity, interface design, and all self-built tools and proprietary software. You may not copy, alter, imitate, or misuse any brand assets without explicit permission.',
-          'Third-Party Educational Content: Books, audio, video, and other third-party materials indexed, embedded, or made accessible on Taffarus remain the intellectual property of their respective authors, publishers, or rights holders and are surfaced strictly for educational benefit. Copyright concerns or takedown requests can be submitted to contact@taffarus.com.',
+          'Taffarus and ZainAxes Assets: Zain Ul Abidin / ZainAxes retains all rights, title, and interest in the Taffarus name, logo, visual identity, interface design, and proprietary software. Open-source components and datasets used in Taffarus remain governed by their respective licenses.',
+          'Third-Party Educational Content: Books, audio, video, and other third-party materials indexed, embedded, or made accessible on Taffarus remain the intellectual property of their respective authors, publishers, or rights holders. Copyright concerns or DMCA notices can be submitted to contact@taffarus.com (see /dmca).',
         ],
       },
       {
-        heading: '3. Source Code Status',
+        heading: '3. Creator Uploads, License Grant & Moderation',
         body: [
-          'Taffarus is maintained as a closed-source project owned by Zain Ul Abidin / ZainAxes. Regardless of whether any component or repository is made publicly viewable at any point, Taffarus reserves the unilateral right to keep code proprietary or transition any component between open-source and closed-source status at any time without prior notice.',
+          'You retain full ownership of any original recording, lecture, recitation, or manuscript you upload through Taffarus for Creators.',
+          'License Grant: By uploading content to Taffarus, you grant Taffarus / ZainAxes a worldwide, non-exclusive, royalty-free license to host, store, transcode, index, transcribe, display, and stream your submission across the Taffarus platform and associated archives solely to deliver the free educational service. This license ends within a reasonable period after you remove your submission or delete your account, except for archived copies required for backup or legal compliance.',
+          'Representations & Moderation: You represent that you own or hold permission to distribute everything you upload. All submissions are subject to automated pre-publication checks and community reporting. Taffarus may reject, hide, or permanently remove content—or suspend accounts—to protect platform integrity, copyright compliance, and Ahl-us-Sunnah guidelines.',
         ],
       },
       {
-        heading: '4. Creator Uploads and Content Moderation',
-        body: [
-          'Users who contribute or upload content represent that their submissions comply with applicable law and Taffarus standards. All creator uploads are subject to automated pre-publication checks and community reporting.',
-          'Taffarus reserves the sole right to reject, hide, or permanently remove any uploaded content—and to restrict, suspend, or terminate any account—at any time, with or without prior notice, to protect platform integrity and user safety.',
-        ],
-      },
-      {
-        heading: '5. Voluntary Support & Strict Islamic Charity Disclaimer (No Zakah or Sadaqah-e-Wajibah)',
+        heading: '4. Voluntary Support & Strict Islamic Charity Disclaimer (No Zakah or Sadaqah-e-Wajibah)',
         body: [
           'Taffarus operates as an independent technical and educational initiative, not a Zakah-distributing charity.',
           'Strictly Prohibited: Taffarus does not accept Zakah (Zakat) or any form of Sadaqah-e-Wajibah (including Kaffarah, Fidyah, Nazr, or Sadaqat al-Fitr). Do not send obligatory Islamic charity funds to this platform.',
@@ -182,10 +196,17 @@ const PAGE_DATA: Record<
         ],
       },
       {
-        heading: '6. "As-Is" Service and Limitation of Liability',
+        heading: '5. “As-Is” Service and Limitation of Liability',
         body: [
-          'Taffarus, its tools, and all third-party content or product lookup data (including barcode scan results from Open Food Facts) are provided strictly on an "as-is" and "as-available" basis without warranties of any kind, express or implied.',
+          'Taffarus, its tools, and all third-party content or product lookup data (including Halal Scanner barcode results from Open Food Facts) are provided strictly on an “as-is” and “as-available” basis without warranties of any kind, express or implied. Taffarus verifies textual references—not fatwas.',
           'To the fullest extent permitted by law, Zain Ul Abidin and ZainAxes carry no legal liability for service interruptions, data loss, inaccuracies in third-party educational or product information, or any direct, indirect, or incidental damages arising from your use of the platform.',
+        ],
+      },
+      {
+        heading: '6. Governing Law, Jurisdiction & Severability',
+        body: [
+          'These Terms of Use are governed by the laws of the Islamic Republic of Pakistan, without regard to conflict-of-law principles. Any disputes arising out of or relating to these Terms or Taffarus shall be subject to the exclusive jurisdiction of the competent courts in Punjab, Pakistan.',
+          'If any provision of these Terms is found unenforceable or invalid by a court of competent jurisdiction, the remaining provisions shall remain in full force and effect.',
         ],
       },
       {
@@ -197,49 +218,60 @@ const PAGE_DATA: Record<
     ],
   },
   dmca: {
-    title: 'Copyright, Licensing & Removal',
-    updated: 'Last updated: December 11, 2026',
-    lead: 'All licenses and copyrights belong to their respective owners. Taffarus (taffarus.com) is a non-profit Islamic educational platform.',
+    title: 'Copyright, DMCA & Content Removal',
+    updated: 'Last updated: December 22, 2026',
+    lead: 'Taffarus (taffarus.com) respects the intellectual property of scholars, Qaris, Naat Khwans, authors, and publishers. Below we separate formal copyright/DMCA takedown procedures from editorial and content-policy reporting.',
     sections: [
       {
-        heading: 'Respective Owners',
+        heading: 'Part A — Copyright & DMCA Takedown Notice',
         body: [
-          'Every Quran recitation, lecture, naat, and book indexed on Taffarus remains the intellectual property of its original scholar, reciter, author, or publisher. Taffarus surfaces publicly available educational materials strictly for non-commercial Islamic learning.',
+          'Designated Contact: Send formal copyright takedown notices to contact@taffarus.com with subject line “DMCA Takedown Notice — [Title]”.',
+          'To be processed promptly, your written notice must include all of the following:',
+          '1. Identification of the copyrighted work claimed to have been infringed.',
+          '2. The exact Taffarus URL(s) or title(s) of the allegedly infringing item(s) to be removed or disabled.',
+          '3. Your full name, mailing address, email address, and telephone number (if available).',
+          '4. A statement that you have a good-faith belief that use of the material in the manner complained of is not authorized by the copyright owner, its agent, or the law.',
+          '5. A statement, under penalty of perjury, that the information in the notice is accurate and that you are the copyright owner or authorized to act on the owner’s behalf.',
+          '6. Your physical or electronic signature (typing your full legal name in an email constitutes an electronic signature).',
         ],
       },
       {
-        heading: 'How to Request Removal',
+        heading: 'Counter-Notification & Repeat Infringers',
         body: [
-          'Send a removal or content report email to contact@taffarus.com or report@zainaxes.com (or use the in-app Report button) containing:',
-          '1. The title or link of the item on Taffarus.',
-          '2. Your reason for removal (copyright ownership, unauthorized upload, musical instruments, or doctrinal issue).',
-          '3. Your contact email for confirmation.',
+          'Counter-Notice: If you believe your uploaded content was removed by mistake or misidentification, send a counter-notice to contact@taffarus.com containing your contact information, the removed URL, a statement under penalty of perjury that you have a good-faith belief the material was removed in error, consent to the jurisdiction of competent courts, and your electronic signature.',
+          'Repeat Infringers: Taffarus suspends or terminates creator accounts that repeatedly submit infringing material after valid notices.',
         ],
       },
       {
-        heading: 'Response',
+        heading: 'Part B — Editorial & Content Policy Reports',
         body: [
-          'Valid takedown and content reports are reviewed and delisted promptly from Taffarus.',
+          'For non-copyright issues—such as incorrect attribution or scholar name, broken audio or PDF files, musical instruments in Naat/Hamd recordings, or doctrinal/Ahl-us-Sunnah review requests—use the in-app Report button or email contact@taffarus.com with the item link and details.',
+        ],
+      },
+      {
+        heading: 'Response Timeline',
+        body: [
+          'Valid copyright notices and urgent safety reports are prioritized and typically reviewed within 1–3 business days.',
         ],
       },
     ],
   },
   contact: {
     title: 'Contact',
-    lead: 'Reach Zain Ul Abidin (ZainAxes) for Taffarus support, privacy/deletion requests, or content removal notices.',
+    lead: 'Reach Zain Ul Abidin (ZainAxes) for Taffarus support, privacy/deletion requests, copyright notices, or editorial corrections.',
     sections: [
       {
-        heading: 'Support, Legal & Account Deletion',
-        body: ['Email: contact@taffarus.com'],
-      },
-      {
-        heading: 'Content & Copyright Reports',
-        body: ['Email: report@zainaxes.com'],
+        heading: 'Primary Contact & Routing',
+        body: [
+          'All inquiries (Support, Legal, Privacy, Copyright/DMCA & Content Reports): contact@taffarus.com',
+          'Account Deletion: Submit directly at /account-deletion or email contact@taffarus.com.',
+          'Typical response time: Within 3 business days (urgent copyright/DMCA notices prioritized).',
+        ],
       },
       {
         heading: 'Platform & Location',
         body: [
-          'Taffarus — https://taffarus.com · Zain Ul Abidin (ZainAxes), Layyah, Pakistan',
+          'Taffarus — https://taffarus.com · Zain Ul Abidin (ZainAxes), Layyah, Punjab, Pakistan',
         ],
       },
     ],
@@ -249,11 +281,12 @@ const PAGE_DATA: Record<
 function legalLinks(text: string) {
   const links: Record<string, string> = {
     'contact@taffarus.com': 'mailto:contact@taffarus.com',
-    'report@zainaxes.com': 'mailto:report@zainaxes.com',
+    '/account-deletion': '/account-deletion',
+    '/dmca': '/dmca',
     'https://taffarus.com': '/',
     'Google API Services User Data Policy': 'https://developers.google.com/terms/api-services-user-data-policy',
   };
-  return text.split(/(contact@taffarus\.com|report@zainaxes\.com|https:\/\/taffarus\.com|Google API Services User Data Policy)/g)
+  return text.split(/(contact@taffarus\.com|\/account-deletion|\/dmca|https:\/\/taffarus\.com|Google API Services User Data Policy)/g)
     .map((part, i) => i % 2 ? <a href={links[part]} key={i}>{part}</a> : part);
 }
 
@@ -333,22 +366,24 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           .legal-document :is(input, textarea) { min-width: 0; width: 100%; font-family: inherit; }
           .legal-document :is(input, textarea, button) { scroll-margin-block: 90px 176px; }
         `}</style>
-        <nav aria-label="Legal and contact">
-          {NAV_TABS.filter(tab => tab.key !== 'about').map(tab => (
-            <a
-              key={tab.key}
-              href={tab.path}
-              aria-current={tab.key === page ? 'page' : undefined}
-              onClick={event => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                event.preventDefault();
-                onNavigate(tab.path);
-              }}
-            >
-              {tab.key === 'dmca' ? 'Copyright' : tab.label}
-            </a>
-          ))}
-        </nav>
+        {page !== 'about' ? (
+          <nav aria-label="Legal and contact">
+            {NAV_TABS.filter(tab => tab.key !== 'about').map(tab => (
+              <a
+                key={tab.key}
+                href={tab.path}
+                aria-current={tab.key === page ? 'page' : undefined}
+                onClick={event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                  event.preventDefault();
+                  onNavigate(tab.path);
+                }}
+              >
+                {tab.key === 'dmca' ? 'Copyright' : tab.label}
+              </a>
+            ))}
+          </nav>
+        ) : null}
 
         {/* Heading */}
         <h1
@@ -656,7 +691,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           </a>
           <span style={{ color: ENCORE.textSecondary }}>·</span>
           <a
-            href="mailto:report@zainaxes.com"
+            href="mailto:contact@taffarus.com"
             style={{
               color: ENCORE.textPrimary,
               fontSize: 14,
@@ -664,7 +699,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
               textDecoration: 'underline',
             }}
           >
-            report@zainaxes.com
+            contact@taffarus.com
           </a>
           <span style={{ color: ENCORE.textSecondary }}>·</span>
           <a
@@ -840,9 +875,9 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           <Text style={nativeStyles.link}>contact@taffarus.com</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => Linking.openURL('mailto:report@zainaxes.com')}
+          onPress={() => Linking.openURL('mailto:contact@taffarus.com')}
         >
-          <Text style={nativeStyles.link}>report@zainaxes.com</Text>
+          <Text style={nativeStyles.link}>contact@taffarus.com</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => Linking.openURL('https://zainaxes.com')}

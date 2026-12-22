@@ -12,9 +12,7 @@ import {
   fetchSyncedLyrics,
 } from '../services/lyricsService';
 import {
-  BACKDROP_SCENE_OPTIONS,
   BackdropManifest,
-  BackdropSelection,
   ResolvedBackdrop,
   fetchBackdropManifest,
   getCachedBackdropManifest,
@@ -77,6 +75,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
 }) => {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
+  const isWideDesktop = width >= 1024;
 
   const {
     catalog,
@@ -135,6 +134,15 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     typeof document !== 'undefined' ? document.hidden : false
   );
   const [cleanView, setCleanView] = useState<boolean>(false);
+  const [speed2xMode, setSpeed2xMode] = useState<'off' | 'hold' | 'locked'>('off');
+  const [autoScrollEnabled, setAutoScrollEnabled] = useState<boolean>(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('taffarus_clips_autoscroll_v1') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [tapPulse, setTapPulse] = useState<{ id: number; mode: 'play' | 'pause' } | null>(null);
   const [heartPulse, setHeartPulse] = useState<{ id: number; x: number; y: number } | null>(null);
   const [nativeDurSec, setNativeDurSec] = useState<number>(30);
@@ -143,14 +151,18 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   const [backdropManifest, setBackdropManifest] = useState<BackdropManifest | null>(() =>
     getCachedBackdropManifest()
   );
-  const [backdropSelection, setBackdropSelection] = useState<BackdropSelection>('auto');
   const [translationLang, setTranslationLang] = useState<string>(loadInitialTranslationLang);
 
-  const [backdropSheetOpen, setBackdropSheetOpen] = useState<boolean>(false);
   const [translateSheetOpen, setTranslateSheetOpen] = useState<boolean>(false);
   const [playlistPickerClip, setPlaylistPickerClip] = useState<LamhatClip | null>(null);
   const [shareSheetClip, setShareSheetClip] = useState<LamhatClip | null>(null);
   const [moreMenuClip, setMoreMenuClip] = useState<LamhatClip | null>(null);
+  const [moreMenuAnchor, setMoreMenuAnchor] = useState<{
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+  } | null>(null);
   const [exportJobs, setExportJobs] = useState<ExportJob[]>(() => getExportJobsSnapshot());
   const activeExportJob = exportJobs[exportJobs.length - 1] || null;
   const exportState = useMemo(
@@ -215,12 +227,56 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   const lastTapRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 });
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const speedHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rightEdgeGestureRef = useRef<{ startY: number; startedLocked: boolean; pointerId: number } | null>(null);
+  const speed2xModeRef = useRef<'off' | 'hold' | 'locked'>('off');
+  const autoScrollRef = useRef<boolean>(autoScrollEnabled);
   const suppressClickUntilRef = useRef<number>(0);
 
   activeIndexRef.current = activeIndex;
   clipsRef.current = clips;
   clipsLengthRef.current = clips.length;
   lyricsByKeyRef.current = lyricsByKey;
+  speed2xModeRef.current = speed2xMode;
+  autoScrollRef.current = autoScrollEnabled;
+
+  // Reset 2× playback rate when swiping to a new clip
+  useEffect(() => {
+    setSpeed2xMode('off');
+  }, [activeIndex]);
+
+  // Sync playbackRate across both audio and native video elements
+  useEffect(() => {
+    const rate = speed2xMode === 'off' ? 1.0 : 2.0;
+    if (audioRef.current) audioRef.current.playbackRate = rate;
+    if (nativeVideoRef.current) nativeVideoRef.current.playbackRate = rate;
+  }, [speed2xMode, activeIndex]);
+
+  const handleToggleAutoScroll = useCallback(() => {
+    const next = !autoScrollRef.current;
+    autoScrollRef.current = next;
+    setAutoScrollEnabled(next);
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('taffarus_clips_autoscroll_v1', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+    }
+    showToast(next ? 'Auto-scroll enabled' : 'Auto-scroll disabled');
+  }, [showToast]);
+
+  const reciterLookups = useMemo(() => {
+    const byId = new Map<string, any>();
+    const bySlug = new Map<string, any>();
+    const list = catalog?.reciters || [];
+    for (let i = 0; i < list.length; i += 1) {
+      const r: any = list[i];
+      if (r?.id) byId.set(String(r.id), r);
+      if (r?.slug) bySlug.set(String(r.slug).toLowerCase(), r);
+    }
+    return { byId, bySlug };
+  }, [catalog?.reciters]);
 
   const likedSet = useMemo(() => new Set(likedTrackIds), [likedTrackIds]);
   const activeClip = clips[activeIndex] || null;
@@ -252,23 +308,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   const handleToggleSave = useCallback(
     (clip: LamhatClip) => {
       const cid = clip.clip_id || clip.track_id;
+      const wasSaved = savedClipIds.has(cid);
       setSavedClipIds((prev) => {
         const next = new Set(prev);
-        if (next.has(cid)) {
+        if (wasSaved) {
           next.delete(cid);
-          vaultStore.removeVaultItem('clip', cid, 'save');
-          showToast('Removed from saved clips');
         } else {
           next.add(cid);
-          feedEngine.recordAction(cid, 'saved');
-          vaultStore.upsertVaultItem('clip', cid, 'save', {
-            title: clip.title || 'Saved Clip',
-            subtitle: clip.reciter_name || undefined,
-            thumbnail_url: clip.artwork_url || clip.video_poster_url || clip.reciter_avatar_url || undefined,
-            deep_link: `/clips/${encodeURIComponent(cid)}`,
-            part_number: clip.part_number || undefined,
-          });
-          showToast('Saved clip');
         }
         try {
           if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -282,8 +328,22 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         }
         return next;
       });
+      if (wasSaved) {
+        vaultStore.removeVaultItem('clip', cid, 'save');
+        showToast('Removed from saved clips');
+      } else {
+        feedEngine.recordAction(cid, 'saved');
+        vaultStore.upsertVaultItem('clip', cid, 'save', {
+          title: clip.title || 'Saved Clip',
+          subtitle: clip.reciter_name || undefined,
+          thumbnail_url: clip.artwork_url || clip.video_poster_url || clip.reciter_avatar_url || undefined,
+          deep_link: `/clips/${encodeURIComponent(cid)}`,
+          part_number: clip.part_number || undefined,
+        });
+        showToast('Saved clip');
+      }
     },
-    [feedEngine, showToast]
+    [feedEngine, savedClipIds, showToast]
   );
 
   const handleToggleMute = useCallback(() => {
@@ -736,7 +796,6 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
       const res = resolveClipBackdrop({
         clipId: c.clip_id || c.track_id,
         categorySlug: c.category_slug,
-        selection: backdropSelection,
         manifest: backdropManifest,
         prevLoopUrl: prevUrl,
         backdropType: c.backdrop_type ?? null,
@@ -747,7 +806,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
       out.push(res);
     }
     return out;
-  }, [clips, backdropSelection, backdropManifest]);
+  }, [clips, backdropManifest]);
 
   useEffect(() => {
     const tier = selectInitialBackdropTier();
@@ -988,7 +1047,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     };
 
     el.muted = isMuted;
-    el.playbackRate = 1.0;
+    el.playbackRate = speed2xModeRef.current === 'off' ? 1.0 : 2.0;
     if (!usedPreseekedSlot) {
       const src = resolveClipStreamUrl(activeClip, 0);
       el.pause();
@@ -1132,6 +1191,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
       }
 
       if (t >= win.endSec - 0.06) {
+        if (autoScrollRef.current && activeIndexRef.current + 1 < clipsLengthRef.current) {
+          jumpToClipRef.current(activeIndexRef.current + 1);
+          return;
+        }
         loopCountRef.current += 1;
         feedEngine.recordLoop();
         try {
@@ -1424,20 +1487,82 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     [feedEngine, followedSet, toggleFollowScholar]
   );
 
-  // Press-and-hold (>= 320ms) Clean View mode
-  const handleStagePointerDown = useCallback(() => {
-    if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+  // Right-edge press-and-hold (>= 260ms): 2× speed; pull down >= 56px to lock; pull up >= 56px while locked to unlock.
+  // Left/center press-and-hold (>= 320ms): Clean View mode.
+  const handleStagePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (speedHoldTimerRef.current) {
+      clearTimeout(speedHoldTimerRef.current);
+      speedHoldTimerRef.current = null;
+    }
+    rightEdgeGestureRef.current = null;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const isRightEdge = rect.width > 0 && e.clientX - rect.left >= rect.width * 0.72;
+
+    if (isRightEdge) {
+      const startedLocked = speed2xModeRef.current === 'locked';
+      rightEdgeGestureRef.current = {
+        startY: e.clientY,
+        startedLocked,
+        pointerId: e.pointerId,
+      };
+      if (!startedLocked) {
+        speedHoldTimerRef.current = setTimeout(() => {
+          speedHoldTimerRef.current = null;
+          suppressClickUntilRef.current = Date.now() + 360;
+          setSpeed2xMode('hold');
+        }, 260);
+      }
+      return;
+    }
+
     holdTimerRef.current = setTimeout(() => {
       suppressClickUntilRef.current = Date.now() + 340;
       setCleanView(true);
     }, 320);
   }, []);
 
+  const handleStagePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const gesture = rightEdgeGestureRef.current;
+      if (!gesture || gesture.pointerId !== e.pointerId) return;
+      const dy = e.clientY - gesture.startY;
+      if (gesture.startedLocked && dy <= -56) {
+        rightEdgeGestureRef.current = null;
+        suppressClickUntilRef.current = Date.now() + 340;
+        setSpeed2xMode('off');
+        showToast('Normal speed (1×)');
+      } else if (!gesture.startedLocked && speed2xModeRef.current === 'hold' && dy >= 56) {
+        rightEdgeGestureRef.current = null;
+        suppressClickUntilRef.current = Date.now() + 340;
+        setSpeed2xMode('locked');
+        showToast('2× speed locked');
+      }
+    },
+    [showToast]
+  );
+
   const handleStagePointerEnd = useCallback(() => {
     if (holdTimerRef.current) {
       clearTimeout(holdTimerRef.current);
       holdTimerRef.current = null;
     }
+    if (speedHoldTimerRef.current) {
+      clearTimeout(speedHoldTimerRef.current);
+      speedHoldTimerRef.current = null;
+    }
+    rightEdgeGestureRef.current = null;
+    setSpeed2xMode((prev) => {
+      if (prev === 'hold') {
+        suppressClickUntilRef.current = Date.now() + 260;
+        return 'off';
+      }
+      return prev;
+    });
     setCleanView((wasClean) => {
       if (wasClean) suppressClickUntilRef.current = Date.now() + 260;
       return false;
@@ -1549,30 +1674,18 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           handleToggleSave(activeClipRef.current);
           feedEngine.recordAction(activeClipRef.current.clip_id || activeClipRef.current.track_id, 'saved');
         }
-      } else if (e.key === 'b' || e.key === 'B') {
-        if (activeClipRef.current?.clip_source !== 'native_clip') {
-          e.preventDefault();
-          setBackdropSelection((cur) => {
-            const idx = BACKDROP_SCENE_OPTIONS.findIndex((o) => o.key === cur);
-            const next = BACKDROP_SCENE_OPTIONS[(idx + 1) % BACKDROP_SCENE_OPTIONS.length];
-            showToast(`Backdrop: ${next.label}`);
-            return next.key;
-          });
-        }
       } else if (e.key === 'Escape') {
         if (
           filterSheetOpen ||
           shareSheetClip ||
           moreMenuClip ||
           playlistPickerClip ||
-          backdropSheetOpen ||
           translateSheetOpen
         ) {
           setFilterSheetOpen(false);
           setShareSheetClip(null);
           setMoreMenuClip(null);
           setPlaylistPickerClip(null);
-          setBackdropSheetOpen(false);
           setTranslateSheetOpen(false);
         } else {
           onClose?.();
@@ -1582,7 +1695,6 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
   }, [
-    backdropSheetOpen,
     feedEngine,
     filterSheetOpen,
     handleToggleLike,
@@ -1838,9 +1950,16 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     return cur;
   }, []);
 
-  const handleOpenBackdropMenu = useCallback(() => setBackdropSheetOpen(true), []);
   const handleOpenTranslateMenu = useCallback(() => setTranslateSheetOpen(true), []);
-  const handleOpenMoreMenu = useCallback((c: LamhatClip) => setMoreMenuClip(c), []);
+  const handleOpenMoreMenu = useCallback((c: LamhatClip, anchorEl?: HTMLElement | null) => {
+    if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+      const r = anchorEl.getBoundingClientRect();
+      setMoreMenuAnchor({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+    } else {
+      setMoreMenuAnchor(null);
+    }
+    setMoreMenuClip(c);
+  }, []);
   const handleOpenCreator = useCallback(
     (c: LamhatClip) => {
       const slug = c.reciter_slug || slugifyLabel(c.reciter_name || 'scholar');
@@ -1860,6 +1979,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     setAutoplayMutedNotice(true);
   }, []);
   const handleNativeEndedLoop = useCallback(() => {
+    if (autoScrollRef.current && activeIndexRef.current + 1 < clipsLengthRef.current) {
+      jumpToClipRef.current(activeIndexRef.current + 1);
+      return;
+    }
     const v = nativeVideoRef.current;
     if (v) {
       v.currentTime = 0;
@@ -1907,29 +2030,44 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   return (
     <div
       className="clips-viewport-lock"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        height: '100dvh',
-        width: '100%',
-        zIndex: Z_INDEX.DRAWER_PANEL,
-        backgroundColor: '#0A0B0C',
-        overflow: 'hidden',
-      }}
+      style={
+        isDesktop
+          ? {
+              position: 'relative',
+              flex: 1,
+              height: '100%',
+              width: '100%',
+              zIndex: 'auto',
+              backgroundColor: LAWAIH_TOKENS.bgCanvas,
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+            }
+          : {
+              position: 'fixed',
+              inset: 0,
+              height: '100dvh',
+              width: '100%',
+              zIndex: Z_INDEX.DRAWER_PANEL,
+              backgroundColor: '#0A0B0C',
+              overflow: 'hidden',
+            }
+      }
     >
-      {/* Ultra-Minimal Floating Header: Following | For You + Discrete Filter Trigger */}
+      {/* Ultra-Minimal Header: Following | For You + Discrete Filter Trigger (sits above frame on desktop, overlaid on mobile) */}
       <header
         data-clips-header="1"
         style={{
-          position: 'absolute',
+          position: isDesktop ? 'relative' : 'absolute',
+          flexShrink: 0,
           top: 0,
           left: 0,
           right: 0,
           zIndex: Z_LOCAL.CHROME,
-          paddingTop: 'max(14px, env(safe-area-inset-top, 0px))',
-          paddingLeft: 'max(16px, env(safe-area-inset-left, 0px))',
-          paddingRight: 'max(16px, env(safe-area-inset-right, 0px))',
-          paddingBottom: 10,
+          paddingTop: isDesktop ? 10 : 'max(14px, env(safe-area-inset-top, 0px))',
+          paddingLeft: isDesktop ? 20 : 'max(16px, env(safe-area-inset-left, 0px))',
+          paddingRight: isDesktop ? 20 : 'max(16px, env(safe-area-inset-right, 0px))',
+          paddingBottom: isDesktop ? 8 : 10,
           display: 'grid',
           gridTemplateColumns: '1fr auto 1fr',
           alignItems: 'center',
@@ -1940,7 +2078,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
-          {onClose ? (
+          {!isDesktop && onClose ? (
             <button
               type="button"
               aria-label="Close Clips"
@@ -1994,10 +2132,16 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   border: 'none',
                   borderRadius: 0,
                   background: 'transparent',
-                  color: active ? '#FFFFFF' : 'rgba(255, 255, 255, 0.62)',
+                  color: isDesktop
+                    ? active
+                      ? LAWAIH_TOKENS.textPrimary
+                      : LAWAIH_TOKENS.textSecondary
+                    : active
+                    ? '#FFFFFF'
+                    : 'rgba(255, 255, 255, 0.62)',
                   fontSize: 15,
                   fontWeight: active ? 600 : 500,
-                  textShadow: '0 1px 4px rgba(0, 0, 0, 0.65)',
+                  textShadow: isDesktop ? 'none' : '0 1px 4px rgba(0, 0, 0, 0.65)',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                 }}
@@ -2035,16 +2179,21 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               height: 36,
               border: 'none',
               background: 'transparent',
-              color: '#E5E5E7',
+              color: isDesktop ? LAWAIH_TOKENS.textPrimary : '#E5E5E7',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
               pointerEvents: cleanView ? 'none' : 'auto',
-              filter: 'drop-shadow(0 1px 4px rgba(0, 0, 0, 0.72))',
+              filter: isDesktop ? 'none' : 'drop-shadow(0 1px 4px rgba(0, 0, 0, 0.72))',
             }}
           >
-            <Ionicons name="options-outline" size={20} color="#E5E5E7" aria-hidden={true} />
+            <Ionicons
+              name="options-outline"
+              size={20}
+              color={isDesktop ? LAWAIH_TOKENS.textPrimary : '#E5E5E7'}
+              aria-hidden={true}
+            />
             {topicFilter ? (
               <span
                 aria-hidden="true"
@@ -2074,27 +2223,27 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             position: 'fixed',
             left: heartPulse.x,
             top: heartPulse.y,
-            zIndex: Z_LOCAL.CHROME,
+            zIndex: Z_LOCAL.CHROME + 4,
             pointerEvents: 'none',
             animation: 'lawaihHeartPulse 450ms ease-out forwards',
           }}
         >
-          <Ionicons name="heart" size={64} color="#FFFFFF" aria-hidden={true} />
+          <Ionicons name="heart" size={68} color="#FF3040" aria-hidden={true} />
         </div>
       ) : null}
 
-      {/* Desktop Arrow Step Buttons (outside 9:16 frame so right margin stays clean) */}
+      {/* Desktop Arrow Step Buttons (anchored cleanly to right edge inside Clips pane) */}
       {isDesktop && clips.length > 1 && !cleanView ? (
         <div
           style={{
-            position: 'fixed',
-            right: 'max(24px, calc(50vw - 320px))',
+            position: 'absolute',
+            right: 20,
             top: '50%',
             transform: 'translateY(-50%)',
             zIndex: Z_LOCAL.CHROME,
             display: 'flex',
             flexDirection: 'column',
-            gap: 12,
+            gap: 10,
           }}
         >
           <button
@@ -2106,17 +2255,17 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               width: 40,
               height: 40,
               borderRadius: 9999,
-              backgroundColor: '#141416',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              color: '#E5E5E7',
-              opacity: activeIndex === 0 ? 0.35 : 0.92,
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              color: LAWAIH_TOKENS.textPrimary,
+              opacity: activeIndex === 0 ? 0.35 : 0.94,
               cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="chevron-up" size={20} color="#E5E5E7" aria-hidden={true} />
+            <Ionicons name="chevron-up" size={20} color={LAWAIH_TOKENS.textPrimary} aria-hidden={true} />
           </button>
           <button
             type="button"
@@ -2127,45 +2276,47 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               width: 40,
               height: 40,
               borderRadius: 9999,
-              backgroundColor: '#141416',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              color: '#E5E5E7',
-              opacity: activeIndex >= clips.length - 1 ? 0.35 : 0.92,
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              color: LAWAIH_TOKENS.textPrimary,
+              opacity: activeIndex >= clips.length - 1 ? 0.35 : 0.94,
               cursor: activeIndex >= clips.length - 1 ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="chevron-down" size={20} color="#E5E5E7" aria-hidden={true} />
+            <Ionicons name="chevron-down" size={20} color={LAWAIH_TOKENS.textPrimary} aria-hidden={true} />
           </button>
         </div>
       ) : null}
 
-      {/* Main 100dvh Scroll-Snap Feed */}
+      {/* Main Scroll-Snap Feed */}
       {loading && clips.length === 0 ? (
         <div
           style={{
-            height: '100dvh',
+            flex: isDesktop ? 1 : undefined,
+            minHeight: isDesktop ? 0 : undefined,
+            height: isDesktop ? 'auto' : '100dvh',
             width: '100%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#0A0B0C',
+            paddingBlock: isDesktop ? 10 : 0,
+            backgroundColor: isDesktop ? LAWAIH_TOKENS.bgCanvas : '#0A0B0C',
           }}
         >
           <div
-            className={isDesktop ? 'lawaih-clip-shimmer clips-desktop-stage' : 'lawaih-clip-shimmer'}
+            className={isDesktop ? 'lawaih-clip-shimmer clips-desktop-stage-compact' : 'lawaih-clip-shimmer'}
             style={{
               ...(isDesktop
                 ? {
                     aspectRatio: '9 / 16',
-                    maxHeight: 'calc(100dvh - 24px)',
-                    height: 'calc(100dvh - 24px)',
+                    maxHeight: 'calc(100% - 32px)',
+                    height: 'calc(100% - 32px)',
                     width: 'auto',
-                    maxWidth: 'calc(100vw - 120px)',
-                    borderRadius: 14,
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    maxWidth: 'calc(100% - 48px)',
+                    borderRadius: 2,
                   }
                 : {
                     width: '100%',
@@ -2189,7 +2340,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         <div
           data-testid="clips-empty-or-error"
           style={{
-            height: '100dvh',
+            flex: isDesktop ? 1 : undefined,
+            minHeight: isDesktop ? 0 : undefined,
+            height: isDesktop ? 'auto' : '100dvh',
             width: '100%',
             display: 'flex',
             flexDirection: 'column',
@@ -2198,11 +2351,17 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             gap: 12,
             padding: '0 24px',
             textAlign: 'center',
-            backgroundColor: '#0A0B0C',
-            color: '#8E9696',
+            backgroundColor: isDesktop ? LAWAIH_TOKENS.bgCanvas : '#0A0B0C',
+            color: isDesktop ? LAWAIH_TOKENS.textSecondary : '#8E9696',
           }}
         >
-          <span style={{ fontSize: 16, fontWeight: 600, color: '#E5E5E7' }}>
+          <span
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              color: isDesktop ? LAWAIH_TOKENS.textPrimary : '#E5E5E7',
+            }}
+          >
             {feedTab === 'following' && !feedError
               ? 'Follow creators to populate Following'
               : feedError
@@ -2262,7 +2421,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           className="clips-scroll-container"
           data-clips-feed="1"
           style={{
-            height: '100dvh',
+            flex: isDesktop ? 1 : undefined,
+            minHeight: isDesktop ? 0 : undefined,
+            height: isDesktop ? 'auto' : '100dvh',
             width: '100%',
             overflowY: 'scroll',
             overflowX: 'hidden',
@@ -2270,7 +2431,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             WebkitOverflowScrolling: 'touch',
             overscrollBehaviorY: 'contain',
             boxSizing: 'border-box',
-            backgroundColor: '#0A0B0C',
+            backgroundColor: isDesktop ? LAWAIH_TOKENS.bgCanvas : '#0A0B0C',
           }}
         >
           {clips.map((clip, idx) => {
@@ -2284,13 +2445,13 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   data-creator-id={clip.reciter_id || ''}
                   data-clip-id={clip.clip_id || clip.track_id}
                   style={{
-                    height: '100dvh',
-                    minHeight: '100dvh',
-                    maxHeight: '100dvh',
+                    height: isDesktop ? '100%' : '100dvh',
+                    minHeight: isDesktop ? '100%' : '100dvh',
+                    maxHeight: isDesktop ? '100%' : '100dvh',
                     width: '100%',
                     scrollSnapAlign: 'start',
                     scrollSnapStop: 'always',
-                    backgroundColor: '#0A0B0C',
+                    backgroundColor: isDesktop ? LAWAIH_TOKENS.bgCanvas : '#0A0B0C',
                   }}
                 />
               );
@@ -2310,6 +2471,17 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               winEnd,
               clip.duration_sec
             );
+            const reciterMeta =
+              (clip.reciter_id && reciterLookups.byId.get(String(clip.reciter_id))) ||
+              (clip.reciter_slug && reciterLookups.bySlug.get(String(clip.reciter_slug).toLowerCase())) ||
+              null;
+            const isVerifiedCreator = Boolean(
+              reciterMeta?.verified_badge ||
+                reciterMeta?.is_verified_sunni ||
+                reciterMeta?.is_verified ||
+                reciterMeta?.is_blue_tick
+            );
+            const isGreenTickCreator = Boolean(reciterMeta?.is_green_tick);
             return (
               <ClipSlide
                 key={slideKey}
@@ -2318,6 +2490,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 isActive={isActiveSlide}
                 isNextSlide={idx === activeIndex + 1}
                 isDesktop={isDesktop}
+                isWideDesktop={isWideDesktop}
+                isVerified={isVerifiedCreator}
+                isGreenTick={isGreenTickCreator}
+                speed2xMode={isActiveSlide ? speed2xMode : 'off'}
                 isPlaying={!isPaused}
                 isMuted={isMuted}
                 isHiddenDoc={isHiddenDoc}
@@ -2343,6 +2519,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 windowEndSec={winEnd}
                 getMediaTimeSec={getMediaTimeSec}
                 onPointerDownStage={handleStagePointerDown}
+                onPointerMoveStage={handleStagePointerMove}
                 onPointerUpStage={handleStagePointerEnd}
                 onClickStage={handleStageClick}
                 onUnmuteTap={handleUnmuteTap}
@@ -2358,7 +2535,6 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                       exportState.trackId === clip.track_id)
                 )}
                 downloadProgress={exportState?.progress ?? 0}
-                onOpenBackdropMenu={handleOpenBackdropMenu}
                 onOpenTranslateMenu={handleOpenTranslateMenu}
                 onOpenMoreMenu={handleOpenMoreMenu}
                 onListenFullTrack={handleConvertToFullTrack}
@@ -2395,10 +2571,6 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         setFilterSheetOpen={setFilterSheetOpen}
         topicFilter={topicFilter}
         setTopicFilter={setTopicFilter}
-        backdropSheetOpen={backdropSheetOpen}
-        setBackdropSheetOpen={setBackdropSheetOpen}
-        backdropSelection={backdropSelection}
-        setBackdropSelection={setBackdropSelection}
         translateSheetOpen={translateSheetOpen}
         setTranslateSheetOpen={setTranslateSheetOpen}
         translationLang={translationLang}
@@ -2407,11 +2579,14 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         setShareSheetClip={setShareSheetClip}
         moreMenuClip={moreMenuClip}
         setMoreMenuClip={setMoreMenuClip}
+        moreMenuAnchor={moreMenuAnchor}
         playlistPickerClip={playlistPickerClip}
         setPlaylistPickerClip={setPlaylistPickerClip}
         exportState={exportState}
         isMuted={isMuted}
         setIsMuted={setIsMuted}
+        autoScrollEnabled={autoScrollEnabled}
+        onToggleAutoScroll={handleToggleAutoScroll}
         handleUnmuteTap={handleUnmuteTap}
         handleConvertToFullTrack={handleConvertToFullTrack}
         runClipExport={runClipExport}

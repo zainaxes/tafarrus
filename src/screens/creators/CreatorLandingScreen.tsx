@@ -23,7 +23,7 @@ const PAGE_TO_PATH: Record<MarketingPageKey, string> = {
   home: '/marketing/',
   about: 'https://taffarus.com/about',
   events: 'https://creator.taffarus.com/marketing/web-player/',
-  legal: '/marketing/legal-notice/',
+  legal: 'https://taffarus.com/terms',
   'get-started': '/marketing/',
   access: '/marketing/',
   publishing: '/marketing/',

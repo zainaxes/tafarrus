@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Account Deletion — Taffarus (taffarus.com)</title>
+    <meta
+      name="description"
+      content="Request full deletion of your Taffarus account and synced data. 30-day processing SLA with transparent retention disclosures."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#F4F4F2" />
+    <link rel="canonical" href="https://taffarus.com/account-deletion" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script data-document src="/appearance.js"></script>
+    <link rel="stylesheet" href="/document.css" />
+  </head>
+  <body>
+    <a class="skip" href="#document">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/" aria-label="Taffarus Home">
+          <img src="/logo-mark.png" width="32" height="32" alt="" />
+          Taffarus
+        </a>
+        <nav aria-label="Documentation and legal">
+          <a href="/help">Help</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/dmca">Copyright</a>
+          <a href="/contact">Contact</a>
+        </nav>
+        <button type="button" class="theme" hidden aria-label="Toggle color theme">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path class="moon" d="M20.5 14.2A9 9 0 0 1 9.8 3.5a8.9 8.9 0 1 0 10.7 10.7Z" />
+            <g class="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </g>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="document" tabindex="-1">
+      <h1>Account &amp; Data Deletion</h1>
+      <p class="updated">Updated <time datetime="2026-12-22">December 22, 2026</time></p>
+      <p class="lead">
+        You can browse and listen to Taffarus without an account. If you created an account (via
+        email or Google Sign-In) and want it permanently deleted, submit a request below or email
+        <a href="mailto:contact@taffarus.com">contact@taffarus.com</a>.
+      </p>
+
+      <section>
+        <h2>What is deleted</h2>
+        <ul>
+          <li>Your account credentials, email address, and profile details (Supabase Auth).</li>
+          <li>Synced bookmarks, liked items, playlists, follows, and listening history.</li>
+          <li>Creator profile records and unpublished drafts (published public archive items can also be requested for removal).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Temporary retention &amp; SLA</h2>
+        <p>
+          Verified deletion requests are processed within <strong>30 calendar days</strong>. Minimal
+          server security and abuse-prevention logs may be retained temporarily only where strictly
+          required by law or to prevent fraud, after which they expire automatically. Local guest
+          data stored in your browser or app can be cleared directly from your device settings.
+        </p>
+      </section>
+
+      <section>
+        <h2>Request account deletion</h2>
+        <form
+          action="https://formsubmit.co/contact@taffarus.com"
+          method="POST"
+          style="display: grid; gap: 14px; max-width: 520px; margin-top: 16px;"
+        >
+          <input type="hidden" name="_subject" value="Taffarus Account Deletion Request" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="_next" value="https://taffarus.com/contact" />
+          <label style="display: grid; gap: 6px; font-weight: 500;">
+            Account email address
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="you@example.com"
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.4); font-size: 15px; background: transparent; color: inherit;"
+            />
+          </label>
+          <label style="display: grid; gap: 6px; font-weight: 500;">
+            Additional notes (optional)
+            <textarea
+              name="message"
+              rows="3"
+              placeholder="Include your creator handle if you also want uploaded drafts removed."
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.4); font-size: 15px; background: transparent; color: inherit; font-family: inherit;"
+            ></textarea>
+          </label>
+          <button
+            type="submit"
+            style="justify-self: start; padding: 11px 20px; border-radius: 8px; border: none; background: #121212; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer;"
+          >
+            Submit deletion request
+          </button>
+        </form>
+      </section>
+
+      <footer>
+        Taffarus (taffarus.com) · Maintained by Zain Ul Abidin (ZainAxes) — Layyah, Punjab, Pakistan
+        <div>
+          <a href="/about">About</a>
+          <a href="/help">Help</a>
+          <a href="/methodology">Methodology</a>
+          <a href="/report">Report</a>
+          <a href="/open-source">Credits</a>
+          <a href="/support">Support</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -6,15 +6,22 @@ interface AppFooterProps {
   onNavigate: (path: string) => void;
 }
 
-const INTERNAL_LINKS: Array<{ label: string; path: string }> = [
+// All legal and institutional links use the unified standalone document shell.
+const DOCUMENT_LINKS: Array<{ label: string; path: string }> = [
   { label: 'About', path: '/about' },
+  { label: 'Help', path: '/help' },
+  { label: 'Methodology', path: '/methodology' },
+  { label: 'Report', path: '/report' },
   { label: 'Privacy', path: '/privacy' },
   { label: 'Terms', path: '/terms' },
   { label: 'Copyright', path: '/dmca' },
+  { label: 'Account Deletion', path: '/account-deletion' },
+  { label: 'Credits', path: '/open-source' },
+  { label: 'Support', path: '/support' },
   { label: 'Contact', path: '/contact' },
 ];
 
-export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate }) => {
+export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate: _onNavigate }) => {
   if (Platform.OS !== 'web') return null;
 
   return (
@@ -55,15 +62,11 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate }) => {
           Taffarus for Creators
         </a>
 
-        {INTERNAL_LINKS.map((link) => (
+        {DOCUMENT_LINKS.map((link) => (
           <a
             key={link.path}
             href={link.path}
             className="encore-link-hover"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate(link.path);
-            }}
             style={{
               color: LAWAIH_TOKENS.textSubdued,
               fontSize: 13,

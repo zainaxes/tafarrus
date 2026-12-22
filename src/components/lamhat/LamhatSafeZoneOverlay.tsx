@@ -8,8 +8,9 @@ import {
 } from '../../services/lyricsService';
 import { ResolvedBackdrop } from '../../services/clipBackdropService';
 import { LamhatClip } from '../../services/phase2Service';
-import { TABULAR_NUMS_STYLE } from '../../theme/tokens';
+import { LAWAIH_TOKENS, TABULAR_NUMS_STYLE } from '../../theme/tokens';
 import { Z_LOCAL } from '../../theme/zIndex';
+import { BlueTick, GreenTick } from '../OfficialProfileBadge';
 import { formatShortClipTitle } from '../../utils/clipTitleFormat';
 import { type SmartBufferSnapshot } from '../../hooks/useSmartClipBuffering';
 import {
@@ -31,6 +32,10 @@ export interface ClipSlideProps {
   isActive: boolean;
   isNextSlide: boolean;
   isDesktop: boolean;
+  isWideDesktop?: boolean;
+  isVerified?: boolean;
+  isGreenTick?: boolean;
+  speed2xMode?: 'off' | 'hold' | 'locked';
   isPlaying: boolean;
   isMuted: boolean;
   isHiddenDoc: boolean;
@@ -48,6 +53,7 @@ export interface ClipSlideProps {
   windowEndSec: number;
   getMediaTimeSec: () => number;
   onPointerDownStage: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onPointerMoveStage?: (e: React.PointerEvent<HTMLDivElement>) => void;
   onPointerUpStage: () => void;
   onClickStage: (e: React.MouseEvent<HTMLDivElement>) => void;
   onUnmuteTap: () => void;
@@ -59,9 +65,8 @@ export interface ClipSlideProps {
   onDownload: (clip: LamhatClip) => void;
   isDownloading?: boolean;
   downloadProgress?: number;
-  onOpenBackdropMenu: () => void;
   onOpenTranslateMenu: () => void;
-  onOpenMoreMenu: (clip: LamhatClip) => void;
+  onOpenMoreMenu: (clip: LamhatClip, anchorEl?: HTMLElement | null) => void;
   onListenFullTrack: (clip: LamhatClip) => void;
   onOpenCreator: (clip: LamhatClip) => void;
   onScrub: (clip: LamhatClip, frac: number) => void;
@@ -82,6 +87,10 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
     isActive,
     isNextSlide,
     isDesktop,
+    isWideDesktop = false,
+    isVerified = false,
+    isGreenTick = false,
+    speed2xMode = 'off',
     isPlaying,
     isMuted,
     isHiddenDoc,
@@ -99,6 +108,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
     windowEndSec,
     getMediaTimeSec,
     onPointerDownStage,
+    onPointerMoveStage,
     onPointerUpStage,
     onClickStage,
     onUnmuteTap,
@@ -275,12 +285,18 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
       [clip.reciter_slug, clip.reciter_name]
     );
     const avatarUri = toDisplayImageUri(clip.reciter_avatar_url || clip.artwork_url || '');
+    const trackThumbUri = toDisplayImageUri(
+      clip.artwork_url || clip.video_poster_url || clip.reciter_avatar_url || ''
+    );
     const [avatarFailed, setAvatarFailed] = useState(false);
+    const [thumbFailed, setThumbFailed] = useState(false);
     const [captionExpanded, setCaptionExpanded] = useState(false);
     useEffect(() => {
       setAvatarFailed(false);
+      setThumbFailed(false);
       setCaptionExpanded(false);
-    }, [clip.clip_id, clip.reciter_avatar_url]);
+    }, [clip.clip_id, clip.reciter_avatar_url, clip.artwork_url]);
+    const useExternalChrome = Boolean(isDesktop && isWideDesktop);
     const partNumber = Math.max(1, Number(clip.part_number) || 1);
     const fullTrackCtaLabel =
       clip.cta_label ||
@@ -289,6 +305,346 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
         clip.media_mode || clip.media_type || 'audio',
         { surahNumber: clip.surah_number ?? null }
       );
+
+    const renderCreatorMeta = (external: boolean) => {
+      const primaryColor = external ? LAWAIH_TOKENS.textPrimary : '#FFFFFF';
+      const secondaryColor = external ? LAWAIH_TOKENS.textSecondary : 'rgba(255, 255, 255, 0.92)';
+      const shadow = external ? 'none' : '0 1px 4px rgba(0, 0, 0, 0.78)';
+      const borderCol = external
+        ? isFollowing
+          ? LAWAIH_TOKENS.borderSubtle
+          : LAWAIH_TOKENS.borderStrong
+        : isFollowing
+        ? 'rgba(255, 255, 255, 0.28)'
+        : 'rgba(255, 255, 255, 0.7)';
+      const avatarBorder = external ? `1px solid ${LAWAIH_TOKENS.borderSubtle}` : '1px solid rgba(255, 255, 255, 0.25)';
+
+      return (
+        <>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'nowrap',
+              gap: 8,
+              maxWidth: '100%',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => onOpenCreator(clip)}
+              aria-label={`Open ${instaUsername}`}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 7,
+                background: 'transparent',
+                border: 'none',
+                padding: 0,
+                margin: 0,
+                cursor: 'pointer',
+                minWidth: 0,
+              }}
+            >
+              {avatarUri && !avatarFailed ? (
+                <img
+                  src={avatarUri}
+                  alt=""
+                  onError={() => setAvatarFailed(true)}
+                  style={{
+                    width: external ? 34 : 32,
+                    height: external ? 34 : 32,
+                    borderRadius: 9999,
+                    objectFit: 'cover',
+                    border: avatarBorder,
+                    flexShrink: 0,
+                    backgroundColor: external ? LAWAIH_TOKENS.bgElevated : '#1C1D20',
+                  }}
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: external ? 34 : 32,
+                    height: external ? 34 : 32,
+                    borderRadius: 9999,
+                    border: avatarBorder,
+                    backgroundColor: external ? LAWAIH_TOKENS.bgElevated : '#1C1D20',
+                    color: primaryColor,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {instaUsername.charAt(0) || 'T'}
+                </span>
+              )}
+              <span
+                style={{
+                  color: primaryColor,
+                  fontSize: external ? 13.5 : 13,
+                  fontWeight: 600,
+                  letterSpacing: '0.01em',
+                  textShadow: shadow,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  maxWidth: external ? 160 : 140,
+                }}
+              >
+                {instaUsername}
+              </span>
+              {isVerified ? (
+                <BlueTick size={14} />
+              ) : isGreenTick ? (
+                <GreenTick size={14} />
+              ) : null}
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleFollow(clip)}
+              aria-pressed={isFollowing}
+              style={{
+                height: 26,
+                padding: '0 10px',
+                borderRadius: 6,
+                border: `1px solid ${borderCol}`,
+                backgroundColor: 'transparent',
+                color: external
+                  ? isFollowing
+                    ? LAWAIH_TOKENS.textSecondary
+                    : LAWAIH_TOKENS.textPrimary
+                  : '#FFFFFF',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+                textShadow: external ? 'none' : '0 1px 4px rgba(0, 0, 0, 0.65)',
+              }}
+            >
+              {isFollowing ? 'Following' : 'Follow'}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setCaptionExpanded((prev) => !prev)}
+            dir="auto"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
+              margin: 0,
+              color: secondaryColor,
+              fontSize: external ? 13 : 12.5,
+              fontWeight: 400,
+              lineHeight: 1.4,
+              textAlign: 'left',
+              textShadow: external ? 'none' : '0 1px 4px rgba(0, 0, 0, 0.85)',
+              cursor: 'pointer',
+              maxWidth: '100%',
+              display: '-webkit-box',
+              WebkitLineClamp: captionExpanded ? 4 : external ? 2 : 1,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+            }}
+          >
+            {cleanDisplayTitle}
+          </button>
+
+          {!external && !isNativeClip ? (
+            <button
+              type="button"
+              onClick={() => onListenFullTrack(clip)}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                padding: 0,
+                margin: 0,
+                color: 'rgba(255, 255, 255, 0.84)',
+                fontSize: 12,
+                fontWeight: 500,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                textShadow: '0 1px 4px rgba(0, 0, 0, 0.85)',
+                maxWidth: '100%',
+              }}
+            >
+              <Ionicons name="musical-notes-outline" size={12} color="#FFFFFF" aria-hidden={true} />
+              <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {fullTrackCtaLabel} · Part {partNumber}
+              </span>
+            </button>
+          ) : null}
+        </>
+      );
+    };
+
+    const renderActionRailButtons = (external: boolean) => {
+      const iconColor = external ? LAWAIH_TOKENS.textPrimary : '#FFFFFF';
+      const btnFilter = external ? 'none' : 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))';
+      const btnSize = external ? 40 : 42;
+      const baseBtnStyle: React.CSSProperties = {
+        minWidth: btnSize,
+        minHeight: btnSize,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 3,
+        background: 'transparent',
+        border: 'none',
+        color: iconColor,
+        cursor: 'pointer',
+        padding: 0,
+        filter: btnFilter,
+      };
+
+      // Exact order requested (top-to-bottom): Like -> Download -> Share -> Save -> More (...) -> Play full track
+      return (
+        <>
+          <button
+            type="button"
+            aria-label="Like clip"
+            aria-pressed={isLiked}
+            onClick={() => onToggleLike(clip)}
+            style={baseBtnStyle}
+          >
+            <Ionicons
+              name={isLiked ? 'heart' : 'heart-outline'}
+              size={external ? 25 : 26}
+              color={isLiked ? '#FF3040' : iconColor}
+              aria-hidden={true}
+            />
+            {likeCount > 0 ? (
+              <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11, fontWeight: 600, color: iconColor }}>
+                {formatCompactCount(likeCount)}
+              </span>
+            ) : null}
+          </button>
+
+          <button
+            type="button"
+            aria-label="Download"
+            data-testid="clip-download-button"
+            onClick={() => onDownload(clip)}
+            style={baseBtnStyle}
+          >
+            <Ionicons name="download-outline" size={external ? 23 : 24} color={iconColor} aria-hidden={true} />
+            {isDownloading ? (
+              <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 10, fontWeight: 700, color: iconColor }}>
+                {Math.round(Math.max(0, Math.min(1, downloadProgress || 0)) * 100)}%
+              </span>
+            ) : null}
+          </button>
+
+          <button
+            type="button"
+            aria-label="Share clip"
+            onClick={() => onShare(clip)}
+            style={baseBtnStyle}
+          >
+            <Ionicons name="paper-plane-outline" size={external ? 23 : 24} color={iconColor} aria-hidden={true} />
+          </button>
+
+          <button
+            type="button"
+            aria-label={isSaved ? 'Remove saved clip' : 'Save clip'}
+            aria-pressed={isSaved}
+            onClick={() => onToggleSave(clip)}
+            style={baseBtnStyle}
+          >
+            <Ionicons
+              name={isSaved ? 'bookmark' : 'bookmark-outline'}
+              size={external ? 23 : 24}
+              color={iconColor}
+              aria-hidden={true}
+            />
+          </button>
+
+          <button
+            type="button"
+            aria-label="More options"
+            data-testid="clip-more-button"
+            onClick={(e) => onOpenMoreMenu(clip, e.currentTarget)}
+            style={baseBtnStyle}
+          >
+            <Ionicons
+              name={external ? 'ellipsis-horizontal' : 'ellipsis-vertical'}
+              size={22}
+              color={iconColor}
+              aria-hidden={true}
+            />
+          </button>
+
+          {!isNativeClip ? (
+            <button
+              type="button"
+              aria-label={fullTrackCtaLabel}
+              title={fullTrackCtaLabel}
+              data-testid="clip-full-track-button"
+              onClick={() => onListenFullTrack(clip)}
+              style={{
+                width: external ? 34 : 32,
+                height: external ? 34 : 32,
+                borderRadius: 6,
+                overflow: 'hidden',
+                position: 'relative',
+                border: external
+                  ? `1.5px solid ${LAWAIH_TOKENS.borderStrong}`
+                  : '1.5px solid rgba(255, 255, 255, 0.72)',
+                backgroundColor: external ? LAWAIH_TOKENS.bgElevated : '#1C1D20',
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                filter: btnFilter,
+                flexShrink: 0,
+              }}
+            >
+              {trackThumbUri && !thumbFailed ? (
+                <>
+                  <img
+                    src={trackThumbUri}
+                    alt=""
+                    onError={() => setThumbFailed(true)}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      display: 'block',
+                    }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      backgroundColor: 'rgba(0, 0, 0, 0.28)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Ionicons name="play" size={12} color="#FFFFFF" style={{ marginLeft: 1 }} />
+                  </span>
+                </>
+              ) : (
+                <Ionicons name="musical-notes" size={15} color={iconColor} aria-hidden={true} />
+              )}
+            </button>
+          ) : null}
+        </>
+      );
+    };
 
     return (
       <section
@@ -299,25 +655,52 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
         data-clip-id={clip.clip_id || clip.track_id}
         style={{
           position: 'relative',
-          height: '100dvh',
-          minHeight: '100dvh',
-          maxHeight: '100dvh',
+          height: isDesktop ? '100%' : '100dvh',
+          minHeight: isDesktop ? '100%' : '100dvh',
+          maxHeight: isDesktop ? '100%' : '100dvh',
           width: '100%',
           boxSizing: 'border-box',
           scrollSnapAlign: 'start',
           scrollSnapStop: 'always',
           display: 'flex',
-          alignItems: 'center',
+          alignItems: useExternalChrome ? 'flex-end' : 'center',
           justifyContent: 'center',
+          gap: useExternalChrome ? 18 : 0,
+          paddingInline: useExternalChrome ? 24 : 0,
+          paddingTop: isDesktop ? 6 : 0,
+          paddingBottom: isDesktop ? 18 : 0,
           overflow: 'hidden',
-          backgroundColor: '#0A0B0C',
+          backgroundColor: isDesktop ? LAWAIH_TOKENS.bgCanvas : '#0A0B0C',
           userSelect: 'none',
         }}
       >
-        {/* Centered 9:16 Cinema Frame on Desktop, Full-Bleed on Mobile */}
+        {/* Wide Desktop: Left External Creator Meta + Verified Tick + Follow + Title */}
+        {useExternalChrome ? (
+          <div
+            className="clips-desktop-side-meta"
+            data-clips-lower-third="1"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              opacity: cleanView ? 0 : 1,
+              transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
+              pointerEvents: cleanView ? 'none' : 'auto',
+            }}
+          >
+            {renderCreatorMeta(true)}
+          </div>
+        ) : null}
+
+        {/* Centered 9:16 Cinema Frame on Desktop (1-2px rounded corners), Full-Bleed on Mobile */}
         <div
-          className={isDesktop ? 'lawaih-clips-stage clips-desktop-stage' : 'lawaih-clips-stage'}
+          className={
+            useExternalChrome
+              ? 'lawaih-clips-stage clips-desktop-stage'
+              : isDesktop
+              ? 'lawaih-clips-stage clips-desktop-stage-compact'
+              : 'lawaih-clips-stage'
+          }
           onPointerDown={onPointerDownStage}
+          onPointerMove={onPointerMoveStage}
           onPointerUp={onPointerUpStage}
           onPointerCancel={onPointerUpStage}
           onPointerLeave={onPointerUpStage}
@@ -327,12 +710,12 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
             ...(isDesktop
               ? {
                   aspectRatio: '9 / 16',
-                  maxHeight: 'calc(100dvh - 24px)',
-                  height: 'calc(100dvh - 24px)',
+                  maxHeight: '100%',
+                  height: '100%',
                   width: 'auto',
-                  maxWidth: 'calc(100vw - 120px)',
-                  borderRadius: 14,
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  maxWidth: useExternalChrome ? 'min(460px, calc(100% - 300px))' : 'calc(100% - 48px)',
+                  borderRadius: 2,
+                  alignSelf: 'center',
                 }
               : {
                   width: '100vw',
@@ -753,6 +1136,47 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
             </button>
           ) : null}
 
+          {/* 2× Speed Pill (right-edge long-press / pull-down to lock / pull-up to unlock) */}
+          {isActive && speed2xMode !== 'off' ? (
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="clip-speed-2x-pill"
+              style={{
+                position: 'absolute',
+                top: 16,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                zIndex: Z_LOCAL.CHROME + 2,
+                padding: '6px 12px',
+                borderRadius: 9999,
+                backgroundColor: 'rgba(10, 11, 12, 0.82)',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                color: '#FFFFFF',
+                fontSize: 12,
+                fontWeight: 600,
+                letterSpacing: '0.01em',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                whiteSpace: 'nowrap',
+                pointerEvents: 'none',
+              }}
+            >
+              <Ionicons
+                name={speed2xMode === 'locked' ? 'lock-closed' : 'play-forward'}
+                size={12}
+                color="#348888"
+                aria-hidden={true}
+              />
+              <span>
+                {speed2xMode === 'locked'
+                  ? '2× locked · ↑ Pull up to unlock'
+                  : '2× · ↓ Pull down to lock'}
+              </span>
+            </div>
+          ) : null}
+
           {/* ================= HUD CHROME (Fades smoothly in Clean View mode) ================= */}
           <div
             style={{
@@ -761,324 +1185,45 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               pointerEvents: cleanView ? 'none' : 'auto',
             }}
           >
-            {/* Bottom-Left: Exact Instagram Reels layout (round avatar + @username + Follow, tiny caption, subtle audio row) */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              data-clips-lower-third="1"
-              style={{
-                position: 'absolute',
-                left: 14,
-                right: 68,
-                bottom: isDesktop ? 20 : 'calc(20px + env(safe-area-inset-bottom, 0px))',
-                zIndex: Z_LOCAL.CHROME,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                gap: 7,
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 9,
-                  maxWidth: '100%',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => onOpenCreator(clip)}
-                  aria-label={`Open ${instaUsername}`}
+            {/* Mobile / Tablet Overlaid Chrome (Wide Desktop moves both outside the video frame) */}
+            {!useExternalChrome ? (
+              <>
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  data-clips-lower-third="1"
                   style={{
+                    position: 'absolute',
+                    left: 14,
+                    right: 68,
+                    bottom: isDesktop ? 20 : 'calc(20px + env(safe-area-inset-bottom, 0px))',
+                    zIndex: Z_LOCAL.CHROME,
                     display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    background: 'transparent',
-                    border: 'none',
-                    padding: 0,
-                    margin: 0,
-                    cursor: 'pointer',
-                    minWidth: 0,
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    gap: 7,
                   }}
                 >
-                  {avatarUri && !avatarFailed ? (
-                    <img
-                      src={avatarUri}
-                      alt=""
-                      onError={() => setAvatarFailed(true)}
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 9999,
-                        objectFit: 'cover',
-                        border: '1px solid rgba(255, 255, 255, 0.25)',
-                        flexShrink: 0,
-                        backgroundColor: '#1C1D20',
-                      }}
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 9999,
-                        border: '1px solid rgba(255, 255, 255, 0.25)',
-                        backgroundColor: '#1C1D20',
-                        color: '#E5E5E7',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      {instaUsername.charAt(0) || 'T'}
-                    </span>
-                  )}
-                  <span
-                    style={{
-                      color: '#FFFFFF',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      letterSpacing: '0.01em',
-                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.78)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      maxWidth: '150px',
-                    }}
-                  >
-                    {instaUsername}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onToggleFollow(clip)}
-                  aria-pressed={isFollowing}
+                  {renderCreatorMeta(false)}
+                </div>
+
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  data-clips-action-rail="1"
                   style={{
-                    height: 26,
-                    padding: '0 11px',
-                    borderRadius: 7,
-                    border: isFollowing
-                      ? '1px solid rgba(255, 255, 255, 0.28)'
-                      : '1px solid rgba(255, 255, 255, 0.7)',
-                    backgroundColor: 'transparent',
-                    color: '#FFFFFF',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0,
-                    textShadow: '0 1px 4px rgba(0, 0, 0, 0.65)',
+                    position: 'absolute',
+                    right: 10,
+                    bottom: isDesktop ? 20 : 'calc(20px + env(safe-area-inset-bottom, 0px))',
+                    zIndex: Z_LOCAL.CHROME,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 10,
                   }}
                 >
-                  {isFollowing ? 'Following' : 'Follow'}
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setCaptionExpanded((prev) => !prev)}
-                dir="auto"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  padding: 0,
-                  margin: 0,
-                  color: 'rgba(255, 255, 255, 0.92)',
-                  fontSize: 12.5,
-                  fontWeight: 400,
-                  lineHeight: 1.35,
-                  textAlign: 'left',
-                  textShadow: '0 1px 4px rgba(0, 0, 0, 0.85)',
-                  cursor: 'pointer',
-                  maxWidth: '100%',
-                  display: '-webkit-box',
-                  WebkitLineClamp: captionExpanded ? 3 : 1,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
-                }}
-              >
-                {cleanDisplayTitle}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onListenFullTrack(clip)}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  padding: 0,
-                  margin: 0,
-                  color: 'rgba(255, 255, 255, 0.84)',
-                  fontSize: 12,
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  textShadow: '0 1px 4px rgba(0, 0, 0, 0.85)',
-                  maxWidth: '100%',
-                }}
-              >
-                <Ionicons name="musical-notes-outline" size={12} color="#FFFFFF" aria-hidden={true} />
-                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {fullTrackCtaLabel} · Part {partNumber}
-                </span>
-              </button>
-            </div>
-
-            {/* Right Rail: Exact Instagram Reels icon stack (no speaker/mute button; mute lives in ... menu) */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              data-clips-action-rail="1"
-              style={{
-                position: 'absolute',
-                right: 10,
-                bottom: isDesktop ? 20 : 'calc(20px + env(safe-area-inset-bottom, 0px))',
-                zIndex: Z_LOCAL.CHROME,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 10,
-              }}
-            >
-              <button
-                type="button"
-                aria-label="Like clip"
-                aria-pressed={isLiked}
-                onClick={() => onToggleLike(clip)}
-                style={{
-                  minWidth: 42,
-                  minHeight: 42,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 2,
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#FFFFFF',
-                  cursor: 'pointer',
-                  padding: 0,
-                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
-                }}
-              >
-                <Ionicons
-                  name={isLiked ? 'heart' : 'heart-outline'}
-                  size={26}
-                  color={isLiked ? '#FF3040' : '#FFFFFF'}
-                  aria-hidden={true}
-                />
-                {likeCount > 0 ? (
-                  <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 11, fontWeight: 600 }}>
-                    {formatCompactCount(likeCount)}
-                  </span>
-                ) : null}
-              </button>
-
-              <button
-                type="button"
-                aria-label={isSaved ? 'Remove saved clip' : 'Save clip'}
-                aria-pressed={isSaved}
-                onClick={() => onToggleSave(clip)}
-                style={{
-                  minWidth: 42,
-                  minHeight: 42,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#FFFFFF',
-                  cursor: 'pointer',
-                  padding: 0,
-                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
-                }}
-              >
-                <Ionicons
-                  name={isSaved ? 'bookmark' : 'bookmark-outline'}
-                  size={24}
-                  color="#FFFFFF"
-                  aria-hidden={true}
-                />
-              </button>
-
-              <button
-                type="button"
-                aria-label="Share clip"
-                onClick={() => onShare(clip)}
-                style={{
-                  minWidth: 42,
-                  minHeight: 42,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#FFFFFF',
-                  cursor: 'pointer',
-                  padding: 0,
-                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
-                }}
-              >
-                <Ionicons name="paper-plane-outline" size={24} color="#FFFFFF" aria-hidden={true} />
-              </button>
-
-              <button
-                type="button"
-                aria-label="Download"
-                data-testid="clip-download-button"
-                onClick={() => onDownload(clip)}
-                style={{
-                  minWidth: 42,
-                  minHeight: 42,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 2,
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#FFFFFF',
-                  cursor: 'pointer',
-                  padding: 0,
-                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
-                }}
-              >
-                <Ionicons name="download-outline" size={24} color="#FFFFFF" aria-hidden={true} />
-                {isDownloading ? (
-                  <span style={{ ...TABULAR_NUMS_STYLE, fontSize: 10, fontWeight: 700 }}>
-                    {Math.round(Math.max(0, Math.min(1, downloadProgress || 0)) * 100)}%
-                  </span>
-                ) : null}
-              </button>
-
-              <button
-                type="button"
-                aria-label="More options"
-                data-testid="clip-more-button"
-                onClick={() => onOpenMoreMenu(clip)}
-                style={{
-                  minWidth: 42,
-                  minHeight: 42,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#FFFFFF',
-                  cursor: 'pointer',
-                  padding: 0,
-                  filter: 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))',
-                }}
-              >
-                <Ionicons name="ellipsis-vertical" size={22} color="#FFFFFF" aria-hidden={true} />
-              </button>
-            </div>
+                  {renderActionRailButtons(false)}
+                </div>
+              </>
+            ) : null}
 
             {/* Hairline 2px Progress Bar (zero numbers or timestamps) */}
             <div
@@ -1147,6 +1292,25 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
             </div>
           </div>
         </div>
+
+        {/* Wide Desktop: Right External Action Rail + Symmetrical Balance Spacer */}
+        {useExternalChrome ? (
+          <>
+            <div
+              className="clips-desktop-action-rail"
+              data-clips-action-rail="1"
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                opacity: cleanView ? 0 : 1,
+                transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
+                pointerEvents: cleanView ? 'none' : 'auto',
+              }}
+            >
+              {renderActionRailButtons(true)}
+            </div>
+            <div className="clips-desktop-side-meta-spacer" aria-hidden="true" />
+          </>
+        ) : null}
       </section>
     );
   }

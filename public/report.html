@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Content or Submit a Correction — Taffarus</title>
+    <meta
+      name="description"
+      content="Submit attribution corrections, audio or PDF defects, vocal-only violations, doctrinal review requests, or copyright takedown notices on Taffarus."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#F4F4F2" />
+    <link rel="canonical" href="https://taffarus.com/report" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script data-document src="/appearance.js"></script>
+    <link rel="stylesheet" href="/document.css" />
+  </head>
+  <body>
+    <a class="skip" href="#document">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/" aria-label="Taffarus Home">
+          <img src="/logo-mark.png" width="32" height="32" alt="" />
+          Taffarus
+        </a>
+        <nav aria-label="Documentation and legal">
+          <a href="/help">Help</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/dmca">Copyright</a>
+          <a href="/contact">Contact</a>
+        </nav>
+        <button type="button" class="theme" hidden aria-label="Toggle color theme">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path class="moon" d="M20.5 14.2A9 9 0 0 1 9.8 3.5a8.9 8.9 0 1 0 10.7 10.7Z" />
+            <g class="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </g>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="document" tabindex="-1">
+      <h1>Report or Correction</h1>
+      <p class="updated">Updated <time datetime="2026-12-22">December 22, 2026</time></p>
+      <p class="lead">
+        Flag an inaccurate scholar attribution, transcript timestamp, broken audio/PDF file,
+        instrumental track, doctrinal concern, or copyright issue. For formal DMCA notices, review
+        the required elements at <a href="/dmca">Copyright &amp; DMCA</a>.
+      </p>
+
+      <section>
+        <h2>Submit a report</h2>
+        <form
+          action="https://formsubmit.co/contact@taffarus.com"
+          method="POST"
+          style="display: grid; gap: 14px; max-width: 560px; margin-top: 16px;"
+        >
+          <input type="hidden" name="_subject" value="Taffarus Content Report / Correction" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input type="hidden" name="_next" value="https://taffarus.com/contact" />
+          <label style="display: grid; gap: 6px; font-weight: 500;">
+            Category
+            <select
+              name="category"
+              required
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.45); font-size: 15px; background: var(--paper); color: var(--ink);"
+            >
+              <option value="Wrong attribution or timestamp">Wrong attribution or timestamp</option>
+              <option value="Audio or PDF defect">Audio or PDF defect</option>
+              <option value="Musical instruments">Musical instruments (vocal-only policy)</option>
+              <option value="Doctrinal review">Doctrinal review (Ahl-us-Sunnah guidelines)</option>
+              <option value="Copyright / DMCA takedown">Copyright / DMCA takedown</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label style="display: grid; gap: 6px; font-weight: 500;">
+            Item URL or title on Taffarus
+            <input
+              type="text"
+              name="item_url"
+              required
+              placeholder="https://taffarus.com/track/..."
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.45); font-size: 15px; background: transparent; color: inherit;"
+            />
+          </label>
+          <label style="display: grid; gap: 6px; font-weight: 500;">
+            Your email (for follow-up confirmation)
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="you@example.com"
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.45); font-size: 15px; background: transparent; color: inherit;"
+            />
+          </label>
+          <label style="display: grid; gap: 6px; font-weight: 500;">
+            Details
+            <textarea
+              name="message"
+              rows="5"
+              required
+              placeholder="Describe the issue clearly. For copyright notices, include the statutory statements listed at /dmca."
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.45); font-size: 15px; background: transparent; color: inherit; font-family: inherit;"
+            ></textarea>
+          </label>
+          <button type="submit" class="open-player" style="border: 0; cursor: pointer; justify-self: start;">
+            Submit report
+          </button>
+        </form>
+        <p style="margin-top: 16px;">
+          Prefer email? Write directly to
+          <a href="mailto:contact@taffarus.com">contact@taffarus.com</a>. Valid reports and urgent
+          copyright notices are prioritized within 1&ndash;3 business days.
+        </p>
+      </section>
+
+      <footer>
+        Taffarus (taffarus.com) · Maintained by Zain Ul Abidin (ZainAxes) — Layyah, Punjab, Pakistan
+        <div>
+          <a href="/about">About</a>
+          <a href="/help">Help</a>
+          <a href="/methodology">Methodology</a>
+          <a href="/account-deletion">Account Deletion</a>
+          <a href="/open-source">Credits</a>
+          <a href="/support">Support</a>
+          <a href="/creator-guidelines">Guidelines</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

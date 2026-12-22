@@ -2,7 +2,6 @@ import React from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Z_INDEX, slugifyLabel } from '../../constants/encoreTheme';
 import { LYRICS_LANGUAGE_GROUPS } from '../../services/lyricsService';
-import { BACKDROP_SCENE_OPTIONS, BackdropSelection } from '../../services/clipBackdropService';
 import { LamhatClip, lamhatClipToTrack } from '../../services/phase2Service';
 import { Track } from '../../types/catalog';
 import { TABULAR_NUMS_STYLE } from '../../theme/tokens';
@@ -242,10 +241,6 @@ export interface LamhatOverlaySheetsProps {
   setFilterSheetOpen: (open: boolean) => void;
   topicFilter: string | null;
   setTopicFilter: (topic: string | null) => void;
-  backdropSheetOpen: boolean;
-  setBackdropSheetOpen: (open: boolean) => void;
-  backdropSelection: BackdropSelection;
-  setBackdropSelection: (sel: BackdropSelection) => void;
   translateSheetOpen: boolean;
   setTranslateSheetOpen: (open: boolean) => void;
   translationLang: string;
@@ -254,11 +249,14 @@ export interface LamhatOverlaySheetsProps {
   setShareSheetClip: (clip: LamhatClip | null) => void;
   moreMenuClip: LamhatClip | null;
   setMoreMenuClip: (clip: LamhatClip | null) => void;
+  moreMenuAnchor?: { left: number; right: number; top: number; bottom: number } | null;
   playlistPickerClip: LamhatClip | null;
   setPlaylistPickerClip: (clip: LamhatClip | null) => void;
   exportState: { trackId: string; progress: number } | null;
   isMuted: boolean;
   setIsMuted: (muted: boolean) => void;
+  autoScrollEnabled: boolean;
+  onToggleAutoScroll: () => void;
   handleUnmuteTap: () => void;
   handleConvertToFullTrack: (clip: LamhatClip) => void;
   runClipExport: (clip: LamhatClip, mode: 'share' | 'download') => void;
@@ -280,10 +278,6 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
   setFilterSheetOpen,
   topicFilter,
   setTopicFilter,
-  backdropSheetOpen,
-  setBackdropSheetOpen,
-  backdropSelection,
-  setBackdropSelection,
   translateSheetOpen,
   setTranslateSheetOpen,
   translationLang,
@@ -292,11 +286,14 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
   setShareSheetClip,
   moreMenuClip,
   setMoreMenuClip,
+  moreMenuAnchor = null,
   playlistPickerClip,
   setPlaylistPickerClip,
   exportState,
   isMuted,
   setIsMuted,
+  autoScrollEnabled,
+  onToggleAutoScroll,
   handleUnmuteTap,
   handleConvertToFullTrack,
   runClipExport,
@@ -422,92 +419,6 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                         }}
                       />
                     ) : null}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {/* Backdrop Switcher Sheet (virtual_extract only) */}
-      {backdropSheetOpen ? (
-        <div
-          onClick={() => setBackdropSheetOpen(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: Z_INDEX.MODAL_CONTENT,
-            backgroundColor: CLIPS_SHEET_COLORS.overlay,
-            display: 'flex',
-            alignItems: isDesktop ? 'center' : 'flex-end',
-            justifyContent: 'center',
-            padding: isDesktop ? 16 : 0,
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Backdrop scene"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '100%',
-              maxWidth: isDesktop ? 360 : '100%',
-              borderRadius: isDesktop ? 14 : '14px 14px 0 0',
-              backgroundColor: CLIPS_SHEET_COLORS.bg,
-              border: `1px solid ${CLIPS_SHEET_COLORS.border}`,
-              boxShadow: CLIPS_SHEET_COLORS.shadowLg,
-              padding: 16,
-              paddingBottom: isDesktop ? 16 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12,
-              overscrollBehavior: 'contain',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ color: CLIPS_SHEET_COLORS.heading, fontSize: 16, fontWeight: 600 }}>
-                Backdrop scene
-              </span>
-              <button
-                type="button"
-                aria-label="Close Backdrop selector"
-                onClick={() => setBackdropSheetOpen(false)}
-                style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
-              >
-                <Ionicons name="close" size={20} color={CLIPS_SHEET_COLORS.muted} aria-hidden={true} />
-              </button>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              {BACKDROP_SCENE_OPTIONS.map((opt) => {
-                const selected = backdropSelection === opt.key;
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setBackdropSelection(opt.key);
-                      setBackdropSheetOpen(false);
-                    }}
-                    style={{
-                      height: 38,
-                      padding: '0 12px',
-                      borderRadius: 8,
-                      border: selected
-                        ? `1px solid ${CLIPS_SHEET_COLORS.accent}`
-                        : `1px solid ${CLIPS_SHEET_COLORS.border}`,
-                      backgroundColor: selected
-                        ? CLIPS_SHEET_COLORS.surface
-                        : CLIPS_SHEET_COLORS.bg,
-                      color: selected ? CLIPS_SHEET_COLORS.heading : CLIPS_SHEET_COLORS.text,
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      textAlign: 'left',
-                    }}
-                  >
-                    {opt.label}
                   </button>
                 );
               })}
@@ -885,45 +796,104 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
         </div>
       ) : null}
 
-      {/* Overflow Three-Dot Menu (Branches cleanly on native_clip vs virtual_extract) */}
-      {moreMenuClip ? (
+      {/* Overflow Three-Dot Menu (Instagram-inspired clean card with Taffarus features + Auto-scroll) */}
+      {moreMenuClip ? (() => {
+        const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+        const popoverW = 264;
+        const popoverStyle: React.CSSProperties =
+          isDesktop && moreMenuAnchor
+            ? {
+                position: 'fixed',
+                left: Math.min(
+                  Math.max(16, moreMenuAnchor.right + 12),
+                  vw - popoverW - 16
+                ),
+                bottom: Math.min(
+                  Math.max(16, vh - moreMenuAnchor.bottom - 18),
+                  vh - 420
+                ),
+                width: popoverW,
+                borderRadius: 16,
+                padding: '8px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 2,
+                overscrollBehavior: 'contain',
+              }
+            : {
+                width: '100%',
+                maxWidth: isDesktop ? popoverW : '100%',
+                borderRadius: isDesktop ? 16 : '16px 16px 0 0',
+                padding: '8px',
+                paddingBottom: isDesktop ? 8 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 2,
+                overscrollBehavior: 'contain',
+              };
+        return (
         <div
           onClick={() => setMoreMenuClip(null)}
           style={{
             position: 'fixed',
             inset: 0,
             zIndex: Z_INDEX.MODAL_CONTENT,
-            backgroundColor: CLIPS_SHEET_COLORS.overlay,
+            backgroundColor: isDesktop ? 'rgba(0, 0, 0, 0.16)' : CLIPS_SHEET_COLORS.overlay,
             display: 'flex',
-            alignItems: isDesktop ? 'center' : 'flex-end',
-            justifyContent: 'center',
-            padding: isDesktop ? 16 : 0,
+            alignItems: 'flex-end',
+            justifyContent: isDesktop ? 'flex-end' : 'center',
+            padding: isDesktop ? (moreMenuAnchor ? 0 : '0 80px 36px 0') : 0,
           }}
         >
           <div
             role="menu"
             aria-label="Clip options"
+            data-testid="clips-more-popover"
+            className="clips-more-popover"
             onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '100%',
-              maxWidth: isDesktop ? 320 : '100%',
-              borderRadius: isDesktop ? 12 : '16px 16px 0 0',
-              backgroundColor: CLIPS_SHEET_COLORS.bg,
-              border: `1px solid ${CLIPS_SHEET_COLORS.border}`,
-              boxShadow: CLIPS_SHEET_COLORS.shadowLg,
-              padding: 8,
-              paddingBottom: isDesktop ? 8 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 2,
-              overscrollBehavior: 'contain',
-            }}
+            style={popoverStyle}
           >
             {[
+              {
+                key: 'report',
+                label: 'Report',
+                danger: true,
+                onPress: () => {
+                  const tr = lamhatClipToTrack(moreMenuClip);
+                  setMoreMenuClip(null);
+                  openReportModal(tr);
+                },
+              },
+              {
+                key: 'autoscroll',
+                label: 'Auto-scroll',
+                trailing: (
+                  <span
+                    data-testid="clips-autoscroll-status"
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      padding: '2px 8px',
+                      borderRadius: 9999,
+                      backgroundColor: autoScrollEnabled
+                        ? 'rgba(52, 136, 136, 0.16)'
+                        : 'rgba(142, 150, 150, 0.16)',
+                      color: autoScrollEnabled ? '#348888' : 'inherit',
+                      opacity: autoScrollEnabled ? 1 : 0.72,
+                    }}
+                  >
+                    {autoScrollEnabled ? 'On' : 'Off'}
+                  </span>
+                ),
+                onPress: () => {
+                  onToggleAutoScroll();
+                },
+              },
               ...(moreMenuClip.clip_source !== 'native_clip'
                 ? [
                     {
-                      icon: 'play-circle-outline' as const,
+                      key: 'full_track',
                       label: 'Listen full track',
                       onPress: () => {
                         const c = moreMenuClip;
@@ -931,30 +901,26 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                         handleConvertToFullTrack(c);
                       },
                     },
+                  ]
+                : []),
+              {
+                key: 'mute',
+                label: isMuted ? 'Unmute' : 'Mute',
+                onPress: () => {
+                  if (isMuted) {
+                    handleUnmuteTap();
+                    showToast('Clip unmuted');
+                  } else {
+                    setIsMuted(true);
+                    showToast('Clip muted');
+                  }
+                  setMoreMenuClip(null);
+                },
+              },
+              ...(moreMenuClip.clip_source !== 'native_clip'
+                ? [
                     {
-                      icon: 'images-outline' as const,
-                      label: 'Backdrop scene',
-                      onPress: () => {
-                        setMoreMenuClip(null);
-                        setBackdropSheetOpen(true);
-                      },
-                    },
-                    {
-                      icon: 'share-social-outline' as const,
-                      label:
-                        exportState &&
-                        (exportState.trackId === (moreMenuClip.clip_id || moreMenuClip.track_id) ||
-                          exportState.trackId === moreMenuClip.track_id)
-                          ? `Preparing · ${Math.round((exportState.progress || 0) * 100)}%`
-                          : 'Share',
-                      onPress: () => {
-                        const c = moreMenuClip;
-                        setMoreMenuClip(null);
-                        runClipExport(c, 'share');
-                      },
-                    },
-                    {
-                      icon: 'add-circle-outline' as const,
+                      key: 'playlist',
                       label: 'Save to playlist',
                       onPress: () => {
                         const c = moreMenuClip;
@@ -965,21 +931,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                   ]
                 : []),
               {
-                icon: 'download-outline' as const,
-                label:
-                  exportState &&
-                  (exportState.trackId === (moreMenuClip.clip_id || moreMenuClip.track_id) ||
-                    exportState.trackId === moreMenuClip.track_id)
-                    ? `Downloading · ${Math.round((exportState.progress || 0) * 100)}%`
-                    : 'Download',
-                onPress: () => {
-                  const c = moreMenuClip;
-                  setMoreMenuClip(null);
-                  runClipExport(c, 'download');
-                },
-              },
-              {
-                icon: 'link-outline' as const,
+                key: 'copy_link',
                 label: 'Copy link',
                 onPress: async () => {
                   const link =
@@ -993,56 +945,14 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                 },
               },
               {
-                icon: isCollectionItemSaved(
-                  'save_for_later',
-                  'clip',
-                  moreMenuClip.clip_id || moreMenuClip.track_id
-                )
-                  ? ('bookmark' as const)
-                  : ('bookmark-outline' as const),
-                label: isCollectionItemSaved(
-                  'save_for_later',
-                  'clip',
-                  moreMenuClip.clip_id || moreMenuClip.track_id
-                )
-                  ? 'Saved for later'
-                  : 'Save for later',
-                onPress: () => {
-                  const clipKeyId = moreMenuClip.clip_id || moreMenuClip.track_id;
-                  const wasSaved = isCollectionItemSaved('save_for_later', 'clip', clipKeyId);
-                  toggleSaveCollectionItem('save_for_later', 'clip', clipKeyId, {
-                    title: moreMenuClip.title,
-                    subtitle: moreMenuClip.reciter_name,
-                    cover_url: moreMenuClip.artwork_url || moreMenuClip.reciter_avatar_url || null,
-                    track_id: moreMenuClip.track_id,
-                  });
-                  showToast(wasSaved ? 'Removed from Save for later' : 'Saved for later');
-                  setMoreMenuClip(null);
-                },
-              },
-              {
-                icon: isMuted ? ('volume-high-outline' as const) : ('volume-mute-outline' as const),
-                label: isMuted ? 'Unmute' : 'Mute',
-                onPress: () => {
-                  if (isMuted) {
-                    handleUnmuteTap();
-                    showToast('Clip unmuted');
-                  } else {
-                    setIsMuted(true);
-                    showToast('Clip muted');
-                  }
-                  setMoreMenuClip(null);
-                },
-              },
-              {
-                icon: 'thumbs-down-outline' as const,
+                key: 'not_interested',
                 label: 'Not interested',
                 onPress: () => handleDislikeOrNotInterested(moreMenuClip),
               },
               ...(onNavigate
                 ? [
                     {
-                      icon: 'person-outline' as const,
+                      key: 'creator_profile',
                       label: 'Go to creator profile',
                       onPress: () => {
                         const slug =
@@ -1054,44 +964,41 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                     },
                   ]
                 : []),
-              {
-                icon: 'flag-outline' as const,
-                label: 'Report',
-                onPress: () => {
-                  const tr = lamhatClipToTrack(moreMenuClip);
-                  setMoreMenuClip(null);
-                  openReportModal(tr);
-                },
-              },
             ].map((item) => (
               <button
-                key={item.label}
+                key={item.key}
                 type="button"
                 role="menuitem"
+                data-testid={item.key === 'autoscroll' ? 'clips-autoscroll-toggle' : undefined}
+                aria-checked={item.key === 'autoscroll' ? autoScrollEnabled : undefined}
+                className="clips-more-popover-item"
                 onClick={item.onPress}
                 style={{
-                  height: 38,
-                  padding: '0 12px',
-                  borderRadius: 8,
+                  minHeight: 42,
+                  padding: '0 14px',
+                  borderRadius: 10,
                   border: 'none',
                   backgroundColor: 'transparent',
-                  color: CLIPS_SHEET_COLORS.text,
-                  fontSize: 14,
-                  fontWeight: 600,
+                  color: 'danger' in item && item.danger ? '#EF4444' : 'inherit',
+                  fontSize: 14.5,
+                  fontWeight: 'danger' in item && item.danger ? 600 : 500,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
+                  justifyContent: 'space-between',
                   gap: 12,
                   textAlign: 'left',
+                  width: '100%',
                 }}
               >
-                <Ionicons name={item.icon} size={17} color={CLIPS_SHEET_COLORS.muted} aria-hidden={true} />
                 <span>{item.label}</span>
+                {'trailing' in item ? item.trailing : null}
               </button>
             ))}
           </div>
         </div>
-      ) : null}
+        );
+      })() : null}
 
       {/* Add-to-Playlist Modal */}
       {playlistPickerClip ? (

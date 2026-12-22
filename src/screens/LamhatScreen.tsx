@@ -267,7 +267,6 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
       const resolved = resolveClipBackdrop({
         clipId: nextSlide.clip_id,
         categorySlug: nextSlide.category,
-        selection: 'auto',
         manifest: backdropManifest,
         backdropType: nextSlide.backdrop_type,
         backdropId: nextSlide.backdrop_id,
@@ -706,7 +705,6 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
           const resolvedBackdrop = resolveClipBackdrop({
             clipId: item.clip_id,
             categorySlug: item.category,
-            selection: 'auto',
             manifest: backdropManifest,
             backdropType: item.backdrop_type,
             backdropId: item.backdrop_id,

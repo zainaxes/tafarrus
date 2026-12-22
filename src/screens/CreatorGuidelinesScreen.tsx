@@ -56,7 +56,7 @@ const GUIDELINE_SECTIONS: GuidelineSection[] = [
     items: [
       'Only upload recordings, lectures, or manuscripts you created, own rights to, or are explicitly authorized to distribute freely on Taffarus.',
       'Taffarus is 100% free and ad-free; uploaded works carry no ads or monetization.',
-      'Send copyright notices and content removal requests to report@zainaxes.com (see DMCA & licensing details at /dmca).',
+      'Send copyright notices and content removal requests to contact@taffarus.com (see DMCA & licensing details at /dmca).',
     ],
   },
 ];

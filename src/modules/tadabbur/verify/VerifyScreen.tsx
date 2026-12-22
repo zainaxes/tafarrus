@@ -98,7 +98,10 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
     >
       {/* Header */}
       <View style={{ gap: 8 }}>
-        <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 24, fontWeight: '700' }}>
+        <Text
+          accessibilityRole="header"
+          style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 24, fontWeight: '700' }}
+        >
           Find a Quran or Hadith reference
         </Text>
         <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14, lineHeight: 20 }}>
@@ -195,10 +198,24 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
                 paddingVertical: 8,
               }}
             >
-              <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, textDecorationLine: 'underline' }}>{ex}</Text>
+              <Text
+                style={{
+                  color: LAWAIH_TOKENS.textPrimary,
+                  fontSize: 14,
+                  textDecorationLine: 'underline',
+                  fontFamily: /[\u0600-\u06FF]/.test(ex)
+                    ? "'Noto Naskh Arabic', 'Amiri', serif"
+                    : undefined,
+                }}
+              >
+                {ex}
+              </Text>
             </Pressable>
           ))}
         </View>
+        <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12.5, lineHeight: 19, marginTop: 4 }}>
+          Searches Quran text and graded Hadith collections (Sahih al-Bukhari, Sahih Muslim, Sunan, and related compilations). This tool verifies textual references—not fatwas.
+        </Text>
       </View>
 
       {errorMsg ? (

@@ -6,7 +6,6 @@ body.clips-active-lock {
   overscroll-behavior: none !important;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
-  background-color: #0A0B0C !important;
 }
 
 html.clips-active-lock::-webkit-scrollbar,
@@ -17,10 +16,10 @@ body.clips-active-lock::-webkit-scrollbar {
 }
 
 .clips-viewport-lock {
-  height: 100dvh;
+  height: 100%;
   width: 100%;
   overflow: hidden;
-  background-color: #0A0B0C;
+  background-color: var(--taffarus-bg-canvas, #0A0B0C);
 }
 
 .clips-scroll-container,
@@ -33,7 +32,7 @@ body.clips-active-lock::-webkit-scrollbar {
 }
 
 .clips-scroll-container {
-  height: 100dvh;
+  height: 100%;
   width: 100%;
   overflow-y: scroll;
   overflow-x: hidden;
@@ -54,7 +53,7 @@ body.clips-active-lock::-webkit-scrollbar {
 
 .clip-slide,
 .lamhat-slide {
-  height: 100dvh;
+  height: 100%;
   width: 100%;
   scroll-snap-align: start;
   scroll-snap-stop: always;      /* Prevents fast flicks from skipping 2-3 clips */
@@ -64,15 +63,112 @@ body.clips-active-lock::-webkit-scrollbar {
 
 .clips-desktop-stage {
   aspect-ratio: 9 / 16;
-  max-height: calc(100dvh - 24px);
-  height: calc(100dvh - 24px);
+  max-height: 100%;
+  height: 100%;
   width: auto;
-  max-width: calc(100vw - 120px);
-  border-radius: 14px;
+  max-width: min(460px, calc(100% - 300px));
+  border-radius: 2px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background-color: #0A0B0C;
   overflow: hidden;
   position: relative;
+  flex-shrink: 0;
+}
+
+.clips-desktop-stage-compact {
+  aspect-ratio: 9 / 16;
+  max-height: 100%;
+  height: 100%;
+  width: auto;
+  max-width: calc(100% - 48px);
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #0A0B0C;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.clips-desktop-side-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 210px;
+  max-width: 310px;
+  flex: 1 1 210px;
+  padding-bottom: 10px;
+  box-sizing: border-box;
+}
+
+.clips-desktop-action-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  width: 52px;
+  padding-bottom: 10px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.clips-desktop-side-meta-spacer {
+  flex: 1 1 210px;
+  min-width: 0;
+  max-width: 310px;
+}
+
+.clips-more-popover {
+  border-radius: 16px;
+  background-color: #1C1D20;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+  color: #E5E5E7;
+}
+
+.clips-more-popover-item {
+  transition: background-color 120ms ease;
+}
+
+.clips-more-popover-item:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .clips-more-popover {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(10, 11, 12, 0.08);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
+  color: #121212;
+}
+
+[data-theme="light"] .clips-more-popover-item:hover {
+  background-color: rgba(10, 11, 12, 0.05);
+}
+
+[data-theme="light"] .clips-desktop-stage,
+[data-theme="light"] .clips-desktop-stage-compact {
+  border-color: rgba(10, 11, 12, 0.1);
+}
+
+@keyframes lawaihHeartPulse {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  65% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.28);
+  }
 }
 
 @keyframes clipsStallIndeterminate {

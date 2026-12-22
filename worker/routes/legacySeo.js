@@ -109,7 +109,6 @@ async function handleSitemaps(pathname, env, hostname = '') {
       const creatorPages = [
         { path: '/', changefreq: 'weekly', priority: '1.0' },
         { path: '/marketing/web-player/', changefreq: 'weekly', priority: '0.9' },
-        { path: '/marketing/legal-notice/', changefreq: 'monthly', priority: '0.5' },
         { path: '/get-started', changefreq: 'monthly', priority: '0.8' },
         { path: '/access', changefreq: 'monthly', priority: '0.8' },
         { path: '/publishing', changefreq: 'monthly', priority: '0.75' },
@@ -166,6 +165,13 @@ async function handleSitemaps(pathname, env, hostname = '') {
       '/clips',
       '/download',
       '/about',
+      '/help',
+      '/methodology',
+      '/report',
+      '/support',
+      '/open-source',
+      '/creator-guidelines',
+      '/account-deletion',
       '/privacy',
       '/terms',
       '/dmca',
@@ -336,12 +342,12 @@ async function resolveRouteSeo(pathname, env, searchParams = null) {
       description: 'Terms & Conditions for Taffarus. All licenses belong to respective owners; no third-party media is hosted.',
     },
     '/dmca': {
-      title: 'Copyright, Licensing & Removal — Taffarus',
-      description: 'Copyright notices and content removal requests for Taffarus via report@zainaxes.com.',
+      title: 'Copyright, DMCA & Content Removal — Taffarus',
+      description: 'Rights-holder copyright notices, counter-notifications, and content removal requests for Taffarus via contact@taffarus.com.',
     },
     '/copyright': {
-      title: 'Copyright, Licensing & Removal — Taffarus',
-      description: 'Copyright notices and content removal requests for Taffarus via report@zainaxes.com.',
+      title: 'Copyright, DMCA & Content Removal — Taffarus',
+      description: 'Rights-holder copyright notices, counter-notifications, and content removal requests for Taffarus via contact@taffarus.com.',
     },
     '/contact': {
       title: 'Contact — Taffarus (ZainAxes)',

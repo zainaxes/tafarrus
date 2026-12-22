@@ -482,15 +482,32 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       const mainRedirects = {
         '/privacy.html': '/privacy',
         '/terms.html': '/terms',
+        '/about.html': '/about',
+        '/dmca.html': '/dmca',
+        '/contact.html': '/contact',
+        '/creator-guidelines.html': '/creator-guidelines',
+        '/help.html': '/help',
+        '/faq': '/help',
+        '/methodology.html': '/methodology',
+        '/editorial-standards': '/methodology',
+        '/report.html': '/report',
+        '/corrections': '/report',
+        '/open-source.html': '/open-source',
+        '/credits': '/open-source',
+        '/support.html': '/support',
+        '/account-deletion.html': '/account-deletion',
+        '/delete-account': '/account-deletion',
         '/privacy-policy': '/privacy',
         '/terms-and-conditions': '/terms',
         '/copyright': '/dmca',
         '/license': '/dmca',
+        '/creators': 'https://creator.taffarus.com/',
         '/radio': '/radios',
         '/category/radio': '/radios',
       };
       if (mainRedirects[normMainPath]) {
-        return Response.redirect(`${SITE_ORIGIN}${mainRedirects[normMainPath]}`, 301);
+        const dest = mainRedirects[normMainPath];
+        return Response.redirect(dest.startsWith('http') ? dest : `${SITE_ORIGIN}${dest}`, 301);
       }
       if (normMainPath.startsWith('/category/')) {
         const catSlug = normMainPath.slice('/category/'.length).toLowerCase();
@@ -498,7 +515,21 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
           return Response.redirect(`${SITE_ORIGIN}/${catSlug}`, 301);
         }
       }
-      if ((request.method === 'GET' || request.method === 'HEAD') && (normMainPath === '/privacy' || normMainPath === '/terms')) {
+      const standaloneDocs = new Set([
+        '/privacy',
+        '/terms',
+        '/account-deletion',
+        '/about',
+        '/dmca',
+        '/contact',
+        '/creator-guidelines',
+        '/help',
+        '/methodology',
+        '/report',
+        '/open-source',
+        '/support',
+      ]);
+      if ((request.method === 'GET' || request.method === 'HEAD') && standaloneDocs.has(normMainPath)) {
         const assetMethod = request.method === 'HEAD' ? 'GET' : request.method;
         const assetReqHeaders = new Headers(request.headers);
         assetReqHeaders.delete('if-none-match');
@@ -614,8 +645,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         '/dmca': 'https://taffarus.com/dmca',
         '/copyright': 'https://taffarus.com/dmca',
         '/license': 'https://taffarus.com/dmca',
-        '/legal-notice': 'https://creator.taffarus.com/marketing/legal-notice/',
-        '/legal-notice/index.html': 'https://creator.taffarus.com/marketing/legal-notice/',
+        '/legal-notice': 'https://taffarus.com/terms',
+        '/legal-notice/index.html': 'https://taffarus.com/terms',
         '/index.html': 'https://creator.taffarus.com/',
         '/marketing': 'https://creator.taffarus.com/',
       };
@@ -632,15 +663,11 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       if (pathname === '/marketing' || pathname === '/marketing/' || pathname === '/marketing/index.html') {
         return Response.redirect('https://creator.taffarus.com/', 301);
       }
-      if (pathname === '/marketing/legal-notice/index.html') {
-        return Response.redirect(`https://creator.taffarus.com/marketing/legal-notice/${url.search}`, 301);
-      }
-      if (pathname === '/marketing/legal-notice') {
-        return Response.redirect(`https://creator.taffarus.com${pathname}/${url.search}`, 301);
+      if (pathname.startsWith('/marketing/legal-notice')) {
+        return Response.redirect('https://taffarus.com/terms', 301);
       }
       const validMarketing = {
         '/marketing/web-player/': '/marketing/web-player/',
-        '/marketing/legal-notice/': '/marketing/legal-notice/',
       };
       if (validMarketing[pathname]) {
         const res = await env.ASSETS.fetch(new Request(new URL(validMarketing[pathname], url.origin).toString(), request));

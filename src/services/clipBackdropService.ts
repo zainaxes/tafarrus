@@ -12,7 +12,6 @@ export type BackdropSceneKey =
   | 'night'
   | 'minimal';
 
-export type BackdropSelection = 'auto' | BackdropSceneKey;
 export type BackdropQualityTier = 'high' | 'medium' | 'low' | 'poster';
 
 export interface BackdropLoopItem {
@@ -40,20 +39,6 @@ export interface BackdropManifest {
   night: BackdropLoopItem[];
   minimal: BackdropLoopItem[];
 }
-
-export const BACKDROP_SCENE_OPTIONS: ReadonlyArray<{
-  key: BackdropSelection;
-  label: string;
-}> = [
-  { key: 'auto', label: 'Auto' },
-  { key: 'minimal', label: 'Minimal Dark' },
-  { key: 'madinah', label: 'Madinah' },
-  { key: 'makkah', label: 'Makkah' },
-  { key: 'mosque', label: 'Mosque' },
-  { key: 'nature', label: 'Nature' },
-  { key: 'rain', label: 'Rain' },
-  { key: 'night', label: 'Night' },
-];
 
 export const CLIPS_BG_MANIFEST_PRIMARY =
   'https://taffarusmain.taffarus.com/clips-bg/manifest.json';
@@ -394,29 +379,21 @@ function sceneFromBackdropId(backdropId?: string | null): BackdropSceneKey | nul
 export function resolveClipBackdrop(params: {
   clipId: string;
   categorySlug?: string | null;
-  selection: BackdropSelection;
   manifest: BackdropManifest | null;
   prevLoopUrl?: string | null;
   backdropType?: 'video' | 'image' | null;
   backdropId?: string | null;
 }): ResolvedBackdrop {
-  const { clipId, categorySlug, selection, manifest, prevLoopUrl, backdropType, backdropId } = params;
+  const { clipId, categorySlug, manifest, prevLoopUrl, backdropType, backdropId } = params;
   const reducedMotion = prefersReducedMotion();
   const dataSaver = isBackdropDataSaverActive();
   const forcePoster = reducedMotion || dataSaver || backdropType === 'image';
 
-  if (selection === 'minimal') {
-    return { scene: 'minimal', item: null, backdropType: 'image', posterOnly: true, isMinimal: true };
-  }
-
   const m = manifest || FALLBACK_POSTER_MANIFEST;
-  const hintedScene = selection === 'auto' ? sceneFromBackdropId(backdropId) : null;
-  const targetKeys: BackdropSceneKey[] =
-    selection !== 'auto'
-      ? [selection]
-      : hintedScene
-        ? [hintedScene, ...getAutoScenePoolForCategory(categorySlug).filter((s) => s !== hintedScene)]
-        : getAutoScenePoolForCategory(categorySlug);
+  const hintedScene = sceneFromBackdropId(backdropId);
+  const targetKeys: BackdropSceneKey[] = hintedScene
+    ? [hintedScene, ...getAutoScenePoolForCategory(categorySlug).filter((s) => s !== hintedScene)]
+    : getAutoScenePoolForCategory(categorySlug);
 
   const poolWithScene: Array<{ scene: BackdropSceneKey; item: BackdropLoopItem }> = [];
   for (const key of targetKeys) {
@@ -433,7 +410,6 @@ export function resolveClipBackdrop(params: {
       for (const item of m[key] || []) {
         poolWithScene.push({ scene: key, item });
       }
-      if (poolWithScene.length > 0 && selection !== 'auto') break;
     }
   }
 

@@ -1391,12 +1391,12 @@ const AppShellInner: React.FC = () => {
           desc: 'Terms of use for Taffarus. All licenses belong to respective owners; no third-party media is hosted.',
         },
         dmca: {
-          title: 'Copyright, Licensing & Removal · Taffarus',
-          desc: 'Rights-holder copyright notices and content removal requests via report@zainaxes.com.',
+          title: 'Copyright, DMCA & Content Removal · Taffarus',
+          desc: 'Rights-holder copyright notices, counter-notifications, and content removal requests via contact@taffarus.com.',
         },
         contact: {
           title: 'Contact · Taffarus',
-          desc: 'Contact ZainAxes at contact@zainaxes.com or report content to report@zainaxes.com.',
+          desc: 'Contact Zain Ul Abidin (ZainAxes) for Taffarus support, privacy, and copyright reports at contact@taffarus.com.',
         },
       }[route.page];
       title = legalMeta.title;
@@ -1749,6 +1749,7 @@ const AppShellInner: React.FC = () => {
 
   const showRightPanel =
     isDesktop &&
+    router.route.name !== 'lamhat' &&
     rightPanelOpen &&
     (width >= 1280 || rightPanelTouched || width >= 1024);
   const isRightPanelOverlay = showRightPanel && !canDockRightPanel;
@@ -2208,13 +2209,17 @@ const AppShellInner: React.FC = () => {
               backgroundColor: LAWAIH_TOKENS.bgCanvas,
               borderRadius: isDesktop ? 12 : 0,
               overflowY:
-                isTadabburRoute || (isDesktop && lyricsOpen && playback.currentTrack)
+                isTadabburRoute ||
+                router.route.name === 'lamhat' ||
+                (isDesktop && lyricsOpen && playback.currentTrack)
                   ? 'hidden'
                   : 'auto',
               overflowX: 'hidden',
               position: 'relative',
               display:
-                isTadabburRoute || (isDesktop && lyricsOpen && playback.currentTrack)
+                isTadabburRoute ||
+                router.route.name === 'lamhat' ||
+                (isDesktop && lyricsOpen && playback.currentTrack)
                   ? 'flex'
                   : 'block',
               flexDirection: 'column',
@@ -2230,6 +2235,42 @@ const AppShellInner: React.FC = () => {
                 fallback={<div style={{ minHeight: '60vh', backgroundColor: ENCORE.bgBase }} />}
               >
                 <LyricsView onClose={() => setLyricsOpen(false)} />
+              </React.Suspense>
+            ) : router.route.name === 'lamhat' ? (
+              <React.Suspense
+                fallback={
+                  <div
+                    style={{
+                      flex: 1,
+                      width: '100%',
+                      height: '100%',
+                      backgroundColor: ENCORE.bgCanvas,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: ENCORE.textPrimary,
+                      fontSize: 14,
+                      fontWeight: 600,
+                    }}
+                  >
+                    Loading clips…
+                  </div>
+                }
+              >
+                <LamhatPlayer
+                  seedTrackId={router.route.clipId}
+                  manageMainAudioInShell
+                  onNavigate={router.navigate}
+                  onClose={() => (router.canGoBack ? router.goBack() : router.navigate(webPlayerHome))}
+                  onHandoffToFullTrack={(track, ms, _openMushaf) => {
+                    if (lamhatSavedMainRef.current) {
+                      lamhatSavedMainRef.current.promotedFullTrack = true;
+                    }
+                    const targetId = track.source_track_id || track.id;
+                    const sec = Math.max(0, Math.floor(ms / 1000));
+                    router.navigate(`/track/${encodeURIComponent(targetId)}${sec > 0 ? `?t=${sec}` : ''}`);
+                  }}
+                />
               </React.Suspense>
             ) : (
               <>
@@ -2249,8 +2290,7 @@ const AppShellInner: React.FC = () => {
                 >
                   {renderMainRoute()}
                 </React.Suspense>
-                {router.route.name !== 'lamhat' &&
-                router.route.name !== 'book' &&
+                {router.route.name !== 'book' &&
                 router.route.name !== 'tadabbur' ? (
                   <AppFooter onNavigate={router.navigate} />
                 ) : null}
@@ -2750,43 +2790,6 @@ const AppShellInner: React.FC = () => {
             <OnboardingFlow onNavigate={router.navigate} />
           ) : null}
         </React.Suspense>
-        {router.route.name === 'lamhat' ? (
-          <React.Suspense
-            fallback={
-              <div
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  zIndex: Z_INDEX.DRAWER_PANEL,
-                  backgroundColor: ENCORE.bgCanvas,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: ENCORE.textPrimary,
-                  fontSize: 14,
-                  fontWeight: 600,
-                }}
-              >
-                Loading clips…
-              </div>
-            }
-          >
-            <LamhatPlayer
-              seedTrackId={router.route.clipId}
-              manageMainAudioInShell
-              onNavigate={router.navigate}
-              onClose={() => (router.canGoBack ? router.goBack() : router.navigate(webPlayerHome))}
-              onHandoffToFullTrack={(track, ms, _openMushaf) => {
-                if (lamhatSavedMainRef.current) {
-                  lamhatSavedMainRef.current.promotedFullTrack = true;
-                }
-                const targetId = track.source_track_id || track.id;
-                const sec = Math.max(0, Math.floor(ms / 1000));
-                router.navigate(`/track/${encodeURIComponent(targetId)}${sec > 0 ? `?t=${sec}` : ''}`);
-              }}
-            />
-          </React.Suspense>
-        ) : null}
 
         {/* Phase 4: Taffarus Connect Device Picker & Car / Drive Mode */}
         <React.Suspense fallback={null}>
