@@ -243,5 +243,17 @@ describe('Donation page & geo-detection', () => {
     expect(read('src/components/AppFooter.tsx')).toContain("{ label: 'Donate', path: '/donate' }");
     expect(read('public/support.html')).toContain('href="/donate"');
     expect(read('worker/routes/legacySeo.js')).toContain("'/donate'");
+
+    // Explicit Islamic compulsory-fund exclusion and team-distribution disclosure
+    for (const doc of [donateTemplate, read('public/support.html')]) {
+      expect(doc).toMatch(/Zakah/i);
+      expect(doc).toMatch(/Ushr/i);
+      expect(doc).toMatch(/Sadaqah-e-Wajibah/i);
+      expect(doc).toMatch(/Kaffarah/i);
+      expect(doc).toMatch(/Fidyah/i);
+      expect(doc).toMatch(/Nazr/i);
+      expect(doc).toMatch(/Sadaqat al-Fitr/i);
+      expect(doc).toMatch(/distributed to the team/i);
+    }
   });
 });
