@@ -33,6 +33,7 @@ import {
   formatSleepCountdown,
   type SleepTimerOption,
 } from '../../features/audio/SleepTimerEngine';
+import { AudioPulseBars, TAFFARUS_MOTION, resolveTaffarusIsRtl } from '../../motion';
 
 interface EncorePlayerBarProps {
   rightPanelOpen: boolean;
@@ -196,6 +197,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
   const hasSecondaryActive = Boolean(hasActiveSleep || isABActive || playback.playbackRate !== 1);
 
   const [scrubberHovering, setScrubberHovering] = useState(false);
+  const [scrubberTrackWidth, setScrubberTrackWidth] = useState(0);
+  const effectiveRtl = resolveTaffarusIsRtl();
   const [hoverRatio, setHoverRatio] = useState<number | null>(null);
   const [scrubPreviewRatio, setScrubPreviewRatio] = useState<number | null>(null);
   const [openBarPopover, setOpenBarPopover] = useState<'speed' | 'sleep' | 'idle-more' | null>(null);
@@ -261,6 +264,21 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
       window.removeEventListener('keydown', onKey);
     };
   }, [openBarPopover]);
+
+  // Keep desktop scrubber width measured for GPU-only translateX thumb positioning
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !scrubberRef.current) return;
+    const el = scrubberRef.current;
+    const update = () => setScrubberTrackWidth(el.clientWidth || 0);
+    update();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [isDesktop, track?.id]);
 
   // Global mouse move/up for smooth scrubber drag
   useEffect(() => {
@@ -333,7 +351,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               overflow: 'hidden',
             }}
           >
-            {/* Flush 2px top progress bar */}
+            {/* Flush 2px top progress bar (GPU-only scaleX) */}
             <div
               style={{
                 position: 'absolute',
@@ -342,13 +360,17 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 right: 0,
                 height: 2,
                 backgroundColor: LAWAIH_TOKENS.borderSubtle,
+                overflow: 'hidden',
               }}
             >
               <div
                 style={{
-                  width: `${Math.round(progressRatio * 1000) / 10}%`,
+                  width: '100%',
                   height: '100%',
-                  backgroundColor: isLive ? LAWAIH_TOKENS.accentLive : LAWAIH_TOKENS.accentPrimary,
+                  transform: `scaleX(${isLive ? 1 : Math.max(0, Math.min(1, progressRatio))})`,
+                  transformOrigin: isRtlText(track.title) ? 'right center' : 'left center',
+                  backgroundColor: '#348888',
+                  willChange: 'transform',
                 }}
               />
             </div>
@@ -397,6 +419,18 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 </div>
               </div>
             </button>
+
+            <AudioPulseBars
+              state={
+                isBuffering
+                  ? 'buffering'
+                  : playback.isPlaying
+                  ? 'playing'
+                  : 'paused'
+              }
+              color="#348888"
+              size={14}
+            />
 
             <button
               type="button"
@@ -1226,7 +1260,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               onMouseMove={(e) => {
                 if (!scrubberRef.current || !track || isLive) return;
                 const rect = scrubberRef.current.getBoundingClientRect();
-                const r = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+                const raw = (e.clientX - rect.left) / Math.max(1, rect.width);
+                const r = Math.max(0, Math.min(1, effectiveRtl ? 1 - raw : raw));
                 setHoverRatio(r);
               }}
               onMouseDown={(e) => {
@@ -1234,7 +1269,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 e.preventDefault();
                 draggingSeekRef.current = true;
                 const rect = scrubberRef.current.getBoundingClientRect();
-                const r = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+                const raw = (e.clientX - rect.left) / Math.max(1, rect.width);
+                const r = Math.max(0, Math.min(1, effectiveRtl ? 1 - raw : raw));
                 setScrubPreviewRatio(r);
               }}
               style={{
@@ -1294,26 +1330,36 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 <div
                   style={{
                     position: 'absolute',
-                    top: 0,
-                    bottom: 0,
-                    left: 0,
+                    inset: 0,
                     borderRadius: 9999,
-                    width: `${Math.round(progressRatio * 1000) / 10}%`,
-                    backgroundColor: isLive ? LAWAIH_TOKENS.accentLive : LAWAIH_TOKENS.textPrimary,
+                    width: '100%',
+                    transform: `scaleX(${isLive ? 1 : Math.max(0, Math.min(1, progressRatio))})`,
+                    transformOrigin: effectiveRtl ? 'right center' : 'left center',
+                    backgroundColor: '#348888',
+                    willChange: 'transform',
+                    transition: `background-color ${TAFFARUS_MOTION.duration.micro}ms ${TAFFARUS_MOTION.css.tactile}`,
                   }}
                 />
-                {track && !isLive && (scrubberHovering || scrubPreviewRatio !== null) ? (
+                {track && !isLive && scrubberTrackWidth > 0 && (scrubberHovering || scrubPreviewRatio !== null) ? (
                   <div
                     style={{
                       position: 'absolute',
                       top: '50%',
-                      left: `${Math.round(progressRatio * 1000) / 10}%`,
-                      transform: 'translate(-50%, -50%)',
+                      left: 0,
+                      transform: `translate3d(${(
+                        (effectiveRtl
+                          ? 1 - Math.max(0, Math.min(1, progressRatio))
+                          : Math.max(0, Math.min(1, progressRatio))) *
+                          scrubberTrackWidth -
+                        6
+                      ).toFixed(2)}px, -50%, 0) scale(${scrubPreviewRatio !== null ? 1.35 : 1})`,
                       width: 12,
                       height: 12,
                       borderRadius: '50%',
-                      backgroundColor: LAWAIH_TOKENS.textPrimary,
+                      backgroundColor: '#E5E5E7',
                       boxShadow: LAWAIH_TOKENS.shadowSm,
+                      willChange: 'transform',
+                      transition: `transform ${TAFFARUS_MOTION.duration.pressIn}ms ${TAFFARUS_MOTION.css.tactile}`,
                     }}
                   />
                 ) : null}

@@ -472,16 +472,14 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
         position: 'relative',
       }}
     >
-      {/* Inline keyframe for the gentle 2.5s entry pulse on the highlight box */}
+      {/* Calm Ceramic Teal highlight transition (220ms outExpo enter, 160ms tactile exit, zero pulse loop) */}
       <style>{`
-        @keyframes masailHighlightPulse {
-          0% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.55); background-color: rgba(0, 0, 0, 0.24); }
-          50% { box-shadow: 0 0 0 8px rgba(0, 0, 0, 0.12); background-color: rgba(0, 0, 0, 0.18); }
-          100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); background-color: rgba(0, 0, 0, 0.18); }
+        [data-testid="masail-pdf-highlight-box"] {
+          transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.2, 0, 0, 1);
         }
         @media (prefers-reduced-motion: reduce) {
           [data-testid="masail-pdf-highlight-box"] {
-            animation: none !important;
+            transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
           }
         }
       `}</style>
@@ -663,12 +661,11 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
                   top: `${activeBbox[1] * 100}%`,
                   width: `${(activeBbox[2] - activeBbox[0]) * 100}%`,
                   height: `${(activeBbox[3] - activeBbox[1]) * 100}%`,
-                  backgroundColor: 'rgba(0, 0, 0, 0.16)',
-                  border: '2px dashed #000000',
+                  backgroundColor: pulseActive ? 'rgba(52, 136, 136, 0.18)' : 'rgba(52, 136, 136, 0.1)',
+                  border: '1.5px solid rgba(52, 136, 136, 0.45)',
                   borderRadius: RADIUS.xs,
                   pointerEvents: 'none',
                   boxSizing: 'border-box',
-                  animation: pulseActive ? 'masailHighlightPulse 2.5s ease-out 1' : 'none',
                 }}
               />
             )}

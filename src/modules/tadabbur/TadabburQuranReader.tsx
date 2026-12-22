@@ -2002,22 +2002,18 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
         } as React.CSSProperties
       }
     >
-      {/* Subtle 2.5s return orientation highlight (honors prefers-reduced-motion) */}
+      {/* Subtle return orientation tint (220ms outExpo enter, 160ms tactile exit, zero pulse loop) */}
       <style>{`
         .tadabbur-return-highlight {
           border-radius: 6px;
-          animation: tadabbur-return-pulse 2.5s ease-out forwards;
-        }
-        @keyframes tadabbur-return-pulse {
-          0%   { background-color: var(--tadabbur-return-glow, var(--taffarus-accent-ring)); }
-          35%  { background-color: var(--tadabbur-return-glow, var(--taffarus-accent-ring)); }
-          100% { background-color: transparent; }
+          background-color: rgba(52, 136, 136, 0.18);
+          outline: 1px solid rgba(52, 136, 136, 0.35);
+          outline-offset: 2px;
+          transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), outline-color 160ms cubic-bezier(0.2, 0, 0, 1);
         }
         @media (prefers-reduced-motion: reduce) {
           .tadabbur-return-highlight {
-            animation: none;
-            outline: 1.5px solid var(--taffarus-border-focus);
-            outline-offset: 2px;
+            transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
           }
         }
       `}</style>

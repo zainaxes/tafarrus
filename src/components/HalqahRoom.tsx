@@ -753,7 +753,6 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              animation: 'fadeIn 250ms ease',
             }}
           >
             <HalqahReactionSvg kind={r.key} size={20} color={ENCORE.textPrimary} />

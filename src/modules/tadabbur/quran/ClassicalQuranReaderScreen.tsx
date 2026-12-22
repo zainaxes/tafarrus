@@ -22,6 +22,7 @@ import { useReaderEditions } from './useReaderEditions';
 import { useWordPlayback } from './useWordPlayback';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { creatorSupabase } from '../../../services/creatorService';
+import { ReaderDepthReveal, TafseerSidebarMotion } from '../../../motion';
 import {
   ClassicalBookShell,
   ClassicalBottomPaginationBar,
@@ -660,6 +661,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         <div
           data-testid={isMeasure ? undefined : `quran-ayah-block-${ayah.key}-p${entry.segmentIndex}`}
           data-ayah-key={ayah.key}
+          data-ayah-num={ayah.ayah}
           data-canonical-id={'quran:' + ayah.key}
           onClick={isMeasure ? undefined : () => setFocusedAyah(ayah.ayah)}
           data-reciting={isRecitingThisAyah ? 'true' : 'false'}
@@ -740,7 +742,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 ) : null}
                 <span
                   role={isMeasure ? undefined : 'button'}
-                  data-active-word={!isMeasure && activeWord === w.id ? 'true' : undefined}
+                  className={isMeasure ? undefined : 'tm-mushaf-word'}
+                  data-mushaf-word-id={isMeasure ? undefined : w.id}
                   tabIndex={isMeasure ? undefined : 0}
                   data-testid={
                     isMeasure ? undefined : `quran-word-${ayah.key}-${w.position}`
@@ -768,11 +771,6 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   }
                   style={{
                     cursor: isMeasure ? 'default' : 'pointer',
-                    background: activeWord === w.id ? 'var(--paper-ink)' : undefined,
-                    color: activeWord === w.id ? 'var(--paper-bg)' : undefined,
-                    borderRadius: 4,
-                    paddingInline: 1,
-                    transition: 'background-color 120ms ease',
                   }}
                 >
                   {w.text_uthmani}
@@ -944,16 +942,76 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
   wordPlayback.reciter.current = recitation.state.reciterId;
   const reciting = recitation.state.surah === surahNum && recitation.state.status === 'playing';
   const activeNumber = reciting ? recitation.state.ayah : (focusedAyah && visibleAyahNumbers.includes(focusedAyah) ? focusedAyah : firstVisibleAyahOnPage);
-  const activeWord = wordPlayback.spokenId || (reciting ? recitation.activeWordId : '');
+  const manualScrollOverrideRef = useRef<boolean>(false);
+  const prevActiveWordElRef = useRef<Element | null>(null);
+
+  const applyActiveWordHighlight = useCallback((wordId: string | null) => {
+    const prevEl = prevActiveWordElRef.current;
+    if (prevEl) {
+      prevEl.classList.remove('tm-word-active');
+      prevActiveWordElRef.current = null;
+    }
+    if (!wordId || !frameRef.current) return;
+    const escaped =
+      typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+        ? CSS.escape(wordId)
+        : wordId.replace(/"/g, '\\"');
+    const nextEl = frameRef.current.querySelector(`[data-mushaf-word-id="${escaped}"]`);
+    if (nextEl) {
+      nextEl.classList.add('tm-word-active');
+      prevActiveWordElRef.current = nextEl;
+    }
+  }, []);
+
+  // Resume ayah auto-scroll when playback starts on a new session
+  useEffect(() => {
+    if (reciting) {
+      manualScrollOverrideRef.current = false;
+    }
+  }, [reciting]);
+
+  // Imperative O(1) active-word highlight subscription: 0 React re-renders per word tick
+  useEffect(() => {
+    if (!reciting) {
+      applyActiveWordHighlight(wordPlayback.spokenId || null);
+      return () => {
+        applyActiveWordHighlight(null);
+      };
+    }
+    applyActiveWordHighlight(wordPlayback.spokenId || recitation.getActiveWordId());
+    const unsub = recitation.subscribeActiveWord((nextWordId) => {
+      if (wordPlayback.spokenId) return;
+      applyActiveWordHighlight(nextWordId);
+    });
+    return () => {
+      unsub();
+      applyActiveWordHighlight(null);
+    };
+  }, [
+    applyActiveWordHighlight,
+    recitation.getActiveWordId,
+    recitation.subscribeActiveWord,
+    reciting,
+    surahNum,
+    wordPlayback.spokenId,
+  ]);
+
   useEffect(() => {
     if (!showTafseer || !activeNumber) return;
     frameRef.current?.querySelector('[data-tafseer-ayah="' + activeNumber + '"]')
       ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [showTafseer, activeNumber, editions.commentary]);
+
+  // Scroll once per active ayah (never per word) and yield immediately if user manually scrolled
   useEffect(() => {
-    if (activeWord) frameRef.current?.querySelector('[data-active-word="true"]')
-      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [activeWord]);
+    if (!reciting || !activeNumber || manualScrollOverrideRef.current) return;
+    const keySelector = `[data-ayah-key="${surahNum}:${activeNumber}"]`;
+    const numSelector = `[data-ayah-num="${activeNumber}"]`;
+    const target =
+      frameRef.current?.querySelector(keySelector) ||
+      frameRef.current?.querySelector(numSelector);
+    target?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [activeNumber, reciting, surahNum]);
 
   // Redirect recitation on manual page turns.
   const handleManualNextPage = useCallback(() => {
@@ -1736,7 +1794,6 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 segments={pg.segments}
                 fontSizePx={fontScale.metrics.arabicPx}
                 selectedAyahNum={drawerAyah?.ayah ?? focusedAyah}
-                activeWordId={activeWord}
                 recitingAyahNum={reciting ? recitation.state.ayah : null}
                 naturalHeight={true}
                 onSelectAyah={(ayah) => {
@@ -1862,6 +1919,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               return (
                 <div
                   key={seg.key}
+                  data-ayah-key={ayah.key}
+                  data-ayah-num={ayah.ayah}
                   data-canonical-id={'quran:' + ayah.key}
                   data-reciting={reciting && recitation.state.ayah === ayah.ayah}
                   onClick={() => {
@@ -1890,9 +1949,12 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                     {ayah.words?.length ? ayah.words.map((word, i) => (
                       <React.Fragment key={word.id}>
                         {i > 0 && ' '}
-                        <span role="button" tabIndex={0}
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          className="tm-mushaf-word"
+                          data-mushaf-word-id={word.id}
                           data-testid={'quran-word-' + ayah.key + '-' + word.position}
-                          data-active-word={activeWord === word.id || undefined}
                           onClick={event => openWordPopover(event, ayah, word)}
                           onKeyDown={event => {
                             if (event.key === 'Enter' || event.key === ' ') {
@@ -1900,9 +1962,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                               openWordPopover(event, ayah, word);
                             }
                           }}
-                          style={activeWord === word.id ? {
-                            background: 'var(--paper-ink)', color: 'var(--paper-bg)', borderRadius: 3,
-                          } : undefined}>
+                        >
                           {normalizeQuranMarks(word.waqf_before)}{normalizeQuranMarks(word.text_uthmani)}{normalizeQuranMarks(word.waqf_after)}
                         </span>
                       </React.Fragment>
@@ -2094,66 +2154,80 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         />
       }
     >
-      {/* Smooth Vertically Scrollable Multi-Ayah Mushaf / Study Lane + Synced Tafseer Sidebar */}
+      {/* Smooth Vertically Scrollable Multi-Ayah Mushaf / Study Lane + Zero-Reflow Overlay Tafseer Sidebar */}
       <div className="tquran-body-split">
-        <div
-          ref={(el) => {
-            mushafScrollLaneRef.current = el;
-            frameRef.current = el;
-          }}
-          className="tquran-scroll-lane"
-          data-testid={isPureMushafMode ? 'classical-quran-mushaf-lane' : 'classical-quran-study-lane'}
-          style={{
-            width: '100%',
-            height: '100%',
-            flex: 1,
-            minHeight: 0,
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            WebkitOverflowScrolling: 'touch',
-            paddingInline: 'clamp(4px, 1.5vw, 12px)',
-            boxSizing: 'border-box',
-          }}
-        >
-          {isPureMushafMode ? renderScrollableMushafStack(false) : renderScrollableStudyStack()}
-        </div>
-
-        {showTafseer && pack ? (
-          <aside
-            className="tquran-tafseer-sidebar tquran-scroll-lane"
-            data-testid="quran-synced-tafseer-sidebar"
-            aria-label="Synced Tafseer"
+        <ReaderDepthReveal>
+          <div
+            ref={(el) => {
+              mushafScrollLaneRef.current = el;
+              frameRef.current = el;
+            }}
+            onWheel={() => {
+              manualScrollOverrideRef.current = true;
+            }}
+            onTouchMove={() => {
+              manualScrollOverrideRef.current = true;
+            }}
+            className="tquran-scroll-lane"
+            data-testid={isPureMushafMode ? 'classical-quran-mushaf-lane' : 'classical-quran-study-lane'}
+            style={{
+              width: '100%',
+              height: '100%',
+              flex: 1,
+              minHeight: 0,
+              overflowY: 'auto',
+              overflowX: 'hidden',
+              WebkitOverflowScrolling: 'touch',
+              paddingInline: 'clamp(4px, 1.5vw, 12px)',
+              boxSizing: 'border-box',
+            }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: 10 }}>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>
-                Tafseer · {pack.name_en} {surahNum}:{activeNumber}
-              </span>
-              <button
-                type="button"
-                aria-label="Close Tafseer panel"
-                onClick={() => toggleTafseer()}
-                style={{ border: 'none', background: 'transparent', color: '#8E9696', fontSize: 18, cursor: 'pointer', lineHeight: 1 }}
-              >
-                ×
-              </button>
-            </div>
-            {(() => {
-              const targetAyah = pack.ayahs.find((a) => a.ayah === activeNumber);
-              const block = targetAyah ? getAyahTafseer(targetAyah) : null;
-              if (editions.loadingCommentary) {
-                return <div style={{ fontSize: 13, color: '#8E9696' }}>{dict.loading}</div>;
-              }
-              if (!block?.text) {
-                return <div style={{ fontSize: 13, color: '#8E9696' }}>{dict.tafseerUnavailable}</div>;
-              }
-              return (
-                <div dir="auto" style={{ fontSize: 13.5, lineHeight: 1.95, whiteSpace: 'pre-line' }}>
-                  {sanitizeTafseerDisplayText(block.text)}
-                </div>
-              );
-            })()}
-          </aside>
-        ) : null}
+            {isPureMushafMode ? renderScrollableMushafStack(false) : renderScrollableStudyStack()}
+          </div>
+        </ReaderDepthReveal>
+
+        <TafseerSidebarMotion
+          visible={Boolean(showTafseer && pack)}
+          onClose={() => toggleTafseer()}
+          isRtl={dir === 'rtl'}
+        >
+          {pack ? (
+            <aside
+              className="tquran-tafseer-sidebar tquran-scroll-lane"
+              data-testid="quran-synced-tafseer-sidebar"
+              aria-label="Synced Tafseer"
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: 10 }}>
+                <span style={{ fontSize: 13, fontWeight: 600 }}>
+                  Tafseer · {pack.name_en} {surahNum}:{activeNumber}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Close Tafseer panel"
+                  onClick={() => toggleTafseer()}
+                  style={{ border: 'none', background: 'transparent', color: '#8E9696', fontSize: 18, cursor: 'pointer', lineHeight: 1 }}
+                >
+                  ×
+                </button>
+              </div>
+              {(() => {
+                const targetAyah = pack.ayahs.find((a) => a.ayah === activeNumber);
+                const block = targetAyah ? getAyahTafseer(targetAyah) : null;
+                if (editions.loadingCommentary) {
+                  return <div style={{ fontSize: 13, color: '#8E9696' }}>{dict.loading}</div>;
+                }
+                if (!block?.text) {
+                  return <div style={{ fontSize: 13, color: '#8E9696' }}>{dict.tafseerUnavailable}</div>;
+                }
+                return (
+                  <div dir="auto" style={{ fontSize: 13.5, lineHeight: 1.95, whiteSpace: 'pre-line' }}>
+                    {sanitizeTafseerDisplayText(block.text)}
+                  </div>
+                );
+              })()}
+            </aside>
+          ) : null}
+        </TafseerSidebarMotion>
       </div>
 
       {/* Note: Overlapping floating ClassicalContextPopover removed in favor of MinimalAyahTopBar */}

@@ -173,18 +173,20 @@ ${renderPaletteVars('light')}
       color: var(--taffarus-text-primary);
     }
 
-    .taffarus-studio-root .studio-nav-item:hover {
-      background-color: var(--taffarus-row-hover);
-      color: var(--taffarus-text-primary);
-    }
+    @media (hover: hover) and (pointer: fine) {
+      .taffarus-studio-root .studio-nav-item:hover {
+        background-color: var(--taffarus-row-hover);
+        color: var(--taffarus-text-primary);
+      }
 
-    .taffarus-studio-root .studio-table-row:hover {
-      background-color: var(--taffarus-row-hover);
-    }
+      .taffarus-studio-root .studio-table-row:hover {
+        background-color: var(--taffarus-row-hover);
+      }
 
-    .taffarus-studio-root .studio-btn-subtle:hover {
-      background-color: var(--taffarus-bg-surface-hover);
-      color: var(--taffarus-text-primary);
+      .taffarus-studio-root .studio-btn-subtle:hover {
+        background-color: var(--taffarus-bg-surface-hover);
+        color: var(--taffarus-text-primary);
+      }
     }
 
     .studio-overview-grid {
@@ -280,7 +282,7 @@ ${renderPaletteVars('light')}
     }
     .taffarus-theme-toggle:active { background: var(--taffarus-border-hover); }
     @media (prefers-reduced-motion: no-preference) {
-      .taffarus-theme-toggle { transition: background-color 120ms ease; }
+      .taffarus-theme-toggle { transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1); }
     }
     .taffarus-brand-slot {
       container-type: inline-size;
@@ -314,7 +316,7 @@ ${renderPaletteVars('light')}
     .taffarus-hover-fab:not(.is-playing) {
       opacity: 0;
       transform: translateY(8px);
-      transition: opacity 200ms ease, transform 200ms ease;
+      transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .encore-card-fab.is-playing,
     .taffarus-hover-fab.is-playing {
@@ -325,13 +327,15 @@ ${renderPaletteVars('light')}
       color: var(--taffarus-text-secondary);
       background: transparent;
       border: none;
-      transition: color 150ms ease, background-color 150ms ease, transform 150ms ease;
+      transition: color 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.2, 0, 0, 1);
     }
-    .taffarus-player-icon-btn:hover:not(:disabled) {
-      color: var(--taffarus-text-primary);
+    @media (hover: hover) and (pointer: fine) {
+      .taffarus-player-icon-btn:hover:not(:disabled) {
+        color: var(--taffarus-text-primary);
+      }
     }
     .taffarus-chip {
-      transition: background-color 150ms ease, color 150ms ease;
+      transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1), color 140ms cubic-bezier(0.2, 0, 0, 1);
     }
     .taffarus-resume-card,
     .taffarus-surah-card,
@@ -422,8 +426,10 @@ ${renderPaletteVars('light')}
       scrollbar-width: thin;
       scrollbar-color: transparent transparent;
     }
-    .taffarus-pdf-stage:hover {
-      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    @media (hover: hover) and (pointer: fine) {
+      .taffarus-pdf-stage:hover {
+        scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+      }
     }
     .taffarus-pdf-stage::-webkit-scrollbar {
       width: 4px;
@@ -436,8 +442,10 @@ ${renderPaletteVars('light')}
       background: transparent;
       border-radius: 9999px;
     }
-    .taffarus-pdf-stage:hover::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.16);
+    @media (hover: hover) and (pointer: fine) {
+      .taffarus-pdf-stage:hover::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.16);
+      }
     }
     @media (max-width: 767px) {
       .taffarus-pdf-stage {
@@ -452,17 +460,19 @@ ${renderPaletteVars('light')}
     }
     .taffarus-pdf-tool-btn {
       border: none;
-      transition: background-color 120ms ease, color 120ms ease;
-    }
-    .taffarus-pdf-tool-btn:hover:not(:disabled) {
-      background-color: var(--paper-highlight, rgba(255, 255, 255, 0.12)) !important;
-      color: var(--paper-ink, #FFFFFF) !important;
+      transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1);
     }
     .taffarus-salah-row {
-      transition: background-color 150ms ease;
+      transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1);
     }
-    .taffarus-salah-row:hover {
-      background-color: rgba(255, 255, 255, 0.04) !important;
+    @media (hover: hover) and (pointer: fine) {
+      .taffarus-pdf-tool-btn:hover:not(:disabled) {
+        background-color: var(--paper-highlight, rgba(255, 255, 255, 0.12)) !important;
+        color: var(--paper-ink, #FFFFFF) !important;
+      }
+      .taffarus-salah-row:hover {
+        background-color: rgba(255, 255, 255, 0.04) !important;
+      }
     }
     .encore-no-scrollbar,
     .lawaih-shelf-scroll {
@@ -499,9 +509,13 @@ ${renderPaletteVars('light')}
       mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
     }
     .lawaih-marquee-wrap.is-overflowing .lawaih-marquee-track {
-      animation: lawaihMarquee var(--marquee-duration, 10s) ease-in-out infinite;
+      animation: lawaihMarquee var(--marquee-duration, 10s) linear infinite;
     }
-    .lawaih-marquee-wrap.is-overflowing:hover .lawaih-marquee-track,
+    @media (hover: hover) and (pointer: fine) {
+      .lawaih-marquee-wrap.is-overflowing:hover .lawaih-marquee-track {
+        animation-play-state: paused;
+      }
+    }
     .lawaih-marquee-wrap.is-overflowing:focus-within .lawaih-marquee-track {
       animation-play-state: paused;
     }
@@ -516,32 +530,13 @@ ${renderPaletteVars('light')}
         transform: translateX(0);
       }
     }
-    @keyframes lawaihEqBounce {
-      0%, 100% { transform: scaleY(0.35); }
-      50% { transform: scaleY(1); }
-    }
-    @keyframes lawaihPulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
     @keyframes lawaihSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
-    @keyframes taffarusShimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
     .taffarus-shimmer,
     .encore-skeleton {
-      background: linear-gradient(
-        90deg,
-        var(--taffarus-shimmer-a) 0%,
-        var(--taffarus-shimmer-b) 50%,
-        var(--taffarus-shimmer-a) 100%
-      );
-      background-size: 200% 100%;
-      animation: taffarusShimmer 1.4s ease-in-out infinite;
+      background: var(--taffarus-shimmer-a);
     }
     @media (prefers-reduced-motion: reduce) {
       .encore-card,

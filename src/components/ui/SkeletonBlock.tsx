@@ -10,8 +10,7 @@ export interface SkeletonBlockProps {
 }
 
 /**
- * Reusable dark-mode shimmer placeholder block (#1D1D1D -> #252525 -> #1D1D1D, 1.4s ease-in-out infinite).
- * Automatically drops to static #1D1D1D under prefers-reduced-motion: reduce via .taffarus-shimmer CSS.
+ * Reusable calm static dark-mode placeholder block (matte surface, zero shimmer loop).
  */
 export const SkeletonBlock: React.FC<SkeletonBlockProps> = ({
   width = '100%',

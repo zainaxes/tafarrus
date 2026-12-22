@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { StatusBar } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SplashScreen from 'expo-splash-screen';
 import { func } from './src/constants';
 import { LawaihProvider } from './src/context/LawaihContext';
@@ -36,11 +37,13 @@ export default function App() {
   }
 
   return (
-    <ErrorBoundary>
-      <LawaihProvider>
-        <StatusBar barStyle="light-content" backgroundColor="#000000" />
-        <AppShell />
-      </LawaihProvider>
-    </ErrorBoundary>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ErrorBoundary>
+        <LawaihProvider>
+          <StatusBar barStyle="light-content" backgroundColor="#000000" />
+          <AppShell />
+        </LawaihProvider>
+      </ErrorBoundary>
+    </GestureHandlerRootView>
   );
 }

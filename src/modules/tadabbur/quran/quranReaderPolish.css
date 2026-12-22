@@ -6,8 +6,10 @@
   scrollbar-color: transparent transparent;
 }
 
-.tquran-scroll-lane:hover {
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+@media (hover: hover) and (pointer: fine) {
+  .tquran-scroll-lane:hover {
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
 }
 
 .tquran-scroll-lane::-webkit-scrollbar {
@@ -24,13 +26,15 @@
   border-radius: 9999px;
 }
 
-.tquran-scroll-lane:hover::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-}
+@media (hover: hover) and (pointer: fine) {
+  .tquran-scroll-lane:hover::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+  }
 
-[data-theme="light"] .tquran-scroll-lane:hover::-webkit-scrollbar-thumb,
-[data-paper-theme="ivory"] .tquran-scroll-lane:hover::-webkit-scrollbar-thumb {
-  background: rgba(10, 11, 12, 0.18);
+  [data-theme="light"] .tquran-scroll-lane:hover::-webkit-scrollbar-thumb,
+  [data-paper-theme="ivory"] .tquran-scroll-lane:hover::-webkit-scrollbar-thumb {
+    background: rgba(10, 11, 12, 0.18);
+  }
 }
 
 @media (max-width: 767px) {
@@ -59,7 +63,7 @@
   gap: 10px;
   box-sizing: border-box;
   font-family: 'Inter', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', system-ui, sans-serif;
-  animation: tayah-slide-in 150ms ease-out;
+  animation: tayah-slide-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes tayah-slide-in {
@@ -109,11 +113,13 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.tayah-action-btn:hover {
-  background-color: #1C1D20;
+@media (hover: hover) and (pointer: fine) {
+  .tayah-action-btn:hover {
+    background-color: #1C1D20;
+  }
 }
 
 .tayah-action-btn[data-active="true"] {
@@ -136,7 +142,24 @@
   font-size: 13px;
   color: #E5E5E7;
   box-sizing: border-box;
-  animation: tayah-slide-in 150ms ease-out;
+  animation: tayah-slide-in 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* O(1) Synced Word-by-Word Mushaf Highlight — zero layout/ligature mutation */
+.tm-mushaf-word {
+  border-radius: 4px;
+  transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1), color 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.tm-mushaf-word.tm-word-active {
+  background-color: rgba(52, 136, 136, 0.16);
+  color: #FFFFFF;
+}
+
+[data-paper-theme="ivory"] .tm-mushaf-word.tm-word-active,
+[data-paper-theme="sepia"] .tm-mushaf-word.tm-word-active {
+  background-color: rgba(52, 136, 136, 0.16);
+  color: inherit;
 }
 
 /* Custom Monochrome Dropdown (Zero native OS <select>) */
@@ -167,8 +190,10 @@
   text-overflow: ellipsis;
 }
 
-.tm-select-trigger:hover {
-  background-color: #1C1D20;
+@media (hover: hover) and (pointer: fine) {
+  .tm-select-trigger:hover {
+    background-color: #1C1D20;
+  }
 }
 
 .tm-select-menu {
@@ -210,8 +235,10 @@
   text-align: start;
 }
 
-.tm-select-option:hover {
-  background-color: #1C1D20;
+@media (hover: hover) and (pointer: fine) {
+  .tm-select-option:hover {
+    background-color: #1C1D20;
+  }
 }
 
 .tm-select-option[data-selected="true"] {
@@ -230,34 +257,16 @@
 }
 
 .tquran-tafseer-sidebar {
-  width: clamp(360px, 32vw, 420px);
-  flex-shrink: 0;
+  width: 100%;
   height: 100%;
   overflow-y: auto;
   background-color: #141416;
-  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
   padding: 16px 18px 40px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 14px;
   font-family: 'Inter', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', system-ui, sans-serif;
-}
-
-@media (max-width: 1023px) {
-  .tquran-tafseer-sidebar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: min(56dvh, 460px);
-    z-index: 950;
-    border-inline-start: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 16px 16px 0 0;
-    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
-  }
 }
 
 /* Quran Index Underline Tabs (Surahs | Paras | Bookmarks) */
@@ -326,10 +335,12 @@
   color: #121212;
 }
 
-[data-paper-theme="ivory"] .tayah-action-btn:hover,
-[data-paper-theme="ivory"] .tm-select-option:hover,
-[data-paper-theme="ivory"] .tm-select-trigger:hover {
-  background-color: rgba(0, 0, 0, 0.06);
+@media (hover: hover) and (pointer: fine) {
+  [data-paper-theme="ivory"] .tayah-action-btn:hover,
+  [data-paper-theme="ivory"] .tm-select-option:hover,
+  [data-paper-theme="ivory"] .tm-select-trigger:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+  }
 }
 [data-theme="light"] .tqindex-tabs {
   border-bottom-color: rgba(10, 11, 12, 0.1);
@@ -356,8 +367,10 @@
 [data-paper-theme="sepia"] .tm-select-option {
   color: #2C2217;
 }
-[data-paper-theme="sepia"] .tayah-action-btn:hover,
-[data-paper-theme="sepia"] .tm-select-option:hover,
-[data-paper-theme="sepia"] .tm-select-trigger:hover {
-  background-color: rgba(44, 34, 23, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  [data-paper-theme="sepia"] .tayah-action-btn:hover,
+  [data-paper-theme="sepia"] .tm-select-option:hover,
+  [data-paper-theme="sepia"] .tm-select-trigger:hover {
+    background-color: rgba(44, 34, 23, 0.08);
+  }
 }

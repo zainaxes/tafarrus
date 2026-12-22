@@ -378,21 +378,17 @@ export const HadithBookReaderScreen: React.FC<HadithBookReaderScreenProps> = ({
         } as React.CSSProperties
       }
     >
-      {/* Shared 2.5s neutral return highlight pulse for Continue Hadith / Saved Hadith deep-links */}
+      {/* Calm return orientation tint (220ms outExpo enter, 160ms tactile exit, zero pulse loop) */}
       <style>{`
         .tadabbur-return-highlight {
-          animation: tadabbur-return-pulse 2.5s ease-out forwards;
-        }
-        @keyframes tadabbur-return-pulse {
-          0%   { box-shadow: 0 0 0 2px ${ENCORE.borderFocus}; background-color: var(--tadabbur-return-glow, ${ENCORE.bgSurfaceHover}); }
-          35%  { box-shadow: 0 0 0 2px ${ENCORE.borderStrong}; background-color: ${ENCORE.bgSurface}; }
-          100% { box-shadow: 0 0 0 0 transparent; }
+          background-color: rgba(52, 136, 136, 0.18);
+          outline: 1px solid rgba(52, 136, 136, 0.35);
+          outline-offset: 2px;
+          transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), outline-color 160ms cubic-bezier(0.2, 0, 0, 1);
         }
         @media (prefers-reduced-motion: reduce) {
           .tadabbur-return-highlight {
-            animation: none;
-            outline: 1.5px solid ${ENCORE.borderFocus};
-            outline-offset: 2px;
+            transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
           }
         }
       `}</style>

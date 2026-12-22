@@ -19,6 +19,13 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform, type ViewStyle } from 'react-native';
+import {
+  AnchoredPopover,
+  ReadingChromeBar,
+  TAFFARUS_MOTION,
+  useReadingChrome,
+} from '../../../motion';
 import { buildReaderThemeCssVars, READER_THEME_TOKENS } from './engineLogic';
 import type { ReaderPaperTheme, ReadingDirection } from './types';
 
@@ -103,7 +110,8 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
   const hoverPillRef = useRef<boolean>(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const [hudVisible, setHudVisible] = useState<boolean>(false);
+  const chrome = useReadingChrome(false);
+  const hudVisible = chrome.isVisible;
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
 
   const clearHideTimer = useCallback(() => {
@@ -115,16 +123,16 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
 
   const scheduleHide = useCallback(() => {
     clearHideTimer();
-    if (hoverPillRef.current || settingsOpen) return;
+    if (hoverPillRef.current || settingsOpen || overlayOpen) return;
     hideTimerRef.current = setTimeout(() => {
-      setHudVisible(false);
+      chrome.hide();
     }, 2500);
-  }, [clearHideTimer, settingsOpen]);
+  }, [chrome, clearHideTimer, overlayOpen, settingsOpen]);
 
   const revealHud = useCallback(() => {
-    setHudVisible(true);
+    chrome.show();
     scheduleHide();
-  }, [scheduleHide]);
+  }, [chrome, scheduleHide]);
 
   // Enter/exit native browser fullscreen alongside fixed viewport overlay
   useEffect(() => {
@@ -150,7 +158,7 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
     document.addEventListener('fullscreenchange', onFsChange);
 
     // Start peacefully with zero chrome visible
-    setHudVisible(false);
+    chrome.hide();
     setSettingsOpen(false);
 
     return () => {
@@ -163,14 +171,18 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
     };
   }, [active, clearHideTimer]);
 
-  // Re-evaluate auto-hide when settings popover closes
+  // Coordinate chrome with overlay/Tafseer: keep chrome visible whenever overlay is open
   useEffect(() => {
-    if (active && hudVisible && !settingsOpen && !hoverPillRef.current) {
+    if (!active) return;
+    if (overlayOpen) {
+      clearHideTimer();
+      chrome.show();
+    } else if (hudVisible && !settingsOpen && !hoverPillRef.current) {
       scheduleHide();
     } else if (settingsOpen) {
       clearHideTimer();
     }
-  }, [active, hudVisible, settingsOpen, scheduleHide, clearHideTimer]);
+  }, [active, chrome, hudVisible, overlayOpen, settingsOpen, scheduleHide, clearHideTimer]);
 
   // Keyboard navigation (`Esc`, `ArrowLeft`, `ArrowRight`) respecting RTL/LTR
   useEffect(() => {
@@ -261,12 +273,12 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
       }
       if (hudVisible && !settingsOpen) {
         clearHideTimer();
-        setHudVisible(false);
+        chrome.hide();
       } else {
         revealHud();
       }
     },
-    [clearHideTimer, hudVisible, overlayOpen, revealHud, settingsOpen]
+    [chrome, clearHideTimer, hudVisible, overlayOpen, revealHud, settingsOpen]
   );
 
   if (!active) return null;
@@ -424,36 +436,43 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
         {children}
       </div>
 
-      {/* Auto-Hiding Top Floating Pill */}
-      <div
-        dir={readingDirection}
-        onMouseEnter={() => {
-          hoverPillRef.current = true;
-          clearHideTimer();
-          setHudVisible(true);
-        }}
-        onMouseLeave={() => {
-          hoverPillRef.current = false;
-          scheduleHide();
-        }}
-        onClick={(e) => e.stopPropagation()}
+      {/* Auto-Hiding Top Floating Pill (UI-thread ReadingChromeBar) */}
+      <ReadingChromeBar
+        chromeVisible={chrome.chromeVisible}
+        isVisible={hudVisible}
+        edge="top"
+        offsetPx={64}
         style={{
-          position: 'fixed',
-          top: 'calc(14px + env(safe-area-inset-top, 0px))',
-          left: '50%',
-          transform: `translate(-50%, ${hudVisible ? '0' : '-12px'})`,
-          opacity: hudVisible ? 1 : 0,
-          pointerEvents: hudVisible ? 'auto' : 'none',
-          transition: 'opacity 220ms ease, transform 220ms ease',
-          zIndex: 9995,
-          maxWidth: 'calc(100vw - 24px)',
-          display: 'flex',
+          position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as ViewStyle['position'],
+          top: 14,
+          left: 0,
+          right: 0,
           alignItems: 'center',
-          gap: 8,
-          padding: '6px 10px',
-          ...pillSurfaceStyle,
+          zIndex: 9995,
         }}
       >
+        <div
+          dir={readingDirection}
+          onMouseEnter={() => {
+            hoverPillRef.current = true;
+            clearHideTimer();
+            chrome.show();
+          }}
+          onMouseLeave={() => {
+            hoverPillRef.current = false;
+            scheduleHide();
+          }}
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            marginTop: 'env(safe-area-inset-top, 0px)',
+            maxWidth: 'calc(100vw - 24px)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '6px 10px',
+            ...pillSurfaceStyle,
+          }}
+        >
         <button
           type="button"
           onClick={onExit}
@@ -517,14 +536,21 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
             <span>Aa</span>
           </button>
 
-          {settingsOpen ? (
+          <AnchoredPopover
+            visible={settingsOpen}
+            anchor="top-end"
+            isRtl={isRtl}
+            style={{
+              position: 'absolute',
+              top: '100%',
+              marginTop: 8,
+              ...(isRtl ? { left: 0 } : { right: 0 }),
+              zIndex: 9998,
+            }}
+          >
             <div
               onClick={(e) => e.stopPropagation()}
               style={{
-                position: 'fixed',
-                top: 'calc(64px + env(safe-area-inset-top, 0px))',
-                left: '50%',
-                transform: 'translateX(-50%)',
                 width: 'min(300px, calc(100vw - 24px))',
                 backgroundColor: 'var(--paper-surface-elevated)',
                 border: '1px solid var(--paper-border-primary)',
@@ -534,7 +560,6 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
-                zIndex: 9998,
                 color: 'var(--paper-ink)',
               }}
             >
@@ -611,41 +636,49 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
                 </div>
               ) : null}
             </div>
-          ) : null}
+          </AnchoredPopover>
         </div>
-      </div>
+        </div>
+      </ReadingChromeBar>
 
-      {/* Auto-Hiding Bottom Floating Pill */}
-      <div
-        dir={readingDirection}
-        onMouseEnter={() => {
-          hoverPillRef.current = true;
-          clearHideTimer();
-          setHudVisible(true);
-        }}
-        onMouseLeave={() => {
-          hoverPillRef.current = false;
-          scheduleHide();
-        }}
-        onClick={(e) => e.stopPropagation()}
+      {/* Auto-Hiding Bottom Floating Pill (UI-thread ReadingChromeBar) */}
+      <ReadingChromeBar
+        chromeVisible={chrome.chromeVisible}
+        isVisible={hudVisible}
+        edge="bottom"
+        offsetPx={64}
         style={{
-          position: 'fixed',
-          bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
-          left: '50%',
-          transform: `translate(-50%, ${hudVisible ? '0' : '12px'})`,
-          opacity: hudVisible ? 1 : 0,
-          pointerEvents: hudVisible ? 'auto' : 'none',
-          transition: 'opacity 220ms ease, transform 220ms ease',
-          zIndex: 9995,
-          width: 'min(440px, calc(100vw - 24px))',
-          display: 'flex',
+          position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as ViewStyle['position'],
+          bottom: 16,
+          left: 0,
+          right: 0,
           alignItems: 'center',
-          gap: 8,
-          padding: '6px 12px',
-          boxSizing: 'border-box',
-          ...pillSurfaceStyle,
+          zIndex: 9995,
         }}
       >
+        <div
+          dir={readingDirection}
+          onMouseEnter={() => {
+            hoverPillRef.current = true;
+            clearHideTimer();
+            chrome.show();
+          }}
+          onMouseLeave={() => {
+            hoverPillRef.current = false;
+            scheduleHide();
+          }}
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            marginBottom: 'env(safe-area-inset-bottom, 0px)',
+            width: 'min(440px, calc(100vw - 24px))',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '6px 12px',
+            boxSizing: 'border-box',
+            ...pillSurfaceStyle,
+          }}
+        >
         <button
           type="button"
           onClick={onPrevPage}
@@ -709,7 +742,8 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
             {audioToggle.playing ? '❚❚' : '▶'}
           </button>
         ) : null}
-      </div>
+        </div>
+      </ReadingChromeBar>
 
       {/* Subtle 1px Reading Progress Hairline at Very Bottom Edge */}
       <div
@@ -728,11 +762,12 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
         <div
           style={{
             height: '100%',
-            width: `${progressPct}%`,
+            width: '100%',
+            transform: `scaleX(${Math.max(0, Math.min(1, progressPct / 100))})`,
+            transformOrigin: isRtl ? 'right center' : 'left center',
             backgroundColor: 'var(--paper-accent)',
-            transition: 'width 180ms ease',
-            marginInlineStart: isRtl ? 'auto' : 0,
-            marginInlineEnd: isRtl ? 0 : 'auto',
+            transition: `transform ${TAFFARUS_MOTION.duration.micro}ms ${TAFFARUS_MOTION.css.tactile}`,
+            willChange: 'transform',
           }}
         />
       </div>

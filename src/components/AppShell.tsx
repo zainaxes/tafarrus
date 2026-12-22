@@ -2810,13 +2810,11 @@ const AppShellInner: React.FC = () => {
               }}
             />
           ) : null}
-          {fullPlayerVisible ? (
-            <NowPlayingModal
-              visible={fullPlayerVisible}
-              onClose={() => setFullPlayerVisible(false)}
-              onNavigate={router.navigate}
-            />
-          ) : null}
+          <NowPlayingModal
+            visible={fullPlayerVisible}
+            onClose={() => setFullPlayerVisible(false)}
+            onNavigate={router.navigate}
+          />
           {firstLaunchPending &&
           !shouldSuppressAutoOnboarding(
             router.route.name,
@@ -3484,13 +3482,11 @@ const AppShellInner: React.FC = () => {
         <QualityPickerSheet />
         <ReportModal />
         <SettingsModal onNavigate={router.navigate} />
-        {fullPlayerVisible ? (
-          <NowPlayingModal
-            visible={fullPlayerVisible}
-            onClose={() => setFullPlayerVisible(false)}
-            onNavigate={router.navigate}
-          />
-        ) : null}
+        <NowPlayingModal
+          visible={fullPlayerVisible}
+          onClose={() => setFullPlayerVisible(false)}
+          onNavigate={router.navigate}
+        />
         {onboardingOpen ? <OnboardingFlow onNavigate={router.navigate} /> : null}
       </React.Suspense>
 

@@ -5,6 +5,7 @@
  */
 
 import React from 'react';
+import { TactilePressable } from '../../../motion';
 import type { TadabburLanguageCode, TadabburTextDirection } from '../language/tadabburLanguageRegistry';
 
 export type TadabburBookId =
@@ -103,15 +104,20 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
   const showSubtitle = arabicSubtitle.trim() !== title.trim();
 
   return (
-    <button
-      type="button"
-      data-testid={testId}
-      data-book-id={bookId}
-      data-spine-edge={spineEdge}
-      aria-label={showSubtitle ? `${title} — ${arabicSubtitle}` : title}
-      onClick={onClick}
-      className="tadabbur-book-btn"
+    <TactilePressable
+      scaleTo="subtle"
+      haptic="light"
+      testID={testId}
+      accessibilityRole="button"
+      accessibilityLabel={showSubtitle ? `${title} — ${arabicSubtitle}` : title}
+      onPress={onClick}
+      style={{ width: '100%' }}
     >
+      <span
+        data-book-id={bookId}
+        data-spine-edge={spineEdge}
+        className="tadabbur-book-btn"
+      >
       <span
         className="tadabbur-book-volume"
         style={{
@@ -292,7 +298,8 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
       >
         {title}
       </span>
-    </button>
+      </span>
+    </TactilePressable>
   );
 };
 

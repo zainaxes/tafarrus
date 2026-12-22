@@ -65,6 +65,7 @@ import {
 } from './lamhat/lamhatHelpers';
 import { ClipSlide } from './lamhat/LamhatSafeZoneOverlay';
 import { LamhatOverlaySheets } from './lamhat/LamhatSheets';
+import { SlidingIndicator, TAFFARUS_MOTION, type IndicatorLayout } from '../motion';
 
 export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   seedTrackId,
@@ -152,7 +153,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     }
   });
   const [tapPulse, setTapPulse] = useState<{ id: number; mode: 'play' | 'pause' } | null>(null);
-  const [heartPulse, setHeartPulse] = useState<{ id: number; x: number; y: number } | null>(null);
+  const tapPulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tabNavRef = useRef<HTMLElement | null>(null);
+  const tabBtnRefs = useRef<Array<HTMLButtonElement | null>>([null, null]);
+  const [tabLayouts, setTabLayouts] = useState<IndicatorLayout[]>([]);
   const [nativeDurSec, setNativeDurSec] = useState<number>(30);
   const [likesByTrackId, setLikesByTrackId] = useState<Record<string, number>>({});
   const [lyricsByKey, setLyricsByKey] = useState<Record<string, LyricsPayload>>({});
@@ -1617,10 +1621,6 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         }
         lastTapRef.current = { time: 0, x: 0, y: 0 };
         setTapPulse(null);
-        setHeartPulse({ id: now, x: e.clientX, y: e.clientY });
-        window.setTimeout(() => {
-          setHeartPulse((cur) => (cur?.id === now ? null : cur));
-        }, 460);
         triggerLikeOnly(clip);
         return;
       }
@@ -1634,16 +1634,67 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         setIsPaused((prev) => {
           const next = !prev;
           const pid = Date.now();
+          if (tapPulseTimerRef.current) {
+            clearTimeout(tapPulseTimerRef.current);
+          }
           setTapPulse({ id: pid, mode: next ? 'pause' : 'play' });
-          window.setTimeout(() => {
+          // Resume holds 320ms before exiting; pause clears cleanly after enter + brief hold
+          const clearDelay = next ? 420 : 470;
+          tapPulseTimerRef.current = setTimeout(() => {
+            tapPulseTimerRef.current = null;
             setTapPulse((cur) => (cur?.id === pid ? null : cur));
-          }, 380);
+          }, clearDelay);
           return next;
         });
       }, 220);
     },
     [autoplayMutedNotice, handleUnmuteTap, isMuted, triggerLikeOnly]
   );
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const measureTabs = () => {
+      const next: IndicatorLayout[] = [];
+      for (let i = 0; i < 2; i += 1) {
+        const el = tabBtnRefs.current[i];
+        if (!el) return;
+        next.push({ x: el.offsetLeft, width: el.offsetWidth });
+      }
+      setTabLayouts(next);
+    };
+    measureTabs();
+    const raf =
+      typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame(measureTabs)
+        : 0;
+    const fontsReady =
+      typeof document !== 'undefined'
+        ? (document as Document & { fonts?: FontFaceSet }).fonts?.ready
+        : undefined;
+    if (fontsReady) {
+      fontsReady.then(measureTabs).catch(() => {});
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', measureTabs);
+    }
+    return () => {
+      if (raf && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(raf);
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('resize', measureTabs);
+      }
+    };
+  }, [isDesktop, width]);
+
+  useEffect(() => {
+    return () => {
+      if (tapPulseTimerRef.current) {
+        clearTimeout(tapPulseTimerRef.current);
+        tapPulseTimerRef.current = null;
+      }
+    };
+  }, []);
 
   // Desktop keyboard shortcuts: ArrowDown/J, ArrowUp/K, Space, M, L, S, B, Esc
   useEffect(() => {
@@ -2113,8 +2164,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         </div>
 
         <nav
+          ref={tabNavRef}
           aria-label="Clips feed switcher"
           style={{
+            position: 'relative',
             display: 'flex',
             alignItems: 'center',
             gap: 20,
@@ -2126,11 +2179,14 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               { id: 'following' as ClipFeedTab, label: 'Following' },
               { id: 'for_you' as ClipFeedTab, label: 'For You' },
             ] as const
-          ).map((t) => {
+          ).map((t, idx) => {
             const active = feedTab === t.id;
             return (
               <button
                 key={t.id}
+                ref={(el) => {
+                  tabBtnRefs.current[idx] = el;
+                }}
                 type="button"
                 aria-pressed={active}
                 data-clips-tab={t.id}
@@ -2142,38 +2198,27 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   border: 'none',
                   borderRadius: 0,
                   background: 'transparent',
-                  color: isDesktop
-                    ? active
-                      ? LAWAIH_TOKENS.textPrimary
-                      : LAWAIH_TOKENS.textSecondary
-                    : active
-                    ? '#FFFFFF'
-                    : 'rgba(255, 255, 255, 0.62)',
+                  color: isDesktop ? LAWAIH_TOKENS.textPrimary : '#FFFFFF',
+                  opacity: active ? 1 : 0.6,
                   fontSize: 15,
                   fontWeight: active ? 600 : 500,
                   textShadow: isDesktop ? 'none' : '0 1px 4px rgba(0, 0, 0, 0.65)',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
+                  transition: `opacity ${TAFFARUS_MOTION.duration.micro}ms ${TAFFARUS_MOTION.css.tactile}`,
                 }}
               >
                 {t.label}
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      position: 'absolute',
-                      left: '20%',
-                      right: '20%',
-                      bottom: 2,
-                      height: 2,
-                      borderRadius: 1,
-                      backgroundColor: '#348888',
-                    }}
-                  />
-                ) : null}
               </button>
             );
           })}
+          <SlidingIndicator
+            activeIndex={feedTab === 'following' ? 0 : 1}
+            layouts={tabLayouts}
+            variant="underline"
+            color="#348888"
+            style={{ bottom: 2 }}
+          />
         </nav>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
@@ -2222,25 +2267,6 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
           </button>
         </div>
       </header>
-
-      {/* Double-Tap Heart Burst */}
-      {heartPulse ? (
-        <div
-          key={heartPulse.id}
-          aria-hidden="true"
-          data-clips-heart-burst="1"
-          style={{
-            position: 'fixed',
-            left: heartPulse.x,
-            top: heartPulse.y,
-            zIndex: Z_LOCAL.CHROME + 4,
-            pointerEvents: 'none',
-            animation: 'lawaihHeartPulse 450ms ease-out forwards',
-          }}
-        >
-          <Ionicons name="heart" size={68} color="#FF3040" aria-hidden={true} />
-        </div>
-      ) : null}
 
       {/* Desktop Arrow Step Buttons (anchored cleanly to right edge inside Clips pane) */}
       {isDesktop && clips.length > 1 && !cleanView ? (

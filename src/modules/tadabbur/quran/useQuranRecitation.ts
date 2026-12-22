@@ -13,7 +13,7 @@
  *  - Zero orphaned audio streams on unmount
  */
 
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { claimAudioFocus, releaseAudioFocus } from '../../../services/audioFocus';
 import {
   EVERYAYAH_RECITERS,
@@ -46,6 +46,8 @@ export interface UseQuranRecitationOptions {
 
 export interface UseQuranRecitationResult {
   activeWordId: string;
+  getActiveWordId: () => string | null;
+  subscribeActiveWord: (cb: (wordId: string | null) => void) => () => void;
   state: RecitationMachineState;
   reciters: ReturnType<typeof getResolvedReciters>;
   toggleReciteFromTopBar: () => void;
@@ -111,6 +113,28 @@ export function useQuranRecitation(
 
   const totalAyahsRef = useRef(totalAyahsInSurah);
   totalAyahsRef.current = totalAyahsInSurah;
+
+  const timingRef = useRef<{
+    reciter: string;
+    track: import('../types').AyahAudioTimingTrack;
+  } | null>(null);
+  const activeWordIdRef = useRef<string | null>(null);
+  const wordSubscribersRef = useRef<Set<(wordId: string | null) => void>>(new Set());
+
+  const emitActiveWord = useCallback((nextWordId: string | null) => {
+    if (activeWordIdRef.current === nextWordId) return;
+    activeWordIdRef.current = nextWordId;
+    wordSubscribersRef.current.forEach((cb) => cb(nextWordId));
+  }, []);
+
+  const getActiveWordId = useCallback(() => activeWordIdRef.current, []);
+
+  const subscribeActiveWord = useCallback((cb: (wordId: string | null) => void) => {
+    wordSubscribersRef.current.add(cb);
+    return () => {
+      wordSubscribersRef.current.delete(cb);
+    };
+  }, []);
 
   const onFocusRef = useRef(onRecitedAyahFocus);
   onFocusRef.current = onRecitedAyahFocus;
@@ -222,9 +246,22 @@ export function useQuranRecitation(
     };
 
     const onTimeUpdate = () => {
-      if (Number.isFinite(audio.currentTime)) {
-        dispatch({ type: 'TIME_UPDATE', currentTimeMs: Math.round(audio.currentTime * 1000) });
-      }
+      if (!Number.isFinite(audio.currentTime)) return;
+      const cur = stateRef.current;
+      const currentMs = Math.round(audio.currentTime * 1000);
+      const timing = timingRef.current;
+      const key = cur.surah && cur.ayah ? cur.surah + ':' + cur.ayah : '';
+      const activeSegment =
+        timing &&
+        key &&
+        timing.reciter === cur.reciterId &&
+        timing.track.verse_key === key &&
+        audio.getAttribute('src') === timing.track.audio_url
+          ? timing.track.segments.find(
+              (segment) => segment.start_ms <= currentMs && currentMs < segment.end_ms
+            )
+          : null;
+      emitActiveWord(activeSegment ? key + ':' + activeSegment.word_position : null);
     };
 
     const onEnded = () => {
@@ -465,8 +502,9 @@ export function useQuranRecitation(
       }
     }
     loadedTrackKeyRef.current = '';
+    emitActiveWord(null);
     dispatch({ type: 'STOP_AND_CLOSE' });
-  }, []);
+  }, [emitActiveWord]);
 
   const notifyManualPageTurn = useCallback(
     (firstAyahOnNewPage: number) => {
@@ -485,26 +523,33 @@ export function useQuranRecitation(
     [activeSurah]
   );
 
-  const [timing, setTiming] = useState<{
-    reciter: string;
-    track: import('../types').AyahAudioTimingTrack;
-  } | null>(null);
   useEffect(() => {
-    if (!state.surah || !state.ayah || state.status !== 'playing') return;
+    if (!state.surah || !state.ayah || state.status !== 'playing') {
+      emitActiveWord(null);
+      return;
+    }
     let active = true;
-    void loadAyahWordTimings(state.reciterId, state.surah, state.ayah).then(track => {
-      if (active && track) setTiming({ reciter: state.reciterId, track });
+    const key = state.surah + ':' + state.ayah;
+    void loadAyahWordTimings(state.reciterId, state.surah, state.ayah).then((track) => {
+      if (!active || !track) return;
+      timingRef.current = { reciter: state.reciterId, track };
+      const audio = audioRef.current;
+      if (audio && Number.isFinite(audio.currentTime) && audio.getAttribute('src') === track.audio_url) {
+        const currentMs = Math.round(audio.currentTime * 1000);
+        const seg = track.segments.find(
+          (segment) => segment.start_ms <= currentMs && currentMs < segment.end_ms
+        );
+        emitActiveWord(seg ? key + ':' + seg.word_position : null);
+      }
     });
-    return () => { active = false; };
-  }, [state.surah, state.ayah, state.reciterId, state.status]);
-  const key = state.surah + ':' + state.ayah;
-  const activeSegment = timing?.reciter === state.reciterId && timing.track.verse_key === key &&
-    audioRef.current?.getAttribute('src') === timing.track.audio_url
-    ? timing.track.segments.find(segment =>
-        segment.start_ms <= state.currentTimeMs && state.currentTimeMs < segment.end_ms)
-    : null;
+    return () => {
+      active = false;
+    };
+  }, [emitActiveWord, state.surah, state.ayah, state.reciterId, state.status]);
   return {
-    activeWordId: activeSegment ? key + ':' + activeSegment.word_position : '',
+    activeWordId: '',
+    getActiveWordId,
+    subscribeActiveWord,
     state,
     reciters: getResolvedReciters(),
     toggleReciteFromTopBar,

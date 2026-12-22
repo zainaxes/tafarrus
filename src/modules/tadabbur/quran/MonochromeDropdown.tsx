@@ -5,6 +5,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import { AnchoredPopover } from '../../../motion';
 import './quranReaderPolish.css';
 
 export interface DropdownOption {
@@ -76,12 +77,22 @@ export const MonochromeDropdown: React.FC<MonochromeDropdownProps> = ({
         <ChevronDown size={13} aria-hidden="true" style={{ flexShrink: 0, opacity: 0.7 }} />
       </button>
 
-      {open ? (
+      <AnchoredPopover
+        visible={open}
+        anchor={align === 'end' ? 'top-end' : 'top-start'}
+        style={{
+          position: 'absolute',
+          top: '100%',
+          marginTop: 6,
+          zIndex: 9995,
+          ...(align === 'end' ? { right: 0 } : { left: 0 }),
+        }}
+      >
         <div
           role="listbox"
           aria-label={ariaLabel}
           className="tm-select-menu"
-          style={align === 'end' ? { left: 'auto', right: 0 } : undefined}
+          style={{ position: 'relative', top: 0, left: 0 }}
         >
           {options.map((opt) => {
             const isSel = opt.value === value;
@@ -106,7 +117,7 @@ export const MonochromeDropdown: React.FC<MonochromeDropdownProps> = ({
             );
           })}
         </div>
-      ) : null}
+      </AnchoredPopover>
     </div>
   );
 };

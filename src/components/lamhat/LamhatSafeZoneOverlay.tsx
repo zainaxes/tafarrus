@@ -1,5 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import {
+  TAFFARUS_MOTION,
+  TactilePressable,
+  resolveTaffarusIsRtl,
+  timingIn,
+  timingOut,
+  useTaffarusReducedMotion,
+} from '../../motion';
 import { toDisplayImageUri } from '../../services/artworkResolver';
 import {
   LyricsPayload,
@@ -25,6 +41,116 @@ import {
   hasReliableSyncedLyricsForWindow,
 } from './lamhatHelpers';
 import { NativeClipVideo, WindowedBackdropVideo } from './LamhatMediaBackdrop';
+
+const ClipTapIndicator: React.FC<{
+  tapPulse: { id: number; mode: 'play' | 'pause' } | null;
+}> = ({ tapPulse }) => {
+  const reducedMotion = useTaffarusReducedMotion();
+  const opacity = useSharedValue<number>(0);
+  const scale = useSharedValue<number>(TAFFARUS_MOTION.scale.popoverStart);
+  const [shownMode, setShownMode] = useState<'play' | 'pause'>('pause');
+
+  useEffect(() => {
+    if (tapPulse) {
+      setShownMode(tapPulse.mode);
+      cancelAnimation(opacity);
+      cancelAnimation(scale);
+      if (reducedMotion) {
+        scale.value = 1;
+        opacity.value = withTiming(1, timingIn(TAFFARUS_MOTION.duration.reducedCrossfade));
+      } else {
+        scale.value = TAFFARUS_MOTION.scale.popoverStart;
+        opacity.value = withTiming(1, timingIn(150));
+        scale.value = withTiming(1, timingIn(150));
+      }
+    } else {
+      cancelAnimation(opacity);
+      cancelAnimation(scale);
+      opacity.value = withTiming(
+        0,
+        timingOut(
+          reducedMotion ? TAFFARUS_MOTION.duration.reducedCrossfade : 120
+        )
+      );
+      if (!reducedMotion) {
+        scale.value = withTiming(TAFFARUS_MOTION.scale.popoverStart, timingOut(120));
+      }
+    }
+  }, [opacity, reducedMotion, scale, tapPulse]);
+
+  const animStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [
+      { translateX: -29 },
+      { translateY: -29 },
+      { scale: scale.value },
+    ],
+  }));
+
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        {
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          width: 58,
+          height: 58,
+          borderRadius: 29,
+          backgroundColor: 'rgba(20, 20, 22, 0.72)',
+          borderWidth: 1,
+          borderColor: 'rgba(255, 255, 255, 0.12)',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: Z_LOCAL.CHROME,
+        },
+        animStyle,
+      ]}
+    >
+      <Ionicons
+        name={shownMode === 'pause' ? 'pause' : 'play'}
+        size={24}
+        color="#E5E5E7"
+        style={shownMode === 'play' ? { marginLeft: 3 } : undefined}
+      />
+    </Animated.View>
+  );
+};
+
+const BookmarkActionIcon: React.FC<{
+  saved: boolean;
+  size: number;
+  inactiveColor: string;
+}> = ({ saved, size, inactiveColor }) => {
+  const reducedMotion = useTaffarusReducedMotion();
+  const scale = useSharedValue(1);
+  const prevSavedRef = useRef(saved);
+
+  useEffect(() => {
+    if (saved && !prevSavedRef.current && !reducedMotion) {
+      cancelAnimation(scale);
+      scale.value = 0.92;
+      scale.value = withSpring(1, TAFFARUS_MOTION.spring.crisp);
+    }
+    prevSavedRef.current = saved;
+  }, [reducedMotion, saved, scale]);
+
+  const iconAnimStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  return (
+    <Animated.View style={iconAnimStyle}>
+      <Ionicons
+        name={saved ? 'bookmark' : 'bookmark-outline'}
+        size={size}
+        color={saved ? '#348888' : inactiveColor}
+        aria-hidden={true}
+      />
+    </Animated.View>
+  );
+};
 
 export interface ClipSlideProps {
   clip: LamhatClip;
@@ -133,6 +259,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
     onNativeAutoplayBlocked,
     onNativeEndedLoop,
   }) => {
+    const effectiveRtl = resolveTaffarusIsRtl();
     const shouldHydrateVideo = isActive || isNextSlide;
     const isNativeClip = clip.clip_source === 'native_clip';
     const coverUri = isNativeClip ? toDisplayImageUri(clip.video_poster_url) : '';
@@ -169,15 +296,16 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
 
     const lyricsContainerRef = useRef<HTMLDivElement | null>(null);
     const scrubberFillRef = useRef<HTMLDivElement | null>(null);
+    const moreBtnAnchorRef = useRef<React.ComponentRef<typeof View> | null>(null);
     const draggingScrubRef = useRef(false);
     const [activeLineIdx, setActiveLineIdx] = useState<number>(() =>
       hasReliableLyrics ? findActiveLyricLineIndex(strictWindowLyrics, windowStartSec) : -1
     );
 
-    // 60fps requestAnimationFrame word highlight + ref-driven scrubber fill (zero React re-renders)
+    // 60fps requestAnimationFrame word highlight + ref-driven GPU scaleX scrubber fill (zero React re-renders)
     useEffect(() => {
       if (!isActive) {
-        if (scrubberFillRef.current) scrubberFillRef.current.style.width = '0%';
+        if (scrubberFillRef.current) scrubberFillRef.current.style.transform = 'scaleX(0)';
         setActiveLineIdx(
           hasReliableLyrics ? findActiveLyricLineIndex(strictWindowLyrics, windowStartSec) : -1
         );
@@ -196,10 +324,10 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
         const t = getMediaTimeSec();
 
         if (scrubberFillRef.current && !draggingScrubRef.current) {
-          const pct = isNativeClip
-            ? Math.max(0, Math.min(100, (t / Math.max(1, clip.duration_sec || 30)) * 100))
-            : Math.max(0, Math.min(100, ((t - windowStartSec) / span) * 100));
-          scrubberFillRef.current.style.width = `${pct.toFixed(2)}%`;
+          const frac = isNativeClip
+            ? Math.max(0, Math.min(1, t / Math.max(1, clip.duration_sec || 30)))
+            : Math.max(0, Math.min(1, (t - windowStartSec) / span));
+          scrubberFillRef.current.style.transform = `scaleX(${frac.toFixed(4)})`;
         }
 
         if (hasReliableLyrics && strictWindowLyrics?.lines?.length) {
@@ -489,38 +617,30 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
 
     const renderActionRailButtons = (external: boolean) => {
       const iconColor = external ? LAWAIH_TOKENS.textPrimary : '#FFFFFF';
-      const btnFilter = external ? 'none' : 'drop-shadow(0 1px 5px rgba(0,0,0,0.75))';
       const btnSize = external ? 40 : 42;
-      const baseBtnStyle: React.CSSProperties = {
-        minWidth: btnSize,
-        minHeight: btnSize,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 3,
-        background: 'transparent',
-        border: 'none',
-        color: iconColor,
-        cursor: 'pointer',
-        padding: 0,
-        filter: btnFilter,
-      };
 
       // Exact order requested (top-to-bottom): Like -> Download -> Share -> Save -> More (...) -> Play full track
       return (
         <>
-          <button
-            type="button"
-            aria-label="Like clip"
-            aria-pressed={isLiked}
-            onClick={() => onToggleLike(clip)}
-            style={baseBtnStyle}
+          <TactilePressable
+            scaleTo="subtle"
+            haptic="light"
+            accessibilityRole="button"
+            accessibilityLabel="Like clip"
+            accessibilityState={{ selected: isLiked }}
+            onPress={() => onToggleLike(clip)}
+            style={{
+              minWidth: btnSize,
+              minHeight: btnSize,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 3,
+            }}
           >
             <Ionicons
               name={isLiked ? 'heart' : 'heart-outline'}
               size={external ? 25 : 26}
-              color={isLiked ? '#FF3040' : iconColor}
+              color={isLiked ? '#348888' : iconColor}
               aria-hidden={true}
             />
             {likeCount > 0 ? (
@@ -528,14 +648,22 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 {formatCompactCount(likeCount)}
               </span>
             ) : null}
-          </button>
+          </TactilePressable>
 
-          <button
-            type="button"
-            aria-label="Download"
-            data-testid="clip-download-button"
-            onClick={() => onDownload(clip)}
-            style={baseBtnStyle}
+          <TactilePressable
+            scaleTo="subtle"
+            haptic="light"
+            accessibilityRole="button"
+            accessibilityLabel="Download"
+            testID="clip-download-button"
+            onPress={() => onDownload(clip)}
+            style={{
+              minWidth: btnSize,
+              minHeight: btnSize,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 3,
+            }}
           >
             <Ionicons name="download-outline" size={external ? 23 : 24} color={iconColor} aria-hidden={true} />
             {isDownloading ? (
@@ -543,70 +671,95 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 {Math.round(Math.max(0, Math.min(1, downloadProgress || 0)) * 100)}%
               </span>
             ) : null}
-          </button>
+          </TactilePressable>
 
-          <button
-            type="button"
-            aria-label="Share clip"
-            onClick={() => onShare(clip)}
-            style={baseBtnStyle}
+          <TactilePressable
+            scaleTo="subtle"
+            haptic="light"
+            accessibilityRole="button"
+            accessibilityLabel="Share clip"
+            onPress={() => onShare(clip)}
+            style={{
+              minWidth: btnSize,
+              minHeight: btnSize,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
             <Ionicons name="paper-plane-outline" size={external ? 23 : 24} color={iconColor} aria-hidden={true} />
-          </button>
+          </TactilePressable>
 
-          <button
-            type="button"
-            aria-label={isSaved ? 'Remove saved clip' : 'Save clip'}
-            aria-pressed={isSaved}
-            onClick={() => onToggleSave(clip)}
-            style={baseBtnStyle}
+          <TactilePressable
+            scaleTo="subtle"
+            haptic="light"
+            accessibilityRole="button"
+            accessibilityLabel={isSaved ? 'Remove saved clip' : 'Save clip'}
+            accessibilityState={{ selected: isSaved }}
+            onPress={() => onToggleSave(clip)}
+            style={{
+              minWidth: btnSize,
+              minHeight: btnSize,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
-            <Ionicons
-              name={isSaved ? 'bookmark' : 'bookmark-outline'}
+            <BookmarkActionIcon
+              saved={isSaved}
               size={external ? 23 : 24}
-              color={iconColor}
-              aria-hidden={true}
+              inactiveColor={iconColor}
             />
-          </button>
+          </TactilePressable>
 
-          <button
-            type="button"
-            aria-label="More options"
-            data-testid="clip-more-button"
-            onClick={(e) => onOpenMoreMenu(clip, e.currentTarget)}
-            style={baseBtnStyle}
-          >
-            <Ionicons
-              name={external ? 'ellipsis-horizontal' : 'ellipsis-vertical'}
-              size={22}
-              color={iconColor}
-              aria-hidden={true}
-            />
-          </button>
+          <View ref={moreBtnAnchorRef} collapsable={false}>
+            <TactilePressable
+              scaleTo="subtle"
+              haptic="light"
+              accessibilityRole="button"
+              accessibilityLabel="More options"
+              testID="clip-more-button"
+              onPress={() =>
+                onOpenMoreMenu(
+                  clip,
+                  (moreBtnAnchorRef.current as unknown as HTMLElement | null) ?? null
+                )
+              }
+              style={{
+                minWidth: btnSize,
+                minHeight: btnSize,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons
+                name={external ? 'ellipsis-horizontal' : 'ellipsis-vertical'}
+                size={22}
+                color={iconColor}
+                aria-hidden={true}
+              />
+            </TactilePressable>
+          </View>
 
           {!isNativeClip ? (
-            <button
-              type="button"
-              aria-label={fullTrackCtaLabel}
-              title={fullTrackCtaLabel}
-              data-testid="clip-full-track-button"
-              onClick={() => onListenFullTrack(clip)}
+            <TactilePressable
+              scaleTo="subtle"
+              haptic="light"
+              accessibilityRole="button"
+              accessibilityLabel={fullTrackCtaLabel}
+              testID="clip-full-track-button"
+              onPress={() => onListenFullTrack(clip)}
               style={{
                 width: external ? 34 : 32,
                 height: external ? 34 : 32,
                 borderRadius: 6,
                 overflow: 'hidden',
                 position: 'relative',
-                border: external
-                  ? `1.5px solid ${LAWAIH_TOKENS.borderStrong}`
-                  : '1.5px solid rgba(255, 255, 255, 0.72)',
+                borderWidth: 1.5,
+                borderColor: external
+                  ? LAWAIH_TOKENS.borderStrong
+                  : 'rgba(255, 255, 255, 0.72)',
                 backgroundColor: external ? LAWAIH_TOKENS.bgElevated : '#1C1D20',
-                padding: 0,
-                display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                cursor: 'pointer',
-                filter: btnFilter,
                 flexShrink: 0,
               }}
             >
@@ -640,7 +793,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               ) : (
                 <Ionicons name="musical-notes" size={15} color={iconColor} aria-hidden={true} />
               )}
-            </button>
+            </TactilePressable>
           ) : null}
         </>
       );
@@ -1073,37 +1226,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
             </>
           ) : null}
 
-          {/* ================= TRANSIENT TAP PLAY/PAUSE PULSE & AUTOPLAY PILL ================= */}
-          {isActive && tapPulse ? (
-            <div
-              key={tapPulse.id}
-              className="lawaih-clip-tap-pulse"
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: 58,
-                height: 58,
-                borderRadius: 9999,
-                backgroundColor: '#141416',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                pointerEvents: 'none',
-                zIndex: Z_LOCAL.CHROME,
-              }}
-            >
-              <Ionicons
-                name={tapPulse.mode === 'pause' ? 'pause' : 'play'}
-                size={24}
-                color="#FFFFFF"
-                style={tapPulse.mode === 'play' ? { marginLeft: 4 } : undefined}
-              />
-            </div>
-          ) : null}
+          {/* ================= INTERRUPTIBLE TAP PLAY/PAUSE INDICATOR & AUTOPLAY PILL ================= */}
+          {isActive ? <ClipTapIndicator tapPulse={tapPulse} /> : null}
 
           {isActive && autoplayMutedNotice && isMuted ? (
             <button
@@ -1235,8 +1359,9 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
                 const rect = e.currentTarget.getBoundingClientRect();
                 if (rect.width > 0) {
-                  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                  if (scrubberFillRef.current) scrubberFillRef.current.style.width = `${(frac * 100).toFixed(2)}%`;
+                  const rawFrac = (e.clientX - rect.left) / rect.width;
+                  const frac = Math.max(0, Math.min(1, effectiveRtl ? 1 - rawFrac : rawFrac));
+                  if (scrubberFillRef.current) scrubberFillRef.current.style.transform = `scaleX(${frac.toFixed(4)})`;
                   onScrub(clip, frac);
                 }
               }}
@@ -1244,8 +1369,9 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 if (!draggingScrubRef.current) return;
                 const rect = e.currentTarget.getBoundingClientRect();
                 if (rect.width > 0) {
-                  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                  if (scrubberFillRef.current) scrubberFillRef.current.style.width = `${(frac * 100).toFixed(2)}%`;
+                  const rawFrac = (e.clientX - rect.left) / rect.width;
+                  const frac = Math.max(0, Math.min(1, effectiveRtl ? 1 - rawFrac : rawFrac));
+                  if (scrubberFillRef.current) scrubberFillRef.current.style.transform = `scaleX(${frac.toFixed(4)})`;
                   onScrub(clip, frac);
                 }
               }}
@@ -1284,8 +1410,11 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   ref={scrubberFillRef}
                   style={{
                     height: '100%',
-                    width: '0%',
+                    width: '100%',
+                    transform: 'scaleX(0)',
+                    transformOrigin: effectiveRtl ? 'right center' : 'left center',
                     backgroundColor: '#348888',
+                    willChange: 'transform',
                   }}
                 />
               </div>

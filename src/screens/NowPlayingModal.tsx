@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -16,6 +15,7 @@ import {
   isRtlText,
   Z_INDEX,
 } from '../constants/encoreTheme';
+import { LivingScrubber, PlayerSheetMotion, TAFFARUS_MOTION } from '../motion';
 import { formatDuration, formatPosition } from '../utils/formatDuration';
 import { useLawaih } from '../context/LawaihContext';
 import { usePlaybackProgress } from '../store/playbackProgressStore';
@@ -69,7 +69,6 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
 
   const [scrubPreviewRatio, setScrubPreviewRatio] = useState<number | null>(null);
   const [fullscreenLyricsOpen, setFullscreenLyricsOpen] = useState<boolean>(false);
-  const draggingScrubRef = useRef<boolean>(false);
 
   const track = playback.currentTrack;
 
@@ -79,7 +78,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
     }
   }, [visible]);
 
-  if (!visible || !track) return null;
+  if (!track) return null;
 
   const accent = getDominantAccent(track.title + (track.reciter?.name || ''));
   const companionTextLabel = getTrackTextTabLabel(track);
@@ -167,23 +166,25 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
 
   if (Platform.OS === 'web') {
     return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Now Playing"
-        style={{
-          position: 'fixed',
-          inset: 0,
-          height: '100dvh',
-          zIndex: Z_INDEX.DRAWER_PANEL,
-          background: `linear-gradient(180deg, ${accent.hex} 0%, ${ENCORE.bgBase} 68%, ${ENCORE.bgVoid} 100%)`,
-          overflowY: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          paddingTop: 'var(--sat)',
-          paddingBottom: 'calc(24px + var(--sab))',
-        }}
-      >
+      <PlayerSheetMotion visible={visible} onClose={onClose}>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Now Playing"
+          style={{
+            position: 'relative',
+            flex: 1,
+            height: '100%',
+            minHeight: '100%',
+            zIndex: Z_INDEX.DRAWER_PANEL,
+            background: `linear-gradient(180deg, ${accent.hex} 0%, ${ENCORE.bgBase} 68%, ${ENCORE.bgVoid} 100%)`,
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            paddingTop: 'var(--sat)',
+            paddingBottom: 'calc(24px + var(--sab))',
+          }}
+        >
         <div
           style={{
             width: '100%',
@@ -347,66 +348,18 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
             </button>
           </div>
 
-          {/* Scrubber / Live Badge */}
+          {/* Scrubber / Live Badge (GPU-only LivingScrubber) */}
           {isLive ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span
-                className="encore-live-dot"
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  backgroundColor: ENCORE.accentLive,
-                }}
-              />
-              <span style={{ color: ENCORE.accentLive, fontSize: 12, fontWeight: 600 }}>
-                Live broadcast
-              </span>
-            </div>
+            <LivingScrubber ratio={0} isLive color="#348888" />
           ) : (
             <div>
+              <MostReplayedHeatmapBar
+                trackId={track?.id}
+                durationSec={durationSec}
+                currentSec={displayPosSec}
+                onSeekToSec={(s) => seekTo(s * 1000)}
+              />
               <div
-                role="slider"
-                tabIndex={0}
-                aria-label="Seek audio"
-                aria-valuemin={0}
-                aria-valuemax={Math.round(durationSec)}
-                aria-valuenow={Math.round(displayPosSec)}
-                onPointerDown={(e) => {
-                  if (durationSec <= 0) return;
-                  draggingScrubRef.current = true;
-                  try {
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                  } catch {
-                    // ignore
-                  }
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const r = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                  setScrubPreviewRatio(r);
-                }}
-                onPointerMove={(e) => {
-                  if (!draggingScrubRef.current || durationSec <= 0) return;
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const r = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                  setScrubPreviewRatio(r);
-                }}
-                onPointerUp={(e) => {
-                  if (!draggingScrubRef.current) return;
-                  draggingScrubRef.current = false;
-                  try {
-                    e.currentTarget.releasePointerCapture(e.pointerId);
-                  } catch {
-                    // ignore
-                  }
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const r = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                  setScrubPreviewRatio(null);
-                  if (durationSec > 0) seekTo(r * durationSec * 1000);
-                }}
-                onPointerCancel={() => {
-                  draggingScrubRef.current = false;
-                  setScrubPreviewRatio(null);
-                }}
                 onKeyDown={(e) => {
                   if (durationSec <= 0) return;
                   if (e.key === 'ArrowRight') {
@@ -417,44 +370,24 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                     seekTo(Math.max(0, progress.positionMillis - 5000));
                   }
                 }}
-                style={{ padding: '12px 0', cursor: 'pointer', touchAction: 'none' }}
+                style={{
+                  transition: `opacity ${TAFFARUS_MOTION.duration.micro}ms ${TAFFARUS_MOTION.css.tactile}`,
+                }}
               >
-                <MostReplayedHeatmapBar
-                  trackId={track?.id}
-                  durationSec={durationSec}
-                  currentSec={displayPosSec}
-                  onSeekToSec={(s) => seekTo(s * 1000)}
-                />
-                <div
-                  style={{
-                    height: 4,
-                    borderRadius: 4,
-                    backgroundColor: LAWAIH_TOKENS.borderStrong,
-                    position: 'relative',
+                <LivingScrubber
+                  ratio={displayRatio}
+                  disabled={durationSec <= 0}
+                  isRtl={isRtlText(track.title)}
+                  color="#348888"
+                  trackColor="#242528"
+                  thumbColor="#E5E5E7"
+                  accessibilityLabel="Seek audio"
+                  onScrubChange={(r) => setScrubPreviewRatio(r)}
+                  onScrubCommit={(r) => {
+                    setScrubPreviewRatio(null);
+                    if (durationSec > 0) seekTo(r * durationSec * 1000);
                   }}
-                >
-                  <div
-                    style={{
-                      height: '100%',
-                      width: `${Math.round(displayRatio * 1000) / 10}%`,
-                      borderRadius: 4,
-                      backgroundColor: scrubPreviewRatio !== null ? ENCORE.accentGreen : ENCORE.textPrimary,
-                      position: 'relative',
-                    }}
-                  >
-                    <div
-                      style={{
-                        position: 'absolute',
-                        right: -6,
-                        top: -4,
-                        width: 12,
-                        height: 12,
-                        borderRadius: '50%',
-                        backgroundColor: ENCORE.textPrimary,
-                      }}
-                    />
-                  </div>
-                </div>
+                />
               </div>
               <div
                 style={{
@@ -924,12 +857,13 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
             onClose={() => setFullscreenLyricsOpen(false)}
           />
         ) : null}
-      </div>
+        </div>
+      </PlayerSheetMotion>
     );
   }
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <PlayerSheetMotion visible={visible} onClose={onClose}>
       <ScrollView
         style={[styles.nativeRoot, { backgroundColor: accent.hex }]}
         contentContainerStyle={styles.nativeContent}
@@ -956,6 +890,21 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
         </View>
         <Text style={styles.nativeTitle} numberOfLines={1}>{formatMinimalTitle(track.title, track.reciter?.name, 42)}</Text>
         <Text style={styles.nativeSub}>{track.reciter?.name || 'Taffarus'}</Text>
+        <LivingScrubber
+          ratio={displayRatio}
+          isLive={isLive}
+          disabled={durationSec <= 0}
+          isRtl={isRtlText(track.title)}
+          color="#348888"
+          trackColor="rgba(255,255,255,0.2)"
+          thumbColor="#E5E5E7"
+          onScrubChange={(r) => setScrubPreviewRatio(r)}
+          onScrubCommit={(r) => {
+            setScrubPreviewRatio(null);
+            if (durationSec > 0) seekTo(r * durationSec * 1000);
+          }}
+          style={{ marginTop: 8 }}
+        />
         <View style={styles.nativeControls}>
           <TouchableOpacity
             accessibilityRole="button"
@@ -985,7 +934,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </Modal>
+    </PlayerSheetMotion>
   );
 };
 

@@ -129,11 +129,13 @@ body.clips-active-lock::-webkit-scrollbar {
 }
 
 .clips-more-popover-item {
-  transition: background-color 120ms ease;
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.clips-more-popover-item:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .clips-more-popover-item:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
 }
 
 [data-theme="light"] .clips-more-popover {
@@ -143,32 +145,15 @@ body.clips-active-lock::-webkit-scrollbar {
   color: #121212;
 }
 
-[data-theme="light"] .clips-more-popover-item:hover {
-  background-color: rgba(10, 11, 12, 0.05);
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="light"] .clips-more-popover-item:hover {
+    background-color: rgba(10, 11, 12, 0.05);
+  }
 }
 
 [data-theme="light"] .clips-desktop-stage,
 [data-theme="light"] .clips-desktop-stage-compact {
   border-color: rgba(10, 11, 12, 0.1);
-}
-
-@keyframes lawaihHeartPulse {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.45);
-  }
-  28% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.12);
-  }
-  65% {
-    opacity: 0.96;
-    transform: translate(-50%, -50%) scale(0.96);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.28);
-  }
 }
 
 @keyframes clipsStallIndeterminate {
@@ -196,24 +181,11 @@ body.clips-active-lock::-webkit-scrollbar {
   height: 100%;
   width: 35%;
   background-color: #348888;
-  animation: clipsStallIndeterminate 1.15s ease-in-out infinite;
-}
-
-@keyframes lamhatSpinDisc {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  animation: clipsStallIndeterminate 1.15s cubic-bezier(0.2, 0, 0, 1) infinite;
 }
 
 .lamhat-spin-disc {
-  animation: lamhatSpinDisc 12s linear infinite;
-}
-
-.lamhat-spin-disc.paused {
-  animation-play-state: paused;
+  animation: none;
 }
 
 .lamhat-poster-kenburns {
@@ -232,12 +204,12 @@ body.clips-active-lock::-webkit-scrollbar {
 }
 
 .lawaih-clip-line-enter {
-  animation: lamhatLineFadeIn 180ms ease-out both;
+  animation: lamhatLineFadeIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .lawaih-clip-word {
   display: inline;
-  transition: color 90ms linear, text-shadow 120ms ease;
+  transition: color 90ms linear, text-shadow 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .lawaih-clip-word[data-state='future'] {
@@ -255,18 +227,6 @@ body.clips-active-lock::-webkit-scrollbar {
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88);
 }
 
-@keyframes taffarusBufferDotPulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.82);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-}
-
 @keyframes taffarusBufferFadeIn {
   from {
     opacity: 0;
@@ -280,8 +240,8 @@ body.clips-active-lock::-webkit-scrollbar {
 
 .taffarus-buffer-overlay {
   opacity: 1;
-  transition: opacity 150ms ease;
-  animation: taffarusBufferFadeIn 180ms ease-out both;
+  transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1);
+  animation: taffarusBufferFadeIn 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .taffarus-buffer-overlay.fading-out {
@@ -294,31 +254,18 @@ body.clips-active-lock::-webkit-scrollbar {
   border-radius: 9999px;
   background-color: #348888;
   flex-shrink: 0;
-  animation: taffarusBufferDotPulse 1.6s ease-in-out infinite;
 }
 
 .lawaih-clip-scrubber-track {
   height: 2px;
-  transition: height 140ms ease;
+  transform-origin: center bottom;
+  transition: transform 80ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.lawaih-clip-scrubber:hover .lawaih-clip-scrubber-track {
-  height: 3px;
-}
-
-@keyframes lamhatTapPulse {
-  0% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale(0.86);
+@media (hover: hover) and (pointer: fine) {
+  .lawaih-clip-scrubber:hover .lawaih-clip-scrubber-track {
+    transform: scaleY(1.5);
   }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.16);
-  }
-}
-
-.lawaih-clip-tap-pulse {
-  animation: lamhatTapPulse 460ms ease-out forwards;
 }
 
 .lawaih-script-urdu {
@@ -329,7 +276,6 @@ body.clips-active-lock::-webkit-scrollbar {
 @media (prefers-reduced-motion: reduce) {
   .lamhat-poster-kenburns,
   .lawaih-clip-line-enter,
-  .lawaih-clip-tap-pulse,
   .taffarus-buffer-overlay,
   .taffarus-buffer-dot,
   .clips-stall-bar-fill {

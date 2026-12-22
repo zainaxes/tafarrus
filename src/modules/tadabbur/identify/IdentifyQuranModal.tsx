@@ -326,9 +326,11 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           gap: 8px;
           transition: border-color ${MOTION.base}ms ${MOTION.easing}, background-color ${MOTION.base}ms ${MOTION.easing};
         }
-        .identify-candidate-card:hover {
-          border-color: ${ENCORE.borderStrong};
-          background: ${ENCORE.bgSurfaceHover};
+        @media (hover: hover) and (pointer: fine) {
+          .identify-candidate-card:hover {
+            border-color: ${ENCORE.borderStrong};
+            background: ${ENCORE.bgSurfaceHover};
+          }
         }
         .identify-candidate-card:focus-visible {
           border-color: ${ENCORE.borderStrong};
@@ -336,17 +338,8 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           outline: 2px solid ${ENCORE.borderFocus};
           outline-offset: 2px;
         }
-        @keyframes identifyMonochromePulse {
-          0%, 100% { opacity: 0.4; transform: scale(0.96); }
-          50% { opacity: 0.9; transform: scale(1.04); }
-        }
         .identify-catalog-pulse {
-          animation: identifyMonochromePulse 1.6s ease-in-out infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .identify-catalog-pulse {
-            animation: none;
-          }
+          opacity: 0.72;
         }
       `}</style>
 

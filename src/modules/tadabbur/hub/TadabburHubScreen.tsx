@@ -531,20 +531,22 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           cursor: pointer;
           white-space: nowrap;
           flex-shrink: 0;
-          transition: background-color 150ms ease, color 150ms ease;
+          transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1), color 140ms cubic-bezier(0.2, 0, 0, 1);
         }
-        .tadabbur-hub-ctrl-btn:hover {
-          background-color: var(--hub-surface-hover);
-          color: var(--hub-heading);
+        @media (hover: hover) and (pointer: fine) {
+          .tadabbur-hub-ctrl-btn:hover {
+            background-color: var(--hub-surface-hover);
+            color: var(--hub-heading);
+          }
+          .tadabbur-hub-lang-pill:hover {
+            background-color: var(--hub-surface-hover);
+            color: var(--hub-heading);
+          }
         }
         .tadabbur-hub-lang-pill {
           border: none;
           color: var(--hub-text-primary);
           background-color: var(--hub-surface);
-        }
-        .tadabbur-hub-lang-pill:hover {
-          background-color: var(--hub-surface-hover);
-          color: var(--hub-heading);
         }
         .tadabbur-hub-title {
           margin: 0;
@@ -592,9 +594,11 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           height: 3px;
           background: linear-gradient(90deg, var(--hub-teal) 0%, var(--hub-teal) 38%, rgba(255,255,255,0.12) 38%);
         }
-        .tadabbur-continue-ribbon:hover {
-          background-color: var(--hub-surface-hover);
-          transform: translateY(-1px);
+        @media (hover: hover) and (pointer: fine) {
+          .tadabbur-continue-ribbon:hover {
+            background-color: var(--hub-surface-hover);
+            transform: translateY(-1px);
+          }
         }
         .tadabbur-continue-ribbon-start {
           display: flex;
@@ -643,18 +647,24 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           width: 100%;
           padding: 0;
           margin: 0;
-          border: none;
+          border: 1px solid #242528;
+          border-radius: 8px;
           background: transparent;
           cursor: pointer;
           text-align: center;
-          transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+          transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), border-color 140ms cubic-bezier(0.2, 0, 0, 1);
           -webkit-tap-highlight-color: transparent;
         }
-        .tadabbur-book-btn:hover {
-          transform: translateY(-4px);
-        }
-        .tadabbur-book-btn:active {
-          transform: translateY(-1px);
+        @media (hover: hover) and (pointer: fine) {
+          .tadabbur-book-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(52, 136, 136, 0.35);
+          }
+          .tadabbur-book-btn:hover .tadabbur-book-volume {
+            box-shadow:
+              0 18px 30px -8px rgba(0, 0, 0, 0.58),
+              0 6px 12px -2px rgba(0, 0, 0, 0.36);
+          }
         }
         .tadabbur-book-btn:focus-visible,
         .tadabbur-hub-ctrl-btn:focus-visible,
@@ -671,13 +681,8 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           box-shadow:
             0 14px 26px -8px rgba(0, 0, 0, 0.52),
             0 4px 10px -2px rgba(0, 0, 0, 0.34);
-          transition: box-shadow 200ms ease;
+          transition: box-shadow 140ms cubic-bezier(0.2, 0, 0, 1);
           overflow: hidden;
-        }
-        .tadabbur-book-btn:hover .tadabbur-book-volume {
-          box-shadow:
-            0 20px 34px -8px rgba(0, 0, 0, 0.62),
-            0 6px 14px -2px rgba(0, 0, 0, 0.38);
         }
         .tadabbur-book-pages {
           position: absolute;
@@ -815,8 +820,10 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           min-width: 0;
           transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
-        .tadabbur-utility-tile:hover {
-          background-color: var(--hub-surface-hover);
+        @media (hover: hover) and (pointer: fine) {
+          .tadabbur-utility-tile:hover {
+            background-color: var(--hub-surface-hover);
+          }
         }
         .tadabbur-utility-copy {
           display: flex;
