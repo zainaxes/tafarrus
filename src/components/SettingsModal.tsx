@@ -33,6 +33,7 @@ import {
   subscribeUpdateSnapshot,
   UpdateSnapshot,
 } from '../platform/otaUpdater';
+import { isAppRunningInstalled } from '../hooks/usePWAInstall';
 import { LawaihPlatform } from '../platform/detect';
 
 const LAWAIH_LOGO = require('../assets/images/lawaih-logo.png');
@@ -729,7 +730,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               {(
                 [
-                  { label: 'Download native app', path: '/download', icon: 'laptop-outline' as const },
+                  ...(!isAppRunningInstalled()
+                    ? [{ label: 'Download native app', path: '/download', icon: 'laptop-outline' as const }]
+                    : []),
                   { label: 'About', path: '/about', icon: 'information-circle-outline' as const },
                   { label: 'Privacy', path: '/privacy', icon: 'shield-checkmark-outline' as const },
                   { label: 'Terms & copyright', path: '/terms', icon: 'document-text-outline' as const },

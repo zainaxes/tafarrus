@@ -315,6 +315,33 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
 
               <button
                 type="button"
+                role="menuitem"
+                data-testid="profile-menu-collections"
+                onClick={() => {
+                  onClose();
+                  onNavigate?.('/saved');
+                }}
+                className="encore-sidebar-row"
+                style={{
+                  width: '100%',
+                  padding: '8px 12px',
+                  borderRadius: 4,
+                  border: 'none',
+                  background: 'transparent',
+                  color: ENCORE.textPrimary,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
+              >
+                <Ionicons name="heart-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Collections &amp; Saved</div>
+              </button>
+
+              <button
+                type="button"
                 role="menuitemcheckbox"
                 aria-checked={comfortView}
                 data-testid="profile-menu-comfort-view"
@@ -329,7 +356,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                   borderRadius: 4,
                   border: 'none',
                   background: 'transparent',
-                  color: comfortView ? '#348888' : ENCORE.textPrimary,
+                  color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
@@ -337,9 +364,9 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="reader-outline" size={17} color={comfortView ? '#348888' : ENCORE.textSecondary} aria-hidden={true} />
+                <Ionicons name="reader-outline" size={17} color={comfortView ? ENCORE.textPrimary : ENCORE.textSecondary} aria-hidden={true} />
                 <div style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>Comfort View</div>
-                <span style={{ fontSize: 11, color: comfortView ? '#348888' : ENCORE.textSecondary }}>
+                <span style={{ fontSize: 11, color: comfortView ? ENCORE.textPrimary : ENCORE.textSecondary, fontWeight: comfortView ? 700 : 400 }}>
                   {comfortView ? 'On' : 'Off'}
                 </span>
               </button>
@@ -432,6 +459,33 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
               <button
                 type="button"
                 role="menuitem"
+                data-testid="profile-menu-collections"
+                onClick={() => {
+                  onClose();
+                  onNavigate?.('/saved');
+                }}
+                className="encore-sidebar-row"
+                style={{
+                  width: '100%',
+                  padding: '8px 12px',
+                  borderRadius: 4,
+                  border: 'none',
+                  background: 'transparent',
+                  color: ENCORE.textPrimary,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
+              >
+                <Ionicons name="heart-outline" size={17} color={ENCORE.textSecondary} aria-hidden={true} />
+                <div style={{ fontSize: 13, fontWeight: 600 }}>Collections &amp; Saved</div>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
                 onClick={() => {
                   onClose();
                   onNavigate?.('/recap');
@@ -502,7 +556,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                   borderRadius: 4,
                   border: 'none',
                   background: 'transparent',
-                  color: comfortView ? '#348888' : ENCORE.textPrimary,
+                  color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
@@ -510,9 +564,9 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons name="reader-outline" size={17} color={comfortView ? '#348888' : ENCORE.textSecondary} aria-hidden={true} />
+                <Ionicons name="reader-outline" size={17} color={comfortView ? ENCORE.textPrimary : ENCORE.textSecondary} aria-hidden={true} />
                 <div style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>Comfort View</div>
-                <span style={{ fontSize: 11, color: comfortView ? '#348888' : ENCORE.textSecondary }}>
+                <span style={{ fontSize: 11, color: comfortView ? ENCORE.textPrimary : ENCORE.textSecondary, fontWeight: comfortView ? 700 : 400 }}>
                   {comfortView ? 'On' : 'Off'}
                 </span>
               </button>

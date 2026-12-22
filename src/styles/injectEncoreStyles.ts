@@ -534,11 +534,52 @@ ${renderPaletteVars('light')}
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
+    /* Apple-fluid compositor-only screen & sheet transitions (iOS cubic-bezier(0.32, 0.72, 0, 1)) */
+    @keyframes taffarusScreenEnter {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    @keyframes taffarusScreenPush {
+      from {
+        opacity: 0;
+        transform: translate3d(18px, 0, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    .taffarus-screen-enter {
+      animation: taffarusScreenEnter 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+      will-change: transform, opacity;
+    }
+    @media (max-width: 767px) {
+      .taffarus-screen-enter {
+        animation: taffarusScreenPush 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
+      }
+    }
+    .taffarus-nav-icon-btn {
+      transition: transform 160ms cubic-bezier(0.32, 0.72, 0, 1), opacity 160ms ease, color 160ms ease;
+    }
+    .taffarus-nav-icon-btn:active {
+      transform: scale(0.88);
+    }
     .taffarus-shimmer,
     .encore-skeleton {
       background: var(--taffarus-shimmer-a);
     }
     @media (prefers-reduced-motion: reduce) {
+      .taffarus-screen-enter,
+      .taffarus-nav-icon-btn {
+        animation: none !important;
+        transition: none !important;
+      }
       .encore-card,
       .encore-row,
       .encore-track-row {

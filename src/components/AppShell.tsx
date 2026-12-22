@@ -2339,7 +2339,13 @@ const AppShellInner: React.FC = () => {
                     </div>
                   }
                 >
-                  {renderMainRoute()}
+                  <div
+                    key={`${router.route.name}:${router.path}`}
+                    className="taffarus-screen-enter"
+                    style={{ width: '100%', minHeight: '100%' }}
+                  >
+                    {renderMainRoute()}
+                  </div>
                 </React.Suspense>
                 {router.route.name !== 'book' &&
                 router.route.name !== 'tadabbur' ? (
@@ -2453,7 +2459,7 @@ const AppShellInner: React.FC = () => {
           />
         ) : null}
 
-        {/* Mobile Bottom Tab Bar (Home | Explore | Clips | Tadabbur | Social | Library — hidden when keyboard opens or full-screen reader hides chrome) */}
+        {/* Mobile Bottom Navigation Bar — Transparent background, icon-only, 5 evenly spaced icons (Clips centered; Collections inside Profile menu) */}
         {!isDesktop && !keyboardOpen && !effectiveHideGlobalTopBar ? (
           <nav
             aria-label="Primary navigation"
@@ -2463,14 +2469,19 @@ const AppShellInner: React.FC = () => {
               left: 0,
               right: 0,
               bottom: 0,
-              height: 'calc(60px + var(--sab))',
+              height: 'calc(58px + var(--sab))',
               paddingBottom: 'var(--sab)',
-              backgroundColor: LAWAIH_TOKENS.bgSidebar,
+              paddingLeft: 'max(8px, env(safe-area-inset-left))',
+              paddingRight: 'max(8px, env(safe-area-inset-right))',
+              background: 'transparent',
+              backgroundColor: 'transparent',
               borderTop: 'none',
+              boxShadow: 'none',
               display: 'grid',
-              gridTemplateColumns: 'repeat(6, 1fr)',
+              gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
               alignItems: 'center',
               zIndex: Z_INDEX.PLAYER_BAR,
+              pointerEvents: 'none',
             }}
           >
             {(
@@ -2480,47 +2491,48 @@ const AppShellInner: React.FC = () => {
                   label: 'Home',
                   path: webPlayerHome,
                   icon: 'home' as SolarIconName,
-                },
-                {
-                  key: 'explore',
-                  label: 'Explore',
-                  path: '/explore',
-                  icon: 'compass' as SolarIconName,
-                },
-                {
-                  key: 'lamhat',
-                  label: 'Clips',
-                  path: '/clips',
-                  icon: 'play-circle' as SolarIconName,
+                  isCenter: false,
                 },
                 {
                   key: 'tadabbur',
                   label: 'Tadabbur',
                   path: '/tadabbur',
                   icon: 'book' as SolarIconName,
+                  isCenter: false,
+                },
+                {
+                  key: 'lamhat',
+                  label: 'Clips',
+                  path: '/clips',
+                  icon: 'play-circle' as SolarIconName,
+                  isCenter: true,
+                },
+                {
+                  key: 'explore',
+                  label: 'Explore',
+                  path: '/explore',
+                  icon: 'compass' as SolarIconName,
+                  isCenter: false,
                 },
                 {
                   key: 'social',
-                  label: 'Social',
+                  label: 'Social Corner',
                   path: '/social-corner',
                   icon: 'gallery' as SolarIconName,
-                },
-                {
-                  key: 'library',
-                  label: 'Saved',
-                  path: '/saved',
-                  icon: 'heart' as SolarIconName,
+                  isCenter: false,
                 },
               ] as const
             ).map((tab) => {
               const active = mobileTabActive(tab.key);
+              const iconSize = tab.isCenter ? 28 : 23;
               return (
                 <button
                   key={tab.key}
                   type="button"
-                  aria-label={tab.key === 'social' ? shellLabel(shellLanguage, 'Social Corner') : undefined}
-                  title={tab.key === 'social' ? shellLabel(shellLanguage, 'Social Corner') : undefined}
+                  aria-label={shellLabel(shellLanguage, tab.label)}
+                  title={shellLabel(shellLanguage, tab.label)}
                   aria-current={active ? 'page' : undefined}
+                  className="taffarus-nav-icon-btn"
                   onMouseEnter={() => {
                     if (tab.key === 'lamhat') import('./LamhatPlayer').catch(() => {});
                   }}
@@ -2529,39 +2541,27 @@ const AppShellInner: React.FC = () => {
                   }}
                   onClick={() => router.navigate(tab.path)}
                   style={{
-                    height: 60,
+                    height: 54,
+                    width: '100%',
                     minWidth: 0,
-                    padding: '0 2px',
+                    padding: 0,
                     background: 'transparent',
                     border: 'none',
                     display: 'flex',
-                    flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: 3,
                     cursor: 'pointer',
-                    color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
-                    transition: `color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
+                    pointerEvents: 'auto',
+                    color: active ? ENCORE.textHeading : ENCORE.textSecondary,
+                    opacity: active ? 1 : 0.78,
                   }}
                 >
                   <SolarIcon
                     name={tab.icon}
                     weight={active ? 'BoldDuotone' : 'LineDuotone'}
-                    size={21}
-                    color={active ? ENCORE.textPrimary : ENCORE.textSecondary}
+                    size={iconSize}
+                    color="currentColor"
                   />
-                  <span
-                    style={{
-                      fontSize: 11.5,
-                      fontWeight: active ? 600 : 500,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      maxWidth: '100%',
-                    }}
-                  >
-                    {shellLabel(shellLanguage, tab.label)}
-                  </span>
                 </button>
               );
             })}
