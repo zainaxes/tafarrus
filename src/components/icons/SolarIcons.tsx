@@ -184,6 +184,60 @@ import { LockKeyholeIcon as LockBold } from '@solar-icons/react/bold-duotone/loc
 import { LockKeyholeIcon as LockLine } from '@solar-icons/react/line-duotone/lock-keyhole';
 import { MusicLibrary2Icon as MusicLibraryBold } from '@solar-icons/react/bold-duotone/music-library-2';
 import { MusicLibrary2Icon as MusicLibraryLine } from '@solar-icons/react/line-duotone/music-library-2';
+import { CheckIcon as CheckLine } from '@solar-icons/react/line-duotone/check';
+import { CheckReadIcon as CheckReadLine } from '@solar-icons/react/line-duotone/check-read';
+import { SparklesIcon as SparklesBold } from '@solar-icons/react/bold-duotone/sparkles';
+import { SparklesIcon as SparklesLine } from '@solar-icons/react/line-duotone/sparkles';
+import { WiFiOffIcon as WifiOffLine } from '@solar-icons/react/line-duotone/wi-fi-off';
+import { CameraIcon as CameraBold } from '@solar-icons/react/bold-duotone/camera';
+import { CameraIcon as CameraLine } from '@solar-icons/react/line-duotone/camera';
+import { CameraOffIcon as CameraOffLine } from '@solar-icons/react/line-duotone/camera-off';
+import { FlashlightIcon as FlashlightBold } from '@solar-icons/react/bold-duotone/flashlight';
+import { FlashlightIcon as FlashlightLine } from '@solar-icons/react/line-duotone/flashlight';
+import { FlashlightOffIcon as FlashlightOffLine } from '@solar-icons/react/line-duotone/flashlight-off';
+import { DangerTriangleIcon as DangerTriBold } from '@solar-icons/react/bold-duotone/danger-triangle';
+import { DangerTriangleIcon as DangerTriLine } from '@solar-icons/react/line-duotone/danger-triangle';
+import { ShieldWarningIcon as ShieldWarnBold } from '@solar-icons/react/bold-duotone/shield-warning';
+import { ShieldWarningIcon as ShieldWarnLine } from '@solar-icons/react/line-duotone/shield-warning';
+import { Buildings2Icon as BuildingsBold } from '@solar-icons/react/bold-duotone/buildings-2';
+import { Buildings2Icon as BuildingsLine } from '@solar-icons/react/line-duotone/buildings-2';
+import { CloudCrossIcon as CloudCrossLine } from '@solar-icons/react/line-duotone/cloud-cross';
+import { FileTextIcon as FileTextBold } from '@solar-icons/react/bold-duotone/file-text';
+import { FileTextIcon as FileTextLine } from '@solar-icons/react/line-duotone/file-text';
+import { FileBracesIcon as FileJsonLine } from '@solar-icons/react/line-duotone/file-braces';
+import { HashtagIcon as HashtagLine } from '@solar-icons/react/line-duotone/hashtag';
+import { MinusIcon as MinusLine } from '@solar-icons/react/line-duotone/minus';
+import { MinusCircleIcon as MinusCircleBold } from '@solar-icons/react/bold-duotone/minus-circle';
+import { MinusCircleIcon as MinusCircleLine } from '@solar-icons/react/line-duotone/minus-circle';
+import { MenuDotsIcon as MenuDotsLine } from '@solar-icons/react/line-duotone/menu-dots';
+import { ContrastIcon as ContrastLine } from '@solar-icons/react/line-duotone/contrast';
+import { ArrowRightIcon as ArrowRightDirLine } from '@solar-icons/react/line-duotone/arrow-right';
+import { TranslationIcon as TranslationLine } from '@solar-icons/react/line-duotone/translation';
+import { CarIcon as CarBold } from '@solar-icons/react/bold-duotone/car';
+import { CarIcon as CarLine } from '@solar-icons/react/line-duotone/car';
+import { CpuIcon as CpuBold } from '@solar-icons/react/bold-duotone/cpu';
+import { CpuIcon as CpuLine } from '@solar-icons/react/line-duotone/cpu';
+import { FlagIcon as FlagBold } from '@solar-icons/react/bold-duotone/flag';
+import { FlagIcon as FlagLine } from '@solar-icons/react/line-duotone/flag';
+import { CodeIcon as CodeLine } from '@solar-icons/react/line-duotone/code';
+import { SmartphoneIcon as SmartphoneLine } from '@solar-icons/react/line-duotone/smartphone';
+import { LaptopIcon as LaptopLine } from '@solar-icons/react/line-duotone/laptop';
+import { LetterIcon as MailBold } from '@solar-icons/react/bold-duotone/letter';
+import { LetterIcon as MailLine } from '@solar-icons/react/line-duotone/letter';
+import { TransferHorizontalIcon as SwapHLine } from '@solar-icons/react/line-duotone/transfer-horizontal';
+import { TransferVerticalIcon as SwapVLine } from '@solar-icons/react/line-duotone/transfer-vertical';
+import { TargetIcon as TargetLine } from '@solar-icons/react/line-duotone/target';
+import { UndoLeftRoundIcon as UndoLine } from '@solar-icons/react/line-duotone/undo-left-round';
+import { SliderHorizontalIcon as SliderHLine } from '@solar-icons/react/line-duotone/slider-horizontal';
+import { SendSquareIcon as SendBold } from '@solar-icons/react/bold-duotone/send-square';
+import { SendSquareIcon as SendLine } from '@solar-icons/react/line-duotone/send-square';
+import { UploadMinimalisticIcon as UploadLine } from '@solar-icons/react/line-duotone/upload-minimalistic';
+import { KeyboardIcon as KeyboardLine } from '@solar-icons/react/line-duotone/keyboard';
+import { CloseIcon as CloseLine } from '@solar-icons/react/line-duotone/close';
+import { BookMinimalisticIcon as BookOpenBold } from '@solar-icons/react/bold-duotone/book-minimalistic';
+import { BookMinimalisticIcon as BookOpenLine } from '@solar-icons/react/line-duotone/book-minimalistic';
+import { RecordCircleIcon as RecordCircleLine } from '@solar-icons/react/line-duotone/record-circle';
+import { CloseCircleIcon as CloseCircleBold } from '@solar-icons/react/bold-duotone/close-circle';
 
 export type SolarWeight = 'BoldDuotone' | 'LineDuotone';
 
@@ -289,7 +343,47 @@ export type SolarIconName =
   | 'music-library'
   | 'folder'
   | 'folder-add'
-  | 'cloud';
+  | 'cloud'
+  | 'check'
+  | 'check-read'
+  | 'sparkles'
+  | 'wifi-off'
+  | 'camera'
+  | 'camera-off'
+  | 'flashlight'
+  | 'flashlight-off'
+  | 'danger-triangle'
+  | 'shield-warning'
+  | 'buildings'
+  | 'cloud-cross'
+  | 'file-text'
+  | 'file-json'
+  | 'hashtag'
+  | 'minus'
+  | 'minus-circle'
+  | 'more-horizontal'
+  | 'contrast'
+  | 'arrow-right'
+  | 'translation'
+  | 'car'
+  | 'cpu'
+  | 'flag'
+  | 'code'
+  | 'smartphone'
+  | 'laptop'
+  | 'mail'
+  | 'swap-horizontal'
+  | 'swap-vertical'
+  | 'target'
+  | 'undo'
+  | 'slider-horizontal'
+  | 'send'
+  | 'upload'
+  | 'keyboard'
+  | 'x'
+  | 'book-open'
+  | 'record-circle'
+  | 'close-circle';
 
 type SvgIconComponent = React.ComponentType<React.SVGProps<SVGSVGElement> & { size?: number | string; color?: string }>;
 
@@ -396,6 +490,46 @@ const ICONS: Record<SolarIconName, { BoldDuotone: SvgIconComponent; LineDuotone:
   folder: { BoldDuotone: FolderBold, LineDuotone: FolderLine },
   'folder-add': { BoldDuotone: AddFolderBold, LineDuotone: AddFolderLine },
   cloud: { BoldDuotone: CloudBold, LineDuotone: CloudLine },
+  check: { BoldDuotone: CheckLine, LineDuotone: CheckLine },
+  'check-read': { BoldDuotone: CheckReadLine, LineDuotone: CheckReadLine },
+  sparkles: { BoldDuotone: SparklesBold, LineDuotone: SparklesLine },
+  'wifi-off': { BoldDuotone: WifiOffLine, LineDuotone: WifiOffLine },
+  camera: { BoldDuotone: CameraBold, LineDuotone: CameraLine },
+  'camera-off': { BoldDuotone: CameraOffLine, LineDuotone: CameraOffLine },
+  flashlight: { BoldDuotone: FlashlightBold, LineDuotone: FlashlightLine },
+  'flashlight-off': { BoldDuotone: FlashlightOffLine, LineDuotone: FlashlightOffLine },
+  'danger-triangle': { BoldDuotone: DangerTriBold, LineDuotone: DangerTriLine },
+  'shield-warning': { BoldDuotone: ShieldWarnBold, LineDuotone: ShieldWarnLine },
+  buildings: { BoldDuotone: BuildingsBold, LineDuotone: BuildingsLine },
+  'cloud-cross': { BoldDuotone: CloudCrossLine, LineDuotone: CloudCrossLine },
+  'file-text': { BoldDuotone: FileTextBold, LineDuotone: FileTextLine },
+  'file-json': { BoldDuotone: FileJsonLine, LineDuotone: FileJsonLine },
+  hashtag: { BoldDuotone: HashtagLine, LineDuotone: HashtagLine },
+  minus: { BoldDuotone: MinusLine, LineDuotone: MinusLine },
+  'minus-circle': { BoldDuotone: MinusCircleBold, LineDuotone: MinusCircleLine },
+  'more-horizontal': { BoldDuotone: MenuDotsLine, LineDuotone: MenuDotsLine },
+  contrast: { BoldDuotone: ContrastLine, LineDuotone: ContrastLine },
+  'arrow-right': { BoldDuotone: ArrowRightDirLine, LineDuotone: ArrowRightDirLine },
+  translation: { BoldDuotone: TranslationLine, LineDuotone: TranslationLine },
+  car: { BoldDuotone: CarBold, LineDuotone: CarLine },
+  cpu: { BoldDuotone: CpuBold, LineDuotone: CpuLine },
+  flag: { BoldDuotone: FlagBold, LineDuotone: FlagLine },
+  code: { BoldDuotone: CodeLine, LineDuotone: CodeLine },
+  smartphone: { BoldDuotone: SmartphoneLine, LineDuotone: SmartphoneLine },
+  laptop: { BoldDuotone: LaptopLine, LineDuotone: LaptopLine },
+  mail: { BoldDuotone: MailBold, LineDuotone: MailLine },
+  'swap-horizontal': { BoldDuotone: SwapHLine, LineDuotone: SwapHLine },
+  'swap-vertical': { BoldDuotone: SwapVLine, LineDuotone: SwapVLine },
+  target: { BoldDuotone: TargetLine, LineDuotone: TargetLine },
+  undo: { BoldDuotone: UndoLine, LineDuotone: UndoLine },
+  'slider-horizontal': { BoldDuotone: SliderHLine, LineDuotone: SliderHLine },
+  send: { BoldDuotone: SendBold, LineDuotone: SendLine },
+  upload: { BoldDuotone: UploadLine, LineDuotone: UploadLine },
+  keyboard: { BoldDuotone: KeyboardLine, LineDuotone: KeyboardLine },
+  x: { BoldDuotone: CloseLine, LineDuotone: CloseLine },
+  'book-open': { BoldDuotone: BookOpenBold, LineDuotone: BookOpenLine },
+  'record-circle': { BoldDuotone: RecordCircleLine, LineDuotone: RecordCircleLine },
+  'close-circle': { BoldDuotone: CloseCircleBold, LineDuotone: CloseCircleLine },
 };
 
 export interface SolarIconProps {

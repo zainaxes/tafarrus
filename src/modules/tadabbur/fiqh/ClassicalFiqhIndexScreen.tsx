@@ -296,7 +296,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                       width: '100%',
                       padding: 16,
                       borderRadius: 12,
-                      border: '1px solid var(--paper-border-secondary)',
+                      border: 'none',
                       backgroundColor: 'var(--paper-surface)',
                       color: 'var(--paper-ink)',
                       cursor: 'pointer',

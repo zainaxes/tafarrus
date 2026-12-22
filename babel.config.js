@@ -1,11 +1,15 @@
 module.exports = function (api) {
-  api.cache(true);
+  const platform = api.caller((caller) => (caller ? caller.platform : undefined));
+  api.cache.using(() => platform || 'unknown');
+
+  const plugins = [];
+  if (platform !== 'web') {
+    plugins.push('./scripts/babel-plugin-lucide-direct');
+  }
+  plugins.push('react-native-reanimated/plugin');
 
   return {
     presets: ['babel-preset-expo'],
-    plugins: [
-      './scripts/babel-plugin-lucide-direct',
-      'react-native-reanimated/plugin',
-    ]
+    plugins,
   };
 };

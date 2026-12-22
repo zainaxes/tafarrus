@@ -267,7 +267,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                 padding: '12px 16px',
                 borderRadius: 12,
                 backgroundColor: 'var(--paper-surface)',
-                border: '1px solid rgba(52, 136, 136, 0.3)',
+                border: 'none',
                 color: 'var(--paper-ink)',
                 cursor: 'pointer',
                 textAlign: 'start',
@@ -275,14 +275,14 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
               }}
             >
               <div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: '#348888', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                   {dict.continueReading}
                 </div>
                 <div style={{ fontSize: 14, fontWeight: 600, marginTop: 2 }}>
                   {activePosition.title}{activePosition.subtitle ? ` · ${activePosition.subtitle}` : ''}
                 </div>
               </div>
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#348888' }}>→</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--paper-ink)' }}>→</span>
             </button>
           ) : null}
 
@@ -383,7 +383,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                     style={{
                       padding: '14px 16px',
                       borderRadius: 12,
-                      border: '1px solid rgba(255,255,255,0.08)',
+                      border: 'none',
                       backgroundColor: 'var(--taffarus-bg-editorial, var(--paper-surface))',
                       color: 'var(--taffarus-text-primary, var(--paper-ink))',
                       cursor: 'pointer',

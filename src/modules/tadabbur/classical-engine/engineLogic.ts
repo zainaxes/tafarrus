@@ -40,19 +40,19 @@ export const READER_PAPER_THEMES: readonly ReaderPaperTheme[] = Object.freeze([
 
 export const READER_THEME_TOKENS: Readonly<Record<ReaderPaperTheme, ReaderThemeTokens>> =
   Object.freeze({
-    // 1. Classic Paper (Light): crisp Mushaf paper, deep ink, subtle teal ruled lines
+    // 1. Classic Paper (Light): strict monochrome grayscale matching Taffarus light shell
     ivory: Object.freeze({
       id: 'ivory',
-      bg: '#FAF8F2',
-      surface: '#F2EFE6',
+      bg: '#F5F5F5',
+      surface: '#EBEBEB',
       surfaceElevated: '#FFFFFF',
-      ink: '#141414',
-      inkMuted: '#4A4640',
-      borderPrimary: '#2E7D6B',
-      borderSecondary: '#5A9A8B',
-      accent: '#2E7D6B',
-      highlight: 'rgba(46, 125, 107, 0.13)',
-      swatchRing: '#2E7D6B',
+      ink: '#121212',
+      inkMuted: '#525252',
+      borderPrimary: '#D4D4D4',
+      borderSecondary: 'rgba(0, 0, 0, 0.08)',
+      accent: '#121212',
+      highlight: 'rgba(0, 0, 0, 0.06)',
+      swatchRing: '#121212',
     }),
     // 3. Night Monochrome (Dark): stark #0A0A0A canvas, #F0F0F0 ink, #262626 ruled lines
     dark: Object.freeze({
@@ -102,7 +102,7 @@ export function buildReaderThemeCssVars(
   const t = READER_THEME_TOKENS[theme];
   const ruleColor =
     theme === 'ivory'
-      ? 'rgba(46, 125, 107, 0.24)'
+      ? 'rgba(0, 0, 0, 0.12)'
       : theme === 'sepia'
       ? 'rgba(111, 84, 52, 0.22)'
       : '#262626';

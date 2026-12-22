@@ -31,12 +31,12 @@ import type { ClassicalIndexEntry, ClassicalReaderItem } from '../modules/tadabb
 describe('Phase 3: Paper Theme Registry & CSS Custom Properties', () => {
   it('exposes exact ivory, dark, and sepia classical paper palettes', () => {
     assert.deepEqual([...READER_PAPER_THEMES], ['ivory', 'dark', 'sepia']);
-    assert.equal(READER_THEME_TOKENS.ivory.bg, '#F7F3E9');
-    assert.equal(READER_THEME_TOKENS.ivory.ink, '#1B1917');
-    assert.equal(READER_THEME_TOKENS.dark.bg, '#0F0F10');
-    assert.equal(READER_THEME_TOKENS.dark.borderPrimary, '#85858C');
-    assert.equal(READER_THEME_TOKENS.sepia.bg, '#EFE5D2');
-    assert.equal(READER_THEME_TOKENS.sepia.borderPrimary, '#7A6343');
+    assert.equal(READER_THEME_TOKENS.ivory.bg, '#F5F5F5');
+    assert.equal(READER_THEME_TOKENS.ivory.ink, '#121212');
+    assert.equal(READER_THEME_TOKENS.dark.bg, '#0A0A0A');
+    assert.equal(READER_THEME_TOKENS.dark.borderPrimary, '#3A3A3A');
+    assert.equal(READER_THEME_TOKENS.sepia.bg, '#F4ECD8');
+    assert.equal(READER_THEME_TOKENS.sepia.borderPrimary, '#8C7456');
 
     assert.equal(isValidReaderPaperTheme('ivory'), true);
     assert.equal(isValidReaderPaperTheme('dark'), true);
@@ -49,10 +49,10 @@ describe('Phase 3: Paper Theme Registry & CSS Custom Properties', () => {
       assert.notEqual(css['--paper-accent'], css['--paper-on-accent']);
     }
     const vars = buildReaderThemeCssVars('ivory');
-    assert.equal(vars['--paper-bg'], '#F7F3E9');
-    assert.equal(vars['--paper-ink'], '#1B1917');
-    assert.equal(vars['--paper-border-primary'], '#514F49');
-    assert.equal(vars['--paper-highlight'], 'rgba(27, 25, 23, 0.10)');
+    assert.equal(vars['--paper-bg'], '#F5F5F5');
+    assert.equal(vars['--paper-ink'], '#121212');
+    assert.equal(vars['--paper-border-primary'], '#D4D4D4');
+    assert.equal(vars['--paper-highlight'], 'rgba(0, 0, 0, 0.06)');
   });
 });
 

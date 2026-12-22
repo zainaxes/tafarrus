@@ -620,9 +620,45 @@ const normalizedExisting = Array.isArray(existingBlockList)
     ? [existingBlockList]
     : [];
 
+const VECTOR_ICON_ADAPTER_WEB = path.resolve(
+  __dirname,
+  'src/components/icons/VectorIconAdapter.web.tsx'
+);
+const LUCIDE_SOLAR_COMPAT_WEB = path.resolve(
+  __dirname,
+  'src/components/icons/LucideSolarCompat.tsx'
+);
+const ICONS_DIR_NORM = path
+  .resolve(__dirname, 'src/components/icons')
+  .replace(/\\/g, '/')
+  .toLowerCase();
+const previousResolveRequest = config.resolver?.resolveRequest;
+
 config.resolver = {
   ...config.resolver,
   blockList: [...normalizedExisting, ...extraBlockList],
+  resolveRequest: (context, moduleName, platform) => {
+    if (platform === 'web') {
+      const origin = (context.originModulePath || '').replace(/\\/g, '/').toLowerCase();
+      if (!origin.startsWith(ICONS_DIR_NORM)) {
+        if (
+          moduleName === '@expo/vector-icons' ||
+          /^@expo\/vector-icons\/(Ionicons|Feather|FontAwesome|MaterialIcons|MaterialCommunityIcons|Entypo)$/.test(
+            moduleName
+          )
+        ) {
+          return { type: 'sourceFile', filePath: VECTOR_ICON_ADAPTER_WEB };
+        }
+        if (moduleName === 'lucide-react') {
+          return { type: 'sourceFile', filePath: LUCIDE_SOLAR_COMPAT_WEB };
+        }
+      }
+    }
+    if (typeof previousResolveRequest === 'function') {
+      return previousResolveRequest(context, moduleName, platform);
+    }
+    return context.resolveRequest(context, moduleName, platform);
+  },
 };
 
 module.exports = config;

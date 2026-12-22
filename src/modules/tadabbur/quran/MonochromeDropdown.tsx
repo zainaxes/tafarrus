@@ -101,7 +101,7 @@ export const MonochromeDropdown: React.FC<MonochromeDropdownProps> = ({
                 <span dir="auto" lang={opt.lang} style={{ lineHeight: opt.lang === 'ur' ? 2.1 : 1.4 }}>
                   {opt.label}
                 </span>
-                {isSel ? <Check size={14} color="#348888" aria-hidden="true" style={{ flexShrink: 0 }} /> : null}
+                {isSel ? <Check size={14} color="currentColor" aria-hidden="true" style={{ flexShrink: 0 }} /> : null}
               </button>
             );
           })}
