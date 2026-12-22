@@ -8,7 +8,16 @@
  */
 
 import { archiveEntry } from '../../shared/archiveEntries.js';
-import { categoryCopy, displayBookTitle, displayRecordingTitle, isDirectoryProfile } from '../../shared/catalogPresentation.js';
+import {
+  categoryCopy,
+  cleanRecordingDisplay,
+  displayBookTitle,
+  displayRecordingTitle,
+  groupBooksBySeries,
+  isArchiveSourceLabel,
+  isDirectoryProfile,
+  isRawArchiveFilenameTitle,
+} from '../../shared/catalogPresentation.js';
 import { installTitle, installSummary } from '../../shared/installOptions.js';
 import {
   buildKnowledgeRouteSeo,
@@ -23,6 +32,9 @@ const DEFAULT_SUPABASE_ANON_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5uZnppaXpmd3lpY3FmZGRja3lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTg2MDcsImV4cCI6MjExMTk3NDYwN30.TULRK4Z_kQVaKJEQ-15wSEK8pKHiDcK0mrNSUBT2brg';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const HOME_HERO_LEAD =
+  'Read the Quran with Kanz-ul-Iman, listen to bayans and naats, and search classical Islamic books — free and ad-free.';
 
 export const CANONICAL_DESCRIPTION =
   'Read the Quran with Kanz-ul-Iman, listen to Urdu bayans and naats, or find a passage in a book. Zain Ul Abidin founded Taffarus in Layyah, Pakistan, in 2026 under ZainAxes.';
@@ -41,6 +53,9 @@ export const SITELINK_TARGETS = [
 
 const MAIN_WRAPPER_STYLE =
   'max-width:920px;margin:0 auto;padding:24px;height:100%;overflow-y:auto;box-sizing:border-box;color:#E5E5E7;background:#0A0B0C;font-family:system-ui,sans-serif;line-height:1.6';
+
+const SSR_LINK_STYLE =
+  '<style>#root>main a,#root>main a:visited{color:inherit;text-decoration:underline;text-underline-offset:2px}</style>';
 
 export function escapeHtml(str = '') {
   return String(str || '')
@@ -82,8 +97,9 @@ function publicMediaUrl(...sources) {
   return undefined;
 }
 
-function formatReadableTitle(rawTitle) {
-  const s = displayRecordingTitle(cleanText(rawTitle));
+function formatReadableTitle(rawTitle, reciterName) {
+  const { title } = cleanRecordingDisplay(cleanText(rawTitle), reciterName);
+  const s = title === 'Untitled' ? displayRecordingTitle(cleanText(rawTitle)) : title;
   if (!s) return '';
   if (!s.includes(' ') && /-/.test(s)) {
     return s
@@ -93,6 +109,33 @@ function formatReadableTitle(rawTitle) {
       .join(' ');
   }
   return s;
+}
+
+function formatTrackSsrItem(t, { includeCategory = false, includeSpeaker = true } = {}) {
+  const { title, part } = cleanRecordingDisplay(cleanText(t.title), t.reciter_name);
+  const displayTitle = formatReadableTitle(title || t.title, t.reciter_name);
+  const duration = t.duration_sec ? formatHumanDuration(t.duration_sec) : '';
+  const metaParts = [
+    part || '',
+    includeCategory && t.category_name ? cleanText(t.category_name) : '',
+    duration || '',
+  ].filter(Boolean);
+  const speaker = includeSpeaker && t.reciter_name ? ` — ${escapeHtml(t.reciter_name)}` : '';
+  const suffix = metaParts.length > 0 ? ` · ${escapeHtml(metaParts.join(' · '))}` : '';
+  return `<li><a href="/track/${encodeURIComponent(t.id)}">${escapeHtml(displayTitle)}</a>${speaker}${suffix}</li>`;
+}
+
+function formatBookSeriesSsrItem(b, { showLanguage = false } = {}) {
+  const title = b.seriesTitle || displayBookTitle(b.title);
+  const rawAuthor = cleanText(b.displayAuthor ?? b.author_name);
+  const author = rawAuthor && !isArchiveSourceLabel(rawAuthor) ? rawAuthor : '';
+  const metaParts = [
+    b.editionCount > 1 ? `${b.editionCount} volumes` : '',
+    showLanguage && b.language ? cleanText(b.language) : '',
+  ].filter(Boolean);
+  return `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(title)}</a>${
+    author ? ` — ${escapeHtml(author)}` : ''
+  }${metaParts.length > 0 ? ` (${escapeHtml(metaParts.join(' · '))})` : ''}</li>`;
 }
 
 function pickValidImage(url, fallbackUrl) {
@@ -572,7 +615,7 @@ export function injectSeoHtml(html, seo) {
   }
 
   if (seo.bodyHtml) {
-    out = out.replace(/<div\s+id=["']root["']\s*><\/div>/i, `<div id="root">${seo.bodyHtml}</div>`);
+    out = out.replace(/<div\s+id=["']root["']\s*><\/div>/i, `<div id="root">${SSR_LINK_STYLE}${seo.bodyHtml}</div>`);
   }
 
   return out;
@@ -755,20 +798,20 @@ export async function buildRouteSeo(url, env, ctx = null) {
   // 1) HOMEPAGE: / (and aliases /listen, /player canonicalized to /)
   if (pathname === '/' || pathname === '/listen' || pathname === '/player') {
     const data = await getCachedPayload(
-      'home-seo-v4',
+      'home-seo-v5',
       async () => {
         const [tracksRes, recitersRes, booksRes] = await Promise.all([
           fetchSupabase(
             env,
-            'public_verified_tracks?select=id,title,category_slug,reciter_name&is_live_stream=is.false&order=is_featured.desc,created_at.desc&limit=15'
+            'public_verified_tracks?select=id,title,category_slug,reciter_name,duration_sec&is_live_stream=is.false&order=is_featured.desc,created_at.desc&limit=24'
           ),
           fetchSupabase(
             env,
-            'public_verified_reciters?select=slug,name,monthly_listeners&order=monthly_listeners.desc.nullslast&limit=25'
+            'public_verified_reciters?select=slug,name,monthly_listeners&order=monthly_listeners.desc.nullslast&limit=35'
           ),
           fetchSupabase(
             env,
-            'public_verified_books?select=id,title,author_name,language&order=is_featured.desc,created_at.desc&limit=12'
+            'public_verified_books?select=id,title,author_name,language,cover_url&order=is_featured.desc,created_at.desc&limit=40'
           ),
         ]);
         return {
@@ -782,12 +825,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
     );
 
     const trackLinks = (data?.tracks || [])
-      .map(
-        (t) =>
-          `<li><a href="/track/${encodeURIComponent(t.id)}">${escapeHtml(formatReadableTitle(t.title))}</a>${
-            t.reciter_name ? ` — ${escapeHtml(t.reciter_name)}` : ''
-          }</li>`
-      )
+      .filter((t) => !isRawArchiveFilenameTitle(t.title))
+      .slice(0, 15)
+      .map((t) => formatTrackSsrItem(t))
       .join('');
 
     const scholarLinks = (data?.scholars || [])
@@ -799,13 +839,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
       )
       .join('');
 
-    const bookLinks = (data?.books || [])
-      .map(
-        (b) =>
-          `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(displayBookTitle(b.title))}</a>${
-            b.author_name ? ` — ${escapeHtml(b.author_name)}` : ''
-          }</li>`
-      )
+    const bookLinks = groupBooksBySeries(data?.books || [])
+      .slice(0, 12)
+      .map((b) => formatBookSeriesSsrItem(b))
       .join('');
 
     const knowledgeLinksHtml = await getHomepageKnowledgeLinksHtml(env);
@@ -822,7 +858,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
       bodyHtml: `<main style="${MAIN_WRAPPER_STYLE}">
   ${navHtml}
   <h1>Taffarus — Ad-Free Islamic Audio, Quran &amp; Books</h1>
-  <p>${escapeHtml(CANONICAL_DESCRIPTION)}</p>
+  <p>${escapeHtml(HOME_HERO_LEAD)}</p>
   ${knowledgeLinksHtml}
   ${trackLinks ? `<section><h2>Listen</h2><ul>${trackLinks}</ul></section>` : ''}
   ${scholarLinks ? `<section><h2>Scholars and reciters</h2><ul>${scholarLinks}</ul></section>` : ''}
@@ -1196,20 +1232,11 @@ export async function buildRouteSeo(url, env, ctx = null) {
       : 'Browse the charts or see the latest additions to the library.';
 
     const trackListHtml = (explorePayload?.tracks || [])
-      .map(
-        (t) =>
-          `<li><a href="/track/${encodeURIComponent(t.id)}">${escapeHtml(formatReadableTitle(t.title))}</a>${
-            t.reciter_name ? ` — ${escapeHtml(t.reciter_name)}` : ''
-          }${t.category_name ? ` (${escapeHtml(t.category_name)})` : ''}</li>`
-      )
+      .filter((t) => !isRawArchiveFilenameTitle(t.title))
+      .map((t) => formatTrackSsrItem(t, { includeCategory: true }))
       .join('');
-    const bookListHtml = (explorePayload?.books || [])
-      .map(
-        (b) =>
-          `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(displayBookTitle(b.title))}</a>${
-            b.author_name ? ` — ${escapeHtml(b.author_name)}` : ''
-          }</li>`
-      )
+    const bookListHtml = groupBooksBySeries(explorePayload?.books || [])
+      .map((b) => formatBookSeriesSsrItem(b))
       .join('');
 
     return {
@@ -1337,8 +1364,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
     if (!track) return null;
 
     const canonical = `${SITE_URL}/track/${encodeURIComponent(track.id)}`;
-    const trackTitle = formatReadableTitle(track.title) || 'Islamic Audio Recording';
     const creatorName = cleanText(track.reciter_name) || 'Unknown reciter';
+    const trackMeta = cleanRecordingDisplay(track.title, track.reciter_name);
+    const trackTitle = formatReadableTitle(track.title, track.reciter_name) || 'Islamic Audio Recording';
     const creatorSlug = cleanText(track.reciter_slug);
     const hasCleanCreator = Boolean(creatorSlug && isCleanScholarSlug(creatorSlug));
     const catHub = mapCategoryToCanonicalPath(track.category_slug);
@@ -1372,6 +1400,7 @@ export async function buildRouteSeo(url, env, ctx = null) {
       }</dd>`,
       `<dt>Category</dt><dd><a href="${escapeHtml(catHub.path)}">${escapeHtml(catName)}</a></dd>`,
       albumName ? `<dt>Collection / Series</dt><dd>${escapeHtml(albumName)}</dd>` : '',
+      trackMeta.part ? `<dt>Part</dt><dd>${escapeHtml(trackMeta.part)}</dd>` : '',
       surahNum ? `<dt>Surah Number</dt><dd>Surah ${surahNum}</dd>` : '',
       humanDuration ? `<dt>Duration</dt><dd>${escapeHtml(humanDuration)}</dd>` : '',
       uniqueTags.length > 0 ? `<dt>Topics</dt><dd>${escapeHtml(uniqueTags.join(', '))}</dd>` : '',
@@ -1381,12 +1410,8 @@ export async function buildRouteSeo(url, env, ctx = null) {
       .join('\n      ');
 
     const relatedListHtml = (res?.related || [])
-      .map(
-        (rel) =>
-          `<li><a href="/track/${encodeURIComponent(rel.id)}">${escapeHtml(formatReadableTitle(rel.title))}</a>${
-            rel.reciter_name ? ` — ${escapeHtml(rel.reciter_name)}` : ''
-          }${rel.duration_sec ? ` (${escapeHtml(formatHumanDuration(rel.duration_sec))})` : ''}</li>`
-      )
+      .filter((rel) => !isRawArchiveFilenameTitle(rel.title))
+      .map((rel) => formatTrackSsrItem(rel))
       .join('');
 
     const artistSchema = {
@@ -1790,21 +1815,12 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const description = truncateText(!isGenericBio ? `${bioText} ${summarySentence}` : summarySentence, 158);
 
     const trackListHtml = tracks
-      .map(
-        (t) =>
-          `<li><a href="/track/${encodeURIComponent(t.id)}">${escapeHtml(formatReadableTitle(t.title))}</a>${
-            t.category_name ? ` · ${escapeHtml(t.category_name)}` : ''
-          }${t.duration_sec ? ` (${escapeHtml(formatHumanDuration(t.duration_sec))})` : ''}</li>`
-      )
+      .filter((t) => !isRawArchiveFilenameTitle(t.title))
+      .map((t) => formatTrackSsrItem(t, { includeCategory: true, includeSpeaker: false }))
       .join('');
 
-    const bookListHtml = books
-      .map(
-        (b) =>
-          `<li><a href="/book/${encodeURIComponent(b.id)}">${escapeHtml(displayBookTitle(b.title))}</a>${
-            b.language ? ` · ${escapeHtml(b.language)}` : ''
-          }${b.category ? ` · ${escapeHtml(b.category)}` : ''}</li>`
-      )
+    const bookListHtml = groupBooksBySeries(books)
+      .map((b) => formatBookSeriesSsrItem({ ...b, displayAuthor: '' }, { showLanguage: true }))
       .join('');
 
     const profileFacts = [
@@ -1956,10 +1972,13 @@ export async function buildRouteSeo(url, env, ctx = null) {
 
     const bookTitle = displayBookTitle(b.title) || 'Islamic Book';
     const nativeTitle = cleanText(b.native_title);
-    const authorName = cleanText(b.author_name) || 'Classical Scholar';
+    const rawAuthorName = cleanText(b.author_name);
+    const authorIsArchive = isArchiveSourceLabel(rawAuthorName);
+    const authorName = !authorIsArchive && rawAuthorName ? rawAuthorName : 'Classical Scholar';
+    const archiveSourceLabel = authorIsArchive ? rawAuthorName : '';
     const authorSlug = cleanText(b.author_slug);
     const sourceCredit = b.author_id === '7eb7b51e-0aee-4e95-8ea5-99f053808356' && !authorSlug;
-    const hasCleanAuthorSlug = Boolean(authorSlug && isCleanScholarSlug(authorSlug));
+    const hasCleanAuthorSlug = Boolean(!authorIsArchive && authorSlug && isCleanScholarSlug(authorSlug));
     const authorEra = cleanText(b.author_era);
     const language = cleanText(b.language) || 'Islamic';
     const category = cleanText(b.category) || 'Islamic Books';
@@ -1971,7 +1990,9 @@ export async function buildRouteSeo(url, env, ctx = null) {
     const rawDesc = cleanText(b.description);
 
     const uniqueSummary =
-      `Read or download "${bookTitle}"${nativeTitle && nativeTitle !== bookTitle ? ` (${nativeTitle})` : ''} by ${authorName} in ${language} under ${category}${
+      `Read or download "${bookTitle}"${nativeTitle && nativeTitle !== bookTitle ? ` (${nativeTitle})` : ''}${
+        !authorIsArchive && rawAuthorName ? ` by ${authorName}` : ''
+      } in ${language} under ${category}${
         pageCount ? ` (${pageCount} pages)` : ''
       }${publisher ? `, published by ${publisher}` : ''}.`;
 
@@ -1981,11 +2002,14 @@ export async function buildRouteSeo(url, env, ctx = null) {
       `<dt>Title</dt><dd>${escapeHtml(bookTitle)}</dd>`,
       nativeTitle && nativeTitle !== bookTitle ? `<dt>Original Script Title</dt><dd>${escapeHtml(nativeTitle)}</dd>` : '',
       sourceCredit ? '<dt>Credit source</dt><dd><a href="https://huggingface.co/datasets/ieasybooks-org/waqfeya-library">Waqfeya Library catalogue</a></dd>' : '',
-      `<dt>Author</dt><dd>${
-        hasCleanAuthorSlug
-          ? `<a href="/scholar/${encodeURIComponent(authorSlug)}">${escapeHtml(authorName)}</a>`
-          : escapeHtml(authorName)
-      }</dd>`,
+      archiveSourceLabel ? `<dt>Archive Source</dt><dd>${escapeHtml(archiveSourceLabel)}</dd>` : '',
+      !authorIsArchive
+        ? `<dt>Author</dt><dd>${
+            hasCleanAuthorSlug
+              ? `<a href="/scholar/${encodeURIComponent(authorSlug)}">${escapeHtml(authorName)}</a>`
+              : escapeHtml(authorName)
+          }</dd>`
+        : '',
       authorEra ? `<dt>Scholarly Era</dt><dd>${escapeHtml(authorEra)}</dd>` : '',
       `<dt>Language</dt><dd>${escapeHtml(language)}</dd>`,
       `<dt>Subject / Category</dt><dd>${escapeHtml(category)}</dd>`,
@@ -1997,13 +2021,8 @@ export async function buildRouteSeo(url, env, ctx = null) {
       .filter(Boolean)
       .join('\n      ');
 
-    const relatedHtml = (res?.related || [])
-      .map(
-        (rel) =>
-          `<li><a href="/book/${encodeURIComponent(rel.id)}">${escapeHtml(formatReadableTitle(rel.title))}</a>${
-            rel.author_name ? ` — ${escapeHtml(rel.author_name)}` : ''
-          }${rel.language ? ` (${escapeHtml(rel.language)})` : ''}</li>`
-      )
+    const relatedHtml = groupBooksBySeries(res?.related || [])
+      .map((rel) => formatBookSeriesSsrItem(rel, { showLanguage: true }))
       .join('');
 
     return {
@@ -2143,27 +2162,27 @@ export async function buildRouteSeo(url, env, ctx = null) {
       ctx
     );
 
-    const listHtml = (payload?.items || [])
-      .filter(item => !catInfo.isScholars || isDirectoryProfile(item.name, item.slug))
-      .map((item) => {
-        if (catInfo.isHadithHub) {
-          return `<li><a href="/hadith/${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></li>`;
-        }
-        if (catInfo.isBooks) {
-          return `<li><a href="/book/${encodeURIComponent(item.id)}">${escapeHtml(displayBookTitle(item.title))}</a>${
-            item.author_name ? ` — ${escapeHtml(item.author_name)}` : ''
-          }${item.language ? ` (${escapeHtml(item.language)})` : ''}</li>`;
-        }
-        if (catInfo.isScholars) {
-          return `<li><a href="/scholar/${encodeURIComponent(item.slug)}">${escapeHtml(item.name)}</a>${
-            item.role || item.era ? ` — ${escapeHtml(item.role || item.era)}` : ''
-          }</li>`;
-        }
-        return `<li><a href="/track/${encodeURIComponent(item.id)}">${escapeHtml(formatReadableTitle(item.title))}</a>${
-          item.reciter_name ? ` — ${escapeHtml(item.reciter_name)}` : ''
-        }${item.duration_sec ? ` (${escapeHtml(formatHumanDuration(item.duration_sec))})` : ''}</li>`;
-      })
-      .join('');
+    const rawItems = (payload?.items || []).filter(
+      (item) => !catInfo.isScholars || isDirectoryProfile(item.name, item.slug)
+    );
+    const listHtml = catInfo.isBooks
+      ? groupBooksBySeries(rawItems)
+          .map((item) => formatBookSeriesSsrItem(item, { showLanguage: true }))
+          .join('')
+      : rawItems
+          .filter((item) => catInfo.isHadithHub || catInfo.isScholars || catInfo.isRadios || !isRawArchiveFilenameTitle(item.title))
+          .map((item) => {
+            if (catInfo.isHadithHub) {
+              return `<li><a href="/hadith/${encodeURIComponent(item.id)}">${escapeHtml(item.title)}</a></li>`;
+            }
+            if (catInfo.isScholars) {
+              return `<li><a href="/scholar/${encodeURIComponent(item.slug)}">${escapeHtml(item.name)}</a>${
+                item.role || item.era ? ` — ${escapeHtml(item.role || item.era)}` : ''
+              }</li>`;
+            }
+            return formatTrackSsrItem(item);
+          })
+          .join('');
 
     const creatorsHtml = (payload?.creators || [])
       .map(

@@ -27,6 +27,7 @@ import {
 import { getAllBookProgress } from '../../../services/bookStorage';
 import type { Book, BookProgress } from '../../../types/catalog';
 import { normalizeAuthorName, normalizeBookTitle } from '../../../utils/catalogHygiene';
+import { extractBookVolumeLabel, groupBooksBySeries } from '../../../../shared/catalogPresentation.js';
 import {
   ClassicalBookShell,
   ClassicalBottomPaginationBar,
@@ -116,6 +117,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
   const [loading, setLoading] = useState<boolean>(false);
   const [progressMap, setProgressMap] = useState<Record<string, BookProgress>>({});
   const [subjectMenuOpen, setSubjectMenuOpen] = useState<boolean>(false);
+  const [selectedSeries, setSelectedSeries] = useState<{ title: string; author: string; volumes: Book[] } | null>(null);
   const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
   const subjectMenuRef = useRef<HTMLDivElement | null>(null);
   const catalogRef = useRef(catalog);
@@ -209,24 +211,27 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
       dedupedByCleanTitle.push(book);
     }
 
+    const groupedBooks = groupBooksBySeries(dedupedByCleanTitle);
     const tokens = normalizeBookQueryTokens(query);
-    return dedupedByCleanTitle.filter((book) => {
+    return groupedBooks.filter((seriesBook) => {
       if (subject !== 'All') {
-        const cat = `${book.category || ''}`.toLowerCase();
+        const cat = `${seriesBook.category || ''}`.toLowerCase();
         if (!cat.includes(subject.toLowerCase())) return false;
       }
       if (langFilter !== 'All') {
-        const bookLang = String(book.language || '').trim().toLowerCase();
+        const bookLang = String(seriesBook.language || '').trim().toLowerCase();
         if (!bookLang.includes(langFilter.toLowerCase())) return false;
       }
       if (tokens.length > 0) {
         const hay = [
-          normalizeBookTitle(book.title, ''),
-          book.title,
-          book.native_title || '',
-          book.author?.name || '',
-          book.category || '',
-          book.language || '',
+          seriesBook.seriesTitle || '',
+          normalizeBookTitle(seriesBook.title, ''),
+          seriesBook.title,
+          seriesBook.native_title || '',
+          seriesBook.displayAuthor || seriesBook.author?.name || '',
+          seriesBook.category || '',
+          seriesBook.language || '',
+          ...(seriesBook.volumes || []).map((v: Book) => v.title || ''),
         ]
           .join(' ')
           .toLowerCase()
@@ -235,27 +240,31 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
         if (!tokens.every((t) => hay.includes(t))) return false;
       }
       return true;
-    });
+    }) as Book[];
   }, [remoteBooks, catalog?.books, query, subject, langFilter]);
 
   const wrappedEntries = useMemo<ClassicalIndexEntry<Book>[]>(
     () =>
       displayedBooks.map((book, idx) => {
-        const title = normalizeBookTitle(book.title, 'Sunni Manuscript');
-        const author = normalizeAuthorName(book.author?.name, '');
+        const seriesMeta = book as Book & { seriesTitle?: string; displayAuthor?: string; editionCount?: number; volumes?: Book[] };
+        const title = seriesMeta.seriesTitle || normalizeBookTitle(book.title, 'Sunni Manuscript');
+        const author = normalizeAuthorName(seriesMeta.displayAuthor ?? book.author?.name, '');
+        const editionCount = seriesMeta.editionCount || 1;
         const prog = progressMap[book.id];
         const pageCount = Number(book.page_count || 0);
-        const meta = prog?.lastPage
-          ? `${dict.page} ${formatNumber(prog.lastPage)}`
-          : pageCount > 0 && pageCount !== 100 && pageCount !== 120
-            ? `${formatNumber(pageCount)} ${dict.pages}`
-            : '';
+        const meta = editionCount > 1
+          ? `${formatNumber(editionCount)} vols`
+          : prog?.lastPage
+            ? `${dict.page} ${formatNumber(prog.lastPage)}`
+            : pageCount > 0 && pageCount !== 100 && pageCount !== 120
+              ? `${formatNumber(pageCount)} ${dict.pages}`
+              : '';
         return {
           id: book.id,
           anchorId: `book:${book.id}`,
           number: idx + 1,
           primaryTitle: title,
-          secondaryTitle: [author, book.language].filter(Boolean).join(' · '),
+          secondaryTitle: [author, editionCount > 1 ? `${formatNumber(editionCount)} volumes` : '', book.language].filter(Boolean).join(' · '),
           metaText: meta,
           data: book,
         };
@@ -580,15 +589,26 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
               }}
             >
               {wrappedEntries.map((entry) => {
-                const book = entry.data;
+                const book = entry.data as Book & { seriesTitle?: string; displayAuthor?: string; editionCount?: number; volumes?: Book[] };
                 const targetUrl = resolveBookReaderUrl(book.id, fromTadabburHub);
+                const volumes = Array.isArray(book.volumes) ? book.volumes : [book];
                 return (
                   <button
                     key={entry.id}
                     type="button"
                     className="taffarus-hover-card"
                     data-testid={`books-index-item-${book.id}`}
-                    onClick={() => onOpenBook(book, targetUrl)}
+                    onClick={() => {
+                      if (volumes.length > 1) {
+                        setSelectedSeries({
+                          title: entry.primaryTitle,
+                          author: normalizeAuthorName(book.displayAuthor ?? book.author?.name, ''),
+                          volumes,
+                        });
+                      } else {
+                        onOpenBook(book, targetUrl);
+                      }
+                    }}
                     style={{
                       width: '100%',
                       padding: 10,
@@ -672,6 +692,117 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
           )}
         </div>
       </div>
+
+      {selectedSeries ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedSeries.title}
+          onClick={() => setSelectedSeries(null)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setSelectedSeries(null);
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1200,
+            backgroundColor: 'rgba(0, 0, 0, 0.56)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 420,
+              maxHeight: '76vh',
+              borderRadius: 12,
+              backgroundColor: 'var(--paper-surface)',
+              border: '1px solid var(--paper-border)',
+              color: 'var(--paper-ink)',
+              padding: 16,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+              overflow: 'hidden',
+              fontFamily: UI_CHROME_FONT,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+              <div style={{ minWidth: 0 }}>
+                <div dir="auto" style={{ fontSize: 16, fontWeight: 600, color: 'var(--paper-ink)' }}>
+                  {selectedSeries.title}
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--paper-ink-muted)', marginTop: 2 }}>
+                  {[selectedSeries.author, `${formatNumber(selectedSeries.volumes.length)} volumes`].filter(Boolean).join(' · ')}
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close volumes"
+                onClick={() => setSelectedSeries(null)}
+                style={{
+                  minWidth: 32,
+                  height: 32,
+                  borderRadius: 6,
+                  border: '1px solid var(--paper-border)',
+                  backgroundColor: 'transparent',
+                  color: 'var(--paper-ink)',
+                  cursor: 'pointer',
+                  fontSize: 16,
+                }}
+              >
+                ×
+              </button>
+            </div>
+            <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {selectedSeries.volumes.map((vol) => {
+                const volLabel = extractBookVolumeLabel(vol.title) || normalizeBookTitle(vol.title, 'Edition');
+                const fullLabel = normalizeBookTitle(vol.title, volLabel);
+                const volUrl = resolveBookReaderUrl(vol.id, fromTadabburHub);
+                return (
+                  <button
+                    key={vol.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSeries(null);
+                      onOpenBook(vol, volUrl);
+                    }}
+                    style={{
+                      width: '100%',
+                      minHeight: 44,
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      border: '1px solid var(--paper-border)',
+                      backgroundColor: 'transparent',
+                      color: 'var(--paper-ink)',
+                      textAlign: 'start',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      fontFamily: UI_CHROME_FONT,
+                    }}
+                  >
+                    <span dir="auto" style={{ fontSize: 14, fontWeight: 500, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {volLabel}
+                    </span>
+                    {fullLabel !== volLabel ? (
+                      <span dir="auto" style={{ fontSize: 12, color: 'var(--paper-ink-muted)', flexShrink: 0, maxWidth: '52%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {fullLabel}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </ClassicalBookShell>
   );
 };

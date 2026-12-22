@@ -220,25 +220,18 @@ export async function getHomepageKnowledgeLinksHtml(env) {
   const db = env?.TADABBUR_DB;
   const hubs = await safeD1All(
     db,
-    `SELECT slug, title_en FROM topic_hubs WHERE is_indexable = 1 OR editorial_status = 'reviewed' ORDER BY is_indexable DESC, id ASC LIMIT 8`
+    `SELECT slug, title_en FROM topic_hubs WHERE is_published = 1 ORDER BY id ASC LIMIT 8`
   );
   const featuredHadiths = await safeD1All(
     db,
-    `SELECT book_slug, hadith_number, coalesce(narrative_title_en, book_slug || ' ' || hadith_number) AS title
+    `SELECT book_slug, hadith_number, narrator_en
      FROM hadith_entries
-     WHERE verification_status = 'published' AND (is_featured = 1 OR canonical_role = 'primary')
+     WHERE verification_status = 'published'
      ORDER BY is_featured DESC, hadith_number_int ASC LIMIT 6`
   );
 
-  const topicLinks = (hubs.length > 0
-    ? hubs
-    : [
-        { slug: 'patience-sabr', title_en: 'Patience (Sabr) in Islam' },
-        { slug: 'controlling-anger', title_en: 'Controlling Anger (Ghussa)' },
-        { slug: 'halal-rizq-and-honesty', title_en: 'Halal Rizq & Honest Trade' },
-        { slug: 'parents-and-family', title_en: 'Rights of Parents (Walidain)' },
-      ]
-  )
+  // Never emit hardcoded /topics/:slug links that would 404 when topic_hubs has no row.
+  const topicLinks = hubs
     .map((h) => `<li><a href="/topics/${encodeURIComponent(h.slug)}">${escapeHtml(h.title_en)}</a></li>`)
     .join('');
 
@@ -254,7 +247,11 @@ export async function getHomepageKnowledgeLinksHtml(env) {
     .join('');
 
   const hadithLinks = (featuredHadiths.length > 0
-    ? featuredHadiths
+    ? featuredHadiths.map((h) => ({
+        book_slug: h.book_slug,
+        hadith_number: h.hadith_number,
+        title: `${HADITH_BOOK_META[h.book_slug]?.title || h.book_slug} ${h.hadith_number}`,
+      }))
     : [
         { book_slug: 'sahih-bukhari', hadith_number: '1', title: 'Sahih al-Bukhari 1 (Intentions)' },
         { book_slug: 'sahih-bukhari', hadith_number: '6116', title: 'Sahih al-Bukhari 6116 (Controlling Anger)' },
@@ -271,7 +268,7 @@ export async function getHomepageKnowledgeLinksHtml(env) {
   <p><a href="/verify">Verify a Hadith or WhatsApp Quote</a> · <a href="/topics">Browse Islamic Topic Hubs</a> · <a href="/hadith">Sihah Sitta Hadith Collections</a></p>
   <h3>Read a surah</h3><ul>${surahLinks}</ul>
   <h3>Look up a Hadith</h3><ul>${hadithLinks}</ul>
-  <h3>Browse by topic</h3><ul>${topicLinks}</ul>
+  ${topicLinks ? `<h3>Browse by topic</h3><ul>${topicLinks}</ul>` : ''}
 </section>`;
 }
 
@@ -284,8 +281,8 @@ export async function fetchTrackEnrichmentFromD1(env, trackId) {
   const [segments, citations, topics] = await Promise.all([
     safeD1All(
       db,
-      `SELECT start_sec, end_sec, chapter_title, substr(segment_text, 1, 240) AS snippet
-       FROM media_segments_index WHERE track_id = ? AND rights_verified = 1 ORDER BY start_sec ASC LIMIT 12`,
+      `SELECT start_sec, end_sec, track_title AS chapter_title, substr(transcript_text, 1, 240) AS snippet
+       FROM media_segments_index WHERE track_id = ? ORDER BY start_sec ASC LIMIT 12`,
       [trackId]
     ),
     safeD1All(
@@ -298,7 +295,7 @@ export async function fetchTrackEnrichmentFromD1(env, trackId) {
       db,
       `SELECT t.slug, t.title_en FROM topic_hub_links l
        JOIN topic_hubs t ON t.id = l.hub_id
-       WHERE l.track_id = ? AND (t.is_indexable = 1 OR t.editorial_status = 'reviewed')
+       WHERE l.track_id = ? AND t.is_published = 1
        ORDER BY l.relevance_score DESC LIMIT 5`,
       [trackId]
     ),
@@ -335,8 +332,8 @@ export async function buildKnowledgeRouteSeo(url, env) {
       ['Ayatul Kursi — Surah Al-Baqarah 2:255', '/quran/2/255'],
       ['Actions are judged by intentions — Bukhari 1', '/hadith/sahih-bukhari/1'],
       ['Allah does not burden a soul — Quran 2:286', '/quran/2/286'],
-      ['Patience (Sabr) in hardship — Topic Hub', '/topics/patience-sabr'],
-      ['Rights of parents — Topic Hub', '/topics/parents-and-family'],
+      ['Browse Sihah Sitta Hadith Collections', '/hadith'],
+      ['Browse Islamic Topic Hubs', '/topics'],
     ];
 
     return {
@@ -384,26 +381,31 @@ export async function buildKnowledgeRouteSeo(url, env) {
   if (normalizedPath === '/topics') {
     const hubs = await safeD1All(
       db,
-      `SELECT slug, category_group, title_en, aeo_answer_en, is_indexable
+      `SELECT slug, category_group, title_en, summary_en AS aeo_answer_en, is_published AS is_indexable
        FROM topic_hubs
-       WHERE is_indexable = 1 OR editorial_status IN ('reviewed', 'approved')
-       ORDER BY is_indexable DESC, category_group ASC, title_en ASC`
+       WHERE is_published = 1
+       ORDER BY category_group ASC, title_en ASC`
     );
-    const listHtml = (hubs.length > 0
-      ? hubs
-      : [
-          { slug: 'patience-sabr', category_group: 'character', title_en: 'Patience (Sabr) in Islam: Quran, Hadith & Bayans', aeo_answer_en: 'Sabr is restraining the soul through hardship while trusting Allah.' },
-          { slug: 'controlling-anger', category_group: 'character', title_en: 'Controlling Anger (Ghussa) in Hadith and Quran', aeo_answer_en: 'Sahih al-Bukhari 6116 instructs believers: Do not become angry.' },
-          { slug: 'halal-rizq-and-honesty', category_group: 'life_hardship', title_en: 'Halal Provision (Rizq), Honest Trade and Barakah', aeo_answer_en: 'Lawful earning and honesty bring lasting Barakah.' },
-        ]
-    )
-      .map(
-        (h) =>
-          `<li><a href="/topics/${encodeURIComponent(h.slug)}">${escapeHtml(h.title_en)}</a>${
-            h.aeo_answer_en ? ` — ${escapeHtml(truncateText(h.aeo_answer_en, 140))}` : ''
-          }</li>`
-      )
-      .join('');
+    const listHtml =
+      hubs.length > 0
+        ? hubs
+            .map(
+              (h) =>
+                `<li><a href="/topics/${encodeURIComponent(h.slug)}">${escapeHtml(h.title_en)}</a>${
+                  h.aeo_answer_en ? ` — ${escapeHtml(truncateText(h.aeo_answer_en, 140))}` : ''
+                }</li>`
+            )
+            .join('')
+        : [
+            ['Quran — 114 Surahs with Kanz-ul-Iman', '/quran'],
+            ['Hadith — Sihah Sitta Collections', '/hadith'],
+            ['Verify a Hadith or Quran Quote', '/verify'],
+            ['Classical Islamic Books', '/books'],
+            ['Ahl-us-Sunnah Bayans & Lectures', '/bayans'],
+            ['Naat Sharif & Hamd', '/naats'],
+          ]
+            .map(([label, href]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`)
+            .join('');
 
     const canonical = `${SITE_URL}/topics`;
     return {
@@ -441,8 +443,8 @@ export async function buildKnowledgeRouteSeo(url, env) {
     const slug = decodeURIComponent(topicMatch[1]).trim().toLowerCase();
     const hub = await safeD1First(
       db,
-      `SELECT id, slug, category_group, title_en, title_ur, title_ar, aeo_answer_en, editorial_status, is_indexable, last_meaningful_at
-       FROM topic_hubs WHERE slug = ? LIMIT 1`,
+      `SELECT id, slug, category_group, title_en, title_ur, summary_en AS aeo_answer_en, is_published AS is_indexable, updated_at
+       FROM topic_hubs WHERE slug = ? AND is_published = 1 LIMIT 1`,
       [slug]
     );
     if (!hub && db) {
@@ -470,27 +472,27 @@ export async function buildKnowledgeRouteSeo(url, env) {
       ? await Promise.all([
           safeD1All(
             db,
-            `SELECT q.surah_number, q.ayah_number, q.text_uthmani, q.text_en, l.contextual_note_en
+            `SELECT q.surah_number, q.ayah_number, q.text_uthmani, q.text_en
              FROM topic_hub_links l JOIN quran_ayahs_index q ON q.id = l.ayah_key
-             WHERE l.hub_id = ? ORDER BY l.is_featured DESC, l.relevance_score DESC LIMIT 8`,
+             WHERE l.hub_id = ? ORDER BY l.relevance_score DESC LIMIT 8`,
             [hub.id]
           ),
           safeD1All(
             db,
-            `SELECT he.book_slug, he.hadith_number, coalesce(he.matn_ar, he.text_arabic) AS matn_ar,
-                    he.text_english, he.classical_grade, he.classical_grader, l.contextual_note_en
+            `SELECT he.book_slug, he.hadith_number, he.text_arabic AS matn_ar,
+                    he.text_english, he.classical_grade, he.classical_grader
              FROM topic_hub_links l
              JOIN hadith_families hf ON hf.id = l.hadith_family_id
              JOIN hadith_entries he ON he.id = hf.primary_hadith_id
              WHERE l.hub_id = ? AND he.verification_status = 'published'
-             ORDER BY l.is_featured DESC, l.relevance_score DESC LIMIT 10`,
+             ORDER BY l.relevance_score DESC LIMIT 10`,
             [hub.id]
           ),
           safeD1All(
             db,
-            `SELECT l.track_id, l.track_segment_start_sec, m.track_title, m.speaker_name, m.chapter_title
+            `SELECT l.track_id, m.track_title, m.speaker_name
              FROM topic_hub_links l
-             LEFT JOIN media_segments_index m ON m.track_id = l.track_id AND m.start_sec = coalesce(l.track_segment_start_sec, m.start_sec)
+             LEFT JOIN media_segments_index m ON m.track_id = l.track_id
              WHERE l.hub_id = ? AND l.track_id IS NOT NULL LIMIT 6`,
             [hub.id]
           ),
@@ -613,13 +615,13 @@ export async function buildKnowledgeRouteSeo(url, env) {
           db,
           `SELECT t.slug, t.title_en FROM topic_hub_links l
            JOIN topic_hubs t ON t.id = l.hub_id
-           WHERE l.ayah_key = ? AND (t.is_indexable = 1 OR t.editorial_status = 'reviewed')
+           WHERE l.ayah_key = ? AND t.is_published = 1
            ORDER BY l.relevance_score DESC LIMIT 5`,
           [ayahKey]
         ),
         safeD1All(
           db,
-          `SELECT ec.source_id AS track_id, ec.start_sec, m.track_title, m.speaker_name, m.chapter_title
+          `SELECT ec.source_id AS track_id, ec.start_sec, m.track_title, m.speaker_name
            FROM entity_citations ec
            LEFT JOIN media_segments_index m ON m.track_id = ec.source_id AND m.start_sec = coalesce(ec.start_sec, m.start_sec)
            WHERE ec.target_type = 'ayah' AND ec.target_id = ? AND ec.source_type IN ('media_segment', 'track')
@@ -770,11 +772,11 @@ export async function buildKnowledgeRouteSeo(url, env) {
     if (hadithNum) {
       const entry = await safeD1First(
         db,
-        `SELECT e.*, lead.book_slug AS lead_book_slug, lead.hadith_number AS lead_num
-         FROM hadith_entries e
-         LEFT JOIN hadith_families hf ON hf.id = e.family_id
-         LEFT JOIN hadith_entries lead ON lead.id = hf.primary_hadith_id
-         WHERE e.book_slug = ? AND lower(e.hadith_number) = lower(?) AND e.verification_status = 'published'
+        `SELECT id, book_slug, chapter_id, hadith_number, hadith_number_int,
+                narrator_en, narrator_ur, text_arabic, text_urdu, text_english,
+                classical_grade, classical_grader, is_featured, verification_status
+         FROM hadith_entries
+         WHERE book_slug = ? AND lower(hadith_number) = lower(?) AND verification_status = 'published'
          LIMIT 1`,
         [bookSlug, hadithNum]
       );
@@ -797,56 +799,15 @@ export async function buildKnowledgeRouteSeo(url, env) {
         id: `${bookSlug}:${hadithNum}`,
         book_slug: bookSlug,
         hadith_number: hadithNum,
-        canonical_role: 'standalone',
-        seo_tier: 2,
-        is_stub_narration: 0,
-        narrative_title_en: `${bookMeta.title} ${hadithNum}`,
         text_arabic: '',
         text_english: `Read ${bookMeta.title} Hadith ${hadithNum} in Arabic, English, and Urdu on Taffarus.`,
       };
 
-      const isDuplicateChain =
-        safeEntry.canonical_role === 'duplicate_chain' &&
-        safeEntry.lead_book_slug &&
-        safeEntry.lead_num;
-
-      const canonical = isDuplicateChain
-        ? `${SITE_URL}/hadith/${encodeURIComponent(safeEntry.lead_book_slug)}/${encodeURIComponent(safeEntry.lead_num)}`
-        : `${SITE_URL}/hadith/${encodeURIComponent(bookSlug)}/${encodeURIComponent(safeEntry.hadith_number)}`;
-
-      // Stub narrations & unenriched Tier 2/3 pages stay HTTP 200 & user-accessible with noindex, follow;
-      // duplicate chains use rel="canonical" (NOT noindex) so link/citation signals consolidate cleanly.
-      const isNoindex =
-        !entry ||
-        Number(safeEntry.is_stub_narration) === 1 ||
-        safeEntry.canonical_role === 'stub_parent' ||
-        (!isDuplicateChain && Number(safeEntry.seo_tier || 2) >= 2);
-
-      const famId = safeEntry.family_id ? Number(safeEntry.family_id) : null;
-      const [otherChains, linkedTopics, linkedAyahs] = famId
-        ? await Promise.all([
-            safeD1All(
-              db,
-              `SELECT book_slug, hadith_number, classical_grade, classical_grader
-               FROM hadith_entries WHERE family_id = ? AND id != ? AND verification_status = 'published' LIMIT 10`,
-              [famId, safeEntry.id]
-            ),
-            safeD1All(
-              db,
-              `SELECT t.slug, t.title_en FROM topic_hub_links l
-               JOIN topic_hubs t ON t.id = l.hub_id
-               WHERE l.hadith_family_id = ? AND (t.is_indexable = 1 OR t.editorial_status = 'reviewed') LIMIT 5`,
-              [famId]
-            ),
-            safeD1All(
-              db,
-              `SELECT q.surah_number, q.ayah_number, q.text_en
-               FROM entity_citations ec JOIN quran_ayahs_index q ON q.id = ec.target_id
-               WHERE ec.source_type = 'hadith_family' AND ec.source_id = ? AND ec.target_type = 'ayah' LIMIT 5`,
-              [String(famId)]
-            ),
-          ])
-        : [[], [], []];
+      const canonical = `${SITE_URL}/hadith/${encodeURIComponent(bookSlug)}/${encodeURIComponent(safeEntry.hadith_number)}`;
+      const isNoindex = !entry;
+      const otherChains = [];
+      const linkedTopics = [];
+      const linkedAyahs = [];
 
       const refLabel = `${bookMeta.title} ${safeEntry.hadith_number}`;
       const narrativeH1 = safeEntry.narrative_title_en
@@ -950,6 +911,100 @@ export async function buildKnowledgeRouteSeo(url, env) {
   <p><a href="/verify">Search or verify a narration from ${escapeHtml(bookMeta.title)}</a></p>
   ${footerHtml}
 </main>`,
+    };
+  }
+
+  // 5) Canonical SSR for /tadabbur/* index hubs (prevents empty 122-char Soft 404 shells)
+  if (rawPath === '/tadabbur/quran') {
+    const surahLinks = SURAH_TABLE.slice(1, 115)
+      .map((s, idx) => `<li><a href="/quran/${idx + 1}">Surah ${escapeHtml(s[0])} (${idx + 1})</a></li>`)
+      .join('');
+    return {
+      status: 200,
+      title: 'Quran recitations & Tadabbur Reader · Taffarus',
+      description: 'Read all 114 Surahs of the Quran with Kanz-ul-Iman translation, word-by-word meanings, and classical Tafsir.',
+      canonical: `${SITE_URL}/quran`,
+      ogType: 'website',
+      ogImage: defaultImage,
+      noindex: false,
+      jsonLd: null,
+      bodyHtml: `<main style="${WRAPPER_STYLE}">${navHtml}<h1>The Noble Quran — 114 Surahs</h1><p>Read the Quran in Uthmani and IndoPak script with Kanz-ul-Iman translation and classical Sunni Tafsir.</p><section><h2>Surahs</h2><ul>${surahLinks}</ul></section>${footerHtml}</main>`,
+    };
+  }
+  if (rawPath === '/tadabbur/hadith') {
+    const booksHtml = Object.entries(HADITH_BOOK_META)
+      .map(([slug, m]) => `<li><a href="/hadith/${slug}">${escapeHtml(m.title)} (${escapeHtml(m.ar)})</a> — ${escapeHtml(m.compiler)}</li>`)
+      .join('');
+    return {
+      status: 200,
+      title: 'Hadith collections · Taffarus',
+      description: 'Read Sahih al-Bukhari, Sahih Muslim, Abu Dawud, Tirmidhi, Nasa’i and Ibn Majah with Arabic, Urdu and English translations.',
+      canonical: `${SITE_URL}/hadith`,
+      ogType: 'website',
+      ogImage: defaultImage,
+      noindex: false,
+      jsonLd: null,
+      bodyHtml: `<main style="${WRAPPER_STYLE}">${navHtml}<h1>Hadith Collections — Sihah Sitta</h1><p>Browse the six canonical Hadith collections with Arabic Matn and English and Urdu translations.</p><ul>${booksHtml}</ul>${footerHtml}</main>`,
+    };
+  }
+  if (rawPath === '/tadabbur/books') {
+    return {
+      status: 200,
+      title: 'Books · Taffarus',
+      description: 'Browse Urdu, Arabic and English classical Islamic books on Tafsir, Hadith, Fiqh and Seerah.',
+      canonical: `${SITE_URL}/books`,
+      ogType: 'website',
+      ogImage: defaultImage,
+      noindex: false,
+      jsonLd: null,
+      bodyHtml: `<main style="${WRAPPER_STYLE}">${navHtml}<h1>Classical Islamic Books</h1><p>Search and read classical works on Tafsir, Hadith, Fiqh, Aqeedah, Seerah, and Tasawwuf free and ad-free.</p><p><a href="/books">Browse the complete Books library</a></p>${footerHtml}</main>`,
+    };
+  }
+
+  const tadabburMeta = {
+    '/tadabbur': {
+      title: 'Tadabbur — Quran, Hadith, Fiqh & Worship Guides · Taffarus',
+      description: 'Read the Quran, Sihah Sitta Hadith collections, Hanafi Fiqh references, classical Islamic books, baby names, and daily Duas on Taffarus.',
+      h1: 'Tadabbur — Study & Contemplation',
+      body: `<ul><li><a href="/quran">The Noble Quran (114 Surahs)</a></li><li><a href="/hadith">Sihah Sitta Hadith Collections</a></li><li><a href="/books">Classical Islamic Books</a></li><li><a href="/tadabbur/fiqh">Hanafi Fiqh References</a></li><li><a href="/tadabbur/ibadah">Duas, Azkar &amp; Worship Guides</a></li><li><a href="/tadabbur/names">Muslim Baby Names</a></li><li><a href="/tadabbur/halal-scanner">Halal Ingredient &amp; E-Code Guide</a></li></ul>`,
+    },
+    '/tadabbur/fiqh': {
+      title: 'Hanafi Fiqh References · Taffarus',
+      description: 'Browse referenced Hanafi Fiqh rulings across purification, prayer, fasting, zakat, and everyday worship.',
+      h1: 'Hanafi Fiqh References',
+      body: `<p>Study classic Hanafi Fiqh topics including Taharah, Salah, Sawm, Zakat, and Hajj with source page citations.</p>`,
+    },
+    '/tadabbur/names': {
+      title: 'Muslim Baby Names & Meanings · Taffarus',
+      description: 'Search Islamic boy and girl names with verified meanings in English, Urdu, and Arabic.',
+      h1: 'Muslim Baby Names',
+      body: `<p>Explore Islamic names for boys and girls in Arabic, Urdu, and English with origins and meanings.</p>`,
+    },
+    '/tadabbur/ibadah': {
+      title: 'Duas, Azkar & Worship Guides · Taffarus',
+      description: 'Read authentic daily Duas, morning and evening Azkar, Manzil, and step-by-step Wudu and Salah guides.',
+      h1: 'Duas, Azkar & Worship Guides',
+      body: `<p>Daily prophetic supplications, morning and evening remembrance, Manzil verses, and step-by-step worship guides.</p>`,
+    },
+    '/tadabbur/halal-scanner': {
+      title: 'Halal Ingredient & E-Code Guide · Taffarus',
+      description: 'Look up food additive E-codes, ingredient rulings, and Halal reference standards in English, Urdu, and Arabic.',
+      h1: 'Halal Ingredient & E-Code Guide',
+      body: `<p>Check food additive E-codes and ingredient guidance with clear references in English, Urdu, and Arabic.</p>`,
+    },
+  }[rawPath];
+
+  if (tadabburMeta) {
+    return {
+      status: 200,
+      title: tadabburMeta.title,
+      description: tadabburMeta.description,
+      canonical: `${SITE_URL}${rawPath}`,
+      ogType: 'website',
+      ogImage: defaultImage,
+      noindex: false,
+      jsonLd: null,
+      bodyHtml: `<main style="${WRAPPER_STYLE}">${navHtml}<h1>${escapeHtml(tadabburMeta.h1)}</h1><p>${escapeHtml(tadabburMeta.description)}</p>${tadabburMeta.body}${footerHtml}</main>`,
     };
   }
 

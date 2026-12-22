@@ -3,13 +3,15 @@
  * Official Podcast RSS feed compliant with Apple Podcasts, Spotify, and Google/YouTube Podcasts.
  */
 
+import { cleanRecordingDisplay, isRawArchiveFilenameTitle } from '../../shared/catalogPresentation.js';
+
 const SITE_URL = 'https://taffarus.com';
 const DEFAULT_SUPABASE_URL = 'https://nnfziizfwyicqfddckyk.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5uZnppaXpmd3lpY3FmZGRja3lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzOTg2MDcsImV4cCI6MjExMTk3NDYwN30.TULRK4Z_kQVaKJEQ-15wSEK8pKHiDcK0mrNSUBT2brg';
 
 const CANONICAL_DESC =
-  'Read the Quran with Kanz-ul-Iman, listen to Urdu bayans and naats, or find a passage in a book. Zain Ul Abidin founded Taffarus in Layyah, Pakistan, in 2026 under ZainAxes.';
+  'Read the Quran with Kanz-ul-Iman, listen to bayans and naats, and search classical Islamic books — free and ad-free.';
 
 function xmlEscape(str = '') {
   return String(str || '')
@@ -88,11 +90,14 @@ export async function onRequestGet(context) {
   const nowRfc = new Date().toUTCString();
 
   const itemsXml = items
+    .filter((item) => !isRawArchiveFilenameTitle(item.title))
     .map((item) => {
       const link = `${SITE_URL}/track/${encodeURIComponent(item.id)}`;
       const pubDate = item.published_at ? new Date(item.published_at).toUTCString() : nowRfc;
+      const { title: cleanTitle, part } = cleanRecordingDisplay(item.title, item.creator_name);
+      const rssTitle = part ? `${cleanTitle} (${part})` : cleanTitle;
       return `    <item>
-      <title>${xmlEscape(item.title)}</title>
+      <title>${xmlEscape(rssTitle)}</title>
       <link>${xmlEscape(link)}</link>
       <guid isPermaLink="true">${xmlEscape(link)}</guid>
       <pubDate>${xmlEscape(pubDate)}</pubDate>

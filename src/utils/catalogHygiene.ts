@@ -1,5 +1,6 @@
 import {
   displayBookTitle,
+  isArchiveSourceLabel,
   isDirectoryProfile,
 } from '../../shared/catalogPresentation.js';
 import type React from 'react';
@@ -90,7 +91,7 @@ export function normalizeAuthorName(
     .replace(/[_]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!cleaned || /^unknown$/i.test(cleaned)) return fallback;
+  if (!cleaned || /^unknown$/i.test(cleaned) || isArchiveSourceLabel(cleaned)) return fallback;
   return cleaned;
 }
 

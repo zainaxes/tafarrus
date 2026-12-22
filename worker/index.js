@@ -1370,7 +1370,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
             }
           }
         } else {
-          seo = await buildRouteSeo(url, env, ctx);
+          const seoEnv = primary(env) ? { ...env, TADABBUR_DB: aeonCorpus(env) } : env;
+          seo = await buildRouteSeo(url, seoEnv, ctx);
           if (!seo) {
             if (isKnownWorkerSpaPath(cleanPath)) {
               const fallbackSeo = await resolveRouteSeo(cleanPath, env, url.searchParams);
