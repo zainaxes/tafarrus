@@ -1,4 +1,5 @@
 import type { LamhatClip } from '../services/phase2Service';
+import type { LyricsPayload } from '../services/lyricsService';
 import { isCapacitorNative, isTauriDesktop } from '../platform/detect';
 import { buildShortShareMeta } from '../utils/clipTitleFormat';
 
@@ -25,6 +26,8 @@ export interface EnqueueExportOptions {
   audioUrl: string;
   backdropVideoUrl?: string | null;
   backdropPosterUrl?: string | null;
+  lyrics?: LyricsPayload | null;
+  translationLang?: string;
   audioCtx?: AudioContext | null;
   mode: 'share' | 'download';
   autoTriggerIfOnClips?: () => boolean;

@@ -1,4 +1,5 @@
 import type { LamhatClip } from '../services/phase2Service';
+import type { LyricsPayload } from '../services/lyricsService';
 import { buildShortClipFilename } from '../utils/clipTitleFormat';
 import {
   drawClipFrame,
@@ -11,6 +12,8 @@ export interface FastExportInput {
   audioUrl: string;
   backdropVideoUrl?: string | null;
   backdropPosterUrl?: string | null;
+  lyrics?: LyricsPayload | null;
+  translationLang?: string;
   audioCtx?: AudioContext | null;
   onProgress?: (ratio: number) => void;
   signal?: AbortSignal;
@@ -657,6 +660,8 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
     audioUrl,
     backdropVideoUrl,
     backdropPosterUrl,
+    lyrics,
+    translationLang,
     audioCtx: providedAudioCtx,
     onProgress,
     signal,
@@ -809,25 +814,82 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('OffscreenCanvas 2D unavailable');
 
-  const bgDur =
+  // Reusable steady frame cache so mid-seek frames NEVER flash back to a poster image
+  const lastVideoCanvas = new OffscreenCanvas(W, H);
+  const lastVideoCtx = lastVideoCanvas.getContext('2d');
+  let hasLastVideoFrame = false;
+
+  // Ensure web fonts (Inter / Noto Nastaliq Urdu / Noto Naskh Arabic) are ready before rendering frame 0
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    await Promise.race([
+      document.fonts.ready.catch(() => {}),
+      new Promise<void>((r) => setTimeout(r, 2000)),
+    ]);
+  }
+
+  const seekVideoFrameCleanly = async (video: HTMLVideoElement, targetSec: number) => {
+    if (video.error) return;
+    const clampedTarget = Math.max(0, targetSec);
+    if (Math.abs(video.currentTime - clampedTarget) <= 0.02 && !video.seeking && video.readyState >= 2) {
+      return;
+    }
+    await new Promise<void>((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        video.removeEventListener('seeked', finish);
+        video.removeEventListener('error', finish);
+        resolve();
+      };
+      const timer = window.setTimeout(finish, 800);
+      video.addEventListener('seeked', finish, { once: true });
+      video.addEventListener('error', finish, { once: true });
+      try {
+        video.currentTime = clampedTarget;
+      } catch {
+        finish();
+      }
+    });
+  };
+
+  const rawBgDur =
     bgVideoEl && Number.isFinite(bgVideoEl.duration) && bgVideoEl.duration > 1 ? bgVideoEl.duration : 14;
+  // Clamp just before EOF so looping never triggers an end-of-stream stall
+  const safeBgDur = Math.max(1, rawBgDur - 0.08);
 
   try {
     for (let f = 0; f < totalFrames; f += 1) {
       if (signal?.aborted) throw new Error('Export cancelled');
       if (encoderError) throw encoderError;
       const elapsedSec = f / FPS;
+
       if (bgVideoEl && !bgVideoEl.error) {
-        const targetBgTime = elapsedSec % bgDur;
-        if (Math.abs(bgVideoEl.currentTime - targetBgTime) > 0.04) {
-          bgVideoEl.currentTime = targetBgTime;
-          await new Promise<void>((r) => {
-            const t = window.setTimeout(r, 40);
-            bgVideoEl!.onseeked = () => {
-              window.clearTimeout(t);
-              r();
-            };
-          });
+        const targetBgTime = elapsedSec % safeBgDur;
+        await seekVideoFrameCleanly(bgVideoEl, targetBgTime);
+        if (
+          lastVideoCtx &&
+          bgVideoEl.readyState >= 2 &&
+          !bgVideoEl.seeking &&
+          bgVideoEl.videoWidth > 0 &&
+          bgVideoEl.videoHeight > 0
+        ) {
+          try {
+            const s = Math.max(W / bgVideoEl.videoWidth, H / bgVideoEl.videoHeight);
+            const dw = Math.ceil(bgVideoEl.videoWidth * s);
+            const dh = Math.ceil(bgVideoEl.videoHeight * s);
+            lastVideoCtx.drawImage(
+              bgVideoEl,
+              Math.floor((W - dw) / 2),
+              Math.floor((H - dh) / 2),
+              dw,
+              dh
+            );
+            hasLastVideoFrame = true;
+          } catch {
+            // Retain previous frame cleanly
+          }
         }
       }
 
@@ -836,9 +898,13 @@ export async function exportFastWebCodecsMp4(opts: FastExportInput): Promise<{
         W,
         H,
         progress: f / totalFrames,
-        backdropVideo: bgVideoEl,
+        backdropVideo: hasLastVideoFrame ? null : bgVideoEl,
+        lastVideoFrame: hasLastVideoFrame ? lastVideoCanvas : null,
         backdropPosterImg: bgPosterBitmap,
         logoImg: logoBitmap,
+        lyrics,
+        currentTimeSec: clipStart + elapsedSec,
+        translationLang,
       });
 
       const vf = new VideoFrame(canvas, {

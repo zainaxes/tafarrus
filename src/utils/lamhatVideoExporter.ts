@@ -1,4 +1,5 @@
 import type { LamhatClip } from '../services/phase2Service';
+import type { LyricsPayload } from '../services/lyricsService';
 import { drawClipFrame, toImageCorsUrl, toSameOriginOrCorsUrl } from '../lib/clipFrameRenderer';
 import { buildShortClipFilename, formatShortClipTitle } from './clipTitleFormat';
 
@@ -7,6 +8,8 @@ export interface LamhatExportOptions {
   audioUrl: string;
   backdropVideoUrl?: string | null;
   backdropPosterUrl?: string | null;
+  lyrics?: LyricsPayload | null;
+  translationLang?: string;
   audioCtx?: AudioContext | null;
   onProgress?: (ratio: number) => void;
   signal?: AbortSignal;
@@ -236,9 +239,20 @@ export async function exportLamhatClipVideo(
     audioCtx.createMediaElementSource(audio).connect(dest);
     stream.addTrack(dest.stream.getAudioTracks()[0]);
     const capture = (recorder = new MediaRecorder(stream, { mimeType: format }));
-    const draw = (progress: number) =>
-      drawClipFrame({ ctx, W, H, progress, backdropVideo: video, backdropPosterImg, logoImg });
-    draw(0);
+    const draw = (progress: number, elapsedSec = 0) =>
+      drawClipFrame({
+        ctx,
+        W,
+        H,
+        progress,
+        backdropVideo: video,
+        backdropPosterImg,
+        logoImg,
+        lyrics: opts.lyrics,
+        currentTimeSec: start + elapsedSec,
+        translationLang: opts.translationLang,
+      });
+    draw(0, 0);
     if (!sourceVideo && video.readyState >= 2) void video.play().catch(() => {});
     const chunks: Blob[] = [];
     capture.ondataavailable = ({ data }) => {
@@ -266,7 +280,7 @@ export async function exportLamhatClipVideo(
           return;
         }
         const progress = Math.max(0, Math.min(1, elapsed / duration));
-        draw(progress);
+        draw(progress, elapsed);
         opts.onProgress?.(0.18 + progress * 0.78);
         raf = requestAnimationFrame(tick);
       };

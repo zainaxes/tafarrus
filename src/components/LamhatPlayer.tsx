@@ -3462,23 +3462,77 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
 
       const slideIdx = clips.findIndex((c) => (c.clip_id || c.track_id) === (clip.clip_id || clip.track_id));
       const bd = slideIdx >= 0 ? resolvedBackdrops[slideIdx] : undefined;
+      const winStart = activeClipWindow.startSec;
+      const winEnd = activeClipWindow.endSec;
+
+      let exportLyrics: LyricsPayload | null = null;
+      if (clip.clip_source !== 'native_clip') {
+        const resolved = resolveLyricsForTrack(
+          lyricsByKeyRef.current,
+          clip.track_id,
+          requestedTransLang,
+          winStart,
+          winEnd,
+          clip.duration_sec
+        );
+        if (
+          resolved &&
+          hasReliableSyncedLyricsForWindow(resolved, winStart, winEnd, clip.duration_sec)
+        ) {
+          exportLyrics = resolved;
+        } else {
+          const inline = normalizeInlineLyricsSlice(
+            clip.lyrics_slice,
+            clip.track_id,
+            requestedTransLang || 'original'
+          );
+          if (
+            inline &&
+            hasReliableSyncedLyricsForWindow(inline, winStart, winEnd, clip.duration_sec)
+          ) {
+            exportLyrics = inline;
+          }
+        }
+      }
+
       showToast(mode === 'share' ? 'Preparing clip to share…' : 'Downloading clip…');
-      enqueueBackgroundClipExport({
-        clip: {
-          ...clip,
-          clip_start_sec: activeClipWindow.startSec,
-          clip_end_sec: activeClipWindow.endSec,
-        },
-        audioUrl: srcUrl,
-        backdropVideoUrl: sourceVideo || bd?.item?.url || null,
-        backdropPosterUrl: bd?.item?.posterUrl || null,
-        audioCtx: unlockedAudioCtx,
-        mode,
-        autoTriggerIfOnClips: () =>
-          typeof window !== 'undefined' && window.location.pathname.startsWith('/clips'),
-      }).catch((err: any) => {
-        showToast(err?.message || 'Clip download failed');
-      });
+      const startExportWithLyrics = (finalLyrics: LyricsPayload | null) => {
+        enqueueBackgroundClipExport({
+          clip: {
+            ...clip,
+            clip_start_sec: winStart,
+            clip_end_sec: winEnd,
+          },
+          audioUrl: srcUrl,
+          backdropVideoUrl: sourceVideo || (!bd?.posterOnly ? bd?.item?.url : null) || null,
+          backdropPosterUrl: bd?.item?.posterUrl || null,
+          lyrics: finalLyrics,
+          translationLang,
+          audioCtx: unlockedAudioCtx,
+          mode,
+          autoTriggerIfOnClips: () =>
+            typeof window !== 'undefined' && window.location.pathname.startsWith('/clips'),
+        }).catch((err: any) => {
+          showToast(err?.message || 'Clip download failed');
+        });
+      };
+
+      if (clip.clip_source !== 'native_clip' && !exportLyrics) {
+        const track = lamhatClipToTrack(clip);
+        Promise.race([
+          fetchSyncedLyrics(track, clip.duration_sec, requestedTransLang || 'original', Math.round(winStart * 1000)).catch(() => null),
+          new Promise<null>((r) => setTimeout(() => r(null), 2500)),
+        ]).then((fetched) => {
+          const valid =
+            fetched &&
+            hasReliableSyncedLyricsForWindow(fetched, winStart, winEnd, clip.duration_sec)
+              ? fetched
+              : null;
+          startExportWithLyrics(valid);
+        });
+      } else {
+        startExportWithLyrics(exportLyrics);
+      }
     },
     [
       activeClipWindow.endSec,
@@ -3486,8 +3540,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
       activeExportJob,
       clips,
       exportState,
+      requestedTransLang,
       resolvedBackdrops,
       showToast,
+      translationLang,
     ]
   );
 
