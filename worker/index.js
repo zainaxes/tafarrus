@@ -137,6 +137,7 @@ import {
   handleBookCoverApi,
   handleOtaManifestApi,
 } from './routes/bookCoverAndOta.js';
+import { handleDonateRoute } from './routes/donate.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -479,6 +480,23 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     // Main-host canonical alias redirects & static legal pages (/privacy, /terms)
     if (!hostname.startsWith('creator.') && !hostname.startsWith('creators.')) {
       const normMainPath = pathname.replace(/\/+$/, '') || '/';
+      if (
+        (normMainPath === '/donate.html' ||
+          normMainPath === '/donation' ||
+          normMainPath === '/donations') &&
+        (request.method === 'GET' || request.method === 'HEAD')
+      ) {
+        return new Response(null, {
+          status: 301,
+          headers: {
+            Location: `${SITE_ORIGIN}/donate${url.search}`,
+            'Cache-Control': 'private, no-store, no-cache, must-revalidate, max-age=0',
+          },
+        });
+      }
+      if (normMainPath === '/donate' && (request.method === 'GET' || request.method === 'HEAD')) {
+        return handleDonateRoute(request, env, url);
+      }
       const mainRedirects = {
         '/privacy.html': '/privacy',
         '/terms.html': '/terms',

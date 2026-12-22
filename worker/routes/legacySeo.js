@@ -169,6 +169,7 @@ async function handleSitemaps(pathname, env, hostname = '') {
       '/methodology',
       '/report',
       '/support',
+      '/donate',
       '/open-source',
       '/creator-guidelines',
       '/account-deletion',

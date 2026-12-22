@@ -71,6 +71,7 @@ export type UpdateStatusKind =
   | 'idle'
   | 'checking'
   | 'downloading'
+  | 'applying'
   | 'ready'
   | 'native_available'
   | 'up_to_date'
@@ -183,6 +184,22 @@ function writeStoredWebVersion(v: string) {
   }
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, errorMessage: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(errorMessage)), ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 async function fetchJsonNoStore<T>(url: string, timeoutMs = 8000): Promise<T | null> {
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
@@ -253,47 +270,85 @@ async function openExternalUrl(url: string): Promise<void> {
   }
 }
 
-async function syncWebCachesInBackground(nextVersion?: string): Promise<void> {
+async function syncWebCachesInBackground(
+  nextVersion?: string,
+  onProgress?: (pct: number, message: string) => void
+): Promise<void> {
   if (nextVersion) {
     writeStoredWebVersion(nextVersion);
   }
+  onProgress?.(20, 'Activating latest version…');
   if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
     try {
-      const reg = await navigator.serviceWorker.getRegistration();
+      const reg = await withTimeout(
+        navigator.serviceWorker.getRegistration(),
+        3000,
+        'Service worker check timed out'
+      );
       if (reg) {
         if (reg.waiting) {
           reg.waiting.postMessage({ type: 'SKIP_WAITING' });
         }
-        await reg.update().catch(() => {});
+        await withTimeout(reg.update().catch(() => {}), 4000, 'Service worker update timed out');
       }
     } catch {
-      // ignore SW error
+      // ignore SW error or timeout so reload always proceeds
     }
   }
+  onProgress?.(55, 'Clearing cached files…');
   if (typeof caches !== 'undefined') {
     try {
-      const keys = await caches.keys();
-      await Promise.all(
-        keys
-          .filter(
-            (k) =>
-              k.startsWith('lawaih-shell-') ||
-              k.startsWith('lawaih-assets-') ||
-              k.startsWith('taffarus-shell-') ||
-              k.startsWith('taffarus-assets-')
-          )
-          .map((k) => caches.delete(k))
+      const keys = await withTimeout(caches.keys(), 3000, 'Cache listing timed out');
+      const toDelete = keys.filter(
+        (k) =>
+          k.startsWith('lawaih-shell-') ||
+          k.startsWith('lawaih-assets-') ||
+          k.startsWith('taffarus-shell-') ||
+          k.startsWith('taffarus-assets-')
+      );
+      await withTimeout(
+        Promise.all(toDelete.map((k) => caches.delete(k).catch(() => false))),
+        5000,
+        'Cache cleanup timed out'
       );
     } catch {
-      // ignore cache cleanup error
+      // ignore cache cleanup error or timeout so reload always proceeds
     }
   }
 }
 
 async function clearWebCachesAndReload(nextVersion?: string): Promise<void> {
-  await syncWebCachesInBackground(nextVersion);
+  emit({
+    status: 'applying',
+    channel: 'web_pwa',
+    progressPct: 12,
+    message: 'Preparing update…',
+  });
+  await syncWebCachesInBackground(nextVersion, (pct, message) => {
+    emit({
+      status: 'applying',
+      channel: 'web_pwa',
+      progressPct: pct,
+      message,
+    });
+  });
+  emit({
+    status: 'applying',
+    channel: 'web_pwa',
+    progressPct: 92,
+    message: 'Reloading Taffarus…',
+  });
   if (typeof window !== 'undefined') {
     window.location.reload();
+    // Safety net: if reload is suppressed by the host webview, clear applying state instead of hanging.
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    emit({
+      status: 'up_to_date',
+      channel: 'web_pwa',
+      progressPct: 100,
+      message: 'Reload manually if the update has not appeared.',
+      readyToApply: false,
+    });
   }
 }
 
@@ -369,14 +424,64 @@ async function runCapacitorUpdateCheck(opts: {
       }
 
       try {
-        const bundle = await CapacitorUpdater.download({
-          url: otaManifest.url,
-          version: otaManifest.version,
-          ...(otaManifest.sha256 ? { checksum: otaManifest.sha256 } : {}),
+        const bundle = await withTimeout(
+          CapacitorUpdater.download({
+            url: otaManifest.url,
+            version: otaManifest.version,
+            ...(otaManifest.sha256 ? { checksum: otaManifest.sha256 } : {}),
+          }),
+          90_000,
+          'Download timed out. Check your connection and try again.'
+        );
+        emit({
+          status: 'applying',
+          channel: 'capacitor_ota',
+          progressPct: 92,
+          message: `Preparing ${otaManifest.version}…`,
         });
-        await CapacitorUpdater.set(bundle);
+        await withTimeout(
+          CapacitorUpdater.set(bundle),
+          20_000,
+          'Could not stage downloaded update.'
+        );
         const applyNow = async () => {
-          await CapacitorUpdater.reload();
+          emit({
+            status: 'applying',
+            channel: 'capacitor_ota',
+            progressPct: 40,
+            message: `Applying update (${otaManifest.version})…`,
+          });
+          await new Promise((r) => setTimeout(r, 120));
+          emit({
+            status: 'applying',
+            channel: 'capacitor_ota',
+            progressPct: 82,
+            message: 'Restarting app…',
+          });
+          try {
+            await withTimeout(
+              CapacitorUpdater.reload(),
+              10_000,
+              'App restart timed out.'
+            );
+          } catch {
+            if (typeof window !== 'undefined') {
+              window.location.reload();
+            } else {
+              throw new Error('Could not restart app. Please close and reopen Taffarus.');
+            }
+          }
+          // Safety net if native reload returns without tearing down the WebView
+          await new Promise((r) => setTimeout(r, 2000));
+          emit({
+            status: 'up_to_date',
+            channel: 'capacitor_ota',
+            currentOtaVersion: otaManifest.version,
+            progressPct: 100,
+            message: `Update applied (${otaManifest.version}). Reopen if needed.`,
+            readyToApply: false,
+            applyNow: undefined,
+          });
         };
         if (!opts.manual) {
           return emit({
@@ -432,15 +537,52 @@ async function runCapacitorUpdateCheck(opts: {
   if (nativeBinaryNewer) {
     const dlUrl = getPlatformInstallerUrl(releaseManifest, platform);
     const applyNative = async () => {
+      emit({
+        status: 'applying',
+        channel: platform === 'android' ? 'android_apk' : 'capacitor_ota',
+        progressPct: 30,
+        message:
+          platform === 'android'
+            ? 'Starting Android installer…'
+            : 'Opening update download…',
+      });
       if (platform === 'android') {
         try {
-          const res = await LawaihUpdater.checkAndInstallApk({ force: true });
-          if (res?.available) return;
+          const res = await withTimeout(
+            LawaihUpdater.checkAndInstallApk({ force: true }),
+            30_000,
+            'Installer timed out.'
+          );
+          if (res?.available) {
+            emit({
+              status: 'native_available',
+              channel: 'android_apk',
+              progressPct: undefined,
+              message: `Installer opened for v${remoteNativeVersion || nativeVersion}`,
+              readyToApply: true,
+              applyNow: applyNative,
+            });
+            return;
+          }
         } catch {
           // fallback to browser APK download
         }
       }
+      emit({
+        status: 'applying',
+        channel: platform === 'android' ? 'android_apk' : 'capacitor_ota',
+        progressPct: 75,
+        message: 'Opening download link…',
+      });
       await openExternalUrl(dlUrl);
+      emit({
+        status: 'native_available',
+        channel: platform === 'android' ? 'android_apk' : 'capacitor_ota',
+        progressPct: undefined,
+        message: 'Download opened — tap to retry if needed.',
+        readyToApply: true,
+        applyNow: applyNative,
+      });
     };
 
     opts.onUpdateReady?.({
@@ -544,7 +686,13 @@ async function runTauriDesktopUpdateCheck(opts: {
       });
 
       const applyNow = async () => {
-        await relaunch();
+        emit({
+          status: 'applying',
+          channel: 'tauri_desktop',
+          progressPct: 70,
+          message: `Restarting to apply v${update.version}…`,
+        });
+        await withTimeout(relaunch(), 10_000, 'Restart timed out. Please reopen Taffarus.');
       };
 
       if (!opts.manual) {
@@ -793,31 +941,62 @@ export async function checkForAppUpdates(options?: {
  * Force-apply an available update or force-refresh the app bundle/caches manually.
  */
 export async function forceRefreshAppBundle(): Promise<void> {
-  if (currentSnapshot.readyToApply && currentSnapshot.applyNow) {
-    await currentSnapshot.applyNow();
-    return;
-  }
-  if (isCapacitorNative()) {
-    const snap = await checkForAppUpdates({ manual: true });
-    if (snap.readyToApply && snap.applyNow) {
-      await snap.applyNow();
+  emit({
+    status: 'applying',
+    progressPct: 10,
+    message: 'Preparing update…',
+  });
+  try {
+    if (currentSnapshot.readyToApply && currentSnapshot.applyNow) {
+      await currentSnapshot.applyNow();
       return;
     }
-    await CapacitorUpdater.reload().catch(() => {
+    if (isCapacitorNative()) {
+      const snap = await checkForAppUpdates({ manual: true });
+      if (snap.readyToApply && snap.applyNow) {
+        await snap.applyNow();
+        return;
+      }
+      emit({
+        status: 'applying',
+        channel: 'capacitor_ota',
+        progressPct: 75,
+        message: 'Reloading app…',
+      });
+      try {
+        await withTimeout(CapacitorUpdater.reload(), 10_000, 'Reload timed out.');
+      } catch {
+        if (typeof window !== 'undefined') window.location.reload();
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+      emit({
+        status: 'up_to_date',
+        channel: 'capacitor_ota',
+        progressPct: 100,
+        message: 'Up to date.',
+        readyToApply: false,
+      });
+      return;
+    }
+    if (isTauriDesktop()) {
+      const snap = await checkForAppUpdates({ manual: true });
+      if (snap.readyToApply && snap.applyNow) {
+        await snap.applyNow();
+        return;
+      }
       if (typeof window !== 'undefined') window.location.reload();
-    });
-    return;
-  }
-  if (isTauriDesktop()) {
-    const snap = await checkForAppUpdates({ manual: true });
-    if (snap.readyToApply && snap.applyNow) {
-      await snap.applyNow();
       return;
     }
-    if (typeof window !== 'undefined') window.location.reload();
-    return;
+    await clearWebCachesAndReload(currentSnapshot.latestVersion);
+  } catch (err: any) {
+    const msg = err?.message || 'Could not apply update. Please try again.';
+    emit({
+      status: 'error',
+      progressPct: undefined,
+      message: msg,
+    });
+    throw err instanceof Error ? err : new Error(msg);
   }
-  await clearWebCachesAndReload(currentSnapshot.latestVersion);
 }
 
 export async function initPlatformUpdater(

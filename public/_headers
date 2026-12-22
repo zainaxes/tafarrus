@@ -72,6 +72,31 @@
 /marketing/*
   Cache-Control: public, max-age=0, must-revalidate
 
+# Country-specific donation page must never be cached across visitors or regions
+/donate
+  Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+  Pragma: no-cache
+  Vary: CF-IPCountry
+
+/donate/
+  Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+  Pragma: no-cache
+  Vary: CF-IPCountry
+
+/donate.html
+  Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0
+  CDN-Cache-Control: no-store
+  Cloudflare-CDN-Cache-Control: no-store
+  Pragma: no-cache
+  Vary: CF-IPCountry
+
+/images/bank-alfalah-qr.jpg
+  Cache-Control: public, max-age=3600, must-revalidate
+
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
 

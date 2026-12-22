@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -77,6 +78,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     languages: tadabburLanguages,
     selectLanguage: selectTadabburLanguage,
   } = useTadabburLanguage();
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
   const { comfortView, setComfortView } = useComfortMode();
   const [autoPauseAdhan, setAutoPauseAdhan] = useState<boolean>(() => adhanAudioGuard.isEnabled());
   const [offlineBytes, setOfflineBytes] = useState<number>(() => offlineShield.getTotalCachedBytes());
@@ -173,14 +176,35 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const handleApplyOrForceSync = async () => {
     if (applyingUpdate) return;
     setApplyingUpdate(true);
+    setStatusMsg(null);
     try {
       await forceRefreshAppBundle();
-    } catch {
-      setStatusMsg({ text: 'Could not apply update. Please try again.', tone: 'error' });
+    } catch (e: any) {
+      setStatusMsg({
+        text: e?.message || 'Could not apply update. Please try again.',
+        tone: 'error',
+      });
     } finally {
       setApplyingUpdate(false);
     }
   };
+
+  const isUpdateBusy =
+    applyingUpdate ||
+    updateSnap.status === 'checking' ||
+    updateSnap.status === 'downloading' ||
+    updateSnap.status === 'applying';
+  const showUpdateProgress =
+    isUpdateBusy &&
+    (updateSnap.status === 'downloading' ||
+      updateSnap.status === 'applying' ||
+      applyingUpdate);
+  const effectiveProgressPct =
+    typeof updateSnap.progressPct === 'number'
+      ? Math.max(6, Math.min(100, updateSnap.progressPct))
+      : updateSnap.status === 'applying' || applyingUpdate
+      ? 25
+      : 10;
 
   const handleRefreshCatalog = async () => {
     if (refreshing) return;
@@ -206,9 +230,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       animationType="slide"
       onRequestClose={handleClose}
     >
-      <Pressable style={styles.backdrop} onPress={handleClose}>
-        <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
-          <View style={styles.headerRow}>
+      <Pressable
+        style={[styles.backdrop, isMobile && styles.backdropMobile]}
+        onPress={isMobile ? undefined : handleClose}
+      >
+        <Pressable
+          style={[styles.card, isMobile && styles.cardMobile]}
+          onPress={(e) => e.stopPropagation()}
+        >
+          <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
             <View style={styles.brandRow}>
               {subView !== 'main' ? (
                 <TouchableOpacity
@@ -239,7 +269,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </View>
             <TouchableOpacity
               onPress={handleClose}
-              style={styles.closeBtn}
+              style={[styles.closeBtn, isMobile && styles.closeBtnMobile]}
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Close Settings"
@@ -250,7 +280,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollBody}
+            contentContainerStyle={[styles.scrollBody, isMobile && styles.scrollBodyMobile]}
           >
             {subView === 'notifications' ? (
               <NotificationSettingsPanel />
@@ -581,21 +611,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <TouchableOpacity
                 style={[styles.row, styles.rowLast]}
                 onPress={handleCheckUpdate}
-                disabled={updateSnap.status === 'checking' || updateSnap.status === 'downloading'}
+                disabled={isUpdateBusy}
               >
                 <Ionicons name="arrow-up-circle-outline" size={18} color={ENCORE.textSecondary} />
                 <View style={styles.updateTextCol}>
                   <Text style={styles.rowTitle}>App updates</Text>
-                  <Text style={styles.updateSubText}>
-                    {PLATFORM_LABELS[updateSnap.platform]} · {updateSnap.message}
+                  <Text
+                    style={[
+                      styles.updateSubText,
+                      updateSnap.status === 'error' && { color: ENCORE.stateDanger },
+                    ]}
+                  >
+                    {PLATFORM_LABELS[updateSnap.platform]} ·{' '}
+                    {applyingUpdate && updateSnap.status !== 'applying' && updateSnap.status !== 'downloading'
+                      ? 'Applying update…'
+                      : updateSnap.message}
                   </Text>
-                  {typeof updateSnap.progressPct === 'number' &&
-                  updateSnap.status === 'downloading' ? (
-                    <View style={styles.progressTrack}>
+                  {showUpdateProgress ? (
+                    <View
+                      style={styles.progressTrack}
+                      accessibilityRole="progressbar"
+                      accessibilityValue={{ min: 0, max: 100, now: Math.round(effectiveProgressPct) }}
+                    >
                       <View
                         style={[
                           styles.progressFill,
-                          { width: `${Math.max(4, Math.min(100, updateSnap.progressPct))}%` },
+                          { width: `${effectiveProgressPct}%` },
                         ]}
                       />
                     </View>
@@ -604,8 +645,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <Text style={styles.rowMeta}>
                   {updateSnap.status === 'checking'
                     ? 'Checking…'
-                    : updateSnap.status === 'downloading'
-                    ? `${updateSnap.progressPct ?? 0}%`
+                    : showUpdateProgress
+                    ? `${Math.round(effectiveProgressPct)}%`
                     : 'Check'}
                 </Text>
               </TouchableOpacity>
@@ -615,14 +656,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <View style={styles.updateActionsRow}>
                 {updateSnap.readyToApply ? (
                   <TouchableOpacity
-                    style={[styles.updatePrimaryBtn, applyingUpdate && { opacity: 0.5 }]}
+                    style={[styles.updatePrimaryBtn, isUpdateBusy && { opacity: 0.7 }]}
                     onPress={handleApplyOrForceSync}
-                    disabled={applyingUpdate}
+                    disabled={isUpdateBusy}
                   >
                     <Ionicons name="refresh-circle-outline" size={16} color={ENCORE.accentOnPrimary} />
                     <Text style={styles.updatePrimaryBtnText}>
-                      {applyingUpdate
-                        ? 'Applying…'
+                      {isUpdateBusy
+                        ? `Applying… ${Math.round(effectiveProgressPct)}%`
                         : updateSnap.status === 'native_available'
                         ? `Install v${(updateSnap.latestVersion || '').replace(/^v/i, '')}`
                         : 'Restart & apply update'}
@@ -632,14 +673,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <TouchableOpacity
                     style={[
                       styles.updateSecondaryBtn,
-                      (applyingUpdate || updateSnap.status === 'checking' || updateSnap.status === 'downloading') && { opacity: 0.5 },
+                      isUpdateBusy && { opacity: 0.7 },
                     ]}
                     onPress={handleApplyOrForceSync}
-                    disabled={applyingUpdate || updateSnap.status === 'checking' || updateSnap.status === 'downloading'}
+                    disabled={isUpdateBusy}
                   >
                     <Ionicons name="cloud-download-outline" size={15} color={ENCORE.textPrimary} />
                     <Text style={styles.updateSecondaryBtnText}>
-                      {applyingUpdate ? 'Syncing…' : 'Force sync latest build'}
+                      {isUpdateBusy ? `Syncing… ${Math.round(effectiveProgressPct)}%` : 'Force sync latest build'}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -718,6 +759,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 16,
   },
+  backdropMobile: {
+    padding: 0,
+    justifyContent: 'flex-start',
+    backgroundColor: ENCORE.bgBase,
+  },
   card: {
     backgroundColor: ENCORE.bgBase,
     borderRadius: 12,
@@ -728,6 +774,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: ENCORE.borderSubtle,
+  },
+  cardMobile: {
+    flex: 1,
+    maxWidth: '100%',
+    maxHeight: '100%',
+    width: '100%',
+    height: '100%',
+    borderRadius: 0,
+    borderWidth: 0,
   },
   headerRow: {
     flexDirection: 'row',
@@ -740,10 +795,22 @@ const styles = StyleSheet.create({
     borderBottomColor: ENCORE.borderSubtle,
     zIndex: Z_INDEX.STICKY_HEADER,
   },
+  headerRowMobile: {
+    minHeight: 56,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    ...(Platform.OS === 'web'
+      ? ({ paddingTop: 'max(12px, env(safe-area-inset-top))' } as any)
+      : {}),
+  },
   scrollBody: {
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 24,
+  },
+  scrollBodyMobile: {
+    paddingHorizontal: 16,
+    paddingBottom: 44,
   },
   brandRow: {
     flexDirection: 'row',
@@ -766,6 +833,10 @@ const styles = StyleSheet.create({
     backgroundColor: ENCORE.bgSurfaceHover,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  closeBtnMobile: {
+    width: 40,
+    height: 40,
   },
   statsRow: {
     flexDirection: 'row',

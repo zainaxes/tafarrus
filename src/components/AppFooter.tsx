@@ -18,6 +18,7 @@ const DOCUMENT_LINKS: Array<{ label: string; path: string }> = [
   { label: 'Account Deletion', path: '/account-deletion' },
   { label: 'Credits', path: '/open-source' },
   { label: 'Support', path: '/support' },
+  { label: 'Donate', path: '/donate' },
   { label: 'Contact', path: '/contact' },
 ];
 

@@ -387,8 +387,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   width: 44,
                   height: 44,
                   borderRadius: 6,
-                  backgroundColor: 'var(--tv-elevated)',
-                  border: '1px solid var(--tv-border)',
+                  backgroundColor: 'var(--tv-surface)',
                   overflow: 'hidden',
                   display: 'flex',
                   alignItems: 'center',
@@ -430,7 +429,6 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   }}
                 >
                   {subtitle}
-                  {item.relation === 'like' ? ' · Liked' : ''}
                 </div>
               </div>
 
@@ -675,40 +673,19 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               }
             }}
           >
-            <div
-              style={{
-                position: 'relative',
-                aspectRatio: '3 / 4',
-                borderRadius: 6,
-                backgroundColor: 'var(--tv-elevated)',
-                border: '1px solid var(--tv-border)',
-                overflow: 'hidden',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'var(--tv-ink-muted)',
-              }}
-            >
+            <div className="tvault-book-cover">
               {item.snapshot.thumbnail_url ? (
                 <img src={item.snapshot.thumbnail_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} loading="lazy" />
               ) : (
                 <BookOpen size={28} />
               )}
-              {item.snapshot.page_number ? (
-                <span
-                  className="tvault-ref-badge"
-                  style={{ position: 'absolute', bottom: 6, right: 6, backgroundColor: 'rgba(10,11,12,0.88)', color: '#E5E5E7', borderColor: 'rgba(255,255,255,0.14)' }}
-                >
-                  Page {item.snapshot.page_number}
-                </span>
-              ) : null}
             </div>
             <div style={{ minWidth: 0 }}>
               <div
                 dir="auto"
                 style={{
                   fontSize: 13,
-                  fontWeight: 600,
+                  fontWeight: 500,
                   color: 'var(--tv-ink)',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -717,9 +694,9 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               >
                 {item.snapshot.title}
               </div>
-              {item.snapshot.subtitle ? (
-                <div style={{ fontSize: 11.5, color: 'var(--tv-ink-muted)', marginTop: 2 }}>
-                  {item.snapshot.subtitle}
+              {item.snapshot.page_number ? (
+                <div style={{ fontSize: 11.5, color: 'var(--tv-ink-muted)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                  p. {item.snapshot.page_number}
                 </div>
               ) : null}
             </div>
@@ -765,13 +742,6 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
     <div className="tvault-collections-grid">
       {collections.map((col) => {
         const members = getCollectionMembers(col.id);
-        const typeSet = new Set(members.map((m) => entityTypeLabel(m.entity_type)));
-        const mixLabel =
-          typeSet.size > 1
-            ? 'Mixed'
-            : typeSet.size === 1
-            ? Array.from(typeSet)[0]
-            : 'Empty';
         return (
           <div
             key={col.id}
@@ -832,8 +802,8 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               >
                 {col.name}
               </div>
-              <div style={{ fontSize: 12, color: 'var(--tv-ink-muted)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
-                {members.length} {members.length === 1 ? 'item' : 'items'} · {mixLabel}
+              <div style={{ fontSize: 12, color: 'var(--tv-ink-muted)', marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>
+                {members.length} {members.length === 1 ? 'item' : 'items'}
               </div>
             </div>
           </div>
@@ -867,24 +837,19 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
     if (summary.total_items >= 5) {
       return (
         <span className="tvault-status-line" data-testid="vault-status-caption">
-          <span>Stored on this device ·</span>
           {onRequireSignIn ? (
             <button type="button" className="tvault-inline-link" onClick={onRequireSignIn}>
               Sign in
             </button>
           ) : null}
-          {onRequireSignIn ? <span>or</span> : null}
+          {onRequireSignIn ? <span>·</span> : null}
           <button type="button" className="tvault-inline-link" onClick={() => setBackupOpen(true)}>
             Back up
           </button>
         </span>
       );
     }
-    return (
-      <span className="tvault-status-line" data-testid="vault-status-caption">
-        <span>Stored on this device</span>
-      </span>
-    );
+    return null;
   };
 
   const hasMoreToShow = filteredItems.length > visibleLimit;
@@ -895,7 +860,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
         {/* Header */}
         <header className="tvault-header">
           <div className="tvault-title-col">
-            <h1 className="tvault-title">Saved Library</h1>
+            <h1 className="tvault-title">Saved</h1>
             {renderStatusCaption()}
           </div>
 
@@ -938,22 +903,24 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
 
             <button
               type="button"
-              className="tvault-btn"
+              className="tvault-icon-btn"
+              aria-label="Backup saved library"
+              title="Backup"
               data-testid="vault-backup-btn"
               onClick={() => setBackupOpen(true)}
             >
-              <Archive size={14} />
-              <span>Backup</span>
+              <Archive size={16} />
             </button>
 
             <button
               type="button"
-              className="tvault-btn"
+              className="tvault-icon-btn"
+              aria-label="New collection"
+              title="New collection"
               data-testid="vault-new-collection-btn"
               onClick={() => setNewColOpen(true)}
             >
-              <Plus size={14} />
-              <span>Collection</span>
+              <Plus size={18} />
             </button>
           </div>
         </header>
@@ -961,7 +928,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
         {/* Active Collection Drill-in Header */}
         {activeCollection ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderBottom: '1px solid var(--tv-border)', paddingBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingBottom: 4 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                 <button
                   type="button"
@@ -1186,7 +1153,6 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   <section className="tvault-section">
                     <div className="tvault-section-header">
                       <h2 className="tvault-section-title">
-                        <FolderOpen size={15} color="var(--tv-ink-muted)" />
                         <span>Collections</span>
                         <span className="tvault-count">{collections.length}</span>
                       </h2>
@@ -1199,7 +1165,6 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   <section className="tvault-section">
                     <div className="tvault-section-header">
                       <h2 className="tvault-section-title">
-                        <BookOpen size={15} color="var(--tv-ink-muted)" />
                         <span>Tadabbur</span>
                         <span className="tvault-count">{tadabburItems.length}</span>
                       </h2>
@@ -1212,7 +1177,6 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   <section className="tvault-section">
                     <div className="tvault-section-header">
                       <h2 className="tvault-section-title">
-                        <Heart size={15} color="var(--tv-ink-muted)" />
                         <span>Audio</span>
                         <span className="tvault-count">{audioItems.length}</span>
                       </h2>
@@ -1225,7 +1189,6 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   <section className="tvault-section">
                     <div className="tvault-section-header">
                       <h2 className="tvault-section-title">
-                        <Film size={15} color="var(--tv-ink-muted)" />
                         <span>Clips</span>
                         <span className="tvault-count">{clipItems.length}</span>
                       </h2>
@@ -1238,7 +1201,6 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   <section className="tvault-section">
                     <div className="tvault-section-header">
                       <h2 className="tvault-section-title">
-                        <BookOpen size={15} color="var(--tv-ink-muted)" />
                         <span>Books</span>
                         <span className="tvault-count">{bookItems.length}</span>
                       </h2>
@@ -1251,7 +1213,6 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   <section className="tvault-section">
                     <div className="tvault-section-header">
                       <h2 className="tvault-section-title">
-                        <ImageIcon size={15} color="var(--tv-ink-muted)" />
                         <span>Posters</span>
                         <span className="tvault-count">{posterItems.length}</span>
                       </h2>

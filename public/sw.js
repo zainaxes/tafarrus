@@ -92,12 +92,16 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Never intercept Range media streams, image/media proxy, release manifests, R2 objects, or Supabase API calls
+  // Never intercept Range media streams, image/media proxy, release manifests, R2 objects, country-scoped donate route, or Supabase API calls
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/r2/') ||
     url.pathname.startsWith('/releases/') ||
     url.pathname.startsWith('/marketing/') ||
+    url.pathname === '/donate' ||
+    url.pathname === '/donate/' ||
+    url.pathname === '/donate.html' ||
+    url.pathname === '/images/bank-alfalah-qr.jpg' ||
     url.hostname.endsWith('.supabase.co') ||
     request.headers.has('range')
   ) {
