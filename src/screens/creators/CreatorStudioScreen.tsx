@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Session } from '@supabase/supabase-js';
 import { ENCORE, Z_INDEX } from '../../constants/encoreTheme';
+import { SolarIcon, type SolarIconName } from '../../components/icons/SolarIcons';
 import { LawaihMarkSvg } from '../../components/encore/GlobalTopBar';
 import { useLawaih } from '../../context/LawaihContext';
 import { invalidateCatalogCache } from '../../services/catalogService';
@@ -723,14 +723,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
     onSignedOut();
   };
 
-  const navItems: Array<{ id: StudioSection; label: string; icon: any; path: string }> = [
-    { id: 'dashboard', label: 'Overview', icon: 'grid-outline', path: '/dashboard' },
-    { id: 'content', label: 'Content', icon: 'albums-outline', path: '/content' },
-    { id: 'analytics', label: 'Analytics', icon: 'bar-chart-outline', path: '/analytics' },
-    { id: 'audience', label: 'Audience', icon: 'people-outline', path: '/audience' },
-    { id: 'community', label: 'Community', icon: 'chatbubbles-outline', path: '/community' },
-    { id: 'upload', label: 'Upload', icon: 'cloud-upload-outline', path: '/upload' },
-    { id: 'profile', label: 'Profile', icon: 'person-circle-outline', path: '/profile' },
+  const navItems: Array<{ id: StudioSection; label: string; icon: SolarIconName; path: string }> = [
+    { id: 'dashboard', label: 'Overview', icon: 'widget', path: '/dashboard' },
+    { id: 'content', label: 'Content', icon: 'music-library', path: '/content' },
+    { id: 'analytics', label: 'Analytics', icon: 'graph-up', path: '/analytics' },
+    { id: 'audience', label: 'Audience', icon: 'users-group', path: '/audience' },
+    { id: 'community', label: 'Community', icon: 'chat-dots', path: '/community' },
+    { id: 'upload', label: 'Upload', icon: 'cloud-upload', path: '/upload' },
+    { id: 'profile', label: 'Profile', icon: 'user', path: '/profile' },
   ];
 
   const isAnalyticsSection =
@@ -753,8 +753,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
     }
   }, []);
 
-  const sidebarBg = studioPalette.mode === 'dark' ? '#0F0F13' : '#FFFFFF';
-  const topbarBg = studioPalette.mode === 'dark' ? 'rgba(12, 12, 15, 0.92)' : 'rgba(246, 247, 249, 0.92)';
+  const sidebarBg = studioPalette.sidebar;
+  const topbarBg = studioPalette.canvas;
 
   return (
     <div
@@ -765,6 +765,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         backgroundColor: studioPalette.canvas,
         color: studioPalette.textPrimary,
         colorScheme: studioTheme,
+        fontFamily: studioPalette.fontSans,
         display: 'flex',
         flexDirection: isDesktop ? 'row' : 'column',
       }}
@@ -773,13 +774,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
       {isDesktop ? (
         <aside
           style={{
-            width: 240,
+            width: 236,
             flexShrink: 0,
             backgroundColor: sidebarBg,
             borderRight: `1px solid ${studioPalette.border}`,
             display: 'flex',
             flexDirection: 'column',
-            padding: '18px 12px 16px',
+            padding: '20px 12px 16px',
             position: 'sticky',
             top: 0,
             height: '100dvh',
@@ -793,7 +794,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: 10,
-              padding: '4px 10px 22px',
+              padding: '2px 10px 22px',
               background: 'transparent',
               border: 'none',
               color: studioPalette.textPrimary,
@@ -803,10 +804,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
           >
             <LawaihMarkSvg size={24} />
             <div>
-              <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
                 Taffarus Studio
               </div>
-              <div style={{ fontSize: 11, color: studioPalette.textMuted, fontWeight: 500, marginTop: 1 }}>
+              <div style={{ fontSize: 11.5, color: studioPalette.textMuted, fontWeight: 500, marginTop: 1 }}>
                 Creator workspace
               </div>
             </div>
@@ -823,27 +824,27 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onNavigateCreator(item.path)}
                   style={{
-                    height: 38,
+                    height: 40,
                     padding: '0 12px',
                     borderRadius: 8,
                     border: 'none',
-                    backgroundColor: active ? studioPalette.surface2 : 'transparent',
+                    backgroundColor: active ? studioPalette.hover : 'transparent',
                     color: active ? studioPalette.textPrimary : studioPalette.textSecondary,
                     fontSize: 13.5,
                     fontWeight: active ? 600 : 500,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 12,
                     cursor: 'pointer',
                     textAlign: 'left',
                     transition: 'background-color 140ms ease, color 140ms ease',
                   }}
                 >
-                  <Ionicons
+                  <SolarIcon
                     name={item.icon}
-                    size={17}
-                    color={active ? studioPalette.textPrimary : studioPalette.textMuted}
-                    aria-hidden={true}
+                    weight={active ? 'BoldDuotone' : 'LineDuotone'}
+                    size={19}
+                    color={active ? studioPalette.textPrimary : studioPalette.textSecondary}
                   />
                   <span>{item.label}</span>
                 </button>
@@ -858,38 +859,36 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   onClick={() => onNavigateCreator('/admin')}
                   style={{
                     width: '100%',
-                    height: 38,
+                    height: 40,
                     padding: '0 12px',
                     borderRadius: 8,
-                    border: `1px solid ${studioPalette.border}`,
+                    border: 'none',
                     backgroundColor: 'transparent',
-                    color: studioPalette.textPrimary,
-                    fontSize: 13,
+                    color: studioPalette.textSecondary,
+                    fontSize: 13.5,
                     fontWeight: 500,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 12,
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
                 >
-                  <Ionicons name="shield-checkmark-outline" size={17} color={studioPalette.textPrimary} aria-hidden={true} />
+                  <SolarIcon name="shield-check" weight="LineDuotone" size={19} color={studioPalette.textPrimary} />
                   <span>Admin Console</span>
                 </button>
               </div>
             ) : null}
           </nav>
 
-          {/* Sidebar Account Card */}
+          {/* Clean Borderless Sidebar Account Footer */}
           <div
             style={{
-              padding: 12,
-              borderRadius: 10,
-              backgroundColor: studioPalette.mode === 'dark' ? studioPalette.surface1 : studioPalette.canvas,
-              border: `1px solid ${studioPalette.border}`,
+              padding: '14px 8px 4px',
+              borderTop: `1px solid ${studioPalette.border}`,
               display: 'flex',
               flexDirection: 'column',
-              gap: 10,
+              gap: 12,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -904,12 +903,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
+                  color: studioPalette.textMuted,
                 }}
               >
                 {profile.avatar_url ? (
                   <img src={profile.avatar_url} alt={profile.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <Ionicons name="person" size={16} color={studioPalette.textMuted} aria-hidden={true} />
+                  <SolarIcon name="user" weight="LineDuotone" size={18} color="currentColor" />
                 )}
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
@@ -926,7 +926,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {formatMinimalProfileName(profile.display_name, 20)}
                   </span>
-                  {profile.is_verified ? <VerifiedTick size={14} /> : null}
+                  {profile.is_verified ? <VerifiedTick size={14} color={studioPalette.textPrimary} /> : null}
                 </div>
                 <div style={{ fontSize: 11.5, color: studioPalette.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {profile.creator_type}
@@ -934,44 +934,51 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <a
                 href={publicProfileHref}
                 className="studio-btn-subtle"
                 style={{
-                  flex: 1,
-                  height: 30,
+                  height: 32,
+                  padding: '0 8px',
+                  marginLeft: -8,
                   borderRadius: 7,
-                  border: `1px solid ${studioPalette.border}`,
-                  backgroundColor: studioPalette.surface1,
-                  color: studioPalette.textPrimary,
-                  fontSize: 12,
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: studioPalette.textSecondary,
+                  fontSize: 12.5,
                   fontWeight: 500,
                   textDecoration: 'none',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
+                  gap: 6,
                 }}
               >
-                Public page
+                <SolarIcon name="external-link" weight="LineDuotone" size={14} color="currentColor" />
+                <span>Public page</span>
               </a>
               <button
                 type="button"
                 className="studio-btn-subtle"
                 onClick={handleSignOut}
                 style={{
-                  height: 30,
-                  padding: '0 10px',
+                  height: 32,
+                  padding: '0 8px',
+                  marginRight: -8,
                   borderRadius: 7,
-                  border: `1px solid ${studioPalette.border}`,
+                  border: 'none',
                   backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
-                  fontSize: 12,
+                  fontSize: 12.5,
                   fontWeight: 500,
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
                 }}
               >
-                Sign out
+                <SolarIcon name="logout" weight="LineDuotone" size={14} color="currentColor" />
+                <span>Sign out</span>
               </button>
             </div>
           </div>
@@ -994,18 +1001,18 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <LawaihMarkSvg size={22} />
-            <span style={{ fontSize: 15, fontWeight: 600, color: studioPalette.textPrimary }}>Taffarus Studio</span>
+            <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', color: studioPalette.textPrimary }}>Taffarus Studio</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <button
               type="button"
               aria-label="Switch Studio theme"
               onClick={toggleStudioTheme}
               style={{
-                width: 30,
-                height: 30,
-                borderRadius: 7,
-                border: `1px solid ${studioPalette.border}`,
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                border: 'none',
                 backgroundColor: 'transparent',
                 color: studioPalette.textSecondary,
                 display: 'inline-flex',
@@ -1014,40 +1021,47 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 cursor: 'pointer',
               }}
             >
-              <Ionicons name={studioTheme === 'dark' ? 'sunny-outline' : 'moon-outline'} size={15} color="currentColor" />
+              <SolarIcon name={studioTheme === 'dark' ? 'sun' : 'moon'} weight="LineDuotone" size={18} color="currentColor" />
             </button>
             {profile.role === 'admin' ? (
               <button
                 type="button"
+                aria-label="Admin Console"
                 onClick={() => onNavigateCreator('/admin')}
                 style={{
-                  height: 30,
-                  padding: '0 10px',
-                  borderRadius: 7,
-                  border: `1px solid ${studioPalette.border}`,
-                  backgroundColor: studioPalette.surface2,
+                  width: 36,
+                  height: 36,
+                  borderRadius: 8,
+                  border: 'none',
+                  backgroundColor: 'transparent',
                   color: studioPalette.textPrimary,
-                  fontSize: 12,
-                  fontWeight: 500,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   cursor: 'pointer',
                 }}
               >
-                Admin
+                <SolarIcon name="shield-check" weight="LineDuotone" size={18} color="currentColor" />
               </button>
             ) : null}
             <button
               type="button"
+              aria-label="Sign out"
               onClick={handleSignOut}
               style={{
-                background: 'transparent',
+                width: 36,
+                height: 36,
+                borderRadius: 8,
                 border: 'none',
+                backgroundColor: 'transparent',
                 color: studioPalette.textSecondary,
-                fontSize: 12,
-                fontWeight: 500,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 cursor: 'pointer',
               }}
             >
-              Sign out
+              <SolarIcon name="logout" weight="LineDuotone" size={18} color="currentColor" />
             </button>
           </div>
         </header>
@@ -1062,10 +1076,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               position: isDesktop ? 'sticky' : 'relative',
               top: 0,
               zIndex: 20,
-              minHeight: 58,
+              minHeight: 56,
               padding: isDesktop ? '0 36px' : '10px 16px',
               backgroundColor: topbarBg,
-              backdropFilter: 'blur(12px)',
               borderBottom: `1px solid ${studioPalette.border}`,
               display: 'flex',
               flexWrap: 'wrap',
@@ -1077,14 +1090,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <span
                 style={{
-                  fontSize: 13,
+                  fontSize: 13.5,
                   fontWeight: 600,
                   color: studioPalette.textPrimary,
                 }}
               >
                 {navItems.find((n) => n.id === section)?.label ?? 'Studio'}
               </span>
-              <span style={{ color: studioPalette.borderStrong, fontSize: 13 }} aria-hidden="true">
+              <span style={{ color: studioPalette.textMuted, fontSize: 13 }} aria-hidden="true">
                 /
               </span>
               <select
@@ -1094,7 +1107,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   height: 32,
                   padding: '0 10px',
-                  borderRadius: 7,
+                  borderRadius: 8,
                   border: `1px solid ${studioPalette.border}`,
                   backgroundColor: studioPalette.surface1,
                   color: studioPalette.textPrimary,
@@ -1146,25 +1159,29 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               ) : null}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
               <button
                 type="button"
                 className="studio-btn-subtle"
                 aria-label="Open Studio command palette"
                 onClick={() => setCmdOpen(true)}
                 style={{
-                  height: 32,
+                  height: 34,
                   padding: '0 10px',
-                  borderRadius: 7,
-                  border: `1px solid ${studioPalette.border}`,
-                  backgroundColor: studioPalette.surface1,
+                  borderRadius: 8,
+                  border: 'none',
+                  backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
                   fontSize: 12,
                   fontWeight: 500,
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
                 }}
               >
-                ⌘K
+                <SolarIcon name="command" weight="LineDuotone" size={16} color="currentColor" />
+                <span>Jump</span>
               </button>
               <button
                 type="button"
@@ -1179,18 +1196,22 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   })
                 }
                 style={{
-                  height: 32,
+                  height: 34,
                   padding: '0 10px',
-                  borderRadius: 7,
-                  border: `1px solid ${studioPalette.border}`,
-                  backgroundColor: studioPalette.surface1,
+                  borderRadius: 8,
+                  border: 'none',
+                  backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
                   fontSize: 12,
                   fontWeight: 500,
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
                 }}
               >
-                CSV
+                <SolarIcon name="export" weight="LineDuotone" size={16} color="currentColor" />
+                <span>CSV</span>
               </button>
               <button
                 type="button"
@@ -1205,11 +1226,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   })
                 }
                 style={{
-                  height: 32,
+                  height: 34,
                   padding: '0 10px',
-                  borderRadius: 7,
-                  border: `1px solid ${studioPalette.border}`,
-                  backgroundColor: studioPalette.surface1,
+                  borderRadius: 8,
+                  border: 'none',
+                  backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
                   fontSize: 12,
                   fontWeight: 500,
@@ -1233,27 +1254,24 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 onClick={toggleStudioTheme}
                 title={studioTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                 style={{
-                  height: 32,
-                  padding: '0 10px',
-                  borderRadius: 7,
-                  border: `1px solid ${studioPalette.border}`,
-                  backgroundColor: studioPalette.surface1,
-                  color: studioPalette.textPrimary,
-                  fontSize: 12,
-                  fontWeight: 500,
+                  width: 34,
+                  height: 34,
+                  borderRadius: 8,
+                  border: 'none',
+                  backgroundColor: 'transparent',
+                  color: studioPalette.textSecondary,
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  justifyContent: 'center',
                   cursor: 'pointer',
                 }}
               >
-                <Ionicons
-                  name={studioTheme === 'dark' ? 'sunny-outline' : 'moon-outline'}
-                  size={14}
+                <SolarIcon
+                  name={studioTheme === 'dark' ? 'sun' : 'moon'}
+                  weight="LineDuotone"
+                  size={18}
                   color="currentColor"
-                  aria-hidden={true}
                 />
-                <span>{studioTheme === 'dark' ? 'Light' : 'Dark'}</span>
               </button>
             </div>
           </div>
@@ -1263,24 +1281,22 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
       <main
         style={{
           flex: 1,
-          padding: isDesktop ? '28px 36px 72px' : '20px 16px 96px',
-          maxWidth: 1180,
+          padding: isDesktop ? '32px 36px 80px' : '22px 16px 96px',
+          maxWidth: 1200,
           width: '100%',
           margin: '0 auto',
           boxSizing: 'border-box',
         }}
       >
         {moderationAlerts.length > 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 24 }}>
             {moderationAlerts.map((alert) => (
               <div
                 key={alert.id}
                 role="alert"
                 style={{
-                  backgroundColor: studioPalette.surface1,
-                  border: `1px solid ${studioPalette.borderStrong}`,
-                  borderRadius: 10,
-                  padding: '12px 16px',
+                  borderBottom: `1px solid ${studioPalette.borderStrong}`,
+                  padding: '10px 0 14px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -1293,9 +1309,13 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       fontSize: 13.5,
                       fontWeight: 600,
                       color: studioPalette.textPrimary,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 7,
                     }}
                   >
-                    {alert.title}
+                    <SolarIcon name="danger-circle" weight="BoldDuotone" size={16} color="currentColor" />
+                    <span>{alert.title}</span>
                   </div>
                   <div style={{ fontSize: 13, color: studioPalette.textSecondary, marginTop: 2 }}>{alert.message}</div>
                 </div>
@@ -1304,10 +1324,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   onClick={() => handleDismissAlert(alert.id)}
                   style={{
                     height: 30,
-                    padding: '0 12px',
-                    borderRadius: 7,
-                    border: `1px solid ${studioPalette.border}`,
-                    backgroundColor: studioPalette.surface2,
+                    padding: '0 14px',
+                    borderRadius: 9999,
+                    border: `1px solid ${studioPalette.borderStrong}`,
+                    backgroundColor: 'transparent',
                     color: studioPalette.textPrimary,
                     fontSize: 12,
                     fontWeight: 500,
@@ -1324,16 +1344,16 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
 
         {/* ==================== DASHBOARD (REAL-TIME OVERVIEW) ==================== */}
         {section === 'dashboard' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 }}>
               <div>
-                <h1 style={{ margin: 0, fontSize: isDesktop ? 26 : 22, fontWeight: 650, letterSpacing: '-0.025em', color: studioPalette.textPrimary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <h1 style={{ margin: 0, fontSize: isDesktop ? 28 : 22, fontWeight: 700, letterSpacing: '-0.03em', color: studioPalette.textPrimary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   Assalamu Alaikum, {formatMinimalProfileName(profile.display_name, 22)}
                 </h1>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 4, fontSize: 12.5, color: studioPalette.textMuted }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 6, fontSize: 13, color: studioPalette.textSecondary }}>
                   {profile.is_verified ? (
                     <>
-                      <VerifiedTick size={14} />
+                      <VerifiedTick size={15} color={studioPalette.textPrimary} />
                       <span>Verified creator</span>
                     </>
                   ) : (
@@ -1342,7 +1362,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -1351,17 +1371,21 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   }}
                   style={{
                     height: 38,
-                    padding: '0 18px',
-                    borderRadius: 8,
+                    padding: '0 20px',
+                    borderRadius: 9999,
                     border: 'none',
                     backgroundColor: studioPalette.accent,
                     color: studioPalette.accentOn,
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 7,
                   }}
                 >
-                  + Upload release
+                  <SolarIcon name="cloud-upload" weight="BoldDuotone" size={16} color="currentColor" />
+                  <span>Upload release</span>
                 </button>
                 <a
                   href={publicProfileHref}
@@ -1369,9 +1393,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     height: 38,
                     padding: '0 14px',
-                    borderRadius: 8,
-                    border: `1px solid ${studioPalette.border}`,
-                    backgroundColor: studioPalette.surface1,
+                    borderRadius: 9999,
+                    border: 'none',
+                    backgroundColor: 'transparent',
                     color: studioPalette.textPrimary,
                     fontSize: 13,
                     fontWeight: 500,
@@ -1382,12 +1406,12 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   }}
                 >
                   <span>View profile</span>
-                  <Ionicons name="open-outline" size={14} color="currentColor" aria-hidden={true} />
+                  <SolarIcon name="external-link" weight="LineDuotone" size={15} color="currentColor" />
                 </a>
               </div>
             </div>
 
-            {/* Real-Time Monochrome Studio Overview (60m/48h Pulse, KPIs, Latest 1-of-10 Benchmark, Format Summary, Top Tracks) */}
+            {/* Real-Time Monochrome Studio Overview */}
             <div data-testid="creator-studio-overview-analytics">
               <OverviewPage
                 palette={studioPalette}
@@ -1405,12 +1429,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               />
             </div>
 
-            {/* Catalog & Daily Quota Strip */}
+            {/* Catalog & Daily Quota Strip (open row, zero cards) */}
             <div
               style={{
                 display: 'grid',
                 gridTemplateColumns: isDesktop ? 'repeat(4, 1fr)' : 'repeat(2, 1fr)',
-                gap: 16,
+                gap: 24,
+                paddingTop: 28,
+                borderTop: `1px solid ${studioPalette.border}`,
               }}
             >
               {[
@@ -1423,48 +1449,33 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   sub: profile.is_verified ? 'Blue Tick active' : 'Reviewed by Taffarus',
                 },
               ].map((stat) => (
-                <div
-                  key={stat.label}
-                  style={{
-                    backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                    borderRadius: 8,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
-                    padding: 16,
-                  }}
-                >
-                  <div style={{ fontSize: 12, fontWeight: 600, color: ENCORE.textSecondary }}>
+                <div key={stat.label}>
+                  <div style={{ fontSize: 12, fontWeight: 500, color: studioPalette.textSecondary }}>
                     {stat.label}
                   </div>
-                  <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
+                  <div style={{ fontSize: 26, fontWeight: 700, letterSpacing: '-0.025em', marginTop: 6, color: studioPalette.textPrimary, fontVariantNumeric: 'tabular-nums' }}>
                     {stat.value}
                   </div>
-                  <div style={{ fontSize: 12, color: ENCORE.textSubdued, marginTop: 4 }}>
+                  <div style={{ fontSize: 12, color: studioPalette.textMuted, marginTop: 3 }}>
                     {stat.sub}
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Recent Releases */}
-            <div
-              style={{
-                backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 12,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                padding: 20,
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>Recent uploads</h2>
+            {/* Recent Releases (open hairline rows, zero boxes) */}
+            <section style={{ paddingTop: 28, borderTop: `1px solid ${studioPalette.border}` }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, letterSpacing: '-0.015em', color: studioPalette.textPrimary }}>Recent uploads</h2>
                 <button
                   type="button"
                   onClick={() => onNavigateCreator('/content')}
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: ENCORE.textSecondary,
-                    fontSize: 14,
-                    fontWeight: 600,
+                    color: studioPalette.textSecondary,
+                    fontSize: 13,
+                    fontWeight: 500,
                     fontVariantNumeric: 'tabular-nums',
                     cursor: 'pointer',
                   }}
@@ -1474,28 +1485,28 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               </div>
 
               {loadingUploads ? (
-                <div style={{ color: ENCORE.textSecondary, fontSize: 14, padding: '16px 0' }}>
+                <div style={{ color: studioPalette.textSecondary, fontSize: 13.5, padding: '16px 0' }}>
                   Loading your catalog…
                 </div>
               ) : combinedItems.length === 0 ? (
-                <div style={{ padding: '28px 12px', textAlign: 'center' }}>
-                  <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 8 }}>
+                <div style={{ padding: '28px 0', textAlign: 'left' }}>
+                  <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6, color: studioPalette.textPrimary }}>
                     No releases published yet
                   </div>
-                  <div style={{ fontSize: 14, color: ENCORE.textSecondary, marginBottom: 16 }}>
+                  <div style={{ fontSize: 13.5, color: studioPalette.textSecondary, marginBottom: 16 }}>
                     Upload your first Quran Tilawat, Naat Sharif, Bayan, or classical Sunni PDF book.
                   </div>
                   <button
                     type="button"
                     onClick={() => onNavigateCreator('/upload')}
                     style={{
-                      height: 42,
-                      padding: '0 24px',
+                      height: 38,
+                      padding: '0 22px',
                       borderRadius: 9999,
                       border: 'none',
-                      backgroundColor: ENCORE.accentPrimary,
-                      color: ENCORE.accentOnPrimary,
-                      fontSize: 14,
+                      backgroundColor: studioPalette.accent,
+                      color: studioPalette.accentOn,
+                      fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
@@ -1504,33 +1515,34 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   </button>
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div>
                   {combinedItems.slice(0, 6).map((item) => (
                     <div
                       key={`${item.kind}:${item.id}`}
+                      className="studio-table-row"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: 16,
-                        padding: '12px 16px',
-                        borderRadius: 8,
-                        backgroundColor: LAWAIH_TOKENS.bgBase,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        padding: '13px 0',
+                        borderBottom: `1px solid ${studioPalette.border}`,
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                        <Ionicons
-                          name={item.kind === 'audio' ? 'musical-notes-outline' : 'book-outline'}
-                          size={20}
-                          color={ENCORE.textPrimary}
-                          aria-hidden={true}
-                        />
+                        <span style={{ color: studioPalette.textSecondary, display: 'inline-flex', flexShrink: 0 }}>
+                          <SolarIcon
+                            name={item.kind === 'audio' ? 'music' : 'book'}
+                            weight="LineDuotone"
+                            size={19}
+                            color="currentColor"
+                          />
+                        </span>
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontSize: 14, fontWeight: 500, color: studioPalette.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {item.title}
                           </div>
-                          <div style={{ fontSize: 12, color: ENCORE.textSubdued }}>
+                          <div style={{ fontSize: 12, color: studioPalette.textMuted, marginTop: 2 }}>
                             {item.kind === 'audio' ? 'Audio' : 'PDF book'} · {item.language || 'Arabic/Urdu'} ·{' '}
                             {new Date(item.createdAt).toLocaleDateString()}
                           </div>
@@ -1539,9 +1551,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       <span
                         style={{
                           fontSize: 12,
-                          fontWeight: 600,
-                          color: item.status === 'live' ? ENCORE.stateSuccess : ENCORE.stateWarning,
-                          textTransform: 'uppercase',
+                          fontWeight: 500,
+                          color: item.status === 'live' ? studioPalette.textPrimary : studioPalette.textMuted,
+                          textTransform: 'capitalize',
                           flexShrink: 0,
                         }}
                       >
@@ -1551,7 +1563,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   ))}
                 </div>
               )}
-            </div>
+            </section>
           </div>
         ) : null}
 
@@ -1678,13 +1690,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             <form
               onSubmit={handleUploadSubmit}
               style={{
-                backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 12,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                padding: 24,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 20,
+                gap: 24,
               }}
             >
               {/* File Dropzone */}
@@ -1701,32 +1709,32 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 8,
-                    padding: '28px 16px',
-                    borderRadius: 8,
-                    border: file ? `1.5px solid ${ENCORE.accentPrimary}` : `1.5px dashed ${ENCORE.borderStrong}`,
-                    backgroundColor: LAWAIH_TOKENS.bgBase,
+                    padding: '32px 16px',
+                    borderRadius: 10,
+                    border: file ? `1.5px solid ${studioPalette.accent}` : `1.5px dashed ${studioPalette.borderStrong}`,
+                    backgroundColor: studioPalette.surface1,
                     cursor: 'pointer',
                     textAlign: 'center',
                   }}
                 >
-                  <Ionicons
+                  <SolarIcon
                     name={
                       uploadTab === 'book'
-                        ? 'document-text-outline'
+                        ? 'document'
                         : isVideoFile
-                        ? 'videocam-outline'
-                        : 'musical-note-outline'
+                        ? 'videocam'
+                        : 'music'
                     }
+                    weight={file ? 'BoldDuotone' : 'LineDuotone'}
                     size={28}
-                    color={file ? ENCORE.textPrimary : ENCORE.textSecondary}
-                    aria-hidden={true}
+                    color={file ? studioPalette.textPrimary : studioPalette.textSecondary}
                   />
                   <div style={{ fontSize: 14, fontWeight: 600 }}>
                     {file
                       ? file.name
                       : `Choose ${uploadTab === 'audio' ? 'audio or video' : 'PDF'} file`}
                   </div>
-                  <div style={{ fontSize: 12, color: ENCORE.textSubdued, fontVariantNumeric: 'tabular-nums' }}>
+                  <div style={{ fontSize: 12, color: studioPalette.textMuted, fontVariantNumeric: 'tabular-nums' }}>
                     {file
                       ? `${(file.size / (1024 * 1024)).toFixed(2)} MB${durationSec > 0 ? ` · ${Math.floor(durationSec / 60)}m ${durationSec % 60}s` : ''}`
                       : uploadTab === 'audio'
@@ -1748,14 +1756,12 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 {uploadTab === 'audio' && isVideoFile ? (
                   <div
                     style={{
-                      marginTop: 12,
-                      padding: '12px 16px',
-                      borderRadius: 8,
-                      backgroundColor: ENCORE.bgSurface,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      marginTop: 14,
+                      paddingTop: 14,
+                      borderTop: `1px solid ${studioPalette.border}`,
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: 12,
+                      gap: 10,
                     }}
                   >
                     {(durationSec > 0 && durationSec <= 45) || uploadAsClip ? (
@@ -1765,12 +1771,12 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: 8,
-                          color: ENCORE.textPrimary,
+                          color: studioPalette.textPrimary,
                           fontSize: 13,
                           fontWeight: 600,
                         }}
                       >
-                        <Ionicons name="film-outline" size={16} color={ENCORE.textPrimary} aria-hidden={true} />
+                        <SolarIcon name="film" weight="BoldDuotone" size={16} color={studioPalette.textPrimary} />
                         <span>Short video (&le;45s), publishes to Clips</span>
                       </div>
                     ) : null}
@@ -1930,13 +1936,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 </div>
               </div>
 
-              {/* Attribution Mode */}
+              {/* Attribution Mode (open hairline section, zero nested boxes) */}
               <div
                 style={{
-                  padding: 16,
-                  borderRadius: 8,
-                  backgroundColor: LAWAIH_TOKENS.bgBase,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  paddingTop: 20,
+                  borderTop: `1px solid ${studioPalette.border}`,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 12,
@@ -1952,9 +1956,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       height: 38,
                       padding: '0 16px',
                       borderRadius: 9999,
-                      border: attributionMode === 'self' ? `1.5px solid ${ENCORE.accentPrimary}` : `1px solid ${ENCORE.borderStrong}`,
-                      backgroundColor: attributionMode === 'self' ? ENCORE.accentPrimary : 'transparent',
-                      color: attributionMode === 'self' ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                      border: attributionMode === 'self' ? 'none' : `1px solid ${studioPalette.borderStrong}`,
+                      backgroundColor: attributionMode === 'self' ? studioPalette.accent : 'transparent',
+                      color: attributionMode === 'self' ? studioPalette.accentOn : studioPalette.textPrimary,
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -1970,9 +1974,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       height: 38,
                       padding: '0 16px',
                       borderRadius: 9999,
-                      border: attributionMode === 'scholar' ? `1.5px solid ${ENCORE.accentPrimary}` : `1px solid ${ENCORE.borderStrong}`,
-                      backgroundColor: attributionMode === 'scholar' ? ENCORE.accentPrimary : 'transparent',
-                      color: attributionMode === 'scholar' ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                      border: attributionMode === 'scholar' ? 'none' : `1px solid ${studioPalette.borderStrong}`,
+                      backgroundColor: attributionMode === 'scholar' ? studioPalette.accent : 'transparent',
+                      color: attributionMode === 'scholar' ? studioPalette.accentOn : studioPalette.textPrimary,
                       fontSize: 13,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -2070,14 +2074,12 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 </div>
               ) : null}
 
-              {/* Conditional Naat Kalam & Poet (Non-Quran only — reviewed before public display) */}
+              {/* Conditional Naat Kalam & Poet (open hairline section, zero nested boxes) */}
               {uploadTab === 'audio' && (categorySlug === 'naats' || categorySlug === 'nasheeds') ? (
                 <div
                   style={{
-                    padding: 16,
-                    borderRadius: 8,
-                    backgroundColor: LAWAIH_TOKENS.bgBase,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    paddingTop: 20,
+                    borderTop: `1px solid ${studioPalette.border}`,
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 12,
@@ -2299,24 +2301,22 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   display: 'flex',
                   alignItems: 'flex-start',
                   gap: 12,
-                  padding: 16,
-                  borderRadius: 8,
-                  backgroundColor: LAWAIH_TOKENS.bgBase,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  paddingTop: 20,
+                  borderTop: `1px solid ${studioPalette.border}`,
                   cursor: 'pointer',
                   fontSize: 14,
                   lineHeight: 1.55,
-                  color: ENCORE.textSecondary,
+                  color: studioPalette.textSecondary,
                 }}
               >
                 <input
                   type="checkbox"
                   checked={rightsConfirmed}
                   onChange={(e) => setRightsConfirmed(e.target.checked)}
-                  style={{ marginTop: 3, width: 16, height: 16, accentColor: ENCORE.accentPrimary }}
+                  style={{ marginTop: 3, width: 16, height: 16, accentColor: studioPalette.accent }}
                 />
                 <span>
-                  I hold rights to publish this work, and it contains <strong style={{ color: LAWAIH_TOKENS.textPrimary }}>no musical instruments</strong>.
+                  I hold rights to publish this work, and it contains <strong style={{ color: studioPalette.textPrimary }}>no musical instruments</strong>.
                 </span>
               </label>
 
@@ -2526,21 +2526,20 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             </div>
 
             {loadingUploads ? (
-              <div style={{ color: ENCORE.textSecondary, padding: '24px 0' }}>Loading releases…</div>
+              <div style={{ color: studioPalette.textSecondary, padding: '24px 0' }}>Loading releases…</div>
             ) : combinedItems.length === 0 ? (
               <div
                 style={{
-                  padding: '44px 20px',
-                  borderRadius: 12,
-                  backgroundColor: LAWAIH_TOKENS.bgEditorial,
+                  padding: '44px 0',
+                  borderTop: `1px solid ${studioPalette.border}`,
                   textAlign: 'center',
-                  color: ENCORE.textSecondary,
+                  color: studioPalette.textSecondary,
                 }}
               >
                 No matching uploads found.
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ borderTop: `1px solid ${studioPalette.border}` }}>
                 {combinedItems.map((item) => {
                   const key = `${item.kind}:${item.id}`;
                   const isDeleting = deletingKey === key;
@@ -2548,11 +2547,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   return (
                     <div
                       key={key}
+                      className="studio-table-row"
                       style={{
-                        backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                        borderRadius: 8,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
-                        padding: 16,
+                        borderBottom: `1px solid ${studioPalette.border}`,
+                        padding: '16px 0',
                         display: 'flex',
                         flexWrap: 'wrap',
                         alignItems: 'center',
@@ -3055,14 +3053,12 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               Public profile
             </h1>
 
-            {/* Shareable Permanent URL */}
+            {/* Shareable Permanent URL (open row, zero box) */}
             <div
               style={{
-                marginBottom: 24,
-                padding: 16,
-                borderRadius: 8,
-                backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                marginBottom: 28,
+                paddingBottom: 20,
+                borderBottom: `1px solid ${studioPalette.border}`,
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
@@ -3071,10 +3067,10 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               }}
             >
               <div>
-                <div style={{ fontSize: 12, color: ENCORE.textSubdued, fontWeight: 600, textTransform: 'uppercase' }}>
+                <div style={{ fontSize: 12, color: studioPalette.textMuted, fontWeight: 500 }}>
                   Permanent scholar URL
                 </div>
-                <div style={{ fontSize: 14, fontWeight: 600, marginTop: 4 }}>
+                <div style={{ fontSize: 14.5, fontWeight: 600, marginTop: 4, color: studioPalette.textPrimary }}>
                   https://taffarus.com/scholar/{profile.slug || 'unclaimed'}
                 </div>
               </div>
@@ -3090,15 +3086,19 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     height: 36,
                     padding: '0 16px',
                     borderRadius: 9999,
-                    border: `1px solid ${ENCORE.borderStrong}`,
+                    border: `1px solid ${studioPalette.borderStrong}`,
                     background: 'transparent',
-                    color: LAWAIH_TOKENS.textPrimary,
+                    color: studioPalette.textPrimary,
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
                   }}
                 >
-                  {copiedUrl ? 'Copied' : 'Copy URL'}
+                  <SolarIcon name={copiedUrl ? 'check-circle' : 'copy'} weight={copiedUrl ? 'BoldDuotone' : 'LineDuotone'} size={15} color="currentColor" />
+                  <span>{copiedUrl ? 'Copied' : 'Copy URL'}</span>
                 </button>
                 <a
                   href={publicProfileHref}
@@ -3106,16 +3106,18 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     height: 36,
                     padding: '0 16px',
                     borderRadius: 9999,
-                    backgroundColor: ENCORE.accentPrimary,
-                    color: ENCORE.accentOnPrimary,
+                    backgroundColor: studioPalette.accent,
+                    color: studioPalette.accentOn,
                     fontSize: 13,
                     fontWeight: 600,
                     textDecoration: 'none',
                     display: 'inline-flex',
                     alignItems: 'center',
+                    gap: 6,
                   }}
                 >
-                  Open
+                  <span>Open</span>
+                  <SolarIcon name="external-link" weight="LineDuotone" size={14} color="currentColor" />
                 </a>
               </div>
             </div>
@@ -3125,13 +3127,11 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 role="status"
                 aria-live="polite"
                 style={{
-                  marginBottom: 16,
-                  padding: '12px 16px',
-                  borderRadius: 8,
-                  backgroundColor: ENCORE.bgSurface,
-                  border: `1px solid ${ENCORE.borderHover}`,
-                  fontSize: 14,
-                  color: ENCORE.textPrimary,
+                  marginBottom: 20,
+                  paddingBottom: 12,
+                  borderBottom: `1px solid ${studioPalette.borderStrong}`,
+                  fontSize: 13.5,
+                  color: studioPalette.textPrimary,
                 }}
               >
                 {profileMessage}
@@ -3141,13 +3141,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             <form
               onSubmit={handleProfileSave}
               style={{
-                backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 12,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                padding: 24,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 16,
+                gap: 20,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
@@ -3156,17 +3152,18 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     width: 80,
                     height: 80,
                     borderRadius: 9999,
-                    backgroundColor: LAWAIH_TOKENS.bgCharcoal,
+                    backgroundColor: studioPalette.surface2,
                     overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    color: studioPalette.textMuted,
                   }}
                 >
                   {editAvatar ? (
                     <img src={editAvatar} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
-                    <Ionicons name="person" size={30} color={ENCORE.textSubdued} aria-hidden={true} />
+                    <SolarIcon name="user" weight="LineDuotone" size={32} color="currentColor" />
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -3336,8 +3333,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             left: 0,
             right: 0,
             height: 62,
-            backgroundColor: ENCORE.bgVoid,
-            borderTop: `1px solid ${ENCORE.borderSubtle}`,
+            backgroundColor: studioPalette.sidebar,
+            borderTop: `1px solid ${studioPalette.border}`,
             display: 'grid',
             gridTemplateColumns: 'repeat(5, 1fr)',
             zIndex: Z_INDEX.PLAYER_BAR,
@@ -3356,18 +3353,23 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
+                    color: active ? studioPalette.textPrimary : studioPalette.textSecondary,
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 4,
-                    fontSize: 10,
-                    fontWeight: 600,
+                    fontSize: 10.5,
+                    fontWeight: active ? 600 : 500,
                     cursor: 'pointer',
                   }}
                 >
-                  <Ionicons name={item.icon} size={19} color="currentColor" aria-hidden={true} />
+                  <SolarIcon
+                    name={item.icon}
+                    weight={active ? 'BoldDuotone' : 'LineDuotone'}
+                    size={20}
+                    color="currentColor"
+                  />
                   <span>{item.label}</span>
                 </button>
               );

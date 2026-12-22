@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 import { ENCORE } from '../../constants/encoreTheme';
 import { LawaihMarkSvg } from '../../components/encore/GlobalTopBar';
 import {
@@ -272,7 +272,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   ) : (
-                    <Ionicons name="person-outline" size={38} color={ENCORE.textSubdued} aria-hidden={true} />
+                    <SolarIcon name="user" weight="LineDuotone" size={38} color={ENCORE.textSubdued} />
                   )}
                 </div>
 

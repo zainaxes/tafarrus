@@ -5,6 +5,7 @@ import {
   formatStudioInt,
   type StudioPalette,
 } from '../studioTheme';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 
 export interface GeoCountryRow {
   country_code: string;
@@ -56,18 +57,10 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
     };
 
     return (
-      <section
-        aria-label="Regions and cities breakdown"
-        style={{
-          backgroundColor: palette.surface1,
-          border: `1px solid ${palette.border}`,
-          borderRadius: 8,
-          overflow: 'hidden',
-        }}
-      >
+      <section aria-label="Regions and cities breakdown">
         <div
           style={{
-            padding: '12px 16px',
+            paddingBottom: 12,
             borderBottom: `1px solid ${palette.border}`,
             display: 'flex',
             alignItems: 'center',
@@ -76,7 +69,7 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
             flexWrap: 'wrap',
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Regions &amp; cities
           </h3>
           <input
@@ -86,12 +79,12 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             style={{
-              height: 30,
+              height: 32,
               width: 210,
               padding: '0 10px',
-              borderRadius: 6,
+              borderRadius: 8,
               border: `1px solid ${palette.border}`,
-              backgroundColor: palette.surface2,
+              backgroundColor: palette.surface1,
               color: palette.textPrimary,
               fontSize: 12,
             }}
@@ -108,26 +101,26 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
             }}
           >
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textSecondary, fontSize: 12 }}>
-                <th style={{ textAlign: 'left', padding: '10px 16px', fontWeight: 500 }}>Country / City</th>
+              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted, fontSize: 12 }}>
+                <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Country / City</th>
                 <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Views</th>
                 <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Share</th>
                 <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Watch time</th>
-                <th style={{ textAlign: 'right', padding: '10px 16px', fontWeight: 500 }}>Avg. duration</th>
+                <th style={{ textAlign: 'right', padding: '10px 0 10px 12px', fontWeight: 500 }}>Avg. duration</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 [0, 1, 2, 3].map((i) => (
                   <tr key={i} style={{ borderBottom: `1px solid ${palette.border}` }}>
-                    <td colSpan={5} style={{ padding: '12px 16px' }}>
-                      <div style={{ height: 18, backgroundColor: palette.surface2, borderRadius: 4 }} />
+                    <td colSpan={5} style={{ padding: '12px 0' }}>
+                      <div className="taffarus-shimmer" style={{ height: 18, borderRadius: 4 }} />
                     </td>
                   </tr>
                 ))
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ padding: 24, textAlign: 'center', color: palette.textMuted }}>
+                  <td colSpan={5} style={{ padding: '24px 0', textAlign: 'center', color: palette.textMuted }}>
                     No geographic records match
                   </td>
                 </tr>
@@ -138,16 +131,17 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
                   return (
                     <React.Fragment key={country.country_code}>
                       <tr
+                        className="studio-table-row"
                         onClick={() => hasCities && toggleExpand(country.country_code)}
                         style={{
                           borderBottom: `1px solid ${palette.border}`,
                           cursor: hasCities ? 'pointer' : 'default',
                         }}
                       >
-                        <td style={{ padding: '10px 16px', color: palette.textPrimary }}>
+                        <td style={{ padding: '10px 12px 10px 0', color: palette.textPrimary }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span style={{ width: 12, fontSize: 11, color: palette.textMuted }}>
-                              {hasCities ? (isOpen ? '▾' : '▸') : ''}
+                            <span style={{ width: 14, color: palette.textMuted, display: 'inline-flex', alignItems: 'center' }}>
+                              {hasCities ? <SolarIcon name={isOpen ? 'chevron-down' : 'chevron-right'} weight="LineDuotone" size={13} color="currentColor" /> : null}
                             </span>
                             <span style={{ fontSize: 11, color: palette.textSecondary, fontWeight: 600 }}>
                               {country.country_code}
@@ -156,8 +150,8 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
                           </div>
                           <div
                             style={{
-                              marginLeft: 20,
-                              marginTop: 4,
+                              marginLeft: 22,
+                              marginTop: 5,
                               height: 3,
                               maxWidth: 180,
                               backgroundColor: palette.surface2,
@@ -183,7 +177,7 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
                         <td style={{ textAlign: 'right', padding: '10px 12px', color: palette.textSecondary }}>
                           {formatStudioHours(country.watch_seconds)} hrs
                         </td>
-                        <td style={{ textAlign: 'right', padding: '10px 16px', color: palette.textSecondary }}>
+                        <td style={{ textAlign: 'right', padding: '10px 0 10px 12px', color: palette.textSecondary }}>
                           {formatStudioDuration(country.avg_duration_sec)}
                         </td>
                       </tr>
@@ -199,11 +193,10 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
                               key={`${country.country_code}-${city.city}`}
                               style={{
                                 borderBottom: `1px solid ${palette.border}`,
-                                backgroundColor: palette.surface2,
                                 fontSize: 12,
                               }}
                             >
-                              <td style={{ padding: '7px 16px 7px 42px', color: palette.textSecondary }}>
+                              <td style={{ padding: '7px 12px 7px 38px', color: palette.textSecondary }}>
                                 {city.city}
                               </td>
                               <td style={{ textAlign: 'right', padding: '7px 12px', color: palette.textPrimary }}>
@@ -215,7 +208,7 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
                               <td style={{ textAlign: 'right', padding: '7px 12px', color: palette.textSecondary }}>
                                 {formatStudioHours(city.watch_seconds)} hrs
                               </td>
-                              <td style={{ textAlign: 'right', padding: '7px 16px', color: palette.textMuted }}>
+                              <td style={{ textAlign: 'right', padding: '7px 0 7px 12px', color: palette.textMuted }}>
                                 {formatStudioDuration(cityAvg)}
                               </td>
                             </tr>

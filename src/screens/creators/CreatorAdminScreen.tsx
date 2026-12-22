@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 import type { Session } from '@supabase/supabase-js';
 import { ENCORE, Z_INDEX } from '../../constants/encoreTheme';
 import { LawaihMarkSvg } from '../../components/encore/GlobalTopBar';
@@ -564,14 +564,14 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                         {c.avatar_url ? (
                           <img src={c.avatar_url} alt={c.display_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         ) : (
-                          <Ionicons name="person" size={20} color={ENCORE.textSubdued} aria-hidden={true} />
+                          <SolarIcon name="user" weight="LineDuotone" size={20} color={ENCORE.textSubdued} />
                         )}
                       </div>
                       <div style={{ minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <span style={{ fontSize: 14, fontWeight: 600 }}>{c.display_name || '(Onboarding)'}</span>
                           {c.is_verified ? (
-                            <Ionicons name="checkmark-circle" size={16} color={ENCORE.accentVerified} aria-hidden={true} />
+                            <SolarIcon name="check-circle" weight="BoldDuotone" size={16} color={ENCORE.accentVerified} />
                           ) : null}
                           {c.role === 'admin' ? (
                             <span style={{ fontSize: 11, fontWeight: 600, color: ENCORE.textPrimary }}>ADMIN</span>
@@ -1026,7 +1026,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                 <div style={{ fontSize: 18, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span>{drawerUser.display_name || drawerUser.email}</span>
                   {drawerUser.is_verified ? (
-                    <Ionicons name="checkmark-circle" size={17} color={ENCORE.accentVerified} aria-hidden={true} />
+                    <SolarIcon name="check-circle" weight="BoldDuotone" size={17} color={ENCORE.accentVerified} />
                   ) : null}
                 </div>
                 <div style={{ fontSize: 12, color: ENCORE.textSecondary, fontVariantNumeric: 'tabular-nums' }}>
@@ -1050,7 +1050,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                   justifyContent: 'center',
                 }}
               >
-                <Ionicons name="close" size={20} color={ENCORE.textPrimary} aria-hidden={true} />
+                <SolarIcon name="close" weight="LineDuotone" size={20} color={ENCORE.textPrimary} />
               </button>
             </div>
 

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { creatorSupabase } from '../../services/creatorService';
 import { parseCommentSegments } from '../../utils/commentParser';
 import { getTitleTypographyStyle, STUDIO_MOTION, type StudioPalette } from '../studioTheme';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 
 type CommunityTab = 'published' | 'unanswered' | 'held_for_review' | 'blocked';
 
@@ -278,17 +279,17 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
       </div>
 
       {error ? (
-        <div role="alert" style={{ padding: '10px 14px', borderRadius: 6, backgroundColor: palette.surface1, border: `1px solid ${palette.borderStrong}`, color: palette.negative, fontSize: 13 }}>
+        <div role="alert" style={{ padding: '10px 0 12px', borderBottom: `1px solid ${palette.borderStrong}`, color: palette.negative, fontSize: 13 }}>
           {error}
         </div>
       ) : null}
 
       {tab === 'blocked' ? (
-        <div style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, overflow: 'hidden' }}>
+        <div>
           {loading ? (
-            <div style={{ padding: 20, color: palette.textMuted, fontSize: 13 }}>Loading blocked users...</div>
+            <div style={{ padding: '20px 0', color: palette.textMuted, fontSize: 13 }}>Loading blocked users...</div>
           ) : blockedUsers.length === 0 ? (
-            <div style={{ padding: 24, textAlign: 'center', color: palette.textMuted, fontSize: 13 }}>
+            <div style={{ padding: '28px 0', textAlign: 'center', color: palette.textMuted, fontSize: 13 }}>
               No blocked users
             </div>
           ) : (
@@ -296,7 +297,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
               <div
                 key={u.blocked_user_id}
                 style={{
-                  padding: '12px 16px',
+                  padding: '14px 0',
                   borderBottom: `1px solid ${palette.border}`,
                   display: 'flex',
                   alignItems: 'center',
@@ -306,7 +307,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
               >
                 <div style={{ fontSize: 13, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums' }}>
                   <div>User {u.blocked_user_id.slice(0, 12)}</div>
-                  <div style={{ fontSize: 11, color: palette.textMuted }}>
+                  <div style={{ fontSize: 11.5, color: palette.textMuted }}>
                     Blocked {u.created_at.slice(0, 10)}{u.reason ? ` · ${u.reason}` : ''}
                   </div>
                 </div>
@@ -314,13 +315,14 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                   type="button"
                   onClick={() => void handleUnblock(u.blocked_user_id)}
                   style={{
-                    height: 30,
-                    padding: '0 12px',
-                    borderRadius: 6,
+                    height: 32,
+                    padding: '0 14px',
+                    borderRadius: 9999,
                     border: `1px solid ${palette.borderStrong}`,
-                    backgroundColor: palette.surface2,
+                    backgroundColor: 'transparent',
                     color: palette.textPrimary,
                     fontSize: 12,
+                    fontWeight: 500,
                     cursor: 'pointer',
                   }}
                 >
@@ -331,11 +333,11 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
           )}
         </div>
       ) : (
-        <div style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, overflow: 'hidden' }}>
+        <div>
           {loading ? (
-            <div style={{ padding: 20, color: palette.textMuted, fontSize: 13 }}>Loading comments...</div>
+            <div style={{ padding: '20px 0', color: palette.textMuted, fontSize: 13 }}>Loading comments...</div>
           ) : comments.length === 0 ? (
-            <div style={{ padding: 28, textAlign: 'center', color: palette.textMuted, fontSize: 13 }}>
+            <div style={{ padding: '32px 0', textAlign: 'center', color: palette.textMuted, fontSize: 13 }}>
               No comments in this queue
             </div>
           ) : (
@@ -345,7 +347,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                 <div
                   key={c.id}
                   style={{
-                    padding: '14px 16px',
+                    padding: '16px 0',
                     borderBottom: `1px solid ${palette.border}`,
                     display: 'grid',
                     gridTemplateColumns: '1fr auto',
@@ -358,14 +360,22 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                       <strong style={{ color: palette.textPrimary }}>@{c.user_id.slice(0, 8)}</strong>
                       <span>·</span>
                       <span style={{ fontVariantNumeric: 'tabular-nums' }}>{c.created_at.slice(0, 10)}</span>
-                      {c.is_pinned ? <span style={{ color: palette.accent, fontWeight: 600 }}>· Pinned</span> : null}
-                      {c.is_creator_hearted ? <span style={{ color: palette.accent }}>· Hearted</span> : null}
+                      {c.is_pinned ? (
+                        <span style={{ color: palette.textPrimary, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                          <SolarIcon name="pin" weight="BoldDuotone" size={12} color="currentColor" /> Pinned
+                        </span>
+                      ) : null}
+                      {c.is_creator_hearted ? (
+                        <span style={{ color: palette.textPrimary, display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                          <SolarIcon name="heart" weight="BoldDuotone" size={12} color="currentColor" /> Hearted
+                        </span>
+                      ) : null}
                     </div>
 
-                    <div dir="auto" style={{ fontSize: 13, color: palette.textPrimary, ...getTitleTypographyStyle(c.body) }}>
+                    <div dir="auto" style={{ fontSize: 13.5, color: palette.textPrimary, ...getTitleTypographyStyle(c.body) }}>
                       {segments.map((s, idx) =>
                         s.kind === 'timestamp' ? (
-                          <span key={idx} style={{ color: palette.accent, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                          <span key={idx} style={{ color: palette.textPrimary, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                             {s.label}
                           </span>
                         ) : (
@@ -374,64 +384,70 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                       )}
                     </div>
 
-                    {/* Quick Actions */}
-                    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 2, fontSize: 12 }}>
+                    {/* Quick Actions with Solar Icons */}
+                    <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 4, fontSize: 12 }}>
                       <button
                         type="button"
                         disabled={busyId === c.id}
                         onClick={() => setReplyOpenId(replyOpenId === c.id ? null : c.id)}
-                        style={{ background: 'none', border: 'none', padding: 0, color: palette.accent, fontWeight: 600, cursor: 'pointer' }}
+                        style={{ background: 'none', border: 'none', padding: 0, color: palette.textPrimary, fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       >
-                        Reply
+                        <SolarIcon name="reply" weight="LineDuotone" size={14} color="currentColor" />
+                        <span>Reply</span>
                       </button>
                       <button
                         type="button"
                         disabled={busyId === c.id}
                         onClick={() => void handleHeart(c)}
-                        style={{ background: 'none', border: 'none', padding: 0, color: palette.textSecondary, cursor: 'pointer' }}
+                        style={{ background: 'none', border: 'none', padding: 0, color: palette.textSecondary, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       >
-                        {c.is_creator_hearted ? 'Unheart' : 'Heart'}
+                        <SolarIcon name="heart" weight={c.is_creator_hearted ? 'BoldDuotone' : 'LineDuotone'} size={14} color="currentColor" />
+                        <span>{c.is_creator_hearted ? 'Unheart' : 'Heart'}</span>
                       </button>
                       <button
                         type="button"
                         disabled={busyId === c.id}
                         onClick={() => void handlePin(c)}
-                        style={{ background: 'none', border: 'none', padding: 0, color: palette.textSecondary, cursor: 'pointer' }}
+                        style={{ background: 'none', border: 'none', padding: 0, color: palette.textSecondary, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       >
-                        {c.is_pinned ? 'Unpin' : 'Pin'}
+                        <SolarIcon name="pin" weight={c.is_pinned ? 'BoldDuotone' : 'LineDuotone'} size={14} color="currentColor" />
+                        <span>{c.is_pinned ? 'Unpin' : 'Pin'}</span>
                       </button>
                       {tab === 'held_for_review' ? (
                         <button
                           type="button"
                           disabled={busyId === c.id}
                           onClick={() => void handleModerate(c, 'published')}
-                          style={{ background: 'none', border: 'none', padding: 0, color: palette.positive, cursor: 'pointer' }}
+                          style={{ background: 'none', border: 'none', padding: 0, color: palette.positive, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
-                          Approve
+                          <SolarIcon name="check-circle" weight="LineDuotone" size={14} color="currentColor" />
+                          <span>Approve</span>
                         </button>
                       ) : null}
                       <button
                         type="button"
                         disabled={busyId === c.id}
                         onClick={() => void handleModerate(c, 'hidden')}
-                        style={{ background: 'none', border: 'none', padding: 0, color: palette.negative, cursor: 'pointer' }}
+                        style={{ background: 'none', border: 'none', padding: 0, color: palette.negative, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                       >
-                        Hide
+                        <SolarIcon name="eye" weight="LineDuotone" size={14} color="currentColor" />
+                        <span>Hide</span>
                       </button>
                       {c.user_id !== creatorId ? (
                         <button
                           type="button"
                           disabled={busyId === c.id}
                           onClick={() => void handleBlock(c)}
-                          style={{ background: 'none', border: 'none', padding: 0, color: palette.negative, cursor: 'pointer' }}
+                          style={{ background: 'none', border: 'none', padding: 0, color: palette.negative, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}
                         >
-                          Block
+                          <SolarIcon name="forbidden" weight="LineDuotone" size={14} color="currentColor" />
+                          <span>Block</span>
                         </button>
                       ) : null}
                     </div>
 
                     {replyOpenId === c.id ? (
-                      <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                         <input
                           type="text"
                           dir="auto"
@@ -441,13 +457,13 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                           onChange={(e) => setReplyText(e.target.value)}
                           style={{
                             flex: 1,
-                            height: 34,
-                            padding: '0 10px',
-                            borderRadius: 6,
-                            border: `1px solid ${palette.border}`,
-                            backgroundColor: palette.surface2,
+                            height: 36,
+                            padding: '0 12px',
+                            borderRadius: 8,
+                            border: `1px solid ${palette.borderStrong}`,
+                            backgroundColor: palette.surface1,
                             color: palette.textPrimary,
-                            fontSize: 12,
+                            fontSize: 13,
                           }}
                         />
                         <button
@@ -455,13 +471,13 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                           disabled={busyId === c.id || !replyText.trim()}
                           onClick={() => void handleReply(c)}
                           style={{
-                            height: 34,
-                            padding: '0 14px',
-                            borderRadius: 6,
+                            height: 36,
+                            padding: '0 18px',
+                            borderRadius: 9999,
                             border: 'none',
                             backgroundColor: palette.accent,
                             color: palette.accentOn,
-                            fontSize: 12,
+                            fontSize: 12.5,
                             fontWeight: 600,
                             cursor: 'pointer',
                           }}
@@ -472,17 +488,18 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                     ) : null}
                   </div>
 
-                  {/* Linked Track Reference */}
+                  {/* Linked Track Reference (borderless hover wash) */}
                   <button
                     type="button"
+                    className="studio-btn-subtle"
                     onClick={() => onOpenTrackAnalytics(c.track_id)}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       gap: 8,
-                      maxWidth: 190,
-                      background: 'none',
-                      border: `1px solid ${palette.border}`,
+                      maxWidth: 196,
+                      background: 'transparent',
+                      border: 'none',
                       borderRadius: 6,
                       padding: 6,
                       cursor: 'pointer',
@@ -494,13 +511,13 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                         src={c.track_cover_url}
                         alt=""
                         referrerPolicy="no-referrer"
-                        style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover', flexShrink: 0 }}
+                        style={{ width: 32, height: 32, borderRadius: 4, objectFit: 'cover', flexShrink: 0 }}
                       />
                     ) : null}
                     <span
                       dir="auto"
                       style={{
-                        fontSize: 11,
+                        fontSize: 12,
                         color: palette.textSecondary,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',

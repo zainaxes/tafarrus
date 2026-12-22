@@ -33,17 +33,13 @@ export const ActiveHoursHeatmap: React.FC<ActiveHoursHeatmapProps> = React.memo(
       <section
         aria-label="When your audience is active"
         style={{
-          backgroundColor: palette.surface1,
-          border: `1px solid ${palette.border}`,
-          borderRadius: 8,
-          padding: 16,
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-          <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', paddingBottom: 12, borderBottom: `1px solid ${palette.border}` }}>
+          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Active hours
           </h3>
           <span style={{ fontSize: 12, color: palette.textSecondary, fontVariantNumeric: 'tabular-nums' }}>

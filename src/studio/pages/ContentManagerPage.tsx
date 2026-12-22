@@ -14,6 +14,7 @@ import {
   STUDIO_MOTION,
   type StudioPalette,
 } from '../studioTheme';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 
 export interface ContentManagerPageProps {
   palette: StudioPalette;
@@ -218,7 +219,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       {/* Toolbar */}
       <div
         style={{
@@ -226,28 +227,42 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 12,
         }}
       >
-        <input
-          type="search"
-          aria-label="Search creator tracks"
-          placeholder="Search tracks..."
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          style={{
-            height: 36,
-            minWidth: 220,
-            flex: '1 1 220px',
-            maxWidth: 340,
-            padding: '0 12px',
-            borderRadius: 8,
-            border: `1px solid ${palette.border}`,
-            backgroundColor: palette.surface1,
-            color: palette.textPrimary,
-            fontSize: 13,
-          }}
-        />
+        <div style={{ position: 'relative', minWidth: 220, flex: '1 1 220px', maxWidth: 340 }}>
+          <span
+            style={{
+              position: 'absolute',
+              left: 11,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: palette.textMuted,
+              display: 'inline-flex',
+              pointerEvents: 'none',
+            }}
+          >
+            <SolarIcon name="search" weight="LineDuotone" size={15} color="currentColor" />
+          </span>
+          <input
+            type="search"
+            aria-label="Search creator tracks"
+            placeholder="Search tracks..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            style={{
+              height: 36,
+              width: '100%',
+              padding: '0 12px 0 34px',
+              borderRadius: 8,
+              border: `1px solid ${palette.border}`,
+              backgroundColor: palette.surface1,
+              color: palette.textPrimary,
+              fontSize: 13,
+              boxSizing: 'border-box',
+            }}
+          />
+        </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           <select
             aria-label="Filter media type"
@@ -291,15 +306,17 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
         <div
           role="status"
           style={{
-            padding: '8px 12px',
-            borderRadius: 6,
-            backgroundColor: palette.surface2,
-            border: `1px solid ${palette.borderStrong}`,
+            padding: '8px 0 12px',
+            borderBottom: `1px solid ${palette.borderStrong}`,
             color: palette.textPrimary,
-            fontSize: 12,
+            fontSize: 13,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
           }}
         >
-          {notice}
+          <SolarIcon name="check-circle" weight="BoldDuotone" size={16} color="currentColor" />
+          <span>{notice}</span>
         </div>
       ) : null}
 
@@ -307,10 +324,8 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
         <div
           role="alert"
           style={{
-            padding: '10px 14px',
-            borderRadius: 6,
-            backgroundColor: palette.surface1,
-            border: `1px solid ${palette.borderStrong}`,
+            padding: '10px 0 12px',
+            borderBottom: `1px solid ${palette.borderStrong}`,
             color: palette.negative,
             fontSize: 13,
             display: 'flex',
@@ -322,7 +337,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           <button
             type="button"
             onClick={() => void loadFirstPage()}
-            style={{ ...selectStyle, height: 30 }}
+            style={{ ...selectStyle, height: 30, borderRadius: 9999, backgroundColor: 'transparent' }}
           >
             Retry
           </button>
@@ -343,7 +358,6 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
             padding: '10px 14px',
             borderRadius: 8,
             backgroundColor: palette.surface2,
-            border: `1px solid ${palette.borderStrong}`,
           }}
         >
           <span style={{ fontSize: 13, fontWeight: 600, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums' }}>
@@ -353,14 +367,14 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}
-              style={selectStyle}
+              style={{ ...selectStyle, border: 'none', backgroundColor: 'transparent', color: palette.textSecondary }}
             >
               Clear
             </button>
             <button
               type="button"
               onClick={() => setDeleteTargets(items.filter((i) => selectedIds.has(i.id)))}
-              style={{ ...selectStyle, color: palette.textPrimary, borderColor: palette.borderStrong }}
+              style={{ ...selectStyle, backgroundColor: palette.accent, color: palette.accentOn, borderColor: palette.accent, borderRadius: 9999, padding: '0 14px', fontWeight: 600 }}
             >
               Delete selected
             </button>
@@ -368,15 +382,8 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
         </div>
       ) : null}
 
-      {/* High-Density Content Table */}
-      <div
-        style={{
-          backgroundColor: palette.surface1,
-          border: `1px solid ${palette.border}`,
-          borderRadius: 10,
-          overflowX: 'auto',
-        }}
-      >
+      {/* High-Density Open Content Table (horizontal hairlines only, zero outer card) */}
+      <div style={{ overflowX: 'auto' }}>
         <table
           style={{
             width: '100%',
@@ -387,7 +394,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
         >
           <thead>
             <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted, fontSize: 12 }}>
-              <th style={{ width: 42, padding: '12px 12px', textAlign: 'center' }}>
+              <th style={{ width: 38, padding: '12px 8px 12px 0', textAlign: 'left' }}>
                 <input
                   type="checkbox"
                   aria-label="Select all tracks"
@@ -402,22 +409,22 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
               <th style={{ textAlign: 'right', padding: '12px 12px', fontWeight: 500, width: 84 }}>Views</th>
               <th style={{ textAlign: 'right', padding: '12px 12px', fontWeight: 500, width: 98 }}>Watch time</th>
               <th style={{ textAlign: 'right', padding: '12px 12px', fontWeight: 500, width: 112 }}>Likes / Saves</th>
-              <th style={{ textAlign: 'right', padding: '12px 16px', fontWeight: 500, width: 70 }}>CTR</th>
+              <th style={{ textAlign: 'right', padding: '12px 0 12px 12px', fontWeight: 500, width: 70 }}>CTR</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               [0, 1, 2, 3, 4].map((idx) => (
                 <tr key={idx} style={{ borderBottom: `1px solid ${palette.border}` }}>
-                  <td colSpan={9} style={{ padding: '12px 16px' }}>
-                    <div style={{ height: 22, backgroundColor: palette.surface2, borderRadius: 4 }} />
+                  <td colSpan={9} style={{ padding: '12px 0' }}>
+                    <div className="taffarus-shimmer" style={{ height: 22, borderRadius: 4 }} />
                   </td>
                 </tr>
               ))
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={9} style={{ padding: '44px 16px', textAlign: 'center', color: palette.textMuted }}>
-                  No tracks found
+                <td colSpan={9} style={{ padding: '44px 0', textAlign: 'center', color: palette.textMuted }}>
+                  No tracks match the current filters. Adjust your search or upload a new release.
                 </td>
               </tr>
             ) : (
@@ -431,7 +438,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
                     transition: `background-color ${STUDIO_MOTION}`,
                   }}
                 >
-                  <td style={{ padding: '10px 12px', textAlign: 'center' }}>
+                  <td style={{ padding: '12px 8px 12px 0', textAlign: 'left' }}>
                     <input
                       type="checkbox"
                       aria-label={`Select ${item.title}`}
@@ -439,26 +446,31 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
                       onChange={() => toggleSelect(item.id)}
                     />
                   </td>
-                  <td style={{ padding: '10px 12px', minWidth: 260 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <td style={{ padding: '12px 12px', minWidth: 260 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       {item.cover_url ? (
                         <img
                           src={item.cover_url}
                           alt=""
                           referrerPolicy="no-referrer"
-                          style={{ width: 40, height: 40, borderRadius: 4, objectFit: 'cover', flexShrink: 0 }}
+                          style={{ width: 42, height: 42, borderRadius: 6, objectFit: 'cover', flexShrink: 0 }}
                         />
                       ) : (
                         <div
                           style={{
-                            width: 40,
-                            height: 40,
-                            borderRadius: 4,
+                            width: 42,
+                            height: 42,
+                            borderRadius: 6,
                             backgroundColor: palette.surface2,
-                            border: `1px solid ${palette.border}`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: palette.textMuted,
                             flexShrink: 0,
                           }}
-                        />
+                        >
+                          <SolarIcon name={item.content_format === 'video' ? 'videocam' : item.content_format === 'clip' ? 'film' : 'music'} weight="LineDuotone" size={18} color="currentColor" />
+                        </div>
                       )}
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div
@@ -474,71 +486,70 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
                         >
                           {item.title}
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 3, fontSize: 11 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4, fontSize: 11.5 }}>
                           <span style={{ color: palette.textMuted }}>{formatStudioDuration(item.duration_sec)}</span>
                           <button
                             type="button"
                             onClick={() => onOpenTrackAnalytics(item.id)}
-                            style={{ background: 'none', border: 'none', padding: 0, color: palette.accent, cursor: 'pointer', fontSize: 11, fontWeight: 600 }}
+                            style={{ background: 'none', border: 'none', padding: 0, color: palette.textPrimary, cursor: 'pointer', fontSize: 11.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                           >
-                            Analytics
+                            <SolarIcon name="chart-square" weight="LineDuotone" size={13} color="currentColor" />
+                            <span>Analytics</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => openEditor(item)}
-                            style={{ background: 'none', border: 'none', padding: 0, color: palette.textSecondary, cursor: 'pointer', fontSize: 11 }}
+                            style={{ background: 'none', border: 'none', padding: 0, color: palette.textSecondary, cursor: 'pointer', fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                           >
-                            Edit
+                            <SolarIcon name="pen" weight="LineDuotone" size={13} color="currentColor" />
+                            <span>Edit</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => onOpenPublicTrack(item.id)}
-                            style={{ background: 'none', border: 'none', padding: 0, color: palette.textSecondary, cursor: 'pointer', fontSize: 11 }}
+                            style={{ background: 'none', border: 'none', padding: 0, color: palette.textSecondary, cursor: 'pointer', fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                           >
-                            Open
+                            <SolarIcon name="external-link" weight="LineDuotone" size={13} color="currentColor" />
+                            <span>Open</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTargets([item])}
-                            style={{ background: 'none', border: 'none', padding: 0, color: palette.negative, cursor: 'pointer', fontSize: 11 }}
+                            style={{ background: 'none', border: 'none', padding: 0, color: palette.negative, cursor: 'pointer', fontSize: 11.5, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                           >
-                            Delete
+                            <SolarIcon name="trash" weight="LineDuotone" size={13} color="currentColor" />
+                            <span>Delete</span>
                           </button>
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td style={{ padding: '12px 12px', color: palette.textSecondary, fontSize: 12 }}>
+                  <td style={{ padding: '12px 12px', color: palette.textSecondary, fontSize: 12.5 }}>
                     {formatLabel(item.content_format || item.media_type)}
                   </td>
-                  <td style={{ padding: '12px 12px', color: palette.textSecondary, fontSize: 12 }}>
+                  <td style={{ padding: '12px 12px', fontSize: 12.5 }}>
                     <span
                       style={{
-                        display: 'inline-block',
-                        padding: '2px 8px',
-                        borderRadius: 9999,
-                        backgroundColor: palette.surface2,
                         color: item.moderation_status === 'rejected' ? palette.textMuted : palette.textPrimary,
-                        fontSize: 11,
                         fontWeight: 500,
                       }}
                     >
                       {statusLabel(item.moderation_status)}
                     </span>
                   </td>
-                  <td style={{ padding: '10px 10px', color: palette.textSecondary, fontSize: 12, whiteSpace: 'nowrap' }}>
+                  <td style={{ padding: '12px 12px', color: palette.textSecondary, fontSize: 12.5, whiteSpace: 'nowrap' }}>
                     {item.created_at ? item.created_at.slice(0, 10) : '—'}
                   </td>
-                  <td style={{ padding: '10px 10px', textAlign: 'right', color: palette.textPrimary }}>
+                  <td style={{ padding: '12px 12px', textAlign: 'right', color: palette.textPrimary, fontWeight: 500 }}>
                     {formatStudioInt(item.views)}
                   </td>
-                  <td style={{ padding: '10px 10px', textAlign: 'right', color: palette.textSecondary }}>
+                  <td style={{ padding: '12px 12px', textAlign: 'right', color: palette.textSecondary }}>
                     {formatStudioHours(item.watch_seconds)} hrs
                   </td>
-                  <td style={{ padding: '10px 10px', textAlign: 'right', color: palette.textSecondary }}>
+                  <td style={{ padding: '12px 12px', textAlign: 'right', color: palette.textSecondary }}>
                     {formatStudioInt(item.likes)} / {formatStudioInt(item.saves)}
                   </td>
-                  <td style={{ padding: '10px 14px', textAlign: 'right', color: palette.textSecondary }}>
+                  <td style={{ padding: '12px 0 12px 12px', textAlign: 'right', color: palette.textSecondary }}>
                     {item.ctr_pct.toFixed(1)}%
                   </td>
                 </tr>
@@ -548,12 +559,12 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
         </table>
 
         {hasMore ? (
-          <div style={{ padding: 12, borderTop: `1px solid ${palette.border}`, textAlign: 'center' }}>
+          <div style={{ padding: '18px 0 4px', textAlign: 'center' }}>
             <button
               type="button"
               disabled={loadingMore}
               onClick={() => void loadNextPage()}
-              style={{ ...selectStyle, padding: '0 16px' }}
+              style={{ ...selectStyle, padding: '0 20px', borderRadius: 9999, backgroundColor: 'transparent' }}
             >
               {loadingMore ? 'Loading...' : 'Load more'}
             </button>
@@ -599,9 +610,9 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
                 type="button"
                 aria-label="Close editor"
                 onClick={() => setEditingTrack(null)}
-                style={{ ...selectStyle, width: 32, padding: 0 }}
+                style={{ background: 'transparent', border: 'none', color: palette.textSecondary, width: 32, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
               >
-                ×
+                <SolarIcon name="close" weight="LineDuotone" size={20} color="currentColor" />
               </button>
             </div>
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 import { ENCORE } from '../../constants/encoreTheme';
 import { LawaihMarkSvg } from '../../components/encore/GlobalTopBar';
 import {
@@ -202,7 +202,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
             cursor: 'pointer',
           }}
         >
-          <Ionicons name="arrow-back" size={16} color={ENCORE.textSecondary} aria-hidden={true} />
+          <SolarIcon name="arrow-left" weight="LineDuotone" size={16} color={ENCORE.textSecondary} />
           <span>Back to portal</span>
         </button>
       </header>
@@ -267,7 +267,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                 gap: 8,
               }}
             >
-              <Ionicons name="alert-circle" size={18} color={ENCORE.stateDanger} aria-hidden={true} style={{ flexShrink: 0, marginTop: 2 }} />
+              <SolarIcon name="danger-circle" weight="BoldDuotone" size={18} color={ENCORE.stateDanger} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>{error}</span>
             </div>
           ) : null}

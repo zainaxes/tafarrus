@@ -66,16 +66,17 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
       <section
         aria-label="Returning vs new listeners"
         style={{
-          backgroundColor: palette.surface1,
-          border: `1px solid ${palette.border}`,
-          borderRadius: 8,
-          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 16,
         }}
       >
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+            gap: 20,
+            paddingBottom: 14,
             borderBottom: `1px solid ${palette.border}`,
           }}
         >
@@ -84,14 +85,8 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
             { label: 'Returning viewers', val: formatStudioCompact(summary.returning_viewers), dot: palette.accent, dashed: false },
             { label: 'New viewers', val: formatStudioCompact(summary.new_viewers), dot: newLineColor, dashed: true },
             { label: 'Returning ratio', val: `${summary.returning_ratio_pct.toFixed(1)}%` },
-          ].map((k, idx) => (
-            <div
-              key={k.label}
-              style={{
-                padding: '12px 16px',
-                borderRight: idx < 3 ? `1px solid ${palette.border}` : 'none',
-              }}
-            >
+          ].map((k) => (
+            <div key={k.label}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: palette.textSecondary }}>
                 {k.dot ? (
                   <span
@@ -106,14 +101,14 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
                 ) : null}
                 <span>{k.label}</span>
               </div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
+              <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.025em', color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
                 {loading ? '—' : k.val}
               </div>
             </div>
           ))}
         </div>
 
-        <div style={{ padding: 14, position: 'relative' }}>
+        <div style={{ position: 'relative' }}>
           {loading ? (
             <div style={{ height, backgroundColor: palette.surface2, borderRadius: 6 }} />
           ) : daily.length === 0 ? (
