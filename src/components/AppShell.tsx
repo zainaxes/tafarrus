@@ -2459,22 +2459,23 @@ const AppShellInner: React.FC = () => {
           />
         ) : null}
 
-        {/* Mobile Bottom Navigation Bar — Transparent background, icon-only, 5 evenly spaced icons (Clips centered; Collections inside Profile menu) */}
+        {/* Mobile Bottom Navigation Bar — Faded gradient scrim, larger bold high-contrast icons, 5 evenly spaced (Clips centered) */}
         {!isDesktop && !keyboardOpen && !effectiveHideGlobalTopBar ? (
           <nav
             aria-label="Primary navigation"
             data-testid="mobile-bottom-nav"
+            data-on-media={router.route.name === 'lamhat' ? 'true' : 'false'}
+            className="taffarus-mobile-bottom-nav"
             style={{
               position: 'fixed',
               left: 0,
               right: 0,
               bottom: 0,
-              height: 'calc(58px + var(--sab))',
+              height: 'calc(76px + var(--sab))',
+              paddingTop: 14,
               paddingBottom: 'var(--sab)',
-              paddingLeft: 'max(8px, env(safe-area-inset-left))',
-              paddingRight: 'max(8px, env(safe-area-inset-right))',
-              background: 'transparent',
-              backgroundColor: 'transparent',
+              paddingLeft: 'max(10px, env(safe-area-inset-left))',
+              paddingRight: 'max(10px, env(safe-area-inset-right))',
               borderTop: 'none',
               boxShadow: 'none',
               display: 'grid',
@@ -2524,7 +2525,7 @@ const AppShellInner: React.FC = () => {
               ] as const
             ).map((tab) => {
               const active = mobileTabActive(tab.key);
-              const iconSize = tab.isCenter ? 28 : 23;
+              const iconSize = tab.isCenter ? 32 : 26;
               return (
                 <button
                   key={tab.key}
@@ -2541,7 +2542,7 @@ const AppShellInner: React.FC = () => {
                   }}
                   onClick={() => router.navigate(tab.path)}
                   style={{
-                    height: 54,
+                    height: 58,
                     width: '100%',
                     minWidth: 0,
                     padding: 0,
@@ -2552,13 +2553,12 @@ const AppShellInner: React.FC = () => {
                     justifyContent: 'center',
                     cursor: 'pointer',
                     pointerEvents: 'auto',
-                    color: active ? ENCORE.textHeading : ENCORE.textSecondary,
-                    opacity: active ? 1 : 0.78,
+                    opacity: active ? 1 : 0.88,
                   }}
                 >
                   <SolarIcon
                     name={tab.icon}
-                    weight={active ? 'BoldDuotone' : 'LineDuotone'}
+                    weight="BoldDuotone"
                     size={iconSize}
                     color="currentColor"
                   />
