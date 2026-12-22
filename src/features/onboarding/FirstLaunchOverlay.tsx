@@ -9,7 +9,7 @@
  *  Step 3: Quiet Post-Fajr Reminder + Comfort View (optional calm toggles) -> Start
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   NOTIFICATION_CITY_PRESETS,
   createDefaultNotificationPrefs,
@@ -66,6 +66,9 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
   const [cityQuery, setCityQuery] = useState('');
   const [postFajrReminder, setPostFajrReminder] = useState(false);
   const [comfortView, setComfortView] = useState(false);
+
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const dismissRef = useRef<() => void>(() => {});
 
   // Silent Cloudflare request.cf city detection — ZERO GPS prompt
   useEffect(() => {
@@ -158,8 +161,81 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
     onDone();
   };
 
+  dismissRef.current = () => markDoneAndPersist(false);
+
+  const getFocusableElements = (container: HTMLElement) =>
+    Array.from(
+      container.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+
+  // Trap focus inside the modal and dismiss on Escape
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const container = dialogRef.current;
+      if (!container) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dismissRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const focusables = getFocusableElements(container);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+      if (!active || !container.contains(active)) {
+        event.preventDefault();
+        first.focus();
+        return;
+      }
+
+      if (event.shiftKey) {
+        if (active === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown, true);
+      if (previousFocus && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
+    };
+  }, []);
+
+  // Move focus into the dialog on mount and whenever the step swaps controls
+  useEffect(() => {
+    const container = dialogRef.current;
+    if (!container) return;
+    const activePill = container.querySelector<HTMLElement>('.tlaunch-lang-pill[data-active="true"]:not([disabled])');
+    const target = activePill || getFocusableElements(container)[0];
+    if (target) {
+      target.focus();
+    }
+  }, [step]);
+
   return (
     <div
+      ref={dialogRef}
       className="tlaunch-backdrop"
       role="dialog"
       aria-modal="true"

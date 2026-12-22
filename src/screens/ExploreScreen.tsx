@@ -89,7 +89,23 @@ function formatChartTimestamp(iso?: string | null): string | null {
   });
 }
 
-const MOOD_JEWEL_TONES = ['#16222A', '#1F1C2C', '#192821', '#2A1F18'] as const;
+const MOOD_JEWEL_TONES = [
+  '#16262E',
+  '#2B1F2E',
+  '#172A22',
+  '#2E2118',
+  '#1C2538',
+  '#2C1C1E',
+  '#1F2B28',
+  '#28231B',
+] as const;
+
+const MOOD_GROUP_LABELS: Record<string, string> = {
+  mood: 'Mood',
+  occasion: 'Occasion',
+  genre: 'Genre',
+  language: 'Language',
+};
 
 const ReleaseFallbackCover: React.FC<{ release: Release }> = ({ release }) => {
   const typeLabel = RELEASE_TYPE_LABELS[release.release_type] || 'Release';
@@ -373,8 +389,19 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     }
   };
 
-  const renderMoodTile = (tag: ExploreTag) => {
+  const renderMoodTile = (tag: ExploreTag, index = 0) => {
     const isSelected = lastSelectedMood === tag.slug;
+    const groupLabel = MOOD_GROUP_LABELS[String(tag.group_type || '').toLowerCase()] || '';
+    const toneIndex =
+      (index +
+        (tag.group_type === 'occasion'
+          ? 2
+          : tag.group_type === 'genre'
+          ? 4
+          : tag.group_type === 'language'
+          ? 6
+          : 0)) %
+      MOOD_JEWEL_TONES.length;
     return (
       <button
         key={tag.slug}
@@ -392,22 +419,19 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           }
           onNavigate(`/explore/moods/${encodeURIComponent(tag.slug)}`);
         }}
-        className="taffarus-hover-card"
+        className="taffarus-tone-tile"
+        data-tone-surface="true"
         style={{
           display: 'flex',
-          alignItems: 'flex-end',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          justifyContent: groupLabel ? 'space-between' : 'flex-end',
           minHeight: 96,
           height: 96,
-          backgroundColor: MOOD_JEWEL_TONES[
-            Math.abs(
-              String(tag.slug || '')
-                .split('')
-                .reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 11)
-            ) % MOOD_JEWEL_TONES.length
-          ],
+          backgroundColor: MOOD_JEWEL_TONES[toneIndex],
           border: 'none',
-          borderRadius: 12,
-          padding: 16,
+          borderRadius: 10,
+          padding: 14,
           cursor: 'pointer',
           textAlign: 'left',
           outline: isSelected ? '2px solid rgba(255,255,255,0.6)' : 'none',
@@ -420,6 +444,19 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           e.currentTarget.style.filter = 'none';
         }}
       >
+        {groupLabel ? (
+          <span
+            style={{
+              color: 'rgba(255,255,255,0.74)',
+              fontSize: 11,
+              fontWeight: 500,
+              letterSpacing: '0.02em',
+              lineHeight: 1.2,
+            }}
+          >
+            {groupLabel}
+          </span>
+        ) : null}
         <span
           dir="auto"
           style={{
@@ -444,7 +481,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     const artUri = rel.cover_url || rel.creator?.avatar_url || null;
     const typeLabel = RELEASE_TYPE_LABELS[rel.release_type] || 'Release';
     const dateLabel = formatReleaseDateLabel(rel.published_at, rel.release_year);
-    const metaRow = [typeLabel, dateLabel].filter(Boolean).join(' · ');
+    const trackCountLabel =
+      typeof rel.track_count === 'number' && rel.track_count > 0
+        ? `${rel.track_count} ${rel.track_count === 1 ? 'track' : 'tracks'}`
+        : '';
+    const metaRow = [typeLabel, trackCountLabel, dateLabel].filter(Boolean).join(' · ');
     const attribution = rel.creator?.name || 'Taffarus';
     const isPlayingRel = playingReleaseSlug === rel.slug;
 
@@ -511,6 +552,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               <ReleaseFallbackCover release={rel} />
             )}
           </button>
+          {rel.track_count !== 0 ? (
           <button
             type="button"
             data-testid="release-play-button"
@@ -545,6 +587,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               style={{ marginLeft: isPlayingRel ? 0 : 1 }}
             />
           </button>
+          ) : null}
         </div>
         <button
           type="button"
@@ -657,7 +700,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               {[
                 { title: 'New releases', path: '/explore/new-releases' },
                 { title: 'Charts', path: '/explore/charts' },
-                { title: 'Moods & genres', path: '/explore/moods' },
+                { title: 'Moods & occasions', path: '/explore/moods' },
               ].map((link) => (
                 <button
                   key={link.path}
@@ -756,7 +799,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                All 24
+                View all moods
               </button>
             </div>
             <div
@@ -770,7 +813,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 gap: 12,
               }}
             >
-              {quickMoods.map(renderMoodTile)}
+              {quickMoods.map((tag, idx) => renderMoodTile(tag, idx))}
             </div>
           </section>
 
@@ -903,9 +946,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       }}
                     >
                       <SmartArtwork
+                        seedId={b.id}
                         uri={b.cover_url}
                         title={b.title}
                         subtitle={b.author?.name}
+                        subject={b.category}
                         categoryHint="books"
                         variant="book"
                         size={180}
@@ -1096,7 +1141,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       gap: 16,
                     }}
                   >
-                    {newReleasesData.releases.map(renderReleaseCard)}
+                    {newReleasesData.releases
+                      .filter((r) => r.track_count !== 0)
+                      .map(renderReleaseCard)}
                   </div>
                 </section>
               ) : null}
@@ -1175,9 +1222,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           }}
                         >
                           <SmartArtwork
+                            seedId={b.id}
                             uri={b.cover_url}
                             title={b.title}
                             subtitle={b.author?.name}
+                            subject={b.category}
                             categoryHint="books"
                             variant="book"
                             size={180}
@@ -1362,7 +1411,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     type="button"
                     onClick={() => setChartPeriod(p)}
                     style={{
-                      padding: '6px 14px',
+                      minHeight: 38,
+                      padding: '8px 14px',
                       borderRadius: 9999,
                       border: 'none',
                       backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : 'transparent',
@@ -1391,7 +1441,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     type="button"
                     onClick={() => setChartType(t.id)}
                     style={{
-                      padding: '6px 14px',
+                      minHeight: 38,
+                      padding: '8px 14px',
                       borderRadius: 9999,
                       border: `1px solid ${active ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.borderSubtle}`,
                       backgroundColor: active ? LAWAIH_TOKENS.bgSurfaceHover : LAWAIH_TOKENS.bgSurface,
@@ -1591,9 +1642,23 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
                       {/* Track Title & Creator */}
                       <div style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
-                        <div
+                        <button
+                          type="button"
+                          aria-label={`${isActive && playback.isPlaying ? 'Pause' : 'Play'} ${t.title}`}
                           dir={getUiTextDir()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            playTrack(t, chartTrackItems.map((x) => x.track));
+                          }}
                           style={{
+                            display: 'block',
+                            width: '100%',
+                            background: 'transparent',
+                            border: 'none',
+                            padding: 0,
+                            margin: 0,
+                            font: 'inherit',
+                            cursor: 'pointer',
                             color: isActive ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
                             fontSize: 14,
                             fontWeight: 600,
@@ -1604,7 +1669,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           }}
                         >
                           <bdi style={{ unicodeBidi: 'isolate' }}>{t.title}</bdi>
-                        </div>
+                        </button>
                         <div
                           style={{
                             color: LAWAIH_TOKENS.textSubdued,
@@ -1645,8 +1710,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           onOpenMenu(t, { x: rect.right, y: rect.bottom });
                         }}
                         style={{
-                          width: 32,
-                          height: 32,
+                          minWidth: 40,
+                          minHeight: 40,
+                          width: 40,
+                          height: 40,
                           borderRadius: '50%',
                           border: 'none',
                           background: 'transparent',
@@ -1775,9 +1842,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     return (
       <div style={{ minHeight: '100%', backgroundColor: LAWAIH_TOKENS.bgCanvas, padding: pagePadding }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          {renderBreadcrumb('Moods & genres')}
+          {renderBreadcrumb('Moods & occasions')}
           <h1 style={{ margin: '0 0 24px', color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 600 }}>
-            Moods &amp; genres
+            Moods &amp; occasions
           </h1>
 
           {groups.map((grp) => (
@@ -1803,7 +1870,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   gap: 12,
                 }}
               >
-                {grp.items.map(renderMoodTile)}
+                {grp.items.map((tag, idx) => renderMoodTile(tag, idx))}
               </div>
             </section>
           ))}
@@ -1878,8 +1945,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 height: 38,
                 padding: '0 16px',
                 borderRadius: 9999,
-                border: 'none',
-                backgroundColor: '#1F1F1F',
+                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
                 fontWeight: 600,

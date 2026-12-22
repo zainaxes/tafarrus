@@ -24,7 +24,9 @@
   color: #8E9696;
   font-size: 14px;
   font-weight: 500;
-  padding: 8px 12px;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 10px 14px;
   cursor: pointer;
   border-radius: 8px;
 }

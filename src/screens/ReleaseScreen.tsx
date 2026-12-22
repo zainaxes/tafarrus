@@ -291,8 +291,8 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                   height: 40,
                   padding: '0 16px',
                   borderRadius: 9999,
-                  border: 'none',
-                  backgroundColor: '#1F1F1F',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
@@ -404,19 +404,66 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
             padding: '8px 8px',
           }}
         >
-          {tracks.map((track, idx) => (
-            <EncoreTrackRow
-              key={track.id}
-              track={track}
-              index={(track.track_number || track.surah_number || idx + 1) - 1}
-              queue={tracks}
-              showCategory={isDesktop}
-              compact={!isDesktop}
-              onScholarPress={(slug) => onNavigate(`/scholar/${encodeURIComponent(slug)}`)}
-              onTrackLinkPress={(tr) => onNavigate(`/track/${encodeURIComponent(tr.id)}`)}
-              onOpenMenu={onOpenMenu}
-            />
-          ))}
+          {tracks.length === 0 ? (
+            <div
+              data-testid="release-empty-state"
+              style={{
+                padding: '32px 20px',
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 10,
+              }}
+            >
+              <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 15, fontWeight: 600 }}>
+                No recordings are available in this release yet
+              </div>
+              <p
+                style={{
+                  margin: 0,
+                  maxWidth: 460,
+                  color: LAWAIH_TOKENS.textSubdued,
+                  fontSize: 13.5,
+                  lineHeight: 1.5,
+                }}
+              >
+                This release is listed in the catalog, but its verified audio files have not been published yet.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('/explore/new-releases')}
+                style={{
+                  marginTop: 6,
+                  minHeight: 38,
+                  padding: '0 18px',
+                  borderRadius: 9999,
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
+                  color: LAWAIH_TOKENS.textPrimary,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Browse new releases
+              </button>
+            </div>
+          ) : (
+            tracks.map((track, idx) => (
+              <EncoreTrackRow
+                key={track.id}
+                track={track}
+                index={(track.track_number || track.surah_number || idx + 1) - 1}
+                queue={tracks}
+                showCategory={isDesktop}
+                compact={!isDesktop}
+                onScholarPress={(slug) => onNavigate(`/scholar/${encodeURIComponent(slug)}`)}
+                onTrackLinkPress={(tr) => onNavigate(`/track/${encodeURIComponent(tr.id)}`)}
+                onOpenMenu={onOpenMenu}
+              />
+            ))
+          )}
         </div>
       </div>
     </div>

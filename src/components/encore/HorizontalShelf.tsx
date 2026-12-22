@@ -71,6 +71,7 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                 fontWeight: 600,
                 letterSpacing: '-0.02em',
                 lineHeight: 1.25,
+                textWrap: 'balance',
               }}
             >
               {title}

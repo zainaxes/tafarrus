@@ -1066,7 +1066,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             paddingInlineEnd: hPad,
             marginBottom: isDesktop ? 16 : 12,
             display: 'flex',
-            flexWrap: width < 360 ? 'wrap' : 'nowrap',
+            flexWrap: 'nowrap',
             alignItems: 'center',
             gap: 8,
             overflowX: 'auto',
@@ -1083,8 +1083,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className={active ? 'lawaih-home-pill' : 'lawaih-home-pill taffarus-chip'}
                 onClick={() => setActivePill(chip.key)}
                 style={{
-                  minHeight: 34,
-                  padding: '6px 14px',
+                  minHeight: 40,
+                  padding: '8px 14px',
                   borderRadius: 9999,
                   border: 'none',
                   boxShadow: 'none',
@@ -1204,8 +1204,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       ? `linear-gradient(90deg, ${LAWAIH_TOKENS.bgSurface} 55%, color-mix(in srgb, ${LAWAIH_TOKENS.bgSurface} 75%, transparent) 64%, transparent 87%)`
                       : `linear-gradient(90deg, ${LAWAIH_TOKENS.bgSurface} 42%, color-mix(in srgb, ${LAWAIH_TOKENS.bgSurface} 85%, transparent) 62%, color-mix(in srgb, ${LAWAIH_TOKENS.bgSurface} 18%, transparent))`,
                   }} />
-                  <h2 style={{ fontSize: 12, margin: 0, color: LAWAIH_TOKENS.textSecondary, fontWeight: 600, letterSpacing: '.04em' }}>
-                    Start here
+                  <h2 style={{ fontSize: 13, margin: 0, color: LAWAIH_TOKENS.textSecondary, fontWeight: 500, letterSpacing: 0 }}>
+                    {resolveSurahReadTarget(starterTrack).label === 'Read Surah' ? 'Featured Surah' : 'Featured recording'}
                   </h2>
                   <button type="button" onClick={() => onNavigate('/track/' + encodeURIComponent(starterTrack.id))}
                     title={starterTrack.title} style={{
@@ -1234,11 +1234,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         style={{
                           minHeight: 44,
                           padding: '0 18px',
-                          borderRadius: 6,
+                          borderRadius: 8,
                           border: 'none',
                           backgroundColor: LAWAIH_TOKENS.textPrimary,
                           color: LAWAIH_TOKENS.bgVoid,
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: 600,
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -1268,14 +1268,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         data-testid="home-starter-read"
                         onClick={() => onNavigate(resolveSurahReadTarget(starterTrack).path)}
                         style={{
-                          minHeight: 40,
+                          minHeight: 44,
                           padding: '0 18px',
-                          borderRadius: 9999,
+                          borderRadius: 8,
                           backgroundColor: LAWAIH_TOKENS.bgElevated,
-                          border: 'none',
+                          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                           color: LAWAIH_TOKENS.textPrimary,
-                          fontSize: 13,
-                          fontWeight: 500,
+                          fontSize: 14,
+                          fontWeight: 600,
                           display: 'inline-flex',
                           alignItems: 'center',
                           whiteSpace: 'nowrap',
@@ -1389,8 +1389,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                           minHeight: 44,
                           padding: '0 16px',
                           borderRadius: 9999,
-                          backgroundColor: '#1F1F1F',
-                          border: 'none',
+                          backgroundColor: LAWAIH_TOKENS.bgSurface,
+                          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                           color: LAWAIH_TOKENS.textPrimary,
                           fontSize: 13,
                           fontWeight: 600,
@@ -1407,8 +1407,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         minHeight: 44,
                         padding: '0 16px',
                         borderRadius: 9999,
-                        backgroundColor: '#1F1F1F',
-                        border: 'none',
+                        backgroundColor: LAWAIH_TOKENS.bgSurface,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 13,
                         fontWeight: 600,
@@ -1526,7 +1526,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* 6. Trending Bayans & Recitations */}
               {bayanAndTrending.length >= minShelfItems ? (
                 <HorizontalShelf
-                  title="Trending bayans & recitations"
+                  title="Popular bayans & lectures"
                   onShowAll={() => onNavigate('/bayans')}
                 >
                   {bayanAndTrending.map((track) => (
@@ -1655,7 +1655,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* 9. 24/7 Haramain & Scholar Radios (Dull Matte Black, zero pastels) */}
               {radioShelfItems.length >= minShelfItems ? (
                 <HorizontalShelf
-                  title="24/7 Haramain & scholar radios"
+                  title="Live Haramain & scholar radio"
                   onShowAll={() => onNavigate('/radios')}
                 >
                   {radioShelfItems.map((item) => {
@@ -2032,7 +2032,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {bayanAndTrending.length > 0 ? (
         <HorizontalShelf
-          title="Trending bayans & recitations"
+          title="Popular bayans & lectures"
           onShowAll={() => onNavigate('/bayans')}
         >
           {bayanAndTrending.map((t) => (

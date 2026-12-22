@@ -140,11 +140,11 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                     backgroundColor: 'rgba(0,0,0,0.52)',
                     border: 'none',
                     color: '#FFFFFF',
-                    borderRadius: 9999,
+                    borderRadius: 6,
                     padding: '3px 8px',
-                    fontSize: 10,
-                    fontWeight: 700,
-                    letterSpacing: 0.6,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    letterSpacing: 0.3,
                   }}
                 >
                   <span
@@ -166,9 +166,9 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                     backgroundColor: 'rgba(0,0,0,0.42)',
                     border: 'none',
                     color: 'rgba(255,255,255,0.86)',
-                    borderRadius: 9999,
+                    borderRadius: 6,
                     padding: '3px 8px',
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: 600,
                   }}
                 >
@@ -188,12 +188,12 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                 backgroundColor: 'rgba(0,0,0,0.42)',
                 border: 'none',
                 color: 'rgba(255,255,255,0.88)',
-                borderRadius: 9999,
+                borderRadius: 6,
                 padding: '3px 8px',
-                fontSize: 10,
-                fontWeight: 700,
+                fontSize: 11,
+                fontWeight: 600,
                 fontVariantNumeric: 'tabular-nums',
-                letterSpacing: 0.8,
+                letterSpacing: 0.3,
               }}
             >
               {isLive && badge === 'LIVE' ? '24/7' : badge}

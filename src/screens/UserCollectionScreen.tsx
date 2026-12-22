@@ -1195,8 +1195,8 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                   height: 34,
                   padding: '0 14px',
                   borderRadius: 9999,
-                  border: 'none',
-                  backgroundColor: '#1F1F1F',
+                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
@@ -2017,9 +2017,24 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       borderRadius={6}
                     />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
+                      <button
+                        type="button"
+                        aria-label={`Open ${title}`}
                         dir="auto"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleOpen();
+                        }}
                         style={{
+                          display: 'block',
+                          width: '100%',
+                          background: 'transparent',
+                          border: 'none',
+                          padding: 0,
+                          margin: 0,
+                          font: 'inherit',
+                          cursor: 'pointer',
+                          textAlign: 'start',
                           color: LAWAIH_TOKENS.textHeading,
                           fontSize: 14,
                           fontWeight: 600,
@@ -2030,7 +2045,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                         }}
                       >
                         {title}
-                      </div>
+                      </button>
                       <div
                         style={{
                           color: LAWAIH_TOKENS.textSubdued,

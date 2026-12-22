@@ -92,7 +92,6 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
     const playsOrDur =
       formatPlaysLabel(track.play_count) ||
       (track.duration_sec > 0 ? formatDuration(track.duration_sec, false) : null);
-    const metaLine = [creatorName, playsOrDur].filter(Boolean).join(' · ');
     const rtl = isRtlText(shortTitle);
 
     return (
@@ -192,10 +191,13 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
             </span>
             <span
               dir={uiDir}
-              title={track.reciter?.name || creatorName}
+              title={[track.reciter?.name || creatorName, playsOrDur].filter(Boolean).join(' · ')}
               style={{
-                ...ONE_LINE_STYLE,
                 ...TABULAR_NUMS_STYLE,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
+                minWidth: 0,
                 fontSize: 13,
                 lineHeight: 1.35,
                 color: LAWAIH_TOKENS.textSubdued,
@@ -203,7 +205,25 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                 marginTop: 2,
               }}
             >
-              <bdi style={{ unicodeBidi: 'isolate' }}>{metaLine}</bdi>
+              <bdi
+                style={{
+                  unicodeBidi: 'isolate',
+                  minWidth: 0,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {creatorName}
+              </bdi>
+              {playsOrDur ? (
+                <>
+                  <span aria-hidden="true" style={{ flexShrink: 0 }}>
+                    ·
+                  </span>
+                  <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>{playsOrDur}</span>
+                </>
+              ) : null}
             </span>
           </span>
 

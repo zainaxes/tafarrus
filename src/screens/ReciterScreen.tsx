@@ -864,13 +864,15 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               }}
             >
               {(() => {
-                const sunniSuffix = reciter.is_verified_sunni === true ? ' · Verified Ahl-us-Sunnah' : '';
+                const showSubtitleVerified =
+                  reciter.verified_badge !== true && reciter.is_verified_sunni === true;
+                const sunniSuffix = showSubtitleVerified ? ' · Verified Ahl-us-Sunnah' : '';
                 const effectiveTotal = Math.max(tracks.length, exactTrackCount ?? 0);
                 const parts: string[] = [];
                 if (effectiveTotal > 0) parts.push(`${effectiveTotal.toLocaleString()} ${effectiveTotal === 1 ? 'Recitation' : 'Recitations'}`);
                 if (collections.length > 0) parts.push(`${collections.length} Series`);
                 if (scholarBooks.length > 0) parts.push(`${scholarBooks.length} ${scholarBooks.length === 1 ? 'Book' : 'Books'}`);
-                return parts.length > 0 ? `${parts.join(' · ')}${sunniSuffix}` : (reciter.is_verified_sunni === true ? 'Verified Ahl-us-Sunnah' : 'Archive');
+                return parts.length > 0 ? `${parts.join(' · ')}${sunniSuffix}` : (showSubtitleVerified ? 'Verified Ahl-us-Sunnah' : 'Archive');
               })()}
             </div>
           </div>
@@ -1010,7 +1012,13 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             {(
               [
                 { key: 'popular', label: 'Overview' },
-                { key: 'audio', label: `Audio (${tracks.length})` },
+                {
+                  key: 'audio',
+                  label:
+                    exactTrackCount !== null && exactTrackCount > tracks.length
+                      ? `Audio (${tracks.length} of ${exactTrackCount.toLocaleString()})`
+                      : `Audio (${tracks.length})`,
+                },
                 { key: 'clips', label: `Clips (${creatorClips.length})` },
                 { key: 'releases', label: `Series (${collections.length})` },
                 ...(scholarBooks.length > 0

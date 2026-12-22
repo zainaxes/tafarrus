@@ -167,13 +167,13 @@
 }
 
 [data-theme="light"] .comfort-home-card {
-  background-color: #F4F5F7;
+  background-color: var(--taffarus-bg-surface, #EBEBEB);
   border-color: rgba(10, 11, 12, 0.12);
   color: #0A0B0C;
 }
 
 [data-theme="light"] .comfort-home-card:hover {
-  background-color: #EAECF0;
+  background-color: var(--taffarus-bg-surface-hover, #E0E0E0);
 }
 
 [data-theme="light"] .comfort-home-card-icon {
@@ -182,7 +182,7 @@
 }
 
 [data-theme="light"] .comfort-home-exit-btn {
-  background-color: #F4F5F7;
+  background-color: var(--taffarus-bg-surface, #EBEBEB);
   border-color: rgba(10, 11, 12, 0.14);
   color: #0A0B0C;
 }

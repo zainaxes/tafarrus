@@ -3,6 +3,7 @@ import { Platform, ScrollView, Text, View } from 'react-native';
 import { getApiOrigin } from '../platform/detect';
 import { vaultStore } from '../features/vault/VaultStore';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { toDisplayImageUri } from '../services/artworkResolver';
 import { SolarIcon } from '../components/icons/SolarIcons';
 import { formatMinimalTitle, ONE_LINE_STYLE } from '../utils/minimalDisplay';
 import {
@@ -711,8 +712,8 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
           transform: scale(1.015);
         }
         .sc-icon-btn {
-          width: 30px;
-          height: 30px;
+          width: 40px;
+          height: 40px;
           padding: 0;
           border: none;
           background: transparent;
@@ -952,9 +953,10 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
               >
                 <div className="sc-poster-img-wrap" style={{ width: '100%', height: '100%' }}>
                   <img
-                    src={resolveMediaUrl(post.image_url)}
+                    src={toDisplayImageUri(resolveMediaUrl(post.image_url), { width: 420, quality: 75 }) || resolveMediaUrl(post.image_url)}
                     alt={post.title}
                     loading="lazy"
+                    decoding="async"
                     style={{
                       width: '100%',
                       height: '100%',
@@ -1069,7 +1071,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
               }}
             >
               <img
-                src={resolveMediaUrl(activePost.image_url)}
+                src={toDisplayImageUri(resolveMediaUrl(activePost.image_url), { width: 960, quality: 82 }) || resolveMediaUrl(activePost.image_url)}
                 alt={activePost.title}
                 style={{
                   width: '100%',

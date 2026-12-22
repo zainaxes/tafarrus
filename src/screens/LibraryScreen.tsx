@@ -753,9 +753,23 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       borderRadius={4}
                     />
                     <div style={{ flex: 1, minWidth: 0, textAlign: 'start' }}>
-                      <div
+                      <button
+                        type="button"
+                        aria-label={`Play ${dl.track.title}`}
                         title={dl.track.title}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playTrack(dl.track, visibleDownloads.map((d) => d.track));
+                        }}
                         style={{
+                          display: 'block',
+                          width: '100%',
+                          background: 'transparent',
+                          border: 'none',
+                          padding: 0,
+                          margin: 0,
+                          font: 'inherit',
+                          cursor: 'pointer',
                           color: ENCORE.textPrimary,
                           fontSize: 14,
                           fontWeight: 600,
@@ -767,7 +781,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         }}
                       >
                         {formatMinimalTitle(dl.track.title, dl.track.reciter?.name, 42)}
-                      </div>
+                      </button>
                       <div
                         style={{
                           color: ENCORE.textSecondary,
@@ -829,8 +843,22 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       borderRadius={4}
                     />
                     <div style={{ flex: 1, minWidth: 0, textAlign: 'start' }}>
-                      <div
+                      <button
+                        type="button"
+                        aria-label={`Open ${normalizeBookTitle(ob.book.title)}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onNavigate(`/book/${encodeURIComponent(ob.bookId)}`);
+                        }}
                         style={{
+                          display: 'block',
+                          width: '100%',
+                          background: 'transparent',
+                          border: 'none',
+                          padding: 0,
+                          margin: 0,
+                          font: 'inherit',
+                          cursor: 'pointer',
                           color: ENCORE.textPrimary,
                           fontSize: 14,
                           fontWeight: 600,
@@ -842,7 +870,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         }}
                       >
                         {normalizeBookTitle(ob.book.title)}
-                      </div>
+                      </button>
                       <div
                         style={{
                           color: ENCORE.textSecondary,

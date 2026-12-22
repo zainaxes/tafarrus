@@ -189,6 +189,55 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
           </View>
         ) : null}
 
+        {!loading && !errorMsg && topics.length === 0 ? (
+          <View
+            testID="topics-empty-state"
+            style={{
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: LAWAIH_TOKENS.borderSubtle,
+              padding: 20,
+              gap: 10,
+            }}
+          >
+            <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: '600' }}>
+              No reviewed topic hubs are published yet
+            </Text>
+            <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14, lineHeight: 20 }}>
+              Try refreshing, or explore the Quran index and Hadith verification tools in the meantime.
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
+              <Pressable
+                accessibilityRole="button"
+                testID="topics-empty-retry-button"
+                onPress={() => setRetryNonce((n) => n + 1)}
+                style={{
+                  minHeight: 38,
+                  paddingHorizontal: 16,
+                  borderRadius: 9999,
+                  backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                  justifyContent: 'center',
+                }}
+              >
+                <Text style={{ color: LAWAIH_TOKENS.accentOnPrimary, fontSize: 13, fontWeight: '600' }}>Retry</Text>
+              </Pressable>
+              <WebOrNativeLink
+                href="/tadabbur/quran"
+                label="Open Quran index"
+                onNavigate={onNavigate}
+                style={{ fontSize: 13, alignSelf: 'center', padding: '0 6px' }}
+              />
+              <WebOrNativeLink
+                href="/verify"
+                label="Verify a Hadith"
+                onNavigate={onNavigate}
+                style={{ fontSize: 13, alignSelf: 'center', padding: '0 6px' }}
+              />
+            </View>
+          </View>
+        ) : null}
+
         <View style={{ gap: 12 }}>
           {topics.map((t) => (
             <View

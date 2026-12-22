@@ -150,13 +150,17 @@
   border-bottom-color: rgba(10, 11, 12, 0.1);
 }
 
+[data-theme="light"] .tcreator-tab {
+  color: #525252;
+}
+
 [data-theme="light"] .tcreator-tab[data-active="true"] {
   color: #0A0B0C;
 }
 
 [data-theme="light"] .tcreator-series-card,
 [data-theme="light"] .tcreator-action-pill {
-  background-color: #F4F5F7;
+  background-color: var(--taffarus-bg-surface, #EBEBEB);
   border-color: rgba(10, 11, 12, 0.1);
   color: #0A0B0C;
 }
@@ -171,5 +175,5 @@
 }
 
 [data-theme="light"] .tcreator-bell-opt:hover {
-  background-color: #F4F5F7;
+  background-color: var(--taffarus-bg-surface-hover, #E0E0E0);
 }

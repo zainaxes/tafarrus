@@ -137,7 +137,6 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
         flexDirection: 'column',
         flexShrink: 0,
         overflow: 'hidden',
-        transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
       }}
     >
       {/* Header (56px) */}

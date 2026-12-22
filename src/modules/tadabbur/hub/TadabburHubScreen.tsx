@@ -734,14 +734,22 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           font-weight: 500;
           color: var(--hub-text-secondary);
           line-height: 1.35;
-          white-space: nowrap;
+          white-space: normal;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
           overflow: hidden;
-          text-overflow: ellipsis;
           font-variant-numeric: tabular-nums;
         }
         .tadabbur-utility-live {
           color: var(--hub-teal-text);
           font-weight: 600;
+        }
+
+        @media (max-width: 820px) {
+          .tadabbur-utility-bar-v2 {
+            grid-template-columns: 1fr;
+          }
         }
 
         @media (max-width: 1024px) and (min-width: 768px) {

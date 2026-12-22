@@ -328,6 +328,9 @@
 [data-theme="light"] .tqindex-tabs {
   border-bottom-color: rgba(10, 11, 12, 0.1);
 }
+[data-theme="light"] .tqindex-tab {
+  color: #525252;
+}
 [data-theme="light"] .tqindex-tab[data-active="true"] {
   color: #0A0B0C;
 }

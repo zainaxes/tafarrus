@@ -498,8 +498,11 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                     onClick={() => setSubject(item)}
                     style={{
                       flexShrink: 0,
-                      height: 34,
+                      minHeight: 40,
                       paddingInline: 14,
+                      paddingBlock: 6,
+                      display: 'inline-flex',
+                      alignItems: 'center',
                       borderRadius: 9999,
                       border: 'none',
                       backgroundColor: active
@@ -540,8 +543,10 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                     onClick={() => setLangFilter(lf.value)}
                     style={{
                       flexShrink: 0,
-                      height: 28,
+                      minHeight: 36,
                       paddingInline: 12,
+                      display: 'inline-flex',
+                      alignItems: 'center',
                       borderRadius: 9999,
                       border: active
                         ? '1px solid var(--paper-accent)'
@@ -583,8 +588,8 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
               data-testid="books-index-grid"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(176px, 1fr))',
-                gap: 20,
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(148px, 100%), 1fr))',
+                gap: 16,
                 alignContent: 'start',
               }}
             >

@@ -98,7 +98,6 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
       <div
         ref={impressionRef}
         className="encore-track-row"
-        role="row"
         onClick={handleRowPlay}
         onContextMenu={(e) => {
           if (onOpenMenu) {
@@ -183,12 +182,26 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
             />
           </div>
           <div style={{ minWidth: 0, flex: 1, overflow: 'hidden' }}>
-            <div
+            <button
+              type="button"
               data-testid="track-row-title"
+              aria-label={`${isPlayingThis ? 'Pause' : 'Play'} ${track.title}`}
               dir={uiDir}
               className="bidi-text"
               title={track.title}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleRowPlay();
+              }}
               style={{
+                display: 'block',
+                width: '100%',
+                background: 'transparent',
+                border: 'none',
+                padding: 0,
+                margin: 0,
+                font: 'inherit',
+                cursor: 'pointer',
                 color: isActive ? ENCORE.accentPrimary : ENCORE.textPrimary,
                 fontSize: 14,
                 fontWeight: 500,
@@ -200,7 +213,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               }}
             >
               <bdi style={{ unicodeBidi: 'isolate' }}>{shortTitle}</bdi>
-            </div>
+            </button>
             <div
               style={{
                 display: 'flex',
@@ -282,7 +295,9 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               style={{
                 background: 'transparent',
                 border: 'none',
-                padding: 4,
+                minWidth: 36,
+                minHeight: 36,
+                padding: 8,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -310,7 +325,9 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               style={{
                 background: 'transparent',
                 border: 'none',
-                padding: 4,
+                minWidth: 36,
+                minHeight: 36,
+                padding: 8,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -360,7 +377,9 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
               style={{
                 background: 'transparent',
                 border: 'none',
-                padding: 4,
+                minWidth: 36,
+                minHeight: 36,
+                padding: 8,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',

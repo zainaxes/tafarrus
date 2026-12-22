@@ -294,9 +294,10 @@ async function fetchReleasesWithFallback(
     ? `&release_type=eq.${encodeURIComponent(typeFilter)}`
     : '';
 
+  const queryLimit = Math.max(limit * 3, 60);
   const relRows = await sbJson<any[]>(
     env,
-    `releases?is_verified=eq.true${typeClause}&select=id,slug,creator_id,release_type,title,description,cover_url,release_year,language,published_at&order=published_at.desc&limit=${limit}`
+    `releases?is_verified=eq.true${typeClause}&select=id,slug,creator_id,release_type,title,description,cover_url,release_year,language,published_at&order=published_at.desc&limit=${queryLimit}`
   );
 
   const MUSHAF_COVERS = [
@@ -314,23 +315,23 @@ async function fetchReleasesWithFallback(
     const creatorIds = Array.from(
       new Set(relRows.map((r) => r.creator_id).filter((id) => UUID_RE.test(String(id))))
     );
-    const missingCoverIds = relRows
-      .filter((r) => !r.cover_url && UUID_RE.test(String(r.id)))
-      .map((r) => r.id);
+    const releaseIds = relRows
+      .map((r) => r.id)
+      .filter((id) => UUID_RE.test(String(id)));
 
-    const [recRows, trackCoverRows] = await Promise.all([
+    const [recRows, trackRows] = await Promise.all([
       creatorIds.length > 0
         ? sbJson<any[]>(
             env,
             `public_verified_reciters?id=in.(${creatorIds.join(',')})&select=id,name,slug,role,avatar_url,verified_badge&limit=100`
           )
         : Promise.resolve([]),
-      missingCoverIds.length > 0
+      releaseIds.length > 0
         ? sbJson<any[]>(
             env,
-            `public_verified_tracks?release_id=in.(${missingCoverIds.join(',')})&cover_url=not.is.null&select=release_id,cover_url&order=track_number.asc.nullslast,created_at.asc&limit=200`
+            `public_verified_tracks?release_id=in.(${releaseIds.join(',')})&select=release_id,cover_url&order=track_number.asc.nullslast,created_at.asc&limit=1000`
           )
-        : Promise.resolve([]),
+        : Promise.resolve(null),
     ]);
 
     const creatorMap = new Map<string, any>();
@@ -338,35 +339,61 @@ async function fetchReleasesWithFallback(
       recRows.forEach((c) => creatorMap.set(c.id, normalizeCreatorRow(c)));
     }
     const trackCoverMap = new Map<string, string>();
-    if (Array.isArray(trackCoverRows)) {
-      for (const row of trackCoverRows) {
-        if (row.release_id && row.cover_url && !trackCoverMap.has(row.release_id)) {
+    const trackCountMap = new Map<string, number>();
+    const hasTrackCounts = Array.isArray(trackRows);
+    if (hasTrackCounts) {
+      for (const row of trackRows) {
+        if (!row.release_id) continue;
+        trackCountMap.set(row.release_id, (trackCountMap.get(row.release_id) || 0) + 1);
+        if (row.cover_url && !trackCoverMap.has(row.release_id)) {
           trackCoverMap.set(row.release_id, row.cover_url);
         }
       }
     }
 
     const usedMushafCovers = new Set<string>();
-    return relRows.map((r, idx) => {
-      const creator = creatorMap.get(r.creator_id) || null;
-      let resolvedCover =
-        r.cover_url ||
-        trackCoverMap.get(r.id) ||
-        creator?.avatar_url ||
-        null;
-      if (!resolvedCover && r.release_type === 'mushaf') {
-        const candidate =
-          MUSHAF_COVERS.find((c) => !usedMushafCovers.has(c)) ||
-          MUSHAF_COVERS[idx % MUSHAF_COVERS.length];
-        usedMushafCovers.add(candidate);
-        resolvedCover = candidate;
+    const enriched = relRows
+      .map((r, idx) => {
+        const creator = creatorMap.get(r.creator_id) || null;
+        const trackCount = hasTrackCounts ? trackCountMap.get(r.id) || 0 : undefined;
+        let resolvedCover =
+          r.cover_url ||
+          trackCoverMap.get(r.id) ||
+          creator?.avatar_url ||
+          null;
+        if (!resolvedCover && r.release_type === 'mushaf') {
+          const candidate =
+            MUSHAF_COVERS.find((c) => !usedMushafCovers.has(c)) ||
+            MUSHAF_COVERS[idx % MUSHAF_COVERS.length];
+          usedMushafCovers.add(candidate);
+          resolvedCover = candidate;
+        }
+        return {
+          ...r,
+          ...(typeof trackCount === 'number' ? { track_count: trackCount } : {}),
+          cover_url: resolvedCover,
+          creator,
+        };
+      })
+      .filter((r) => !hasTrackCounts || (r.track_count || 0) > 0);
+
+    // Deduplicate identically named releases for the same creator, keeping the richest copy
+    const deduped = new Map<string, any>();
+    for (const r of enriched) {
+      const key = `${r.creator_id || 'taffarus'}::${String(r.title || '').trim().toLowerCase()}`;
+      const existing = deduped.get(key);
+      if (!existing) {
+        deduped.set(key, r);
+        continue;
       }
-      return {
-        ...r,
-        cover_url: resolvedCover,
-        creator,
-      };
-    });
+      const curCount = Number(r.track_count) || 0;
+      const prevCount = Number(existing.track_count) || 0;
+      if (curCount > prevCount) {
+        deduped.set(key, r);
+      }
+    }
+
+    return Array.from(deduped.values()).slice(0, limit);
   }
 
   // Fallback: synthesize official releases from grouped verified tracks

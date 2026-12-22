@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 import { SolarIcon, type SolarIconName } from './icons/SolarIcons';
 import { useLawaih } from '../context/LawaihContext';
 import { LAWAIH_TOKENS } from '../theme/tokens';
@@ -40,6 +40,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
   const [creatingPlaylist, setCreatingPlaylist] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
   const [sortOrder, setSortOrder] = useState<'recents' | 'az'>('recents');
+  const { width } = useWindowDimensions();
+  const isTabletWidth = width >= 768 && width < 1024;
+  const [tabletOverride, setTabletOverride] = useState<boolean | null>(null);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try {
       return typeof window !== 'undefined' && window.localStorage.getItem('lawaih_sidebar_collapsed') === '1';
@@ -48,7 +51,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
     }
   });
 
+  useEffect(() => {
+    if (!isTabletWidth) {
+      setTabletOverride(null);
+    }
+  }, [isTabletWidth]);
+
+  const isCollapsed = isTabletWidth ? (tabletOverride ?? true) : collapsed;
+
   const toggleCollapsed = () => {
+    if (isTabletWidth) {
+      setTabletOverride((prev) => !(prev ?? true));
+      return;
+    }
     setCollapsed((prev) => {
       const next = !prev;
       try {
@@ -175,7 +190,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
       style={{
         width: '100%',
         height: 40,
-        padding: collapsed ? 0 : '0 12px',
+        padding: isCollapsed ? 0 : '0 12px',
         boxSizing: 'border-box',
         borderRadius: 8,
         textDecoration: 'none',
@@ -183,8 +198,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
         color: active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: collapsed ? 'center' : 'flex-start',
-        gap: collapsed ? 0 : 12,
+        justifyContent: isCollapsed ? 'center' : 'flex-start',
+        gap: isCollapsed ? 0 : 12,
         fontSize: 14,
         fontWeight: active ? 600 : 500,
         cursor: 'pointer',
@@ -198,7 +213,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
         size={20}
         color={active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued}
       />
-      {!collapsed ? (
+      {!isCollapsed ? (
         <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {text(label)}
         </span>
@@ -210,7 +225,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
     <aside
       aria-label="Primary Sidebar"
       style={{
-        width: collapsed ? 68 : 260,
+        width: isCollapsed ? 68 : 260,
         flexShrink: 0,
         backgroundColor: LAWAIH_TOKENS.bgSidebar,
         borderRadius: 12,
@@ -221,23 +236,22 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
         userSelect: 'none',
         position: 'relative',
         zIndex: Z_LAYERS.sidebar,
-        transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
         overflow: 'hidden',
       }}
     >
       {/* 1. Top Brand Mark + Collapse/Expand Toggle */}
       <div
         style={{
-          padding: collapsed ? '16px 8px 12px' : '16px 12px 12px 16px',
+          padding: isCollapsed ? '16px 8px 12px' : '16px 12px 12px 16px',
           flexShrink: 0,
           display: 'flex',
-          flexDirection: collapsed ? 'column' : 'row',
+          flexDirection: isCollapsed ? 'column' : 'row',
           alignItems: 'center',
-          justifyContent: collapsed ? 'center' : 'space-between',
-          gap: collapsed ? 12 : 8,
+          justifyContent: isCollapsed ? 'center' : 'space-between',
+          gap: isCollapsed ? 12 : 8,
         }}
       >
-        {!collapsed && <a
+        {!isCollapsed && <a
           href="/"
           aria-label="Taffarus"
           title="Taffarus"
@@ -268,9 +282,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
         <button
           type="button"
           onClick={toggleCollapsed}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!isCollapsed}
+          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           className="lawaih-sidebar-item"
           style={{
             width: 30,
@@ -288,7 +302,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
           }}
         >
           <SolarIcon
-            name={collapsed !== ['ar', 'ur', 'dv'].includes(language) ? 'chevron-right' : 'chevron-left'}
+            name={isCollapsed !== ['ar', 'ur', 'dv'].includes(language) ? 'chevron-right' : 'chevron-left'}
             weight="LineDuotone"
             size={16}
             color="currentColor"
@@ -322,7 +336,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
             style={{
               width: '100%',
               height: 40,
-              padding: collapsed ? 0 : '0 12px',
+              padding: isCollapsed ? 0 : '0 12px',
               borderRadius: 8,
               border: 'none',
               backgroundColor:
@@ -333,7 +347,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
                   : LAWAIH_TOKENS.textSubdued,
               display: 'flex',
               alignItems: 'center',
-              justifyContent: collapsed ? 'center' : 'space-between',
+              justifyContent: isCollapsed ? 'center' : 'space-between',
               fontSize: 14,
               fontWeight: isCollectionActive || flyoutOpen ? 600 : 500,
               cursor: 'pointer',
@@ -341,7 +355,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
               transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1), color 120ms cubic-bezier(0.2, 0, 0, 1)',
             }}
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: collapsed ? 0 : 12, minWidth: 0 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: isCollapsed ? 0 : 12, minWidth: 0 }}>
               <SolarIcon
                 name="layers"
                 weight={isCollectionActive || flyoutOpen ? 'BoldDuotone' : 'LineDuotone'}
@@ -352,9 +366,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
                     : LAWAIH_TOKENS.textSubdued
                 }
               />
-              {!collapsed ? <span>{text('Collection')}</span> : null}
+              {!isCollapsed ? <span>{text('Collection')}</span> : null}
             </span>
-            {!collapsed ? (
+            {!isCollapsed ? (
               <SolarIcon
                 name="chevron-right"
                 weight="LineDuotone"
@@ -373,7 +387,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
               onMouseLeave={scheduleCloseFlyout}
               style={{
                 position: 'fixed',
-                insetInlineStart: collapsed ? 68 : 262,
+                insetInlineStart: isCollapsed ? 68 : 262,
                 top: flyoutTop,
                 paddingInlineStart: 12,
                 zIndex: Z_INDEX.POPOVER_MENU,
@@ -506,15 +520,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
           style={{
             width: '100%',
             height: 38,
-            padding: collapsed ? 0 : '0 12px',
+            padding: isCollapsed ? 0 : '0 12px',
             borderRadius: 8,
             border: 'none',
             backgroundColor: isLikedActive ? LAWAIH_TOKENS.bgFlyout : 'transparent',
             color: isLikedActive ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: collapsed ? 'center' : 'flex-start',
-            gap: collapsed ? 0 : 12,
+            justifyContent: isCollapsed ? 'center' : 'flex-start',
+            gap: isCollapsed ? 0 : 12,
             fontSize: 14,
             fontWeight: isLikedActive ? 600 : 500,
             cursor: 'pointer',
@@ -528,12 +542,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
             size={19}
             color={isLikedActive ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued}
           />
-          {!collapsed ? <span>{text('Saved')}</span> : null}
+          {!isCollapsed ? <span>{text('Saved')}</span> : null}
         </button>
       </div>
 
       {/* 4. Playlists Header (+ Create & Sort) + Compact Text-Only List */}
-      {collapsed ? (
+      {isCollapsed ? (
         <div style={{ padding: '12px 8px', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
           <button
             type="button"

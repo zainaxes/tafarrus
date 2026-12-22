@@ -398,7 +398,7 @@ ${renderPaletteVars('dark')}
         background: var(--taffarus-scrollbar-hover);
       }
       .encore-card:hover,
-      .taffarus-hover-card:hover {
+      .taffarus-hover-card:not([data-tone-surface]):hover {
         background-color: var(--taffarus-bg-elevated) !important;
       }
       .encore-card:hover .encore-play-fab,

@@ -208,7 +208,10 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
         )
     );
 
-  const seed = `${seedId || ''}|${title || ''}|${subtitle || ''}|${categoryHint || ''}`;
+  const seed =
+    isBookCard && seedId
+      ? String(seedId)
+      : `${seedId || ''}|${title || ''}|${subtitle || ''}|${categoryHint || ''}`;
   const hash = hashSeed(seed);
 
   const renderEditorialBookCover = (asUnderlay = false) => {

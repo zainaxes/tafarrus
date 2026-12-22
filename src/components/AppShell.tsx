@@ -1982,7 +1982,7 @@ const AppShellInner: React.FC = () => {
                 zIndex: Z_INDEX.POPOVER_MENU,
               }}
             >
-              {/* Compact Top Row: Brand left, Search + Voice + Theme + Install + Profile right */}
+              {/* Compact Top Row: Brand left, Search + Theme + Profile right */}
               <div
                 style={{
                   height: 48,
@@ -2047,48 +2047,7 @@ const AppShellInner: React.FC = () => {
                   >
                     <Ionicons name="search-outline" size={20} color={ENCORE.textPrimary} />
                   </button>
-                  <button
-                    type="button"
-                    aria-label={shellLabel(shellLanguage, 'Voice search')}
-                    onClick={() => router.navigate('/search?voice=1')}
-                    style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 9999,
-                      border: 'none',
-                      background: 'transparent',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
-                    }}
-                  >
-                    <Ionicons name="mic-outline" size={19} color={ENCORE.textPrimary} />
-                  </button>
                   <ThemeToggle />
-                  {!pwa.isInstalled ? (
-                    <button
-                      type="button"
-                      aria-label="Install App"
-                      title="Install app"
-                      onClick={handleInstallApp}
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: 9999,
-                        border: 'none',
-                        background: 'transparent',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
-                      }}
-                    >
-                      <Ionicons name="download-outline" size={19} color={ENCORE.textSecondary} />
-                    </button>
-                  ) : null}
                   <ProfileDropdownButton
                     compact
                     isProfileOpen={activePopover === 'profile'}
@@ -2502,7 +2461,7 @@ const AppShellInner: React.FC = () => {
                   />
                   <span
                     style={{
-                      fontSize: 10.5,
+                      fontSize: 11.5,
                       fontWeight: active ? 600 : 500,
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',

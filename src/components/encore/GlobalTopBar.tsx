@@ -676,7 +676,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           : 'max(8px, env(safe-area-inset-left))',
         paddingRight: 'max(8px, env(safe-area-inset-right))',
         display: 'grid',
-        gridTemplateColumns: 'minmax(150px, 1fr) minmax(0, 520px) minmax(max-content, 1fr)',
+        gridTemplateColumns: 'minmax(max-content, 1fr) minmax(0, 520px) minmax(max-content, 1fr)',
         alignItems: 'center',
         backgroundColor: LAWAIH_TOKENS.bgVoid,
         flexShrink: 0,
@@ -719,34 +719,6 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
         >
           <LawaihMarkSvg size={38} />
         </a>
-
-        <button
-          type="button"
-          aria-label="Home"
-          title="Home"
-          data-tooltip="Home"
-          onClick={() => {
-            closeProfileMenu();
-            onGoHome();
-          }}
-          className="taffarus-chip lawaih-tooltip"
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: '50%',
-            backgroundColor: ENCORE.bgElevated,
-            border: 'none',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: ENCORE.textPrimary,
-            cursor: 'pointer',
-            marginLeft: 6,
-            flexShrink: 0,
-          }}
-        >
-          <SolarIcon name="home" weight="BoldDuotone" size={20} color="currentColor" />
-        </button>
 
         <button
           type="button"
@@ -899,18 +871,24 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
             }}
             className="encore-icon-hover lawaih-tooltip"
             style={{
-              background: 'transparent',
+              background: ENCORE.bgSurface,
               border: 'none',
-              padding: 4,
-              display: 'flex',
+              borderRadius: 6,
+              padding: '4px 9px',
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: 5,
+              fontSize: 12,
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
               cursor: 'pointer',
               color: ENCORE.textSecondary,
               flexShrink: 0,
             }}
           >
-            <SolarIcon name="shield-check" weight="LineDuotone" size={19} color="currentColor" />
+            <SolarIcon name="shield-check" weight="LineDuotone" size={16} color="currentColor" />
+            <span>Verify</span>
           </button>
           {searchQuery.trim().length > 0 ? (
             <button
@@ -945,17 +923,24 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
               }}
               className="encore-icon-hover lawaih-tooltip"
               style={{
-                background: 'transparent',
+                background: ENCORE.bgSurface,
                 border: 'none',
-                padding: 4,
-                display: 'flex',
+                borderRadius: 6,
+                padding: '4px 9px',
+                display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                gap: 5,
+                fontSize: 12,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
                 cursor: 'pointer',
                 color: ENCORE.textSecondary,
+                flexShrink: 0,
               }}
             >
-              <SolarIcon name="layers" weight="LineDuotone" size={19} color="currentColor" />
+              <SolarIcon name="layers" weight="LineDuotone" size={16} color="currentColor" />
+              <span>Browse</span>
             </button>
           )}
         </div>

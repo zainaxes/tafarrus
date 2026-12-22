@@ -9,7 +9,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, CheckCircle2, ChevronRight, Headphones, Moon, Sparkles, Sun } from 'lucide-react';
+import { BookMarked, BookOpen, CheckCircle2, ChevronRight, Headphones, Moon, Sun } from 'lucide-react';
 import { Coordinates, PrayerTimes } from 'adhan';
 import { buildAdhanParams, createDefaultNotificationPrefs } from '../notifications/PrayerHijriEngine';
 import { NOTIF_CONTEXT_LS_KEY, NOTIF_PREFS_LS_KEY } from '../notifications/NotificationEngine';
@@ -178,7 +178,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
         </button>
         <button type="button" className="living-home-card" onClick={() => onNavigate('/tadabbur/ibadah?tab=morning')}>
           <div className="living-home-card-kicker">
-            <Sparkles size={13} color="#8E9696" aria-hidden="true" />
+            <Sun size={13} color="#348888" aria-hidden="true" />
             <span>Daily Remembrance</span>
           </div>
           <div className="living-home-card-title">Morning Azkar</div>
@@ -258,17 +258,17 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
       <button
         type="button"
         className="living-home-card"
-        onClick={() => onNavigate(lastAudio?.deepLink || '/explore')}
+        onClick={() => onNavigate(lastAudio?.deepLink || '/quran')}
       >
         <div className="living-home-card-kicker">
           <Headphones size={13} color="#348888" aria-hidden="true" />
-          <span>Audio</span>
+          <span>Recitations</span>
         </div>
         <div className="living-home-card-title" dir="auto">
-          {lastAudio ? lastAudio.title : 'Listen to Recitations'}
+          {lastAudio ? lastAudio.title : 'Quran & Bayans'}
         </div>
         <div className="living-home-card-sub" dir="auto">
-          {lastAudio ? lastAudio.subtitle : 'Quran, Naats & Bayans'}
+          {lastAudio ? lastAudio.subtitle : 'Listen by Qari or topic'}
         </div>
       </button>
 
@@ -279,19 +279,19 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
           onNavigate(
             lastQuran
               ? `/tadabbur/quran/${lastQuran.surahNum}?ayah=${lastQuran.ayahNum}`
-              : '/tadabbur/quran/1'
+              : '/tadabbur/quran'
           )
         }
       >
         <div className="living-home-card-kicker">
           <BookOpen size={13} color="#348888" aria-hidden="true" />
-          <span>Quran</span>
+          <span>Mushaf</span>
         </div>
         <div className="living-home-card-title" dir="auto">
-          {lastQuran ? lastQuran.surahName : 'Read the Quran'}
+          {lastQuran ? lastQuran.surahName : '114 Surahs'}
         </div>
         <div className="living-home-card-sub">
-          {lastQuran ? `Resume at Ayah ${lastQuran.ayahNum}` : 'Surah Al-Fatihah'}
+          {lastQuran ? `Resume at Ayah ${lastQuran.ayahNum}` : 'Kanz-ul-Iman & Tafsir'}
         </div>
       </button>
 
@@ -301,16 +301,16 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
         onClick={() => onNavigate(lastBook?.snapshot.deep_link || '/books')}
       >
         <div className="living-home-card-kicker">
-          <Sparkles size={13} color="#8E9696" aria-hidden="true" />
-          <span>Book</span>
+          <BookMarked size={13} color="#348888" aria-hidden="true" />
+          <span>Library</span>
         </div>
         <div className="living-home-card-title" dir="auto">
-          {lastBook ? lastBook.snapshot.title : 'Browse Books'}
+          {lastBook ? lastBook.snapshot.title : 'Classical Books'}
         </div>
         <div className="living-home-card-sub">
           {lastBook?.snapshot.page_number
             ? `Page ${lastBook.snapshot.page_number}`
-            : 'Classical Islamic library'}
+            : 'Tafsir, Hadith & Hanafi Fiqh'}
         </div>
       </button>
     </section>

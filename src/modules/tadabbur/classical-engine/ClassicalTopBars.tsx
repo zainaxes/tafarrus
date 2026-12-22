@@ -152,9 +152,9 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
         title={dict.paperTheme}
         onClick={() => setOpen((v) => !v)}
         style={{
-          minWidth: compact ? 32 : 36,
-          width: compact ? 32 : undefined,
-          height: 36,
+          minWidth: compact ? 36 : 40,
+          width: compact ? 36 : undefined,
+          height: 40,
           padding: 0,
           borderRadius: 6,
           border: open
@@ -297,7 +297,7 @@ export const ReaderFontSizeControl: React.FC<ReaderFontSizeControlProps> = ({
   compact = false,
 }) => {
   const { dict } = useTadabburLanguage();
-  const btnWidth = compact ? 22 : 28;
+  const btnWidth = compact ? 34 : 38;
 
   return (
     <div
@@ -308,7 +308,7 @@ export const ReaderFontSizeControl: React.FC<ReaderFontSizeControlProps> = ({
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        height: 36,
+        height: 40,
         borderRadius: 6,
         border: '1px solid var(--paper-border-secondary)',
         backgroundColor: 'var(--paper-surface)',
@@ -948,9 +948,9 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
           title={backLabel || dict.back}
           onClick={onBack}
           style={{
-            minWidth: isVeryNarrow ? 32 : 36,
-            width: isVeryNarrow ? 32 : undefined,
-            height: 36,
+            minWidth: isVeryNarrow ? 36 : 40,
+            width: isVeryNarrow ? 36 : undefined,
+            height: 40,
             paddingInline: isVeryNarrow ? 2 : 8,
             borderRadius: 6,
             border: 'none',

@@ -149,22 +149,19 @@ export const CoursesComingSoonPage: React.FC<CoursesComingSoonPageProps> = ({ on
               margin: 0,
               padding: 0,
               listStyle: 'none',
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-              gap: 12,
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
-            {SAMPLE_SYLLABUS.map((item) => (
+            {SAMPLE_SYLLABUS.map((item, idx) => (
               <li
                 key={item.step}
                 style={{
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  borderRadius: 12,
-                  padding: 14,
+                  borderTop: idx > 0 ? `1px solid ${LAWAIH_TOKENS.borderSubtle}` : 'none',
+                  padding: '14px 0',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 6,
+                  gap: 4,
                 }}
               >
                 <div style={{ fontSize: 15, fontWeight: 600, color: LAWAIH_TOKENS.textHeading }}>

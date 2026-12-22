@@ -899,7 +899,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     style={{
                       minHeight: 36,
                       padding: '6px 14px',
-                      borderRadius: 9999,
+                      borderRadius: 8,
                       border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                       backgroundColor: LAWAIH_TOKENS.bgSurface,
                       color: LAWAIH_TOKENS.textPrimary,
@@ -921,20 +921,24 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       Popular searches
                     </h2>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                      {trendingTopics.top_searches.map((t) => (
+                      {trendingTopics.top_searches.slice(0, 6).map((t) => (
                         <button
                           key={t.term}
                           type="button"
                           onClick={() => onQueryChange(t.term)}
                           style={{
-                            height: 34,
-                            padding: '0 14px',
-                            borderRadius: 9999,
+                            minHeight: 34,
+                            padding: '6px 14px',
+                            borderRadius: 8,
                             border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                             backgroundColor: LAWAIH_TOKENS.bgEditorial,
                             color: LAWAIH_TOKENS.textPrimary,
                             fontSize: 13,
                             fontWeight: 600,
+                            lineHeight: 1.35,
+                            maxWidth: '100%',
+                            textAlign: 'start',
+                            overflowWrap: 'anywhere',
                             cursor: 'pointer',
                           }}
                         >
@@ -951,20 +955,24 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                       Recommended for you
                     </h2>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                      {trendingTopics.recommended_for_you.map((r) => (
+                      {trendingTopics.recommended_for_you.slice(0, 4).map((r) => (
                         <button
                           key={r.track_id}
                           type="button"
                           onClick={() => onQueryChange(r.term)}
                           style={{
-                            height: 34,
-                            padding: '0 14px',
-                            borderRadius: 9999,
+                            minHeight: 34,
+                            padding: '6px 14px',
+                            borderRadius: 8,
                             border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
                             backgroundColor: LAWAIH_TOKENS.bgVoid,
                             color: LAWAIH_TOKENS.accentPrimaryHover,
                             fontSize: 13,
                             fontWeight: 600,
+                            lineHeight: 1.35,
+                            maxWidth: '100%',
+                            textAlign: 'start',
+                            overflowWrap: 'anywhere',
                             cursor: 'pointer',
                           }}
                         >
@@ -1099,64 +1107,74 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     height: isDesktop ? 124 : 108,
                     borderRadius: 8,
                     backgroundColor: tile.color,
-                    border: 'none',
-                    padding: 16,
+                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    padding: 14,
                     overflow: 'hidden',
                     cursor: 'pointer',
                     textAlign: 'start',
                     display: 'flex',
-                    alignItems: 'flex-start',
-                    boxShadow: LAWAIH_TOKENS.shadowMd,
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    boxShadow: LAWAIH_TOKENS.shadowSm,
                   }}
                 >
-                  {/* Subtle tonal gradient sheen for high contrast */}
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background:
-                        'linear-gradient(135deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.04) 55%, rgba(0, 0, 0, 0.28) 100%)',
-                      pointerEvents: 'none',
-                    }}
-                  />
                   <span
                     style={{
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: isDesktop ? 18 : 14,
+                      fontSize: isDesktop ? 16 : 14,
                       fontWeight: 600,
-                      lineHeight: 1.22,
-                      maxWidth: '64%',
-                      zIndex: 2,
-                      textShadow: '0 1px 6px rgba(0,0,0,0.35)',
+                      lineHeight: 1.25,
+                      flex: 1,
+                      minWidth: 0,
+                      overflowWrap: 'break-word',
                     }}
                   >
                     {tile.name}
                   </span>
-                  <div
-                    style={{
-                      position: 'absolute',
-                      right: -10,
-                      bottom: -8,
-                      width: isDesktop ? 84 : 72,
-                      height: isDesktop ? 84 : 72,
-                      transform: 'rotate(22deg)',
-                      boxShadow: LAWAIH_TOKENS.shadowMd,
-                      borderRadius: 6,
-                      overflow: 'hidden',
-                      zIndex: 1,
-                    }}
-                  >
-                    <SmartArtwork
-                      uri={tile.art}
-                      seedId={`cat-${tile.slug}`}
-                      title={tile.name}
-                      categoryHint={tile.slug}
-                      variant={tile.art ? 'category' : 'auto'}
-                      size={isDesktop ? 84 : 72}
-                      borderRadius={6}
-                    />
-                  </div>
+                  {tile.slug === 'offline' && !tile.art ? (
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        flexShrink: 0,
+                        width: isDesktop ? 56 : 46,
+                        height: isDesktop ? 56 : 46,
+                        borderRadius: 8,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        backgroundColor: LAWAIH_TOKENS.bgElevated,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Ionicons
+                        name="download-outline"
+                        size={isDesktop ? 24 : 20}
+                        color={LAWAIH_TOKENS.textSecondary}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        flexShrink: 0,
+                        width: isDesktop ? 64 : 52,
+                        height: isDesktop ? 64 : 52,
+                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 6,
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <SmartArtwork
+                        uri={tile.art}
+                        seedId={`cat-${tile.slug}`}
+                        title={tile.name}
+                        categoryHint={tile.slug}
+                        variant={tile.art ? 'category' : 'auto'}
+                        size={isDesktop ? 64 : 52}
+                        borderRadius={6}
+                      />
+                    </div>
+                  )}
                 </button>
               ))}
             </div>
