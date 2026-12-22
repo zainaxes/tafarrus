@@ -43,11 +43,15 @@ test('creator sitemap and menus point directly at current destinations', async (
   const xml = await (await onRequestGet({ request, env })).text();
   assert.ok(xml.includes(player));
   assert.doesNotMatch(xml, /marketing\/(events|about-us)/);
-  for (const dir of ['', 'legal-notice/']) {
-    const html = fs.readFileSync('public/marketing/' + dir + 'index.html','utf8');
-    assert.ok(html.includes('href="' + about + '"'));
-    assert.ok(html.includes('href="/marketing/web-player/"'));
-  }
+  const marketingHtml = fs.readFileSync('public/marketing/index.html', 'utf8');
+  assert.ok(marketingHtml.includes('href="' + about + '"'));
+  assert.ok(marketingHtml.includes('href="/marketing/web-player/"'));
+  const legalNoticeHtml = fs.readFileSync('public/marketing/legal-notice/index.html', 'utf8');
+  assert.ok(legalNoticeHtml.includes('https://taffarus.com/terms'));
+  assert.ok(!legalNoticeHtml.includes('Advertising cookies'));
+  const legalRedirect = await worker.fetch(new Request(creator + '/marketing/legal-notice/'), env, { waitUntil() {} });
+  assert.equal(legalRedirect.status, 301);
+  assert.equal(legalRedirect.headers.get('location'), main + '/terms');
   const res = await onRequest({ request: new Request(player), env, next });
   assert.equal(res.status, 200);
   assert.equal(await res.text(), 'static page');
