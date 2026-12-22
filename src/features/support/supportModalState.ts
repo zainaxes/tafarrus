@@ -35,12 +35,19 @@ function getSafeStorage(override?: StorageLike | null): StorageLike | null {
 
 function readJsonArray(storage: StorageLike | null, key: string): string[] {
   if (!storage) return [];
+  let raw: string | null = null;
   try {
-    const raw = storage.getItem(key);
-    if (!raw) return [];
+    raw = storage.getItem(key);
+  } catch (err) {
+    console.warn('[supportModal] storage read failed:', key, err);
+    return [];
+  }
+  if (!raw) return [];
+  try {
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((v) => typeof v === 'string') : [];
-  } catch {
+  } catch (err) {
+    console.warn('[supportModal] corrupt stored value:', key, err);
     return [];
   }
 }
