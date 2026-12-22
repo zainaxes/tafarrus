@@ -327,12 +327,51 @@ const AppShellInner: React.FC = () => {
   const [offlineToastDismissed, setOfflineToastDismissed] = useState<boolean>(false);
   const [pendingNativeUpdate, setPendingNativeUpdate] = useState<PendingUpdateState | null>(null);
   const [exportJobs, setExportJobs] = useState<ExportJob[]>(() => getExportJobsSnapshot());
+  const [exportToastVisible, setExportToastVisible] = useState<boolean>(false);
+  const exportToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevExportJobCountRef = useRef<number>(exportJobs.length);
+
+  const revealExportToastBriefly = useCallback((durationMs = 3200) => {
+    setExportToastVisible(true);
+    if (exportToastTimerRef.current) clearTimeout(exportToastTimerRef.current);
+    exportToastTimerRef.current = setTimeout(() => {
+      setExportToastVisible(false);
+      exportToastTimerRef.current = null;
+    }, durationMs);
+  }, []);
 
   useEffect(() => {
     return subscribeExportJobs(() => {
-      setExportJobs(getExportJobsSnapshot());
+      const next = getExportJobsSnapshot();
+      setExportJobs(next);
+      const latest = next[next.length - 1];
+      if (next.length > prevExportJobCountRef.current) {
+        if (latest && (latest.status === 'ready' || latest.status === 'error')) {
+          setExportToastVisible(true);
+          if (exportToastTimerRef.current) clearTimeout(exportToastTimerRef.current);
+        } else {
+          revealExportToastBriefly(3200);
+        }
+      } else if (latest && (latest.status === 'ready' || latest.status === 'error')) {
+        setExportToastVisible(true);
+        if (exportToastTimerRef.current) clearTimeout(exportToastTimerRef.current);
+      } else if (next.length === 0) {
+        setExportToastVisible(false);
+        if (exportToastTimerRef.current) clearTimeout(exportToastTimerRef.current);
+      }
+      prevExportJobCountRef.current = next.length;
     });
-  }, []);
+  }, [revealExportToastBriefly]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const onPeek = () => revealExportToastBriefly(3200);
+    window.addEventListener('taffarus:show-export-progress', onPeek);
+    return () => {
+      window.removeEventListener('taffarus:show-export-progress', onPeek);
+      if (exportToastTimerRef.current) clearTimeout(exportToastTimerRef.current);
+    };
+  }, [revealExportToastBriefly]);
 
   const [iosInstallModalOpen, setIosInstallModalOpen] = useState<boolean>(false);
   const [shortcutsModalVisible, setShortcutsModalVisible] = useState<boolean>(false);
@@ -697,19 +736,7 @@ const AppShellInner: React.FC = () => {
     }
   }, [router.path]);
 
-  // Sync /settings route with SettingsModal & /offline alias to /library?tab=offline
-  const openedSettingsForRouteRef = useRef(false);
-  useEffect(() => {
-    if (router.route.name === 'settings') {
-      if (!openedSettingsForRouteRef.current) {
-        openedSettingsForRouteRef.current = true;
-        openSettings();
-      }
-    } else {
-      openedSettingsForRouteRef.current = false;
-    }
-  }, [router.route.name, openSettings]);
-
+  // /offline alias to /library?tab=offline (Settings now renders as a full standalone /settings page)
   useEffect(() => {
     if (router.route.name === 'offline') {
       router.replace('/library?tab=offline');
@@ -962,7 +989,7 @@ const AppShellInner: React.FC = () => {
           return;
         case 'open_settings':
           e.preventDefault();
-          openSettings();
+          router.navigate('/settings');
           return;
         case 'focus_search':
           e.preventDefault();
@@ -1725,8 +1752,18 @@ const AppShellInner: React.FC = () => {
             onNavigate={router.navigate}
           />
         );
-      case 'import':
       case 'settings':
+        return (
+          <SettingsModal
+            asPage
+            onNavigate={router.navigate}
+            onAfterClose={() => {
+              if (router.canGoBack) router.goBack();
+              else router.replace('/');
+            }}
+          />
+        );
+      case 'import':
         return (
           <HomeScreen
             onNavigate={router.navigate}
@@ -1952,7 +1989,7 @@ const AppShellInner: React.FC = () => {
               onGoForward={router.goForward}
               onSearchChange={handleSearchChange}
               onOpenBrowse={() => router.navigate('/search')}
-              onOpenSettings={openSettings}
+              onOpenSettings={() => router.navigate('/settings')}
               onOpenLawaihPlus={() => setPlusModalOpen(true)}
               onNavigate={router.navigate}
               onInstallApp={handleInstallApp}
@@ -2060,7 +2097,7 @@ const AppShellInner: React.FC = () => {
                     }
                     onClose={() => setActivePopover(null)}
                     onNavigate={router.navigate}
-                    onOpenSettings={openSettings}
+                    onOpenSettings={() => router.navigate('/settings')}
                     isSignedIn={Boolean(authSession)}
                     userEmail={authSession?.user?.email || null}
                     onOpenAuth={(mode) => setAuthModalMode(mode)}
@@ -2520,23 +2557,24 @@ const AppShellInner: React.FC = () => {
           </nav>
         ) : null}
 
-        {/* Global Background Clip Export Mini-Toast (visible across all pages) */}
-        {exportJobs.length > 0 ? (
+        {/* Single Unified Download Progress Popup (auto-hides after 3.2s; tap Download again to peek) */}
+        {exportJobs.length > 0 && exportToastVisible ? (
           <div
             role="status"
             aria-live="polite"
             style={{
               position: 'fixed',
+              left: isDesktop ? undefined : 16,
               right: 16,
-              bottom: isDesktop ? 86 : 'calc(72px + var(--sab))',
+              bottom: isDesktop ? 86 : 'calc(74px + var(--sab))',
               zIndex: Z_INDEX.PLAYER_BAR + 5,
               display: 'flex',
               flexDirection: 'column',
               gap: 8,
-              maxWidth: 320,
+              maxWidth: isDesktop ? 320 : undefined,
             }}
           >
-            {exportJobs.slice(-2).map((job) => (
+            {exportJobs.slice(-1).map((job) => (
               <div
                 key={job.clipId}
                 style={{
@@ -2763,15 +2801,15 @@ const AppShellInner: React.FC = () => {
           <SaveToPlaylistModal />
           <QualityPickerSheet />
           <ReportModal />
-          <SettingsModal
-            onNavigate={router.navigate}
-            onAfterClose={() => {
-              if (router.route.name === 'settings') {
+          {router.route.name !== 'settings' ? (
+            <SettingsModal
+              onNavigate={router.navigate}
+              onAfterClose={() => {
                 if (router.canGoBack) router.goBack();
                 else router.replace('/');
-              }
-            }}
-          />
+              }}
+            />
+          ) : null}
           {fullPlayerVisible ? (
             <NowPlayingModal
               visible={fullPlayerVisible}

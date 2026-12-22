@@ -136,14 +136,18 @@
 }
 
 [data-theme="light"] .living-home-card,
-[data-theme="light"] .living-home-mini-pill {
+[data-theme="light"] .living-home-mini-pill,
+[data-theme="light"] .living-home-hero[data-window="late_night"] .living-home-card,
+[data-theme="light"] .living-home-hero[data-window="late_night"] .living-home-mini-pill {
   background-color: var(--taffarus-bg-surface, #EBEBEB);
-  border-color: rgba(10, 11, 12, 0.1);
+  border-color: rgba(10, 11, 12, 0.12);
   color: #0A0B0C;
 }
 
 [data-theme="light"] .living-home-card:hover,
-[data-theme="light"] .living-home-mini-pill:hover {
+[data-theme="light"] .living-home-mini-pill:hover,
+[data-theme="light"] .living-home-hero[data-window="late_night"] .living-home-card:hover,
+[data-theme="light"] .living-home-hero[data-window="late_night"] .living-home-mini-pill:hover {
   background-color: var(--taffarus-bg-surface-hover, #E0E0E0);
 }
 
@@ -154,4 +158,8 @@
 [data-theme="light"] .living-home-card-kicker,
 [data-theme="light"] .living-home-card-sub {
   color: #525866;
+}
+
+[data-theme="light"] .living-home-progress-track {
+  background-color: rgba(10, 11, 12, 0.1);
 }

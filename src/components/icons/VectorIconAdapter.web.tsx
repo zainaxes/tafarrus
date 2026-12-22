@@ -1,6 +1,128 @@
 import React from 'react';
 import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { ICON_PATHS, SvgShape } from './iconPaths.generated';
+import { SolarIcon, type SolarIconName, type SolarWeight } from './SolarIcons';
+
+const SOLAR_ICON_MAP: Record<string, { name: SolarIconName; weight?: SolarWeight }> = {
+  home: { name: 'home', weight: 'BoldDuotone' },
+  'home-outline': { name: 'home', weight: 'LineDuotone' },
+  compass: { name: 'compass', weight: 'BoldDuotone' },
+  'compass-outline': { name: 'compass', weight: 'LineDuotone' },
+  search: { name: 'search', weight: 'BoldDuotone' },
+  'search-outline': { name: 'search', weight: 'LineDuotone' },
+  book: { name: 'book', weight: 'BoldDuotone' },
+  'book-outline': { name: 'book', weight: 'LineDuotone' },
+  library: { name: 'library', weight: 'BoldDuotone' },
+  'library-outline': { name: 'library', weight: 'LineDuotone' },
+  heart: { name: 'heart', weight: 'BoldDuotone' },
+  'heart-outline': { name: 'heart', weight: 'LineDuotone' },
+  bookmark: { name: 'bookmark', weight: 'BoldDuotone' },
+  'bookmark-outline': { name: 'bookmark', weight: 'LineDuotone' },
+  play: { name: 'play', weight: 'BoldDuotone' },
+  'play-outline': { name: 'play', weight: 'LineDuotone' },
+  'play-circle': { name: 'play-circle', weight: 'BoldDuotone' },
+  'play-circle-outline': { name: 'play-circle', weight: 'LineDuotone' },
+  pause: { name: 'pause', weight: 'BoldDuotone' },
+  'pause-outline': { name: 'pause', weight: 'LineDuotone' },
+  'play-skip-back': { name: 'skip-prev', weight: 'BoldDuotone' },
+  'play-skip-forward': { name: 'skip-next', weight: 'BoldDuotone' },
+  'step-backward': { name: 'skip-prev', weight: 'BoldDuotone' },
+  'step-forward': { name: 'skip-next', weight: 'BoldDuotone' },
+  'volume-high': { name: 'volume-loud', weight: 'LineDuotone' },
+  'volume-high-outline': { name: 'volume-loud', weight: 'LineDuotone' },
+  'volume-medium': { name: 'volume-small', weight: 'LineDuotone' },
+  'volume-low': { name: 'volume-small', weight: 'LineDuotone' },
+  'volume-mute': { name: 'volume-mute', weight: 'LineDuotone' },
+  'volume-off': { name: 'volume-mute', weight: 'LineDuotone' },
+  close: { name: 'close', weight: 'LineDuotone' },
+  'close-outline': { name: 'close', weight: 'LineDuotone' },
+  'close-circle': { name: 'close', weight: 'BoldDuotone' },
+  'close-circle-outline': { name: 'close', weight: 'LineDuotone' },
+  'arrow-back': { name: 'arrow-left', weight: 'LineDuotone' },
+  'arrow-back-outline': { name: 'arrow-left', weight: 'LineDuotone' },
+  'chevron-back': { name: 'chevron-left', weight: 'LineDuotone' },
+  'chevron-left': { name: 'chevron-left', weight: 'LineDuotone' },
+  'chevron-forward': { name: 'chevron-right', weight: 'LineDuotone' },
+  'chevron-right': { name: 'chevron-right', weight: 'LineDuotone' },
+  'chevron-down': { name: 'chevron-down', weight: 'LineDuotone' },
+  'chevron-up': { name: 'chevron-up', weight: 'LineDuotone' },
+  add: { name: 'add', weight: 'LineDuotone' },
+  'add-outline': { name: 'add', weight: 'LineDuotone' },
+  'add-circle': { name: 'add-circle', weight: 'BoldDuotone' },
+  'add-circle-outline': { name: 'add-circle', weight: 'LineDuotone' },
+  settings: { name: 'settings', weight: 'BoldDuotone' },
+  'settings-outline': { name: 'settings', weight: 'LineDuotone' },
+  gear: { name: 'settings', weight: 'LineDuotone' },
+  cog: { name: 'settings', weight: 'LineDuotone' },
+  notifications: { name: 'bell', weight: 'BoldDuotone' },
+  'notifications-outline': { name: 'bell', weight: 'LineDuotone' },
+  'notifications-off-outline': { name: 'bell-off', weight: 'LineDuotone' },
+  'options-outline': { name: 'tuning', weight: 'LineDuotone' },
+  options: { name: 'tuning', weight: 'BoldDuotone' },
+  'sync-outline': { name: 'refresh', weight: 'LineDuotone' },
+  'refresh-outline': { name: 'refresh', weight: 'LineDuotone' },
+  'refresh-circle-outline': { name: 'restart', weight: 'LineDuotone' },
+  'download-outline': { name: 'download', weight: 'LineDuotone' },
+  'cloud-download-outline': { name: 'download', weight: 'LineDuotone' },
+  'cloud-upload-outline': { name: 'cloud-upload', weight: 'LineDuotone' },
+  'share-outline': { name: 'share', weight: 'LineDuotone' },
+  'share-social-outline': { name: 'share', weight: 'LineDuotone' },
+  'trash-outline': { name: 'trash', weight: 'LineDuotone' },
+  trash: { name: 'trash', weight: 'BoldDuotone' },
+  'folder-outline': { name: 'folder', weight: 'LineDuotone' },
+  folder: { name: 'folder', weight: 'BoldDuotone' },
+  'person-outline': { name: 'user', weight: 'LineDuotone' },
+  'person-circle-outline': { name: 'user', weight: 'LineDuotone' },
+  person: { name: 'user', weight: 'BoldDuotone' },
+  'mic-outline': { name: 'mic', weight: 'LineDuotone' },
+  mic: { name: 'mic', weight: 'BoldDuotone' },
+  'musical-notes': { name: 'music', weight: 'BoldDuotone' },
+  'musical-notes-outline': { name: 'music', weight: 'LineDuotone' },
+  'musical-note': { name: 'music', weight: 'BoldDuotone' },
+  'musical-note-outline': { name: 'music', weight: 'LineDuotone' },
+  'headset-outline': { name: 'headphones', weight: 'LineDuotone' },
+  'shield-checkmark-outline': { name: 'shield-check', weight: 'LineDuotone' },
+  'shield-checkmark': { name: 'shield-check', weight: 'BoldDuotone' },
+  'checkmark-circle': { name: 'check-circle', weight: 'BoldDuotone' },
+  'checkmark-circle-outline': { name: 'check-circle', weight: 'LineDuotone' },
+  'information-circle-outline': { name: 'info-circle', weight: 'LineDuotone' },
+  'document-text-outline': { name: 'document', weight: 'LineDuotone' },
+  'ellipsis-vertical': { name: 'more-vertical', weight: 'LineDuotone' },
+  'time-outline': { name: 'clock', weight: 'LineDuotone' },
+  'calendar-outline': { name: 'calendar', weight: 'LineDuotone' },
+  'globe-outline': { name: 'globe', weight: 'LineDuotone' },
+  'sunny-outline': { name: 'sun', weight: 'LineDuotone' },
+  'moon-outline': { name: 'moon', weight: 'LineDuotone' },
+  'repeat-outline': { name: 'repeat', weight: 'LineDuotone' },
+  repeat: { name: 'repeat', weight: 'BoldDuotone' },
+  'shuffle-outline': { name: 'shuffle', weight: 'LineDuotone' },
+  shuffle: { name: 'shuffle', weight: 'BoldDuotone' },
+  'radio-outline': { name: 'radio', weight: 'LineDuotone' },
+  'list-outline': { name: 'list', weight: 'LineDuotone' },
+  list: { name: 'list', weight: 'LineDuotone' },
+  'star-outline': { name: 'star', weight: 'LineDuotone' },
+  star: { name: 'star', weight: 'BoldDuotone' },
+  'copy-outline': { name: 'copy', weight: 'LineDuotone' },
+  'link-outline': { name: 'link', weight: 'LineDuotone' },
+  'open-outline': { name: 'external-link', weight: 'LineDuotone' },
+  'lock-closed-outline': { name: 'lock', weight: 'LineDuotone' },
+  'log-out-outline': { name: 'logout', weight: 'LineDuotone' },
+  'help-circle-outline': { name: 'question-circle', weight: 'LineDuotone' },
+  'filter-outline': { name: 'filter', weight: 'LineDuotone' },
+  'eye-outline': { name: 'eye', weight: 'LineDuotone' },
+  'images-outline': { name: 'gallery', weight: 'LineDuotone' },
+  'image-outline': { name: 'gallery', weight: 'LineDuotone' },
+  'film-outline': { name: 'film', weight: 'LineDuotone' },
+  'videocam-outline': { name: 'videocam', weight: 'LineDuotone' },
+  'archive-outline': { name: 'archive', weight: 'LineDuotone' },
+  'chatbubble-outline': { name: 'chat-dots', weight: 'LineDuotone' },
+  'layers-outline': { name: 'layers', weight: 'LineDuotone' },
+  'location-outline': { name: 'map-point', weight: 'LineDuotone' },
+  'arrow-up-circle-outline': { name: 'refresh', weight: 'LineDuotone' },
+  'arrow-down-circle-outline': { name: 'download', weight: 'LineDuotone' },
+  'arrow-down-circle': { name: 'download', weight: 'BoldDuotone' },
+  'expand-outline': { name: 'full-screen', weight: 'LineDuotone' },
+};
 
 const ICON_ALIASES: Record<string, string> = {
   'bluetooth-b': 'bluetooth',
@@ -95,8 +217,22 @@ export const BaseVectorIcon: React.FC<VectorIconProps> = ({
   style,
   accessibilityLabel,
 }) => {
-  const shapes = resolveIconShapes(String(name || '')) || ICON_PATHS.play || [];
+  const rawName = String(name || '');
   const flatStyle = style ? (StyleSheet.flatten(style) as React.CSSProperties) : undefined;
+  const solarSpec = SOLAR_ICON_MAP[rawName];
+  if (solarSpec) {
+    return (
+      <SolarIcon
+        name={solarSpec.name}
+        weight={solarSpec.weight || 'LineDuotone'}
+        size={size}
+        color={color}
+        style={flatStyle}
+        aria-hidden={!accessibilityLabel}
+      />
+    );
+  }
+  const shapes = resolveIconShapes(rawName) || ICON_PATHS.play || [];
 
   return (
     <svg

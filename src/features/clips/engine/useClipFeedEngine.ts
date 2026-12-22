@@ -103,6 +103,9 @@ export function createDefaultClipFeedEngine(): ClipFeedEngine {
       if (req.cooldownCreatorIds.length > 0) {
         qs.set('cooldown_creator_ids', req.cooldownCreatorIds.join(','));
       }
+      if (req.followedCreatorIds && req.followedCreatorIds.length > 0) {
+        qs.set('followed_creator_ids', req.followedCreatorIds.join(','));
+      }
       if (req.userId) qs.set('user_id', req.userId);
 
       const res = await fetch(`${apiBase}/api/clips/feed?${qs.toString()}`, {

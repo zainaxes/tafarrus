@@ -7,6 +7,7 @@ import {
   STUDIO_MOTION,
   type StudioPalette,
 } from '../studioTheme';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 
 export interface LatestBenchmarkCardProps {
   benchmark: StudioLatestBenchmarkPayload | null | undefined;
@@ -28,13 +29,14 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
         <section
           aria-busy="true"
           style={{
-            backgroundColor: palette.surface1,
-            border: `1px solid ${palette.border}`,
-            borderRadius: 10,
-            padding: 18,
+            borderTop: `1px solid ${palette.border}`,
+            paddingTop: 24,
             minHeight: 160,
           }}
-        />
+        >
+          <div className="taffarus-shimmer" style={{ height: 18, width: '60%', borderRadius: 4, marginBottom: 14 }} />
+          <div className="taffarus-shimmer" style={{ height: 48, borderRadius: 6 }} />
+        </section>
       );
     }
 
@@ -43,16 +45,14 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
         <section
           aria-label="Latest upload performance"
           style={{
-            backgroundColor: palette.surface1,
-            border: `1px solid ${palette.border}`,
-            borderRadius: 10,
-            padding: 18,
+            borderTop: `1px solid ${palette.border}`,
+            paddingTop: 24,
           }}
         >
-          <div style={{ fontSize: 13, fontWeight: 600, color: palette.textPrimary, marginBottom: 8 }}>
-            Latest content performance
+          <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary, marginBottom: 6 }}>
+            Latest content
           </div>
-          <div style={{ fontSize: 12, color: palette.textMuted }}>
+          <div style={{ fontSize: 12.5, color: palette.textMuted }}>
             No published tracks yet
           </div>
         </section>
@@ -69,19 +69,19 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
       {
         label: 'Views',
         value: formatStudioInt(benchmark.views),
-        typical: `${formatStudioInt(benchmark.typical_views_min)} – ${formatStudioInt(benchmark.typical_views_max)}`,
+        typical: `${formatStudioInt(benchmark.typical_views_min)} to ${formatStudioInt(benchmark.typical_views_max)}`,
         status: getBandStatus(benchmark.views, benchmark.typical_views_min, benchmark.typical_views_max),
       },
       {
         label: 'Impressions CTR',
         value: `${benchmark.ctr_pct.toFixed(1)}%`,
-        typical: `${benchmark.typical_ctr_min.toFixed(1)}% – ${benchmark.typical_ctr_max.toFixed(1)}%`,
+        typical: `${benchmark.typical_ctr_min.toFixed(1)}% to ${benchmark.typical_ctr_max.toFixed(1)}%`,
         status: getBandStatus(benchmark.ctr_pct, benchmark.typical_ctr_min, benchmark.typical_ctr_max),
       },
       {
         label: 'Avg. view duration',
         value: formatStudioDuration(benchmark.avg_duration_sec),
-        typical: `${formatStudioDuration(benchmark.typical_duration_min)} – ${formatStudioDuration(benchmark.typical_duration_max)}`,
+        typical: `${formatStudioDuration(benchmark.typical_duration_min)} to ${formatStudioDuration(benchmark.typical_duration_max)}`,
         status: getBandStatus(
           benchmark.avg_duration_sec,
           benchmark.typical_duration_min,
@@ -94,23 +94,21 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
       <section
         aria-label="Latest upload benchmark"
         style={{
-          backgroundColor: palette.surface1,
-          border: `1px solid ${palette.border}`,
-          borderRadius: 10,
-          padding: 18,
+          borderTop: `1px solid ${palette.border}`,
+          paddingTop: 24,
           display: 'flex',
           flexDirection: 'column',
-          gap: 12,
+          gap: 14,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: palette.textPrimary }}>
-            Latest content performance
+          <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary, letterSpacing: '-0.01em' }}>
+            Latest content
           </div>
           <span
             style={{
-              fontSize: 11,
-              color: palette.textSecondary,
+              fontSize: 11.5,
+              color: palette.textMuted,
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -120,15 +118,17 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
 
         <button
           type="button"
+          className="studio-btn-subtle"
           onClick={() => onSelectTrack?.(benchmark.track_id)}
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 10,
-            padding: 8,
-            borderRadius: 6,
-            border: `1px solid ${palette.border}`,
-            backgroundColor: palette.surface2,
+            gap: 12,
+            padding: '8px 8px',
+            margin: '0 -8px',
+            borderRadius: 8,
+            border: 'none',
+            backgroundColor: 'transparent',
             color: palette.textPrimary,
             cursor: onSelectTrack ? 'pointer' : 'default',
             textAlign: 'left',
@@ -139,8 +139,8 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
             style={{
               width: 44,
               height: 44,
-              borderRadius: 4,
-              backgroundColor: palette.canvas,
+              borderRadius: 6,
+              backgroundColor: palette.surface2,
               overflow: 'hidden',
               flexShrink: 0,
             }}
@@ -157,7 +157,7 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
             <div
               dir="auto"
               style={{
-                fontSize: 13,
+                fontSize: 13.5,
                 fontWeight: 600,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -169,7 +169,7 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
             </div>
             <div
               style={{
-                fontSize: 11,
+                fontSize: 11.5,
                 color: palette.textSecondary,
                 marginTop: 2,
                 fontVariantNumeric: 'tabular-nums',
@@ -180,10 +180,8 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
           </div>
         </button>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {rows.map((r) => {
-            const indicator =
-              r.status === 'above' ? '▲' : r.status === 'below' ? '▼' : '●';
             const indicatorColor =
               r.status === 'above'
                 ? palette.positive
@@ -198,18 +196,19 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
                   alignItems: 'baseline',
                   justifyContent: 'space-between',
                   gap: 8,
-                  paddingTop: 6,
+                  paddingTop: 10,
                   borderTop: `1px solid ${palette.border}`,
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 12, color: palette.textSecondary }}>{r.label}</div>
+                  <div style={{ fontSize: 12.5, color: palette.textSecondary }}>{r.label}</div>
                   {r.typical ? (
                     <div
                       style={{
                         fontSize: 11,
                         color: palette.textMuted,
                         fontVariantNumeric: 'tabular-nums',
+                        marginTop: 1,
                       }}
                     >
                       Typical: {r.typical}
@@ -220,16 +219,21 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 6,
-                    fontSize: 13,
+                    gap: 5,
+                    fontSize: 13.5,
                     fontWeight: 600,
                     color: palette.textPrimary,
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
                   <span>{r.value}</span>
-                  <span style={{ fontSize: 9, color: indicatorColor }} aria-label={r.status}>
-                    {indicator}
+                  <span style={{ color: indicatorColor, display: 'inline-flex', alignItems: 'center' }} aria-label={r.status}>
+                    <SolarIcon
+                      name={r.status === 'above' ? 'arrow-up' : r.status === 'below' ? 'arrow-down' : 'check-circle'}
+                      weight="LineDuotone"
+                      size={13}
+                      color="currentColor"
+                    />
                   </span>
                 </div>
               </div>

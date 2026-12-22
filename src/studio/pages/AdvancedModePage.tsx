@@ -18,6 +18,7 @@ import {
 import { StudioTimeSeriesChart } from '../components/StudioTimeSeriesChart';
 import { alignTrackSeries } from '../utils/analyticsEngine';
 import { downloadAnalyticsExport } from '../utils/exportAnalytics';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 
 type PivotDimension =
   | 'track'
@@ -240,18 +241,19 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* Header Bar with Dimension Selector + 1-Click CSV & JSON Export */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+      {/* Header Bar with Dimension Selector + Export */}
       <div
         style={{
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 12,
+          borderBottom: `1px solid ${palette.border}`,
         }}
       >
-        <div role="tablist" aria-label="Pivot dimension" style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 6 }}>
+        <div role="tablist" aria-label="Pivot dimension" style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
           {DIMENSIONS.map((d) => {
             const active = dimension === d.key;
             return (
@@ -262,16 +264,17 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                 aria-selected={active}
                 onClick={() => setDimension(d.key)}
                 style={{
-                  height: 30,
-                  padding: '0 11px',
-                  borderRadius: 6,
-                  border: `1px solid ${active ? palette.accent : palette.border}`,
-                  backgroundColor: active ? palette.surface2 : palette.surface1,
+                  height: 36,
+                  padding: '0 2px',
+                  border: 'none',
+                  borderBottom: active ? `2px solid ${palette.accent}` : '2px solid transparent',
+                  marginBottom: -1,
+                  backgroundColor: 'transparent',
                   color: active ? palette.textPrimary : palette.textSecondary,
-                  fontSize: 12,
-                  fontWeight: 600,
+                  fontSize: 13,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
-                  transition: `border-color ${STUDIO_MOTION}`,
+                  transition: `color ${STUDIO_MOTION}, border-color ${STUDIO_MOTION}`,
                 }}
               >
                 {d.label}
@@ -280,54 +283,57 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
           })}
         </div>
 
-        <div style={{ display: 'inline-flex', gap: 8 }}>
+        <div style={{ display: 'inline-flex', gap: 4, paddingBottom: 6 }}>
           <button
             type="button"
+            className="studio-btn-subtle"
             onClick={() => downloadAnalyticsExport('csv', { range, overview, audience, content })}
             style={{
               height: 30,
-              padding: '0 12px',
+              padding: '0 10px',
               borderRadius: 6,
-              border: `1px solid ${palette.borderStrong}`,
-              backgroundColor: palette.surface2,
+              border: 'none',
+              backgroundColor: 'transparent',
               color: palette.textPrimary,
               fontSize: 12,
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
             }}
           >
-            Export CSV
+            <SolarIcon name="export" weight="LineDuotone" size={14} color="currentColor" />
+            <span>CSV</span>
           </button>
           <button
             type="button"
+            className="studio-btn-subtle"
             onClick={() => downloadAnalyticsExport('json', { range, overview, audience, content })}
             style={{
               height: 30,
-              padding: '0 12px',
+              padding: '0 10px',
               borderRadius: 6,
-              border: `1px solid ${palette.border}`,
-              backgroundColor: palette.surface1,
+              border: 'none',
+              backgroundColor: 'transparent',
               color: palette.textSecondary,
               fontSize: 12,
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
-            Export JSON
+            JSON
           </button>
         </div>
       </div>
 
       {/* Dual-Metric Overlay Chart */}
-      <section
-        aria-label="Dual metric overlay"
-        style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+      <section aria-label="Dual metric overlay">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Dual-metric overlay
           </div>
-          <div style={{ display: 'inline-flex', gap: 6 }}>
+          <div style={{ display: 'inline-flex', gap: 12 }}>
             {(
               [
                 { key: 'watch_hours', label: 'Views + Watch hrs' },
@@ -340,14 +346,14 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                 type="button"
                 onClick={() => setDualOverlay(opt.key)}
                 style={{
-                  height: 26,
-                  padding: '0 10px',
-                  borderRadius: 5,
-                  border: `1px solid ${dualOverlay === opt.key ? palette.accent : palette.border}`,
-                  backgroundColor: dualOverlay === opt.key ? palette.surface2 : 'transparent',
+                  height: 28,
+                  padding: '0 2px',
+                  border: 'none',
+                  borderBottom: dualOverlay === opt.key ? `2px solid ${palette.accent}` : '2px solid transparent',
+                  backgroundColor: 'transparent',
                   color: dualOverlay === opt.key ? palette.textPrimary : palette.textSecondary,
-                  fontSize: 11,
-                  fontWeight: 600,
+                  fontSize: 12,
+                  fontWeight: dualOverlay === opt.key ? 600 : 500,
                   cursor: 'pointer',
                 }}
               >
@@ -371,32 +377,29 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
           formatSecondaryValue={(v) =>
             dualOverlay === 'ctr' ? `${v.toFixed(2)}%` : `${v.toFixed(1)} hrs`
           }
-          height={210}
+          height={215}
         />
       </section>
 
       {/* Track vs. Track Comparison (Calendar Date OR Day 0) */}
-      <section
-        aria-label="Track comparison"
-        style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 10 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+      <section aria-label="Track comparison" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Compare up to 3 tracks
           </div>
-          <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
+          <div style={{ display: 'inline-flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             <button
               type="button"
               onClick={() => setAlignDayZero(false)}
               style={{
-                height: 26,
-                padding: '0 10px',
-                borderRadius: 5,
-                border: `1px solid ${!alignDayZero ? palette.accent : palette.border}`,
-                backgroundColor: !alignDayZero ? palette.surface2 : 'transparent',
+                height: 28,
+                padding: '0 2px',
+                border: 'none',
+                borderBottom: !alignDayZero ? `2px solid ${palette.accent}` : '2px solid transparent',
+                backgroundColor: 'transparent',
                 color: !alignDayZero ? palette.textPrimary : palette.textSecondary,
-                fontSize: 11,
-                fontWeight: 600,
+                fontSize: 12,
+                fontWeight: !alignDayZero ? 600 : 500,
                 cursor: 'pointer',
               }}
             >
@@ -406,14 +409,14 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
               type="button"
               onClick={() => setAlignDayZero(true)}
               style={{
-                height: 26,
-                padding: '0 10px',
-                borderRadius: 5,
-                border: `1px solid ${alignDayZero ? palette.accent : palette.border}`,
-                backgroundColor: alignDayZero ? palette.surface2 : 'transparent',
+                height: 28,
+                padding: '0 2px',
+                border: 'none',
+                borderBottom: alignDayZero ? `2px solid ${palette.accent}` : '2px solid transparent',
+                backgroundColor: 'transparent',
                 color: alignDayZero ? palette.textPrimary : palette.textSecondary,
-                fontSize: 11,
-                fontWeight: 600,
+                fontSize: 12,
+                fontWeight: alignDayZero ? 600 : 500,
                 cursor: 'pointer',
               }}
             >
@@ -423,14 +426,14 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
               type="button"
               onClick={() => setCompareMetric((m) => (m === 'views' ? 'watch_hours' : 'views'))}
               style={{
-                height: 26,
+                height: 28,
                 padding: '0 10px',
-                borderRadius: 5,
-                border: `1px solid ${palette.border}`,
+                borderRadius: 6,
+                border: 'none',
                 backgroundColor: palette.surface2,
                 color: palette.textPrimary,
-                fontSize: 11,
-                fontWeight: 600,
+                fontSize: 12,
+                fontWeight: 500,
                 cursor: 'pointer',
               }}
             >
@@ -440,7 +443,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
         </div>
 
         {/* Track Picker Strip */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
           {availableTracks.slice(0, 8).map((t) => {
             const idx = selectedIds.indexOf(t.id);
             const active = idx >= 0;
@@ -451,23 +454,23 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                 type="button"
                 onClick={() => toggleTrackId(t.id)}
                 style={{
-                  height: 28,
-                  padding: '0 10px',
-                  borderRadius: 5,
-                  border: `1px solid ${active ? swatch : palette.border}`,
+                  height: 30,
+                  padding: '0 12px',
+                  borderRadius: 9999,
+                  border: 'none',
                   backgroundColor: active ? palette.surface2 : 'transparent',
                   color: active ? palette.textPrimary : palette.textSecondary,
-                  fontSize: 11,
-                  fontWeight: 500,
+                  fontSize: 12,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
-                  maxWidth: 200,
+                  maxWidth: 210,
                 }}
               >
                 {active ? (
-                  <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: swatch, flexShrink: 0 }} />
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: swatch, flexShrink: 0 }} />
                 ) : null}
                 <span dir="auto" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {t.title}
@@ -478,7 +481,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
         </div>
 
         {selectedIds.length < 2 ? (
-          <div style={{ padding: '18px 0', textAlign: 'center', fontSize: 12, color: palette.textMuted }}>
+          <div style={{ padding: '24px 0', textAlign: 'center', fontSize: 12.5, color: palette.textMuted }}>
             Select at least 2 tracks to compare performance trajectories
           </div>
         ) : (
@@ -495,42 +498,42 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
       </section>
 
       {/* Dense Sortable Pivot Table */}
-      <section
-        aria-label="Advanced pivot table"
-        style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, overflow: 'hidden' }}
-      >
+      <section aria-label="Advanced pivot table" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textSecondary }}>
-                <th style={{ textAlign: 'left', padding: '10px 16px', fontWeight: 500, textTransform: 'capitalize' }}>
+              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+                <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500, textTransform: 'capitalize' }}>
                   {dimension.replace(/_/g, ' ')}
                 </th>
                 <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>
                   <button
                     type="button"
                     onClick={() => toggleSort('views')}
-                    style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 600 }}
+                    style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                   >
-                    Views {sortCol === 'views' ? (sortAsc ? '↑' : '↓') : ''}
+                    <span>Views</span>
+                    {sortCol === 'views' ? <SolarIcon name={sortAsc ? 'arrow-up' : 'arrow-down'} weight="LineDuotone" size={12} color="currentColor" /> : null}
                   </button>
                 </th>
                 <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>
                   <button
                     type="button"
                     onClick={() => toggleSort('watch_seconds')}
-                    style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 600 }}
+                    style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                   >
-                    Watch time {sortCol === 'watch_seconds' ? (sortAsc ? '↑' : '↓') : ''}
+                    <span>Watch time</span>
+                    {sortCol === 'watch_seconds' ? <SolarIcon name={sortAsc ? 'arrow-up' : 'arrow-down'} weight="LineDuotone" size={12} color="currentColor" /> : null}
                   </button>
                 </th>
-                <th style={{ textAlign: 'right', padding: '10px 16px', fontWeight: 500 }}>
+                <th style={{ textAlign: 'right', padding: '10px 0 10px 12px', fontWeight: 500 }}>
                   <button
                     type="button"
                     onClick={() => toggleSort('secondary')}
-                    style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 600 }}
+                    style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}
                   >
-                    Metric {sortCol === 'secondary' ? (sortAsc ? '↑' : '↓') : ''}
+                    <span>Metric</span>
+                    {sortCol === 'secondary' ? <SolarIcon name={sortAsc ? 'arrow-up' : 'arrow-down'} weight="LineDuotone" size={12} color="currentColor" /> : null}
                   </button>
                 </th>
               </tr>
@@ -538,7 +541,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
             <tbody>
               {pivotRows.length === 0 ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: 22, textAlign: 'center', color: palette.textMuted }}>
+                  <td colSpan={4} style={{ padding: '24px 0', textAlign: 'center', color: palette.textMuted }}>
                     No rows for this dimension
                   </td>
                 </tr>
@@ -546,6 +549,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                 pivotRows.map((row) => (
                   <tr
                     key={row.id}
+                    className="studio-table-row"
                     onClick={() => row.trackId && onOpenTrackAnalytics(row.trackId)}
                     style={{
                       borderBottom: `1px solid ${palette.border}`,
@@ -555,7 +559,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                     <td
                       dir="auto"
                       style={{
-                        padding: '9px 16px',
+                        padding: '10px 12px 10px 0',
                         color: palette.textPrimary,
                         maxWidth: 320,
                         overflow: 'hidden',
@@ -566,13 +570,13 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                     >
                       {row.label}
                     </td>
-                    <td style={{ textAlign: 'right', padding: '9px 12px', color: palette.textPrimary }}>
+                    <td style={{ textAlign: 'right', padding: '10px 12px', color: palette.textPrimary }}>
                       {formatStudioInt(row.views)}
                     </td>
-                    <td style={{ textAlign: 'right', padding: '9px 12px', color: palette.textSecondary }}>
+                    <td style={{ textAlign: 'right', padding: '10px 12px', color: palette.textSecondary }}>
                       {row.watch_seconds > 0 ? `${formatStudioHours(row.watch_seconds)} hrs` : '—'}
                     </td>
-                    <td style={{ textAlign: 'right', padding: '9px 16px', color: palette.textSecondary }}>
+                    <td style={{ textAlign: 'right', padding: '10px 0 10px 12px', color: palette.textSecondary }}>
                       {row.secondaryLabel}
                     </td>
                   </tr>

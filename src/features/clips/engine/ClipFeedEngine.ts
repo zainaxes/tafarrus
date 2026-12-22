@@ -128,6 +128,7 @@ export interface ClipFeedRequest {
   contentLanguage: string | null;
   excludeClipIds: string[];
   cooldownCreatorIds: string[];
+  followedCreatorIds?: string[];
   limit: number;
   userId: string | null;
   accessToken: string | null;
@@ -483,6 +484,7 @@ export class ClipFeedEngine {
   private listeners = new Set<() => void>();
   private brain: LocalClipBrain;
   private userId: string | null = null;
+  private followedCreatorIds: string[] = [];
   private accessToken: string | null = null;
   private tab: ClipFeedTab = 'for_you';
   private categoryFilter: string | null = null;
@@ -834,6 +836,12 @@ export class ClipFeedEngine {
   }
 
   // -------------------- Guest-to-Auth Merge --------------------
+  public setFollowedCreatorIds(ids: string[]): void {
+    this.followedCreatorIds = Array.from(
+      new Set((ids || []).map((id) => String(id || '').trim()).filter(Boolean))
+    );
+  }
+
   public setAuthContext(userId: string | null, accessToken: string | null): void {
     const prevUserId = this.userId;
     this.userId = userId;
@@ -904,6 +912,7 @@ export class ClipFeedEngine {
         contentLanguage: this.contentLanguage,
         excludeClipIds: this.getExcludeIdsForRequest(),
         cooldownCreatorIds: this.getActiveCooldownCreators(0),
+        followedCreatorIds: this.followedCreatorIds,
         limit: this.initialLimit,
         userId: this.userId,
         accessToken: this.accessToken,
@@ -1229,6 +1238,7 @@ export class ClipFeedEngine {
         contentLanguage: this.contentLanguage,
         excludeClipIds: this.getExcludeIdsForRequest(),
         cooldownCreatorIds: this.getActiveCooldownCreators(this.queue.length),
+        followedCreatorIds: this.followedCreatorIds,
         limit: this.pageLimit,
         userId: this.userId,
         accessToken: this.accessToken,

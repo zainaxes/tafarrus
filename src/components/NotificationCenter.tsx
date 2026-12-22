@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { REALTIME_CHANNELS } from '../../shared/telemetry';
 import { creatorSupabase } from '../services/creatorService';
 import { STUDIO_MOTION, type StudioPalette, STUDIO_DARK } from '../studio/studioTheme';
+import { SolarIcon } from './icons/SolarIcons';
 
 export interface NotificationItem {
   id: string;
@@ -201,33 +202,30 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         onClick={() => setOpen((o) => !o)}
         style={{
           position: 'relative',
-          width: 32,
-          height: 32,
-          borderRadius: 7,
-          border: `1px solid ${palette.border}`,
-          backgroundColor: open ? palette.hover : palette.surface1,
-          color: palette.textSecondary,
+          width: 34,
+          height: 34,
+          borderRadius: 8,
+          border: 'none',
+          backgroundColor: open ? palette.hover : 'transparent',
+          color: open ? palette.textPrimary : palette.textSecondary,
           cursor: 'pointer',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          transition: `background-color ${STUDIO_MOTION}`,
+          transition: `background-color ${STUDIO_MOTION}, color ${STUDIO_MOTION}`,
         }}
       >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-        </svg>
+        <SolarIcon name={open ? 'bell' : 'bell'} weight={open || unreadCount > 0 ? 'BoldDuotone' : 'LineDuotone'} size={18} color="currentColor" />
         {badge ? (
           <span
             style={{
               position: 'absolute',
-              top: -4,
-              right: -4,
-              minWidth: 17,
-              height: 17,
+              top: 0,
+              right: 0,
+              minWidth: 16,
+              height: 16,
               padding: '0 4px',
-              borderRadius: 9,
+              borderRadius: 9999,
               backgroundColor: palette.accent,
               color: palette.accentOn,
               fontSize: 10,

@@ -309,6 +309,35 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
     return posts;
   }, [posts, selectedGroup, savedIds]);
 
+  // Batch posters to max 2 rows at a time so slow connections never buffer everything at once.
+  const computeTwoRowBatch = useCallback(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return 6;
+    const w = window.innerWidth;
+    if (w <= 640) return 4; // 2 columns x 2 rows
+    if (w <= 960) return 6; // 3 columns x 2 rows
+    return 8; // 4 columns x 2 rows
+  }, []);
+
+  const [batchSize, setBatchSize] = useState<number>(() => computeTwoRowBatch());
+  const [visibleCount, setVisibleCount] = useState<number>(() => computeTwoRowBatch());
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const onResize = () => setBatchSize(computeTwoRowBatch());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [computeTwoRowBatch]);
+
+  useEffect(() => {
+    setVisibleCount(batchSize);
+  }, [selectedGroup, selectedCategory, debouncedQuery, batchSize]);
+
+  const visiblePosts = useMemo(
+    () => displayedPosts.slice(0, visibleCount),
+    [displayedPosts, visibleCount]
+  );
+  const remainingCount = Math.max(0, displayedPosts.length - visiblePosts.length);
+
   const activePost =
     activeIndex !== null && activeIndex >= 0 && activeIndex < displayedPosts.length
       ? displayedPosts[activeIndex]
@@ -928,8 +957,9 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
           {selectedGroup === 'Saved' ? 'No saved posters yet' : 'No matching posters'}
         </div>
       ) : (
-        <div className="sc-grid">
-          {displayedPosts.map((post, idx) => (
+        <>
+          <div className="sc-grid">
+            {visiblePosts.map((post, idx) => (
             <article
               key={post.id}
               className="sc-poster-card"
@@ -983,8 +1013,31 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
 
               {renderActionBar(post, 19)}
             </article>
-          ))}
-        </div>
+            ))}
+          </div>
+          {remainingCount > 0 ? (
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 28 }}>
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + batchSize)}
+                style={{
+                  minHeight: 42,
+                  padding: '0 24px',
+                  borderRadius: 999,
+                  border: 'none',
+                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  color: LAWAIH_TOKENS.textPrimary,
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  transition: 'background-color 140ms ease',
+                }}
+              >
+                Show more ({Math.min(remainingCount, batchSize)})
+              </button>
+            </div>
+          ) : null}
+        </>
       )}
 
       {/* Lightbox */}

@@ -1,23 +1,21 @@
 /**
- * Taffarus Creator Studio — Unslopped Monochrome Design System (Dark & Light)
+ * Taffarus Creator Studio Design Tokens
  *
- * Strictly enforces:
- *  - Dark default: #0B0B0B canvas, #141414 surface 1, #1D1D1D surface 2, #252525 hover,
- *    1px solid rgba(255,255,255,0.08) borders, #E5E5E5 primary, #949494 secondary, #696969 muted.
- *  - Light: #F4F4F4 canvas, #FAFAFA surface, 1px solid rgba(0,0,0,0.08) borders,
- *    #141414 primary, #535353 secondary.
- *  - Accent restraint: Deep Ceramic Teal #767676 ONLY for active nav rail indicator,
- *    live pulse dot, primary chart series line, and primary CTA button.
- *  - Tabular numerals on every numeric cell; dir="auto" + line-height 2.2 on Arabic/Urdu.
+ * Strictly shares the Taffarus web player pure monochrome palette & font stack
+ * from `src/theme/tokens.ts` (`THEME_PALETTES` & `LAWAIH_TOKENS`).
+ * Zero zinc/slate drift. Tabular numerals on every numeric cell;
+ * dir="auto" + generous line-height on Arabic/Urdu.
  */
 
 import type React from 'react';
+import { LAWAIH_TOKENS, THEME_PALETTES } from '../theme/tokens';
 
 export type StudioThemeMode = 'dark' | 'light';
 
 export interface StudioPalette {
   mode: StudioThemeMode;
   canvas: string;
+  sidebar: string;
   surface1: string;
   surface2: string;
   hover: string;
@@ -32,44 +30,55 @@ export interface StudioPalette {
   negative: string;
   chartGrid: string;
   chartCompare: string;
+  fontSans: string;
+  fontArabic: string;
+  fontUrdu: string;
 }
 
 export const STUDIO_DARK: StudioPalette = {
   mode: 'dark',
-  canvas: '#0C0C0F',
-  surface1: '#151518',
-  surface2: '#1D1D22',
-  hover: '#26262D',
-  border: 'rgba(255, 255, 255, 0.08)',
-  borderStrong: 'rgba(255, 255, 255, 0.16)',
-  textPrimary: '#F5F5F7',
-  textSecondary: '#A1A1AA',
-  textMuted: '#71717A',
-  accent: '#FFFFFF',
-  accentOn: '#0C0C0F',
-  positive: '#E4E4E7',
-  negative: '#A1A1AA',
-  chartGrid: 'rgba(255, 255, 255, 0.07)',
-  chartCompare: '#71717A',
+  canvas: THEME_PALETTES.dark.bgCanvas,
+  sidebar: THEME_PALETTES.dark.bgVoid,
+  surface1: THEME_PALETTES.dark.bgEditorial,
+  surface2: THEME_PALETTES.dark.bgElevated,
+  hover: THEME_PALETTES.dark.bgSurfaceHover,
+  border: 'rgba(255, 255, 255, 0.10)',
+  borderStrong: 'rgba(255, 255, 255, 0.22)',
+  textPrimary: THEME_PALETTES.dark.textPrimary,
+  textSecondary: THEME_PALETTES.dark.textSecondary,
+  textMuted: THEME_PALETTES.dark.textSubdued,
+  accent: THEME_PALETTES.dark.accentPrimary,
+  accentOn: THEME_PALETTES.dark.accentOnPrimary,
+  positive: THEME_PALETTES.dark.textPrimary,
+  negative: THEME_PALETTES.dark.textSecondary,
+  chartGrid: 'rgba(255, 255, 255, 0.08)',
+  chartCompare: '#8A8A8A',
+  fontSans: LAWAIH_TOKENS.fontSans,
+  fontArabic: LAWAIH_TOKENS.fontArabic,
+  fontUrdu: LAWAIH_TOKENS.fontUrdu,
 };
 
 export const STUDIO_LIGHT: StudioPalette = {
   mode: 'light',
-  canvas: '#F6F7F9',
-  surface1: '#FFFFFF',
-  surface2: '#F0F1F4',
-  hover: '#E6E8ED',
-  border: 'rgba(0, 0, 0, 0.08)',
-  borderStrong: 'rgba(0, 0, 0, 0.15)',
-  textPrimary: '#111114',
-  textSecondary: '#52525B',
-  textMuted: '#71717A',
-  accent: '#111114',
-  accentOn: '#FFFFFF',
-  positive: '#18181B',
-  negative: '#52525B',
-  chartGrid: 'rgba(0, 0, 0, 0.07)',
-  chartCompare: '#71717A',
+  canvas: THEME_PALETTES.light.bgCanvas,
+  sidebar: THEME_PALETTES.light.bgSidebar,
+  surface1: THEME_PALETTES.light.bgElevated,
+  surface2: THEME_PALETTES.light.bgSurface,
+  hover: THEME_PALETTES.light.bgSurfaceHover,
+  border: 'rgba(0, 0, 0, 0.10)',
+  borderStrong: 'rgba(0, 0, 0, 0.24)',
+  textPrimary: THEME_PALETTES.light.textPrimary,
+  textSecondary: THEME_PALETTES.light.textSecondary,
+  textMuted: THEME_PALETTES.light.textSubdued,
+  accent: THEME_PALETTES.light.accentPrimary,
+  accentOn: THEME_PALETTES.light.accentOnPrimary,
+  positive: THEME_PALETTES.light.textHeading,
+  negative: THEME_PALETTES.light.textSecondary,
+  chartGrid: 'rgba(0, 0, 0, 0.08)',
+  chartCompare: '#6B6B6B',
+  fontSans: LAWAIH_TOKENS.fontSans,
+  fontArabic: LAWAIH_TOKENS.fontArabic,
+  fontUrdu: LAWAIH_TOKENS.fontUrdu,
 };
 
 export function getStudioPalette(mode: StudioThemeMode): StudioPalette {

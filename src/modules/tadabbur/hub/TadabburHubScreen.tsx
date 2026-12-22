@@ -11,8 +11,9 @@
  *       2. Halal Scanner (clean barcode scanner tile)
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ENCORE } from '../../../constants/encoreTheme';
+import { getApiOrigin } from '../../../platform/detect';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   computePrayerProgress,
@@ -137,6 +138,110 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
 
   const [langModalOpen, setLangModalOpen] = useState<boolean>(false);
   const clockTick = usePrayerMinuteClock();
+
+  // Unified live search across Quran citations, Hadith, and Masail (never named "Verify").
+  const [hubQuery, setHubQuery] = useState('');
+  const [hubSearching, setHubSearching] = useState(false);
+  const [hubSearchError, setHubSearchError] = useState('');
+  const [hubHasSearched, setHubHasSearched] = useState(false);
+  const [hubResults, setHubResults] = useState<
+    Array<{
+      key: string;
+      kind: 'Quran' | 'Hadith' | 'Masail';
+      title: string;
+      snippet: string;
+      route: string;
+    }>
+  >([]);
+
+  const runHubSearch = useCallback(async (raw: string) => {
+    const q = raw.trim();
+    if (q.length < 3) {
+      setHubResults([]);
+      setHubSearchError(q.length > 0 ? 'Enter at least 3 characters to search.' : '');
+      setHubHasSearched(false);
+      return;
+    }
+    setHubSearching(true);
+    setHubSearchError('');
+    setHubHasSearched(true);
+    const items: Array<{
+      key: string;
+      kind: 'Quran' | 'Hadith' | 'Masail';
+      title: string;
+      snippet: string;
+      route: string;
+    }> = [];
+
+    // Direct Quran reference fast path (e.g., "2:255" or "Quran 2:255")
+    const qRef = q.match(/(?:quran\s*)?(\d{1,3})\s*[:./]\s*(\d{1,3})/i);
+    if (qRef) {
+      const s = Number(qRef[1]);
+      const a = Number(qRef[2]);
+      if (s >= 1 && s <= 114 && a >= 1 && a <= 286) {
+        const meta = getSurahNameMetadata(s);
+        items.push({
+          key: `quran:${s}:${a}`,
+          kind: 'Quran',
+          title: `Surah ${meta?.nameSimple || s} (${s}:${a})`,
+          snippet: 'Open ayah with Arabic, translation, and tafsir',
+          route: `/quran/${s}?ayah=${a}`,
+        });
+      }
+    }
+
+    try {
+      const origin = getApiOrigin();
+      const [hRes, mRes] = await Promise.all([
+        fetch(`${origin}/api/tadabbur/hadith/search`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ query: q, limit: 5 }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+        fetch(`${origin}/api/tadabbur/masail/search`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ query: q, limit: 4 }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+      ]);
+
+      const hRows = Array.isArray(hRes?.results) ? hRes.results : [];
+      for (const h of hRows.slice(0, 5)) {
+        const bookTitle = h.book_title_en || h.book_slug || 'Hadith';
+        const snippet = String(h.text_english || h.text_urdu || h.text_arabic || '').trim();
+        items.push({
+          key: `hadith:${h.id || `${h.book_slug}:${h.hadith_number}`}`,
+          kind: 'Hadith',
+          title: `${bookTitle} ${h.hadith_number || ''}`.trim(),
+          snippet: snippet.length > 150 ? `${snippet.slice(0, 150)}…` : snippet,
+          route: `/hadith/${encodeURIComponent(h.book_slug || 'sahih-bukhari')}/${encodeURIComponent(h.hadith_number || '1')}`,
+        });
+      }
+
+      const mRows = Array.isArray(mRes?.results) ? mRes.results : [];
+      for (const m of mRows.slice(0, 4)) {
+        const snippet = String(m.ruling_en || m.summary_en || m.question_en || m.ruling_ur || '').trim();
+        items.push({
+          key: `masail:${m.id || m.slug || snippet.slice(0, 24)}`,
+          kind: 'Masail',
+          title: String(m.title_en || m.topic_title_en || m.title_ur || 'Masail').trim(),
+          snippet: snippet.length > 150 ? `${snippet.slice(0, 150)}…` : snippet,
+          route: '/masail',
+        });
+      }
+
+      setHubResults(items);
+    } catch {
+      setHubSearchError('Unable to reach search right now. Please try again.');
+      setHubResults(items);
+    } finally {
+      setHubSearching(false);
+    }
+  }, []);
 
   const salahSummary = useMemo(() => {
     const loc = salahState.location;
@@ -879,9 +984,144 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
                 </span>
               </span>
             </span>
-            <DirectionalChevronSvg color={t.tealText} isRtl={isRtl} />
+            <SolarIcon name={isRtl ? 'chevron-left' : 'chevron-right'} size={16} color={t.tealText} aria-hidden />
           </button>
         ) : null}
+
+        {/* Knowledge Search Bar (connected to live Quran, Hadith, and Masail database) */}
+        <section aria-label="Search Quran, Hadith, and Masail">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runHubSearch(hubQuery);
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              height: 46,
+              padding: '0 14px',
+              borderRadius: 999,
+              backgroundColor: t.surface,
+            }}
+          >
+            <SolarIcon name="search" size={18} color={t.textMuted} aria-hidden />
+            <input
+              type="search"
+              value={hubQuery}
+              onChange={(e) => {
+                const v = e.target.value;
+                setHubQuery(v);
+                if (!v.trim()) {
+                  setHubResults([]);
+                  setHubHasSearched(false);
+                  setHubSearchError('');
+                }
+              }}
+              placeholder="Search Quran, Hadith, or Masail (e.g., 2:255, Bukhari 1, patience)…"
+              aria-label="Search Quran, Hadith, or Masail"
+              style={{
+                flex: 1,
+                minWidth: 0,
+                height: '100%',
+                border: 'none',
+                outline: 'none',
+                background: 'transparent',
+                color: t.textPrimary,
+                fontSize: 14,
+              }}
+            />
+            {hubQuery ? (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  setHubQuery('');
+                  setHubResults([]);
+                  setHubHasSearched(false);
+                  setHubSearchError('');
+                }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: t.textMuted,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  padding: 4,
+                }}
+              >
+                <SolarIcon name="close" size={16} color="currentColor" aria-hidden />
+              </button>
+            ) : null}
+            <button
+              type="submit"
+              disabled={hubSearching}
+              style={{
+                height: 32,
+                padding: '0 14px',
+                borderRadius: 999,
+                border: 'none',
+                backgroundColor: t.textPrimary,
+                color: t.canvas,
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              {hubSearching ? 'Searching…' : 'Search'}
+            </button>
+          </form>
+
+          {hubSearchError ? (
+            <p style={{ margin: '10px 4px 0', color: t.textSecondary, fontSize: 13 }}>
+              {hubSearchError}
+            </p>
+          ) : null}
+
+          {hubHasSearched && !hubSearching && !hubSearchError && hubResults.length === 0 ? (
+            <p style={{ margin: '12px 4px 0', color: t.textMuted, fontSize: 13.5 }}>
+              No matching references found for &ldquo;{hubQuery.trim()}&rdquo;.
+            </p>
+          ) : null}
+
+          {hubResults.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 12 }}>
+              {hubResults.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => onNavigateRelative(item.route)}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    gap: 3,
+                    padding: '12px 14px',
+                    borderRadius: 10,
+                    border: 'none',
+                    backgroundColor: t.surface,
+                    color: t.textPrimary,
+                    textAlign: 'start',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span style={{ fontSize: 11, fontWeight: 600, color: t.textMuted }}>
+                    {item.kind}
+                  </span>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: t.textPrimary }}>
+                    {item.title}
+                  </span>
+                  {item.snippet ? (
+                    <span dir="auto" style={{ fontSize: 12.5, color: t.textSecondary, lineHeight: 1.45 }}>
+                      {item.snippet}
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </section>
 
         {/* Realistic 6-Book Library Shelf (6×1 Desktop, 3×2 Tablet, 2×3 Mobile) */}
         <section
@@ -972,7 +1212,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
                 {dict.halalScannerSubtitle}
               </span>
             </span>
-            <DirectionalChevronSvg color={t.textMuted} isRtl={isRtl} />
+            <SolarIcon name={isRtl ? 'chevron-left' : 'chevron-right'} size={16} color={t.textMuted} aria-hidden />
           </button>
         </section>
       </div>

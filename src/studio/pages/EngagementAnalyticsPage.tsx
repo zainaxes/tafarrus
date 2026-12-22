@@ -34,9 +34,9 @@ export const EngagementAnalyticsPage: React.FC<EngagementAnalyticsPageProps> = (
   const comments = k?.comments ?? 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* Top Engagement KPI Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+      {/* Top Engagement KPI Strip (open typographic row, zero boxes) */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 20 }}>
         {[
           {
             label: 'Likes',
@@ -74,20 +74,12 @@ export const EngagementAnalyticsPage: React.FC<EngagementAnalyticsPageProps> = (
             tooltip: 'Listener comments posted in this date range.',
           },
         ].map((item) => (
-          <div
-            key={item.label}
-            style={{
-              backgroundColor: palette.surface1,
-              border: `1px solid ${palette.border}`,
-              borderRadius: 8,
-              padding: '12px 14px',
-            }}
-          >
-            <div style={{ fontSize: 11, color: palette.textSecondary, display: 'inline-flex', alignItems: 'center' }}>
+          <div key={item.label}>
+            <div style={{ fontSize: 12, color: palette.textSecondary, display: 'inline-flex', alignItems: 'center' }}>
               {item.label}
               <MicroTooltip text={item.tooltip} palette={palette} />
             </div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
+            <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
               {loading ? '—' : item.val}
             </div>
           </div>
@@ -95,50 +87,44 @@ export const EngagementAnalyticsPage: React.FC<EngagementAnalyticsPageProps> = (
       </div>
 
       {/* Private Like vs. Dislike Ratio Bar */}
-      <section
-        aria-label="Private like vs dislike ratio"
-        style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}
-      >
+      <section aria-label="Private like vs dislike ratio" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, gap: 8, flexWrap: 'wrap' }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Likes vs. dislikes (Creator private)
           </div>
-          <div style={{ fontSize: 12, color: palette.textSecondary, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 12.5, color: palette.textSecondary, fontVariantNumeric: 'tabular-nums' }}>
             {formatStudioInt(likes)} likes · {formatStudioInt(dislikes)} dislikes ({likeVsDislikePct.toFixed(1)}%)
           </div>
         </div>
-        <div style={{ height: 8, borderRadius: 4, overflow: 'hidden', display: 'flex', backgroundColor: palette.surface2 }}>
+        <div style={{ height: 6, borderRadius: 4, overflow: 'hidden', display: 'flex', backgroundColor: palette.surface2 }}>
           <div style={{ width: `${Math.min(100, likeVsDislikePct)}%`, backgroundColor: palette.accent }} />
           <div style={{ flex: 1, backgroundColor: palette.textMuted, opacity: 0.4 }} />
         </div>
       </section>
 
       {/* Per-Track Engagement & Follower Conversion Table */}
-      <section
-        aria-label="Track engagement breakdown"
-        style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, overflow: 'hidden' }}
-      >
-        <div style={{ padding: '12px 16px', borderBottom: `1px solid ${palette.border}`, fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+      <section aria-label="Track engagement breakdown" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+        <div style={{ marginBottom: 10, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
           Engagement &amp; conversion by track
         </div>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textSecondary }}>
-                <th style={{ textAlign: 'left', padding: '10px 16px', fontWeight: 500 }}>Track</th>
+              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+                <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Track</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Likes</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Like % (Private)</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Saves</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Playlists</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Offline</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Completion</th>
-                <th style={{ textAlign: 'right', padding: '10px 16px', fontWeight: 500 }}>Followers</th>
+                <th style={{ textAlign: 'right', padding: '10px 0 10px 10px', fontWeight: 500 }}>Followers</th>
               </tr>
             </thead>
             <tbody>
               {(data?.top_tracks ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ padding: 24, textAlign: 'center', color: palette.textMuted }}>
+                  <td colSpan={8} style={{ padding: '24px 0', textAlign: 'center', color: palette.textMuted }}>
                     No engagement activity in this period
                   </td>
                 </tr>
@@ -146,6 +132,7 @@ export const EngagementAnalyticsPage: React.FC<EngagementAnalyticsPageProps> = (
                 data!.top_tracks.map((tr) => (
                   <tr
                     key={tr.id}
+                    className="studio-table-row"
                     onClick={() => onOpenTrackAnalytics(tr.id)}
                     style={{
                       borderBottom: `1px solid ${palette.border}`,
@@ -153,7 +140,7 @@ export const EngagementAnalyticsPage: React.FC<EngagementAnalyticsPageProps> = (
                       transition: `background-color ${STUDIO_MOTION}`,
                     }}
                   >
-                    <td style={{ padding: '10px 16px', maxWidth: 260 }}>
+                    <td style={{ padding: '11px 12px 11px 0', maxWidth: 260 }}>
                       <div
                         dir="auto"
                         style={{
@@ -168,15 +155,15 @@ export const EngagementAnalyticsPage: React.FC<EngagementAnalyticsPageProps> = (
                         {tr.title}
                       </div>
                     </td>
-                    <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textPrimary }}>{formatStudioInt(tr.likes)}</td>
-                    <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textSecondary }}>
+                    <td style={{ textAlign: 'right', padding: '11px 10px', color: palette.textPrimary }}>{formatStudioInt(tr.likes)}</td>
+                    <td style={{ textAlign: 'right', padding: '11px 10px', color: palette.textSecondary }}>
                       {(tr.like_vs_dislike_pct ?? 100).toFixed(1)}%
                     </td>
-                    <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textSecondary }}>{formatStudioInt(tr.saves)}</td>
-                    <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textSecondary }}>{formatStudioInt(tr.playlist_adds ?? 0)}</td>
-                    <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textSecondary }}>{formatStudioInt(tr.offline_downloads ?? 0)}</td>
-                    <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textSecondary }}>{(tr.completion_rate_pct ?? 0).toFixed(1)}%</td>
-                    <td style={{ textAlign: 'right', padding: '10px 16px', color: palette.textSecondary }}>
+                    <td style={{ textAlign: 'right', padding: '11px 10px', color: palette.textSecondary }}>{formatStudioInt(tr.saves)}</td>
+                    <td style={{ textAlign: 'right', padding: '11px 10px', color: palette.textSecondary }}>{formatStudioInt(tr.playlist_adds ?? 0)}</td>
+                    <td style={{ textAlign: 'right', padding: '11px 10px', color: palette.textSecondary }}>{formatStudioInt(tr.offline_downloads ?? 0)}</td>
+                    <td style={{ textAlign: 'right', padding: '11px 10px', color: palette.textSecondary }}>{(tr.completion_rate_pct ?? 0).toFixed(1)}%</td>
+                    <td style={{ textAlign: 'right', padding: '11px 0 11px 10px', color: palette.textSecondary }}>
                       <span style={{ color: palette.positive }}>+{formatStudioInt(tr.followers_gained ?? 0)}</span>
                       {' / '}
                       <span style={{ color: palette.negative }}>-{formatStudioInt(tr.followers_lost ?? 0)}</span>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { StudioPalette } from '../studioTheme';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 
 export interface MicroTooltipProps {
   /** Strictly <= 12 words concise metric definition. */
@@ -29,13 +30,9 @@ export const MicroTooltip: React.FC<MicroTooltipProps> = React.memo(function Mic
         role="button"
         aria-label={text}
         style={{
-          width: 14,
-          height: 14,
-          borderRadius: '50%',
-          border: `1px solid ${palette.borderStrong}`,
-          color: palette.textMuted,
-          fontSize: 9,
-          fontWeight: 600,
+          width: 15,
+          height: 15,
+          color: open ? palette.textPrimary : palette.textMuted,
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -44,7 +41,7 @@ export const MicroTooltip: React.FC<MicroTooltipProps> = React.memo(function Mic
           flexShrink: 0,
         }}
       >
-        ?
+        <SolarIcon name="question-circle" weight="LineDuotone" size={13} color="currentColor" />
       </span>
       {open ? (
         <span
@@ -60,10 +57,10 @@ export const MicroTooltip: React.FC<MicroTooltipProps> = React.memo(function Mic
             fontSize: 11,
             fontWeight: 400,
             lineHeight: 1.35,
-            padding: '6px 8px',
+            padding: '6px 10px',
             borderRadius: 6,
             whiteSpace: 'nowrap',
-            maxWidth: 220,
+            maxWidth: 240,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             pointerEvents: 'none',

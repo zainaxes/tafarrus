@@ -50,11 +50,14 @@ const PLATFORM_LABELS: Record<LawaihPlatform, string> = {
 interface SettingsModalProps {
   onNavigate?: (path: string) => void;
   onAfterClose?: () => void;
+  /** When true, renders as a dedicated full page (no Modal/backdrop overlay). */
+  asPage?: boolean;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   onNavigate,
   onAfterClose,
+  asPage = false,
 }) => {
   const {
     settingsOpen,
@@ -147,7 +150,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [settingsOpen, closeSettings, onAfterClose]);
 
-  if (!settingsOpen) return null;
+  if (!asPage && !settingsOpen) return null;
 
   const handleExport = async () => {
     try {
@@ -223,65 +226,68 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (onNavigate) onNavigate(path);
   };
 
-  return (
-    <Modal
-      visible={settingsOpen}
-      transparent
-      animationType="slide"
-      onRequestClose={handleClose}
-    >
-      <Pressable
-        style={[styles.backdrop, isMobile && styles.backdropMobile]}
-        onPress={isMobile ? undefined : handleClose}
-      >
-        <Pressable
-          style={[styles.card, isMobile && styles.cardMobile]}
-          onPress={(e) => e.stopPropagation()}
-        >
-          <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
-            <View style={styles.brandRow}>
-              {subView !== 'main' ? (
-                <TouchableOpacity
-                  onPress={() => setSubView('main')}
-                  style={styles.closeBtn}
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel="Back to Settings"
-                >
-                  <Ionicons name="arrow-back" size={18} color={LAWAIH_TOKENS.textPrimary} />
-                </TouchableOpacity>
-              ) : (
-                <Image
-                  source={LAWAIH_LOGO}
-                  style={styles.logo}
-                  resizeMode="contain"
-                />
-              )}
-              <Text style={styles.title}>
-                {subView === 'feed_preferences'
-                  ? 'Feed preferences'
-                  : subView === 'reading_language'
-                  ? 'Reading language'
-                  : subView === 'notifications'
-                  ? 'Notifications'
-                  : 'Settings'}
-              </Text>
-            </View>
+  const settingsContent = (
+    <View style={[styles.card, (isMobile || asPage) && styles.cardMobile, asPage && styles.cardPage]}>
+      <View style={[styles.headerRow, (isMobile || asPage) && styles.headerRowMobile, asPage && styles.headerRowPage]}>
+        <View style={styles.brandRow}>
+          {subView !== 'main' ? (
             <TouchableOpacity
-              onPress={handleClose}
-              style={[styles.closeBtn, isMobile && styles.closeBtnMobile]}
+              onPress={() => setSubView('main')}
+              style={[styles.closeBtn, (isMobile || asPage) && styles.closeBtnMobile]}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel="Close Settings"
+              accessibilityLabel="Back to Settings"
             >
-              <Ionicons name="close" size={20} color={LAWAIH_TOKENS.textPrimary} />
+              <Ionicons name="arrow-back" size={18} color={LAWAIH_TOKENS.textPrimary} />
             </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={[styles.scrollBody, isMobile && styles.scrollBodyMobile]}
+          ) : asPage ? (
+            <TouchableOpacity
+              onPress={handleClose}
+              style={[styles.closeBtn, styles.closeBtnMobile]}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+            >
+              <Ionicons name="arrow-back" size={18} color={LAWAIH_TOKENS.textPrimary} />
+            </TouchableOpacity>
+          ) : (
+            <Image
+              source={LAWAIH_LOGO}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          )}
+          <Text style={styles.title}>
+            {subView === 'feed_preferences'
+              ? 'Feed preferences'
+              : subView === 'reading_language'
+              ? 'Reading language'
+              : subView === 'notifications'
+              ? 'Notifications'
+              : 'Settings'}
+          </Text>
+        </View>
+        {!asPage ? (
+          <TouchableOpacity
+            onPress={handleClose}
+            style={[styles.closeBtn, isMobile && styles.closeBtnMobile]}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Close Settings"
           >
+            <Ionicons name="close" size={20} color={LAWAIH_TOKENS.textPrimary} />
+          </TouchableOpacity>
+        ) : null}
+      </View>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.scrollBody,
+          (isMobile || asPage) && styles.scrollBodyMobile,
+          asPage && styles.scrollBodyPage,
+        ]}
+      >
             {subView === 'notifications' ? (
               <NotificationSettingsPanel />
             ) : subView === 'feed_preferences' ? (
@@ -746,6 +752,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </>
             )}
           </ScrollView>
+    </View>
+  );
+
+  if (asPage) {
+    return settingsContent;
+  }
+
+  return (
+    <Modal
+      visible={settingsOpen}
+      transparent
+      animationType="slide"
+      onRequestClose={handleClose}
+    >
+      <Pressable
+        style={[styles.backdrop, isMobile && styles.backdropMobile]}
+        onPress={isMobile ? undefined : handleClose}
+      >
+        <Pressable onPress={(e) => e.stopPropagation()} style={isMobile ? { flex: 1, width: '100%' } : { width: '100%', alignItems: 'center' }}>
+          {settingsContent}
         </Pressable>
       </Pressable>
     </Modal>
@@ -783,6 +809,20 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 0,
     borderWidth: 0,
+  },
+  cardPage: {
+    backgroundColor: ENCORE.bgCanvas,
+    flex: 1,
+    maxWidth: 720,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  headerRowPage: {
+    backgroundColor: 'transparent',
+    borderBottomWidth: 0,
+  },
+  scrollBodyPage: {
+    paddingBottom: 96,
   },
   headerRow: {
     flexDirection: 'row',

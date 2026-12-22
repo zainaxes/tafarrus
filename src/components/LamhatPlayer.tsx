@@ -64,7 +64,7 @@ import {
   resolveLyricsForTrack,
 } from './lamhat/lamhatHelpers';
 import { ClipSlide } from './lamhat/LamhatSafeZoneOverlay';
-import { LamhatExportStatusPill, LamhatOverlaySheets } from './lamhat/LamhatSheets';
+import { LamhatOverlaySheets } from './lamhat/LamhatSheets';
 
 export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   seedTrackId,
@@ -98,6 +98,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   } = useLawaih();
 
   const followedSet = useMemo(() => new Set(followedScholarIds || []), [followedScholarIds]);
+  const followedKey = useMemo(
+    () => Array.from(followedSet).sort().join(','),
+    [followedSet]
+  );
 
   const feedEngineRef = useRef<ReturnType<typeof createDefaultClipFeedEngine> | null>(null);
   if (!feedEngineRef.current) {
@@ -105,6 +109,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   }
   const feedEngine = feedEngineRef.current;
   const engineSnap = useClipFeedEngine(feedEngine);
+
+  useEffect(() => {
+    feedEngine.setFollowedCreatorIds(Array.from(followedSet));
+  }, [feedEngine, followedKey]);
 
   const initialPrewarmClipsRef = useRef<LamhatClip[] | null | undefined>(undefined);
   if (initialPrewarmClipsRef.current === undefined) {
@@ -515,7 +523,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     });
     setActiveIndex(0);
     activeIndexRef.current = 0;
-  }, [feedEngine, feedTab, topicFilter, seedTrackId, onboarding.languages]);
+  }, [feedEngine, feedTab, topicFilter, seedTrackId, onboarding.languages, feedTab === 'following' ? followedKey : '']);
 
   // Silent URL sync (`/clips/:clipId`) + telemetry seen + public like count
   useEffect(() => {
@@ -1741,8 +1749,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   const runClipExport = useCallback(
     (clip: LamhatClip, mode: 'share' | 'download') => {
       if (exportState) {
-        const pct = Math.round(Math.max(0, Math.min(1, exportState.progress || 0)) * 100);
-        showToast(`Downloading · ${pct}%`);
+        // Re-reveal the single unified download progress popup with live progress, then auto-hide.
+        if (Platform.OS === 'web' && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('taffarus:show-export-progress'));
+        }
         return;
       }
       if (activeExportJob && (activeExportJob.status === 'ready' || activeExportJob.status === 'error')) {
@@ -2558,12 +2568,6 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         </div>
       )}
 
-
-      <LamhatExportStatusPill
-        activeExportJob={activeExportJob}
-        isDesktop={isDesktop}
-        showToast={showToast}
-      />
 
       <LamhatOverlaySheets
         isDesktop={isDesktop}

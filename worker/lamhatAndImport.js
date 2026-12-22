@@ -778,6 +778,11 @@ export async function handleLamhatFeedApi(request, env, ctx) {
     .map((s) => s.trim())
     .filter((id) => UUID_RE.test(id))
     .slice(-200);
+  const followedCreatorUuids = String(reqUrl.searchParams.get('followed_creator_ids') || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((id) => UUID_RE.test(id))
+    .slice(-100);
 
   // 0. Primary Ranked Zero-AI PostgreSQL RPC Path (YugabyteDB Aeon)
   if (hasAeonBinding(env)) {
@@ -812,7 +817,20 @@ export async function handleLamhatFeedApi(request, env, ctx) {
       );
 
       if (tab === 'following' || rankedRows.length > 0) {
-        const mapped = rankedRows.map((row) => mapRankedRpcRowToClip(row));
+        let mapped = rankedRows.map((row) => mapRankedRpcRowToClip(row));
+        // Support guest/local followed scholars when auth-scoped RPC returns empty.
+        if (tab === 'following' && mapped.length === 0 && followedCreatorUuids.length > 0) {
+          const inList = followedCreatorUuids.join(',');
+          const fRes = await fetchClipViewRows(
+            env,
+            `public_verified_tracks?reciter_id=in.(${encodeURIComponent(inList)})&limit=${Math.min(limit * 2, 40)}`
+          ).catch(() => ({ ok: false, data: [] }));
+          const fRows = Array.isArray(fRes?.data) ? fRes.data : [];
+          mapped = fRows
+            .filter((t) => t && t.id && !excludeIds.has(t.id) && (t.audio_320k_url || t.audio_64k_url || t.video_url))
+            .slice(0, limit)
+            .map((t, idx) => ({ ...trackRowToLamhatClip(t, idx), is_following: true }));
+        }
         if (seedTrackId) {
           const sIdx = mapped.findIndex((c) => c.track_id === seedTrackId);
           if (sIdx > 0) {

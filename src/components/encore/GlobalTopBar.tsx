@@ -860,36 +860,6 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
               color="currentColor"
             />
           </button>
-          <button
-            type="button"
-            aria-label="Verify Hadith"
-            title="Verify Hadith"
-            data-tooltip="Verify Hadith"
-            onClick={() => {
-              closeProfileMenu();
-              onNavigate?.('/verify');
-            }}
-            className="encore-icon-hover lawaih-tooltip"
-            style={{
-              background: ENCORE.bgSurface,
-              border: 'none',
-              borderRadius: 6,
-              padding: '4px 9px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 5,
-              fontSize: 12,
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-              cursor: 'pointer',
-              color: ENCORE.textSecondary,
-              flexShrink: 0,
-            }}
-          >
-            <SolarIcon name="shield-check" weight="LineDuotone" size={16} color="currentColor" />
-            <span>Verify</span>
-          </button>
           {searchQuery.trim().length > 0 ? (
             <button
               type="button"

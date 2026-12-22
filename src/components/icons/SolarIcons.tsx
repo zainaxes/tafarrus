@@ -124,6 +124,66 @@ import { Tuning2Icon as TuningLine } from '@solar-icons/react/line-duotone/tunin
 import { RestartIcon as RestartLine } from '@solar-icons/react/line-duotone/restart';
 import { Document2Icon as PagesBold } from '@solar-icons/react/bold-duotone/document-2';
 import { Document2Icon as PagesLine } from '@solar-icons/react/line-duotone/document-2';
+import { FolderIcon as FolderBold } from '@solar-icons/react/bold-duotone/folder';
+import { FolderIcon as FolderLine } from '@solar-icons/react/line-duotone/folder';
+import { AddFolderIcon as AddFolderBold } from '@solar-icons/react/bold-duotone/add-folder';
+import { AddFolderIcon as AddFolderLine } from '@solar-icons/react/line-duotone/add-folder';
+import { CloudIcon as CloudBold } from '@solar-icons/react/bold-duotone/cloud';
+import { CloudIcon as CloudLine } from '@solar-icons/react/line-duotone/cloud';
+import { ChartSquareIcon as ChartSquareBold } from '@solar-icons/react/bold-duotone/chart-square';
+import { ChartSquareIcon as ChartSquareLine } from '@solar-icons/react/line-duotone/chart-square';
+import { GraphUpIcon as GraphUpBold } from '@solar-icons/react/bold-duotone/graph-up';
+import { GraphUpIcon as GraphUpLine } from '@solar-icons/react/line-duotone/graph-up';
+import { UsersGroupRoundedIcon as UsersGroupBold } from '@solar-icons/react/bold-duotone/users-group-rounded';
+import { UsersGroupRoundedIcon as UsersGroupLine } from '@solar-icons/react/line-duotone/users-group-rounded';
+import { CloudUploadIcon as CloudUploadBold } from '@solar-icons/react/bold-duotone/cloud-upload';
+import { CloudUploadIcon as CloudUploadLine } from '@solar-icons/react/line-duotone/cloud-upload';
+import { Pen2Icon as PenBold } from '@solar-icons/react/bold-duotone/pen-2';
+import { Pen2Icon as PenLine } from '@solar-icons/react/line-duotone/pen-2';
+import { TrashBinMinimalisticIcon as TrashBold } from '@solar-icons/react/bold-duotone/trash-bin-minimalistic';
+import { TrashBinMinimalisticIcon as TrashLine } from '@solar-icons/react/line-duotone/trash-bin-minimalistic';
+import { CopyIcon as CopyBold } from '@solar-icons/react/bold-duotone/copy';
+import { CopyIcon as CopyLine } from '@solar-icons/react/line-duotone/copy';
+import { LinkRoundIcon as LinkBold } from '@solar-icons/react/bold-duotone/link-round';
+import { LinkRoundIcon as LinkLine } from '@solar-icons/react/line-duotone/link-round';
+import { SquareTopDownIcon as ExternalLinkBold } from '@solar-icons/react/bold-duotone/square-top-down';
+import { SquareTopDownIcon as ExternalLinkLine } from '@solar-icons/react/line-duotone/square-top-down';
+import { InfoCircleIcon as InfoBold } from '@solar-icons/react/bold-duotone/info-circle';
+import { InfoCircleIcon as InfoLine } from '@solar-icons/react/line-duotone/info-circle';
+import { DangerCircleIcon as DangerBold } from '@solar-icons/react/bold-duotone/danger-circle';
+import { DangerCircleIcon as DangerLine } from '@solar-icons/react/line-duotone/danger-circle';
+import { CommandIcon as CommandBold } from '@solar-icons/react/bold-duotone/command';
+import { CommandIcon as CommandLine } from '@solar-icons/react/line-duotone/command';
+import { ExportIcon as ExportBold } from '@solar-icons/react/bold-duotone/export';
+import { ExportIcon as ExportLine } from '@solar-icons/react/line-duotone/export';
+import { DoubleAltArrowLeftIcon as DoubleLeftLine } from '@solar-icons/react/line-duotone/double-alt-arrow-left';
+import { DoubleAltArrowRightIcon as DoubleRightLine } from '@solar-icons/react/line-duotone/double-alt-arrow-right';
+import { EyeIcon as EyeBold } from '@solar-icons/react/bold-duotone/eye';
+import { EyeIcon as EyeLine } from '@solar-icons/react/line-duotone/eye';
+import { PinIcon as PinBold } from '@solar-icons/react/bold-duotone/pin';
+import { PinIcon as PinLine } from '@solar-icons/react/line-duotone/pin';
+import { ReplyIcon as ReplyBold } from '@solar-icons/react/bold-duotone/reply';
+import { ReplyIcon as ReplyLine } from '@solar-icons/react/line-duotone/reply';
+import { ForbiddenCircleIcon as ForbiddenBold } from '@solar-icons/react/bold-duotone/forbidden-circle';
+import { ForbiddenCircleIcon as ForbiddenLine } from '@solar-icons/react/line-duotone/forbidden-circle';
+import { VideocameraIcon as VideocamBold } from '@solar-icons/react/bold-duotone/videocamera';
+import { VideocameraIcon as VideocamLine } from '@solar-icons/react/line-duotone/videocamera';
+import { ClapperboardPlayIcon as FilmBold } from '@solar-icons/react/bold-duotone/clapperboard-play';
+import { ClapperboardPlayIcon as FilmLine } from '@solar-icons/react/line-duotone/clapperboard-play';
+import { ArrowUpIcon as ArrowUpDirLine } from '@solar-icons/react/line-duotone/arrow-up';
+import { ArrowDownIcon as ArrowDownDirLine } from '@solar-icons/react/line-duotone/arrow-down';
+import { Logout2Icon as LogoutBold } from '@solar-icons/react/bold-duotone/logout-2';
+import { Logout2Icon as LogoutLine } from '@solar-icons/react/line-duotone/logout-2';
+import { QuestionCircleIcon as QuestionBold } from '@solar-icons/react/bold-duotone/question-circle';
+import { QuestionCircleIcon as QuestionLine } from '@solar-icons/react/line-duotone/question-circle';
+import { FilterIcon as FilterBold } from '@solar-icons/react/bold-duotone/filter';
+import { FilterIcon as FilterLine } from '@solar-icons/react/line-duotone/filter';
+import { SortVerticalIcon as SortBold } from '@solar-icons/react/bold-duotone/sort-vertical';
+import { SortVerticalIcon as SortLine } from '@solar-icons/react/line-duotone/sort-vertical';
+import { LockKeyholeIcon as LockBold } from '@solar-icons/react/bold-duotone/lock-keyhole';
+import { LockKeyholeIcon as LockLine } from '@solar-icons/react/line-duotone/lock-keyhole';
+import { MusicLibrary2Icon as MusicLibraryBold } from '@solar-icons/react/bold-duotone/music-library-2';
+import { MusicLibrary2Icon as MusicLibraryLine } from '@solar-icons/react/line-duotone/music-library-2';
 
 export type SolarWeight = 'BoldDuotone' | 'LineDuotone';
 
@@ -197,7 +257,39 @@ export type SolarIconName =
   | 'full-screen'
   | 'tuning'
   | 'restart'
-  | 'pages';
+  | 'pages'
+  | 'chart-square'
+  | 'graph-up'
+  | 'users-group'
+  | 'cloud-upload'
+  | 'pen'
+  | 'trash'
+  | 'copy'
+  | 'link'
+  | 'external-link'
+  | 'info-circle'
+  | 'danger-circle'
+  | 'command'
+  | 'export'
+  | 'double-left'
+  | 'double-right'
+  | 'eye'
+  | 'pin'
+  | 'reply'
+  | 'forbidden'
+  | 'videocam'
+  | 'film'
+  | 'arrow-up'
+  | 'arrow-down'
+  | 'logout'
+  | 'question-circle'
+  | 'filter'
+  | 'sort'
+  | 'lock'
+  | 'music-library'
+  | 'folder'
+  | 'folder-add'
+  | 'cloud';
 
 type SvgIconComponent = React.ComponentType<React.SVGProps<SVGSVGElement> & { size?: number | string; color?: string }>;
 
@@ -272,6 +364,38 @@ const ICONS: Record<SolarIconName, { BoldDuotone: SvgIconComponent; LineDuotone:
   tuning: { BoldDuotone: TuningBold, LineDuotone: TuningLine },
   restart: { BoldDuotone: RestartLine, LineDuotone: RestartLine },
   pages: { BoldDuotone: PagesBold, LineDuotone: PagesLine },
+  'chart-square': { BoldDuotone: ChartSquareBold, LineDuotone: ChartSquareLine },
+  'graph-up': { BoldDuotone: GraphUpBold, LineDuotone: GraphUpLine },
+  'users-group': { BoldDuotone: UsersGroupBold, LineDuotone: UsersGroupLine },
+  'cloud-upload': { BoldDuotone: CloudUploadBold, LineDuotone: CloudUploadLine },
+  pen: { BoldDuotone: PenBold, LineDuotone: PenLine },
+  trash: { BoldDuotone: TrashBold, LineDuotone: TrashLine },
+  copy: { BoldDuotone: CopyBold, LineDuotone: CopyLine },
+  link: { BoldDuotone: LinkBold, LineDuotone: LinkLine },
+  'external-link': { BoldDuotone: ExternalLinkBold, LineDuotone: ExternalLinkLine },
+  'info-circle': { BoldDuotone: InfoBold, LineDuotone: InfoLine },
+  'danger-circle': { BoldDuotone: DangerBold, LineDuotone: DangerLine },
+  command: { BoldDuotone: CommandBold, LineDuotone: CommandLine },
+  export: { BoldDuotone: ExportBold, LineDuotone: ExportLine },
+  'double-left': { BoldDuotone: DoubleLeftLine, LineDuotone: DoubleLeftLine },
+  'double-right': { BoldDuotone: DoubleRightLine, LineDuotone: DoubleRightLine },
+  eye: { BoldDuotone: EyeBold, LineDuotone: EyeLine },
+  pin: { BoldDuotone: PinBold, LineDuotone: PinLine },
+  reply: { BoldDuotone: ReplyBold, LineDuotone: ReplyLine },
+  forbidden: { BoldDuotone: ForbiddenBold, LineDuotone: ForbiddenLine },
+  videocam: { BoldDuotone: VideocamBold, LineDuotone: VideocamLine },
+  film: { BoldDuotone: FilmBold, LineDuotone: FilmLine },
+  'arrow-up': { BoldDuotone: ArrowUpDirLine, LineDuotone: ArrowUpDirLine },
+  'arrow-down': { BoldDuotone: ArrowDownDirLine, LineDuotone: ArrowDownDirLine },
+  logout: { BoldDuotone: LogoutBold, LineDuotone: LogoutLine },
+  'question-circle': { BoldDuotone: QuestionBold, LineDuotone: QuestionLine },
+  filter: { BoldDuotone: FilterBold, LineDuotone: FilterLine },
+  sort: { BoldDuotone: SortBold, LineDuotone: SortLine },
+  lock: { BoldDuotone: LockBold, LineDuotone: LockLine },
+  'music-library': { BoldDuotone: MusicLibraryBold, LineDuotone: MusicLibraryLine },
+  folder: { BoldDuotone: FolderBold, LineDuotone: FolderLine },
+  'folder-add': { BoldDuotone: AddFolderBold, LineDuotone: AddFolderLine },
+  cloud: { BoldDuotone: CloudBold, LineDuotone: CloudLine },
 };
 
 export interface SolarIconProps {

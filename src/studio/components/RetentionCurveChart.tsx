@@ -404,56 +404,60 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
           ) : null}
         </div>
 
-        {/* Auto-detected Key Moments strip */}
+        {/* Auto-detected Key Moments strip (open columns, zero boxes) */}
         {showKeyMoments ? (
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-              gap: 8,
+              gap: 16,
               borderTop: `1px solid ${palette.border}`,
-              paddingTop: 10,
+              paddingTop: 14,
             }}
           >
             <button
               type="button"
+              className="studio-btn-subtle"
               onClick={() => onSeekToSecond?.(points[keyMoments.introBucket]?.timeSec ?? 30)}
               style={{
                 textAlign: 'left',
-                padding: '8px 10px',
+                padding: '6px 8px',
+                margin: '0 -8px',
                 borderRadius: 6,
-                border: `1px solid ${palette.border}`,
-                backgroundColor: palette.surface2,
+                border: 'none',
+                backgroundColor: 'transparent',
                 color: palette.textPrimary,
                 cursor: onSeekToSecond ? 'pointer' : 'default',
               }}
             >
-              <div style={{ fontSize: 11, color: palette.textSecondary }}>Intro (0:30)</div>
-              <div style={{ fontSize: 15, fontWeight: 700, fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
+              <div style={{ fontSize: 11.5, color: palette.textSecondary }}>Intro (0:30)</div>
+              <div style={{ fontSize: 16, fontWeight: 700, fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>
                 {keyMoments.introPctAt30s.toFixed(1)}%
               </div>
             </button>
 
             <button
               type="button"
+              className="studio-btn-subtle"
               disabled={!keyMoments.topMoments.length}
               onClick={() =>
                 keyMoments.topMoments[0] && onSeekToSecond?.(keyMoments.topMoments[0].timeSec)
               }
               style={{
                 textAlign: 'left',
-                padding: '8px 10px',
+                padding: '6px 8px',
+                margin: '0 -8px',
                 borderRadius: 6,
-                border: `1px solid ${palette.border}`,
-                backgroundColor: palette.surface2,
+                border: 'none',
+                backgroundColor: 'transparent',
                 color: palette.textPrimary,
                 cursor: keyMoments.topMoments.length && onSeekToSecond ? 'pointer' : 'default',
               }}
             >
-              <div style={{ fontSize: 11, color: palette.textSecondary }}>Top moments</div>
-              <div style={{ fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', marginTop: 3 }}>
+              <div style={{ fontSize: 11.5, color: palette.textSecondary }}>Top moments</div>
+              <div style={{ fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums', marginTop: 3 }}>
                 {keyMoments.topMoments.length
-                  ? `${formatStudioDuration(keyMoments.topMoments[0].timeSec)} – ${formatStudioDuration(
+                  ? `${formatStudioDuration(keyMoments.topMoments[0].timeSec)} to ${formatStudioDuration(
                       keyMoments.topMoments[0].endTimeSec ?? keyMoments.topMoments[0].timeSec
                     )}`
                   : 'None detected'}
@@ -462,22 +466,24 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
 
             <button
               type="button"
+              className="studio-btn-subtle"
               disabled={!keyMoments.spikes.length}
               onClick={() => keyMoments.spikes[0] && onSeekToSecond?.(keyMoments.spikes[0].timeSec)}
               style={{
                 textAlign: 'left',
-                padding: '8px 10px',
+                padding: '6px 8px',
+                margin: '0 -8px',
                 borderRadius: 6,
-                border: `1px solid ${palette.border}`,
-                backgroundColor: palette.surface2,
+                border: 'none',
+                backgroundColor: 'transparent',
                 color: palette.textPrimary,
                 cursor: keyMoments.spikes.length && onSeekToSecond ? 'pointer' : 'default',
               }}
             >
-              <div style={{ fontSize: 11, color: palette.textSecondary }}>
+              <div style={{ fontSize: 11.5, color: palette.textSecondary }}>
                 Spikes ({keyMoments.spikes.length})
               </div>
-              <div style={{ fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', marginTop: 3 }}>
+              <div style={{ fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums', marginTop: 3 }}>
                 {keyMoments.spikes.length
                   ? keyMoments.spikes.map((s) => formatStudioDuration(s.timeSec)).join(', ')
                   : 'None'}
@@ -486,22 +492,24 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
 
             <button
               type="button"
+              className="studio-btn-subtle"
               disabled={!keyMoments.dips.length}
               onClick={() => keyMoments.dips[0] && onSeekToSecond?.(keyMoments.dips[0].timeSec)}
               style={{
                 textAlign: 'left',
-                padding: '8px 10px',
+                padding: '6px 8px',
+                margin: '0 -8px',
                 borderRadius: 6,
-                border: `1px solid ${palette.border}`,
-                backgroundColor: palette.surface2,
+                border: 'none',
+                backgroundColor: 'transparent',
                 color: palette.textPrimary,
                 cursor: keyMoments.dips.length && onSeekToSecond ? 'pointer' : 'default',
               }}
             >
-              <div style={{ fontSize: 11, color: palette.textSecondary }}>
+              <div style={{ fontSize: 11.5, color: palette.textSecondary }}>
                 Dips ({keyMoments.dips.length})
               </div>
-              <div style={{ fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', marginTop: 3 }}>
+              <div style={{ fontSize: 14, fontWeight: 600, fontVariantNumeric: 'tabular-nums', marginTop: 3 }}>
                 {keyMoments.dips.length
                   ? keyMoments.dips.map((d) => formatStudioDuration(d.timeSec)).join(', ')
                   : 'None'}

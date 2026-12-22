@@ -13,25 +13,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import {
-  Archive,
-  BookOpen,
-  Bookmark,
-  Cloud,
-  Film,
-  FolderOpen,
-  FolderPlus,
-  Heart,
-  Image as ImageIcon,
-  MoreVertical,
-  Music,
-  Play,
-  Plus,
-  Search,
-  Trash2,
-  X,
-  ArrowLeft,
-} from 'lucide-react';
+import { SolarIcon } from '../components/icons/SolarIcons';
 import { useLawaih } from '../context/LawaihContext';
 import { useVaultLibrary } from '../features/vault/useVault';
 import { formatBytesCompact, offlineShield } from '../features/offline/OfflineShield';
@@ -118,18 +100,18 @@ function formatBytesMB(bytes: number): string {
 
 function renderEntityGlyph(entityType: VaultEntityType, size = 18) {
   switch (entityType) {
-    case 'track': return <Music size={size} />;
-    case 'clip': return <Film size={size} />;
-    case 'poster': return <ImageIcon size={size} />;
+    case 'track': return <SolarIcon name="music" size={size} aria-hidden />;
+    case 'clip': return <SolarIcon name="play-circle" size={size} aria-hidden />;
+    case 'poster': return <SolarIcon name="gallery" size={size} aria-hidden />;
     case 'book':
     case 'book_page':
     case 'ayah':
     case 'hadith':
     case 'fiqh':
     case 'dua':
-      return <BookOpen size={size} />;
+      return <SolarIcon name="book" size={size} aria-hidden />;
     default:
-      return <Bookmark size={size} />;
+      return <SolarIcon name="bookmark" size={size} aria-hidden />;
   }
 }
 
@@ -399,7 +381,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                 {thumb ? (
                   <img src={thumb} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} loading="lazy" />
                 ) : (
-                  <Music size={18} />
+                  <SolarIcon name="music" size={18} aria-hidden />
                 )}
               </div>
 
@@ -442,7 +424,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                 }}
                 style={{ width: 32, height: 32 }}
               >
-                <Play size={14} fill="currentColor" />
+                <SolarIcon name="play" weight="BoldDuotone" size={14} aria-hidden />
               </button>
 
               <div style={{ position: 'relative' }}>
@@ -456,7 +438,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   }}
                   style={{ width: 32, height: 32 }}
                 >
-                  <MoreVertical size={14} />
+                  <SolarIcon name="more-vertical" size={14} aria-hidden />
                 </button>
                 {menuOpen ? (
                   <>
@@ -477,7 +459,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                           setAddTarget(item);
                         }}
                       >
-                        <FolderPlus size={14} />
+                        <SolarIcon name="folder-add" size={14} aria-hidden />
                         <span>Add to collection</span>
                       </button>
                       {isInsideCol && activeCollectionId ? (
@@ -491,7 +473,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                             showToast('Removed from collection');
                           }}
                         >
-                          <Trash2 size={14} />
+                          <SolarIcon name="trash" size={14} aria-hidden />
                           <span>Remove from folder</span>
                         </button>
                       ) : (
@@ -505,7 +487,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                             showToast('Removed from saved library');
                           }}
                         >
-                          <Trash2 size={14} />
+                          <SolarIcon name="trash" size={14} aria-hidden />
                           <span>Remove</span>
                         </button>
                       )}
@@ -535,7 +517,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               <img src={item.snapshot.thumbnail_url} alt="" loading="lazy" />
             ) : (
               <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--tv-ink-muted)' }}>
-                <Film size={24} />
+                <SolarIcon name="play-circle" size={24} aria-hidden />
               </div>
             )}
             <div className="tvault-clip-scrim">
@@ -602,7 +584,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                     setAddTarget(item);
                   }}
                 >
-                  <FolderPlus size={13} />
+                  <SolarIcon name="folder-add" size={13} aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -619,7 +601,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                     showToast('Removed');
                   }}
                 >
-                  <Trash2 size={13} />
+                  <SolarIcon name="trash" size={13} aria-hidden />
                 </button>
               </div>
             </div>
@@ -677,7 +659,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               {item.snapshot.thumbnail_url ? (
                 <img src={item.snapshot.thumbnail_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} loading="lazy" />
               ) : (
-                <BookOpen size={28} />
+                <SolarIcon name="book" size={28} aria-hidden />
               )}
             </div>
             <div style={{ minWidth: 0 }}>
@@ -728,7 +710,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               <img src={item.snapshot.thumbnail_url} alt={item.snapshot.title} loading="lazy" />
             ) : (
               <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--tv-ink-muted)', padding: 12, textAlign: 'center' }}>
-                <ImageIcon size={24} />
+                <SolarIcon name="gallery" size={24} aria-hidden />
                 <span style={{ fontSize: 12 }}>{item.snapshot.title}</span>
               </div>
             )}
@@ -769,7 +751,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                     opacity: 0.65,
                   }}
                 >
-                  <FolderOpen size={28} strokeWidth={1.5} />
+                  <SolarIcon name="folder" size={28} aria-hidden />
                 </div>
               ) : (
                 [0, 1, 2, 3].map((slot) => {
@@ -814,7 +796,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
 
   const renderEmpty = (label = 'Nothing saved here yet') => (
     <div className="tvault-empty">
-      <Bookmark size={20} />
+      <SolarIcon name="bookmark" size={20} aria-hidden />
       <span>{label}</span>
     </div>
   );
@@ -823,7 +805,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
     if (isSignedIn) {
       return (
         <span className="tvault-status-line" data-testid="vault-status-caption">
-          <Cloud size={13} />
+          <SolarIcon name="cloud" size={13} aria-hidden />
           <span>
             {meta.sync_status === 'syncing'
               ? 'Syncing…'
@@ -867,7 +849,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
           <div className="tvault-actions">
             {searchOpen ? (
               <div className="tvault-search-wrap">
-                <Search size={14} color="var(--tv-ink-muted)" />
+                <SolarIcon name="search" size={14} color="var(--tv-ink-muted)" aria-hidden />
                 <input
                   ref={searchInputRef}
                   type="search"
@@ -886,7 +868,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   }}
                   style={{ background: 'none', border: 'none', color: 'var(--tv-ink-muted)', cursor: 'pointer', display: 'flex', padding: 2 }}
                 >
-                  <X size={13} />
+                  <SolarIcon name="close" size={13} aria-hidden />
                 </button>
               </div>
             ) : (
@@ -897,7 +879,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                 data-testid="vault-search-toggle"
                 onClick={() => setSearchOpen(true)}
               >
-                <Search size={15} />
+                <SolarIcon name="search" size={15} aria-hidden />
               </button>
             )}
 
@@ -909,7 +891,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               data-testid="vault-backup-btn"
               onClick={() => setBackupOpen(true)}
             >
-              <Archive size={16} />
+              <SolarIcon name="archive" size={16} aria-hidden />
             </button>
 
             <button
@@ -920,7 +902,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               data-testid="vault-new-collection-btn"
               onClick={() => setNewColOpen(true)}
             >
-              <Plus size={18} />
+              <SolarIcon name="add" size={18} aria-hidden />
             </button>
           </div>
         </header>
@@ -936,7 +918,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   aria-label="Back to collections"
                   onClick={() => setActiveCollectionId(null)}
                 >
-                  <ArrowLeft size={15} />
+                  <SolarIcon name="arrow-left" size={15} aria-hidden />
                 </button>
                 <div style={{ minWidth: 0 }}>
                   <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{activeCollection.name}</h2>
@@ -955,7 +937,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                   showToast('Collection deleted');
                 }}
               >
-                <Trash2 size={13} />
+                <SolarIcon name="trash" size={13} aria-hidden />
                 <span>Delete</span>
               </button>
             </div>
@@ -1043,7 +1025,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                       onClick={() => void playTrack(dl.track, filteredOfflineDownloads.map((d) => d.track))}
                     >
                       <div style={{ width: 44, height: 44, borderRadius: 6, backgroundColor: 'var(--tv-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--tv-ink-muted)' }}>
-                        <Music size={18} />
+                        <SolarIcon name="music" size={18} aria-hidden />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13.5, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{dl.track.title}</div>
@@ -1061,7 +1043,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                           showToast('Removed offline track');
                         }}
                       >
-                        <Trash2 size={14} />
+                        <SolarIcon name="trash" size={14} aria-hidden />
                       </button>
                     </div>
                   ))}
@@ -1072,7 +1054,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                       onClick={() => onNavigate(`/book/${encodeURIComponent(b.bookId)}`)}
                     >
                       <div style={{ width: 44, height: 44, borderRadius: 6, backgroundColor: 'var(--tv-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--tv-ink-muted)' }}>
-                        <BookOpen size={18} />
+                        <SolarIcon name="book" size={18} aria-hidden />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13.5, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.book.title}</div>
@@ -1090,7 +1072,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                           showToast('Removed offline book');
                         }}
                       >
-                        <Trash2 size={14} />
+                        <SolarIcon name="trash" size={14} aria-hidden />
                       </button>
                     </div>
                   ))}
@@ -1111,7 +1093,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                       }}
                     >
                       <div style={{ width: 44, height: 44, borderRadius: 6, backgroundColor: 'var(--tv-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#348888' }}>
-                        <BookOpen size={18} />
+                        <SolarIcon name="book" size={18} aria-hidden />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13.5, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.title}</div>
@@ -1129,7 +1111,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                           showToast('Removed offline copy');
                         }}
                       >
-                        <Trash2 size={14} />
+                        <SolarIcon name="trash" size={14} aria-hidden />
                       </button>
                     </div>
                   ))}
@@ -1256,7 +1238,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>New collection</h2>
               <button type="button" className="tvault-icon-btn" aria-label="Close" onClick={() => setNewColOpen(false)}>
-                <X size={15} />
+                <SolarIcon name="close" size={15} aria-hidden />
               </button>
             </div>
             <input

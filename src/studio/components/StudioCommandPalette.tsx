@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { StudioDateRange } from '../../../shared/telemetry';
 import type { StudioTrackSummary } from '../studioApi';
 import { getTitleTypographyStyle, STUDIO_MOTION, type StudioPalette } from '../studioTheme';
+import { SolarIcon, type SolarIconName } from '../../components/icons/SolarIcons';
 
 export type StudioAnalyticsTab = 'overview' | 'content' | 'audience' | 'engagement' | 'advanced';
 
@@ -22,6 +23,7 @@ interface CommandItem {
   id: string;
   group: string;
   label: string;
+  icon: SolarIconName;
   keywords: string;
   action: () => void;
 }
@@ -55,24 +57,25 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
 
   const items = useMemo<CommandItem[]>(() => {
     const base: CommandItem[] = [
-      { id: 'tab-overview', group: 'Analytics', label: 'Overview & Realtime', keywords: 'overview realtime kpi home', action: () => onSelectAnalyticsTab('overview') },
-      { id: 'tab-content', group: 'Analytics', label: 'Content & Reach (Funnel, Clips, Search)', keywords: 'content reach funnel traffic clips search', action: () => onSelectAnalyticsTab('content') },
-      { id: 'tab-audience', group: 'Analytics', label: 'Audience (Loyalty, Geo, Bell, Modes)', keywords: 'audience geo cities loyalty bell heatmap', action: () => onSelectAnalyticsTab('audience') },
-      { id: 'tab-engagement', group: 'Analytics', label: 'Engagement (Likes, Private Dislike %, Saves)', keywords: 'engagement likes dislikes saves shares', action: () => onSelectAnalyticsTab('engagement') },
-      { id: 'tab-advanced', group: 'Analytics', label: 'Advanced Mode (Compare Tracks & Pivot)', keywords: 'advanced compare pivot overlay', action: () => onSelectAnalyticsTab('advanced') },
-      { id: 'range-7d', group: 'Date Range', label: 'Last 7 days', keywords: '7d week range', action: () => onSelectRange('7d') },
-      { id: 'range-28d', group: 'Date Range', label: 'Last 28 days', keywords: '28d month range', action: () => onSelectRange('28d') },
-      { id: 'range-90d', group: 'Date Range', label: 'Last 90 days', keywords: '90d quarter range', action: () => onSelectRange('90d') },
-      { id: 'range-365d', group: 'Date Range', label: 'Last 365 days', keywords: '365d year range', action: () => onSelectRange('365d') },
-      { id: 'range-lifetime', group: 'Date Range', label: 'Lifetime', keywords: 'lifetime all time range', action: () => onSelectRange('lifetime') },
-      { id: 'export-csv', group: 'Export', label: 'Download UTF-8 BOM CSV', keywords: 'export csv spreadsheet excel', action: onExportCsv },
-      { id: 'export-json', group: 'Export', label: 'Download JSON snapshot', keywords: 'export json raw', action: onExportJson },
+      { id: 'tab-overview', group: 'Analytics', label: 'Overview & Realtime', icon: 'widget', keywords: 'overview realtime kpi home', action: () => onSelectAnalyticsTab('overview') },
+      { id: 'tab-content', group: 'Analytics', label: 'Content & Reach (Funnel, Clips, Search)', icon: 'chart-square', keywords: 'content reach funnel traffic clips search', action: () => onSelectAnalyticsTab('content') },
+      { id: 'tab-audience', group: 'Analytics', label: 'Audience (Loyalty, Geo, Bell, Modes)', icon: 'users-group', keywords: 'audience geo cities loyalty bell heatmap', action: () => onSelectAnalyticsTab('audience') },
+      { id: 'tab-engagement', group: 'Analytics', label: 'Engagement (Likes, Private Dislike %, Saves)', icon: 'heart', keywords: 'engagement likes dislikes saves shares', action: () => onSelectAnalyticsTab('engagement') },
+      { id: 'tab-advanced', group: 'Analytics', label: 'Advanced Mode (Compare Tracks & Pivot)', icon: 'graph-up', keywords: 'advanced compare pivot overlay', action: () => onSelectAnalyticsTab('advanced') },
+      { id: 'range-7d', group: 'Date Range', label: 'Last 7 days', icon: 'calendar', keywords: '7d week range', action: () => onSelectRange('7d') },
+      { id: 'range-28d', group: 'Date Range', label: 'Last 28 days', icon: 'calendar', keywords: '28d month range', action: () => onSelectRange('28d') },
+      { id: 'range-90d', group: 'Date Range', label: 'Last 90 days', icon: 'calendar', keywords: '90d quarter range', action: () => onSelectRange('90d') },
+      { id: 'range-365d', group: 'Date Range', label: 'Last 365 days', icon: 'calendar', keywords: '365d year range', action: () => onSelectRange('365d') },
+      { id: 'range-lifetime', group: 'Date Range', label: 'Lifetime', icon: 'calendar', keywords: 'lifetime all time range', action: () => onSelectRange('lifetime') },
+      { id: 'export-csv', group: 'Export', label: 'Download UTF-8 BOM CSV', icon: 'export', keywords: 'export csv spreadsheet excel', action: onExportCsv },
+      { id: 'export-json', group: 'Export', label: 'Download JSON snapshot', icon: 'export', keywords: 'export json raw', action: onExportJson },
     ];
     if (onToggleTheme) {
       base.push({
         id: 'toggle-theme',
         group: 'Preferences',
-        label: 'Toggle Dark / Light monochrome theme',
+        label: 'Toggle Dark / Light theme',
+        icon: palette.mode === 'dark' ? 'sun' : 'moon',
         keywords: 'theme dark light appearance',
         action: onToggleTheme,
       });
@@ -82,12 +85,13 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         id: `track-${tr.id}`,
         group: 'Track Analytics',
         label: tr.title,
+        icon: 'soundwave',
         keywords: `${tr.title} track analytics retention`,
         action: () => onSelectTrack(tr.id),
       });
     }
     return base;
-  }, [tracks, onSelectAnalyticsTab, onSelectTrack, onSelectRange, onExportCsv, onExportJson, onToggleTheme]);
+  }, [tracks, palette.mode, onSelectAnalyticsTab, onSelectTrack, onSelectRange, onExportCsv, onExportJson, onToggleTheme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -114,6 +118,7 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         justifyContent: 'center',
         paddingTop: '12vh',
         zIndex: 1000,
+        fontFamily: palette.fontSans,
       }}
     >
       <div
@@ -122,11 +127,12 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
           width: 'min(560px, 92vw)',
           backgroundColor: palette.surface1,
           border: `1px solid ${palette.borderStrong}`,
-          borderRadius: 10,
+          borderRadius: 12,
           overflow: 'hidden',
         }}
       >
-        <div style={{ padding: '12px 14px', borderBottom: `1px solid ${palette.border}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ padding: '12px 16px', borderBottom: `1px solid ${palette.border}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <SolarIcon name="search" weight="LineDuotone" size={16} color={palette.textMuted} />
           <input
             ref={inputRef}
             type="text"
@@ -187,7 +193,7 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '9px 10px',
-                    borderRadius: 6,
+                    borderRadius: 8,
                     border: 'none',
                     backgroundColor: selected ? palette.hover : 'transparent',
                     color: palette.textPrimary,
@@ -196,18 +202,26 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
                     transition: `background-color ${STUDIO_MOTION}`,
                   }}
                 >
-                  <span
-                    dir="auto"
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 500,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      ...getTitleTypographyStyle(item.label),
-                    }}
-                  >
-                    {item.label}
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+                    <SolarIcon
+                      name={item.icon}
+                      weight={selected ? 'BoldDuotone' : 'LineDuotone'}
+                      size={16}
+                      color={selected ? palette.textPrimary : palette.textSecondary}
+                    />
+                    <span
+                      dir="auto"
+                      style={{
+                        fontSize: 13,
+                        fontWeight: 500,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        ...getTitleTypographyStyle(item.label),
+                      }}
+                    >
+                      {item.label}
+                    </span>
                   </span>
                   <span style={{ fontSize: 11, color: palette.textMuted, flexShrink: 0 }}>
                     {item.group}

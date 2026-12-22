@@ -76,15 +76,16 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {/* Format Sub-Filter Pills */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+      {/* Format Sub-Filter Underline Tabs */}
       <div
         role="tablist"
         aria-label="Content format filter"
         style={{
-          display: 'inline-flex',
+          display: 'flex',
           flexWrap: 'wrap',
-          gap: 6,
+          gap: 16,
+          borderBottom: `1px solid ${palette.border}`,
         }}
       >
         {FORMAT_TABS.map((t) => {
@@ -97,16 +98,17 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
               aria-selected={active}
               onClick={() => onChangeFormat(t.key)}
               style={{
-                height: 30,
-                padding: '0 12px',
-                borderRadius: 6,
-                border: `1px solid ${active ? palette.accent : palette.border}`,
-                backgroundColor: active ? palette.surface2 : palette.surface1,
+                height: 36,
+                padding: '0 2px',
+                border: 'none',
+                borderBottom: active ? `2px solid ${palette.accent}` : '2px solid transparent',
+                marginBottom: -1,
+                backgroundColor: 'transparent',
                 color: active ? palette.textPrimary : palette.textSecondary,
-                fontSize: 12,
-                fontWeight: 600,
+                fontSize: 13,
+                fontWeight: active ? 600 : 500,
                 cursor: 'pointer',
-                transition: `background-color ${STUDIO_MOTION}, border-color ${STUDIO_MOTION}`,
+                transition: `color ${STUDIO_MOTION}, border-color ${STUDIO_MOTION}`,
               }}
             >
               {t.label}
@@ -119,10 +121,8 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
         <div
           role="alert"
           style={{
-            backgroundColor: palette.surface1,
-            border: `1px solid ${palette.borderStrong}`,
-            borderRadius: 8,
-            padding: '12px 16px',
+            borderBottom: `1px solid ${palette.borderStrong}`,
+            padding: '8px 0 12px',
             color: palette.negative,
             fontSize: 13,
             display: 'flex',
@@ -136,12 +136,13 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
             onClick={onRetry}
             style={{
               height: 30,
-              padding: '0 12px',
-              borderRadius: 6,
+              padding: '0 14px',
+              borderRadius: 9999,
               border: `1px solid ${palette.borderStrong}`,
-              backgroundColor: palette.surface2,
+              backgroundColor: 'transparent',
               color: palette.textPrimary,
               fontSize: 12,
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
@@ -150,20 +151,12 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
         </div>
       ) : null}
 
-      {/* Impressions Funnel */}
-      <section
-        aria-label="Impressions funnel"
-        style={{
-          backgroundColor: palette.surface1,
-          border: `1px solid ${palette.border}`,
-          borderRadius: 8,
-          padding: 16,
-        }}
-      >
-        <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary, marginBottom: 12 }}>
+      {/* Impressions Funnel (open typographic row) */}
+      <section aria-label="Impressions funnel">
+        <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary, marginBottom: 14 }}>
           Impressions &amp; watch time funnel
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 20 }}>
           {[
             {
               label: 'Impressions',
@@ -186,20 +179,12 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
               val: `${formatStudioHours(funnel.watch_seconds_from_impressions)} hrs`,
             },
           ].map((item) => (
-            <div
-              key={item.label}
-              style={{
-                backgroundColor: palette.surface2,
-                border: `1px solid ${palette.border}`,
-                borderRadius: 6,
-                padding: '12px 14px',
-              }}
-            >
-              <div style={{ fontSize: 11, color: palette.textSecondary, display: 'inline-flex', alignItems: 'center' }}>
+            <div key={item.label}>
+              <div style={{ fontSize: 12, color: palette.textSecondary, display: 'inline-flex', alignItems: 'center' }}>
                 {item.label}
                 <MicroTooltip text={item.tooltip} palette={palette} />
               </div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
+              <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: '-0.025em', color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
                 {loading ? '—' : item.val}
               </div>
             </div>
@@ -208,45 +193,42 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
       </section>
 
       {/* Traffic Sources + Search Terms */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, alignItems: 'start' }}>
-        <section
-          aria-label="Traffic sources"
-          style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, overflow: 'hidden' }}
-        >
-          <div style={{ padding: '12px 16px', borderBottom: `1px solid ${palette.border}`, fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 36, paddingTop: 24, borderTop: `1px solid ${palette.border}`, alignItems: 'start' }}>
+        <section aria-label="Traffic sources">
+          <div style={{ marginBottom: 10, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             How listeners find your content
           </div>
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
               <thead>
-                <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textSecondary }}>
-                  <th style={{ textAlign: 'left', padding: '9px 16px', fontWeight: 500 }}>Source</th>
-                  <th style={{ textAlign: 'right', padding: '9px 10px', fontWeight: 500 }}>Views</th>
-                  <th style={{ textAlign: 'right', padding: '9px 10px', fontWeight: 500 }}>Share</th>
-                  <th style={{ textAlign: 'right', padding: '9px 10px', fontWeight: 500 }}>CTR</th>
-                  <th style={{ textAlign: 'right', padding: '9px 16px', fontWeight: 500 }}>Avg. dur</th>
+                <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+                  <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Source</th>
+                  <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Views</th>
+                  <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Share</th>
+                  <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>CTR</th>
+                  <th style={{ textAlign: 'right', padding: '10px 0 10px 10px', fontWeight: 500 }}>Avg. dur</th>
                 </tr>
               </thead>
               <tbody>
                 {(data?.traffic_sources ?? []).length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ padding: 20, textAlign: 'center', color: palette.textMuted }}>
+                    <td colSpan={5} style={{ padding: '20px 0', color: palette.textMuted }}>
                       No traffic source data yet
                     </td>
                   </tr>
                 ) : (
                   data!.traffic_sources.map((src) => (
                     <tr key={src.source} style={{ borderBottom: `1px solid ${palette.border}` }}>
-                      <td style={{ padding: '9px 16px', color: palette.textPrimary }}>
+                      <td style={{ padding: '10px 12px 10px 0', color: palette.textPrimary }}>
                         <div>{SOURCE_LABELS[src.source] || src.source}</div>
                         <div style={{ height: 3, width: 120, backgroundColor: palette.surface2, borderRadius: 2, marginTop: 4 }}>
                           <div style={{ height: '100%', width: `${Math.min(100, src.share_pct)}%`, backgroundColor: palette.accent, borderRadius: 2 }} />
                         </div>
                       </td>
-                      <td style={{ textAlign: 'right', padding: '9px 10px', color: palette.textPrimary }}>{formatStudioInt(src.views)}</td>
-                      <td style={{ textAlign: 'right', padding: '9px 10px', color: palette.textSecondary }}>{src.share_pct.toFixed(1)}%</td>
-                      <td style={{ textAlign: 'right', padding: '9px 10px', color: palette.textSecondary }}>{src.ctr_pct.toFixed(1)}%</td>
-                      <td style={{ textAlign: 'right', padding: '9px 16px', color: palette.textSecondary }}>{formatStudioDuration(src.avg_duration_sec)}</td>
+                      <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textPrimary }}>{formatStudioInt(src.views)}</td>
+                      <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textSecondary }}>{src.share_pct.toFixed(1)}%</td>
+                      <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textSecondary }}>{src.ctr_pct.toFixed(1)}%</td>
+                      <td style={{ textAlign: 'right', padding: '10px 0 10px 10px', color: palette.textSecondary }}>{formatStudioDuration(src.avg_duration_sec)}</td>
                     </tr>
                   ))
                 )}
@@ -255,37 +237,34 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
           </div>
         </section>
 
-        <section
-          aria-label="Top search terms"
-          style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, overflow: 'hidden' }}
-        >
-          <div style={{ padding: '12px 16px', borderBottom: `1px solid ${palette.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>Top search terms</span>
-            <span style={{ fontSize: 11, color: palette.textMuted }}>&lt;5 grouped as Other</span>
+        <section aria-label="Top search terms">
+          <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <span style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>Top search terms</span>
+            <span style={{ fontSize: 11.5, color: palette.textMuted }}>&lt;5 grouped as Other</span>
           </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textSecondary }}>
-                <th style={{ textAlign: 'left', padding: '9px 16px', fontWeight: 500 }}>Query</th>
-                <th style={{ textAlign: 'right', padding: '9px 12px', fontWeight: 500 }}>Views</th>
-                <th style={{ textAlign: 'right', padding: '9px 16px', fontWeight: 500 }}>Watch time</th>
+              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+                <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Query</th>
+                <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Views</th>
+                <th style={{ textAlign: 'right', padding: '10px 0 10px 12px', fontWeight: 500 }}>Watch time</th>
               </tr>
             </thead>
             <tbody>
               {(data?.search_terms ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={3} style={{ padding: 20, textAlign: 'center', color: palette.textMuted }}>
+                  <td colSpan={3} style={{ padding: '20px 0', color: palette.textMuted }}>
                     No search term attributions yet
                   </td>
                 </tr>
               ) : (
                 data!.search_terms.map((row) => (
                   <tr key={row.query} style={{ borderBottom: `1px solid ${palette.border}` }}>
-                    <td dir="auto" style={{ padding: '9px 16px', color: row.query === 'Other' ? palette.textMuted : palette.textPrimary, ...getTitleTypographyStyle(row.query) }}>
+                    <td dir="auto" style={{ padding: '10px 12px 10px 0', color: row.query === 'Other' ? palette.textMuted : palette.textPrimary, ...getTitleTypographyStyle(row.query) }}>
                       {row.query}
                     </td>
-                    <td style={{ textAlign: 'right', padding: '9px 12px', color: palette.textPrimary }}>{formatStudioInt(row.views)}</td>
-                    <td style={{ textAlign: 'right', padding: '9px 16px', color: palette.textSecondary }}>{formatStudioHours(row.watch_seconds)} hrs</td>
+                    <td style={{ textAlign: 'right', padding: '10px 12px', color: palette.textPrimary }}>{formatStudioInt(row.views)}</td>
+                    <td style={{ textAlign: 'right', padding: '10px 0 10px 12px', color: palette.textSecondary }}>{formatStudioHours(row.watch_seconds)} hrs</td>
                   </tr>
                 ))
               )}
@@ -295,15 +274,15 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
       </div>
 
       {/* External Sources, Suggested Up-Next Tracks, Top Playlists */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
-        <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 32, paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+        <section>
           <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>Top external sources</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
             {(data?.external_sources ?? []).length === 0 ? (
               <span style={{ color: palette.textMuted }}>No external referrers yet</span>
             ) : (
               data!.external_sources.map((e) => (
-                <div key={e.source_name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div key={e.source_name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
                   <span style={{ color: palette.textPrimary }}>{e.source_name}</span>
                   <span style={{ color: palette.textSecondary }}>{formatStudioInt(e.views)}</span>
                 </div>
@@ -312,14 +291,14 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
           </div>
         </section>
 
-        <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
+        <section>
           <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>Content suggesting yours</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
             {(data?.suggested_tracks ?? []).length === 0 ? (
               <span style={{ color: palette.textMuted }}>No Up Next referrals yet</span>
             ) : (
               data!.suggested_tracks.map((s) => (
-                <div key={s.source_track_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div key={s.source_track_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
                   <span dir="auto" style={{ color: palette.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...getTitleTypographyStyle(s.source_title) }}>
                     {s.source_title}
                   </span>
@@ -330,14 +309,14 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
           </div>
         </section>
 
-        <section style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}>
+        <section>
           <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>Top playlists driving streams</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
             {(data?.playlist_sources ?? []).length === 0 ? (
               <span style={{ color: palette.textMuted }}>No playlist streams yet</span>
             ) : (
               data!.playlist_sources.map((p) => (
-                <div key={p.playlist_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+                <div key={p.playlist_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
                   <span dir="auto" style={{ color: palette.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...getTitleTypographyStyle(p.playlist_name) }}>
                     {p.playlist_name}
                   </span>
@@ -350,25 +329,22 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
       </div>
 
       {/* Clips / Short-Form Analytics */}
-      <section
-        aria-label="Clips performance"
-        style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, padding: 16 }}
-      >
+      <section aria-label="Clips performance" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Clips / Short-form performance
           </div>
-          <div style={{ fontSize: 12, color: palette.textSecondary, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 12.5, color: palette.textSecondary, fontVariantNumeric: 'tabular-nums' }}>
             Stayed {clips.stayed_pct.toFixed(1)}% · Swiped away {clips.swiped_pct.toFixed(1)}%
           </div>
         </div>
 
-        <div style={{ height: 8, borderRadius: 4, overflow: 'hidden', display: 'flex', backgroundColor: palette.surface2, marginBottom: 14 }}>
+        <div style={{ height: 6, borderRadius: 4, overflow: 'hidden', display: 'flex', backgroundColor: palette.surface2, marginBottom: 18 }}>
           <div style={{ width: `${Math.min(100, clips.stayed_pct)}%`, backgroundColor: palette.accent }} />
           <div style={{ flex: 1, backgroundColor: palette.textMuted, opacity: 0.35 }} />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 20 }}>
           {[
             { label: 'Shown in feed', val: formatStudioInt(clips.shown_in_feed) },
             { label: 'Viewed (>=3s)', val: formatStudioInt(clips.viewed) },
@@ -376,9 +352,9 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
             { label: 'Full-track conversion', val: `${clips.full_track_conversion_pct.toFixed(2)}%` },
             { label: '9:16 exports', val: formatStudioInt(clips.exports_9_16) },
           ].map((c) => (
-            <div key={c.label} style={{ backgroundColor: palette.surface2, border: `1px solid ${palette.border}`, borderRadius: 6, padding: '10px 12px' }}>
-              <div style={{ fontSize: 11, color: palette.textSecondary }}>{c.label}</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
+            <div key={c.label}>
+              <div style={{ fontSize: 12, color: palette.textSecondary }}>{c.label}</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: palette.textPrimary, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>
                 {loading ? '—' : c.val}
               </div>
             </div>
@@ -387,27 +363,24 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
       </section>
 
       {/* Thumbnail A/B Test Results */}
-      <section
-        aria-label="Thumbnail A/B experiments"
-        style={{ backgroundColor: palette.surface1, border: `1px solid ${palette.border}`, borderRadius: 8, overflow: 'hidden' }}
-      >
-        <div style={{ padding: '12px 16px', borderBottom: `1px solid ${palette.border}`, fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+      <section aria-label="Thumbnail A/B experiments" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+        <div style={{ marginBottom: 10, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
           Thumbnail A/B tests
         </div>
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textSecondary }}>
-                <th style={{ textAlign: 'left', padding: '9px 16px', fontWeight: 500 }}>Variant</th>
-                <th style={{ textAlign: 'right', padding: '9px 10px', fontWeight: 500 }}>Impressions</th>
-                <th style={{ textAlign: 'right', padding: '9px 10px', fontWeight: 500 }}>CTR</th>
-                <th style={{ textAlign: 'right', padding: '9px 16px', fontWeight: 500 }}>Watch time</th>
+              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+                <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Variant</th>
+                <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Impressions</th>
+                <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>CTR</th>
+                <th style={{ textAlign: 'right', padding: '10px 0 10px 10px', fontWeight: 500 }}>Watch time</th>
               </tr>
             </thead>
             <tbody>
               {(data?.thumbnail_experiments ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: 20, textAlign: 'center', color: palette.textMuted }}>
+                  <td colSpan={4} style={{ padding: '20px 0', color: palette.textMuted }}>
                     No active thumbnail experiments
                   </td>
                 </tr>
@@ -415,23 +388,24 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
                 data!.thumbnail_experiments.map((th) => (
                   <tr
                     key={`${th.track_id || ''}-${th.variant_id}`}
+                    className="studio-table-row"
                     onClick={() => th.track_id && onOpenTrackAnalytics?.(th.track_id)}
                     style={{ borderBottom: `1px solid ${palette.border}`, cursor: th.track_id ? 'pointer' : 'default' }}
                   >
-                    <td style={{ padding: '9px 16px', color: palette.textPrimary }}>
+                    <td style={{ padding: '10px 12px 10px 0', color: palette.textPrimary }}>
                       <span style={{ fontWeight: 600 }}>{th.label}</span>
                       {th.track_title ? (
                         <span style={{ color: palette.textSecondary }}> · {th.track_title}</span>
                       ) : null}
                       {th.is_winner ? (
-                        <span style={{ marginLeft: 8, fontSize: 11, color: palette.accent, fontWeight: 600 }}>
+                        <span style={{ marginLeft: 8, fontSize: 11.5, color: palette.accent, fontWeight: 600 }}>
                           Winner
                         </span>
                       ) : null}
                     </td>
-                    <td style={{ textAlign: 'right', padding: '9px 10px', color: palette.textPrimary }}>{formatStudioInt(th.impressions)}</td>
-                    <td style={{ textAlign: 'right', padding: '9px 10px', color: palette.textSecondary }}>{th.ctr_pct.toFixed(2)}%</td>
-                    <td style={{ textAlign: 'right', padding: '9px 16px', color: palette.textSecondary }}>{formatStudioHours(th.watch_seconds)} hrs</td>
+                    <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textPrimary }}>{formatStudioInt(th.impressions)}</td>
+                    <td style={{ textAlign: 'right', padding: '10px 10px', color: palette.textSecondary }}>{th.ctr_pct.toFixed(2)}%</td>
+                    <td style={{ textAlign: 'right', padding: '10px 0 10px 10px', color: palette.textSecondary }}>{formatStudioHours(th.watch_seconds)} hrs</td>
                   </tr>
                 ))
               )}

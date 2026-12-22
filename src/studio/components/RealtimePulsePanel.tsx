@@ -187,31 +187,27 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
       <section
         aria-label="Realtime analytics"
         style={{
-          backgroundColor: palette.surface1,
-          border: `1px solid ${palette.border}`,
-          borderRadius: 10,
-          padding: 18,
           display: 'flex',
           flexDirection: 'column',
           gap: 16,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary, letterSpacing: '-0.01em' }}>
             Realtime
           </div>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: palette.textSecondary }}>
             <span
               aria-hidden="true"
               style={{
-                width: 7,
-                height: 7,
+                width: 6,
+                height: 6,
                 borderRadius: '50%',
                 backgroundColor: palette.accent,
                 display: 'inline-block',
               }}
             />
-            <span>Updating live</span>
+            <span>Live</span>
           </div>
         </div>
 

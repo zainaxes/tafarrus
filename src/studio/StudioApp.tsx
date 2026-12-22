@@ -4,6 +4,7 @@ import type { StudioDateRange } from '../../shared/telemetry';
 import { getStoredThemeMode } from '../theme/tokens';
 import { creatorSupabase } from '../services/creatorService';
 import { NotificationCenter } from '../components/NotificationCenter';
+import { SolarIcon, type SolarIconName } from '../components/icons/SolarIcons';
 import {
   fetchStudioAudience,
   fetchStudioOverview,
@@ -337,35 +338,35 @@ export const StudioApp: React.FC<StudioAppProps> = ({
     );
   }
 
-  const navItems: Array<{ key: StudioSection; label: string; short: string }> = [
-    { key: 'overview', label: 'Overview', short: 'OV' },
-    { key: 'content', label: 'Content', short: 'CT' },
-    { key: 'audience', label: 'Audience', short: 'AU' },
-    { key: 'community', label: 'Community', short: 'CM' },
-    { key: 'settings', label: 'Settings', short: 'ST' },
+  const navItems: Array<{ key: StudioSection; label: string; icon: SolarIconName }> = [
+    { key: 'overview', label: 'Overview', icon: 'widget' },
+    { key: 'content', label: 'Content', icon: 'music-library' },
+    { key: 'audience', label: 'Audience', icon: 'users-group' },
+    { key: 'community', label: 'Community', icon: 'chat-dots' },
+    { key: 'settings', label: 'Settings', icon: 'settings' },
   ];
 
   const railWidth = railCollapsed ? 64 : 220;
 
   return (
     <div
+      className="taffarus-studio-root"
+      data-studio-theme={themeMode}
       data-testid="taffarus-studio-root"
       style={{
         minHeight: embeddedInProfile ? 580 : '100%',
         backgroundColor: palette.canvas,
         color: palette.textPrimary,
+        fontFamily: palette.fontSans,
         display: 'flex',
         flexDirection: 'row',
-        border: embeddedInProfile ? `1px solid ${palette.border}` : 'none',
-        borderRadius: embeddedInProfile ? 10 : 0,
+        border: 'none',
+        borderRadius: 0,
         overflow: 'hidden',
       }}
     >
-      {/* Responsive helper CSS for desktop 2-column overview grid & mobile nav */}
+      {/* Responsive helper CSS for mobile nav */}
       <style>{`
-        @media (min-width: 1024px) {
-          .studio-overview-main { grid-column: span 2; }
-        }
         @media (max-width: 767px) {
           .studio-desktop-rail { display: none !important; }
           .studio-mobile-nav { display: flex !important; }
@@ -379,37 +380,40 @@ export const StudioApp: React.FC<StudioAppProps> = ({
         style={{
           width: railWidth,
           flexShrink: 0,
-          backgroundColor: palette.surface1,
+          backgroundColor: palette.sidebar,
           borderRight: `1px solid ${palette.border}`,
           display: 'flex',
           flexDirection: 'column',
-          padding: 10,
-          gap: 10,
+          padding: 12,
+          gap: 12,
           transition: `width ${STUDIO_MOTION}`,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: railCollapsed ? 'center' : 'space-between', height: 36, padding: '0 4px' }}>
           {!railCollapsed ? (
-            <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '-0.01em', color: palette.textPrimary, whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: 13.5, fontWeight: 700, letterSpacing: '-0.015em', color: palette.textPrimary, whiteSpace: 'nowrap' }}>
               Taffarus Studio
             </span>
           ) : null}
           <button
             type="button"
             aria-label={railCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!railCollapsed}
             onClick={() => setRailCollapsed((c) => !c)}
             style={{
-              width: 28,
-              height: 28,
-              borderRadius: 6,
-              border: `1px solid ${palette.border}`,
+              width: 30,
+              height: 30,
+              borderRadius: 8,
+              border: 'none',
               backgroundColor: 'transparent',
               color: palette.textSecondary,
               cursor: 'pointer',
-              fontSize: 12,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            {railCollapsed ? '»' : '«'}
+            <SolarIcon name={railCollapsed ? 'double-right' : 'double-left'} weight="LineDuotone" size={16} color="currentColor" />
           </button>
         </div>
 
@@ -419,10 +423,9 @@ export const StudioApp: React.FC<StudioAppProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            padding: railCollapsed ? '6px 0' : '8px 6px',
+            padding: railCollapsed ? '6px 0 12px' : '6px 6px 14px',
             justifyContent: railCollapsed ? 'center' : 'flex-start',
             borderBottom: `1px solid ${palette.border}`,
-            paddingBottom: 12,
           }}
         >
           <img
@@ -433,7 +436,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           />
           {!railCollapsed ? (
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: palette.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: palette.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {creatorName}
               </div>
               <div style={{ fontSize: 11, color: palette.textSecondary, fontVariantNumeric: 'tabular-nums' }}>
@@ -452,12 +455,14 @@ export const StudioApp: React.FC<StudioAppProps> = ({
               <button
                 key={item.key}
                 type="button"
+                aria-label={railCollapsed ? item.label : undefined}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => navigateStudio(item.key)}
+                className="studio-nav-item"
                 style={{
-                  height: 36,
+                  height: 38,
                   padding: railCollapsed ? '0' : '0 10px',
-                  borderRadius: 6,
+                  borderRadius: 8,
                   border: 'none',
                   backgroundColor: active ? palette.hover : 'transparent',
                   color: active ? palette.textPrimary : palette.textSecondary,
@@ -468,25 +473,16 @@ export const StudioApp: React.FC<StudioAppProps> = ({
                   alignItems: 'center',
                   justifyContent: railCollapsed ? 'center' : 'flex-start',
                   gap: 10,
-                  position: 'relative',
                   transition: `background-color ${STUDIO_MOTION}, color ${STUDIO_MOTION}`,
                 }}
               >
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      position: 'absolute',
-                      left: 0,
-                      top: 7,
-                      bottom: 7,
-                      width: 2,
-                      backgroundColor: palette.accent,
-                      borderRadius: 2,
-                    }}
-                  />
-                ) : null}
-                <span>{railCollapsed ? item.short : item.label}</span>
+                <SolarIcon
+                  name={item.icon}
+                  weight={active ? 'BoldDuotone' : 'LineDuotone'}
+                  size={18}
+                  color={active ? palette.textPrimary : palette.textSecondary}
+                />
+                {!railCollapsed ? <span>{item.label}</span> : null}
               </button>
             );
           })}
@@ -494,20 +490,26 @@ export const StudioApp: React.FC<StudioAppProps> = ({
 
         <button
           type="button"
+          aria-label={railCollapsed ? 'Upload' : undefined}
           onClick={() => onNavigate('/upload')}
           style={{
-            height: 36,
-            borderRadius: 6,
+            height: 38,
+            borderRadius: 9999,
             border: 'none',
             backgroundColor: palette.accent,
             color: palette.accentOn,
             fontSize: 13,
             fontWeight: 600,
             cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
             whiteSpace: 'nowrap',
           }}
         >
-          {railCollapsed ? '+' : 'Upload'}
+          <SolarIcon name="cloud-upload" weight="BoldDuotone" size={16} color="currentColor" />
+          {!railCollapsed ? <span>Upload</span> : null}
         </button>
       </aside>
 
@@ -515,19 +517,20 @@ export const StudioApp: React.FC<StudioAppProps> = ({
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <header
           style={{
-            height: 52,
-            padding: '0 16px',
+            height: 54,
+            padding: '0 24px',
             borderBottom: `1px solid ${palette.border}`,
-            backgroundColor: palette.surface1,
+            backgroundColor: palette.canvas,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 10,
+            gap: 12,
           }}
         >
           {/* Cmd/Ctrl+K Search Trigger */}
           <button
             type="button"
+            className="studio-btn-subtle"
             aria-label="Open quick search command palette"
             onClick={() => {
               setPaletteOpen(true);
@@ -536,36 +539,35 @@ export const StudioApp: React.FC<StudioAppProps> = ({
             }}
             style={{
               height: 34,
-              padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${palette.border}`,
-              backgroundColor: palette.surface2,
+              padding: '0 10px',
+              borderRadius: 8,
+              border: 'none',
+              backgroundColor: 'transparent',
               color: palette.textSecondary,
-              fontSize: 12,
+              fontSize: 12.5,
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 12,
+              gap: 8,
               whiteSpace: 'nowrap',
             }}
           >
+            <SolarIcon name="search" weight="LineDuotone" size={16} color="currentColor" />
             <span>Jump to track or view...</span>
             <kbd
               style={{
-                fontSize: 10,
+                fontSize: 10.5,
                 color: palette.textMuted,
-                border: `1px solid ${palette.border}`,
-                borderRadius: 4,
                 padding: '1px 5px',
                 fontFamily: 'inherit',
               }}
             >
-              ⌘K
+              Ctrl K
             </kbd>
           </button>
 
           {/* Right Controls: Range selector, Export, Notifications, Theme */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <select
               aria-label="Date range"
               value={range}
@@ -573,12 +575,12 @@ export const StudioApp: React.FC<StudioAppProps> = ({
               style={{
                 height: 34,
                 padding: '0 10px',
-                borderRadius: 6,
+                borderRadius: 8,
                 border: `1px solid ${palette.border}`,
-                backgroundColor: palette.surface2,
+                backgroundColor: palette.surface1,
                 color: palette.textPrimary,
-                fontSize: 12,
-                fontWeight: 600,
+                fontSize: 12.5,
+                fontWeight: 500,
                 cursor: 'pointer',
               }}
             >
@@ -591,34 +593,40 @@ export const StudioApp: React.FC<StudioAppProps> = ({
 
             <button
               type="button"
+              className="studio-btn-subtle"
               aria-label="Export CSV"
               onClick={() => downloadAnalyticsExport('csv', { range, overview, audience })}
               style={{
                 height: 34,
                 padding: '0 10px',
-                borderRadius: 6,
-                border: `1px solid ${palette.border}`,
-                backgroundColor: palette.surface2,
-                color: palette.textPrimary,
+                borderRadius: 8,
+                border: 'none',
+                backgroundColor: 'transparent',
+                color: palette.textSecondary,
                 fontSize: 12,
                 fontWeight: 500,
                 cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
                 whiteSpace: 'nowrap',
               }}
             >
-              Export CSV
+              <SolarIcon name="export" weight="LineDuotone" size={15} color="currentColor" />
+              <span>CSV</span>
             </button>
 
             <button
               type="button"
+              className="studio-btn-subtle"
               aria-label="Export JSON"
               onClick={() => downloadAnalyticsExport('json', { range, overview, audience })}
               style={{
                 height: 34,
                 padding: '0 10px',
-                borderRadius: 6,
-                border: `1px solid ${palette.border}`,
-                backgroundColor: palette.surface2,
+                borderRadius: 8,
+                border: 'none',
+                backgroundColor: 'transparent',
                 color: palette.textSecondary,
                 fontSize: 12,
                 fontWeight: 500,
@@ -640,49 +648,55 @@ export const StudioApp: React.FC<StudioAppProps> = ({
 
             <button
               type="button"
+              className="studio-btn-subtle"
               aria-label="Switch Studio theme"
               onClick={toggleTheme}
               style={{
+                width: 34,
                 height: 34,
-                padding: '0 10px',
-                borderRadius: 6,
-                border: `1px solid ${palette.border}`,
-                backgroundColor: palette.surface2,
-                color: palette.textPrimary,
-                fontSize: 12,
-                fontWeight: 500,
+                borderRadius: 8,
+                border: 'none',
+                backgroundColor: 'transparent',
+                color: palette.textSecondary,
                 cursor: 'pointer',
-                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              {themeMode === 'dark' ? 'Light' : 'Dark'}
+              <SolarIcon name={themeMode === 'dark' ? 'sun' : 'moon'} weight="LineDuotone" size={17} color="currentColor" />
             </button>
 
             {embeddedInProfile ? (
               <button
                 type="button"
+                className="studio-btn-subtle"
                 onClick={() => onNavigate('/studio')}
                 style={{
                   height: 34,
                   padding: '0 10px',
-                  borderRadius: 6,
-                  border: `1px solid ${palette.borderStrong}`,
+                  borderRadius: 8,
+                  border: 'none',
                   backgroundColor: 'transparent',
-                  color: palette.accent,
-                  fontSize: 12,
+                  color: palette.textPrimary,
+                  fontSize: 12.5,
                   fontWeight: 600,
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
                   whiteSpace: 'nowrap',
                 }}
               >
-                Full view
+                <span>Full view</span>
+                <SolarIcon name="external-link" weight="LineDuotone" size={14} color="currentColor" />
               </button>
             ) : null}
           </div>
         </header>
 
         {/* Active Studio Page Content */}
-        <main style={{ flex: 1, padding: 16, overflowY: 'auto' }}>
+        <main style={{ flex: 1, padding: '24px 28px 64px', overflowY: 'auto' }}>
           {section === 'overview' ? (
             <OverviewPage
               palette={palette}
@@ -727,32 +741,28 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           ) : (
             <section
               style={{
-                backgroundColor: palette.surface1,
-                border: `1px solid ${palette.border}`,
-                borderRadius: 8,
-                padding: 18,
                 maxWidth: 540,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 12,
+                gap: 14,
               }}
             >
-              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Studio settings</h2>
-              <div style={{ fontSize: 13, color: palette.textSecondary }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>Studio settings</h2>
+              <div style={{ fontSize: 13, color: palette.textSecondary, paddingBottom: 14, borderBottom: `1px solid ${palette.border}` }}>
                 Account: {session.user.email} {creatorHandle ? `(${creatorHandle})` : ''}
               </div>
-              <div style={{ display: 'flex', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   onClick={() => onNavigate('/profile')}
                   style={{
-                    height: 34,
-                    padding: '0 14px',
-                    borderRadius: 6,
-                    border: `1px solid ${palette.borderStrong}`,
-                    backgroundColor: palette.surface2,
-                    color: palette.textPrimary,
-                    fontSize: 12,
+                    height: 36,
+                    padding: '0 18px',
+                    borderRadius: 9999,
+                    border: 'none',
+                    backgroundColor: palette.accent,
+                    color: palette.accentOn,
+                    fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -763,17 +773,22 @@ export const StudioApp: React.FC<StudioAppProps> = ({
                   type="button"
                   onClick={toggleTheme}
                   style={{
-                    height: 34,
-                    padding: '0 14px',
-                    borderRadius: 6,
-                    border: `1px solid ${palette.border}`,
+                    height: 36,
+                    padding: '0 16px',
+                    borderRadius: 9999,
+                    border: `1px solid ${palette.borderStrong}`,
                     backgroundColor: 'transparent',
-                    color: palette.textSecondary,
-                    fontSize: 12,
+                    color: palette.textPrimary,
+                    fontSize: 13,
+                    fontWeight: 500,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
                     cursor: 'pointer',
                   }}
                 >
-                  Theme: {themeMode === 'dark' ? 'Dark' : 'Light'}
+                  <SolarIcon name={themeMode === 'dark' ? 'moon' : 'sun'} weight="LineDuotone" size={15} color="currentColor" />
+                  <span>{themeMode === 'dark' ? 'Dark' : 'Light'} theme</span>
                 </button>
               </div>
             </section>
@@ -787,8 +802,8 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           style={{
             display: 'none',
             borderTop: `1px solid ${palette.border}`,
-            backgroundColor: palette.surface1,
-            height: 48,
+            backgroundColor: palette.sidebar,
+            height: 58,
             alignItems: 'center',
             justifyContent: 'space-around',
           }}
@@ -800,18 +815,29 @@ export const StudioApp: React.FC<StudioAppProps> = ({
               <button
                 key={item.key}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => navigateStudio(item.key)}
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: active ? palette.accent : palette.textSecondary,
-                  fontSize: 12,
-                  fontWeight: active ? 700 : 500,
+                  color: active ? palette.textPrimary : palette.textSecondary,
+                  fontSize: 11,
+                  fontWeight: active ? 600 : 500,
                   cursor: 'pointer',
-                  padding: '6px 8px',
+                  padding: '6px 10px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 3,
                 }}
               >
-                {item.label}
+                <SolarIcon
+                  name={item.icon}
+                  weight={active ? 'BoldDuotone' : 'LineDuotone'}
+                  size={18}
+                  color="currentColor"
+                />
+                <span>{item.label}</span>
               </button>
             );
           })}

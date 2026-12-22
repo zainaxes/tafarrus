@@ -3,8 +3,7 @@
  */
 
 import React from 'react';
-import { DecorativeIonicons as Ionicons } from '../../../components/DecorativeIonicons';
-import { ENCORE } from '../../../constants/encoreTheme';
+import { SolarIcon } from '../../../components/icons/SolarIcons';
 
 export type StudioSection =
   | 'dashboard'
@@ -54,6 +53,7 @@ export const SURAH_NAMES: string[] = [
   'Al-Masad', 'Al-Ikhlas', 'Al-Falaq', 'An-Nas',
 ];
 
-export const VerifiedTick: React.FC<{ size?: number }> = ({ size = 16 }) => (
-  <Ionicons name="checkmark-circle" size={size} color={ENCORE.accentVerified} />
-);
+export const VerifiedTick: React.FC<{ size?: number; color?: string }> = ({
+  size = 16,
+  color = 'currentColor',
+}) => <SolarIcon name="verified" weight="BoldDuotone" size={size} color={color} />;
