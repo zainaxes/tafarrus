@@ -129,16 +129,39 @@ export async function savePlaybackResumeState(state: ResumeState): Promise<void>
 export async function getTasbihState(): Promise<TasbihState> {
   const today = new Date().toISOString().slice(0, 10);
   const saved = await kvGet<TasbihState>(KV_KEYS.tasbih, {
-    zikr: 'Durood-e-Ibrahim',
+    zikr: 'Durood-e-Khizri',
     count: 0,
     target: 100,
     dailyTotal: 0,
     dailyDate: today,
+    countsByZikr: {},
+    customAzkar: [],
   });
-  if (saved.dailyDate !== today) {
-    return { ...saved, dailyTotal: 0, dailyDate: today };
+  const migratedZikr =
+    saved.zikr === 'Durood-e-Ibrahim' ? 'Durood-e-Khizri' : saved.zikr || 'Durood-e-Khizri';
+  const rawCounts: Record<string, number> =
+    saved.countsByZikr && typeof saved.countsByZikr === 'object' ? { ...saved.countsByZikr } : {};
+  if (typeof saved.countsByZikr?.['Durood-e-Ibrahim'] === 'number' && rawCounts['Durood-e-Khizri'] == null) {
+    rawCounts['Durood-e-Khizri'] = saved.countsByZikr['Durood-e-Ibrahim'];
   }
-  return saved;
+  const activeCount =
+    typeof saved.count === 'number' && Number.isFinite(saved.count) ? saved.count : 0;
+  if (rawCounts[migratedZikr] == null) {
+    rawCounts[migratedZikr] = activeCount;
+  }
+  const customAzkar = Array.isArray(saved.customAzkar)
+    ? saved.customAzkar.filter((c) => c && typeof c.label === 'string' && c.label.trim().length > 0)
+    : [];
+  const normalized: TasbihState = {
+    ...saved,
+    zikr: migratedZikr,
+    count: rawCounts[migratedZikr] ?? activeCount,
+    countsByZikr: rawCounts,
+    customAzkar,
+    dailyTotal: saved.dailyDate === today ? saved.dailyTotal : 0,
+    dailyDate: today,
+  };
+  return normalized;
 }
 
 export async function saveTasbihState(state: TasbihState): Promise<void> {

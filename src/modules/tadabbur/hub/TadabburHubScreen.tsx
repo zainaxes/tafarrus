@@ -797,33 +797,42 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           white-space: nowrap;
         }
 
-        /* Dedicated 2-Slot Tactile Utility Bar (Salah Tools + Halal Scanner) */
+        /* Unified Open 3-Tool Row (Sada + Salah Tools + Halal Scanner) — Zero boxes, zero AI colors */
         .tadabbur-utility-bar-v2 {
           width: 100%;
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 14px;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0 28px;
+          border-top: 1px solid var(--hub-border);
           box-sizing: border-box;
         }
         .tadabbur-utility-tile {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 12px;
-          padding: 16px 20px;
-          background: var(--hub-surface-elevated);
+          gap: 14px;
+          padding: 18px 0;
+          background: transparent;
           border: none;
-          border-radius: 12px;
+          border-bottom: 1px solid var(--hub-border);
+          border-radius: 0;
           color: var(--hub-text-primary);
           cursor: pointer;
           text-align: start;
           min-width: 0;
-          transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1);
+          transition: opacity 160ms cubic-bezier(0.2, 0, 0, 1);
         }
         @media (hover: hover) and (pointer: fine) {
           .tadabbur-utility-tile:hover {
-            background-color: var(--hub-surface-hover);
+            opacity: 0.72;
           }
+        }
+        .tadabbur-utility-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          color: var(--hub-heading);
         }
         .tadabbur-utility-copy {
           display: flex;
@@ -833,7 +842,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           flex: 1;
         }
         .tadabbur-utility-title {
-          font-size: 14px;
+          font-size: 14.5px;
           font-weight: 600;
           color: var(--hub-heading);
           line-height: 1.25;
@@ -842,8 +851,8 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           text-overflow: ellipsis;
         }
         .tadabbur-utility-sub {
-          font-size: 13px;
-          font-weight: 500;
+          font-size: 12.5px;
+          font-weight: 400;
           color: var(--hub-text-secondary);
           line-height: 1.35;
           white-space: normal;
@@ -854,13 +863,14 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           font-variant-numeric: tabular-nums;
         }
         .tadabbur-utility-live {
-          color: var(--hub-teal-text);
-          font-weight: 600;
+          color: var(--hub-text-primary);
+          font-weight: 500;
         }
 
-        @media (max-width: 820px) {
+        @media (max-width: 900px) {
           .tadabbur-utility-bar-v2 {
             grid-template-columns: 1fr;
+            gap: 0;
           }
         }
 
@@ -914,14 +924,6 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           </div>
 
           <div className="tadabbur-hub-header-end">
-            {onOpenIdentify ? (
-              <IdentifyTriggerButton
-                variant="hub"
-                testId="hub-identify-trigger"
-                onClick={onOpenIdentify}
-              />
-            ) : null}
-
             {hasSelectedLanguage ? (
               <button
                 type="button"
@@ -1151,31 +1153,40 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           ))}
         </section>
 
-        {/* Dedicated 2-Slot Tactile Utility Bar (Salah Tools + Halal Scanner) */}
+        {/* Unified 3-Tool Row (Sada + Salah Tools + Halal Scanner) — Open editorial, monochrome, zero boxes */}
         <section
-          aria-label={`${dict.salahTools} & ${dict.halalScanner}`}
+          aria-label={`Sada, ${dict.salahTools} & ${dict.halalScanner}`}
           data-testid="tadabbur-utility-bar"
           className="tadabbur-utility-bar-v2"
         >
+          {onOpenIdentify ? (
+            <button
+              type="button"
+              data-testid="hub-identify-trigger"
+              onClick={onOpenIdentify}
+              className="tadabbur-utility-tile"
+            >
+              <span className="tadabbur-utility-icon">
+                <SolarIcon name="soundwave" weight="LineDuotone" size={22} color="currentColor" aria-hidden />
+              </span>
+              <span className="tadabbur-utility-copy">
+                <span className="tadabbur-utility-title">Sada</span>
+                <span className="tadabbur-utility-sub">
+                  Find playing Quran, Naat, or Bayan
+                </span>
+              </span>
+              <SolarIcon name={isRtl ? 'chevron-left' : 'chevron-right'} weight="LineDuotone" size={16} color={t.textMuted} aria-hidden />
+            </button>
+          ) : null}
+
           <button
             type="button"
             data-testid="tadabbur-utility-salah"
             onClick={handleOpenSalahTools}
             className="tadabbur-utility-tile"
           >
-            <span
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 12,
-                background: 'rgba(16, 185, 129, 0.14)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <SolarIcon name="clock" weight="BoldDuotone" size={22} color="#34D399" />
+            <span className="tadabbur-utility-icon">
+              <SolarIcon name="clock" weight="LineDuotone" size={22} color="currentColor" aria-hidden />
             </span>
             <span className="tadabbur-utility-copy">
               <span className="tadabbur-utility-title">{dict.salahTools}</span>
@@ -1190,7 +1201,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
                 {salahSummary.text}
               </span>
             </span>
-            <SolarIcon name={isRtl ? 'chevron-left' : 'chevron-right'} weight="LineDuotone" size={16} color={t.textMuted} />
+            <SolarIcon name={isRtl ? 'chevron-left' : 'chevron-right'} weight="LineDuotone" size={16} color={t.textMuted} aria-hidden />
           </button>
 
           <button
@@ -1199,19 +1210,8 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             onClick={() => onNavigateRelative('/halal-scanner')}
             className="tadabbur-utility-tile"
           >
-            <span
-              style={{
-                width: 42,
-                height: 42,
-                borderRadius: 12,
-                background: 'rgba(217, 179, 98, 0.14)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <SolarIcon name="barcode" weight="BoldDuotone" size={22} color="#E6C37A" />
+            <span className="tadabbur-utility-icon">
+              <SolarIcon name="barcode" weight="LineDuotone" size={22} color="currentColor" aria-hidden />
             </span>
             <span className="tadabbur-utility-copy">
               <span className="tadabbur-utility-title">{dict.halalScanner}</span>
@@ -1219,7 +1219,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
                 {dict.halalScannerSubtitle}
               </span>
             </span>
-            <SolarIcon name={isRtl ? 'chevron-left' : 'chevron-right'} size={16} color={t.textMuted} aria-hidden />
+            <SolarIcon name={isRtl ? 'chevron-left' : 'chevron-right'} weight="LineDuotone" size={16} color={t.textMuted} aria-hidden />
           </button>
         </section>
       </div>

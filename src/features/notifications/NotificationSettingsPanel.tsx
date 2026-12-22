@@ -166,7 +166,7 @@ export const NotificationSettingsPanel: React.FC = () => {
         <div
           style={{
             fontSize: 12,
-            color: 'var(--tn-teal)',
+            color: 'var(--tn-ink-muted)',
             fontVariantNumeric: 'tabular-nums',
             paddingTop: 2,
           }}
@@ -190,7 +190,7 @@ export const NotificationSettingsPanel: React.FC = () => {
                 notificationEngine.openContextualPermissionPrompt('Enable quiet reminders for your daily Tadabbur reading.');
               }
             }}
-            style={{ accentColor: '#348888' }}
+            style={{ accentColor: 'var(--tn-accent)' }}
           />
         </label>
 
@@ -210,10 +210,8 @@ export const NotificationSettingsPanel: React.FC = () => {
 
         <div
           style={{
-            padding: '10px 12px',
-            borderRadius: 8,
-            border: '1px solid var(--tn-border)',
-            backgroundColor: 'var(--tn-canvas)',
+            padding: '10px 0 12px',
+            borderBottom: '1px solid var(--tn-border)',
           }}
         >
           <div dir="auto" style={{ fontSize: 12.5, fontWeight: 600 }}>{livePhrasePreview.title}</div>
@@ -249,7 +247,7 @@ export const NotificationSettingsPanel: React.FC = () => {
             type="checkbox"
             checked={prefs.jummah_kahf_enabled}
             onChange={(e) => notificationEngine.updatePrefs({ jummah_kahf_enabled: e.target.checked })}
-            style={{ accentColor: '#348888' }}
+            style={{ accentColor: 'var(--tn-accent)' }}
           />
         </label>
         <label className="tnotif-row" style={{ cursor: 'pointer' }}>
@@ -258,7 +256,7 @@ export const NotificationSettingsPanel: React.FC = () => {
             type="checkbox"
             checked={prefs.nightly_mulk_enabled}
             onChange={(e) => notificationEngine.updatePrefs({ nightly_mulk_enabled: e.target.checked })}
-            style={{ accentColor: '#348888' }}
+            style={{ accentColor: 'var(--tn-accent)' }}
           />
         </label>
         <label className="tnotif-row" style={{ cursor: 'pointer' }}>
@@ -267,7 +265,7 @@ export const NotificationSettingsPanel: React.FC = () => {
             type="checkbox"
             checked={prefs.drift_nudge_enabled}
             onChange={(e) => notificationEngine.updatePrefs({ drift_nudge_enabled: e.target.checked })}
-            style={{ accentColor: '#348888' }}
+            style={{ accentColor: 'var(--tn-accent)' }}
           />
         </label>
       </div>
@@ -281,7 +279,7 @@ export const NotificationSettingsPanel: React.FC = () => {
             type="checkbox"
             checked={prefs.creators_enabled}
             onChange={(e) => notificationEngine.updatePrefs({ creators_enabled: e.target.checked })}
-            style={{ accentColor: '#348888' }}
+            style={{ accentColor: 'var(--tn-accent)' }}
           />
         </label>
         <label className="tnotif-row" style={{ cursor: 'pointer' }}>
@@ -290,7 +288,7 @@ export const NotificationSettingsPanel: React.FC = () => {
             type="checkbox"
             checked={prefs.community_enabled}
             onChange={(e) => notificationEngine.updatePrefs({ community_enabled: e.target.checked })}
-            style={{ accentColor: '#348888' }}
+            style={{ accentColor: 'var(--tn-accent)' }}
           />
         </label>
         <div className="tnotif-row">

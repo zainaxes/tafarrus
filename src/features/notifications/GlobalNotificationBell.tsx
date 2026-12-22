@@ -9,7 +9,8 @@
 
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
-import { Bell, CheckCheck, Clock, SlidersHorizontal, X } from 'lucide-react';
+import { Bell, CheckCheck, Clock, X } from 'lucide-react';
+import { SolarIcon } from '../../components/icons/SolarIcons';
 import { notificationEngine } from './NotificationEngine';
 import { formatLocalTime } from './PrayerHijriEngine';
 import './notifications.css';
@@ -111,7 +112,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
               width: 7,
               height: 7,
               borderRadius: 999,
-              backgroundColor: '#348888',
+              backgroundColor: 'var(--taffarus-accent-primary, #121212)',
             }}
           />
         ) : null}
@@ -165,7 +166,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
                   display: 'flex',
                 }}
               >
-                <SlidersHorizontal size={15} />
+                <SolarIcon name="settings" weight="LineDuotone" size={16} color="currentColor" aria-hidden />
               </button>
               <button
                 type="button"
@@ -213,7 +214,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
           <div className="tnotif-scroll">
             {worldTab === 'ibadah' ? (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 6px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 18px 8px', borderBottom: '1px solid var(--tn-border)' }}>
                   <span style={{ fontSize: 11.5, color: 'var(--tn-ink-muted)' }}>
                     {snap.prefs.city} · {snap.prefs.calc_method} ({snap.prefs.madhab})
                   </span>
@@ -255,7 +256,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
                       >
                         {rem.body}
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 4 }}>
                         <button
                           type="button"
                           className="tnotif-btn"
@@ -357,7 +358,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
             <button
               type="button"
               className="tnotif-btn"
-              style={{ borderColor: '#348888', color: '#E5E5E7' }}
+              style={{ textDecoration: 'underline', textUnderlineOffset: '0.2em' }}
               onClick={() => void notificationEngine.requestOsPermissionExplicitly()}
             >
               Allow

@@ -535,14 +535,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   showToast(next ? 'Comfort View enabled' : 'Standard View restored');
                 }}
               >
-                <Ionicons name="reader-outline" size={18} color={comfortView ? '#348888' : ENCORE.textSecondary} />
+                <Ionicons name="reader-outline" size={18} color={comfortView ? ENCORE.textPrimary : ENCORE.textSecondary} />
                 <View style={styles.updateTextCol}>
                   <Text style={styles.rowTitle}>Comfort View</Text>
                   <Text style={styles.updateSubText}>
                     Larger Arabic &amp; Urdu type, spacious cards &amp; 56px targets
                   </Text>
                 </View>
-                <Text style={[styles.rowMeta, comfortView ? { color: '#348888' } : null]}>
+                <Text style={[styles.rowMeta, comfortView ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
                   {comfortView ? 'On' : 'Off'}
                 </Text>
               </TouchableOpacity>
@@ -562,14 +562,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   showToast(next ? 'Auto-pause on Adhan enabled' : 'Auto-pause on Adhan off');
                 }}
               >
-                <Ionicons name="volume-mute-outline" size={18} color={autoPauseAdhan ? '#348888' : ENCORE.textSecondary} />
+                <Ionicons name="volume-mute-outline" size={18} color={autoPauseAdhan ? ENCORE.textPrimary : ENCORE.textSecondary} />
                 <View style={styles.updateTextCol}>
                   <Text style={styles.rowTitle}>Auto-pause on Adhan</Text>
                   <Text style={styles.updateSubText}>
                     Smooth 6s fade-out when local Adhan begins
                   </Text>
                 </View>
-                <Text style={[styles.rowMeta, autoPauseAdhan ? { color: '#348888' } : null]}>
+                <Text style={[styles.rowMeta, autoPauseAdhan ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
                   {autoPauseAdhan ? 'On' : 'Off'}
                 </Text>
               </TouchableOpacity>
@@ -756,7 +756,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   );
 
   if (asPage) {
-    return settingsContent;
+    return (
+      <View style={styles.pageRoot}>
+        {settingsContent}
+      </View>
+    );
   }
 
   return (
@@ -810,19 +814,35 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     borderWidth: 0,
   },
+  pageRoot: {
+    flex: 1,
+    width: '100%',
+    minHeight: '100%',
+    backgroundColor: ENCORE.bgCanvas,
+    alignItems: 'stretch',
+  },
   cardPage: {
     backgroundColor: ENCORE.bgCanvas,
     flex: 1,
-    maxWidth: 720,
     width: '100%',
-    alignSelf: 'center',
+    maxWidth: '100%',
+    alignSelf: 'stretch',
+    borderRadius: 0,
+    borderWidth: 0,
   },
   headerRowPage: {
     backgroundColor: 'transparent',
-    borderBottomWidth: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: ENCORE.borderSubtle,
+    paddingHorizontal: 32,
+    paddingVertical: 20,
+    width: '100%',
   },
   scrollBodyPage: {
-    paddingBottom: 96,
+    paddingHorizontal: 32,
+    paddingTop: 12,
+    paddingBottom: 112,
+    width: '100%',
   },
   headerRow: {
     flexDirection: 'row',
@@ -880,18 +900,20 @@ const styles = StyleSheet.create({
   },
   statsRow: {
     flexDirection: 'row',
-    backgroundColor: ENCORE.bgCharcoal,
-    borderRadius: 8,
-    paddingVertical: 12,
-    marginBottom: 16,
+    backgroundColor: 'transparent',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: ENCORE.borderSubtle,
+    borderRadius: 0,
+    paddingVertical: 18,
+    marginBottom: 20,
   },
   statBox: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   statVal: {
     color: ENCORE.textPrimary,
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
     ...TABULAR_NUMS_STYLE,
@@ -902,25 +924,27 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   sectionLabel: {
-    color: ENCORE.textSecondary,
-    fontSize: 12,
+    color: ENCORE.textSubdued,
+    fontSize: 11.5,
     fontWeight: '600',
-    marginTop: 8,
-    marginBottom: 8,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    marginTop: 20,
+    marginBottom: 6,
   },
   group: {
-    backgroundColor: ENCORE.bgCharcoal,
-    borderRadius: 8,
-    overflow: 'hidden',
-    marginBottom: 12,
+    backgroundColor: 'transparent',
+    borderRadius: 0,
+    overflow: 'visible',
+    marginBottom: 8,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
+    gap: 14,
+    paddingVertical: 15,
+    paddingHorizontal: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: ENCORE.borderSubtle,
   },
   rowLast: {

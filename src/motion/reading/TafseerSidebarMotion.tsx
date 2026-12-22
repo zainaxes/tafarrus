@@ -178,6 +178,12 @@ export const TafseerSidebarMotion: React.FC<TafseerSidebarMotionProps> = ({
   }), [isWideDesktop]);
 
   const drawerStyle = useAnimatedStyle(() => {
+    if (isWideDesktop) {
+      return {
+        width: interpolate(progress.value, [0, 1], [0, drawerWidth], Extrapolation.CLAMP),
+        opacity: interpolate(progress.value, [0, 0.25, 1], [0, 1, 1], Extrapolation.CLAMP),
+      };
+    }
     if (reducedMotion) {
       return {
         opacity: interpolate(progress.value, [0, 1], [0, 1], Extrapolation.CLAMP),
@@ -195,29 +201,54 @@ export const TafseerSidebarMotion: React.FC<TafseerSidebarMotionProps> = ({
         },
       ],
     };
-  }, [drawerWidth, offscreenSign, reducedMotion]);
+  }, [drawerWidth, isWideDesktop, offscreenSign, reducedMotion]);
 
   if (!mounted) {
     return null;
   }
 
-  // Strictly positioned as an overlay drawer so the underlying Mushaf container
-  // experiences 0px width or line-wrap reflow on open/close.
+  // On wide desktop (>= 1024px), dock side-by-side inside the flex split layout
+  // so the Mushaf / Quran text is NEVER covered or overlapped by the Tafseer column.
+  if (isWideDesktop) {
+    return (
+      <Animated.View
+        style={[
+          styles.dockedColumn,
+          {
+            borderLeftWidth: effectiveRtl ? 0 : StyleSheet.hairlineWidth,
+            borderRightWidth: effectiveRtl ? StyleSheet.hairlineWidth : 0,
+          },
+          Platform.OS === 'web'
+            ? ({
+                backgroundColor: 'var(--paper-surface-elevated, var(--taffarus-bg-elevated, #FFFFFF))',
+                borderColor: 'var(--paper-highlight, var(--taffarus-border-subtle, rgba(0,0,0,0.12)))',
+              } as any)
+            : null,
+          style,
+          drawerStyle,
+        ]}
+      >
+        <View style={{ width: drawerWidth, height: '100%' }}>
+          {children}
+        </View>
+      </Animated.View>
+    );
+  }
+
+  // On mobile/tablet (< 1024px), slide over with an opaque surface and scrim.
   return (
     <View style={styles.overlayRoot} pointerEvents="box-none">
-      {!isWideDesktop ? (
-        <Animated.View
-          pointerEvents={visible ? 'auto' : 'none'}
-          style={[styles.scrim, scrimStyle]}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close Tafseer sidebar"
-            style={styles.scrimTap}
-            onPress={onClose}
-          />
-        </Animated.View>
-      ) : null}
+      <Animated.View
+        pointerEvents={visible ? 'auto' : 'none'}
+        style={[styles.scrim, scrimStyle]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close Tafseer sidebar"
+          style={styles.scrimTap}
+          onPress={onClose}
+        />
+      </Animated.View>
 
       <GestureDetector gesture={panGesture}>
         <Animated.View
@@ -227,9 +258,15 @@ export const TafseerSidebarMotion: React.FC<TafseerSidebarMotionProps> = ({
               width: drawerWidth,
               right: effectiveRtl ? undefined : 0,
               left: effectiveRtl ? 0 : undefined,
-              borderLeftWidth: effectiveRtl ? 0 : 1,
-              borderRightWidth: effectiveRtl ? 1 : 0,
+              borderLeftWidth: effectiveRtl ? 0 : StyleSheet.hairlineWidth,
+              borderRightWidth: effectiveRtl ? StyleSheet.hairlineWidth : 0,
             },
+            Platform.OS === 'web'
+              ? ({
+                  backgroundColor: 'var(--paper-surface-elevated, var(--taffarus-bg-elevated, #FFFFFF))',
+                  borderColor: 'var(--paper-highlight, var(--taffarus-border-subtle, rgba(0,0,0,0.12)))',
+                } as any)
+              : null,
             style,
             drawerStyle,
           ]}
@@ -242,6 +279,13 @@ export const TafseerSidebarMotion: React.FC<TafseerSidebarMotionProps> = ({
 };
 
 const styles = StyleSheet.create({
+  dockedColumn: {
+    flexShrink: 0,
+    height: '100%',
+    overflow: 'hidden',
+    backgroundColor: '#141416',
+    borderColor: '#242528',
+  },
   overlayRoot: {
     position: 'absolute',
     top: 0,

@@ -350,7 +350,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
 
           {/* Scrubber / Live Badge (GPU-only LivingScrubber) */}
           {isLive ? (
-            <LivingScrubber ratio={0} isLive color="#348888" />
+            <LivingScrubber ratio={0} isLive color={ENCORE.accentPrimary} />
           ) : (
             <div>
               <MostReplayedHeatmapBar
@@ -378,7 +378,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   ratio={displayRatio}
                   disabled={durationSec <= 0}
                   isRtl={isRtlText(track.title)}
-                  color="#348888"
+                  color={ENCORE.accentPrimary}
                   trackColor="#242528"
                   thumbColor="#E5E5E7"
                   accessibilityLabel="Seek audio"
@@ -895,7 +895,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
           isLive={isLive}
           disabled={durationSec <= 0}
           isRtl={isRtlText(track.title)}
-          color="#348888"
+          color={ENCORE.accentPrimary}
           trackColor="rgba(255,255,255,0.2)"
           thumbColor="#E5E5E7"
           onScrubChange={(r) => setScrubPreviewRatio(r)}

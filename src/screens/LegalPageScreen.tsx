@@ -79,7 +79,7 @@ const PAGE_DATA: Record<
   },
   privacy: {
     title: 'Privacy Policy — Taffarus',
-    updated: 'Effective / Last Updated: December 22, 2026 · Maintained By: Zain Ul Abidin (ZainAxes) — Layyah, Punjab, Pakistan',
+    updated: 'Effective / Last Updated: December 22, 2026 · ZainAxes',
     lead: 'Taffarus (taffarus.com) is a non-profit, non-commercial Islamic educational platform. Protecting user privacy is a core principle of the project. This Privacy Policy explains what data is processed, how third-party infrastructure supports the platform, and what choices you have.',
     sections: [
       {
@@ -161,14 +161,14 @@ const PAGE_DATA: Record<
   },
   terms: {
     title: 'Terms of Use — Taffarus',
-    updated: 'Effective / Last Updated: December 22, 2026 · Maintained By: Zain Ul Abidin (ZainAxes) — Layyah, Punjab, Pakistan',
+    updated: 'Effective / Last Updated: December 22, 2026 · ZainAxes',
     lead: 'By accessing or using Taffarus (taffarus.com), you agree to these Terms of Use. If you do not agree, please discontinue use of the platform.',
     sections: [
       {
         heading: '1. Eligibility, Mission & Non-Commercial Framework',
         body: [
           'You must be at least 13 years old to create an account or submit content on Taffarus.',
-          'Taffarus is an independent, non-profit, non-commercial Islamic educational project maintained by Zain Ul Abidin (ZainAxes) in Layyah, Punjab, Pakistan. Access is provided strictly for personal, educational, and non-commercial use. You may not commercially resell, exploit, or redistribute platform services without prior written consent.',
+          'Taffarus is an independent, non-profit, non-commercial Islamic educational project by ZainAxes. Access is provided strictly for personal, educational, and non-commercial use. You may not commercially resell, exploit, or redistribute platform services without prior written consent.',
         ],
       },
       {

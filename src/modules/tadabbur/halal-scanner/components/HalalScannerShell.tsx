@@ -496,19 +496,20 @@ const HALAL_SCANNER_STYLES = `
   width: 100%;
   min-height: 44px;
   padding: 12px 40px 12px 40px;
-  background: var(--hs-surface);
+  background: transparent;
   color: var(--hs-text);
-  border: 1px solid var(--hs-border);
-  border-radius: 12px;
+  border: none;
+  border-bottom: 1px solid var(--hs-border);
+  border-radius: 0;
   font-size: 14px;
   box-sizing: border-box;
-  transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
+  transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .hs-search-input:focus-visible {
   outline: none;
   border-color: var(--hs-accent);
-  box-shadow: 0 0 0 2px var(--hs-ring);
+  box-shadow: none;
 }
 
 .hs-search-clear {
@@ -543,34 +544,36 @@ const HALAL_SCANNER_STYLES = `
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--hs-surface);
+  min-height: 36px;
+  padding: 6px 0;
+  margin-inline-end: 16px;
+  border-radius: 0;
+  background: transparent;
   color: var(--hs-muted);
-  border: 1px solid var(--hs-border);
+  border: none;
+  border-bottom: 2px solid transparent;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
+  transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .hs-filter-pill:hover {
-  border-color: var(--hs-border-strong);
   color: var(--hs-text);
 }
 
 .hs-filter-pill.is-active {
-  color: var(--hs-on-accent);
-  border-color: var(--hs-accent);
-  background: var(--hs-accent);
+  color: var(--hs-text);
+  font-weight: 600;
+  border-bottom-color: var(--hs-accent);
+  background: transparent;
 }
 
 .hs-filter-count {
   font-size: 11px;
-  opacity: 0.85;
+  opacity: 0.72;
   font-variant-numeric: tabular-nums;
 }
 
@@ -578,16 +581,17 @@ const HALAL_SCANNER_STYLES = `
 .hs-guide-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
 }
 
 .hs-ecode-row,
 .hs-brand-card,
 .hs-guide-card {
-  background: var(--hs-surface);
-  border: 1px solid var(--hs-border);
-  border-radius: 12px;
-  overflow: hidden;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hs-border);
+  border-radius: 0;
+  overflow: visible;
 }
 
 .hs-ecode-trigger {
@@ -1236,11 +1240,12 @@ const HALAL_SCANNER_STYLES = `
 .hs-segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 4px;
-  background: var(--hs-surface);
-  border: 1px solid var(--hs-border);
-  border-radius: 12px;
+  gap: 16px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hs-border);
+  border-radius: 0;
 }
 
 .hs-seg-btn {
@@ -1248,21 +1253,24 @@ const HALAL_SCANNER_STYLES = `
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 42px;
   border: none;
-  border-radius: 8px;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--hs-muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), color 180ms cubic-bezier(0.2, 0, 0, 1);
+  transition: color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .hs-seg-btn.is-active {
-  background: var(--hs-bg);
+  background: transparent;
   color: var(--hs-text);
-  box-shadow: inset 0 0 0 1px var(--hs-border);
+  font-weight: 600;
+  border-bottom-color: var(--hs-accent);
+  box-shadow: none;
 }
 
 .hs-dot {
@@ -1287,16 +1295,21 @@ const HALAL_SCANNER_STYLES = `
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid var(--hs-border);
-  background: var(--hs-surface);
+  padding: 14px 0;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--hs-border);
+  background: transparent;
 }
 
-.hs-tone-halal { border-color: var(--hs-halal); background: var(--hs-halal-surface); color: var(--hs-halal); }
-.hs-tone-mashbooh { border-color: var(--hs-mashbooh); background: var(--hs-mashbooh-surface); color: var(--hs-mashbooh); }
-.hs-tone-haram { border-color: var(--hs-haram); background: var(--hs-haram-surface); color: var(--hs-haram); }
-.hs-tone-boycott { border-color: var(--hs-boycott); background: var(--hs-boycott-surface); color: var(--hs-boycott); }
+.hs-tone-halal,
+.hs-tone-mashbooh,
+.hs-tone-haram,
+.hs-tone-boycott {
+  border-color: var(--hs-border-strong);
+  background: transparent;
+  color: var(--hs-text);
+}
 .hs-tone-neutral { color: var(--hs-muted); }
 
 .hs-verdict-title {
@@ -1320,13 +1333,14 @@ const HALAL_SCANNER_STYLES = `
 .hs-flagged-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
 }
 
 .hs-flagged-card {
-  border: 1px solid var(--hs-border);
-  border-radius: 8px;
-  background: var(--hs-surface);
+  border: none;
+  border-bottom: 1px solid var(--hs-border);
+  border-radius: 0;
+  background: transparent;
 }
 
 .hs-flagged-trigger {
@@ -1362,10 +1376,11 @@ const HALAL_SCANNER_STYLES = `
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 12px 12px;
-  border-radius: 8px;
-  background: var(--hs-surface);
-  border: 1px solid var(--hs-border);
+  padding: 12px 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hs-border);
 }
 
 .hs-parent-label {
@@ -1539,7 +1554,7 @@ const HALAL_SCANNER_STYLES = `
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
 }
 
 .hs-history-row {
@@ -1548,10 +1563,11 @@ const HALAL_SCANNER_STYLES = `
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 12px;
-  border-radius: 8px;
-  background: var(--hs-surface);
-  border: 1px solid var(--hs-border);
+  padding: 14px 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hs-border);
   color: var(--hs-text);
   text-align: start;
   cursor: pointer;

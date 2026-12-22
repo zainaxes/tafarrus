@@ -180,7 +180,7 @@ body.clips-active-lock::-webkit-scrollbar {
 .clips-stall-bar-fill {
   height: 100%;
   width: 35%;
-  background-color: #348888;
+  background-color: var(--taffarus-accent-primary, #FFFFFF);
   animation: clipsStallIndeterminate 1.15s cubic-bezier(0.2, 0, 0, 1) infinite;
 }
 
@@ -252,7 +252,7 @@ body.clips-active-lock::-webkit-scrollbar {
   width: 7px;
   height: 7px;
   border-radius: 9999px;
-  background-color: #348888;
+  background-color: var(--taffarus-accent-primary, #FFFFFF);
   flex-shrink: 0;
 }
 

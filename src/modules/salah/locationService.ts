@@ -131,9 +131,30 @@ export function resolveCoordinatesOffline(
   };
 }
 
+function formatGeolocationError(err: GeolocationPositionError | null | undefined): string {
+  if (!err) return 'Unable to determine your location.';
+  if (err.code === 1) {
+    return 'Location permission denied. Allow location access in your browser or device settings, or pick your city manually.';
+  }
+  if (err.code === 2) {
+    return 'Location signal unavailable. Check GPS / network location services or select your city manually.';
+  }
+  if (err.code === 3) {
+    return 'GPS request timed out. Move near a window, retry, or select your city manually.';
+  }
+  return err.message || 'Unable to determine your location.';
+}
+
+function getBrowserPosition(options: PositionOptions): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, options);
+  });
+}
+
 /**
- * Detect user's location via GPS (enableHighAccuracy: false, timeout: 8000).
- * Never makes a network call; resolves city label 100% offline.
+ * Detect user's location via native Expo/Capacitor Location (when on mobile app)
+ * or 2-pass Web Geolocation (high-accuracy -> balanced fallback).
+ * Resolves city label 100% offline while preserving exact GPS coordinates.
  */
 export async function detectGpsSalahLocation(): Promise<{
   ok: boolean;
@@ -142,34 +163,87 @@ export async function detectGpsSalahLocation(): Promise<{
 }> {
   const fallback = loadCachedSalahLocation() ?? getDefaultSalahLocation();
 
+  // 1. Try native Expo Location on Android/iOS builds first
+  try {
+    const isNative =
+      typeof window !== 'undefined' &&
+      Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
+    if (isNative) {
+      const ExpoLocation = await import('expo-location');
+      const perm = await ExpoLocation.requestForegroundPermissionsAsync();
+      if (perm.status !== 'granted') {
+        return {
+          ok: false,
+          location: fallback,
+          error: 'Location permission denied. Enable location access in Android app settings or choose your city manually.',
+        };
+      }
+      const pos = await ExpoLocation.getCurrentPositionAsync({
+        accuracy: ExpoLocation.Accuracy.Balanced,
+      });
+      if (pos?.coords) {
+        const loc = resolveCoordinatesOffline(pos.coords.latitude, pos.coords.longitude);
+        saveCachedSalahLocation(loc);
+        return { ok: true, location: loc };
+      }
+    }
+  } catch {
+    // Fall through to browser geolocation
+  }
+
+  // 2. Web / Desktop / Fallback Geolocation with 2-pass reliability
+  if (typeof window !== 'undefined' && window.isSecureContext === false) {
+    return {
+      ok: false,
+      location: fallback,
+      error: 'GPS requires a secure HTTPS connection. Please pick your city manually.',
+    };
+  }
+
   if (typeof navigator !== 'undefined' && navigator.geolocation) {
-    return new Promise((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const loc = resolveCoordinatesOffline(pos.coords.latitude, pos.coords.longitude);
-          saveCachedSalahLocation(loc);
-          resolve({ ok: true, location: loc });
-        },
-        (err) => {
-          resolve({
-            ok: false,
-            location: fallback,
-            error: err?.message || 'Location permission denied',
-          });
-        },
-        {
-          enableHighAccuracy: false,
-          timeout: 8000,
+    try {
+      // First pass: balanced/fast lookup
+      const pos = await getBrowserPosition({
+        enableHighAccuracy: false,
+        timeout: 12000,
+        maximumAge: 60_000,
+      });
+      const loc = resolveCoordinatesOffline(pos.coords.latitude, pos.coords.longitude);
+      saveCachedSalahLocation(loc);
+      return { ok: true, location: loc };
+    } catch (firstErr) {
+      const geoErr = firstErr as GeolocationPositionError;
+      if (geoErr?.code === 1) {
+        return {
+          ok: false,
+          location: fallback,
+          error: formatGeolocationError(geoErr),
+        };
+      }
+      // Second pass: retry with high accuracy and longer timeout
+      try {
+        const pos = await getBrowserPosition({
+          enableHighAccuracy: true,
+          timeout: 15000,
           maximumAge: 300_000,
-        }
-      );
-    });
+        });
+        const loc = resolveCoordinatesOffline(pos.coords.latitude, pos.coords.longitude);
+        saveCachedSalahLocation(loc);
+        return { ok: true, location: loc };
+      } catch (secondErr) {
+        return {
+          ok: false,
+          location: fallback,
+          error: formatGeolocationError(secondErr as GeolocationPositionError),
+        };
+      }
+    }
   }
 
   return {
     ok: false,
     location: fallback,
-    error: 'GPS unavailable on this device',
+    error: 'GPS unavailable on this device. Please select your city manually.',
   };
 }
 

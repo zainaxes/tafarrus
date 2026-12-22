@@ -564,6 +564,24 @@ export function useIdentifyOrchestrator(
     ]
   );
 
+  const startCloudOnlyFallback = useCallback(
+    (sessionId: string) => {
+      if (activeSessionIdRef.current !== sessionId) return;
+      if (
+        stateRef.current === 'listening' ||
+        stateRef.current === 'narrowing' ||
+        stateRef.current === 'checking_catalog' ||
+        stateRef.current === 'cloud_boost'
+      ) {
+        return;
+      }
+      setDownloadProgress(null);
+      setError(null);
+      void beginAudioListening(sessionId);
+    },
+    [beginAudioListening]
+  );
+
   const ensureWorker = useCallback((): Worker => {
     if (workerRef.current) return workerRef.current;
 
@@ -627,29 +645,40 @@ export function useIdentifyOrchestrator(
       if (msg.type === 'ERROR') {
         if (msg.sessionId && msg.sessionId !== activeSessionIdRef.current) return;
         if (msg.code === 'cancelled') return;
+        // Seamless Tier 2 fallback: if the offline Tilawa worker/model cannot load
+        // (e.g. blocked CDN, offline first download, WASM unsupported), capture mic audio
+        // directly and identify via POST /api/identify/audio instead of crashing.
+        if (
+          (msg.code === 'model_load_failed' || msg.code === 'worker_unavailable') &&
+          activeSessionIdRef.current
+        ) {
+          startCloudOnlyFallback(activeSessionIdRef.current);
+          return;
+        }
         clearTimers();
         abortTier2Request();
         ringBufferRef.current.clear();
         void releaseMicImmediate();
         setError({
           code: msg.code,
-          message:
-            msg.code === 'model_load_failed'
-              ? 'Could not prepare the offline Quran recognizer. Check your internet connection for the one-time download and try again.'
-              : msg.message,
+          message: msg.message,
         });
         setState('error');
       }
     };
 
     worker.onerror = () => {
+      if (activeSessionIdRef.current) {
+        startCloudOnlyFallback(activeSessionIdRef.current);
+        return;
+      }
       clearTimers();
       abortTier2Request();
       ringBufferRef.current.clear();
       void releaseMicImmediate();
       setError({
         code: 'worker_unavailable',
-        message: 'The offline Quran recognizer worker could not start. Please reload and try again.',
+        message: 'The audio recognizer could not start. Please try again.',
       });
       setState('error');
     };
@@ -663,6 +692,7 @@ export function useIdentifyOrchestrator(
     finalizeUnmatchedOrAmbiguous,
     handleLockedCoordinates,
     releaseMicImmediate,
+    startCloudOnlyFallback,
   ]);
 
   const start = useCallback(async () => {
@@ -712,13 +742,9 @@ export function useIdentifyOrchestrator(
 
     try {
       ensureWorker();
-    } catch (err) {
-      setError({
-        code: 'worker_unavailable',
-        message:
-          err instanceof Error ? err.message : 'Web Workers are not available in this browser.',
-      });
-      setState('error');
+    } catch {
+      // Seamless fallback to direct microphone + Tier 2 cloud audio lookup
+      startCloudOnlyFallback(sessionId);
       return;
     }
 
@@ -738,7 +764,7 @@ export function useIdentifyOrchestrator(
         minRunnerUpMargin: MIN_RUNNER_UP_MARGIN,
       },
     });
-  }, [abortTier2Request, clearTimers, ensureWorker, postToWorker, releaseMicImmediate]);
+  }, [abortTier2Request, clearTimers, ensureWorker, postToWorker, releaseMicImmediate, startCloudOnlyFallback]);
 
   const stopListening = useCallback(async () => {
     const sessionId = activeSessionIdRef.current;

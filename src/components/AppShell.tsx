@@ -405,14 +405,18 @@ const AppShellInner: React.FC = () => {
 
   const openCompanionDrawer = useCallback(
     (tab?: 'salah' | 'tasbih' | 'hijri' | 'qibla') => {
-      const nextTab: 'salah' | 'tasbih' | 'hijri' =
-        tab === 'tasbih' || tab === 'hijri' ? tab : 'salah';
-      setCompanionSalahSection(tab === 'qibla' ? 'qibla' : 'times');
-      setCompanionTab(nextTab);
-      setCompanionDrawerOpen(true);
-      syncCompanionUrl(true, nextTab, !companionDrawerOpen);
+      const target =
+        tab === 'qibla'
+          ? '/tools/qibla'
+          : tab === 'tasbih'
+          ? '/tools/tasbih'
+          : tab === 'hijri'
+          ? '/tools/hijri'
+          : '/tools/salah';
+      setCompanionDrawerOpen(false);
+      router.navigate(target);
     },
-    [companionDrawerOpen, syncCompanionUrl]
+    [router]
   );
 
   const closeCompanionDrawer = useCallback(() => {
@@ -432,9 +436,16 @@ const AppShellInner: React.FC = () => {
       const params = new URLSearchParams(window.location.search);
       if (params.get('tool') === 'salah') {
         const rawTab = params.get('tab');
-        setCompanionSalahSection(rawTab === 'qibla' ? 'qibla' : 'times');
-        setCompanionTab(rawTab === 'tasbih' || rawTab === 'hijri' ? rawTab : 'salah');
-        setCompanionDrawerOpen(true);
+        const target =
+          rawTab === 'qibla'
+            ? '/tools/qibla'
+            : rawTab === 'tasbih'
+            ? '/tools/tasbih'
+            : rawTab === 'hijri'
+            ? '/tools/hijri'
+            : '/tools/salah';
+        setCompanionDrawerOpen(false);
+        router.replace(target);
       } else {
         setCompanionDrawerOpen(false);
       }

@@ -40,6 +40,9 @@ const WORKER_API_PREFIXES = [
   '/api/r2-manifest',
   '/api/lyrics',
   '/api/health',
+  '/api/identify',
+  '/api/tadabbur',
+  '/api/catalog',
 ];
 
 const HOP_BY_HOP_REQUEST_HEADERS = new Set([

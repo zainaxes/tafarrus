@@ -2154,9 +2154,9 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         />
       }
     >
-      {/* Smooth Vertically Scrollable Multi-Ayah Mushaf / Study Lane + Zero-Reflow Overlay Tafseer Sidebar */}
+      {/* Smooth Vertically Scrollable Multi-Ayah Mushaf / Study Lane + Side-by-Side Tafseer Column */}
       <div className="tquran-body-split">
-        <ReaderDepthReveal>
+        <ReaderDepthReveal style={{ flex: 1, minWidth: 0, height: '100%' }}>
           <div
             ref={(el) => {
               mushafScrollLaneRef.current = el;
@@ -2174,6 +2174,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               width: '100%',
               height: '100%',
               flex: 1,
+              minWidth: 0,
               minHeight: 0,
               overflowY: 'auto',
               overflowX: 'hidden',
@@ -2197,15 +2198,15 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               data-testid="quran-synced-tafseer-sidebar"
               aria-label="Synced Tafseer"
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: 10 }}>
-                <span style={{ fontSize: 13, fontWeight: 600 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--paper-highlight)', paddingBottom: 10 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--paper-ink)' }}>
                   Tafseer · {pack.name_en} {surahNum}:{activeNumber}
                 </span>
                 <button
                   type="button"
                   aria-label="Close Tafseer panel"
                   onClick={() => toggleTafseer()}
-                  style={{ border: 'none', background: 'transparent', color: '#8E9696', fontSize: 18, cursor: 'pointer', lineHeight: 1 }}
+                  style={{ border: 'none', background: 'transparent', color: 'var(--paper-ink-muted)', fontSize: 18, cursor: 'pointer', lineHeight: 1 }}
                 >
                   ×
                 </button>
@@ -2214,13 +2215,13 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 const targetAyah = pack.ayahs.find((a) => a.ayah === activeNumber);
                 const block = targetAyah ? getAyahTafseer(targetAyah) : null;
                 if (editions.loadingCommentary) {
-                  return <div style={{ fontSize: 13, color: '#8E9696' }}>{dict.loading}</div>;
+                  return <div style={{ fontSize: 13, color: 'var(--paper-ink-muted)' }}>{dict.loading}</div>;
                 }
                 if (!block?.text) {
-                  return <div style={{ fontSize: 13, color: '#8E9696' }}>{dict.tafseerUnavailable}</div>;
+                  return <div style={{ fontSize: 13, color: 'var(--paper-ink-muted)' }}>{dict.tafseerUnavailable}</div>;
                 }
                 return (
-                  <div dir="auto" style={{ fontSize: 13.5, lineHeight: 1.95, whiteSpace: 'pre-line' }}>
+                  <div dir="auto" style={{ fontSize: 13.5, lineHeight: 1.95, whiteSpace: 'pre-line', color: 'var(--paper-ink)' }}>
                     {sanitizeTafseerDisplayText(block.text)}
                   </div>
                 );

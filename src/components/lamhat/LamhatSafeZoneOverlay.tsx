@@ -640,7 +640,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
             <Ionicons
               name={isLiked ? 'heart' : 'heart-outline'}
               size={external ? 25 : 26}
-              color={isLiked ? '#348888' : iconColor}
+              color={isLiked ? LAWAIH_TOKENS.accentPrimary : iconColor}
               aria-hidden={true}
             />
             {likeCount > 0 ? (
@@ -686,7 +686,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               justifyContent: 'center',
             }}
           >
-            <Ionicons name="paper-plane-outline" size={external ? 23 : 24} color={iconColor} aria-hidden={true} />
+            <Ionicons name="share-social-outline" size={external ? 23 : 24} color={iconColor} aria-hidden={true} />
           </TactilePressable>
 
           <TactilePressable

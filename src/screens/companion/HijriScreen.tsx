@@ -175,7 +175,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
             accessibilityLabel="Go back"
             accessibilityRole="button"
           >
-            <SolarIcon name="arrow-left" weight="LineDuotone" size={18} color="#FFFFFF" />
+            <SolarIcon name="arrow-left" weight="LineDuotone" size={20} color={ENCORE.textPrimary} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>{todayHijri.formatted}</Text>
@@ -191,9 +191,9 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
               name="tuning"
               weight="LineDuotone"
               size={14}
-              color={showOffsetPicker ? '#34D399' : '#E5E5E5'}
+              color={showOffsetPicker ? ENCORE.textHeading : ENCORE.textSecondary}
             />
-            <Text style={[styles.adjustText, showOffsetPicker && { color: '#34D399' }]}>
+            <Text style={[styles.adjustText, showOffsetPicker && { color: ENCORE.textHeading }]}>
               Adjust {offsetDays > 0 ? `+${offsetDays}` : offsetDays === 0 ? '±0' : offsetDays}d
             </Text>
           </TouchableOpacity>
@@ -217,7 +217,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
                   <Text
                     style={[
                       styles.stepText,
-                      offsetDays === off && { color: '#062016', fontWeight: '700' },
+                      offsetDays === off && { color: ENCORE.accentOnPrimary, fontWeight: '700' },
                     ]}
                   >
                     {off > 0 ? `+${off}` : off}
@@ -237,7 +237,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
               accessibilityLabel="Previous Hijri month"
               accessibilityRole="button"
             >
-              <SolarIcon name="chevron-left" weight="LineDuotone" size={18} color="#FFFFFF" />
+              <SolarIcon name="chevron-left" weight="LineDuotone" size={18} color={ENCORE.textPrimary} />
             </TouchableOpacity>
             <Text style={styles.monthNavTitle}>
               {grid.monthName} {grid.year} AH
@@ -248,7 +248,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
               accessibilityLabel="Next Hijri month"
               accessibilityRole="button"
             >
-              <SolarIcon name="chevron-right" weight="LineDuotone" size={18} color="#FFFFFF" />
+              <SolarIcon name="chevron-right" weight="LineDuotone" size={18} color={ENCORE.textPrimary} />
             </TouchableOpacity>
           </View>
           {monthOffset !== 0 ? (
@@ -269,7 +269,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
             {WEEKDAYS.map((w) => (
               <Text
                 key={w}
-                style={[styles.weekLabel, w === 'Fri' && { color: '#34D399' }]}
+                style={[styles.weekLabel, w === 'Fri' && { color: ENCORE.textHeading, fontWeight: '700' }]}
               >
                 {w}
               </Text>
@@ -298,9 +298,9 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
                   <Text
                     style={[
                       styles.dayNum,
-                      cell.isFriday && !isSelected && { color: '#E5E5E5', fontWeight: '700' },
-                      cell.isToday && !isSelected && { color: '#34D399', fontWeight: '700' },
-                      isSelected && { color: '#062016', fontWeight: '700' },
+                      cell.isFriday && !isSelected && { color: ENCORE.textHeading, fontWeight: '700' },
+                      cell.isToday && !isSelected && { color: ENCORE.textHeading, fontWeight: '700' },
+                      isSelected && { color: ENCORE.accentOnPrimary, fontWeight: '700' },
                     ]}
                   >
                     {cell.hijriDay}
@@ -309,8 +309,8 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
                     <View
                       style={[
                         styles.goldDot,
-                        cell.isToday && { backgroundColor: '#34D399' },
-                        isSelected && { backgroundColor: '#062016' },
+                        cell.isToday && { backgroundColor: ENCORE.accentPrimary },
+                        isSelected && { backgroundColor: ENCORE.accentOnPrimary },
                       ]}
                     />
                   ) : (
@@ -439,93 +439,91 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#111111',
+    width: '100%',
+    backgroundColor: ENCORE.bgCanvas,
     ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   content: {
+    width: '100%',
+    maxWidth: 880,
+    alignSelf: 'center',
     paddingBottom: 130,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    gap: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: ENCORE.borderSubtle,
     ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   backBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 9999,
-    backgroundColor: '#1A1A1A',
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: ENCORE.textHeading,
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   headerSub: {
-    color: '#A7A7A7',
+    color: ENCORE.textSecondary,
     fontSize: 12,
     marginTop: 2,
   },
   adjustTrigger: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#1F1F1F',
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: 9999,
+    gap: 6,
+    paddingHorizontal: 4,
+    paddingVertical: 6,
   },
   adjustTriggerActive: {
-    backgroundColor: 'rgba(52, 211, 153, 0.14)',
+    borderBottomWidth: 1.5,
+    borderBottomColor: ENCORE.accentPrimary,
   },
   adjustText: {
-    color: '#E5E5E5',
-    fontSize: 11,
+    color: ENCORE.textSecondary,
+    fontSize: 12.5,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
   offsetPopover: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: '#1A1A1A',
+    marginHorizontal: 20,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: ENCORE.borderSubtle,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: 12,
     ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   offsetLabel: {
-    color: '#A7A7A7',
-    fontSize: 12,
+    color: ENCORE.textSecondary,
+    fontSize: 12.5,
     fontWeight: '500',
   },
   stepper: {
     flexDirection: 'row',
-    backgroundColor: '#111111',
-    borderRadius: 9999,
-    padding: 3,
-    gap: 2,
+    gap: 4,
     ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   stepBtn: {
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 9999,
   },
   stepBtnActive: {
-    backgroundColor: '#34D399',
+    backgroundColor: ENCORE.accentPrimary,
   },
   stepText: {
-    color: '#A7A7A7',
-    fontSize: 12,
+    color: ENCORE.textSecondary,
+    fontSize: 12.5,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
@@ -533,55 +531,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginHorizontal: 16,
-    marginBottom: 12,
+    marginHorizontal: 20,
+    paddingTop: 18,
+    paddingBottom: 14,
     ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   monthNavBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 9999,
-    backgroundColor: '#1F1F1F',
+    width: 34,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
   },
   monthNavTitle: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  todayBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 9999,
-    backgroundColor: '#1F1F1F',
-  },
-  todayBtnText: {
-    color: '#FFFFFF',
-    fontSize: 12,
+    color: ENCORE.textHeading,
+    fontSize: 16,
     fontWeight: '600',
   },
+  todayBtn: {
+    paddingHorizontal: 4,
+    paddingVertical: 6,
+  },
+  todayBtnText: {
+    color: ENCORE.textHeading,
+    fontSize: 13,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
+  },
   calendarCard: {
-    backgroundColor: '#1A1A1A',
-    marginHorizontal: 16,
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 18,
+    backgroundColor: 'transparent',
+    marginHorizontal: 20,
+    paddingBottom: 18,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: ENCORE.borderSubtle,
+    marginBottom: 20,
     ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   weekRow: {
     flexDirection: 'row',
-    marginBottom: 10,
+    marginBottom: 12,
     ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
   weekLabel: {
     width: '14.28%',
     textAlign: 'center',
-    color: '#8E8E8E',
+    color: ENCORE.textSubdued,
     fontSize: 11,
     fontWeight: '600',
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.5,
   },
   daysGrid: {
     flexDirection: 'row',
@@ -590,39 +587,41 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     width: '14.28%',
-    aspectRatio: 1,
+    aspectRatio: 1.05,
+    maxHeight: 62,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: 9999,
     gap: 3,
   },
   dayToday: {
-    backgroundColor: 'rgba(52, 211, 153, 0.14)',
+    borderWidth: 1,
+    borderColor: ENCORE.borderStrong,
   },
   daySelected: {
-    backgroundColor: '#34D399',
+    backgroundColor: ENCORE.accentPrimary,
   },
   dayNum: {
-    color: '#D4D4D4',
-    fontSize: 14,
-    fontWeight: '600',
+    color: ENCORE.textPrimary,
+    fontSize: 14.5,
+    fontWeight: '500',
     fontVariant: ['tabular-nums'],
   },
   goldDot: {
     width: 4,
     height: 4,
     borderRadius: 9999,
-    backgroundColor: '#E6C37A',
+    backgroundColor: ENCORE.textSubdued,
   },
   dotSpacer: {
     width: 4,
     height: 4,
   },
   occasionSection: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
   },
   occTitle: {
-    color: ENCORE.textPrimary,
+    color: ENCORE.textHeading,
     fontSize: 18,
     fontWeight: '600',
     marginBottom: 4,

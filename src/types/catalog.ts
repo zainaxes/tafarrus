@@ -293,12 +293,21 @@ export interface CustomPlaylist {
   updatedAt?: number;
 }
 
+export interface CustomTasbihItem {
+  label: string;
+  arabic?: string;
+}
+
 export interface TasbihState {
   zikr: string;
   count: number;
   target: number;
   dailyTotal: number;
   dailyDate: string;
+  /** Persisted count per dhikr label so switching never resets previous progress. */
+  countsByZikr?: Record<string, number>;
+  /** User-added custom tasbih/wazifa items saved permanently. */
+  customAzkar?: CustomTasbihItem[];
 }
 
 export type PrayerCalculationMethod =

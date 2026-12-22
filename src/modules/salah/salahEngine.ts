@@ -396,6 +396,47 @@ export function computeTahajjudStart(maghrib: Date, nextFajr: Date): Date {
 }
 
 /**
+ * Exact Kaaba coordinates used in verified Sunni / Dawat-e-Islami astronomical Qibla calculations.
+ */
+export const KAABA_LAT_DEG = 21.422487;
+export const KAABA_LNG_DEG = 39.826206;
+
+/**
+ * Great-circle spherical trigonometry Qibla azimuth (clockwise degrees from True North, 0..360).
+ * Formula: q = atan2( sin(Δλ), cos(φ)·tan(φ_k) − sin(φ)·cos(Δλ) )
+ * Matches verified Dawat-e-Islami / spherical geodetic Qibla direction tables.
+ */
+export function computeQiblaBearing(latitude: number, longitude: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const toDeg = (rad: number) => (rad * 180) / Math.PI;
+  const phi = toRad(latitude);
+  const phiK = toRad(KAABA_LAT_DEG);
+  const dLambda = toRad(KAABA_LNG_DEG - longitude);
+  const y = Math.sin(dLambda);
+  const x = Math.cos(phi) * Math.tan(phiK) - Math.sin(phi) * Math.cos(dLambda);
+  if (y === 0 && x === 0) return 0;
+  const deg = toDeg(Math.atan2(y, x));
+  return (deg + 360) % 360;
+}
+
+/**
+ * Great-circle Haversine distance from user coordinates to the Kaaba in kilometers.
+ */
+export function computeDistanceToKaabaKm(latitude: number, longitude: number): number {
+  const R = 6371.0088;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(KAABA_LAT_DEG - latitude);
+  const dLng = toRad(KAABA_LNG_DEG - longitude);
+  const lat1 = toRad(latitude);
+  const lat2 = toRad(KAABA_LAT_DEG);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c);
+}
+
+/**
  * Compute complete deterministic daily schedule (5 Fard + 3 Makruh + 3 Nawafil + Qibla)
  * for a given local date. 100% offline, zero network calls.
  */
@@ -467,7 +508,7 @@ export function computeDailySalahSchedule(
       chasht: { start: chashtStart, end: chashtEnd, anchor: chashtAnchor },
       tahajjud: { start: tahajjudStart, end: nextFajr, anchor: tahajjudStart },
     },
-    qiblaBearing: Qibla(coords),
+    qiblaBearing: computeQiblaBearing(config.latitude, config.longitude) || Qibla(coords),
   };
 }
 

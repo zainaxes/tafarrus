@@ -369,7 +369,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   height: '100%',
                   transform: `scaleX(${isLive ? 1 : Math.max(0, Math.min(1, progressRatio))})`,
                   transformOrigin: isRtlText(track.title) ? 'right center' : 'left center',
-                  backgroundColor: '#348888',
+                  backgroundColor: ENCORE.accentPrimary,
                   willChange: 'transform',
                 }}
               />
@@ -428,7 +428,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   ? 'playing'
                   : 'paused'
               }
-              color="#348888"
+              color={ENCORE.accentPrimary}
               size={14}
             />
 
@@ -693,7 +693,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             >
               <span>{opt.label}</span>
               {isSelected ? (
-                <Ionicons name="checkmark" size={14} color="#348888" aria-hidden={true} />
+                <Ionicons name="checkmark" size={14} color={ENCORE.accentPrimary} aria-hidden={true} />
               ) : null}
             </button>
           );
@@ -1335,7 +1335,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     width: '100%',
                     transform: `scaleX(${isLive ? 1 : Math.max(0, Math.min(1, progressRatio))})`,
                     transformOrigin: effectiveRtl ? 'right center' : 'left center',
-                    backgroundColor: '#348888',
+                    backgroundColor: ENCORE.accentPrimary,
                     willChange: 'transform',
                     transition: `background-color ${TAFFARUS_MOTION.duration.micro}ms ${TAFFARUS_MOTION.css.tactile}`,
                   }}
@@ -1445,7 +1445,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               width: 30,
               height: 30,
               borderRadius: '50%',
-              color: isSavedToVault ? '#348888' : LAWAIH_TOKENS.textSubdued,
+              color: isSavedToVault ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
               opacity: track ? 1 : 0.4,
               display: 'flex',
               alignItems: 'center',
@@ -1541,7 +1541,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 borderRadius: 9999,
                 border: 'none',
                 backgroundColor: hasActiveSleep ? LAWAIH_TOKENS.bgElevated : 'transparent',
-                color: hasActiveSleep ? '#348888' : LAWAIH_TOKENS.textSubdued,
+                color: hasActiveSleep ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
                 opacity: track ? 1 : 0.4,
                 display: 'inline-flex',
                 alignItems: 'center',

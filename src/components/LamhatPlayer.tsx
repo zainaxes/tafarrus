@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Z_INDEX, slugifyLabel } from '../constants/encoreTheme';
+import { ENCORE, Z_INDEX, slugifyLabel } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
 import { vaultStore } from '../features/vault/VaultStore';
 import { audioPhysics } from '../services/audioPhysics';
@@ -2216,7 +2216,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             activeIndex={feedTab === 'following' ? 0 : 1}
             layouts={tabLayouts}
             variant="underline"
-            color="#348888"
+            color={ENCORE.accentPrimary}
             style={{ bottom: 2 }}
           />
         </nav>
@@ -2260,7 +2260,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   width: 6,
                   height: 6,
                   borderRadius: 9999,
-                  backgroundColor: '#348888',
+                  backgroundColor: 'var(--taffarus-accent-primary, #FFFFFF)',
                 }}
               />
             ) : null}

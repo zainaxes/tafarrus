@@ -166,7 +166,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
       <section className="living-home-hero" data-window="post_fajr" data-testid="living-home-hero" aria-label="Morning Tadabbur">
         <button type="button" className="living-home-card" onClick={() => onNavigate(quranLink)}>
           <div className="living-home-card-kicker">
-            <SolarIcon name="sun" size={13} color="#348888" aria-hidden />
+            <SolarIcon name="sun" size={13} color="currentColor" aria-hidden />
             <span>After Fajr</span>
           </div>
           <div className="living-home-card-title" dir="auto">
@@ -178,7 +178,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
         </button>
         <button type="button" className="living-home-card" onClick={() => onNavigate('/tadabbur/ibadah?tab=morning')}>
           <div className="living-home-card-kicker">
-            <SolarIcon name="sun" size={13} color="#348888" aria-hidden />
+            <SolarIcon name="sun" size={13} color="currentColor" aria-hidden />
             <span>Daily Remembrance</span>
           </div>
           <div className="living-home-card-title">Morning Azkar</div>
@@ -195,9 +195,9 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
         <button type="button" className="living-home-card" onClick={() => onNavigate(kahfLink)}>
           <div className="living-home-card-kicker">
             {kahfDone ? (
-              <SolarIcon name="check-circle" size={13} color="#348888" aria-hidden />
+              <SolarIcon name="check-circle" size={13} color="currentColor" aria-hidden />
             ) : (
-              <SolarIcon name="book" size={13} color="#348888" aria-hidden />
+              <SolarIcon name="book" size={13} color="currentColor" aria-hidden />
             )}
             <span>Jummah · Surah Al-Kahf</span>
           </div>
@@ -216,11 +216,11 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
         <div className="living-home-compact-stack">
           <button type="button" className="living-home-mini-pill" onClick={() => onNavigate('/social-corner')}>
             <span>Jummah Poster</span>
-            <SolarIcon name="chevron-right" size={14} color="#8E9696" aria-hidden />
+            <SolarIcon name="chevron-right" size={14} color="currentColor" aria-hidden />
           </button>
           <button type="button" className="living-home-mini-pill" onClick={() => onNavigate('/tadabbur/ibadah?tab=durood')}>
             <span>Durood &amp; Salawat</span>
-            <SolarIcon name="chevron-right" size={14} color="#8E9696" aria-hidden />
+            <SolarIcon name="chevron-right" size={14} color="currentColor" aria-hidden />
           </button>
         </div>
       </section>
@@ -232,7 +232,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
       <section className="living-home-hero" data-window="late_night" data-testid="living-home-hero" aria-label="Night Reflection">
         <button type="button" className="living-home-card" onClick={() => onNavigate('/tadabbur/quran/67?ayah=1')}>
           <div className="living-home-card-kicker">
-            <SolarIcon name="moon" size={13} color="#348888" aria-hidden />
+            <SolarIcon name="moon" size={13} color="currentColor" aria-hidden />
             <span>Before Sleep</span>
           </div>
           <div className="living-home-card-title">Surah Al-Mulk</div>
@@ -241,11 +241,11 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
         <div className="living-home-compact-stack">
           <button type="button" className="living-home-mini-pill" onClick={() => onNavigate('/tadabbur/ibadah?tab=sleeping')}>
             <span>Sleeping Duas</span>
-            <SolarIcon name="chevron-right" size={14} color="#8E9696" aria-hidden />
+            <SolarIcon name="chevron-right" size={14} color="currentColor" aria-hidden />
           </button>
           <button type="button" className="living-home-mini-pill" onClick={handleQuickSleepTimer}>
             <span>Sleep Timer · 30m</span>
-            <SolarIcon name="moon" size={13} color="#348888" aria-hidden />
+            <SolarIcon name="moon" size={13} color="currentColor" aria-hidden />
           </button>
         </div>
       </section>
@@ -261,7 +261,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
         onClick={() => onNavigate(lastAudio?.deepLink || '/quran')}
       >
         <div className="living-home-card-kicker">
-          <SolarIcon name="headphones" size={13} color="#348888" aria-hidden />
+          <SolarIcon name="headphones" size={13} color="currentColor" aria-hidden />
           <span>Recitations</span>
         </div>
         <div className="living-home-card-title" dir="auto">
@@ -284,7 +284,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
         }
       >
         <div className="living-home-card-kicker">
-          <SolarIcon name="book" size={13} color="#348888" aria-hidden />
+          <SolarIcon name="book" size={13} color="currentColor" aria-hidden />
           <span>Mushaf</span>
         </div>
         <div className="living-home-card-title" dir="auto">
@@ -301,7 +301,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
         onClick={() => onNavigate(lastBook?.snapshot.deep_link || '/books')}
       >
         <div className="living-home-card-kicker">
-          <SolarIcon name="book-bookmark" size={13} color="#348888" aria-hidden />
+          <SolarIcon name="book-bookmark" size={13} color="currentColor" aria-hidden />
           <span>Library</span>
         </div>
         <div className="living-home-card-title" dir="auto">

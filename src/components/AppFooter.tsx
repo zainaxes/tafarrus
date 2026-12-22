@@ -163,7 +163,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate: _onNavigate })
 
       <div className="taffarus-footer-bottom">
         <span>© 2026 Taffarus</span>
-        <span>Maintained by Zain Ul Abidin (ZainAxes)</span>
+        <span>ZainAxes</span>
       </div>
     </footer>
   );

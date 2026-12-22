@@ -1,13 +1,15 @@
-/* Living Prayer-Cycle Home Strip — Strictly monochrome matte, zero CLS */
+/* Living Prayer-Cycle Home Strip — Open flat monochrome hairline rows, zero boxes */
 
 .living-home-hero {
-  min-height: 68px;
+  min-height: 60px;
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 10px;
+  gap: 0 28px;
   width: 100%;
   box-sizing: border-box;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
+  border-top: 1px solid var(--taffarus-border-subtle, rgba(255, 255, 255, 0.1));
+  border-bottom: 1px solid var(--taffarus-border-subtle, rgba(255, 255, 255, 0.1));
 }
 
 .living-home-hero[data-window="daytime"] {
@@ -20,33 +22,28 @@
   justify-content: center;
   gap: 3px;
   min-height: 64px;
-  padding: 11px 14px;
-  border-radius: 8px;
-  background-color: #141416;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #E5E5E7;
+  padding: 14px 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  color: var(--taffarus-text-primary, #FFFFFF);
   text-align: start;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: opacity 140ms ease;
   box-sizing: border-box;
   min-width: 0;
 }
 
 .living-home-card:hover {
-  background-color: #1C1D20;
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-.living-home-hero[data-window="late_night"] .living-home-card {
-  background-color: #101113;
-  border-color: rgba(255, 255, 255, 0.05);
+  opacity: 0.72;
 }
 
 .living-home-card-kicker {
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: #8E9696;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--taffarus-text-subdued, #B3B3B3);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -55,7 +52,7 @@
 .living-home-card-title {
   font-size: 15px;
   font-weight: 600;
-  color: #E5E5E7;
+  color: var(--taffarus-text-heading, #FFFFFF);
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -63,8 +60,8 @@
 }
 
 .living-home-card-sub {
-  font-size: 12px;
-  color: #8E9696;
+  font-size: 12.5px;
+  color: var(--taffarus-text-secondary, #B3B3B3);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
@@ -73,93 +70,73 @@
 
 .living-home-progress-track {
   width: 100%;
-  height: 3px;
-  border-radius: 9999px;
-  background-color: rgba(255, 255, 255, 0.08);
+  height: 2px;
+  background-color: var(--taffarus-border-subtle, rgba(255, 255, 255, 0.12));
   overflow: hidden;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .living-home-progress-fill {
   height: 100%;
-  border-radius: 9999px;
-  background-color: #348888;
+  background-color: var(--taffarus-accent-primary, #FFFFFF);
 }
 
 .living-home-compact-stack {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: center;
+  gap: 0;
   min-width: 0;
 }
 
 .living-home-mini-pill {
   flex: 1;
-  min-height: 38px;
+  min-height: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 14px;
-  border-radius: 10px;
-  background-color: #141416;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #E5E5E7;
-  font-size: 13px;
+  padding: 6px 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--taffarus-border-subtle, rgba(255, 255, 255, 0.08));
+  color: var(--taffarus-text-primary, #FFFFFF);
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 140ms ease;
+  transition: opacity 140ms ease;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.living-home-mini-pill:hover {
-  background-color: #1C1D20;
+.living-home-mini-pill:last-child {
+  border-bottom: none;
 }
 
-.living-home-hero[data-window="late_night"] .living-home-mini-pill {
-  background-color: #101113;
-  border-color: rgba(255, 255, 255, 0.05);
+.living-home-mini-pill:hover {
+  opacity: 0.72;
 }
 
 @media (max-width: 720px) {
   .living-home-hero,
   .living-home-hero[data-window="daytime"] {
     grid-template-columns: 1fr;
+    gap: 0;
     min-height: 0;
+  }
+
+  .living-home-card {
+    border-bottom: 1px solid var(--taffarus-border-subtle, rgba(255, 255, 255, 0.08));
   }
 
   .living-home-compact-stack {
     flex-direction: row;
+    gap: 20px;
   }
-}
 
-[data-theme="light"] .living-home-card,
-[data-theme="light"] .living-home-mini-pill,
-[data-theme="light"] .living-home-hero[data-window="late_night"] .living-home-card,
-[data-theme="light"] .living-home-hero[data-window="late_night"] .living-home-mini-pill {
-  background-color: var(--taffarus-bg-surface, #EBEBEB);
-  border-color: rgba(10, 11, 12, 0.12);
-  color: #0A0B0C;
-}
-
-[data-theme="light"] .living-home-card:hover,
-[data-theme="light"] .living-home-mini-pill:hover,
-[data-theme="light"] .living-home-hero[data-window="late_night"] .living-home-card:hover,
-[data-theme="light"] .living-home-hero[data-window="late_night"] .living-home-mini-pill:hover {
-  background-color: var(--taffarus-bg-surface-hover, #E0E0E0);
-}
-
-[data-theme="light"] .living-home-card-title {
-  color: #0A0B0C;
-}
-
-[data-theme="light"] .living-home-card-kicker,
-[data-theme="light"] .living-home-card-sub {
-  color: #525866;
-}
-
-[data-theme="light"] .living-home-progress-track {
-  background-color: rgba(10, 11, 12, 0.1);
+  .living-home-mini-pill {
+    border-bottom: none;
+  }
 }

@@ -81,8 +81,8 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
     <button
       type="button"
       data-testid={testId}
-      aria-label="Identify Quran, Naat, or Bayan"
-      title="Identify Quran, Naat, or Bayan"
+      aria-label="Sada — Identify Quran, Naat, or Bayan"
+      title="Sada — Identify Quran, Naat, or Bayan"
       onClick={(e) => {
         e.stopPropagation();
         onClick();
@@ -119,7 +119,7 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
       }}
     >
       <IdentifyWaveIcon color={ENCORE.textPrimary} size={15} />
-      {!isMushaf ? <span>{shellLabel(language, 'Identify')}</span> : null}
+      {!isMushaf ? <span>Sada</span> : null}
     </button>
   );
 };
