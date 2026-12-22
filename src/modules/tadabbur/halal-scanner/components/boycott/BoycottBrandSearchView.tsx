@@ -20,6 +20,12 @@ import {
   type ScannerLang,
 } from '../../types/scanner.types';
 import { AlternativesStrip } from '../scan/AlternativesStrip';
+import {
+  isRtlScannerLang,
+  renderBidiText,
+  resolveScannerTextMeta,
+  scannerLabel,
+} from '../../utils/scannerI18n';
 
 export const BRANDS_VIRTUALIZE_THRESHOLD = 40;
 export const BRANDS_MAX_MOUNTED_CARDS = 18;
@@ -82,7 +88,8 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const rafIdRef = useRef<number | null>(null);
 
-  const isUrdu = lang === 'ur';
+  const isRtl = isRtlScannerLang(lang);
+  const textDir = isRtl ? 'rtl' : 'ltr';
 
   const matches = useMemo(
     () => searchBoycottBrands(companies, query, macroCategory),
@@ -160,13 +167,18 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
           <span>{company.category}</span>
         </div>
 
-        <p
-          className="hs-ruling-text"
-          dir={isUrdu ? 'rtl' : 'ltr'}
-          lang={lang}
-        >
-          {company.reason[lang]}
-        </p>
+        {(() => {
+          const reasonMeta = resolveScannerTextMeta(company.reason, lang);
+          return (
+            <p
+              className="hs-ruling-text"
+              dir={reasonMeta.dir}
+              lang={reasonMeta.lang}
+            >
+              {renderBidiText(reasonMeta.value, reasonMeta.lang)}
+            </p>
+          );
+        })()}
 
         {company.proofSources.length > 0 && (
           <div className="hs-proof-list">
@@ -179,9 +191,13 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hs-link-inline"
-                  dir="ltr"
+                  dir={textDir}
+                  lang={lang}
                 >
-                  <span>Proof source · {src.label}</span>
+                  <span>
+                    {scannerLabel(lang, 'Proof source', 'ماخذ', 'المصدر')}{' '}
+                    <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>· {src.label}</span>
+                  </span>
                   <ExternalLink size={12} aria-hidden="true" />
                 </a>
               ))}
@@ -211,11 +227,12 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
           className="hs-search-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={
-            isUrdu
-              ? 'برانڈ تلاش کریں: Nestle, Lays, Unilever, Apple…'
-              : 'Search Nestle, Lays, Unilever, Apple…'
-          }
+          placeholder={scannerLabel(
+            lang,
+            'Search Nestle, Lays, Unilever, Apple…',
+            'برانڈ تلاش کریں: Nestle, Lays, Unilever…',
+            'ابحث: Nestle، Lays، Unilever…'
+          )}
           aria-label="Search brands and parent companies"
           autoComplete="off"
           spellCheck={false}
@@ -243,7 +260,9 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
           onClick={() => setMacroCategory('ALL')}
           data-testid="brand-category-all"
         >
-          <span>{isUrdu ? 'تمام' : 'All'}</span>
+          <span dir={textDir} lang={lang}>
+            {scannerLabel(lang, 'All', 'تمام', 'الكل')}
+          </span>
         </button>
 
         {BOYCOTT_MACRO_CATEGORIES.map((cat) => {
@@ -266,14 +285,9 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
       {/* Results or Clean "Not Listed in Database" Empty State (Virtualized when > 40 items) */}
       {matches.length === 0 ? (
         <div className="hs-empty-box" data-testid="brands-not-listed-state">
-          <div className="hs-empty-title" dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-            {isUrdu ? 'ڈیٹابیس میں شامل نہیں' : 'Not listed in database'}
+          <div className="hs-empty-title" dir={textDir} lang={lang}>
+            {scannerLabel(lang, 'Not listed in database', 'ڈیٹابیس میں شامل نہیں', 'غير مدرج في القاعدة')}
           </div>
-          <p className="hs-empty-sub" dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-            {isUrdu
-              ? 'یہ برانڈ تفرس کے مصدقہ کارپوریٹ بائیکاٹ ڈیٹابیس میں درج نہیں ہے۔'
-              : 'This brand is not listed in Taffarus’s verified corporate boycott database.'}
-          </p>
         </div>
       ) : windowSlice.isVirtualized ? (
         <div

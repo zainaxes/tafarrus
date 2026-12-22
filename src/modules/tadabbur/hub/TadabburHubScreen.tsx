@@ -19,6 +19,10 @@ import {
   type FardPrayerId,
 } from '../../salah/salahEngine';
 import { toCalculationConfig, useSalahStore } from '../../salah/salahStore';
+import {
+  formatSharedPrayerCountdown,
+  usePrayerMinuteClock,
+} from '../../salah/prayerClockStore';
 import { IdentifyTriggerButton } from '../identify/IdentifyQuranModal';
 import {
   GlobeOutlineSvg,
@@ -103,19 +107,11 @@ function DirectionalChevronSvg({
 
 function formatCountdownCompact(
   nextPrayerTime: Date,
-  now: Date,
+  nowMs: number,
   language: string,
   formatNumber: (n: number | string) => string
 ): string {
-  const diffMin = Math.max(
-    1,
-    Math.round((nextPrayerTime.getTime() - now.getTime()) / 60000)
-  );
-  const hours = Math.floor(diffMin / 60);
-  const mins = diffMin % 60;
-  const [hour, minute] = language === 'ar' ? [' س', ' د'] : language === 'ur' ? [' گھنٹے', ' منٹ'] : ['h', 'm'];
-  return [hours && formatNumber(hours) + hour, mins && formatNumber(mins) + minute]
-    .filter(Boolean).join(' ');
+  return formatSharedPrayerCountdown(nextPrayerTime, nowMs, language, formatNumber).text;
 }
 
 export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
@@ -140,16 +136,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
   const { state: salahState } = useSalahStore();
 
   const [langModalOpen, setLangModalOpen] = useState<boolean>(false);
-  const [clockTick, setClockTick] = useState<number>(() => Date.now());
-
-  // Update Salah Tools next-prayer countdown every minute
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const id = window.setInterval(() => {
-      setClockTick(Date.now());
-    }, 60_000);
-    return () => window.clearInterval(id);
-  }, []);
+  const clockTick = usePrayerMinuteClock();
 
   const salahSummary = useMemo(() => {
     const loc = salahState.location;
@@ -183,7 +170,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
         prayerNames[progress.nextPrayerId] || progress.nextPrayerLabel;
       const compactCountdown = formatCountdownCompact(
         progress.nextPrayerTime,
-        now,
+        clockTick,
         language,
         formatNumber
       );
@@ -305,6 +292,45 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
       const pgNum = activePosition.pageNumber || 1;
       const pageLabel = language === 'ur' ? `صفحہ ${formatNumber(pgNum)}` : `صفحة ${formatNumber(pgNum)}`;
       return `${surahLabel}  |  ${pageLabel}`;
+    }
+    if (activePosition.module === 'ibadah') {
+      const rawKey = String(activePosition.itemId || '').split(':').pop() || '';
+      const localizedMap: Record<string, { en: string; ur: string; ar: string }> = {
+        wudu: { en: 'Method of Wudu', ur: 'وضو کا طریقہ', ar: 'صفة الوضوء' },
+        ghusl: { en: 'Method of Ghusl', ur: 'غسل کا طریقہ', ar: 'صفة الغسل' },
+        tayammum: { en: 'Method of Tayammum', ur: 'تیمم کا طریقہ', ar: 'صفة التيمم' },
+        namaz: { en: 'Method of Salah', ur: 'نماز کا طریقہ', ar: 'صفة الصلاة' },
+        janazah: { en: 'Janazah Prayer', ur: 'نمازِ جنازہ', ar: 'صلاة الجنازة' },
+        manzil_ruqyah: { en: 'Manzil & Ruqyah', ur: 'منزل و رقیہ', ar: 'المنزل والرقية' },
+        morning_evening: { en: 'Morning & Evening Azkar', ur: 'صبح و شام کے اذکار', ar: 'أذكار الصباح والمساء' },
+        daily_routine: { en: 'Daily Duas', ur: 'روزمرہ دعائیں', ar: 'أدعية اليوم والليلة' },
+      };
+      const hit = localizedMap[rawKey];
+      const dynamicTitle = hit
+        ? language === 'ar' ? hit.ar : language === 'ur' ? hit.ur : hit.en
+        : activePosition.title;
+      const pgNum = activePosition.pageNumber || 1;
+      const pageLabel =
+        language === 'ur'
+          ? `صفحہ ${formatNumber(pgNum)}`
+          : language === 'ar'
+            ? `صفحة ${formatNumber(pgNum)}`
+            : `Page ${formatNumber(pgNum)}`;
+      return `${dynamicTitle} · ${pageLabel}`;
+    }
+    if (isRtl && activePosition.module === 'names') {
+      const pgNum = activePosition.pageNumber || 1;
+      const pageLabel = language === 'ur' ? `صفحہ ${formatNumber(pgNum)}` : `صفحة ${formatNumber(pgNum)}`;
+      const titleLabel = /ahkam|naming/i.test(activePosition.title)
+        ? language === 'ur' ? 'نام رکھنے کے احکام اور عقیقہ' : 'أحكام التسمية والعقيقة'
+        : activePosition.title;
+      return `${titleLabel} · ${pageLabel}`;
+    }
+    if (isRtl && activePosition.subtitle) {
+      const localizedSub = activePosition.subtitle
+        .replace(/\bPage\b/gi, language === 'ur' ? 'صفحہ' : 'صفحة')
+        .replace(/\bHadith\b/gi, language === 'ur' ? 'حدیث' : 'حديث');
+      return formatNumber(`${activePosition.title} · ${localizedSub}`);
     }
     return formatNumber(
       activePosition.subtitle

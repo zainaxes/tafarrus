@@ -2,7 +2,7 @@
  * Taffarus Tadabbur — Feature #3: Halal Scanner & Boycott Check Shell (Phase 3 Wired)
  *
  * 4-Tab Navigation: `Scan` | `E-Codes` | `Brands` | `Fiqh Guide`
- * Header Language Toggle: `EN | اردو` shared cleanly across all 4 tabs.
+ * Header Language Toggle: `EN | اردو | العربية` shared cleanly across all 4 tabs.
  * Zero passive network calls on offline directories (`E-Codes`, `Brands`, `Fiqh Guide`).
  */
 
@@ -41,16 +41,19 @@ export interface HalalScannerShellProps {
   isOnline?: boolean;
 }
 
+import { isRtlScannerLang, scannerLabel } from '../utils/scannerI18n';
+
 const SHELL_TABS: ReadonlyArray<{
   id: ScannerShellTab;
   labelEn: string;
   labelUr: string;
+  labelAr: string;
   Icon: React.FC<{ size?: number; 'aria-hidden'?: boolean }>;
 }> = [
-  { id: 'scan', labelEn: 'Scan', labelUr: 'اسکین', Icon: ScanBarcode },
-  { id: 'ecodes', labelEn: 'E-Codes', labelUr: 'ای کوڈز', Icon: ListFilter },
-  { id: 'brands', labelEn: 'Brands', labelUr: 'برانڈز', Icon: Building2 },
-  { id: 'fiqh_guide', labelEn: 'Fiqh guide', labelUr: 'فقہی رہنمائی', Icon: BookOpen },
+  { id: 'scan', labelEn: 'Scan', labelUr: 'اسکین', labelAr: 'مسح', Icon: ScanBarcode },
+  { id: 'ecodes', labelEn: 'E-Codes', labelUr: 'ای کوڈز', labelAr: 'رموز E', Icon: ListFilter },
+  { id: 'brands', labelEn: 'Brands', labelUr: 'برانڈز', labelAr: 'العلامات', Icon: Building2 },
+  { id: 'fiqh_guide', labelEn: 'Fiqh guide', labelUr: 'فقہی رہنمائی', labelAr: 'الدليل الفقهي', Icon: BookOpen },
 ];
 
 export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
@@ -104,7 +107,7 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
     }
   }, [scanFlow.flowState]);
 
-  const isUrdu = lang === 'ur';
+  const isRtl = isRtlScannerLang(lang);
   const cameraEnabled =
     activeTab === 'scan' &&
     scanFlow.flowState === 'SCANNING' &&
@@ -112,18 +115,18 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
     !historyOpen;
 
   return (
-    <div className="hs-shell" data-testid="halal-scanner-shell" data-lang={lang} lang={lang} dir={isUrdu ? 'rtl' : 'ltr'}>
+    <div className="hs-shell" data-testid="halal-scanner-shell" data-lang={lang} lang={lang} dir={isRtl ? 'rtl' : 'ltr'}>
       <style>{HALAL_SCANNER_STYLES}</style>
 
-      {/* Top Header: Compact Title + Shared EN | اردو Reading Toggle */}
+      {/* Top Header: Compact Title + Shared EN | اردو | العربية Reading Toggle */}
       <header className="hs-header">
         <div className="hs-header-left">
           <h1
             className="hs-header-title"
-            dir={isUrdu ? 'rtl' : 'ltr'}
+            dir={isRtl ? 'rtl' : 'ltr'}
             lang={lang}
           >
-            {isUrdu ? 'حلال اسکینر' : 'Halal Scanner'}
+            {scannerLabel(lang, 'Halal Scanner', 'حلال اسکینر', 'فاحص الحلال')}
           </h1>
         </div>
 
@@ -153,6 +156,17 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
           >
             اردو
           </button>
+          <button
+            type="button"
+            className={`hs-lang-btn hs-lang-ar ${lang === 'ar' ? 'is-active' : ''}`}
+            aria-pressed={lang === 'ar'}
+            onClick={() => setLang('ar')}
+            data-testid="lang-btn-ar"
+            lang="ar"
+            dir="rtl"
+          >
+            العربية
+          </button>
         </div>
       </header>
 
@@ -162,7 +176,7 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
         role="tablist"
         aria-label="Halal Scanner Sections"
       >
-        {SHELL_TABS.map(({ id, labelEn, labelUr, Icon }) => {
+        {SHELL_TABS.map(({ id, labelEn, labelUr, labelAr, Icon }) => {
           const isActive = activeTab === id;
           return (
             <button
@@ -175,8 +189,8 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
               data-testid={`scanner-tab-${id}`}
             >
               <Icon size={15} aria-hidden={true} />
-              <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-                {isUrdu ? labelUr : labelEn}
+              <span dir={isRtl ? 'rtl' : 'ltr'} lang={lang}>
+                {scannerLabel(lang, labelEn, labelUr, labelAr)}
               </span>
             </button>
           );
@@ -321,11 +335,34 @@ const HALAL_SCANNER_STYLES = `
   -webkit-font-smoothing: antialiased;
 }
 
+.hs-shell[data-lang="ur"],
+.hs-shell [lang="ur"],
+.hs-shell .hs-lang-ur {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', serif !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+  line-height: 2.3;
+  font-synthesis: none;
+}
+
+.hs-shell[data-lang="ar"],
+.hs-shell [lang="ar"],
+.hs-shell .hs-lang-ar {
+  font-family: 'Noto Naskh Arabic', 'Amiri', 'Inter', system-ui, sans-serif;
+  font-style: normal !important;
+  letter-spacing: 0;
+  line-height: 1.9;
+  font-synthesis: none;
+}
+
 .hs-shell [dir="rtl"] {
   unicode-bidi: isolate;
-  line-height: 2.3;
   letter-spacing: 0;
   font-synthesis: none;
+}
+
+.hs-shell[data-lang="ur"] [dir="rtl"] {
+  line-height: 2.3;
 }
 
 .hs-shell [dir="ltr"] {
@@ -367,11 +404,13 @@ const HALAL_SCANNER_STYLES = `
   color: var(--hs-muted);
   border: none;
   border-radius: 6px;
-  padding: 8px 12px;
+  padding: 6px 10px;
   min-height: 36px;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1.3 !important;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 120ms cubic-bezier(0.2, 0, 0, 1), background-color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 

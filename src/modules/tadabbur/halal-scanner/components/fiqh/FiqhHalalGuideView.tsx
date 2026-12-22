@@ -10,6 +10,12 @@ import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { FIQH_HALAL_GUIDE_REGISTRY } from '../../data/fiqhHalalGuideRegistry';
 import type { FiqhHalalGuideCard, ScannerLang } from '../../types/scanner.types';
+import {
+  isRtlScannerLang,
+  renderBidiText,
+  resolveScannerTextMeta,
+  scannerLabel,
+} from '../../utils/scannerI18n';
 import { LazyOfficialVideoPlayer } from './LazyOfficialVideoPlayer';
 
 export interface FiqhHalalGuideViewProps {
@@ -34,7 +40,8 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
   // Collapsible checklist toggle for long lists (e.g. 22 Forbidden Parts)
   const [expandedChecklistCards, setExpandedChecklistCards] = useState<Record<string, boolean>>({});
 
-  const isUrdu = lang === 'ur';
+  const isRtl = isRtlScannerLang(lang);
+  const textDir = isRtl ? 'rtl' : 'ltr';
 
   const orderedGuides = useMemo(
     () => [...guides].sort((a, b) => a.orderIndex - b.orderIndex),
@@ -68,6 +75,11 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
               ? `${card.id}:main`
               : null;
 
+          const titleMeta = resolveScannerTextMeta(card.title, lang);
+          const subtitleMeta = resolveScannerTextMeta(card.subtitle, lang);
+          const summaryMeta = resolveScannerTextMeta(card.summary, lang);
+          const bulletsDir = card.bullets.length > 0 ? resolveScannerTextMeta(card.bullets[0], lang).dir : textDir;
+
           return (
             <article
               key={card.id}
@@ -77,38 +89,41 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
               <div className="hs-guide-titles">
                 <h3
                   className="hs-guide-title"
-                  dir={isUrdu ? 'rtl' : 'ltr'}
-                  lang={lang}
+                  dir={titleMeta.dir}
+                  lang={titleMeta.lang}
                 >
-                  {card.title[lang]}
+                  {renderBidiText(titleMeta.value, titleMeta.lang)}
                 </h3>
                 <p
                   className="hs-guide-subtitle"
-                  dir={isUrdu ? 'rtl' : 'ltr'}
-                  lang={lang}
+                  dir={subtitleMeta.dir}
+                  lang={subtitleMeta.lang}
                 >
-                  {card.subtitle[lang]}
+                  {renderBidiText(subtitleMeta.value, subtitleMeta.lang)}
                 </p>
               </div>
 
               <p
                 className="hs-guide-summary"
-                dir={isUrdu ? 'rtl' : 'ltr'}
-                lang={lang}
+                dir={summaryMeta.dir}
+                lang={summaryMeta.lang}
               >
-                {card.summary[lang]}
+                {renderBidiText(summaryMeta.value, summaryMeta.lang)}
               </p>
 
               <ul
                 className={`hs-guide-bullets ${isLongChecklist ? 'is-grid-checklist' : ''}`}
-                dir={isUrdu ? 'rtl' : 'ltr'}
-                lang={lang}
+                dir={bulletsDir}
+                lang={bulletsDir === 'ltr' ? 'en' : lang}
               >
-                {visibleBullets.map((bullet, idx) => (
-                  <li key={`${card.id}-b-${idx}`} className="hs-guide-bullet-item">
-                    {bullet[lang]}
-                  </li>
-                ))}
+                {visibleBullets.map((bullet, idx) => {
+                  const bMeta = resolveScannerTextMeta(bullet, lang);
+                  return (
+                    <li key={`${card.id}-b-${idx}`} className="hs-guide-bullet-item" dir={bMeta.dir} lang={bMeta.lang}>
+                      {renderBidiText(bMeta.value, bMeta.lang)}
+                    </li>
+                  );
+                })}
               </ul>
 
               {isLongChecklist && (
@@ -127,17 +142,20 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
                   {isChecklistExpanded ? (
                     <>
                       <ChevronUp size={15} aria-hidden="true" />
-                      <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-                        {isUrdu ? 'فہرست مختصر کریں' : 'Show fewer parts'}
+                      <span dir={textDir} lang={lang}>
+                        {scannerLabel(lang, 'Show fewer parts', 'فہرست مختصر کریں', 'عرض أقل')}
                       </span>
                     </>
                   ) : (
                     <>
                       <ChevronDown size={15} aria-hidden="true" />
-                      <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-                        {isUrdu
-                          ? `تمام ${card.bullets.length} حرام اجزاء دیکھیں`
-                          : `Show all ${card.bullets.length} forbidden parts`}
+                      <span dir={textDir} lang={lang}>
+                        {scannerLabel(
+                          lang,
+                          `Show all ${card.bullets.length} forbidden parts`,
+                          `تمام ${card.bullets.length} حرام اجزاء دیکھیں`,
+                          `عرض جميع الأجزاء (${card.bullets.length})`
+                        )}
                       </span>
                     </>
                   )}
@@ -154,9 +172,11 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hs-link-inline"
-                    dir="ltr"
+                    dir={textDir}
+                    lang={lang}
+                    data-testid={`fiqh-source-link-${card.id}`}
                   >
-                    <span>Source</span>
+                    <span>{scannerLabel(lang, 'Source', 'ماخذ', 'المصدر')}</span>
                     <ExternalLink size={12} aria-hidden="true" />
                   </a>
                 )}
@@ -190,8 +210,8 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
                           }}
                           data-testid={`clip-pill-${clip.id}`}
                         >
-                          <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-                            {clip.label[lang]}
+                          <span dir={resolveScannerTextMeta(clip.label, lang).dir} lang={resolveScannerTextMeta(clip.label, lang).lang}>
+                            {resolveScannerTextMeta(clip.label, lang).value}
                           </span>
                         </button>
                       );
@@ -202,7 +222,7 @@ export const FiqhHalalGuideView: React.FC<FiqhHalalGuideViewProps> = ({
                     r2Key={activeClip.r2Key}
                     posterR2Key={activeClip.posterR2Key}
                     scholarName={activeClip.scholarName}
-                    clipLabel={activeClip.label[lang]}
+                    clipLabel={resolveScannerTextMeta(activeClip.label, lang).value}
                     lang={lang}
                     isOnline={isOnline}
                     isOpen={activeVideoKey === videoKey}

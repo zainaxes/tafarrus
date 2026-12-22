@@ -61,6 +61,8 @@ import {
 } from '../phase5KnowledgeLogic';
 import { AHKAM_AQIQAH_GUIDE_REGISTRY } from './data/ahkamAqiqahRegistry';
 import type { AhkamAqiqahGuideCard, NameEntry, NameGender } from './types/names.types';
+import { resolveNamePhonetic } from './namesPolish';
+import { MASAIL_URDU_FONT } from '../masail/masailScriptUtils';
 import { useClassicalNamesDataset } from './useClassicalNamesDataset';
 import { saveUnifiedReadingPosition } from '../progress/unifiedReadingProgress';
 
@@ -154,7 +156,15 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
 
   const [catMenuOpen, setCatMenuOpen] = useState<boolean>(false);
   const [densityMenuOpen, setDensityMenuOpen] = useState<boolean>(false);
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [currentPage, setCurrentPage] = useState<number>(() => {
+    if (typeof window === 'undefined') return 1;
+    try {
+      const p = Number.parseInt(new URLSearchParams(window.location.search).get('page') || '', 10);
+      return Number.isFinite(p) && p >= 1 ? p : 1;
+    } catch {
+      return 1;
+    }
+  });
   const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
   const [popover, setPopover] = useState<{
     entry: NameEntry;
@@ -171,6 +181,21 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
   });
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.history?.replaceState) return;
+    try {
+      const url = new URL(window.location.href);
+      if (currentPage > 1) url.searchParams.set('page', String(currentPage));
+      else url.searchParams.delete('page');
+      window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // ignore
+    }
+  }, [currentPage]);
+
+  const prevCategorySlugRef = useRef<NamesCategorySlug>(initialCategorySlug);
+  useEffect(() => {
+    if (prevCategorySlugRef.current === initialCategorySlug) return;
+    prevCategorySlugRef.current = initialCategorySlug;
     const resolved = resolveNamesRouteTarget(initialCategorySlug);
     setCategorySlug(resolved.category);
     setRouteGenderOverride(resolved.gender);
@@ -846,9 +871,12 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             fontFamily:
-                              language === 'ar' || language === 'ur'
-                                ? ARABIC_SCRIPT_FONT
-                                : 'inherit',
+                              language === 'ur'
+                                ? MASAIL_URDU_FONT
+                                : language === 'ar'
+                                  ? ARABIC_SCRIPT_FONT
+                                  : 'inherit',
+                            fontStyle: 'normal',
                           }}
                         >
                           {primaryName}
@@ -894,7 +922,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                             lineHeight: 1.2,
                           }}
                         >
-                          {entry.phonetic}
+                          {resolveNamePhonetic(entry)}
                         </div>
                       ) : null}
 
@@ -925,6 +953,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
       <ClassicalContextPopover
         open={Boolean(popover)}
         anchorRect={popover?.anchorRect ?? null}
+        safeTopOffset={72}
         pageKey={`names-grid-${categorySlug}-${clampedGridPage}`}
         onClose={() => setPopover(null)}
         title={popover ? localized.resolveNameDisplay(popover.entry) : undefined}
@@ -962,8 +991,8 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
               <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)' }}>
                 {dict.pronunciation}
               </div>
-              <div style={{ fontStyle: 'italic', color: 'var(--paper-ink)' }}>
-                {popover.entry.phonetic}
+              <div style={{ color: 'var(--paper-ink)' }}>
+                {resolveNamePhonetic(popover.entry)}
               </div>
             </div>
 
@@ -1047,7 +1076,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 data-testid="names-popover-copy"
                 onClick={() => {
                   const e = popover.entry;
-                  const text = `${e.english} (${e.arabic}) — ${localized.resolveNameMeaningText(e)} [${e.phonetic}]`;
+                  const text = `${e.english} (${e.arabic}) — ${localized.resolveNameMeaningText(e)} [${resolveNamePhonetic(e)}]`;
                   navigator.clipboard?.writeText(text).catch(() => {});
                   setCopiedFlag(true);
                 }}
@@ -1065,6 +1094,43 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 }}
               >
                 {copiedFlag ? '✓' : dict.copy}
+              </button>
+              <button
+                type="button"
+                data-testid="names-popover-share"
+                onClick={() => {
+                  const e = popover.entry;
+                  const url =
+                    typeof window !== 'undefined'
+                      ? `${window.location.origin}/tadabbur/names?name=${encodeURIComponent(e.id)}`
+                      : `/tadabbur/names?name=${encodeURIComponent(e.id)}`;
+                  if (typeof navigator !== 'undefined' && navigator.share) {
+                    navigator
+                      .share({
+                        title: `${e.english} (${e.arabic})`,
+                        text: localized.resolveNameMeaningText(e),
+                        url,
+                      })
+                      .catch(() => {});
+                  } else {
+                    navigator.clipboard?.writeText(url).catch(() => {});
+                  }
+                  setCopiedFlag(true);
+                }}
+                style={{
+                  height: 28,
+                  paddingInline: 10,
+                  borderRadius: 6,
+                  border: '1px solid var(--paper-border-secondary)',
+                  backgroundColor: 'var(--paper-surface)',
+                  color: 'var(--paper-ink)',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                }}
+              >
+                Share
               </button>
               <button
                 type="button"

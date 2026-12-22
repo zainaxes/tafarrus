@@ -27,6 +27,12 @@ import type {
   ScannerMode,
 } from '../../types/scanner.types';
 import { AlternativesStrip } from './AlternativesStrip';
+import {
+  isRtlScannerLang,
+  renderBidiText,
+  resolveScannerTextMeta,
+  scannerLabel,
+} from '../../utils/scannerI18n';
 
 export interface DualResultSheetProps {
   evaluation: DualScanEvaluation;
@@ -36,25 +42,27 @@ export interface DualResultSheetProps {
   lang?: ScannerLang;
 }
 
-const HALAL_LABEL: Record<HalalVerdict, { en: string; ur: string; tone: string }> = {
-  HALAL: { en: 'HALAL', ur: 'حلال', tone: 'halal' },
-  MASHBOOH: { en: 'MASHBOOH (VERIFY)', ur: 'مشکوک (تصدیق کریں)', tone: 'mashbooh' },
-  HARAM: { en: 'HARAM (AVOID)', ur: 'حرام (اجتناب کریں)', tone: 'haram' },
+const HALAL_LABEL: Record<HalalVerdict, { en: string; ur: string; ar: string; tone: string }> = {
+  HALAL: { en: 'HALAL', ur: 'حلال', ar: 'حلال', tone: 'halal' },
+  MASHBOOH: { en: 'MASHBOOH (VERIFY)', ur: 'مشکوک (تصدیق کریں)', ar: 'مشتبه (تحقق)', tone: 'mashbooh' },
+  HARAM: { en: 'HARAM (AVOID)', ur: 'حرام (اجتناب کریں)', ar: 'حرام (تجنب)', tone: 'haram' },
   INSUFFICIENT_DATA: {
     en: 'INGREDIENTS NEEDED',
     ur: 'اجزاء درکار ہیں',
+    ar: 'المكونات مطلوبة',
     tone: 'neutral',
   },
 };
 
-const BOYCOTT_LABEL: Record<BoycottVerdict, { en: string; ur: string; tone: string }> = {
-  BOYCOTT_LISTED: { en: 'BOYCOTT LISTED', ur: 'بائیکاٹ فہرست میں شامل', tone: 'boycott' },
+const BOYCOTT_LABEL: Record<BoycottVerdict, { en: string; ur: string; ar: string; tone: string }> = {
+  BOYCOTT_LISTED: { en: 'BOYCOTT LISTED', ur: 'بائیکاٹ فہرست میں شامل', ar: 'مدرج في المقاطعة', tone: 'boycott' },
   ISRAELI_BARCODE_729: {
     en: 'ISRAELI BARCODE (729)',
     ur: 'اسرائیلی بارکوڈ (729)',
+    ar: 'باركود إسرائيلي (729)',
     tone: 'boycott',
   },
-  NOT_LISTED: { en: 'NOT LISTED', ur: 'فہرست میں شامل نہیں', tone: 'neutral' },
+  NOT_LISTED: { en: 'NOT LISTED', ur: 'فہرست میں شامل نہیں', ar: 'غير مدرج', tone: 'neutral' },
 };
 
 function isSafeHttpsUrl(url?: string): boolean {
@@ -73,7 +81,8 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
 
   const halalMeta = HALAL_LABEL[halal.verdict];
   const boycottMeta = BOYCOTT_LABEL[boycott.status];
-  const isUrdu = lang === 'ur';
+  const isRtl = isRtlScannerLang(lang);
+  const textDir = isRtl ? 'rtl' : 'ltr';
 
   return (
     <section className="hs-result-sheet" aria-label="Scan Result" data-testid="dual-result-sheet">
@@ -92,7 +101,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
           aria-label="Scan another product"
         >
           <RotateCcw size={16} aria-hidden="true" />
-          <span>{isUrdu ? 'نیا اسکین' : 'Scan next'}</span>
+          <span>{scannerLabel(lang, 'Scan next', 'نیا اسکین', 'مسح جديد')}</span>
         </button>
       </div>
 
@@ -107,7 +116,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
           data-testid="mode-tab-halal"
         >
           <span className={`hs-dot hs-dot-${halalMeta.tone}`} aria-hidden="true" />
-          <span>{isUrdu ? 'حلال / حرام (فقہ حنفی)' : 'Halal / Haram'}</span>
+          <span>{scannerLabel(lang, 'Halal / Haram', 'حلال / حرام (فقہ حنفی)', 'حلال / حرام')}</span>
         </button>
 
         <button
@@ -119,7 +128,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
           data-testid="mode-tab-boycott"
         >
           <span className={`hs-dot hs-dot-${boycottMeta.tone}`} aria-hidden="true" />
-          <span>{isUrdu ? 'بائیکاٹ چیک' : 'Boycott check'}</span>
+          <span>{scannerLabel(lang, 'Boycott check', 'بائیکاٹ چیک', 'فحص المقاطعة')}</span>
         </button>
       </div>
 
@@ -134,30 +143,35 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
             </div>
             <div
               className="hs-verdict-title"
-              dir={isUrdu ? 'rtl' : 'ltr'}
+              dir={textDir}
               lang={lang}
             >
               {halalMeta[lang]}
             </div>
           </div>
 
-          <p
-            className="hs-summary-text"
-            dir={isUrdu ? 'rtl' : 'ltr'}
-            lang={lang}
-          >
-            {halal.summary[lang]}
-          </p>
+          {(() => {
+            const sumMeta = resolveScannerTextMeta(halal.summary, lang);
+            return (
+              <p className="hs-summary-text" dir={sumMeta.dir} lang={sumMeta.lang}>
+                {renderBidiText(sumMeta.value, sumMeta.lang)}
+              </p>
+            );
+          })()}
 
           {halal.flaggedIngredients.length > 0 && (
             <div className="hs-flagged-section">
               <div className="hs-section-label">
-                {isUrdu ? 'نشان زد اجزاء' : 'Detected additives & ingredients'}
+                {scannerLabel(lang, 'Detected additives & ingredients', 'نشان زد اجزاء', 'الإضافات والمكونات')}
               </div>
               <div className="hs-flagged-list">
                 {halal.flaggedIngredients.map((item) => {
                   const isOpen = expandedCode === item.code;
                   const tone = item.verdict.toLowerCase();
+                  const iNameMeta = resolveScannerTextMeta(item.name, lang);
+                  const iRulingMeta = resolveScannerTextMeta(item.hanafiRuling, lang);
+                  const iQualMeta = item.qualifierNote ? resolveScannerTextMeta(item.qualifierNote, lang) : null;
+                  const iActMeta = item.actionNote ? resolveScannerTextMeta(item.actionNote, lang) : null;
                   return (
                     <div
                       key={item.code}
@@ -174,10 +188,10 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
                         </span>
                         <span
                           className="hs-flagged-name"
-                          dir={isUrdu ? 'rtl' : 'ltr'}
-                          lang={lang}
+                          dir={iNameMeta.dir}
+                          lang={iNameMeta.lang}
                         >
-                          {item.name[lang]}
+                          {renderBidiText(iNameMeta.value, iNameMeta.lang)}
                         </span>
                         <span className={`hs-tier-badge hs-tier-${tone}`}>
                           {item.verdict}
@@ -193,40 +207,41 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
                         <div className="hs-flagged-detail">
                           <p
                             className="hs-ruling-text"
-                            dir={isUrdu ? 'rtl' : 'ltr'}
-                            lang={lang}
+                            dir={iRulingMeta.dir}
+                            lang={iRulingMeta.lang}
                           >
-                            {item.hanafiRuling[lang]}
+                            {renderBidiText(iRulingMeta.value, iRulingMeta.lang)}
                           </p>
-                          {item.qualifierNote && (
+                          {iQualMeta && (
                             <p
                               className="hs-action-note"
-                              dir={isUrdu ? 'rtl' : 'ltr'}
-                              lang={lang}
+                              dir={iQualMeta.dir}
+                              lang={iQualMeta.lang}
                             >
-                              {item.qualifierNote[lang]}
+                              {renderBidiText(iQualMeta.value, iQualMeta.lang)}
                             </p>
                           )}
-                          {item.actionNote && item.verdict === 'MASHBOOH' && (
+                          {iActMeta && item.verdict === 'MASHBOOH' && (
                             <p
                               className="hs-action-note"
-                              dir={isUrdu ? 'rtl' : 'ltr'}
-                              lang={lang}
+                              dir={iActMeta.dir}
+                              lang={iActMeta.lang}
                             >
-                              {item.actionNote[lang]}
+                              {renderBidiText(iActMeta.value, iActMeta.lang)}
                             </p>
                           )}
                           <div className="hs-citation-row">
-                            <span className="hs-citation-text">{item.citationLabel}</span>
+                            <span className="hs-citation-text" dir="ltr">{item.citationLabel}</span>
                             {isSafeHttpsUrl(item.citationUrl) && (
                               <a
                                 href={item.citationUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="hs-link-inline"
-                                dir="ltr"
+                                dir={textDir}
+                                lang={lang}
                               >
-                                <span>Source</span>
+                                <span>{scannerLabel(lang, 'Source', 'ماخذ', 'المصدر')}</span>
                                 <ExternalLink size={12} aria-hidden="true" />
                               </a>
                             )}
@@ -252,7 +267,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
             </div>
             <div
               className="hs-verdict-title"
-              dir={isUrdu ? 'rtl' : 'ltr'}
+              dir={textDir}
               lang={lang}
             >
               {boycottMeta[lang]}
@@ -269,13 +284,18 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
             </div>
           )}
 
-          <p
-            className="hs-summary-text"
-            dir={isUrdu ? 'rtl' : 'ltr'}
-            lang={lang}
-          >
-            {boycott.reason[lang]}
-          </p>
+          {(() => {
+            const reasonMeta = resolveScannerTextMeta(boycott.reason, lang);
+            return (
+              <p
+                className="hs-summary-text"
+                dir={reasonMeta.dir}
+                lang={reasonMeta.lang}
+              >
+                {renderBidiText(reasonMeta.value, reasonMeta.lang)}
+              </p>
+            );
+          })()}
 
           {boycott.proofSources.length > 0 && (
             <div className="hs-proof-list">
@@ -320,16 +340,22 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
           opacity: 0.85,
         }}
       >
-        <span>
-          {isUrdu
-            ? 'ماخذ: Open Food Facts اور حنفی فقہ ڈیٹا · مقامی پیکج اپڈیٹ: دسمبر 2026'
-            : 'Sources: Open Food Facts, E-code Hanafi Fiqh guide & brand registry · Reviewed Dec 2026'}
+        <span dir={textDir} lang={lang}>
+          {renderBidiText(
+            scannerLabel(
+              lang,
+              'Sources: Open Food Facts, E-code Hanafi Fiqh guide & brand registry · Reviewed Dec 2026',
+              'ماخذ: Open Food Facts اور حنفی فقہ ڈیٹا · مقامی پیکج اپڈیٹ: دسمبر 2026',
+              'المصادر: Open Food Facts ودليل الفقه الحنفي · تحديث ديسمبر 2026'
+            ),
+            lang
+          )}
         </span>
         <a
           href="/contact?topic=halal-scanner"
           style={{ color: 'inherit', fontWeight: 600, textDecoration: 'underline' }}
         >
-          {isUrdu ? 'تصحیح بھیجیں' : 'Report a correction'}
+          {scannerLabel(lang, 'Report a correction', 'تصحیح بھیجیں', 'إبلاغ عن تصحيح')}
         </a>
       </div>
     </section>

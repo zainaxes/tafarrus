@@ -70,6 +70,17 @@ export const ClassicalBookShell: React.FC<ClassicalBookShellProps> = ({
         {
           ...themeVars,
           ...fontVars,
+          // Strictly align legacy `--taffarus-*` theme tokens with active paper theme
+          // so Dark Parchment, Ivory, and Sepia ALWAYS keep high contrast with ZERO new colors.
+          '--taffarus-bg-canvas': 'var(--paper-bg)',
+          '--taffarus-bg-editorial': 'var(--paper-surface)',
+          '--taffarus-bg-elevated': 'var(--paper-surface-elevated)',
+          '--taffarus-bg-charcoal': 'var(--paper-surface)',
+          '--taffarus-text-heading': 'var(--paper-ink)',
+          '--taffarus-text-primary': 'var(--paper-ink)',
+          '--taffarus-text-secondary': 'var(--paper-ink-muted)',
+          '--taffarus-accent-primary': 'var(--paper-accent)',
+          '--taffarus-accent-on-primary': 'var(--paper-on-accent)',
           '--tadabbur-ui-font': languageMeta.fontFamily,
           position: 'relative',
           display: 'flex',

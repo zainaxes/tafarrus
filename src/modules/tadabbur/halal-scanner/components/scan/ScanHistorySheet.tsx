@@ -5,6 +5,7 @@
 import React from 'react';
 import { Trash2, X } from 'lucide-react';
 import type { DualScanEvaluation, ScannerLang } from '../../types/scanner.types';
+import { isRtlScannerLang, scannerLabel } from '../../utils/scannerI18n';
 
 export interface ScanHistorySheetProps {
   isOpen: boolean;
@@ -25,14 +26,15 @@ export const ScanHistorySheet: React.FC<ScanHistorySheetProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const isUrdu = lang === 'ur';
+  const isRtl = isRtlScannerLang(lang);
+  const textDir = isRtl ? 'rtl' : 'ltr';
 
   return (
     <div className="hs-modal-backdrop" role="dialog" aria-modal="true" aria-label="Scan History">
       <div className="hs-modal-card">
         <div className="hs-modal-header">
-          <h3 className="hs-modal-title">
-            {isUrdu ? 'حالیہ اسکین ہسٹری' : 'Recent scans'} ({items.length})
+          <h3 className="hs-modal-title" dir={textDir} lang={lang}>
+            {scannerLabel(lang, 'Recent scans', 'حالیہ اسکین ہسٹری', 'سجل الفحص')} ({items.length})
           </h3>
           <div className="hs-modal-actions">
             {items.length > 0 && (
@@ -42,7 +44,7 @@ export const ScanHistorySheet: React.FC<ScanHistorySheetProps> = ({
                 onClick={onClearAll}
               >
                 <Trash2 size={14} aria-hidden="true" />
-                <span>{isUrdu ? 'صاف کریں' : 'Clear'}</span>
+                <span>{scannerLabel(lang, 'Clear', 'صاف کریں', 'مسح')}</span>
               </button>
             )}
             <button
@@ -57,10 +59,8 @@ export const ScanHistorySheet: React.FC<ScanHistorySheetProps> = ({
         </div>
 
         {items.length === 0 ? (
-          <div className="hs-empty-box" dir={isUrdu ? 'rtl' : 'ltr'}>
-            {isUrdu
-              ? 'ابھی تک کوئی اسکین محفوظ نہیں۔ آف لائن بھی حالیہ 50 اسکین محفوظ رہتے ہیں۔'
-              : 'No scans yet. Your last 50 scans are cached offline automatically.'}
+          <div className="hs-empty-box" dir={textDir} lang={lang}>
+            {scannerLabel(lang, 'No scans yet', 'کوئی اسکین محفوظ نہیں', 'لا توجد عمليات مسح')}
           </div>
         ) : (
           <ul className="hs-history-list">

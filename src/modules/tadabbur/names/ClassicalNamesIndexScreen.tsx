@@ -1,33 +1,28 @@
 /**
- * Taffarus Tadabbur — Classical Category-First Names Index Screen (Phase 5)
+ * Taffarus Tadabbur — Classical Category-First Names Index Screen (Phase 5 + Audit #5)
  *
- * Enforces the Phase 5 calm Category-First aesthetic:
- *  - ZERO exposed filter rows, gender pills, origin chips, or alphabet grids at rest
- *  - Clean paginated classical index: `All Names` (slot 1) + 5 Historical Tiers +
- *    Roles + Origins + `Quranic Names` + `Naming Rulings & Aqiqah (Ahkam)`
- *  - ALL filters (Gender, Origin, Starting Letter, Category + Reset) stay strictly
- *    hidden inside the `ClassicalIndexSearchBar` floating drawer until the user taps
- *    the search bar or embedded filter icon
- *  - Typing a query or activating filters immediately renders paginated matching names
- *    inside the classical frame (with 1-tap open in Grid Reader or instant detail popover)
+ *  - Pure language-specific alphabets (`EN`: 26, `AR`: pure 28, `UR`: 36)
+ *  - Scrollable alphabet bar with fade edges & desktop left/right chevron controls
+ *  - Filters stay closed while typing (open only via explicit Filter icon)
+ *  - Custom `MonochromeDropdown` inside Filters popover + zero clipping on Starting Letter
+ *  - Strictly inherits active paper theme (`var(--paper-*)`) with Nastaleeq Urdu priority
+ *  - Real syllable phonetics, deduplicated `(normArabic, gender)` entries, exact-first ranking
+ *  - Top-row popover flips cleanly below header (`safeTopOffset={72}`) with Copy + Share + Bookmark
+ *  - Full URL sync (`?gender=`, `?letter=`, `?q=`, `?name=`, `?page=`)
  */
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   ClassicalBookShell,
-  ClassicalBottomPaginationBar,
   ClassicalContextPopover,
   ClassicalIndexTopBar,
-  ClassicalPageTransition,
-  OrnamentalBookFrame,
-  useBookPageGestures,
-  useDynamicIndexPagination,
   useReaderTheme,
   type ClassicalIndexEntry,
-  type PageNavAction,
   type PopoverAnchorRect,
 } from '../classical-engine';
+import { MonochromeDropdown } from '../quran/MonochromeDropdown';
 import { useLocalizedTadabburData } from '../localized/useLocalizedTadabburData';
 import type { NamesCategorySlug } from '../localized/tadabburLocalizedContent';
 import {
@@ -38,8 +33,10 @@ import {
   type NamesCategoryDescriptor,
   type NamesHiddenFilterState,
 } from '../phase5KnowledgeLogic';
+import { MASAIL_URDU_FONT } from '../masail/masailScriptUtils';
 import { AHKAM_AQIQAH_GUIDE_REGISTRY } from './data/ahkamAqiqahRegistry';
-import { EN_ALPHABET, UR_ALPHABET } from './constants/alphabets';
+import { getAlphabetForScript } from './constants/alphabets';
+import { resolveNamePhonetic, scoreNameSearchMatch } from './namesPolish';
 import { NAME_ORIGINS, type NameEntry, type NameGender, type NameOrigin } from './types/names.types';
 import { useClassicalNamesDataset } from './useClassicalNamesDataset';
 
@@ -56,26 +53,119 @@ type NamesIndexRow =
   | { kind: 'name_hit'; entry: NameEntry };
 
 const ARABIC_SCRIPT_FONT = "'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif";
+const UI_CHROME_FONT =
+  "'Inter', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', system-ui, sans-serif";
+
+const NAMES_LANG_OPTIONS = [
+  { value: 'en', label: 'English', lang: 'en' },
+  { value: 'ur', label: 'اردو', lang: 'ur' },
+  { value: 'ar', label: 'العربية', lang: 'ar' },
+] as const;
+
+function readInitialNamesUrlState(): {
+  filters: NamesHiddenFilterState;
+  nameId: string | null;
+} {
+  if (typeof window === 'undefined') {
+    return { filters: DEFAULT_NAMES_FILTER_STATE, nameId: null };
+  }
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const g = sp.get('gender');
+    const gender: 'all' | NameGender = g === 'boy' || g === 'girl' ? g : 'all';
+    const orig = sp.get('origin') || 'all';
+    const origin: 'all' | NameOrigin = (NAME_ORIGINS as readonly string[]).includes(orig)
+      ? (orig as NameOrigin)
+      : 'all';
+    return {
+      filters: {
+        query: (sp.get('q') || '').trim(),
+        gender,
+        origin,
+        startingLetter: (sp.get('letter') || '').trim(),
+        category: 'all',
+      },
+      nameId: sp.get('name')?.trim() || null,
+    };
+  } catch {
+    return { filters: DEFAULT_NAMES_FILTER_STATE, nameId: null };
+  }
+}
+
+function syncNamesUrlState(filters: NamesHiddenFilterState, openNameId?: string | null): void {
+  if (typeof window === 'undefined' || !window.history?.replaceState) return;
+  try {
+    const url = new URL(window.location.href);
+    if (filters.query.trim()) url.searchParams.set('q', filters.query.trim());
+    else url.searchParams.delete('q');
+
+    if (filters.gender !== 'all') url.searchParams.set('gender', filters.gender);
+    else url.searchParams.delete('gender');
+
+    if (filters.origin !== 'all') url.searchParams.set('origin', filters.origin);
+    else url.searchParams.delete('origin');
+
+    if (filters.startingLetter.trim()) url.searchParams.set('letter', filters.startingLetter.trim());
+    else url.searchParams.delete('letter');
+
+    if (openNameId) url.searchParams.set('name', openNameId);
+    else url.searchParams.delete('name');
+
+    const next = `${url.pathname}${url.search}${url.hash}`;
+    const curr = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next !== curr) {
+      window.history.replaceState(null, '', next);
+    }
+  } catch {
+    // ignore restricted history environments
+  }
+}
 
 export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps> = ({
   onBackToHub,
   onOpenCategory,
 }) => {
-  const { language, dir, isRtl, dict, formatNumber } = useTadabburLanguage();
+  const { language, dir, isRtl, dict, formatNumber, selectLanguage } = useTadabburLanguage();
   const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const localized = useLocalizedTadabburData('names', language);
   const dataset = useClassicalNamesDataset();
 
-  const [filters, setFilters] = useState<NamesHiddenFilterState>(DEFAULT_NAMES_FILTER_STATE);
-  const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
+  const initialUrl = useMemo(() => readInitialNamesUrlState(), []);
+  const [filters, setFilters] = useState<NamesHiddenFilterState>(initialUrl.filters);
   const [selectedPopover, setSelectedPopover] = useState<{
     entry: NameEntry;
     anchorRect: PopoverAnchorRect;
   } | null>(null);
-  const [copiedFlag, setCopiedFlag] = useState<boolean>(false);
+  const [copiedFlag, setCopiedFlag] = useState<'copy' | 'share' | null>(null);
+  const alphabetScrollRef = useRef<HTMLDivElement | null>(null);
+  const restoredNameRef = useRef<boolean>(false);
 
   const activeFilterCount = useMemo(() => countActiveNamesFilters(filters), [filters]);
   const isFilteredOrSearching = filters.query.trim().length > 0 || activeFilterCount > 0;
+
+  useEffect(() => {
+    syncNamesUrlState(filters, selectedPopover?.entry.id ?? null);
+  }, [filters, selectedPopover]);
+
+  // Restore ?name=<id> popover once dataset hydrates
+  useEffect(() => {
+    if (restoredNameRef.current || !initialUrl.nameId || dataset.entries.length === 0) return;
+    const match = dataset.entries.find((e) => e.id === initialUrl.nameId);
+    if (match && typeof window !== 'undefined') {
+      restoredNameRef.current = true;
+      setSelectedPopover({
+        entry: match,
+        anchorRect: {
+          left: Math.round(window.innerWidth / 2 - 120),
+          top: 96,
+          right: Math.round(window.innerWidth / 2 + 120),
+          bottom: 140,
+          width: 240,
+          height: 44,
+        },
+      });
+    }
+  }, [initialUrl.nameId, dataset.entries]);
 
   const categories = useMemo(
     () =>
@@ -84,7 +174,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
         AHKAM_AQIQAH_GUIDE_REGISTRY.length,
         language,
         localized.pack
-      ).filter(category => category.count > 0),
+      ).filter((category) => category.count > 0),
     [dataset.entries, language, localized.pack]
   );
 
@@ -92,6 +182,15 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
     if (!isFilteredOrSearching) return [];
     return filterNamesEntries(dataset.entries, filters, language, localized.pack);
   }, [isFilteredOrSearching, dataset.entries, filters, language, localized.pack]);
+
+  const genderLabelForToggle = useCallback(
+    (g: 'all' | NameGender) => {
+      if (g === 'all') return dict.all;
+      if (language === 'en') return g === 'boy' ? 'Boys' : 'Girls';
+      return g === 'boy' ? dict.boy : dict.girl;
+    },
+    [dict.all, dict.boy, dict.girl, language]
+  );
 
   const wrappedEntries = useMemo<ClassicalIndexEntry<NamesIndexRow>[]>(() => {
     if (isFilteredOrSearching) {
@@ -123,46 +222,48 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
     formatNumber,
   ]);
 
-  const pagination = useDynamicIndexPagination<NamesIndexRow>({
-    items: wrappedEntries,
-    searchQuery: '',
-    filterKey: `names::${language}::${filters.query}::${filters.gender}::${filters.origin}::${filters.startingLetter}::${filters.category}`,
-    rowHeightPx: isFilteredOrSearching ? 70 : 62,
-    enableTwoColumnsOnDesktop: true,
-  });
-
   const handleResetFilters = useCallback(() => {
     setFilters(DEFAULT_NAMES_FILTER_STATE);
+    setSelectedPopover(null);
   }, []);
 
-  const handleNextPage = useCallback(() => {
-    setSelectedPopover(null);
-    setTurnDirection('next');
-    pagination.nextPage();
-  }, [pagination]);
+  const alphabetScript = language === 'ar' ? 'ar' : language === 'ur' ? 'ur' : 'en';
+  const alphabet = getAlphabetForScript(alphabetScript);
 
-  const handlePrevPage = useCallback(() => {
-    setSelectedPopover(null);
-    setTurnDirection('prev');
-    pagination.prevPage();
-  }, [pagination]);
-
-  const handleJumpPage = useCallback(
-    (p: number) => {
-      setSelectedPopover(null);
-      setTurnDirection(p >= pagination.currentPage ? 'next' : 'prev');
-      pagination.goToPage(p);
+  const scrollAlphabetBy = useCallback(
+    (delta: number) => {
+      const el = alphabetScrollRef.current;
+      if (!el) return;
+      el.scrollBy({ left: isRtl ? -delta : delta, behavior: 'smooth' });
     },
-    [pagination]
+    [isRtl]
   );
 
-  const gestures = useBookPageGestures({
-    readingDirection: dir,
-    onPrevPage: handlePrevPage,
-    onNextPage: handleNextPage,
-  });
+  const categoryDropdownOptions = useMemo(
+    () =>
+      categories
+        .filter((c) => c.slug !== 'ahkam')
+        .map((cat) => ({
+          value: cat.slug,
+          label: `${cat.title} (${formatNumber(cat.count)})`,
+          lang: language,
+        })),
+    [categories, formatNumber, language]
+  );
 
-  const alphabet = isRtl ? UR_ALPHABET : EN_ALPHABET;
+  const categoriesCountLabel = useMemo(() => {
+    const n = formatNumber(categories.length);
+    if (language === 'ur') return `${n} زمرے`;
+    if (language === 'ar') return `${n} تصنيفات`;
+    return `${n} Categories`;
+  }, [categories.length, formatNumber, language]);
+
+  const namesResultCountLabel = useMemo(() => {
+    const n = filteredNames.length;
+    if (language === 'ur') return `${formatNumber(n)} نام`;
+    if (language === 'ar') return `${formatNumber(n)} اسم`;
+    return `${formatNumber(n)} ${n === 1 ? 'name' : 'names'}`;
+  }, [filteredNames.length, formatNumber, language]);
 
   const filterDrawerContent = (
     <div
@@ -177,7 +278,6 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {(['all', 'boy', 'girl'] as Array<'all' | NameGender>).map((g) => {
             const active = filters.gender === g;
-            const label = g === 'all' ? dict.all : g === 'boy' ? dict.boy : dict.girl;
             return (
               <button
                 key={g}
@@ -200,7 +300,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   fontFamily: 'inherit',
                 }}
               >
-                {label}
+                {genderLabelForToggle(g)}
               </button>
             );
           })}
@@ -212,7 +312,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
         <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
           {dict.origin}
         </div>
-        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <button
             type="button"
             data-testid="names-filter-origin-all"
@@ -268,57 +368,40 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
         </div>
       </div>
 
-      {/* Category */}
+      {/* Category (Custom Monochrome Dropdown — zero OS <select> chrome) */}
       <div>
         <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
-          {dict.allCategories}
+          {language === 'ur' ? 'زمرہ' : language === 'ar' ? 'التصنيف' : 'Category'}
         </div>
-        <select
-          aria-label={dict.allCategories}
-          data-testid="names-filter-category-select"
+        <MonochromeDropdown
+          ariaLabel="Category"
+          testId="names-filter-category-select"
           value={filters.category}
-          onChange={(e) =>
+          options={categoryDropdownOptions}
+          maxWidth="100%"
+          onChange={(val) =>
             setFilters((prev) => ({
               ...prev,
-              category: e.target.value as NamesCategorySlug,
+              category: val as NamesCategorySlug,
             }))
           }
-          style={{
-            width: '100%',
-            height: 32,
-            paddingInline: 12,
-            borderRadius: 6,
-            border: '1px solid var(--paper-border-secondary)',
-            backgroundColor: 'var(--paper-surface)',
-            color: 'var(--paper-ink)',
-            fontSize: 12,
-            fontFamily: 'inherit',
-          }}
-        >
-          {categories
-            .filter((c) => c.slug !== 'ahkam')
-            .map((cat) => (
-              <option key={cat.slug} value={cat.slug}>
-                {cat.title} ({formatNumber(cat.count)})
-              </option>
-            ))}
-        </select>
+        />
       </div>
 
-      {/* Starting Letter */}
+      {/* Starting Letter (Zero height clipping) */}
       <div>
         <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--paper-ink-muted)', marginBottom: 4 }}>
           {dict.startingLetter}
         </div>
-        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', maxHeight: 88, overflowY: 'auto' }}>
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           <button
             type="button"
             data-testid="names-filter-letter-all"
             aria-pressed={filters.startingLetter === ''}
             onClick={() => setFilters((prev) => ({ ...prev, startingLetter: '' }))}
             style={{
-              minWidth: 30,
-              height: 26,
+              minWidth: 32,
+              height: 28,
               paddingInline: 8,
               borderRadius: 4,
               border:
@@ -351,18 +434,23 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   }))
                 }
                 style={{
-                  minWidth: 26,
-                  height: 26,
+                  minWidth: 28,
+                  height: 28,
                   borderRadius: 4,
                   border: active
                     ? '1px solid var(--paper-accent)'
                     : '1px solid var(--paper-border-secondary)',
                   backgroundColor: active ? 'var(--paper-highlight)' : 'var(--paper-surface)',
                   color: active ? 'var(--paper-accent)' : 'var(--paper-ink)',
-                  fontSize: 12,
-                  fontWeight: active ? 600 : 500,
+                  fontSize: alphabetScript === 'en' ? 12 : 14,
+                  fontWeight: 600,
                   cursor: 'pointer',
-                  fontFamily: 'inherit',
+                  fontFamily:
+                    alphabetScript === 'ar'
+                      ? ARABIC_SCRIPT_FONT
+                      : alphabetScript === 'ur'
+                        ? MASAIL_URDU_FONT
+                        : UI_CHROME_FONT,
                 }}
               >
                 {letter}
@@ -374,7 +462,31 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
     </div>
   );
 
-  const activeItems = pagination.currentPageData?.items ?? [];
+  const handleShareName = useCallback(
+    async (e: NameEntry) => {
+      const url =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/tadabbur/names?name=${encodeURIComponent(e.id)}`
+          : `/tadabbur/names?name=${encodeURIComponent(e.id)}`;
+      try {
+        if (typeof navigator !== 'undefined' && navigator.share) {
+          await navigator.share({
+            title: `${e.english} (${e.arabic})`,
+            text: localized.resolveNameMeaningText(e),
+            url,
+          });
+          return;
+        }
+      } catch {
+        // user cancelled or unavailable
+      }
+      navigator.clipboard?.writeText(url).catch(() => {});
+      setCopiedFlag('share');
+    },
+    [localized]
+  );
+
+  const langOptionValue = language === 'ur' || language === 'ar' ? language : 'en';
 
   return (
     <ClassicalBookShell
@@ -394,17 +506,19 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
           paperTheme={paperTheme}
           onSelectPaperTheme={setPaperTheme}
           selectorSlot={
-            <span
-              data-testid="names-index-title-badge"
-              style={{
-                fontSize: 15,
-                fontWeight: 700,
-                color: 'var(--taffarus-text-heading, var(--paper-ink))',
-                whiteSpace: 'nowrap',
+            <MonochromeDropdown
+              ariaLabel="Names language"
+              testId="names-index-language-dropdown"
+              value={langOptionValue}
+              options={NAMES_LANG_OPTIONS}
+              maxWidth={112}
+              onChange={(val) => {
+                if (val === 'en' || val === 'ur' || val === 'ar') {
+                  selectLanguage(val);
+                  setFilters((prev) => ({ ...prev, startingLetter: '' }));
+                }
               }}
-            >
-              {dict.names}
-            </span>
+            />
           }
         />
       }
@@ -421,6 +535,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
           overflowX: 'hidden',
           padding: '16px clamp(16px, 3vw, 28px) 36px',
           boxSizing: 'border-box',
+          fontFamily: language === 'ur' ? MASAIL_URDU_FONT : UI_CHROME_FONT,
+          fontStyle: 'normal',
         }}
       >
         <div
@@ -432,58 +548,82 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
             gap: 18,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
             <h1
               style={{
                 margin: 0,
                 fontSize: 28,
                 fontWeight: 700,
-                letterSpacing: '-0.02em',
-                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                letterSpacing: language === 'ur' ? 0 : '-0.02em',
+                color: 'var(--paper-ink)',
+                lineHeight: language === 'ur' ? 2.2 : 1.25,
+                fontStyle: 'normal',
               }}
             >
-              {isFilteredOrSearching
-                ? `${dict.names} (${formatNumber(filteredNames.length)})`
-                : dict.names}
+              {dict.names}
             </h1>
             {isFilteredOrSearching ? (
-              <button
-                type="button"
-                data-testid="names-index-open-filtered-grid"
-                onClick={() => onOpenCategory(filters.category, filters)}
-                style={{
-                  border: 'none',
-                  backgroundColor: 'var(--taffarus-bg-elevated, #1F1F1F)',
-                  color: 'var(--taffarus-text-primary, #FFFFFF)',
-                  borderRadius: 9999,
-                  padding: '6px 14px',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                }}
-              >
-                {dict.allNames}
-              </button>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                <span
+                  data-testid="names-index-result-count"
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: 'var(--paper-ink-muted)',
+                    fontVariantNumeric: 'tabular-nums',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {namesResultCountLabel}
+                </span>
+                <button
+                  type="button"
+                  data-testid="names-index-open-filtered-grid"
+                  onClick={() => onOpenCategory(filters.category, filters)}
+                  style={{
+                    border: '1px solid var(--paper-border-secondary)',
+                    backgroundColor: 'var(--paper-surface)',
+                    color: 'var(--paper-ink)',
+                    borderRadius: 9999,
+                    padding: '6px 14px',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    fontFamily: UI_CHROME_FONT,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {dict.allNames}
+                </button>
+              </div>
             ) : (
               <span
+                data-testid="names-index-categories-count"
                 style={{
                   fontSize: 13,
                   fontWeight: 600,
-                  color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                  color: 'var(--paper-ink-muted)',
                   fontVariantNumeric: 'tabular-nums',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                {formatNumber(categories.length)} {dict.allCategories}
+                {categoriesCountLabel}
               </span>
             )}
           </div>
 
-          {/* Prominent Borderless Gender Toggle */}
+          {/* Gender Toggle */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {(['all', 'boy', 'girl'] as Array<'all' | NameGender>).map((g) => {
               const active = filters.gender === g;
-              const label = g === 'all' ? dict.all : g === 'boy' ? dict.boy : dict.girl;
               return (
                 <button
                   key={g}
@@ -494,92 +634,163 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                     height: 34,
                     paddingInline: 16,
                     borderRadius: 9999,
-                    border: 'none',
-                    backgroundColor: active
-                      ? 'var(--taffarus-accent-primary, #FFFFFF)'
-                      : 'var(--taffarus-bg-elevated, #1F1F1F)',
-                    color: active
-                      ? 'var(--taffarus-accent-on-primary, #000000)'
-                      : 'var(--taffarus-text-primary, #FFFFFF)',
+                    border: active
+                      ? '1px solid var(--paper-accent)'
+                      : '1px solid var(--paper-border-secondary)',
+                    backgroundColor: active ? 'var(--paper-ink)' : 'var(--paper-surface)',
+                    color: active ? 'var(--paper-bg)' : 'var(--paper-ink)',
                     fontSize: 13,
                     fontWeight: active ? 600 : 500,
                     cursor: 'pointer',
-                    fontFamily: 'inherit',
+                    fontFamily: language === 'ur' ? MASAIL_URDU_FONT : UI_CHROME_FONT,
+                    fontStyle: 'normal',
                   }}
                 >
-                  {label}
+                  {genderLabelForToggle(g)}
                 </button>
               );
             })}
           </div>
 
-          {/* Scrollable Alphabetical Letter Strip */}
+          {/* Scrollable Alphabetical Letter Strip with Fade Edges & Desktop Chevrons */}
           <div
-            className="encore-no-scrollbar"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto', paddingBottom: 2 }}
+            data-testid="names-alphabet-bar"
+            data-script={alphabetScript}
+            style={{
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
           >
             <button
               type="button"
-              aria-pressed={filters.startingLetter === ''}
-              onClick={() => setFilters((prev) => ({ ...prev, startingLetter: '' }))}
+              data-testid="names-alphabet-scroll-prev"
+              aria-label="Scroll letters back"
+              onClick={() => scrollAlphabetBy(-260)}
               style={{
-                flexShrink: 0,
+                width: 28,
                 height: 32,
-                paddingInline: 12,
-                borderRadius: 9999,
-                border: 'none',
-                backgroundColor:
-                  filters.startingLetter === ''
-                    ? 'var(--taffarus-accent-primary, #FFFFFF)'
-                    : 'var(--taffarus-bg-editorial, #181818)',
-                color:
-                  filters.startingLetter === ''
-                    ? 'var(--taffarus-accent-on-primary, #000000)'
-                    : 'var(--taffarus-text-secondary, #B3B3B3)',
-                fontSize: 12,
-                fontWeight: 600,
+                borderRadius: 8,
+                border: '1px solid var(--paper-border-secondary)',
+                backgroundColor: 'var(--paper-surface)',
+                color: 'var(--paper-ink-muted)',
                 cursor: 'pointer',
-                fontFamily: 'inherit',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
               }}
             >
-              {dict.all}
+              {isRtl ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
             </button>
-            {alphabet.map((letter) => {
-              const active = filters.startingLetter === letter;
-              return (
-                <button
-                  key={letter}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() =>
-                    setFilters((prev) => ({
-                      ...prev,
-                      startingLetter: prev.startingLetter === letter ? '' : letter,
-                    }))
-                  }
-                  style={{
-                    flexShrink: 0,
-                    minWidth: 32,
-                    height: 32,
-                    paddingInline: 8,
-                    borderRadius: 8,
-                    border: 'none',
-                    backgroundColor: active
-                      ? 'var(--taffarus-accent-primary, #FFFFFF)'
-                      : 'var(--taffarus-bg-editorial, #181818)',
-                    color: active
-                      ? 'var(--taffarus-accent-on-primary, #000000)'
-                      : 'var(--taffarus-text-primary, #FFFFFF)',
-                    fontSize: isRtl ? 15 : 12,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                  }}
-                >
-                  {letter}
-                </button>
-              );
-            })}
+
+            <div
+              ref={alphabetScrollRef}
+              className="encore-no-scrollbar"
+              style={{
+                flex: 1,
+                minWidth: 0,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                overflowX: 'auto',
+                paddingBlock: 2,
+                paddingInline: 4,
+                maskImage:
+                  'linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%)',
+              }}
+            >
+              <button
+                type="button"
+                aria-pressed={filters.startingLetter === ''}
+                onClick={() => setFilters((prev) => ({ ...prev, startingLetter: '' }))}
+                style={{
+                  flexShrink: 0,
+                  height: 32,
+                  paddingInline: 12,
+                  borderRadius: 9999,
+                  border:
+                    filters.startingLetter === ''
+                      ? '1px solid var(--paper-accent)'
+                      : '1px solid var(--paper-border-secondary)',
+                  backgroundColor:
+                    filters.startingLetter === '' ? 'var(--paper-ink)' : 'var(--paper-surface)',
+                  color:
+                    filters.startingLetter === '' ? 'var(--paper-bg)' : 'var(--paper-ink-muted)',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  fontFamily: UI_CHROME_FONT,
+                }}
+              >
+                {dict.all}
+              </button>
+              {alphabet.map((letter) => {
+                const active = filters.startingLetter === letter;
+                return (
+                  <button
+                    key={letter}
+                    type="button"
+                    data-testid={`names-strip-letter-${letter}`}
+                    aria-pressed={active}
+                    onClick={() =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        startingLetter: prev.startingLetter === letter ? '' : letter,
+                      }))
+                    }
+                    style={{
+                      flexShrink: 0,
+                      minWidth: 32,
+                      height: 32,
+                      paddingInline: 8,
+                      borderRadius: 8,
+                      border: active
+                        ? '1px solid var(--paper-accent)'
+                        : '1px solid var(--paper-border-secondary)',
+                      backgroundColor: active ? 'var(--paper-ink)' : 'var(--paper-surface)',
+                      color: active ? 'var(--paper-bg)' : 'var(--paper-ink)',
+                      fontSize: alphabetScript === 'en' ? 12 : 15,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      fontFamily:
+                        alphabetScript === 'ar'
+                          ? ARABIC_SCRIPT_FONT
+                          : alphabetScript === 'ur'
+                            ? MASAIL_URDU_FONT
+                            : UI_CHROME_FONT,
+                    }}
+                  >
+                    {letter}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              data-testid="names-alphabet-scroll-next"
+              aria-label="Scroll letters forward"
+              onClick={() => scrollAlphabetBy(260)}
+              style={{
+                width: 28,
+                height: 32,
+                borderRadius: 8,
+                border: '1px solid var(--paper-border-secondary)',
+                backgroundColor: 'var(--paper-surface)',
+                color: 'var(--paper-ink-muted)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              {isRtl ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}
+            </button>
           </div>
 
           {wrappedEntries.length === 0 ? (
@@ -602,15 +813,15 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   type="button"
                   onClick={handleResetFilters}
                   style={{
-                    border: 'none',
-                    backgroundColor: 'var(--taffarus-bg-elevated, #1F1F1F)',
-                    color: 'var(--taffarus-text-primary, #FFFFFF)',
+                    border: '1px solid var(--paper-border-secondary)',
+                    backgroundColor: 'var(--paper-surface)',
+                    color: 'var(--paper-ink)',
                     borderRadius: 9999,
                     padding: '6px 14px',
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: 'pointer',
-                    fontFamily: 'inherit',
+                    fontFamily: UI_CHROME_FONT,
                   }}
                 >
                   {dict.reset}
@@ -622,7 +833,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
               data-testid="names-index-grid"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(268px, 1fr))',
                 gap: 12,
                 alignContent: 'start',
               }}
@@ -641,26 +852,29 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                         width: '100%',
                         padding: 16,
                         borderRadius: 12,
-                        border: 'none',
-                        backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
-                        color: 'var(--taffarus-text-primary, #FFFFFF)',
+                        border: '1px solid var(--paper-border-secondary)',
+                        backgroundColor: 'var(--paper-surface)',
+                        color: 'var(--paper-ink)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: 12,
                         textAlign: 'start',
-                        fontFamily: 'inherit',
+                        fontFamily: language === 'ur' ? MASAIL_URDU_FONT : UI_CHROME_FONT,
+                        fontStyle: 'normal',
                       }}
                     >
                       <span
                         style={{
-                          fontSize: 15,
-                          fontWeight: 600,
-                          color: 'var(--taffarus-text-heading, #FFFFFF)',
-                          whiteSpace: 'nowrap',
+                          fontSize: language === 'ur' ? 16 : 15,
+                          fontWeight: language === 'ur' ? 400 : 600,
+                          color: 'var(--paper-ink)',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
                           overflow: 'hidden',
-                          textOverflow: 'ellipsis',
+                          lineHeight: language === 'ur' ? 2.2 : 1.35,
                         }}
                       >
                         {entry.primaryTitle}
@@ -669,12 +883,13 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                         style={{
                           fontSize: 12,
                           fontWeight: 600,
-                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
-                          backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
+                          color: 'var(--paper-ink-muted)',
+                          backgroundColor: 'var(--paper-highlight)',
                           padding: '3px 10px',
                           borderRadius: 9999,
                           fontVariantNumeric: 'tabular-nums',
                           flexShrink: 0,
+                          fontFamily: UI_CHROME_FONT,
                         }}
                       >
                         {entry.metaText}
@@ -684,6 +899,21 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 }
 
                 const nameEntry = row.entry;
+                const matchKind = filters.query.trim()
+                  ? scoreNameSearchMatch(
+                      nameEntry,
+                      filters.query,
+                      localized.resolveNameMeaningText(nameEntry),
+                      localized.resolveNameRegional(nameEntry)
+                    ).matchKind
+                  : 'none';
+                const matchTag =
+                  matchKind === 'exact'
+                    ? 'Exact'
+                    : matchKind === 'context'
+                      ? 'Context'
+                      : null;
+
                 return (
                   <button
                     key={entry.id}
@@ -692,7 +922,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                     data-testid={`names-search-hit-${nameEntry.id}`}
                     onClick={(ev) => {
                       const rect = ev.currentTarget.getBoundingClientRect();
-                      setCopiedFlag(false);
+                      setCopiedFlag(null);
                       setSelectedPopover({
                         entry: nameEntry,
                         anchorRect: {
@@ -709,43 +939,59 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                       width: '100%',
                       padding: 16,
                       borderRadius: 12,
-                      border: 'none',
-                      backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
-                      color: 'var(--taffarus-text-primary, #FFFFFF)',
+                      border: '1px solid var(--paper-border-secondary)',
+                      backgroundColor: 'var(--paper-surface)',
+                      color: 'var(--paper-ink)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 12,
                       textAlign: 'start',
-                      fontFamily: 'inherit',
+                      fontFamily: language === 'ur' ? MASAIL_URDU_FONT : UI_CHROME_FONT,
+                      fontStyle: 'normal',
                     }}
                   >
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--taffarus-text-heading, #FFFFFF)' }}>
+                      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: 14, fontWeight: language === 'ur' ? 400 : 600, color: 'var(--paper-ink)' }}>
                           {localized.resolveNameDisplay(nameEntry)}
                         </span>
                         {language !== 'ar' ? (
                           <span
                             dir="rtl"
+                            lang="ar"
                             style={{
                               fontFamily: ARABIC_SCRIPT_FONT,
-                              fontSize: 14,
-                              color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                              fontSize: 15,
+                              color: 'var(--paper-ink-muted)',
                             }}
                           >
                             {nameEntry.arabic}
+                          </span>
+                        ) : null}
+                        {matchTag && language === 'en' ? (
+                          <span
+                            style={{
+                              fontSize: 10,
+                              fontWeight: 600,
+                              color: matchKind === 'exact' ? 'var(--paper-accent)' : 'var(--paper-ink-muted)',
+                              fontFamily: UI_CHROME_FONT,
+                            }}
+                          >
+                            {matchTag}
                           </span>
                         ) : null}
                       </div>
                       <div
                         style={{
                           fontSize: 12,
-                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
-                          whiteSpace: 'nowrap',
+                          color: 'var(--paper-ink-muted)',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
                           overflow: 'hidden',
-                          textOverflow: 'ellipsis',
+                          lineHeight: language === 'ur' ? 2.15 : 1.4,
                           marginTop: 2,
                         }}
                       >
@@ -756,8 +1002,9 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                       style={{
                         fontSize: 11,
                         fontWeight: 600,
-                        color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                        color: 'var(--paper-ink-muted)',
                         flexShrink: 0,
+                        fontFamily: UI_CHROME_FONT,
                       }}
                     >
                       {nameEntry.gender === 'boy' ? dict.boy : dict.girl}
@@ -773,7 +1020,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
       <ClassicalContextPopover
         open={Boolean(selectedPopover)}
         anchorRect={selectedPopover?.anchorRect ?? null}
-        pageKey={`names-idx-${pagination.currentPage}-${filters.query}-${activeFilterCount}`}
+        safeTopOffset={72}
+        pageKey={`names-idx-${filters.query}-${activeFilterCount}`}
         onClose={() => setSelectedPopover(null)}
         title={selectedPopover ? localized.resolveNameDisplay(selectedPopover.entry) : undefined}
         testId="names-index-detail-popover"
@@ -782,19 +1030,29 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
             <div
               dir="rtl"
+              lang="ar"
               style={{
                 fontFamily: ARABIC_SCRIPT_FONT,
-                fontSize: 20,
+                fontSize: 22,
                 color: 'var(--paper-accent)',
               }}
             >
               {selectedPopover.entry.arabic}
             </div>
             <div>
-              <strong>{dict.meaning}:</strong> {localized.resolveNameMeaningText(selectedPopover.entry)}
+              <strong>{dict.meaning}:</strong>{' '}
+              <span
+                style={{
+                  fontFamily: language === 'ur' ? MASAIL_URDU_FONT : UI_CHROME_FONT,
+                  lineHeight: language === 'ur' ? 2.3 : 1.45,
+                }}
+              >
+                {localized.resolveNameMeaningText(selectedPopover.entry)}
+              </span>
             </div>
-            <div>
-              <strong>{dict.pronunciation}:</strong> {selectedPopover.entry.phonetic}
+            <div data-testid="names-popover-phonetic">
+              <strong>{dict.pronunciation}:</strong>{' '}
+              <span>{resolveNamePhonetic(selectedPopover.entry)}</span>
             </div>
             <div>
               <strong>{dict.origin}:</strong> {localized.resolveNameOrigin(selectedPopover.entry.origin)}
@@ -802,17 +1060,19 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 4 }}>
               <button
                 type="button"
-                aria-label={copiedFlag ? dict.copied : dict.copy}
+                aria-label={copiedFlag === 'copy' ? dict.copied : dict.copy}
                 onClick={() => {
                   const e = selectedPopover.entry;
                   navigator.clipboard
-                    ?.writeText(`${e.english} (${e.arabic}) — ${localized.resolveNameMeaningText(e)}`)
+                    ?.writeText(
+                      `${e.english} (${e.arabic}) [${resolveNamePhonetic(e)}] — ${localized.resolveNameMeaningText(e)}`
+                    )
                     .catch(() => {});
-                  setCopiedFlag(true);
+                  setCopiedFlag('copy');
                 }}
                 style={{
                   height: 28,
-                  paddingInline: 12,
+                  paddingInline: 10,
                   borderRadius: 6,
                   border: '1px solid var(--paper-border-secondary)',
                   backgroundColor: 'var(--paper-surface)',
@@ -820,10 +1080,36 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  fontFamily: 'inherit',
+                  fontFamily: UI_CHROME_FONT,
                 }}
               >
-                {copiedFlag ? '✓' : dict.copy}
+                {copiedFlag === 'copy' ? dict.copied : dict.copy}
+              </button>
+              <button
+                type="button"
+                data-testid="names-index-popover-share"
+                aria-label="Share"
+                onClick={() => {
+                  void handleShareName(selectedPopover.entry);
+                }}
+                style={{
+                  height: 28,
+                  paddingInline: 10,
+                  borderRadius: 6,
+                  border: '1px solid var(--paper-border-secondary)',
+                  backgroundColor: 'var(--paper-surface)',
+                  color: 'var(--paper-ink)',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  fontFamily: UI_CHROME_FONT,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
+              >
+                <Share2 size={12} />
+                <span>{copiedFlag === 'share' ? dict.copied : 'Share'}</span>
               </button>
               <button
                 type="button"
@@ -836,7 +1122,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 }}
                 style={{
                   height: 28,
-                  paddingInline: 12,
+                  paddingInline: 10,
                   borderRadius: 6,
                   border: '1px solid var(--paper-accent)',
                   backgroundColor: 'var(--paper-highlight)',
@@ -844,7 +1130,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  fontFamily: 'inherit',
+                  fontFamily: UI_CHROME_FONT,
                 }}
               >
                 {dataset.isShortlisted(selectedPopover.entry) ? '★' : dict.bookmark}

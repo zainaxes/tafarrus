@@ -22,6 +22,7 @@ import {
   SilentInterval,
 } from './salahEngine';
 import { SalahStoreState, toCalculationConfig } from './salahStore';
+import { getCalendarDateInTimezone, resolveCityTimezone } from './salahTimezone';
 
 export interface ScheduledPrayerReminder {
   id: string;
@@ -84,38 +85,23 @@ export function isTauriDesktop(): boolean {
  * Pure 7-day reminder plan builder.
  * Every enabled Fard and Nafl prayer generates a reminder strictly at (exactTime - 5 min).
  */
-function getBaseCalendarDateParts(
-  now: Date,
-  utcOffsetMin?: number
-): { year: number; month: number; day: number } {
-  if (typeof utcOffsetMin === 'number' && Number.isFinite(utcOffsetMin)) {
-    const shifted = new Date(now.getTime() + utcOffsetMin * 60_000);
-    return {
-      year: shifted.getUTCFullYear(),
-      month: shifted.getUTCMonth(),
-      day: shifted.getUTCDate(),
-    };
-  }
-  return {
-    year: now.getFullYear(),
-    month: now.getMonth(),
-    day: now.getDate(),
-  };
-}
-
 export function buildSevenDayReminderPlan(
   state: SalahStoreState,
   now: Date = new Date(),
   days = 7
 ): ScheduledPrayerReminder[] {
   const calcConfig = toCalculationConfig(state);
-  const utcOffsetMin = state.location.countryCode === 'PK' ? 300 : undefined;
-  const base = getBaseCalendarDateParts(now, utcOffsetMin);
+  const cityTz = resolveCityTimezone({
+    id: state.location.cityId,
+    countryCode: state.location.countryCode,
+    timezone: state.location.timezone,
+  });
+  const base = getCalendarDateInTimezone(now, cityTz);
   const nowMs = now.getTime();
   const reminders: ScheduledPrayerReminder[] = [];
 
   for (let dayOffset = 0; dayOffset < days; dayOffset += 1) {
-    const targetDay = new Date(base.year, base.month, base.day + dayOffset, 12, 0, 0, 0);
+    const targetDay = new Date(Date.UTC(base.year, base.month, base.day + dayOffset, 12, 0, 0, 0));
     const schedule = computeDailySalahSchedule(calcConfig, targetDay);
 
     for (const id of FARD_PRAYER_ORDER) {
@@ -132,7 +118,7 @@ export function buildSevenDayReminderPlan(
         exactTimeMs: exactTime.getTime(),
         fireAtMs: fireAt.getTime(),
         title: `${label} in 5 minutes`,
-        body: `${label} begins at ${formatClockTime(exactTime, utcOffsetMin)} · ${state.location.pillLabel}`,
+        body: `${label} begins at ${formatClockTime(exactTime, cityTz)} · ${state.location.pillLabel}`,
       });
     }
 
@@ -150,7 +136,7 @@ export function buildSevenDayReminderPlan(
         exactTimeMs: exactTime.getTime(),
         fireAtMs: fireAt.getTime(),
         title: `${label} in 5 minutes`,
-        body: `${label} time at ${formatClockTime(exactTime, utcOffsetMin)} · ${state.location.pillLabel}`,
+        body: `${label} time at ${formatClockTime(exactTime, cityTz)} · ${state.location.pillLabel}`,
       });
     }
   }
@@ -169,15 +155,19 @@ export function buildSevenDaySilentPlan(
 ): SilentInterval[] {
   if (!state.masjidAutoSilentEnabled) return [];
   const calcConfig = toCalculationConfig(state);
-  const utcOffsetMin = state.location.countryCode === 'PK' ? 300 : undefined;
-  const base = getBaseCalendarDateParts(now, utcOffsetMin);
+  const cityTz = resolveCityTimezone({
+    id: state.location.cityId,
+    countryCode: state.location.countryCode,
+    timezone: state.location.timezone,
+  });
+  const base = getCalendarDateInTimezone(now, cityTz);
   const nowMs = now.getTime();
   const allWindows: SilentInterval[] = [];
 
   for (let dayOffset = 0; dayOffset < days; dayOffset += 1) {
-    const targetDay = new Date(base.year, base.month, base.day + dayOffset, 12, 0, 0, 0);
+    const targetDay = new Date(Date.UTC(base.year, base.month, base.day + dayOffset, 12, 0, 0, 0));
     const schedule = computeDailySalahSchedule(calcConfig, targetDay);
-    const dayWindows = computeSilentWindowsForDay(schedule, state.fardConfigs, utcOffsetMin);
+    const dayWindows = computeSilentWindowsForDay(schedule, state.fardConfigs, cityTz);
     for (const w of dayWindows) {
       if (w.endMs > nowMs) {
         allWindows.push(w);

@@ -16,6 +16,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Share2 } from 'lucide-react';
 import { LAWAIH_TOKENS } from '../../../theme/tokens';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { NativePdfView } from '../../../components/NativePdfView';
@@ -48,15 +49,7 @@ export interface ClassicalBookReaderScreenProps {
   onBack: () => void;
 }
 
-const ZOOM_BY_STEP: Record<FontScaleStep, number> = {
-  0: 0.75,
-  1: 0.88,
-  2: 1.0,
-  3: 1.15,
-  4: 1.3,
-  5: 1.45,
-  6: 1.6,
-};
+const PDF_ZOOM_STEPS = [0.75, 0.9, 1.0, 1.15, 1.3, 1.45, 1.6, 1.75, 1.9, 2.0] as const;
 
 function getKnownPageCount(pc?: number | null): number | null {
   const n = Number(pc || 0);
@@ -75,32 +68,54 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
   const displayTitle = normalizeBookTitle(book.title, 'Sunni Manuscript');
   const displayAuthor = normalizeAuthorName(book.author?.name, 'Verified Sunni Scholar');
 
-  const [zoomStep, setZoomStep] = useState<FontScaleStep>(2);
+  const [zoomIdx, setZoomIdx] = useState<number>(2); // 1.0 -> 100%
+  const pdfZoom = PDF_ZOOM_STEPS[zoomIdx] ?? 1.0;
   const [sourceUri, setSourceUri] = useState<string>(book.pdf_url);
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [currentPage, setCurrentPage] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const p = Number(new URLSearchParams(window.location.search).get('page') || 0);
+      if (Number.isFinite(p) && p >= 1) return Math.floor(p);
+    }
+    return 1;
+  });
   const [totalPages, setTotalPages] = useState<number>(() => getKnownPageCount(book.page_count) ?? 1);
   const [bookmarks, setBookmarks] = useState<number[]>([]);
   const [tocMenuOpen, setTocMenuOpen] = useState<boolean>(false);
   const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
-  const [fitMode, setFitMode] = useState<'page' | 'width'>('page');
+  const [shareCopied, setShareCopied] = useState<boolean>(false);
   const tocMenuRef = useRef<HTMLDivElement | null>(null);
   const viewportScrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Keyboard `F` shortcut toggles distraction-free Full-Screen reading mode
+  // Keyboard `F` toggles Full-Screen, `Escape` exits, `ArrowLeft`/`ArrowRight` turns page
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onKey = (e: KeyboardEvent) => {
       const tag = (document.activeElement?.tagName || '').toUpperCase();
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key.toLowerCase() === 'f') {
+      if (e.key === 'Escape' && isFullScreen) {
+        e.preventDefault();
+        setIsFullScreen(false);
+      } else if (e.key.toLowerCase() === 'f') {
         e.preventDefault();
         setIsFullScreen((v) => !v);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setCurrentPage((p) => {
+          const next = isRtl ? Math.min(Math.max(1, totalPages), p + 1) : Math.max(1, p - 1);
+          return next;
+        });
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setCurrentPage((p) => {
+          const next = isRtl ? Math.max(1, p - 1) : Math.min(Math.max(1, totalPages), p + 1);
+          return next;
+        });
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [isFullScreen, isRtl, totalPages]);
 
   // Save & restore scroll position per book
   useEffect(() => {
@@ -214,6 +229,16 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book.id]);
 
+  // Sync URL `?page=N` cleanly whenever page changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location?.pathname) return;
+    const params = new URLSearchParams(window.location.search || '');
+    if (params.get('page') !== String(currentPage)) {
+      params.set('page', String(currentPage));
+      window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+    }
+  }, [currentPage]);
+
   const goToPage = useCallback(
     (nextPage: number) => {
       const clamped = Math.max(1, Math.min(Math.max(1, totalPages), Math.round(nextPage)));
@@ -222,6 +247,21 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
     },
     [totalPages, bookmarks, persistProgress]
   );
+
+  const handleShareBookPage = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    const baseRoute = fromTadabburHub
+      ? `/tadabbur/books/${encodeURIComponent(book.id)}`
+      : `/book/${encodeURIComponent(book.id)}`;
+    const shareUrl = `${window.location.origin}${baseRoute}?page=${currentPage}`;
+    if (navigator.share) {
+      navigator.share({ title: `${displayTitle} — Page ${currentPage}`, url: shareUrl }).catch(() => {});
+    } else if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    setShareCopied(true);
+    setTimeout(() => setShareCopied(false), 1600);
+  }, [book.id, currentPage, displayTitle, fromTadabburHub]);
 
   const handleNextPage = useCallback(() => {
     goToPage(currentPage + 1);
@@ -441,6 +481,38 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
 
   const fullScreenButton = (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      <span
+        data-testid="books-zoom-readout"
+        style={{
+          fontSize: 11,
+          fontWeight: 600,
+          color: 'var(--paper-ink-muted)',
+          fontVariantNumeric: 'tabular-nums',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {Math.round(pdfZoom * 100)}%
+      </span>
+      <button
+        type="button"
+        data-testid="books-reader-share-btn"
+        aria-label={shareCopied ? 'Copied' : 'Share'}
+        onClick={handleShareBookPage}
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 9999,
+          border: '1px solid var(--paper-border-secondary)',
+          backgroundColor: 'var(--paper-surface)',
+          color: 'var(--paper-ink)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+        }}
+      >
+        {shareCopied ? <Check size={14} /> : <Share2 size={14} />}
+      </button>
       {sourceUri ? (
         <SaveForOfflineButton
           compact
@@ -455,97 +527,28 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
       <button
         type="button"
         data-testid="books-fullscreen-toggle"
-        aria-label="Full screen reading mode (F)"
-        title="Full screen (F)"
-        onClick={() => setIsFullScreen(true)}
+        aria-label="Full screen"
+        onClick={() => setIsFullScreen((v) => !v)}
         style={{
-          width: 34,
-          height: 34,
+          width: 32,
+          height: 32,
           borderRadius: 9999,
-          border: 'none',
-          backgroundColor: 'var(--taffarus-bg-elevated, #1F1F1F)',
-          color: 'var(--taffarus-text-primary, #FFFFFF)',
+          border: '1px solid var(--paper-border-secondary)',
+          backgroundColor: 'var(--paper-surface)',
+          color: 'var(--paper-ink)',
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
           cursor: 'pointer',
         }}
       >
-        <FullScreenExpandIcon size={15} />
+        <FullScreenExpandIcon size={14} />
       </button>
     </div>
   );
 
-  const renderDocumentViewport = (fullScreenActive: boolean) => (
-    <div
-      ref={viewportScrollRef}
-      data-testid="books-reader-document-viewport"
-      style={{
-        flex: 1,
-        minHeight: 0,
-        width: '100%',
-        height: fullScreenActive ? 'calc(100dvh - 56px)' : '100%',
-        maxWidth: fullScreenActive && fitMode === 'page' ? 960 : '100%',
-        margin: fullScreenActive ? '0 auto' : undefined,
-        overflow: 'auto',
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {sourceUri ? (
-        <NativePdfView
-          uri={sourceUri}
-          page={currentPage}
-          theme={pdfTheme}
-          zoom={ZOOM_BY_STEP[zoomStep]}
-          fitModeOverride={fullScreenActive ? fitMode : undefined}
-          hideInternalToolbar={fullScreenActive}
-          title={displayTitle}
-          onLoadComplete={(numPages) => {
-            if (numPages > 0) {
-              setTotalPages(numPages);
-              persistProgress(currentPage, numPages, bookmarks);
-            }
-          }}
-          onPageChanged={(pg, numPages) => {
-            if (numPages > 0) setTotalPages(numPages);
-            if (pg >= 1) {
-              setCurrentPage(pg);
-              persistProgress(pg, numPages || totalPages, bookmarks);
-            }
-          }}
-        />
-      ) : (
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            padding: 24,
-            textAlign: 'center',
-            color: 'var(--paper-ink-muted)',
-          }}
-        >
-          <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--paper-ink)' }}>
-            {displayTitle}
-          </div>
-          <div style={{ fontSize: 13 }}>{displayAuthor}</div>
-          {book.description ? (
-            <p style={{ maxWidth: 520, fontSize: 13, lineHeight: 1.6, margin: 0 }}>
-              {book.description}
-            </p>
-          ) : null}
-        </div>
-      )}
-    </div>
-  );
-
+  // Render ONE single mounted NativePdfView instance; toggle Full-Screen via CSS layout only (zero remount!)
   return (
-    <>
     <ClassicalBookShell
       paperTheme={paperTheme}
       testId="classical-books-reader"
@@ -556,97 +559,131 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
           sectionSelectorSlot={contentsSelector}
           toggles={toggles}
           endExtraSlot={fullScreenButton}
-          onDecreaseFont={() => setZoomStep((s) => Math.max(0, s - 1) as FontScaleStep)}
-          onIncreaseFont={() => setZoomStep((s) => Math.min(6, s + 1) as FontScaleStep)}
-          canDecreaseFont={zoomStep > 0}
-          canIncreaseFont={zoomStep < 6}
+          onDecreaseFont={() => setZoomIdx((i) => Math.max(0, i - 1))}
+          onIncreaseFont={() => setZoomIdx((i) => Math.min(PDF_ZOOM_STEPS.length - 1, i + 1))}
+          canDecreaseFont={zoomIdx > 0}
+          canIncreaseFont={zoomIdx < PDF_ZOOM_STEPS.length - 1}
           paperTheme={paperTheme}
           onSelectPaperTheme={setPaperTheme}
         />
       }
-      bottomBar={null}
+      bottomBar={
+        <ClassicalBottomPaginationBar
+          currentPage={currentPage}
+          totalPages={totalPages}
+          readingDirection={dir}
+          onPrevPage={handlePrevPage}
+          onNextPage={handleNextPage}
+          onGoToPage={goToPage}
+        />
+      }
     >
       <div
         data-testid="books-reader-frame"
-        style={{
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-        }}
+        data-fullscreen={isFullScreen ? 'true' : 'false'}
+        ref={viewportScrollRef}
+        className="tquran-scroll-lane"
+        style={
+          isFullScreen
+            ? {
+                position: 'fixed',
+                inset: 0,
+                zIndex: 9990,
+                width: '100vw',
+                height: '100dvh',
+                backgroundColor: 'var(--paper-bg)',
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+                padding: '12px 12px 16px',
+                boxSizing: 'border-box',
+              }
+            : {
+                flex: 1,
+                minHeight: 0,
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+                position: 'relative',
+              }
+        }
       >
-        {!isFullScreen ? renderDocumentViewport(false) : null}
+        {isFullScreen ? (
+          <button
+            type="button"
+            data-testid="books-fullscreen-floating-exit"
+            aria-label="Exit full screen"
+            onClick={() => setIsFullScreen(false)}
+            onMouseEnter={(e) => { e.currentTarget.style.opacity = '1'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.opacity = '0.55'; }}
+            style={{
+              position: 'fixed',
+              top: 'max(14px, env(safe-area-inset-top))',
+              right: 'max(16px, env(safe-area-inset-right))',
+              width: 36,
+              height: 36,
+              borderRadius: 9999,
+              border: '1px solid var(--paper-border-secondary)',
+              backgroundColor: 'var(--paper-surface-elevated)',
+              color: 'var(--paper-ink)',
+              opacity: 0.55,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              zIndex: 9998,
+              transition: 'opacity 120ms ease',
+            }}
+          >
+            <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>×</span>
+          </button>
+        ) : null}
+
+        {sourceUri ? (
+          <NativePdfView
+            uri={sourceUri}
+            page={currentPage}
+            theme={pdfTheme}
+            zoom={pdfZoom}
+            hideInternalToolbar={false}
+            title={displayTitle}
+            onLoadComplete={(numPages) => {
+              if (numPages > 0) {
+                setTotalPages(numPages);
+                persistProgress(currentPage, numPages, bookmarks);
+              }
+            }}
+            onPageChanged={(pg, numPages) => {
+              if (numPages > 0) setTotalPages(numPages);
+              if (pg >= 1) {
+                setCurrentPage(pg);
+                persistProgress(pg, numPages || totalPages, bookmarks);
+              }
+            }}
+          />
+        ) : (
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              padding: 24,
+              textAlign: 'center',
+              color: 'var(--paper-ink-muted)',
+            }}
+          >
+            <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--paper-ink)' }}>
+              {displayTitle}
+            </div>
+            <div style={{ fontSize: 13 }}>{displayAuthor}</div>
+          </div>
+        )}
       </div>
     </ClassicalBookShell>
-
-    <FullScreenReaderShell
-      active={isFullScreen}
-      onExit={() => setIsFullScreen(false)}
-      title={displayTitle}
-      subtitle={`${displayAuthor} · ${dict.page} ${formatNumber(currentPage)}`}
-      readingDirection={dir}
-      currentPage={currentPage}
-      totalPages={totalPages}
-      onPrevPage={handlePrevPage}
-      onNextPage={handleNextPage}
-      onGoToPage={goToPage}
-      paperTheme={paperTheme}
-      onSelectPaperTheme={setPaperTheme}
-      onDecreaseFont={() => setZoomStep((s) => Math.max(0, s - 1) as FontScaleStep)}
-      onIncreaseFont={() => setZoomStep((s) => Math.min(6, s + 1) as FontScaleStep)}
-      canDecreaseFont={zoomStep > 0}
-      canIncreaseFont={zoomStep < 6}
-      extraSettingsSlot={
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-          <span style={{ fontSize: 12, color: 'var(--paper-ink-muted)', fontWeight: 500 }}>
-            Page Fit
-          </span>
-          <div style={{ display: 'inline-flex', gap: 6 }}>
-            <button
-              type="button"
-              onClick={() => setFitMode('page')}
-              aria-pressed={fitMode === 'page'}
-              style={{
-                height: 28,
-                paddingInline: 10,
-                borderRadius: 6,
-                border: fitMode === 'page' ? '1px solid var(--paper-accent)' : '1px solid var(--paper-border-secondary)',
-                backgroundColor: fitMode === 'page' ? 'var(--paper-highlight)' : 'transparent',
-                color: 'var(--paper-ink)',
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Fit Height
-            </button>
-            <button
-              type="button"
-              onClick={() => setFitMode('width')}
-              aria-pressed={fitMode === 'width'}
-              style={{
-                height: 28,
-                paddingInline: 10,
-                borderRadius: 6,
-                border: fitMode === 'width' ? '1px solid var(--paper-accent)' : '1px solid var(--paper-border-secondary)',
-                backgroundColor: fitMode === 'width' ? 'var(--paper-highlight)' : 'transparent',
-                color: 'var(--paper-ink)',
-                fontSize: 11,
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Fit Width
-            </button>
-          </div>
-        </div>
-      }
-    >
-      {renderDocumentViewport(true)}
-    </FullScreenReaderShell>
-    </>
   );
 };

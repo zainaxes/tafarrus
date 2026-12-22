@@ -13,6 +13,7 @@ import {
   formatCityPillLabel,
   searchOfflineCities,
 } from './data/pakistanCities';
+import { resolveCityTimezone } from './salahTimezone';
 
 export interface ResolvedSalahLocation {
   cityId: string;
@@ -23,6 +24,7 @@ export interface ResolvedSalahLocation {
   pillLabel: string; // e.g. "Layyah, PK"
   latitude: number;
   longitude: number;
+  timezone: string; // canonical IANA timezone e.g. "Asia/Karachi", "Europe/London"
   source: 'gps' | 'manual' | 'default';
   updatedAt: number;
 }
@@ -43,6 +45,7 @@ export function cityRecordToLocation(
     pillLabel: formatCityPillLabel(city),
     latitude: overrideCoords ? overrideCoords.lat : city.lat,
     longitude: overrideCoords ? overrideCoords.lng : city.lng,
+    timezone: resolveCityTimezone(city),
     source,
     updatedAt: Date.now(),
   };
@@ -75,6 +78,11 @@ export function loadCachedSalahLocation(): ResolvedSalahLocation | null {
         pillLabel: parsed.pillLabel || `${parsed.name}, ${parsed.countryCode || 'PK'}`,
         latitude: parsed.latitude,
         longitude: parsed.longitude,
+        timezone: resolveCityTimezone({
+          id: parsed.cityId,
+          countryCode: parsed.countryCode || 'PK',
+          timezone: parsed.timezone,
+        }),
         source: parsed.source === 'gps' || parsed.source === 'manual' ? parsed.source : 'default',
         updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
       };
@@ -117,6 +125,7 @@ export function resolveCoordinatesOffline(
     pillLabel: coordName,
     latitude,
     longitude,
+    timezone: resolveCityTimezone({ id: 'gps-coords', countryCode: 'GPS' }),
     source: 'gps',
     updatedAt: Date.now(),
   };

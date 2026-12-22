@@ -24,7 +24,6 @@ import {
   normalizeInlineLyricsSlice,
 } from './lamhatHelpers';
 import {
-  MinimalWaveformPulse,
   NativeClipVideo,
   WindowedBackdropVideo,
 } from './LamhatMediaBackdrop';
@@ -666,9 +665,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                       </p>
                     ) : null}
                   </div>
-                ) : hasReliableLyrics ? null : (
-                  <MinimalWaveformPulse isPlaying={isPlaying} isActive={isActive} />
-                )}
+                ) : null}
               </div>
             </>
           ) : null}

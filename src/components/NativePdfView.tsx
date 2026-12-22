@@ -123,11 +123,33 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
   const [scannedBookDetected, setScannedBookDetected] = useState<boolean>(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const [stageSize, setStageSize] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const primaryCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const secondaryCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const renderTaskRef = useRef<any>(null);
   const renderTask2Ref = useRef<any>(null);
   const archivePrefetchRef = useRef<Promise<ArchiveBookReaderMeta | null> | null>(null);
+
+  // Recompute PDF canvas scale cleanly whenever Contents/Pages drawer opens/closes or viewport resizes
+  useEffect(() => {
+    const el = stageRef.current;
+    if (Platform.OS !== 'web' || !el) return;
+    const sync = () => {
+      const w = Math.floor(el.clientWidth);
+      const h = Math.floor(el.clientHeight);
+      if (w > 0 && h > 0) {
+        setStageSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+      }
+    };
+    sync();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(sync);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, [drawerMode, spreadMode]);
 
   useEffect(() => {
     setRtlOrder(isRtlText(title));
@@ -281,9 +303,19 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdfjs/6.5.438/pdf.worker.min.mjs';
         }
 
-        // Attempt 1: HTTP 206 byte-range streaming (1 MB chunks for external HTTP mirrors -> 4x fewer Archive.org hops)
+        // Default to instant range-streamed Fast page mode on Archive.org volumes so page 1 renders immediately
+        // without stalling at 1-2% on giant non-linearized XRef tables.
         let autoSwitchedToArchive = false;
         let autoSwitchTimer: ReturnType<typeof setTimeout> | null = null;
+        if (isArchiveOrgDownload) {
+          const fastMeta = await Promise.race([
+            metaPromise,
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500)),
+          ]);
+          if (fastMeta && !cancelled && activateArchivePageMode(fastMeta)) {
+            return;
+          }
+        }
         try {
           const rangeTask = pdfjsLib.getDocument({
             url: proxiedPdfUrl,
@@ -299,8 +331,6 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
           });
           activeTask = rangeTask;
 
-          // For ultra-large Archive.org volumes (> 50 MB) where non-linearized XRef scanning takes >25s,
-          // auto-switch cleanly to instant page-image rendering once metadata is ready rather than blocking the user.
           if (isArchiveOrgDownload) {
             const checkAutoSwitch = async () => {
               if (cancelled || loadedDoc) return;
@@ -308,7 +338,6 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               if (meta && !cancelled && !loadedDoc) {
                 autoSwitchedToArchive = true;
                 activateArchivePageMode(meta);
-                // Clean up rangeTask in background after settling so active worker requests don't reject unhandled
                 Promise.resolve(rangeTask?.promise)
                   .then((doc) => doc?.destroy?.())
                   .catch(() => {});
@@ -316,7 +345,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             };
             autoSwitchTimer = setTimeout(() => {
               void checkAutoSwitch();
-            }, 35000);
+            }, 4000);
           }
 
           loadedDoc = await loadWithActivityWatchdog(
@@ -642,7 +671,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
         // Ignore cancellation errors on unmount/page change
       }
     };
-  }, [pdfDoc, archiveModeActive, archiveReader, numPages, page, spreadMode, pageRetryTick, renderPageToCanvas, renderArchivePageToCanvas]);
+  }, [pdfDoc, archiveModeActive, archiveReader, numPages, page, spreadMode, stageSize.w, stageSize.h, pageRetryTick, renderPageToCanvas, renderArchivePageToCanvas]);
 
   // 3. In-book text search (with Arabic/Urdu normalization & scanned manuscript detection)
   const runInBookSearch = useCallback(async () => {
@@ -995,8 +1024,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
 
             {drawerMode === 'outline' ? (
               outline.length === 0 ? (
-                <div style={{ color: muted, fontSize: 13, lineHeight: 1.6 }}>
-                  This manuscript does not contain an embedded PDF outline. Use Pages or Page Jump to navigate.
+                <div style={{ color: muted, fontSize: 13 }}>
+                  No outline
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -1087,25 +1116,27 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                     type="text"
                     aria-label="Search in book"
                     autoComplete="off"
+                    disabled={scannedBookDetected}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search Arabic, Urdu, or English"
+                    placeholder={scannedBookDetected ? 'Scanned pages' : 'Search text…'}
                     dir="auto"
                     style={{
                       flex: 1,
-                      minWidth: 210,
+                      minWidth: 0,
                       height: 34,
                       borderRadius: 9999,
                       border: 'none',
                       backgroundColor: readerPal.bgElevated,
                       color: fg,
+                      opacity: scannedBookDetected ? 0.55 : 1,
                       fontSize: 13,
                       padding: '0 12px',
                     }}
                   />
                   <button
                     type="submit"
-                    disabled={searching || !pdfDoc}
+                    disabled={searching || !pdfDoc || scannedBookDetected}
                     style={{
                       height: 34,
                       padding: '0 12px',
@@ -1115,8 +1146,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       color: activeFg,
                       fontSize: 12,
                       fontWeight: 600,
-                      cursor: searching || !pdfDoc ? 'not-allowed' : 'pointer',
-                      opacity: searching || !pdfDoc ? 0.5 : 1,
+                      cursor: searching || !pdfDoc || scannedBookDetected ? 'not-allowed' : 'pointer',
+                      opacity: searching || !pdfDoc || scannedBookDetected ? 0.45 : 1,
                       flexShrink: 0,
                     }}
                   >
@@ -1126,17 +1157,13 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
 
                 {scannedBookDetected ? (
                   <div
+                    data-testid="pdf-scanned-pages-label"
                     style={{
-                      padding: 12,
-                      borderRadius: 8,
-                      border: 'none',
-                      backgroundColor: 'rgba(255,255,255,0.05)',
                       color: muted,
                       fontSize: 12,
-                      lineHeight: 1.55,
                     }}
                   >
-                    Scanned manuscript. Text search is unavailable for image-only pages.
+                    Scanned pages
                   </div>
                 ) : searchResults.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1398,15 +1425,19 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             >
               <canvas
                 ref={primaryCanvasRef}
+                data-cover-safe={page === 1 ? 'true' : 'false'}
                 aria-label={`${title}, page ${page} of ${numPages}`}
                 style={{
                   display: 'block',
+                  maxWidth: zoom <= 1.05 ? '100%' : undefined,
                   borderRadius: 4,
                   boxShadow: LAWAIH_TOKENS.shadowMd,
                   backgroundColor: '#FFFFFF',
                   filter:
                     theme === 'dark'
-                      ? 'invert(0.92) hue-rotate(180deg)'
+                      ? page === 1
+                        ? 'brightness(0.86) contrast(1.06)'
+                        : 'invert(0.92) hue-rotate(180deg)'
                       : theme === 'sepia'
                       ? 'sepia(0.32) brightness(0.96)'
                       : 'none',
@@ -1418,6 +1449,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   aria-label={`${title}, page ${page + 1} of ${numPages}`}
                   style={{
                     display: 'block',
+                    maxWidth: zoom <= 1.05 ? '50%' : undefined,
                     borderRadius: 4,
                     boxShadow: LAWAIH_TOKENS.shadowMd,
                     backgroundColor: '#FFFFFF',

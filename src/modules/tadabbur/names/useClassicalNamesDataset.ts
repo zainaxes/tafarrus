@@ -11,6 +11,7 @@ import { GOLDEN_NAMES_CORE_PACK } from './data/goldenSeedNames';
 import { NamesHybridService } from './services/namesHybridService';
 import { createEmptyShortlistState } from './storage/namesDb';
 import type { NameEntry, NamesShortlistState } from './types/names.types';
+import { deduplicateNamesEntries } from './namesPolish';
 import { vaultStore } from '../../../features/vault/VaultStore';
 
 let sharedService: NamesHybridService | null = null;
@@ -30,9 +31,9 @@ export interface UseClassicalNamesDatasetResult {
 }
 
 export function useClassicalNamesDataset(): UseClassicalNamesDatasetResult {
-  const [entries, setEntries] = useState<NameEntry[]>(() => [
-    ...GOLDEN_NAMES_CORE_PACK.entries,
-  ]);
+  const [entries, setEntries] = useState<NameEntry[]>(() =>
+    deduplicateNamesEntries(GOLDEN_NAMES_CORE_PACK.entries)
+  );
   const [shortlist, setShortlist] = useState<NamesShortlistState>(() =>
     createEmptyShortlistState()
   );
@@ -48,7 +49,7 @@ export function useClassicalNamesDataset(): UseClassicalNamesDatasetResult {
       .then((booted) => {
         if (!active) return;
         if (booted.entries.length > 0) {
-          setEntries(booted.entries);
+          setEntries(deduplicateNamesEntries(booted.entries));
         }
         return service.getShortlist();
       })
@@ -67,7 +68,7 @@ export function useClassicalNamesDataset(): UseClassicalNamesDatasetResult {
       .hydrateCorePackFromR2()
       .then((res) => {
         if (active && res.entries.length > 0) {
-          setEntries(res.entries);
+          setEntries(deduplicateNamesEntries(res.entries));
         }
       })
       .catch(() => {

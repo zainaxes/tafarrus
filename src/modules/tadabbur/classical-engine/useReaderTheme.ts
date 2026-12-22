@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useWebThemeMode } from '../../../theme/useWebThemeMode';
+import { applyWebThemeMode } from '../../../theme/tokens';
 import { creatorSupabase } from '../../../services/creatorService';
 import {
   READER_PAPER_THEMES,
@@ -169,6 +170,12 @@ export function useReaderTheme(
     };
   }, [fallbackTheme, pushThemeToProfile]);
 
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      applyWebThemeMode(theme === 'dark' ? 'dark' : 'light');
+    }
+  }, [theme]);
+
   const setTheme = useCallback(
     (next: ReaderPaperTheme) => {
       if (!isValidReaderPaperTheme(next)) return;
@@ -176,6 +183,9 @@ export function useReaderTheme(
       setThemeState(next);
       writeStoredPaperTheme(next, now);
       pushThemeToProfile(next, now);
+      if (typeof document !== 'undefined') {
+        applyWebThemeMode(next === 'dark' ? 'dark' : 'light');
+      }
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
           new CustomEvent<ReaderPaperTheme>(THEME_SYNC_EVENT, { detail: next })

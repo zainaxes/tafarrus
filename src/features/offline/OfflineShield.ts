@@ -88,7 +88,7 @@ export function buildEssentialPrecacheTargets(args: {
     id: `surah:${s}:${lang}`,
     kind: 'surah',
     title: s === 18 ? 'Surah Al-Kahf' : s === 36 ? 'Surah Yaseen' : s === 67 ? 'Surah Al-Mulk' : `Surah ${s}`,
-    url: `/api/quran/surah/${s}?lang=${encodeURIComponent(lang)}`,
+    url: '/tadabbur-data/quran-kanzuliman-all.json',
   }));
 
   for (const pack of ['morning', 'evening', 'sleeping'] as const) {

@@ -1,7 +1,11 @@
 /**
- * Taffarus Tadabbur — Classical Ibadah Guide & Du'a Index Screen
+ * Taffarus Tadabbur — Classical Ibadah Guide & Du'a Index Screen (Audit #6)
  *
- * Minimalist grouped card grid for Hanafi worship guides and Du'a collections.
+ *  - Strictly inherits active paper theme (`var(--paper-*)`, zero black-on-black contrast bugs)
+ *  - Pure localized section headings (`ar`: pure Arabic, `ur`: Urdu Nastaleeq, `en`: English)
+ *  - Custom monochrome Language Switcher (`English | اردو | العربية`)
+ *  - Clean 2-line wrapping on card titles (zero `...` truncation)
+ *  - Labeled top-right counter (`44 items` / `٤٤ عنصر` / `۴۴ مضامین`) & thin hover scrollbar
  */
 
 import React, { useMemo, useState } from 'react';
@@ -12,6 +16,7 @@ import {
   useReaderTheme,
   type ClassicalIndexEntry,
 } from '../classical-engine';
+import { MonochromeDropdown } from '../quran/MonochromeDropdown';
 import { useLocalizedTadabburData } from '../localized/useLocalizedTadabburData';
 import {
   buildIbadahUnifiedSections,
@@ -19,9 +24,11 @@ import {
   type IbadahDeepSearchHit,
   type IbadahIndexSection,
 } from '../phase5KnowledgeLogic';
+import { MASAIL_URDU_FONT } from '../masail/masailScriptUtils';
 import { useIbadahStore } from '../ibadah/state/useIbadahStore';
 import { CANONICAL_GUIDE_REGISTRY } from '../ibadah/data/canonicalGuideRegistry';
 import type { GuideRecord, GuideVariantKey, GuideVariantPayload } from '../ibadah/types/ibadah.types';
+import { resolveIbadahSectionHeading } from './ibadahMushafHydration';
 
 export interface ClassicalIbadahIndexScreenProps {
   onBackToHub: () => void;
@@ -31,6 +38,15 @@ export interface ClassicalIbadahIndexScreenProps {
 type IbadahIndexRow =
   | { kind: 'section'; section: IbadahIndexSection }
   | { kind: 'search_hit'; hit: IbadahDeepSearchHit };
+
+const IBADAH_LANG_OPTIONS = [
+  { value: 'en', label: 'English', lang: 'en' },
+  { value: 'ur', label: 'اردو', lang: 'ur' },
+  { value: 'ar', label: 'العربية', lang: 'ar' },
+] as const;
+
+const UI_CHROME_FONT =
+  "'Inter', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', system-ui, sans-serif";
 
 export function buildCompleteGuideRecords(packGuides: readonly GuideRecord[]): GuideRecord[] {
   const byId = new Map<string, GuideRecord>();
@@ -57,12 +73,16 @@ export function buildCompleteGuideRecords(packGuides: readonly GuideRecord[]): G
                 v.summaryCounts.fard ? `${v.summaryCounts.fard} Fard` : '',
                 v.summaryCounts.wajib ? `${v.summaryCounts.wajib} Wajib` : '',
                 v.summaryCounts.sunnah ? `${v.summaryCounts.sunnah} Sunnah` : '',
-              ].filter(Boolean).join(' · '),
+              ]
+                .filter(Boolean)
+                .join(' · '),
               ur: [
                 v.summaryCounts.fard ? `${v.summaryCounts.fard} فرض` : '',
                 v.summaryCounts.wajib ? `${v.summaryCounts.wajib} واجب` : '',
                 v.summaryCounts.sunnah ? `${v.summaryCounts.sunnah} سنت` : '',
-              ].filter(Boolean).join(' · '),
+              ]
+                .filter(Boolean)
+                .join(' · '),
             },
             clip: { startSec: 0, endSec: Math.max(30, v.video.durationSec) },
           },
@@ -84,7 +104,7 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
   onBackToHub,
   onOpenSection,
 }) => {
-  const { language, dir, dict, formatNumber } = useTadabburLanguage();
+  const { language, dir, dict, formatNumber, selectLanguage } = useTadabburLanguage();
   const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const localized = useLocalizedTadabburData('ibadah', language);
   const ibadah = useIbadahStore();
@@ -147,15 +167,20 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
   }, [isSearching, searchHits, sections]);
 
   const groupedSections = useMemo(() => {
-    const isRtlUi = dir === 'rtl';
     if (isSearching) {
-      return [{ id: 'search', heading: isRtlUi ? 'نتائج' : 'Results', rows: wrappedEntries }];
+      return [
+        {
+          id: 'search',
+          heading: resolveIbadahSectionHeading('search', language),
+          rows: wrappedEntries,
+        },
+      ];
     }
     const groups: Array<{ id: string; heading: string; rows: typeof wrappedEntries }> = [
-      { id: 'purification', heading: isRtlUi ? 'طہارت و وضو' : 'Purification & Ablution', rows: [] },
-      { id: 'obligatory', heading: isRtlUi ? 'فرض و واجب نمازیں' : 'Obligatory & Witr Prayers', rows: [] },
-      { id: 'sunnah', heading: isRtlUi ? 'نوافل و خصوصی نمازیں' : 'Sunnah & Special Prayers', rows: [] },
-      { id: 'duas', heading: isRtlUi ? 'دعائیں اور اذکار' : "Du'as & Azkar", rows: [] },
+      { id: 'purification', heading: resolveIbadahSectionHeading('purification', language), rows: [] },
+      { id: 'obligatory', heading: resolveIbadahSectionHeading('obligatory', language), rows: [] },
+      { id: 'sunnah', heading: resolveIbadahSectionHeading('sunnah', language), rows: [] },
+      { id: 'duas', heading: resolveIbadahSectionHeading('duas', language), rows: [] },
     ];
     for (const entry of wrappedEntries) {
       const row = entry.data;
@@ -165,16 +190,30 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
         continue;
       }
       const key = `${row.section.sectionId} ${row.section.title}`.toLowerCase();
-      if (/wudu|ghusl|tayammum|tahar|purif|وضو|غسل|تیمم|طہارت/.test(key)) {
+      if (/wudu|ghusl|tayammum|tahar|purif|وضو|غسل|تیمم|طہارت|طهارة|تيمم/.test(key)) {
         groups[0].rows.push(entry);
-      } else if (/fajr|dhuhr|zuhr|asr|maghrib|isha|witr|jumuah|jummah|فرض|واجب|وتر|فجر|ظہر|عصر|مغرب|عشاء|جمعہ/.test(key)) {
+      } else if (/fajr|dhuhr|zuhr|asr|maghrib|isha|witr|jumuah|jummah|فرض|واجب|وتر|فجر|ظہر|ظهر|عصر|مغرب|عشاء|جمعہ|جمعة/.test(key)) {
         groups[1].rows.push(entry);
       } else {
         groups[2].rows.push(entry);
       }
     }
     return groups.filter((g) => g.rows.length > 0);
-  }, [dir, isSearching, wrappedEntries]);
+  }, [language, isSearching, wrappedEntries]);
+
+  const countLabel = useMemo(() => {
+    const n = isSearching ? searchHits.length : guides.length + duas.length;
+    if (isSearching) {
+      if (language === 'ur') return `${formatNumber(n)} نتائج`;
+      if (language === 'ar') return `${formatNumber(n)} نتيجة`;
+      return `${formatNumber(n)} ${n === 1 ? 'result' : 'results'}`;
+    }
+    if (language === 'ur') return `${formatNumber(n)} مضامین`;
+    if (language === 'ar') return `${formatNumber(n)} عنصر`;
+    return `${formatNumber(n)} ${n === 1 ? 'item' : 'items'}`;
+  }, [isSearching, searchHits.length, guides.length, duas.length, language, formatNumber]);
+
+  const langOptionValue = language === 'ur' || language === 'ar' ? language : 'en';
 
   return (
     <ClassicalBookShell
@@ -190,17 +229,18 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
           paperTheme={paperTheme}
           onSelectPaperTheme={setPaperTheme}
           selectorSlot={
-            <span
-              data-testid="ibadah-index-title-badge"
-              style={{
-                fontSize: 15,
-                fontWeight: 700,
-                color: 'var(--taffarus-text-heading, var(--paper-ink))',
-                whiteSpace: 'nowrap',
+            <MonochromeDropdown
+              ariaLabel="Ibadah language"
+              testId="ibadah-index-language-dropdown"
+              value={langOptionValue}
+              options={IBADAH_LANG_OPTIONS}
+              maxWidth={112}
+              onChange={(val) => {
+                if (val === 'en' || val === 'ur' || val === 'ar') {
+                  selectLanguage(val);
+                }
               }}
-            >
-              {dict.ibadah}
-            </span>
+            />
           }
         />
       }
@@ -208,6 +248,7 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
     >
       <div
         data-testid="ibadah-index-frame"
+        className="tquran-scroll-lane"
         dir={dir}
         style={{
           flex: 1,
@@ -217,6 +258,8 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
           overflowX: 'hidden',
           padding: '16px clamp(16px, 3vw, 28px) 36px',
           boxSizing: 'border-box',
+          fontFamily: language === 'ur' ? MASAIL_URDU_FONT : UI_CHROME_FONT,
+          fontStyle: 'normal',
         }}
       >
         <div
@@ -228,29 +271,32 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
             gap: 24,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <h1
               style={{
                 margin: 0,
                 fontSize: 28,
                 fontWeight: 700,
-                letterSpacing: '-0.02em',
-                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                letterSpacing: language === 'ur' ? 0 : '-0.02em',
+                color: 'var(--paper-ink)',
+                lineHeight: language === 'ur' ? 2.2 : 1.25,
+                fontStyle: 'normal',
               }}
             >
               {dict.ibadah}
             </h1>
             <span
+              data-testid="ibadah-index-count-label"
               style={{
                 fontSize: 13,
                 fontWeight: 600,
-                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                color: 'var(--paper-ink-muted)',
                 fontVariantNumeric: 'tabular-nums',
+                whiteSpace: 'nowrap',
+                fontFamily: UI_CHROME_FONT,
               }}
             >
-              {isSearching
-                ? formatNumber(searchHits.length)
-                : formatNumber(guides.length + duas.length)}
+              {countLabel}
             </span>
           </div>
 
@@ -271,14 +317,16 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
           ) : (
             <div data-testid="ibadah-index-grid" style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
               {groupedSections.map((group) => (
-                <section key={group.id} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <section key={group.id} data-testid={`ibadah-section-${group.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <h2
                     style={{
                       margin: 0,
-                      fontSize: 17,
-                      fontWeight: 700,
-                      letterSpacing: '-0.015em',
-                      color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                      fontSize: language === 'ur' ? 20 : 17,
+                      fontWeight: language === 'ur' ? 400 : 700,
+                      letterSpacing: language === 'ur' ? 0 : '-0.015em',
+                      color: 'var(--paper-ink)',
+                      lineHeight: language === 'ur' ? 2.3 : 1.35,
+                      fontStyle: 'normal',
                     }}
                   >
                     {group.heading}
@@ -286,7 +334,7 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(268px, 1fr))',
                       gap: 12,
                     }}
                   >
@@ -318,27 +366,33 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                             width: '100%',
                             padding: 16,
                             borderRadius: 12,
-                            border: 'none',
-                            backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
-                            color: 'var(--taffarus-text-primary, #FFFFFF)',
+                            border: '1px solid var(--paper-border-secondary)',
+                            backgroundColor: 'var(--paper-surface)',
+                            color: 'var(--paper-ink)',
                             cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
                             gap: 12,
                             textAlign: 'start',
-                            fontFamily: 'inherit',
+                            fontFamily: language === 'ur' ? MASAIL_URDU_FONT : UI_CHROME_FONT,
+                            fontStyle: 'normal',
                           }}
                         >
                           <div
                             style={{
-                              fontSize: 15,
-                              fontWeight: 600,
-                              color: 'var(--taffarus-text-heading, #FFFFFF)',
+                              fontSize: language === 'ur' ? 16 : 15,
+                              fontWeight: language === 'ur' ? 400 : 600,
+                              color: 'var(--paper-ink)',
                               minWidth: 0,
+                              flex: 1,
+                              display: '-webkit-box',
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: 'vertical',
                               overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
+                              lineHeight: language === 'ur' ? 2.25 : 1.35,
+                              letterSpacing: language === 'ur' ? 0 : undefined,
+                              fontStyle: 'normal',
                             }}
                           >
                             {entry.primaryTitle}
@@ -348,12 +402,13 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                               style={{
                                 fontSize: 12,
                                 fontWeight: 600,
-                                color: 'var(--taffarus-text-secondary, #B3B3B3)',
-                                backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
+                                color: 'var(--paper-ink-muted)',
+                                backgroundColor: 'var(--paper-highlight)',
                                 padding: '3px 10px',
                                 borderRadius: 9999,
                                 fontVariantNumeric: 'tabular-nums',
                                 flexShrink: 0,
+                                fontFamily: UI_CHROME_FONT,
                               }}
                             >
                               {countPill}

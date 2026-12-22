@@ -15,6 +15,12 @@ import {
   searchECodes,
 } from '../../search/scannerOfflineSearch';
 import type { ECodeRecord, ScannerLang } from '../../types/scanner.types';
+import {
+  isRtlScannerLang,
+  renderBidiText,
+  resolveScannerTextMeta,
+  scannerLabel,
+} from '../../utils/scannerI18n';
 import { LazyOfficialVideoPlayer } from '../fiqh/LazyOfficialVideoPlayer';
 
 export const ECODES_VIRTUALIZE_THRESHOLD = 40;
@@ -33,12 +39,19 @@ const FILTER_TIERS: ReadonlyArray<{
   id: ECodeTierFilter;
   labelEn: string;
   labelUr: string;
+  labelAr: string;
 }> = [
-  { id: 'ALL', labelEn: 'All', labelUr: 'تمام' },
-  { id: 'HALAL', labelEn: 'Halal', labelUr: 'حلال' },
-  { id: 'MASHBOOH', labelEn: 'Mashbooh', labelUr: 'مشکوک' },
-  { id: 'HARAM', labelEn: 'Haram', labelUr: 'حرام' },
+  { id: 'ALL', labelEn: 'All', labelUr: 'تمام', labelAr: 'الكل' },
+  { id: 'HALAL', labelEn: 'Halal', labelUr: 'حلال', labelAr: 'حلال' },
+  { id: 'MASHBOOH', labelEn: 'Mashbooh', labelUr: 'مشکوک', labelAr: 'مشتبه' },
+  { id: 'HARAM', labelEn: 'Haram', labelUr: 'حرام', labelAr: 'حرام' },
 ];
+
+const VERDICT_BADGE_LABELS: Record<'HALAL' | 'MASHBOOH' | 'HARAM', { en: string; ur: string; ar: string }> = {
+  HALAL: { en: 'HALAL', ur: 'حلال', ar: 'حلال' },
+  MASHBOOH: { en: 'MASHBOOH', ur: 'مشکوک', ar: 'مشتبه' },
+  HARAM: { en: 'HARAM', ur: 'حرام', ar: 'حرام' },
+};
 
 function isSafeHttpsUrl(url?: string): boolean {
   return Boolean(url && /^https:\/\//i.test(url.trim()));
@@ -93,7 +106,8 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const rafIdRef = useRef<number | null>(null);
 
-  const isUrdu = lang === 'ur';
+  const isRtl = isRtlScannerLang(lang);
+  const textDir = isRtl ? 'rtl' : 'ltr';
 
   const queryMatchesAllTiers = useMemo(
     () => searchECodes(eCodes, query, 'ALL'),
@@ -154,6 +168,10 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
     const tone = entry.verdict.toLowerCase();
     const insLabel = entry.insNumber ? `INS ${entry.insNumber}` : null;
 
+    const nameMeta = resolveScannerTextMeta(entry.name, lang);
+    const rulingMeta = resolveScannerTextMeta(entry.hanafiRuling, lang);
+    const actionMeta = entry.actionNote ? resolveScannerTextMeta(entry.actionNote, lang) : null;
+
     return (
       <article
         key={entry.code}
@@ -179,15 +197,20 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
 
           <div
             className="hs-ecode-name"
-            dir={isUrdu ? 'rtl' : 'ltr'}
-            lang={lang}
+            dir={nameMeta.dir}
+            lang={nameMeta.lang}
           >
-            {entry.name[lang]}
+            {renderBidiText(nameMeta.value, nameMeta.lang)}
           </div>
 
           <div className="hs-ecode-right">
-            <span className={`hs-tier-badge hs-tier-${tone}`}>
-              {entry.verdict}
+            <span className={`hs-tier-badge hs-tier-${tone}`} dir={textDir} lang={lang}>
+              {scannerLabel(
+                lang,
+                VERDICT_BADGE_LABELS[entry.verdict].en,
+                VERDICT_BADGE_LABELS[entry.verdict].ur,
+                VERDICT_BADGE_LABELS[entry.verdict].ar
+              )}
             </span>
             {isOpen ? (
               <ChevronUp size={16} aria-hidden="true" />
@@ -201,19 +224,19 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
           <div className="hs-ecode-detail" data-testid={`ecode-detail-${entry.code}`}>
             <p
               className="hs-ruling-text"
-              dir={isUrdu ? 'rtl' : 'ltr'}
-              lang={lang}
+              dir={rulingMeta.dir}
+              lang={rulingMeta.lang}
             >
-              {entry.hanafiRuling[lang]}
+              {renderBidiText(rulingMeta.value, rulingMeta.lang)}
             </p>
 
-            {entry.verdict === 'MASHBOOH' && entry.actionNote && (
+            {entry.verdict === 'MASHBOOH' && actionMeta && (
               <div
                 className="hs-action-note"
-                dir={isUrdu ? 'rtl' : 'ltr'}
-                lang={lang}
+                dir={actionMeta.dir}
+                lang={actionMeta.lang}
               >
-                {entry.actionNote[lang]}
+                {renderBidiText(actionMeta.value, actionMeta.lang)}
               </div>
             )}
 
@@ -227,9 +250,10 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hs-link-inline"
-                  dir="ltr"
+                  dir={textDir}
+                  lang={lang}
                 >
-                  <span>Reference</span>
+                  <span>{scannerLabel(lang, 'Source', 'ماخذ', 'المصدر')}</span>
                   <ExternalLink size={12} aria-hidden="true" />
                 </a>
               )}
@@ -268,11 +292,12 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
           className="hs-search-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={
-            isUrdu
-              ? 'تلاش کریں: E471, INS 120, Gelatin…'
-              : 'Search E471, INS 120, Gelatin…'
-          }
+          placeholder={scannerLabel(
+            lang,
+            'Search E471, INS 120, Gelatin…',
+            'تلاش کریں: E471, INS 120, Gelatin…',
+            'ابحث: E471، INS 120، جيلاتين…'
+          )}
           aria-label="Search E-Codes and INS numbers"
           autoComplete="off"
           spellCheck={false}
@@ -304,8 +329,8 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
               onClick={() => setTierFilter(tier.id)}
               data-testid={`ecode-filter-${tier.id.toLowerCase()}`}
             >
-              <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-                {isUrdu ? tier.labelUr : tier.labelEn}
+              <span dir={textDir} lang={lang}>
+                {scannerLabel(lang, tier.labelEn, tier.labelUr, tier.labelAr)}
               </span>
               <span className="hs-filter-count" dir="ltr">
                 {tierCounts[tier.id]}
@@ -318,14 +343,9 @@ export const ECodesDirectoryView: React.FC<ECodesDirectoryViewProps> = ({
       {/* Scannable Expandable Rows (Windowed Virtualization when > 40 rows) */}
       {visibleEntries.length === 0 ? (
         <div className="hs-empty-box" data-testid="ecodes-empty-state">
-          <div className="hs-empty-title" dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-            {isUrdu ? 'کوئی ای کوڈ نہیں ملا' : 'No matching E-codes found'}
+          <div className="hs-empty-title" dir={textDir} lang={lang}>
+            {scannerLabel(lang, 'No matching E-codes', 'کوئی ای کوڈ نہیں ملا', 'لا توجد نتائج')}
           </div>
-          <p className="hs-empty-sub" dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-            {isUrdu
-              ? 'نمبر (مثلاً 471 یا 120) یا جزو کا نام (مثلاً Gelatin) درج کر کے دیکھیں۔'
-              : 'Try a numeric INS code (e.g. 471, 120) or ingredient name (e.g. Gelatin, Carmine).'}
-          </p>
         </div>
       ) : windowSlice.isVirtualized ? (
         <div

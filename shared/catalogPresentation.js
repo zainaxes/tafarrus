@@ -11,12 +11,21 @@ export function isDirectoryProfile(name, slug) {
 }
 
 export function displayBookTitle(value) {
-  const title = String(value || '').trim().replace(/\.(pdf|epub|djvu|txt)$/i, '');
+  let title = String(value || '').trim().replace(/\.(pdf|epub|djvu|txt)$/i, '');
+  // Strip raw Archive.org SEO parenthetical clutter (including truncated uploads)
+  title = title
+    .replace(/\(\s*Aala\s+Hazrat\s+Islamic\s+Books[\s\S]*$/i, '')
+    .replace(/\(\s*Khadim\s+Ehle?\s+Sunnah[\s\S]*$/i, '')
+    .replace(/\(\s*Sunni\s+Suni\s+Barelv[\s\S]*$/i, '')
+    .replace(/\(\s*Islamic\s+Urdu\s+Books?[\s\S]*$/i, '')
+    .replace(/\(\s*www\.[\w.-]+[\s\S]*$/i, '')
+    .trim();
   const fileLike = /^[a-z0-9]+(?:[-_]+[a-z0-9]+){2,}$/i.test(title);
   const words = fileLike
     ? title.split(/[-_]+/).map(word => word[0].toUpperCase() + word.slice(1)).join(' ')
     : title.replace(/_+/g, ' ');
   return words.replace(/\bold[- ](\d+)vol\b/i, '($1 volumes, earlier edition)')
+    .replace(/\s*\(\s*$/g, '')
     .replace(/\s+/g, ' ').trim();
 }
 

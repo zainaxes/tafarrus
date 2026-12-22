@@ -289,6 +289,12 @@ export const TadabburLanguageProvider: React.FC<{ children: React.ReactNode }> =
     [language]
   );
 
+  useEffect(() => {
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.lang = language;
+    }
+  }, [language]);
+
   const value = useMemo<TadabburLanguageContextValue>(
     () => ({
       language,

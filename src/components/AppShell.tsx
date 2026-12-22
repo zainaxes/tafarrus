@@ -338,6 +338,69 @@ const AppShellInner: React.FC = () => {
   const [plusModalOpen, setPlusModalOpen] = useState<boolean>(false);
   const [companionDrawerOpen, setCompanionDrawerOpen] = useState<boolean>(false);
   const [companionTab, setCompanionTab] = useState<'salah' | 'tasbih' | 'hijri'>('salah');
+  const [companionSalahSection, setCompanionSalahSection] = useState<'times' | 'qibla'>('times');
+
+  const syncCompanionUrl = useCallback(
+    (open: boolean, tab: 'salah' | 'tasbih' | 'hijri', push = false) => {
+      if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+      const url = new URL(window.location.href);
+      if (open) {
+        url.searchParams.set('tool', 'salah');
+        url.searchParams.set('tab', tab);
+      } else {
+        url.searchParams.delete('tool');
+        url.searchParams.delete('tab');
+      }
+      const next = `${url.pathname}${url.search}${url.hash}`;
+      if (push) {
+        window.history.pushState({ taffarusTool: true }, '', next);
+      } else {
+        window.history.replaceState(window.history.state, '', next);
+      }
+    },
+    []
+  );
+
+  const openCompanionDrawer = useCallback(
+    (tab?: 'salah' | 'tasbih' | 'hijri' | 'qibla') => {
+      const nextTab: 'salah' | 'tasbih' | 'hijri' =
+        tab === 'tasbih' || tab === 'hijri' ? tab : 'salah';
+      setCompanionSalahSection(tab === 'qibla' ? 'qibla' : 'times');
+      setCompanionTab(nextTab);
+      setCompanionDrawerOpen(true);
+      syncCompanionUrl(true, nextTab, !companionDrawerOpen);
+    },
+    [companionDrawerOpen, syncCompanionUrl]
+  );
+
+  const closeCompanionDrawer = useCallback(() => {
+    setCompanionDrawerOpen(false);
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.history.state?.taffarusTool) {
+        window.history.back();
+      } else {
+        syncCompanionUrl(false, companionTab, false);
+      }
+    }
+  }, [companionTab, syncCompanionUrl]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const applyFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tool') === 'salah') {
+        const rawTab = params.get('tab');
+        setCompanionSalahSection(rawTab === 'qibla' ? 'qibla' : 'times');
+        setCompanionTab(rawTab === 'tasbih' || rawTab === 'hijri' ? rawTab : 'salah');
+        setCompanionDrawerOpen(true);
+      } else {
+        setCompanionDrawerOpen(false);
+      }
+    };
+    applyFromUrl();
+    window.addEventListener('popstate', applyFromUrl);
+    return () => window.removeEventListener('popstate', applyFromUrl);
+  }, []);
   const [rightPanelOpen, setRightPanelOpen] = useState<boolean>(false);
   const [rightPanelTouched, setRightPanelTouched] = useState<boolean>(false);
   const [rightPanelMode, setRightPanelMode] = useState<'now-playing' | 'queue'>('now-playing');
@@ -884,7 +947,7 @@ const AppShellInner: React.FC = () => {
       switch (action.type) {
         case 'escape':
           if (activePopover) setActivePopover(null);
-          else if (companionDrawerOpen) setCompanionDrawerOpen(false);
+          else if (companionDrawerOpen) closeCompanionDrawer();
           else if (driveModeOpen) setDriveModeOpen(false);
           else if (connectOpen) setConnectOpen(false);
           else if (shortcutsModalVisible) setShortcutsModalVisible(false);
@@ -1646,10 +1709,7 @@ const AppShellInner: React.FC = () => {
             routeBase={route.routeBase}
             onNavigate={router.navigate}
             onGoBack={router.goBack}
-            onOpenCompanionTools={(tab) => {
-              if (tab) setCompanionTab(tab);
-              setCompanionDrawerOpen(true);
-            }}
+            onOpenCompanionTools={(tab) => openCompanionDrawer(tab)}
           />
         );
       case 'legal':
@@ -3023,7 +3083,7 @@ const AppShellInner: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Companion Tools"
-            onClick={() => setCompanionDrawerOpen(false)}
+            onClick={closeCompanionDrawer}
             style={{
               position: 'fixed',
               inset: 0,
@@ -3057,10 +3117,10 @@ const AppShellInner: React.FC = () => {
                   gap: 8,
                 }}
               >
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                   {(
                     [
-                      { key: 'salah', label: 'Salah & Qibla' },
+                      { key: 'salah', label: 'Salah' },
                       { key: 'tasbih', label: 'Tasbih' },
                       { key: 'hijri', label: 'Hijri' },
                     ] as const
@@ -3068,16 +3128,21 @@ const AppShellInner: React.FC = () => {
                     <button
                       key={t.key}
                       type="button"
+                      data-testid={`companion-tab-${t.key}`}
                       aria-pressed={companionTab === t.key}
-                      onClick={() => setCompanionTab(t.key)}
+                      onClick={() => {
+                        setCompanionTab(t.key);
+                        setCompanionSalahSection('times');
+                        syncCompanionUrl(true, t.key, false);
+                      }}
                       style={{
                         height: 32,
-                        padding: '0 12px',
+                        padding: '0 10px',
                         borderRadius: 9999,
                         border: 'none',
                         backgroundColor: companionTab === t.key ? ENCORE.accentPrimary : ENCORE.bgChip,
                         color: companionTab === t.key ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
-                        fontSize: 13,
+                        fontSize: 12,
                         fontWeight: 600,
                         cursor: 'pointer',
                         transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
@@ -3086,11 +3151,63 @@ const AppShellInner: React.FC = () => {
                       {t.label}
                     </button>
                   ))}
+                  <div
+                    role="group"
+                    aria-label="Language"
+                    data-testid="companion-lang-pill"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      borderRadius: 9999,
+                      backgroundColor: ENCORE.bgChip,
+                      padding: 2,
+                      marginInlineStart: 4,
+                    }}
+                  >
+                    {(
+                      [
+                        { code: 'en', label: 'EN' },
+                        { code: 'ur', label: 'اردو' },
+                        { code: 'ar', label: 'العربية' },
+                      ] as const
+                    ).map((opt) => {
+                      const active = reading.language === opt.code;
+                      return (
+                        <button
+                          key={opt.code}
+                          type="button"
+                          data-testid={`companion-lang-${opt.code}`}
+                          aria-pressed={active}
+                          onClick={() => reading.selectLanguage(opt.code)}
+                          style={{
+                            height: 26,
+                            padding: '0 8px',
+                            borderRadius: 9999,
+                            border: 'none',
+                            backgroundColor: active ? ENCORE.accentPrimary : 'transparent',
+                            color: active ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
+                            fontSize: 11,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                            fontFamily:
+                              opt.code === 'ur'
+                                ? "'Noto Nastaliq Urdu', 'Noto Naskh Arabic', sans-serif"
+                                : opt.code === 'ar'
+                                ? "'Noto Naskh Arabic', sans-serif"
+                                : 'inherit',
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <button
                   type="button"
                   aria-label="Close companion tools"
-                  onClick={() => setCompanionDrawerOpen(false)}
+                  onClick={closeCompanionDrawer}
                   style={{
                     background: 'transparent',
                     border: 'none',
@@ -3118,14 +3235,15 @@ const AppShellInner: React.FC = () => {
                   </div>
                 }>
                   {companionTab === 'salah' ? (
-                    <SalahScreen />
+                    <SalahScreen initialSection={companionSalahSection} />
                   ) : companionTab === 'tasbih' ? (
-                    <TasbihScreen onBack={() => setCompanionDrawerOpen(false)} />
+                    <TasbihScreen onBack={closeCompanionDrawer} />
                   ) : (
                     <HijriScreen
-                      onBack={() => setCompanionDrawerOpen(false)}
+                      onBack={closeCompanionDrawer}
                       onNavigate={(p) => {
                         setCompanionDrawerOpen(false);
+                        syncCompanionUrl(false, companionTab, false);
                         router.navigate(p);
                       }}
                       onOpenMenu={handleOpenMenu}

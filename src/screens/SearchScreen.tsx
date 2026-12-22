@@ -1218,11 +1218,10 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               onNavigate={onNavigate}
               onListenTopHit={(listenQ) => onQueryChange(listenQ)}
             />
-            {/* Per-Source Status / Partial Failure Recovery Strip */}
+            {/* Per-Source Error Recovery Strip (shown ONLY when a source fails — zero loading clutter below instant panel) */}
             {(booksStatus === 'error' ||
               tracksStatus === 'error' ||
-              knowledgeStatus === 'error' ||
-              anySourceLoading) ? (
+              knowledgeStatus === 'error') ? (
               <div
                 role="status"
                 data-testid="search-source-status"
@@ -1241,15 +1240,13 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                 }}
               >
                 <span>
-                  {anySourceLoading
-                    ? 'Searching remaining sources…'
-                    : [
-                        tracksStatus === 'error' ? 'Audio search unavailable' : null,
-                        booksStatus === 'error' ? 'Books search unavailable' : null,
-                        knowledgeStatus === 'error' ? 'Reference search unavailable' : null,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
+                  {[
+                    tracksStatus === 'error' ? 'Audio unavailable' : null,
+                    booksStatus === 'error' ? 'Books unavailable' : null,
+                    knowledgeStatus === 'error' ? 'References unavailable' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {tracksStatus === 'error' ? (
@@ -1316,68 +1313,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
               </div>
             ) : null}
 
-            {/* Filter Pills (never show 0 for an unavailable or loading source) */}
-            <div
-              className="encore-no-scrollbar"
-              style={{ display: 'flex', gap: 8, overflowX: 'auto' }}
-            >
-              {(
-                [
-                  { key: 'all', label: 'All' },
-                  {
-                    key: 'knowledge',
-                    label:
-                      knowledgeStatus === 'error'
-                        ? 'Quran, Hadith & topics (Unavailable)'
-                        : knowledgeStatus === 'loading'
-                        ? 'Quran, Hadith & topics (…)'
-                        : `Quran, Hadith & topics (${knowledgeCount + (bukhariShortcut ? 1 : 0)})`,
-                  },
-                  {
-                    key: 'tracks',
-                    label:
-                      tracksStatus === 'error' && tracks.length === 0
-                        ? 'Tracks (Unavailable)'
-                        : tracksStatus === 'loading' && tracks.length === 0
-                        ? 'Tracks (…)'
-                        : `Tracks (${tracks.length})`,
-                  },
-                  { key: 'scholars', label: `Scholars (${matchedReciters.length})` },
-                  {
-                    key: 'books',
-                    label:
-                      booksStatus === 'error' && matchedBooks.length === 0
-                        ? 'Books (Unavailable)'
-                        : booksStatus === 'loading' && matchedBooks.length === 0
-                        ? 'Books (…)'
-                        : `Books (${matchedBooks.length})`,
-                  },
-                ] as Array<{ key: SearchFilter; label: string }>
-              ).map((pill) => {
-                const active = filter === pill.key;
-                return (
-                  <button
-                    key={pill.key}
-                    type="button"
-                    onClick={() => setFilter(pill.key)}
-                    style={{
-                      height: 32,
-                      padding: '0 14px',
-                      borderRadius: 9999,
-                      border: 'none',
-                      backgroundColor: active ? ENCORE.textPrimary : ENCORE.bgChip,
-                      color: active ? ENCORE.bgBlack : ENCORE.textPrimary,
-                      fontSize: 13,
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {pill.label}
-                  </button>
-                );
-              })}
-            </div>
+            {/* Legacy secondary pill row consolidated into GlobalSearchInstantPanel underline tabs */}
 
             {/* Direct Sahih al-Bukhari Shortcut Card (alongside media matches) */}
             {bukhariShortcut && (filter === 'all' || filter === 'knowledge') ? (

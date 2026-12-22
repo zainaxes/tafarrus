@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useBarcodeScanner } from '../../camera/useBarcodeScanner';
 import type { ScannerLang } from '../../types/scanner.types';
+import { isRtlScannerLang, scannerLabel } from '../../utils/scannerI18n';
 
 export interface ScanViewfinderProps {
   active: boolean;
@@ -52,7 +53,8 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
     onBarcodeDetected,
   });
 
-  const isUrdu = lang === 'ur';
+  const isRtl = isRtlScannerLang(lang);
+  const textDir = isRtl ? 'rtl' : 'ltr';
 
   return (
     <div className="hs-scan-stage" data-testid="scan-viewfinder">
@@ -81,12 +83,17 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
         {(status === 'denied' || status === 'unavailable') && (
           <div className="hs-camera-fallback">
             <CameraOff size={28} aria-hidden="true" />
-            <p className="hs-fallback-copy" dir={isUrdu ? 'rtl' : 'ltr'}>
-              {isUrdu
-                ? status === 'denied'
-                  ? 'کیمرے کی اجازت نہیں ملی۔ بارکوڈ درج کریں، تصویر منتخب کریں یا اجزاء لکھیں۔'
-                  : 'کیمرہ دستیاب نہیں۔ نیچے بارکوڈ یا اجزاء درج کریں۔'
-                : errorMessage || 'Camera unavailable. Enter a barcode or paste ingredients below.'}
+            <p className="hs-fallback-copy" dir={textDir} lang={lang}>
+              {scannerLabel(
+                lang,
+                errorMessage || 'Camera unavailable. Enter barcode or ingredients.',
+                status === 'denied'
+                  ? 'کیمرے کی اجازت نہیں ملی۔ بارکوڈ یا اجزاء درج کریں۔'
+                  : 'کیمرہ دستیاب نہیں۔ بارکوڈ یا اجزاء درج کریں۔',
+                status === 'denied'
+                  ? 'لم يتم السماح بالكاميرا. أدخل الباركود.'
+                  : 'الكاميرا غير متاحة. أدخل الباركود.'
+              )}
             </p>
             <button
               type="button"
@@ -94,14 +101,14 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
               onClick={retryCamera}
             >
               <RefreshCw size={15} aria-hidden="true" />
-              <span>{isUrdu ? 'دوبارہ کوشش کریں' : 'Retry camera'}</span>
+              <span>{scannerLabel(lang, 'Retry camera', 'دوبارہ کوشش کریں', 'إعادة المحاولة')}</span>
             </button>
           </div>
         )}
 
         {isLookingUp && (
-          <div className="hs-lookup-pill" role="status" aria-live="polite">
-            {isUrdu ? 'جانچ جاری ہے…' : 'Checking product…'}
+          <div className="hs-lookup-pill" role="status" aria-live="polite" dir={textDir} lang={lang}>
+            {scannerLabel(lang, 'Checking product…', 'جانچ جاری ہے…', 'جاري الفحص…')}
           </div>
         )}
 
@@ -137,7 +144,7 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
           onClick={onOpenManualBarcode}
         >
           <Keyboard size={17} aria-hidden="true" />
-          <span>{isUrdu ? 'بارکوڈ درج کریں' : 'Enter barcode'}</span>
+          <span>{scannerLabel(lang, 'Enter barcode', 'بارکوڈ درج کریں', 'إدخال الباركود')}</span>
         </button>
 
         <button
@@ -146,7 +153,7 @@ export const ScanViewfinder: React.FC<ScanViewfinderProps> = ({
           onClick={onOpenManualIngredients}
         >
           <FileText size={17} aria-hidden="true" />
-          <span>{isUrdu ? 'اجزاء / OCR اسکین' : 'Scan label / paste'}</span>
+          <span>{scannerLabel(lang, 'Scan label / paste', 'اجزاء / OCR اسکین', 'مسح المكونات / لصق')}</span>
         </button>
       </div>
     </div>

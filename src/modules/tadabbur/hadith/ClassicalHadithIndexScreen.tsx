@@ -41,6 +41,28 @@ import {
   searchClassicalHadith,
   type LoadedClassicalHadithBookData,
 } from './hadithDataBridge';
+import {
+  HADITH_LANGUAGE_OPTIONS,
+  isHadithI18nLang,
+  readPersistedHadithLang,
+  writePersistedHadithLang,
+  type HadithI18nLang,
+} from './hadithI18nService';
+import {
+  HADITH_ARABIC_FONT,
+  HADITH_ENGLISH_FONT,
+  HADITH_UI_CHROME_FONT,
+  HADITH_URDU_FONT,
+  cleanHadithChapterTitle,
+  formatCountLabel,
+  formatHadithChapterSubtitle,
+  normalizeEnglishHadithParts,
+  normalizeHadithArabicText,
+  normalizeHadithUrduText,
+  resolveVerifiedChapterTitleAr,
+} from './hadithTypography';
+import { MonochromeDropdown } from '../quran/MonochromeDropdown';
+import '../quran/quranReaderPolish.css';
 
 export interface ClassicalHadithIndexScreenProps {
   initialBookSlug?: string;
@@ -54,7 +76,7 @@ type HadithIndexListItem =
   | { kind: 'chapter'; chapter: ChapterWithRange }
   | { kind: 'hadith_hit'; entry: HadithEntry };
 
-const ARABIC_DISPLAY_FONT = "'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif";
+const ARABIC_DISPLAY_FONT = HADITH_ARABIC_FONT;
 
 export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProps> = ({
   initialBookSlug,
@@ -76,6 +98,24 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [searchScope, setSearchScope] = useState<HadithSearchScope>('active_book');
+  const [chosenLang, setChosenLang] = useState<HadithI18nLang>(() => {
+    if (typeof window !== 'undefined') {
+      const ql = new URLSearchParams(window.location.search || '').get('lang');
+      if (isHadithI18nLang(ql)) return ql;
+    }
+    return readPersistedHadithLang();
+  });
+  const handleSelectHadithLang = useCallback((val: string) => {
+    if (!isHadithI18nLang(val)) return;
+    setChosenLang(val);
+    writePersistedHadithLang(val);
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search || '');
+      params.set('lang', val);
+      const next = `${window.location.pathname}?${params.toString()}`;
+      window.history.replaceState(null, '', next);
+    }
+  }, []);
   const [searchChapters, setSearchChapters] = useState<ChapterWithRange[] | null>(null);
   const [searchHadiths, setSearchHadiths] = useState<HadithEntry[]>([]);
   const [searching, setSearching] = useState<boolean>(false);
@@ -258,9 +298,10 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
   }, [bookData]);
 
   const getLocalizedChapterTitle = (ch: ChapterWithRange): string => {
-    if (language === 'ar' && ch.title_ar) return ch.title_ar;
-    if (language === 'ur' && allChaptersHaveUrdu && ch.title_ur) return ch.title_ur;
-    return ch.title_en || ch.title_ar || `${dict.chapter} ${formatNumber(ch.chapter_number)}`;
+    const ar = resolveVerifiedChapterTitleAr(ch.book_slug, ch.chapter_number, ch.title_ar);
+    if (language === 'ar' && ar) return ar;
+    if (language === 'ur' && allChaptersHaveUrdu && ch.title_ur) return cleanHadithChapterTitle(ch.title_ur);
+    return cleanHadithChapterTitle(ch.title_en) || ar || `${dict.chapter} ${formatNumber(ch.chapter_number)}`;
   };
 
   // Compact active title badge inside top bar; collection switching lives in horizontal row below
@@ -300,6 +341,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
     >
       <div
         data-testid="classical-hadith-index-frame"
+        className="tquran-scroll-lane"
         dir={dir}
         style={{
           flex: 1,
@@ -309,6 +351,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
           overflowX: 'hidden',
           padding: '16px clamp(16px, 3vw, 28px) 32px',
           boxSizing: 'border-box',
+          fontFamily: HADITH_UI_CHROME_FONT,
         }}
       >
         <div
@@ -331,6 +374,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
               gap: 10,
               overflowX: 'auto',
               paddingBottom: 4,
+              paddingInlineEnd: 16,
             }}
           >
             {CANONICAL_HADITH_BOOKS.map((book) => {
@@ -353,11 +397,11 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                     borderRadius: 12,
                     border: 'none',
                     backgroundColor: selected
-                      ? 'var(--taffarus-accent-primary, #FFFFFF)'
-                      : 'var(--taffarus-bg-editorial, #181818)',
+                      ? 'var(--paper-accent)'
+                      : 'var(--paper-surface)',
                     color: selected
-                      ? 'var(--taffarus-accent-on-primary, #000000)'
-                      : 'var(--taffarus-text-primary, #FFFFFF)',
+                      ? 'var(--paper-on-accent)'
+                      : 'var(--paper-ink)',
                     cursor: 'pointer',
                     fontFamily: 'inherit',
                     fontSize: 13,
@@ -403,34 +447,67 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
           <div
             style={{
               display: 'flex',
-              alignItems: 'baseline',
+              alignItems: 'center',
               justifyContent: 'space-between',
               gap: 12,
+              flexWrap: 'wrap',
             }}
           >
-            <h1
-              style={{
-                margin: 0,
-                fontSize: 26,
-                fontWeight: 700,
-                letterSpacing: '-0.02em',
-                color: 'var(--taffarus-text-heading, var(--paper-ink))',
-              }}
-            >
-              {activeBookTitle}
-            </h1>
-            <span
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
-              {bookData
-                ? `${formatNumber(bookData.chapters.filter((ch) => ch.chapter_number > 0).length)} ${dict.chapters}`
-                : activeBookDef.titleAr}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
+              <h1
+                style={{
+                  margin: 0,
+                  fontSize: 26,
+                  fontWeight: 700,
+                  letterSpacing: '-0.02em',
+                  color: 'var(--paper-ink)',
+                }}
+              >
+                {activeBookTitle}
+              </h1>
+              {bookData ? (
+                <span
+                  data-testid="hadith-index-chapter-count"
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: 'var(--paper-ink-muted)',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {formatCountLabel(
+                    bookData.chapters.filter((ch) => ch.chapter_number > 0).length,
+                    'chapter',
+                    'chapters'
+                  )}
+                </span>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  data-testid="hadith-index-count-skeleton"
+                  style={{
+                    display: 'inline-block',
+                    width: 84,
+                    height: 14,
+                    borderRadius: 6,
+                    backgroundColor: 'var(--paper-surface)',
+                  }}
+                />
+              )}
+            </div>
+            <MonochromeDropdown
+              ariaLabel="Translation language"
+              testId="hadith-index-language-dropdown"
+              value={chosenLang}
+              options={HADITH_LANGUAGE_OPTIONS.filter((o) => o.code !== 'ar').map((o) => ({
+                value: o.code,
+                label: o.nativeLabel,
+                lang: o.code,
+              }))}
+              onChange={handleSelectHadithLang}
+              maxWidth={170}
+              align="end"
+            />
           </div>
 
           {/* Search Scope Switcher — shown cleanly only while searching */}
@@ -457,12 +534,12 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                     border: 'none',
                     backgroundColor:
                       searchScope === 'active_book'
-                        ? 'var(--taffarus-accent-primary, #FFFFFF)'
-                        : 'var(--taffarus-bg-elevated, #1F1F1F)',
+                        ? 'var(--paper-accent)'
+                        : 'var(--paper-surface)',
                     color:
                       searchScope === 'active_book'
-                        ? 'var(--taffarus-accent-on-primary, #000000)'
-                        : 'var(--taffarus-text-primary, #FFFFFF)',
+                        ? 'var(--paper-on-accent)'
+                        : 'var(--paper-ink)',
                     fontSize: 12,
                     fontWeight: 600,
                     fontFamily: 'inherit',
@@ -483,12 +560,12 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                     border: 'none',
                     backgroundColor:
                       searchScope === 'all_books'
-                        ? 'var(--taffarus-accent-primary, #FFFFFF)'
-                        : 'var(--taffarus-bg-elevated, #1F1F1F)',
+                        ? 'var(--paper-accent)'
+                        : 'var(--paper-surface)',
                     color:
                       searchScope === 'all_books'
-                        ? 'var(--taffarus-accent-on-primary, #000000)'
-                        : 'var(--taffarus-text-primary, #FFFFFF)',
+                        ? 'var(--paper-on-accent)'
+                        : 'var(--paper-ink)',
                     fontSize: 12,
                     fontWeight: 600,
                     fontFamily: 'inherit',
@@ -499,13 +576,14 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                 </button>
               </div>
               <span
+                data-testid="hadith-search-result-count"
                 style={{
                   fontSize: 12,
-                  color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                  color: 'var(--paper-ink-muted)',
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
-                {formatNumber(listItems.length)}
+                {formatCountLabel(listItems.length, 'result', 'results')}
               </span>
             </div>
           ) : null}
@@ -560,12 +638,18 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                     entry.book_slug,
                     language
                   );
-                  const snippet =
-                    language === 'ur'
+                  const rawSnippet =
+                    chosenLang === 'ur'
                       ? entry.text_urdu || entry.text_english || entry.text_arabic
                       : language === 'ar'
                         ? entry.text_arabic
                         : entry.text_english || entry.text_urdu || entry.text_arabic;
+                  const snippet =
+                    chosenLang === 'ur' && entry.text_urdu
+                      ? normalizeHadithUrduText(rawSnippet, entry.book_slug, entry.hadith_number)
+                      : language === 'ar'
+                        ? normalizeHadithArabicText(rawSnippet)
+                        : normalizeEnglishHadithParts(entry.narrator_en, entry.text_english || rawSnippet).body;
                   return (
                     <button
                       key={`hadith-hit-${entry.id}`}
@@ -577,14 +661,15 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                         padding: '14px 16px',
                         borderRadius: 12,
                         border: 'none',
-                        backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
-                        color: 'var(--taffarus-text-primary, #FFFFFF)',
+                        backgroundColor: 'var(--paper-surface)',
+                        color: 'var(--paper-ink)',
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'center',
                         gap: 6,
-                        fontFamily: 'inherit',
+                        fontFamily: HADITH_ENGLISH_FONT,
+                        fontStyle: 'normal',
                         textAlign: 'start',
                         boxSizing: 'border-box',
                         overflow: 'hidden',
@@ -624,12 +709,18 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                         ) : null}
                       </div>
                       <div
+                        dir="auto"
                         style={{
                           fontSize: 13,
-                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                          color: 'var(--paper-ink-muted)',
+                          fontFamily: chosenLang === 'ur' ? HADITH_URDU_FONT : HADITH_ENGLISH_FONT,
+                          fontStyle: 'normal',
+                          lineHeight: chosenLang === 'ur' ? 2.4 : 1.55,
+                          letterSpacing: chosenLang === 'ur' ? 0 : undefined,
                           overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
                           width: '100%',
                         }}
                       >
@@ -640,14 +731,19 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                 }
 
                 const { chapter } = item;
-                const rangeLabel =
-                  chapter.rangeStart !== null && chapter.rangeEnd !== null
-                    ? chapter.rangeStart === chapter.rangeEnd
-                      ? `${dict.hadith} ${formatNumber(chapter.rangeStart)}`
-                      : `${dict.hadith} ${formatNumber(chapter.rangeStart)} – ${formatNumber(chapter.rangeEnd)}`
-                    : `${formatNumber(chapter.hadith_count)} ${dict.ahadith}`;
+                const rangeLabel = formatHadithChapterSubtitle({
+                  rangeStart: chapter.rangeStart,
+                  rangeEnd: chapter.rangeEnd,
+                  hadithCount: chapter.hadith_count,
+                  formatNumber,
+                });
 
                 const chTitle = getLocalizedChapterTitle(chapter);
+                const arTitle = resolveVerifiedChapterTitleAr(
+                  chapter.book_slug,
+                  chapter.chapter_number,
+                  chapter.title_ar
+                );
 
                 return (
                   <button
@@ -660,14 +756,14 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                       padding: '14px 16px',
                       borderRadius: 12,
                       border: 'none',
-                      backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
-                      color: 'var(--taffarus-text-primary, #FFFFFF)',
+                      backgroundColor: 'var(--paper-surface)',
+                      color: 'var(--paper-ink)',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 12,
-                      fontFamily: 'inherit',
+                      fontFamily: HADITH_UI_CHROME_FONT,
                       textAlign: 'start',
                       boxSizing: 'border-box',
                       minWidth: 0,
@@ -688,8 +784,8 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                           height: 32,
                           borderRadius: 10,
                           border: 'none',
-                          backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
-                          color: 'var(--taffarus-text-primary, #FFFFFF)',
+                          backgroundColor: 'var(--paper-surface-elevated)',
+                          color: 'var(--paper-ink)',
                           fontSize: 12,
                           fontWeight: 600,
                           display: 'inline-flex',
@@ -707,10 +803,9 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                           style={{
                             fontSize: 14,
                             fontWeight: 600,
-                            color: 'var(--taffarus-text-heading, #FFFFFF)',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
+                            lineHeight: 1.35,
+                            color: 'var(--paper-ink)',
+                            overflowWrap: 'anywhere',
                           }}
                         >
                           {chTitle}
@@ -718,10 +813,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                         <div
                           style={{
                             fontSize: 12,
-                            color: 'var(--taffarus-text-secondary, #B3B3B3)',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
+                            color: 'var(--paper-ink-muted)',
                             fontVariantNumeric: 'tabular-nums',
                             marginTop: 2,
                           }}
@@ -731,21 +823,21 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                       </div>
                     </div>
 
-                    {chapter.title_ar && chapter.title_ar !== chTitle ? (
+                    {arTitle && arTitle !== chTitle ? (
                       <span
                         dir="rtl"
                         style={{
                           fontFamily: ARABIC_DISPLAY_FONT,
                           fontSize: 16,
-                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                          fontStyle: 'normal',
+                          color: 'var(--paper-ink-muted)',
                           flexShrink: 0,
-                          maxWidth: '34%',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
+                          maxWidth: '40%',
+                          textAlign: 'end',
+                          lineHeight: 1.5,
                         }}
                       >
-                        {chapter.title_ar}
+                        {arTitle}
                       </span>
                     ) : null}
                   </button>

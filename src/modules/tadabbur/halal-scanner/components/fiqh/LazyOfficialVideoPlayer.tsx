@@ -11,6 +11,7 @@
 import React, { useEffect, useState } from 'react';
 import { Play, WifiOff, X } from 'lucide-react';
 import type { ScannerLang } from '../../types/scanner.types';
+import { isRtlScannerLang, scannerLabel } from '../../utils/scannerI18n';
 
 export const DEFAULT_SCANNER_R2_BASE_URL =
   'https://tadabburstorage.taffarus.com';
@@ -91,7 +92,8 @@ export const LazyOfficialVideoPlayer: React.FC<LazyOfficialVideoPlayerProps> = (
   const open = typeof isOpen === 'boolean' ? isOpen : internalOpen;
   const videoUrl = resolveScannerR2MediaUrl(r2Key, r2BaseUrl);
   const posterUrl = resolveScannerR2MediaUrl(posterR2Key, r2BaseUrl) ?? undefined;
-  const isUrdu = lang === 'ur';
+  const isRtl = isRtlScannerLang(lang);
+  const textDir = isRtl ? 'rtl' : 'ltr';
 
   if (!videoUrl) return null;
 
@@ -115,10 +117,13 @@ export const LazyOfficialVideoPlayer: React.FC<LazyOfficialVideoPlayerProps> = (
           aria-disabled="true"
         >
           <WifiOff size={14} aria-hidden="true" />
-          <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-            {isUrdu
-              ? 'آف لائن، ویڈیو کے لیے انٹرنیٹ درکار ہے'
-              : 'Offline. Video requires internet.'}
+          <span dir={textDir} lang={lang}>
+            {scannerLabel(
+              lang,
+              'Offline. Video requires internet.',
+              'آف لائن، ویڈیو کے لیے انٹرنیٹ درکار ہے',
+              'غير متصل. الفيديو يتطلب إنترنت.'
+            )}
           </span>
         </button>
       </div>
@@ -135,10 +140,13 @@ export const LazyOfficialVideoPlayer: React.FC<LazyOfficialVideoPlayerProps> = (
           data-testid={`watch-video-${safeTestSlug}`}
         >
           <Play size={14} aria-hidden="true" />
-          <span dir={isUrdu ? 'rtl' : 'ltr'} lang={lang}>
-            {isUrdu
-              ? `مستند شرعی ویڈیو دیکھیں · ${clipLabel || scholarName}`
-              : `Watch official ruling · ${clipLabel ? `${clipLabel} · ${scholarName}` : scholarName}`}
+          <span dir={textDir} lang={lang}>
+            {scannerLabel(
+              lang,
+              `Watch official ruling · ${clipLabel ? `${clipLabel} · ${scholarName}` : scholarName}`,
+              `مستند شرعی ویڈیو دیکھیں · ${clipLabel || scholarName}`,
+              `شاهد الفتوى المرئية · ${clipLabel || scholarName}`
+            )}
           </span>
         </button>
       ) : (
@@ -154,7 +162,7 @@ export const LazyOfficialVideoPlayer: React.FC<LazyOfficialVideoPlayerProps> = (
               aria-label="Close official video"
             >
               <X size={14} aria-hidden="true" />
-              <span>{isUrdu ? 'بند کریں' : 'Close'}</span>
+              <span>{scannerLabel(lang, 'Close', 'بند کریں', 'إغلاق')}</span>
             </button>
           </div>
           <div className="hs-video-frame-16x9">

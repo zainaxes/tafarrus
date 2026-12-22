@@ -254,7 +254,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
                       flexShrink: 0,
                     }}
                   />
-                  <span>{themeLabels[id]}</span>
+                  <span style={{ whiteSpace: 'nowrap' }}>{themeLabels[id]}</span>
                 </span>
                 {active ? (
                   <span
@@ -517,7 +517,6 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
       <div
         onClick={() => {
           inputRef.current?.focus();
-          if (filterSlot) setDrawerOpen(true);
         }}
         style={{
           width: '100%',
@@ -553,7 +552,6 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
           placeholder={placeholder || dict.search}
           onFocus={() => {
             setIsFocused(true);
-            if (filterSlot) setDrawerOpen(true);
           }}
           onBlur={() => setIsFocused(false)}
           onChange={(e) => handleChange(e.target.value)}
@@ -662,7 +660,7 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
             boxShadow: ENCORE.shadowMd,
-            maxHeight: 'min(52dvh, 320px)',
+            maxHeight: 'min(78dvh, 540px)',
             overflowY: 'auto',
             overscrollBehavior: 'contain',
             zIndex: 75,

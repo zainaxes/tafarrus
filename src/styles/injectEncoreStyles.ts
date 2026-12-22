@@ -475,29 +475,43 @@ ${renderPaletteVars('dark')}
     button, input, textarea, select { font-family: inherit; }
     .taffarus-pdf-stage {
       scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      scrollbar-color: transparent transparent;
+    }
+    .taffarus-pdf-stage:hover {
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
     }
     .taffarus-pdf-stage::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 4px;
+      height: 4px;
     }
     .taffarus-pdf-stage::-webkit-scrollbar-track {
       background: transparent;
     }
     .taffarus-pdf-stage::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.18);
+      background: transparent;
       border-radius: 9999px;
     }
-    .taffarus-pdf-stage::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.34);
+    .taffarus-pdf-stage:hover::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    @media (max-width: 767px) {
+      .taffarus-pdf-stage {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .taffarus-pdf-stage::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
     }
     .taffarus-pdf-tool-btn {
       border: none;
-      transition: background-color 150ms ease, color 150ms ease;
+      transition: background-color 120ms ease, color 120ms ease;
     }
     .taffarus-pdf-tool-btn:hover:not(:disabled) {
-      background-color: rgba(255, 255, 255, 0.12) !important;
-      color: #FFFFFF !important;
+      background-color: var(--paper-highlight, rgba(255, 255, 255, 0.12)) !important;
+      color: var(--paper-ink, #FFFFFF) !important;
     }
     .taffarus-salah-row {
       transition: background-color 150ms ease;

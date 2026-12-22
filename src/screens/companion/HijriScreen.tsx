@@ -9,9 +9,78 @@ import {
   View,
 } from 'react-native';
 import { SolarIcon } from '../../components/icons/SolarIcons';
-import { ENCORE } from '../../constants/encoreTheme';
+import { ENCORE, formatTrackDuration } from '../../constants/encoreTheme';
 import { useLawaih } from '../../context/LawaihContext';
 import { EncoreTrackRow } from '../../components/encore/EncoreTrackRow';
+import { isCleanHijriOccasionTrack } from '../../modules/salah/hijriTrackHygiene';
+import { toDisplayImageUri } from '../../services/artworkResolver';
+import { formatMinimalProfileName, formatMinimalTitle } from '../../utils/minimalDisplay';
+
+export { isCleanHijriOccasionTrack };
+
+const HijriMonochromeCover: React.FC<{ uri?: string | null; alt: string }> = ({ uri, alt }) => {
+  const resolved = toDisplayImageUri(uri || null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [resolved]);
+
+  if (!resolved || failed) {
+    return (
+      <div
+        aria-hidden="true"
+        data-testid="hijri-fallback-art"
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 6,
+          backgroundColor: ENCORE.bgSurface,
+          border: `1px solid ${ENCORE.borderSubtle}`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}
+      >
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13" stroke={ENCORE.textSubdued} strokeWidth="1" opacity="0.6" />
+          <path
+            d="M9.5 19.5c2.2-1 4.3-1 6.5.5 2.2-1.5 4.3-1.5 6.5-.5v-7c-2.2-1-4.3-1-6.5.5-2.2-1.5-4.3-1.5-6.5-.5v7Z"
+            stroke={ENCORE.textSecondary}
+            strokeWidth="1.25"
+            strokeLinejoin="round"
+          />
+          <path d="M16 13v7" stroke={ENCORE.textSecondary} strokeWidth="1.1" />
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        width: 40,
+        height: 40,
+        borderRadius: 6,
+        overflow: 'hidden',
+        backgroundColor: ENCORE.bgSurface,
+        border: `1px solid ${ENCORE.borderSubtle}`,
+        flexShrink: 0,
+      }}
+    >
+      <img
+        src={resolved}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+      />
+    </div>
+  );
+};
 import {
   getHijriDate,
   getHijriMonthGrid,
@@ -35,7 +104,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
   onNavigate,
   onOpenMenu,
 }) => {
-  const { catalog } = useLawaih();
+  const { catalog, playTrack } = useLawaih();
   const [offsetDays, setOffsetDays] = useState<HijriOffsetDays>(0);
   const [monthOffset, setMonthOffset] = useState(0);
   const [showOffsetPicker, setShowOffsetPicker] = useState(false);
@@ -84,6 +153,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
     if (!catalog || !activeOccasion) return [];
     return catalog.tracks
       .filter((t) => {
+        if (!isCleanHijriOccasionTrack(t)) return false;
         const hay = `${t.title} ${t.album_or_collection} ${(t.genre_tags || []).join(' ')}`.toLowerCase();
         return (
           activeOccasion.matchKeywords.some((k) => hay.includes(k)) ||
@@ -258,25 +328,101 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
             <>
               <Text style={styles.occTitle}>{activeOccasion.title}</Text>
               <Text style={styles.occSub}>{activeOccasion.subtitle}</Text>
-              {occasionTracks.map((t, idx) => (
-                <EncoreTrackRow
-                  key={t.id}
-                  track={t}
-                  index={idx}
-                  queue={occasionTracks}
-                  onScholarPress={
-                    onNavigate
-                      ? (s) => onNavigate(`/scholar/${encodeURIComponent(s)}`)
-                      : undefined
-                  }
-                  onTrackLinkPress={
-                    onNavigate
-                      ? (tr) => onNavigate(`/track/${encodeURIComponent(tr.id)}`)
-                      : undefined
-                  }
-                  onOpenMenu={onOpenMenu}
-                />
-              ))}
+              {occasionTracks.map((t, idx) =>
+                Platform.OS === 'web' ? (
+                  <button
+                    key={t.id}
+                    type="button"
+                    data-testid="hijri-occasion-track"
+                    onClick={() => playTrack(t, occasionTracks)}
+                    style={{
+                      width: '100%',
+                      minHeight: 54,
+                      padding: '6px 8px',
+                      borderRadius: 8,
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 20,
+                        textAlign: 'center',
+                        color: ENCORE.textSecondary,
+                        fontSize: 13,
+                        fontVariantNumeric: 'tabular-nums',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {idx + 1}
+                    </span>
+                    <HijriMonochromeCover uri={t.cover_url} alt={t.title} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        dir="auto"
+                        style={{
+                          color: ENCORE.textPrimary,
+                          fontSize: 14,
+                          fontWeight: 500,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {formatMinimalTitle(t.title, t.reciter?.name, 46)}
+                      </div>
+                      <div
+                        dir="auto"
+                        style={{
+                          color: ENCORE.textSecondary,
+                          fontSize: 12,
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {formatMinimalProfileName(
+                          t.reciter?.name || t.album_or_collection || 'Taffarus',
+                          28
+                        )}
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        color: ENCORE.textSecondary,
+                        fontSize: 12,
+                        fontVariantNumeric: 'tabular-nums',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {t.is_live_stream ? 'LIVE' : formatTrackDuration(t.duration_sec)}
+                    </span>
+                  </button>
+                ) : (
+                  <EncoreTrackRow
+                    key={t.id}
+                    track={t}
+                    index={idx}
+                    queue={occasionTracks}
+                    onScholarPress={
+                      onNavigate
+                        ? (s) => onNavigate(`/scholar/${encodeURIComponent(s)}`)
+                        : undefined
+                    }
+                    onTrackLinkPress={
+                      onNavigate
+                        ? (tr) => onNavigate(`/track/${encodeURIComponent(tr.id)}`)
+                        : undefined
+                    }
+                    onOpenMenu={onOpenMenu}
+                  />
+                )
+              )}
             </>
           ) : (
             <Text style={styles.noOcc}>

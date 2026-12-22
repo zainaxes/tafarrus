@@ -16,15 +16,26 @@ import {
   Qibla,
 } from 'adhan';
 
+import {
+  formatHHMMInTimezone,
+  formatTimeInTimezone,
+  getCalendarDateInTimezone,
+  isValidIanaTimezone,
+  parseHHMMInTimezone,
+} from './salahTimezone';
+
 export type FardPrayerId = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 export type NaflPrayerId = 'ishraq' | 'chasht' | 'tahajjud';
 export type AnyPrayerId = FardPrayerId | NaflPrayerId;
 
 export type CalculationPresetId =
   | 'SUNNI_PK_HANAFI'
+  | 'MOONSIGHTING'
   | 'MWL'
   | 'UMM_AL_QURA'
-  | 'ISNA';
+  | 'ISNA'
+  | 'DIYANET'
+  | 'SINGAPORE';
 
 export type MadhabId = 'hanafi' | 'shafii';
 export type SilentMode = 'jamaat_only' | 'azan_and_jamaat';
@@ -54,6 +65,7 @@ export interface SalahCalculationConfig {
   madhab: MadhabId;
   minuteOffsets: PrayerMinuteOffsets;
   chashtCustomTime?: string; // optional "HH:mm"
+  timeZone?: string; // canonical IANA timezone e.g. "Europe/London"
 }
 
 export interface TimeWindow {
@@ -135,6 +147,12 @@ export const CALCULATION_PRESETS: ReadonlyArray<{
     angles: 'Fajr 18° · Isha 18°',
   },
   {
+    id: 'MOONSIGHTING',
+    label: 'Moonsighting Committee (UK/EU)',
+    shortLabel: 'Moonsighting',
+    angles: 'Fajr 18° · Isha 18° · Seasonal',
+  },
+  {
     id: 'MWL',
     label: 'Muslim World League',
     shortLabel: 'MWL',
@@ -151,6 +169,18 @@ export const CALCULATION_PRESETS: ReadonlyArray<{
     label: 'ISNA',
     shortLabel: 'ISNA',
     angles: 'Fajr 15° · Isha 15°',
+  },
+  {
+    id: 'DIYANET',
+    label: 'Diyanet (Turkey)',
+    shortLabel: 'Diyanet',
+    angles: 'Fajr 18° · Isha 17°',
+  },
+  {
+    id: 'SINGAPORE',
+    label: 'Singapore / MUIS / SEA',
+    shortLabel: 'Singapore',
+    angles: 'Fajr 20° · Isha 18°',
   },
 ];
 
@@ -239,6 +269,9 @@ export function buildAdhanParameters(
 ): CalculationParameters {
   let params: CalculationParameters;
   switch (preset) {
+    case 'MOONSIGHTING':
+      params = CalculationMethod.MoonsightingCommittee();
+      break;
     case 'MWL':
       params = CalculationMethod.MuslimWorldLeague();
       break;
@@ -247,6 +280,12 @@ export function buildAdhanParameters(
       break;
     case 'ISNA':
       params = CalculationMethod.NorthAmerica();
+      break;
+    case 'DIYANET':
+      params = CalculationMethod.Turkey();
+      break;
+    case 'SINGAPORE':
+      params = CalculationMethod.Singapore();
       break;
     case 'SUNNI_PK_HANAFI':
     default:
@@ -271,17 +310,20 @@ export function buildAdhanParameters(
 export function parseHHMMOnDate(
   hhmm: string | undefined,
   baseDate: Date,
-  utcOffsetMinutes?: number
+  utcOffsetOrTimeZone?: number | string
 ): Date | null {
   if (!hhmm) return null;
+  if (typeof utcOffsetOrTimeZone === 'string' && isValidIanaTimezone(utcOffsetOrTimeZone)) {
+    return parseHHMMInTimezone(hhmm, baseDate, utcOffsetOrTimeZone);
+  }
   const match = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
   if (!match) return null;
   const hours = Number(match[1]);
   const mins = Number(match[2]);
   if (hours < 0 || hours > 23 || mins < 0 || mins > 59) return null;
 
-  if (typeof utcOffsetMinutes === 'number' && Number.isFinite(utcOffsetMinutes)) {
-    const shifted = new Date(baseDate.getTime() + utcOffsetMinutes * MIN_MS);
+  if (typeof utcOffsetOrTimeZone === 'number' && Number.isFinite(utcOffsetOrTimeZone)) {
+    const shifted = new Date(baseDate.getTime() + utcOffsetOrTimeZone * MIN_MS);
     const utcMs =
       Date.UTC(
         shifted.getUTCFullYear(),
@@ -292,7 +334,7 @@ export function parseHHMMOnDate(
         0,
         0
       ) -
-      utcOffsetMinutes * MIN_MS;
+      utcOffsetOrTimeZone * MIN_MS;
     return new Date(utcMs);
   }
 
@@ -308,9 +350,12 @@ export function parseHHMMOnDate(
 }
 
 /** Format a Date as 24-hour "HH:mm" string suitable for <input type="time">. */
-export function formatHHMM(date: Date, utcOffsetMinutes?: number): string {
-  if (typeof utcOffsetMinutes === 'number' && Number.isFinite(utcOffsetMinutes)) {
-    const shifted = new Date(date.getTime() + utcOffsetMinutes * MIN_MS);
+export function formatHHMM(date: Date, utcOffsetOrTimeZone?: number | string): string {
+  if (typeof utcOffsetOrTimeZone === 'string' && isValidIanaTimezone(utcOffsetOrTimeZone)) {
+    return formatHHMMInTimezone(date, utcOffsetOrTimeZone);
+  }
+  if (typeof utcOffsetOrTimeZone === 'number' && Number.isFinite(utcOffsetOrTimeZone)) {
+    const shifted = new Date(date.getTime() + utcOffsetOrTimeZone * MIN_MS);
     const h = String(shifted.getUTCHours()).padStart(2, '0');
     const m = String(shifted.getUTCMinutes()).padStart(2, '0');
     return `${h}:${m}`;
@@ -321,11 +366,14 @@ export function formatHHMM(date: Date, utcOffsetMinutes?: number): string {
 }
 
 /** Format a Date in crisp 12-hour clock format e.g. "5:12 AM". */
-export function formatClockTime(date: Date, utcOffsetMinutes?: number): string {
+export function formatClockTime(date: Date, utcOffsetOrTimeZone?: number | string): string {
+  if (typeof utcOffsetOrTimeZone === 'string' && isValidIanaTimezone(utcOffsetOrTimeZone)) {
+    return formatTimeInTimezone(date, utcOffsetOrTimeZone, 'en-US');
+  }
   let h24: number;
   let mNum: number;
-  if (typeof utcOffsetMinutes === 'number' && Number.isFinite(utcOffsetMinutes)) {
-    const shifted = new Date(date.getTime() + utcOffsetMinutes * MIN_MS);
+  if (typeof utcOffsetOrTimeZone === 'number' && Number.isFinite(utcOffsetOrTimeZone)) {
+    const shifted = new Date(date.getTime() + utcOffsetOrTimeZone * MIN_MS);
     h24 = shifted.getUTCHours();
     mNum = shifted.getUTCMinutes();
   } else {
@@ -357,9 +405,12 @@ export function computeDailySalahSchedule(
 ): DailySalahSchedule {
   const coords = new Coordinates(config.latitude, config.longitude);
   const params = buildAdhanParameters(config.preset, config.madhab);
+  const tz = config.timeZone && isValidIanaTimezone(config.timeZone) ? config.timeZone : undefined;
+  const cal = getCalendarDateInTimezone(date, tz);
 
-  const localDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, 0);
-  const nextDay = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 12, 0, 0, 0);
+  // adhan reads local year/month/date getters from the Date argument, so construct noon on target city's calendar date
+  const localDay = new Date(cal.year, cal.month, cal.day, 12, 0, 0, 0);
+  const nextDay = new Date(cal.year, cal.month, cal.day + 1, 12, 0, 0, 0);
 
   const pt = new PrayerTimes(coords, localDay, params);
   const ptNext = new PrayerTimes(coords, nextDay, params);
@@ -393,7 +444,7 @@ export function computeDailySalahSchedule(
       Math.max(chashtStart.getTime(), addMinutes(sunriseStart, 45).getTime())
     )
   );
-  const customChasht = parseHHMMOnDate(config.chashtCustomTime, localDay);
+  const customChasht = parseHHMMOnDate(config.chashtCustomTime, pt.fajr, tz);
   const chashtAnchor =
     customChasht &&
     customChasht.getTime() >= chashtStart.getTime() &&
@@ -427,9 +478,9 @@ export function computeDailySalahSchedule(
 export function resolveJamaatTime(
   azanTime: Date,
   prayerConfig: FardPrayerConfig,
-  utcOffsetMinutes?: number
+  utcOffsetOrTimeZone?: number | string
 ): Date {
-  const fixed = parseHHMMOnDate(prayerConfig.jamaatFixedTime, azanTime, utcOffsetMinutes);
+  const fixed = parseHHMMOnDate(prayerConfig.jamaatFixedTime, azanTime, utcOffsetOrTimeZone);
   if (fixed) return fixed;
   const offset = Number.isFinite(prayerConfig.jamaatOffsetMin)
     ? Math.max(0, Math.min(180, Math.round(prayerConfig.jamaatOffsetMin)))
@@ -474,7 +525,7 @@ export function mergeSilentIntervals(intervals: SilentInterval[]): SilentInterva
 export function computeSilentWindowsForDay(
   schedule: DailySalahSchedule,
   fardConfigs: Record<FardPrayerId, FardPrayerConfig>,
-  utcOffsetMinutes?: number
+  utcOffsetOrTimeZone?: number | string
 ): SilentInterval[] {
   const raw: SilentInterval[] = [];
 
@@ -483,7 +534,7 @@ export function computeSilentWindowsForDay(
     if (!cfg || !cfg.autoSilentEnabled) continue;
 
     const azan = schedule.fard[id];
-    const jamaat = resolveJamaatTime(azan, cfg, utcOffsetMinutes);
+    const jamaat = resolveJamaatTime(azan, cfg, utcOffsetOrTimeZone);
     const duration = Math.max(5, Math.min(60, Math.round(cfg.prayerDurationMin || 15)));
     const label = PRAYER_LABELS[id];
 
@@ -521,9 +572,18 @@ export function computePrayerProgress(
   config: SalahCalculationConfig,
   now: Date = new Date()
 ): PrayerProgressState {
-  const today = computeDailySalahSchedule(config, now);
-  const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12, 0, 0, 0);
-  const yesterdayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12, 0, 0, 0);
+  const tz = config.timeZone && isValidIanaTimezone(config.timeZone) ? config.timeZone : undefined;
+  const cal = getCalendarDateInTimezone(now, tz);
+  const todayRef = tz
+    ? new Date(Date.UTC(cal.year, cal.month, cal.day, 12, 0, 0, 0))
+    : new Date(cal.year, cal.month, cal.day, 12, 0, 0, 0);
+  const tomorrowDate = tz
+    ? new Date(Date.UTC(cal.year, cal.month, cal.day + 1, 12, 0, 0, 0))
+    : new Date(cal.year, cal.month, cal.day + 1, 12, 0, 0, 0);
+  const yesterdayDate = tz
+    ? new Date(Date.UTC(cal.year, cal.month, cal.day - 1, 12, 0, 0, 0))
+    : new Date(cal.year, cal.month, cal.day - 1, 12, 0, 0, 0);
+  const today = computeDailySalahSchedule(config, todayRef);
   const tomorrow = computeDailySalahSchedule(config, tomorrowDate);
   const yesterday = computeDailySalahSchedule(config, yesterdayDate);
 

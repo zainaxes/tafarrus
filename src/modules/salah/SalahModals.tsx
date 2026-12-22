@@ -681,6 +681,7 @@ interface JamaatEditorModalProps {
   azanTime: Date | null;
   config: FardPrayerConfig | null;
   utcOffsetMinutes?: number;
+  timeZone?: string;
   onClose: () => void;
   onSave: (patch: Partial<Omit<FardPrayerConfig, 'id'>>) => void;
 }
@@ -690,13 +691,15 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
   azanTime,
   config,
   utcOffsetMinutes,
+  timeZone,
   onClose,
   onSave,
 }) => {
+  const tzOrOffset = timeZone || utcOffsetMinutes;
   const initialJamaat = useMemo(() => {
     if (!azanTime || !config) return '13:30';
-    return formatHHMM(resolveJamaatTime(azanTime, config, utcOffsetMinutes), utcOffsetMinutes);
-  }, [azanTime, config, utcOffsetMinutes]);
+    return formatHHMM(resolveJamaatTime(azanTime, config, tzOrOffset), tzOrOffset);
+  }, [azanTime, config, tzOrOffset]);
 
   const [mode, setMode] = useState<'fixed' | 'offset'>(
     config?.jamaatFixedTime ? 'fixed' : 'offset'
@@ -715,7 +718,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
     prayerDurationMin: durationMin,
     silentMode,
   };
-  const previewJamaat = resolveJamaatTime(azanTime, previewConfig, utcOffsetMinutes);
+  const previewJamaat = resolveJamaatTime(azanTime, previewConfig, tzOrOffset);
   const previewSilentStart = addMinutes(previewJamaat, -SILENT_BUFFER_MIN);
   const previewSilentEnd = addMinutes(previewJamaat, durationMin + SILENT_BUFFER_MIN);
 
@@ -778,7 +781,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              Azan {formatClockTime(azanTime, utcOffsetMinutes)}
+              Azan {formatClockTime(azanTime, tzOrOffset)}
             </div>
           </div>
           <button
@@ -883,7 +886,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
-                  +{offsetMin} min ({formatClockTime(previewJamaat, utcOffsetMinutes)})
+                  +{offsetMin} min ({formatClockTime(previewJamaat, tzOrOffset)})
                 </span>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -989,7 +992,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              Silent: {formatClockTime(previewSilentStart, utcOffsetMinutes)} – {formatClockTime(previewSilentEnd, utcOffsetMinutes)}
+              Silent: {formatClockTime(previewSilentStart, tzOrOffset)} – {formatClockTime(previewSilentEnd, tzOrOffset)}
             </div>
           </div>
 

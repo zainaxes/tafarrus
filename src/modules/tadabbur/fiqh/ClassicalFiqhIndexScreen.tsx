@@ -1,10 +1,12 @@
 /**
  * Taffarus Tadabbur — Classical Fiqh Topic Index Screen
  *
- * Minimalist card-grid topic index matching Quran, Hadith, Ibadah, Names, and Books:
- *  - Clean scrollable grid (no boxed frame or bottom pagination bar)
- *  - Pre-translated 13-language topic & ruling headers via `useLocalizedTadabburData('fiqh')`
- *  - Deep search across chapters, ruling titles, and full ruling text
+ * Minimalist card-grid topic index strictly inheriting active paper theme tokens:
+ *  - Quarantines `stage2_fallback_draft`, boilerplate, and frontmatter OCR rows
+ *  - Dynamic verified ruling counts per category (zero stale badge mismatches)
+ *  - Roman-Urdu & bilingual search synonyms (`namaz <-> salah`, `roza <-> sawm`, etc.)
+ *  - Immediate `?q=` URL sync on search input & custom monochrome Language Switcher
+ *  - Full wrapping on long category names (e.g., `Ethics, Speech & Modern Media`)
  */
 
 import React, { useCallback, useMemo, useState } from 'react';
@@ -15,6 +17,7 @@ import {
   useReaderTheme,
   type ClassicalIndexEntry,
 } from '../classical-engine';
+import { MonochromeDropdown } from '../quran/MonochromeDropdown';
 import { useLocalizedTadabburData } from '../localized/useLocalizedTadabburData';
 import {
   buildFiqhCategoryIndexItems,
@@ -27,6 +30,12 @@ import {
   buildFallbackMasailCategories,
 } from '../masail/masailFallbackCatalog';
 import type { MasailCategory, MasailEntry } from '../masail/types';
+import { MASAIL_URDU_FONT } from '../masail/masailScriptUtils';
+import {
+  filterVerifiedFiqhEntries,
+  normalizeFiqhApiQuery,
+  sanitizeFiqhDisplayText,
+} from './fiqhIntegrity';
 
 export interface ClassicalFiqhIndexScreenProps {
   onBackToHub: () => void;
@@ -37,41 +46,70 @@ type FiqhIndexRowData =
   | { kind: 'category'; category: MasailCategory; indexNumber: number }
   | { kind: 'search_hit'; hit: FiqhSearchResult };
 
+const FIQH_LANG_OPTIONS = [
+  { value: 'en', label: 'English', lang: 'en' },
+  { value: 'ur', label: 'اردو', lang: 'ur' },
+  { value: 'ar', label: 'العربية', lang: 'ar' },
+] as const;
+
+const UI_CHROME_FONT =
+  "'Inter', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', system-ui, sans-serif";
+
+function syncFiqhQueryParam(q: string): void {
+  if (typeof window === 'undefined' || !window.history?.replaceState) return;
+  try {
+    const url = new URL(window.location.href);
+    const clean = q.trim();
+    if (clean) url.searchParams.set('q', clean);
+    else url.searchParams.delete('q');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  } catch {
+    // ignore restricted history environments
+  }
+}
+
 export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> = ({
   onBackToHub,
   onOpenTopic,
 }) => {
-  const { language, dir, dict, formatNumber } = useTadabburLanguage();
+  const { language, dir, dict, formatNumber, selectLanguage } = useTadabburLanguage();
   const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
   const localized = useLocalizedTadabburData('fiqh', language);
   const masail = useMasailSearch();
 
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      return (new URLSearchParams(window.location.search).get('q') || '').trim();
+    } catch {
+      return '';
+    }
+  });
 
-  // Merge live API entries with curated fallback rulings so deep search always has full local reach
-  const allEntries = useMemo<MasailEntry[]>(() => {
+  // Merge live API entries with curated fallback rulings and quarantine drafts/OCR noise
+  const verifiedEntries = useMemo<MasailEntry[]>(() => {
     const map = new Map<string, MasailEntry>();
-    for (const item of masail.results) {
+    for (const item of FALLBACK_MASAIL_ENTRIES) {
       map.set(item.id, item);
     }
-    for (const item of FALLBACK_MASAIL_ENTRIES) {
+    for (const item of masail.results) {
       if (!map.has(item.id)) map.set(item.id, item);
     }
-    return Array.from(map.values());
+    return filterVerifiedFiqhEntries(Array.from(map.values()));
   }, [masail.results]);
 
   const categories = useMemo(() => {
-    const available = new Set(allEntries.map(entry => entry.category_slug));
     const topics = masail.categories.length ? masail.categories : buildFallbackMasailCategories();
-    return topics.filter(topic => (topic.published_count ?? 0) > 0 || available.has(topic.slug));
-  }, [masail.categories, allEntries]);
+    const available = new Set(verifiedEntries.map((entry) => entry.category_slug));
+    return topics.filter((topic) => (topic.published_count ?? 0) > 0 || available.has(topic.slug));
+  }, [masail.categories, verifiedEntries]);
 
   const isSearching = searchQuery.trim().length > 0;
 
   const searchHits = useMemo(() => {
     if (!isSearching) return [];
-    return deepSearchFiqh(searchQuery, categories, allEntries, language, localized.pack);
-  }, [isSearching, searchQuery, categories, allEntries, language, localized.pack]);
+    return deepSearchFiqh(searchQuery, categories, verifiedEntries, language, localized.pack);
+  }, [isSearching, searchQuery, categories, verifiedEntries, language, localized.pack]);
 
   const wrappedEntries = useMemo<ClassicalIndexEntry<FiqhIndexRowData>[]>(() => {
     if (isSearching) {
@@ -79,15 +117,15 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
         id: hit.id,
         anchorId: `fiqh-hit:${hit.id}`,
         number: idx + 1,
-        primaryTitle: hit.title,
-        secondaryTitle: hit.subtitle,
+        primaryTitle: sanitizeFiqhDisplayText(hit.title, language === 'ur' ? 'ur' : 'en'),
+        secondaryTitle: sanitizeFiqhDisplayText(hit.subtitle, language === 'ur' ? 'ur' : 'en'),
         metaText: hit.badgeText,
         data: { kind: 'search_hit', hit },
       }));
     }
     const baseItems = buildFiqhCategoryIndexItems(
       categories,
-      allEntries,
+      verifiedEntries,
       language,
       dict.rulings,
       localized.pack
@@ -96,15 +134,30 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
       ...item,
       data: { kind: 'category', category: item.data, indexNumber: idx + 1 },
     }));
-  }, [isSearching, searchHits, categories, allEntries, language, dict.rulings, localized.pack]);
+  }, [isSearching, searchHits, categories, verifiedEntries, language, dict.rulings, localized.pack]);
 
   const handleSearchChange = useCallback(
     (val: string) => {
       setSearchQuery(val);
-      masail.setQuery(val);
+      syncFiqhQueryParam(val);
+      masail.setQuery(normalizeFiqhApiQuery(val));
     },
     [masail]
   );
+
+  const countLabel = useMemo(() => {
+    const n = isSearching ? searchHits.length : categories.length;
+    if (isSearching) {
+      if (language === 'ur') return `${formatNumber(n)} نتائج`;
+      if (language === 'ar') return `${formatNumber(n)} نتيجة`;
+      return `${formatNumber(n)} ${n === 1 ? 'result' : 'results'}`;
+    }
+    if (language === 'ur') return `${formatNumber(n)} زمرے`;
+    if (language === 'ar') return `${formatNumber(n)} تصنيفات`;
+    return `${formatNumber(n)} ${n === 1 ? 'Category' : 'Categories'}`;
+  }, [isSearching, searchHits.length, categories.length, language, formatNumber]);
+
+  const langOptionValue = language === 'ur' || language === 'ar' ? language : 'en';
 
   return (
     <ClassicalBookShell
@@ -120,17 +173,18 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
           paperTheme={paperTheme}
           onSelectPaperTheme={setPaperTheme}
           selectorSlot={
-            <span
-              data-testid="fiqh-index-title-badge"
-              style={{
-                fontSize: 15,
-                fontWeight: 700,
-                color: 'var(--taffarus-text-heading, var(--paper-ink))',
-                whiteSpace: 'nowrap',
+            <MonochromeDropdown
+              ariaLabel="Fiqh language"
+              testId="fiqh-index-language-dropdown"
+              value={langOptionValue}
+              options={FIQH_LANG_OPTIONS}
+              maxWidth={112}
+              onChange={(val) => {
+                if (val === 'en' || val === 'ur' || val === 'ar') {
+                  selectLanguage(val);
+                }
               }}
-            >
-              {dict.fiqh}
-            </span>
+            />
           }
         />
       }
@@ -147,6 +201,8 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
           overflowX: 'hidden',
           padding: '16px clamp(16px, 3vw, 28px) 36px',
           boxSizing: 'border-box',
+          fontFamily: language === 'ur' ? MASAIL_URDU_FONT : UI_CHROME_FONT,
+          fontStyle: 'normal',
         }}
       >
         <div
@@ -158,27 +214,39 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
             gap: 20,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
             <h1
               style={{
                 margin: 0,
                 fontSize: 28,
                 fontWeight: 700,
-                letterSpacing: '-0.02em',
-                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                letterSpacing: language === 'ur' ? 0 : '-0.02em',
+                color: 'var(--paper-ink)',
+                lineHeight: language === 'ur' ? 2.2 : 1.25,
+                fontStyle: 'normal',
               }}
             >
               {dict.fiqh}
             </h1>
             <span
+              data-testid="fiqh-index-count-label"
               style={{
                 fontSize: 13,
                 fontWeight: 600,
-                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                color: 'var(--paper-ink-muted)',
                 fontVariantNumeric: 'tabular-nums',
+                whiteSpace: 'nowrap',
               }}
             >
-              {formatNumber(isSearching ? searchHits.length : categories.length)}
+              {countLabel}
             </span>
           </div>
 
@@ -201,7 +269,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
               data-testid="fiqh-index-grid"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(268px, 1fr))',
                 gap: 12,
                 alignContent: 'start',
               }}
@@ -215,8 +283,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                     onOpenTopic(row.hit.categorySlug, row.hit.ruling?.id);
                   }
                 };
-                const countText =
-                  row.kind === 'search_hit' ? entry.metaText || null : null;
+                const badgeText = entry.metaText || null;
 
                 return (
                   <button
@@ -229,9 +296,9 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                       width: '100%',
                       padding: 16,
                       borderRadius: 12,
-                      border: 'none',
-                      backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
-                      color: 'var(--taffarus-text-primary, #FFFFFF)',
+                      border: '1px solid var(--paper-border-secondary)',
+                      backgroundColor: 'var(--paper-surface)',
+                      color: 'var(--paper-ink)',
                       cursor: 'pointer',
                       display: 'flex',
                       flexDirection: isSearching ? 'column' : 'row',
@@ -239,16 +306,26 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                       justifyContent: 'space-between',
                       gap: isSearching ? 6 : 12,
                       textAlign: 'start',
-                      fontFamily: 'inherit',
+                      fontFamily: language === 'ur' ? MASAIL_URDU_FONT : UI_CHROME_FONT,
+                      fontStyle: 'normal',
+                      boxSizing: 'border-box',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        minWidth: 0,
+                        flex: 1,
+                      }}
+                    >
                       {!isSearching ? (
                         <span
                           style={{
                             fontSize: 12,
                             fontWeight: 600,
-                            color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                            color: 'var(--paper-ink-muted)',
                             fontVariantNumeric: 'tabular-nums',
                             flexShrink: 0,
                             minWidth: 20,
@@ -259,12 +336,14 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                       ) : null}
                       <span
                         style={{
-                          fontSize: 15,
-                          fontWeight: 600,
-                          color: 'var(--taffarus-text-heading, #FFFFFF)',
-                          whiteSpace: isSearching ? 'normal' : 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
+                          fontSize: language === 'ur' ? 16 : 15,
+                          fontWeight: language === 'ur' ? 400 : 600,
+                          color: 'var(--paper-ink)',
+                          whiteSpace: 'normal',
+                          overflowWrap: 'break-word',
+                          lineHeight: language === 'ur' ? 2.2 : 1.35,
+                          letterSpacing: language === 'ur' ? 0 : undefined,
+                          fontStyle: 'normal',
                         }}
                       >
                         {entry.primaryTitle}
@@ -274,33 +353,33 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                       <div
                         style={{
                           fontSize: 12,
-                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
+                          color: 'var(--paper-ink-muted)',
                           width: '100%',
                           display: '-webkit-box',
                           WebkitLineClamp: 2,
                           WebkitBoxOrient: 'vertical',
                           overflow: 'hidden',
-                          lineHeight: 1.4,
+                          lineHeight: language === 'ur' ? 2.2 : 1.45,
                         }}
                       >
                         {entry.secondaryTitle}
                       </div>
                     ) : null}
-                    {countText ? (
+                    {badgeText ? (
                       <span
                         style={{
-                          fontSize: 12,
+                          fontSize: 11,
                           fontWeight: 600,
-                          color: 'var(--taffarus-text-secondary, #B3B3B3)',
-                          backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
-                          padding: '3px 10px',
+                          color: 'var(--paper-ink-muted)',
+                          backgroundColor: 'var(--paper-highlight)',
+                          padding: '3px 9px',
                           borderRadius: 9999,
                           fontVariantNumeric: 'tabular-nums',
                           flexShrink: 0,
                           whiteSpace: 'nowrap',
                         }}
                       >
-                        {countText}
+                        {badgeText}
                       </span>
                     ) : null}
                   </button>

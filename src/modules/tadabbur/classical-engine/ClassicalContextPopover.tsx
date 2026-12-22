@@ -29,6 +29,7 @@ export interface ClassicalContextPopoverProps {
   title?: React.ReactNode;
   children: React.ReactNode;
   maxWidth?: number;
+  safeTopOffset?: number;
   testId?: string;
 }
 
@@ -41,6 +42,7 @@ export const ClassicalContextPopover: React.FC<ClassicalContextPopoverProps> = (
   title,
   children,
   maxWidth = 300,
+  safeTopOffset = 68,
   testId = 'classical-context-popover',
 }) => {
   const { dir, dict } = useTadabburLanguage();
@@ -94,19 +96,19 @@ export const ClassicalContextPopover: React.FC<ClassicalContextPopoverProps> = (
       const containerRect: ContainerBoundsRect = rawBoundary
         ? {
             left: Math.max(0, rawBoundary.left),
-            top: Math.max(0, rawBoundary.top),
+            top: Math.max(safeTopOffset, rawBoundary.top),
             right: Math.min(vw, rawBoundary.right),
             bottom: Math.min(vh, rawBoundary.bottom),
             width: Math.min(vw, rawBoundary.right) - Math.max(0, rawBoundary.left),
-            height: Math.min(vh, rawBoundary.bottom) - Math.max(0, rawBoundary.top),
+            height: Math.min(vh, rawBoundary.bottom) - Math.max(safeTopOffset, rawBoundary.top),
           }
         : {
             left: 0,
-            top: 0,
+            top: safeTopOffset,
             right: vw,
             bottom: vh,
             width: vw,
-            height: vh,
+            height: Math.max(120, vh - safeTopOffset),
           };
 
       const popWidth = el

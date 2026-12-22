@@ -43,15 +43,30 @@ export function HadithContext({ entry, edition }: { entry: HadithEntry; edition:
   const verified = current && Object.keys(axes).every(axis => current.passport[axis] === true);
   return (
     <div style={{ overflowWrap: 'anywhere', lineHeight: 2 }}>
-      <bdi>{entry.book_title_en} · {entry.hadith_number}</bdi>
-      {failed ? <p role="status">Context unavailable. <button onClick={() => setRetry(v => v + 1)}>Retry</button></p>
-        : !current ? <p>Loading context…</p>
-        : <p dir="auto">{verified && current.commentary || 'No verified Sharh available for this narration.'}</p>}
-      {verified && current.links.filter(link => /^\/(quran|hadith|fiqh)\//.test(link.href)).map(link =>
-        <div key={link.canonical_id}><a href={link.href}>{link.title}</a></div>)}
-      <h4>Content Passport</h4>
-      {Object.entries(axes).map(([axis, label]) => (
-        <div key={axis}>{label} · {current?.passport[axis] === true ? 'Verified' : 'Unconfirmed'}</div>
+      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--paper-ink)', marginBottom: 6 }}>
+        <bdi>{entry.book_title_en} · #{entry.hadith_number}</bdi>
+      </div>
+      {failed ? (
+        <p role="status" style={{ fontSize: 13, color: 'var(--paper-ink-muted)', margin: 0 }}>
+          No Sharh available
+        </p>
+      ) : !current ? (
+        <p style={{ fontSize: 13, color: 'var(--paper-ink-muted)', margin: 0 }}>
+          Loading…
+        </p>
+      ) : verified && current.commentary ? (
+        <p dir="auto" style={{ fontSize: 13.5, lineHeight: 2.0, margin: 0, color: 'var(--paper-ink)' }}>
+          {current.commentary}
+        </p>
+      ) : (
+        <p data-testid="hadith-sharh-empty" style={{ fontSize: 13, color: 'var(--paper-ink-muted)', margin: 0 }}>
+          No Sharh available
+        </p>
+      )}
+      {verified && current.links.filter(link => /^\/(quran|hadith|fiqh)\//.test(link.href)).map(link => (
+        <div key={link.canonical_id} style={{ marginTop: 6 }}>
+          <a href={link.href} style={{ color: 'var(--paper-accent)', fontSize: 13 }}>{link.title}</a>
+        </div>
       ))}
     </div>
   );

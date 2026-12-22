@@ -7,6 +7,7 @@
 
 import React from 'react';
 import type { BoycottAlternative, ScannerLang } from '../../types/scanner.types';
+import { isRtlScannerLang, scannerLabel } from '../../utils/scannerI18n';
 
 export interface AlternativesStripProps {
   localAlternativesPk: readonly BoycottAlternative[];
@@ -29,10 +30,10 @@ export const AlternativesStrip: React.FC<AlternativesStripProps> = ({
         <div className="hs-alt-group">
           <div
             className="hs-alt-label"
-            dir={lang === 'ur' ? 'rtl' : 'ltr'}
+            dir={isRtlScannerLang(lang) ? 'rtl' : 'ltr'}
             lang={lang}
           >
-            {lang === 'ur' ? 'مقامی متبادل (پاکستان)' : 'Local alternatives (PK)'}
+            {scannerLabel(lang, 'Local alternatives (PK)', 'مقامی متبادل (پاکستان)', 'بدائل محلية (باكستان)')}
           </div>
           <div className="hs-chip-row" role="list" aria-label="Local Alternatives Pakistan">
             {localAlternativesPk.map((alt) => (
@@ -53,10 +54,10 @@ export const AlternativesStrip: React.FC<AlternativesStripProps> = ({
         <div className="hs-alt-group">
           <div
             className="hs-alt-label"
-            dir={lang === 'ur' ? 'rtl' : 'ltr'}
+            dir={isRtlScannerLang(lang) ? 'rtl' : 'ltr'}
             lang={lang}
           >
-            {lang === 'ur' ? 'عالمی متبادل' : 'Global alternatives'}
+            {scannerLabel(lang, 'Global alternatives', 'عالمی متبادل', 'بدائل عالمية')}
           </div>
           <div className="hs-chip-row" role="list" aria-label="Global Alternatives">
             {globalAlternatives.map((alt) => (

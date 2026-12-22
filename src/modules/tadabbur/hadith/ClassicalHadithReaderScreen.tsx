@@ -16,8 +16,28 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Bookmark, Check, Copy, Share2 } from 'lucide-react';
 import { HadithContext } from './HadithContext';
-import { buildCanonicalPackId, HADITH_LANGUAGE_OPTIONS, isHadithI18nLang } from './hadithI18nService';
+import {
+  buildCanonicalPackId,
+  HADITH_LANGUAGE_OPTIONS,
+  isHadithI18nLang,
+  readPersistedHadithLang,
+  writePersistedHadithLang,
+} from './hadithI18nService';
+import {
+  HADITH_ARABIC_FONT,
+  HADITH_ENGLISH_FONT,
+  HADITH_UI_CHROME_FONT,
+  HADITH_URDU_FONT,
+  cleanHadithChapterTitle,
+  normalizeEnglishHadithParts,
+  normalizeHadithArabicText,
+  normalizeHadithUrduText,
+  resolveVerifiedChapterTitleAr,
+} from './hadithTypography';
+import { MonochromeDropdown } from '../quran/MonochromeDropdown';
+import '../quran/quranReaderPolish.css';
 import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { creatorSupabase } from '../../../services/creatorService';
@@ -27,6 +47,8 @@ import {
   ClassicalContextPopover,
   ClassicalPageTransition,
   ClassicalReaderTopBar,
+  FullScreenExpandIcon,
+  FullScreenReaderShell,
   OrnamentalBookFrame,
   useBookPageGestures,
   useDynamicReaderPagination,
@@ -107,7 +129,7 @@ type HadithPopoverState =
       entry: HadithEntry;
     };
 
-const ARABIC_BOOK_FONT = "'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif";
+const ARABIC_BOOK_FONT = HADITH_ARABIC_FONT;
 
 function getStorageSafe(): Storage | null {
   try {
@@ -137,7 +159,21 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
   const [chapterId, setChapterId] = useState<string>(initialChapterId || '');
   const [chaptersList, setChaptersList] = useState<ChapterWithRange[]>([]);
   const [activeChapter, setActiveChapter] = useState<ChapterWithRange | null>(null);
-  const [chosenLanguage, setChosenLanguage] = useState('');
+  const [chosenLanguage, setChosenLanguageState] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const ql = new URLSearchParams(window.location.search || '').get('lang');
+      if (isHadithI18nLang(ql)) return ql;
+    }
+    return readPersistedHadithLang();
+  });
+  const setChosenLanguage = useCallback((nextLang: string) => {
+    setChosenLanguageState(nextLang);
+    if (isHadithI18nLang(nextLang)) {
+      writePersistedHadithLang(nextLang);
+    }
+  }, []);
+  const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
+  const [shareCopied, setShareCopied] = useState<boolean>(false);
   const editionLanguage = isHadithI18nLang(chosenLanguage) ? chosenLanguage :
     isHadithI18nLang(language) && language !== 'ar' ? language : 'en';
   const [showSharh, setShowSharh] = useState(false);
@@ -166,22 +202,49 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
 
   const frameRef = useRef<HTMLDivElement | null>(null);
   const hasAuthSessionRef = useRef<boolean>(false);
-  const pendingHadithAnchorRef = useRef<string | null>(anchorHadithNumber ?? null);
+  const pendingHadithAnchorRef = useRef<string | null>(
+    (typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search || '').get('hadith')
+      : null) ||
+      anchorHadithNumber ||
+      null
+  );
 
-  // Sync external route props
+  // Keyboard `F` toggles Full-Screen mode
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (document.activeElement?.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        setIsFullScreen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Sync external route props (explicit ?hadith= query param wins on reload!)
   useEffect(() => {
     const resolvedBook = resolveCanonicalHadithBook(initialBookSlug).slug;
+    const queryHadith =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search || '').get('hadith')
+        : null;
+    const effectiveAnchor = queryHadith || anchorHadithNumber || null;
     setBookSlug(resolvedBook);
-    pendingHadithAnchorRef.current = anchorHadithNumber ?? null;
+    pendingHadithAnchorRef.current = effectiveAnchor;
 
     if (initialChapterId) {
       setChapterId(initialChapterId);
-    } else if (anchorHadithNumber) {
+    } else if (effectiveAnchor) {
       let active = true;
       setChapterId('');
       setLoading(true);
       setFailed(false);
-      resolveHadithAnchorTarget(resolvedBook, anchorHadithNumber)
+      resolveHadithAnchorTarget(resolvedBook, effectiveAnchor)
         .then(target => {
           if (active) setChapterId(target.chapterId);
         })
@@ -351,19 +414,23 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
   const activeBookTitle = getLocalizedHadithBookTitle(bookSlug, language);
   const activeChapterTitle = useMemo(() => {
     if (!activeChapter) return dict.chapter;
-    if (language === 'ur' && activeChapter.title_ur) return activeChapter.title_ur;
-    if (language === 'ar' && activeChapter.title_ar) return activeChapter.title_ar;
+    if (language === 'ur' && activeChapter.title_ur) return cleanHadithChapterTitle(activeChapter.title_ur);
+    if (language === 'ar') {
+      const ar = resolveVerifiedChapterTitleAr(bookSlug, activeChapter.chapter_number, activeChapter.title_ar);
+      if (ar) return ar;
+    }
     return (
-      activeChapter.title_en ||
-      activeChapter.title_ar ||
+      cleanHadithChapterTitle(activeChapter.title_en) ||
+      resolveVerifiedChapterTitleAr(bookSlug, activeChapter.chapter_number, activeChapter.title_ar) ||
       `${dict.chapter} ${formatNumber(activeChapter.chapter_number)}`
     );
-  }, [activeChapter, language, dict, formatNumber]);
+  }, [activeChapter, bookSlug, language, dict, formatNumber]);
 
   // Build ClassicalReaderItem list for dynamic pagination (auto-splits long Ahadith across pages)
   const readerItems = useMemo<ClassicalReaderItem<HadithRenderUnit>[]>(() => {
     return entries.map((entry) => {
-      const arabicWords = String(entry.matn_ar || entry.text_arabic || '')
+      const rawArabic = normalizeHadithArabicText(entry.matn_ar || entry.text_arabic || '');
+      const arabicWords = rawArabic
         .trim()
         .split(/\s+/)
         .filter(Boolean);
@@ -372,8 +439,21 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         language: editionLanguage,
         localizedPack,
       });
-      const translationText =
-        showTranslation && !resolvedTr.isFallback ? resolvedTr.text : undefined;
+      let translationText: string | undefined;
+      let narratorText: string | null = null;
+      if (showTranslation && !resolvedTr.isFallback) {
+        if (editionLanguage === 'ur') {
+          translationText = normalizeHadithUrduText(resolvedTr.text, entry.book_slug, entry.hadith_number);
+          narratorText = resolvedTr.narrator ? normalizeHadithUrduText(resolvedTr.narrator, entry.book_slug, entry.hadith_number) : null;
+        } else if (editionLanguage === 'en') {
+          const parsed = normalizeEnglishHadithParts(resolvedTr.narrator, resolvedTr.text);
+          narratorText = parsed.narrator;
+          translationText = parsed.body;
+        } else {
+          translationText = resolvedTr.text;
+          narratorText = resolvedTr.narrator ?? null;
+        }
+      }
 
       return {
         anchorId: `hadith-${entry.hadith_number}`,
@@ -386,8 +466,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           isFirstPart: true,
           arabicWords,
           translationText,
-          narratorText:
-            showTranslation && !resolvedTr.isFallback ? resolvedTr.narrator : null,
+          narratorText,
           isTranslationFallback: resolvedTr.isFallback,
         },
       };
@@ -584,8 +663,10 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 paddingTop: 4,
                 borderTop: '0.5px solid var(--paper-highlight)',
                 fontSize: 'var(--reader-translation-size, 15px)',
-                lineHeight: editionLanguage === 'ur' ? 2.7 : 1.85,
-                fontFamily: editionLanguage === 'ur' ? '"Noto Nastaliq Urdu", serif' : undefined,
+                lineHeight: editionLanguage === 'ur' ? 2.45 : 1.85,
+                fontFamily: editionLanguage === 'ur' ? HADITH_URDU_FONT : HADITH_ENGLISH_FONT,
+                fontStyle: 'normal',
+                letterSpacing: editionLanguage === 'ur' ? 0 : undefined,
                 paddingBottom: '0.5em',
                 overflowWrap: 'anywhere',
                 color: 'var(--paper-ink-muted)',
@@ -632,10 +713,19 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
     }
   }, [pagination.isMeasuring, entries]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Silent Continue Reading sync
+  // Exact URL Sync (`?hadith=N&lang=xx`) + Continue Reading sync
   useEffect(() => {
     if (pagination.isMeasuring || pagination.pageItems.length === 0) return;
     const firstEntry = pagination.pageItems[0].item.data.entry;
+    if (typeof window !== 'undefined' && window.location?.pathname) {
+      const params = new URLSearchParams(window.location.search || '');
+      params.set('hadith', String(firstEntry.hadith_number));
+      params.set('lang', editionLanguage);
+      const nextUrl = `${window.location.pathname}?${params.toString()}`;
+      if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    }
     saveContinueHadithAnchor({
       bookSlug,
       bookTitle: activeBookTitle,
@@ -646,7 +736,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
       module: 'ahadith',
       title: activeBookTitle,
       subtitle: `${dict.hadith} #${formatNumber(firstEntry.hadith_number)} · ${activeChapterTitle}`,
-      route: `/tadabbur/hadith/${encodeURIComponent(bookSlug)}/${encodeURIComponent(firstEntry.hadith_number)}`,
+      route: `/tadabbur/hadith/book/${encodeURIComponent(bookSlug)}/chapter/${encodeURIComponent(chapterId)}?hadith=${encodeURIComponent(firstEntry.hadith_number)}&lang=${encodeURIComponent(editionLanguage)}`,
       pageNumber: pagination.currentPage,
       itemId: `${bookSlug}:${firstEntry.hadith_number}`,
     });
@@ -655,6 +745,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
     pagination.currentPage,
     pagination.pageItems,
     bookSlug,
+    chapterId,
+    editionLanguage,
     activeBookTitle,
     activeChapterTitle,
     dict,
@@ -742,6 +834,124 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
 
   const activeEntry = pagination.pageItems.find(item => item.item.data.entry.id === focusedEntry)?.item.data.entry
     ?? pagination.pageItems[0]?.item.data.entry;
+
+  const activeEntrySaved = Boolean(activeEntry && savedHadiths.isSaved(activeEntry.id));
+  const handleToggleActiveBookmark = useCallback(() => {
+    if (!activeEntry) return;
+    const tr = resolveHadithTranslationForLanguage({
+      entry: activeEntry,
+      language: editionLanguage,
+      localizedPack,
+    });
+    savedHadiths.toggleSave({
+      id: activeEntry.id,
+      bookSlug: activeEntry.book_slug,
+      bookTitle: activeBookTitle,
+      chapterTitle: activeChapterTitle,
+      hadithNumber: activeEntry.hadith_number,
+      arabicSnippet: activeEntry.text_arabic,
+      translationSnippet: tr.text || activeEntry.text_arabic,
+      grading: formatClassicalGradingLabel(activeEntry) ?? undefined,
+    });
+  }, [activeEntry, editionLanguage, localizedPack, savedHadiths, activeBookTitle, activeChapterTitle]);
+
+  const handleShareActive = useCallback(() => {
+    if (!activeEntry || typeof window === 'undefined') return;
+    const shareUrl = `${window.location.origin}/tadabbur/hadith/book/${encodeURIComponent(bookSlug)}/chapter/${encodeURIComponent(chapterId)}?hadith=${encodeURIComponent(activeEntry.hadith_number)}&lang=${encodeURIComponent(editionLanguage)}`;
+    if (navigator.share) {
+      navigator.share({ title: `${activeBookTitle} #${activeEntry.hadith_number}`, url: shareUrl }).catch(() => {});
+    } else if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    setShareCopied(true);
+    setTimeout(() => setShareCopied(false), 1600);
+  }, [activeEntry, bookSlug, chapterId, editionLanguage, activeBookTitle]);
+
+  const readerEndControls = (
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+      <button
+        type="button"
+        data-testid="hadith-topbar-bookmark"
+        aria-label={activeEntrySaved ? 'Bookmarked' : 'Bookmark'}
+        aria-pressed={activeEntrySaved}
+        onClick={handleToggleActiveBookmark}
+        style={{
+          width: 30,
+          height: 30,
+          borderRadius: 6,
+          border: '1px solid var(--paper-border-secondary)',
+          backgroundColor: activeEntrySaved ? 'var(--paper-highlight)' : 'transparent',
+          color: activeEntrySaved ? 'var(--paper-accent)' : 'var(--paper-ink)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+        }}
+      >
+        <Bookmark size={14} fill={activeEntrySaved ? 'currentColor' : 'none'} />
+      </button>
+      <button
+        type="button"
+        data-testid="hadith-topbar-copy"
+        aria-label={activeEntry && copiedId === activeEntry.id ? 'Copied' : 'Copy'}
+        onClick={() => activeEntry && handleCopyText(activeEntry.id, formatHadithCopyText(activeEntry))}
+        style={{
+          width: 30,
+          height: 30,
+          borderRadius: 6,
+          border: '1px solid var(--paper-border-secondary)',
+          backgroundColor: 'transparent',
+          color: 'var(--paper-ink)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+        }}
+      >
+        {activeEntry && copiedId === activeEntry.id ? <Check size={14} /> : <Copy size={14} />}
+      </button>
+      <button
+        type="button"
+        data-testid="hadith-topbar-share"
+        aria-label={shareCopied ? 'Copied' : 'Share'}
+        onClick={handleShareActive}
+        style={{
+          width: 30,
+          height: 30,
+          borderRadius: 6,
+          border: '1px solid var(--paper-border-secondary)',
+          backgroundColor: 'transparent',
+          color: 'var(--paper-ink)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+        }}
+      >
+        {shareCopied ? <Check size={14} /> : <Share2 size={14} />}
+      </button>
+      <button
+        type="button"
+        data-testid="hadith-fullscreen-toggle"
+        aria-label="Full screen"
+        onClick={() => setIsFullScreen(true)}
+        style={{
+          width: 30,
+          height: 30,
+          borderRadius: 6,
+          border: '1px solid var(--paper-border-secondary)',
+          backgroundColor: 'transparent',
+          color: 'var(--paper-ink)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+        }}
+      >
+        <FullScreenExpandIcon size={14} />
+      </button>
+    </div>
+  );
   const readerToggles: ReaderToggleControl[] = useMemo(
     () => [
       {
@@ -1021,17 +1231,19 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
   }, [popover, editionLanguage, localizedPack]);
 
   return (
+    <>
     <ClassicalBookShell
       paperTheme={paperTheme}
       fontMetrics={fontScale.metrics}
       testId="classical-hadith-reader-shell"
       topBar={
-        <div style={{ width: '100%', minWidth: 0 }}>
+        <div style={{ width: '100%', minWidth: 0, fontFamily: HADITH_UI_CHROME_FONT }}>
         <ClassicalReaderTopBar
           onBack={() => onBackToBookIndex(bookSlug)}
           backLabel={dict.back}
           sectionSelectorSlot={bookAndChapterSelectorSlot}
           toggles={readerToggles}
+          endExtraSlot={readerEndControls}
           onDecreaseFont={fontScale.decrease}
           onIncreaseFont={fontScale.increase}
           canDecreaseFont={fontScale.canDecrease}
@@ -1040,11 +1252,20 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           onSelectPaperTheme={setPaperTheme}
         />
         {showTranslation && (
-          <select aria-label="Hadith translation" value={editionLanguage} onChange={e => setChosenLanguage(e.target.value)}
-            style={{ display: 'block', margin: '4px auto', color: 'inherit', background: 'var(--paper-surface)' }}>
-            {HADITH_LANGUAGE_OPTIONS.filter(option => option.code !== 'ar').map(option =>
-              <option key={option.code} value={option.code}>{option.nativeLabel}</option>)}
-          </select>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '4px 8px 6px' }}>
+            <MonochromeDropdown
+              ariaLabel="Hadith translation"
+              testId="hadith-language-dropdown"
+              value={editionLanguage}
+              options={HADITH_LANGUAGE_OPTIONS.filter(option => option.code !== 'ar').map(option => ({
+                value: option.code,
+                label: option.nativeLabel,
+                lang: option.code,
+              }))}
+              onChange={setChosenLanguage}
+              maxWidth={190}
+            />
+          </div>
         )}
         </div>
       }
@@ -1113,14 +1334,13 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           ) : (
             <div
               data-testid="hadith-page-content"
+              className="tquran-scroll-lane"
               style={{
                 width: '100%',
-                height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'flex-start',
                 boxSizing: 'border-box',
-                overflowY: 'auto',
                 overflowWrap: 'anywhere',
               }}
             >
@@ -1327,6 +1547,47 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         ) : null}
       </ClassicalContextPopover>
     </ClassicalBookShell>
+    <FullScreenReaderShell
+      active={isFullScreen}
+      onExit={() => setIsFullScreen(false)}
+      title={activeBookTitle}
+      subtitle={`${activeChapterTitle} · #${activeEntry?.hadith_number ?? '1'}`}
+      readingDirection={dir}
+      currentPage={pagination.currentPage}
+      totalPages={pagination.totalPages}
+      onPrevPage={handlePrevPage}
+      onNextPage={handleNextPage}
+      onGoToPage={handleJumpPage}
+      paperTheme={paperTheme}
+      onSelectPaperTheme={setPaperTheme}
+      onDecreaseFont={fontScale.decrease}
+      onIncreaseFont={fontScale.increase}
+      canDecreaseFont={fontScale.canDecrease}
+      canIncreaseFont={fontScale.canIncrease}
+      overlayOpen={false}
+    >
+      <div
+        className="tquran-scroll-lane"
+        style={{
+          width: '100%',
+          maxWidth: 780,
+          margin: '0 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 16,
+          padding: '12px 16px 64px',
+          boxSizing: 'border-box',
+          backgroundColor: 'var(--paper-bg)',
+        }}
+      >
+        {pagination.pageItems.map((paginatedEntry) => (
+          <React.Fragment key={`fs-${paginatedEntry.instanceKey}`}>
+            {renderHadithEntry(paginatedEntry, false)}
+          </React.Fragment>
+        ))}
+      </div>
+    </FullScreenReaderShell>
+    </>
   );
 };
 

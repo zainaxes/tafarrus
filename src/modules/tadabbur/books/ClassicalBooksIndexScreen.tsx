@@ -39,7 +39,13 @@ import {
   type ClassicalIndexEntry,
   type PageNavAction,
 } from '../classical-engine';
-import { resolveBookReaderUrl } from '../phase5KnowledgeLogic';
+function resolveBookReaderUrl(slug: string, fromTadabburHub: boolean): string {
+  const safeSlug = encodeURIComponent(String(slug || '').trim());
+  return fromTadabburHub ? `/tadabbur/books/${safeSlug}` : `/book/${safeSlug}`;
+}
+import { UI_CHROME_FONT } from '../quran/quranTypography';
+import { formatCountLabel } from '../hadith/hadithTypography';
+import '../quran/quranReaderPolish.css';
 
 export interface ClassicalBooksIndexScreenProps {
   initialSubject?: string;
@@ -57,6 +63,23 @@ const SUBJECT_FILTERS = [
   'Seerah',
   'Tasawwuf',
 ] as const;
+
+const LANGUAGE_FILTERS: ReadonlyArray<{ value: string; label: string; lang?: string }> = [
+  { value: 'All', label: 'All' },
+  { value: 'Urdu', label: 'اردو', lang: 'ur' },
+  { value: 'English', label: 'English', lang: 'en' },
+  { value: 'Arabic', label: 'العربية', lang: 'ar' },
+];
+
+function normalizeBookQueryTokens(raw: string): string[] {
+  return String(raw || '')
+    .toLowerCase()
+    .replace(/\bimaan\b/g, 'iman')
+    .replace(/[`'’"]/g, '')
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2);
+}
 
 const PAGE_SIZE = 80;
 
@@ -78,6 +101,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
   }, [initialSubject]);
 
   const [subject, setSubject] = useState<string>(resolvedInitialSubject);
+  const [langFilter, setLangFilter] = useState<string>('All');
   const [query, setQuery] = useState<string>('');
   const [remoteBooks, setRemoteBooks] = useState<Book[]>(() => {
     const cached = getCachedBooksSearch({
@@ -129,7 +153,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
     const cached = getCachedBooksSearch({
       query: query.trim(),
       subject,
-      language: 'All',
+      language: langFilter,
       limit: PAGE_SIZE,
       offset: 0,
     });
@@ -144,7 +168,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
       searchBooksPaginated({
         query: query.trim(),
         subject,
-        language: 'All',
+        language: langFilter,
         limit: PAGE_SIZE,
         offset: 0,
         snapshot: catalogRef.current,
@@ -164,22 +188,40 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, subject]);
+  }, [query, subject, langFilter]);
 
-  // Combine remote paginated books with local catalog snapshot & deduplicate
+  // Combine, sanitize, deduplicate by cleaned title, and filter ALL books (including CLASSICAL) uniformly
   const displayedBooks = useMemo<Book[]>(() => {
-    const merged = deduplicateBooksList([
+    const rawPool = deduplicateBooksList([
       ...remoteBooks,
       ...(catalog?.books ?? []),
     ]);
-    const q = query.trim().toLowerCase();
-    return merged.filter((book) => {
+    const seenCleanTitle = new Set<string>();
+    const dedupedByCleanTitle: Book[] = [];
+    for (const book of rawPool) {
+      const cleanKey = normalizeBookTitle(book.title, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
+        .trim();
+      const fullKey = `${cleanKey}::${String(book.language || '').toLowerCase()}`;
+      if (cleanKey && seenCleanTitle.has(fullKey)) continue;
+      if (cleanKey) seenCleanTitle.add(fullKey);
+      dedupedByCleanTitle.push(book);
+    }
+
+    const tokens = normalizeBookQueryTokens(query);
+    return dedupedByCleanTitle.filter((book) => {
       if (subject !== 'All') {
-        const cat = String(book.category || '').toLowerCase();
+        const cat = `${book.category || ''}`.toLowerCase();
         if (!cat.includes(subject.toLowerCase())) return false;
       }
-      if (q) {
+      if (langFilter !== 'All') {
+        const bookLang = String(book.language || '').trim().toLowerCase();
+        if (!bookLang.includes(langFilter.toLowerCase())) return false;
+      }
+      if (tokens.length > 0) {
         const hay = [
+          normalizeBookTitle(book.title, ''),
           book.title,
           book.native_title || '',
           book.author?.name || '',
@@ -187,12 +229,14 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
           book.language || '',
         ]
           .join(' ')
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
+          .toLowerCase()
+          .replace(/\bimaan\b/g, 'iman')
+          .replace(/[`'’"]/g, '');
+        if (!tokens.every((t) => hay.includes(t))) return false;
       }
       return true;
     });
-  }, [remoteBooks, catalog?.books, query, subject]);
+  }, [remoteBooks, catalog?.books, query, subject, langFilter]);
 
   const wrappedEntries = useMemo<ClassicalIndexEntry<Book>[]>(
     () =>
@@ -359,8 +403,9 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
               style={{
                 fontSize: 15,
                 fontWeight: 700,
-                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                color: 'var(--paper-ink)',
                 whiteSpace: 'nowrap',
+                fontFamily: UI_CHROME_FONT,
               }}
             >
               {dict.books}
@@ -377,6 +422,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
     >
       <div
         data-testid="books-index-frame"
+        className="tquran-scroll-lane"
         dir={dir}
         style={{
           flex: 1,
@@ -386,6 +432,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
           overflowX: 'hidden',
           padding: '16px clamp(16px, 3vw, 28px) 36px',
           boxSizing: 'border-box',
+          fontFamily: UI_CHROME_FONT,
         }}
       >
         <div
@@ -404,62 +451,108 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                 fontSize: 28,
                 fontWeight: 700,
                 letterSpacing: '-0.02em',
-                color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                color: 'var(--paper-ink)',
               }}
             >
               {subject === 'All' ? dict.books : `${dict.books} · ${subject}`}
             </h1>
             <span
+              data-testid="books-index-count"
               style={{
                 fontSize: 13,
                 fontWeight: 600,
-                color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                color: 'var(--paper-ink-muted)',
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
-              {formatNumber(displayedBooks.length)}
+              {formatCountLabel(displayedBooks.length, 'book', 'books')}
             </span>
           </div>
 
-          {/* Borderless Category Filter Pills */}
-          <div
-            role="tablist"
-            aria-label={dict.books}
-            className="encore-no-scrollbar"
-            style={{ display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', paddingBottom: 2 }}
-          >
-            {SUBJECT_FILTERS.map((item) => {
-              const active = subject === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSubject(item)}
-                  style={{
-                    flexShrink: 0,
-                    height: 34,
-                    paddingInline: 14,
-                    borderRadius: 9999,
-                    border: 'none',
-                    backgroundColor: active
-                      ? 'var(--taffarus-accent-primary, #FFFFFF)'
-                      : 'var(--taffarus-bg-elevated, #1F1F1F)',
-                    color: active
-                      ? 'var(--taffarus-accent-on-primary, #000000)'
-                      : 'var(--taffarus-text-primary, #FFFFFF)',
-                    fontSize: 13,
-                    fontWeight: active ? 600 : 500,
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {item === 'All' ? dict.allCategories : item}
-                </button>
-              );
-            })}
+          {/* Borderless Category + Language Filter Pills */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div
+              role="tablist"
+              aria-label={dict.books}
+              className="encore-no-scrollbar"
+              style={{ display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', paddingBottom: 2 }}
+            >
+              {SUBJECT_FILTERS.map((item) => {
+                const active = subject === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    data-testid={`books-subject-pill-${item.toLowerCase()}`}
+                    onClick={() => setSubject(item)}
+                    style={{
+                      flexShrink: 0,
+                      height: 34,
+                      paddingInline: 14,
+                      borderRadius: 9999,
+                      border: 'none',
+                      backgroundColor: active
+                        ? 'var(--paper-accent)'
+                        : 'var(--paper-surface)',
+                      color: active
+                        ? 'var(--paper-on-accent)'
+                        : 'var(--paper-ink)',
+                      fontSize: 13,
+                      fontWeight: active ? 600 : 500,
+                      cursor: 'pointer',
+                      fontFamily: UI_CHROME_FONT,
+                      whiteSpace: 'nowrap',
+                      transition: 'background-color 120ms ease, color 120ms ease',
+                    }}
+                  >
+                    {item === 'All' ? dict.allCategories : item}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Book language"
+              className="encore-no-scrollbar"
+              style={{ display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto' }}
+            >
+              {LANGUAGE_FILTERS.map((lf) => {
+                const active = langFilter === lf.value;
+                return (
+                  <button
+                    key={lf.value}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    data-testid={`books-lang-pill-${lf.value.toLowerCase()}`}
+                    onClick={() => setLangFilter(lf.value)}
+                    style={{
+                      flexShrink: 0,
+                      height: 28,
+                      paddingInline: 12,
+                      borderRadius: 9999,
+                      border: active
+                        ? '1px solid var(--paper-accent)'
+                        : '1px solid var(--paper-border-secondary)',
+                      backgroundColor: active ? 'var(--paper-highlight)' : 'transparent',
+                      color: active ? 'var(--paper-ink)' : 'var(--paper-ink-muted)',
+                      fontSize: 12,
+                      fontWeight: active ? 600 : 500,
+                      cursor: 'pointer',
+                      fontFamily: UI_CHROME_FONT,
+                      letterSpacing: lf.lang === 'ur' ? 0 : undefined,
+                      whiteSpace: 'nowrap',
+                      transition: 'background-color 120ms ease, color 120ms ease',
+                    }}
+                  >
+                    {lf.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {wrappedEntries.length === 0 ? (
@@ -520,7 +613,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                         borderRadius: 8,
                         overflow: 'hidden',
                         boxShadow: '0 10px 24px rgba(0,0,0,0.42)',
-                        backgroundColor: 'var(--taffarus-bg-editorial, #181818)',
+                        backgroundColor: 'var(--paper-surface)',
                       }}
                     >
                       <SmartArtwork
@@ -535,14 +628,16 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                         borderRadius={8}
                       />
                     </div>
-                    <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                    <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                       <div
                         dir="auto"
                         style={{
                           fontSize: 14,
                           fontWeight: 600,
-                          lineHeight: 1.3,
-                          color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                          lineHeight: 1.4,
+                          letterSpacing: 0,
+                          fontFamily: UI_CHROME_FONT,
+                          color: 'var(--paper-ink)',
                           display: '-webkit-box',
                           WebkitLineClamp: 2,
                           WebkitBoxOrient: 'vertical',
@@ -553,12 +648,17 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                       </div>
                       {entry.secondaryTitle ? (
                         <div
+                          dir="auto"
                           style={{
                             fontSize: 12,
-                            color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
-                            whiteSpace: 'nowrap',
+                            lineHeight: 1.4,
+                            letterSpacing: 0,
+                            fontFamily: UI_CHROME_FONT,
+                            color: 'var(--paper-ink-muted)',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
                             overflow: 'hidden',
-                            textOverflow: 'ellipsis',
                           }}
                         >
                           {entry.secondaryTitle}

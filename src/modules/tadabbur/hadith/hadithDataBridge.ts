@@ -12,6 +12,7 @@
  */
 
 import { needsBukhariRepair, sectionEntries, sectionIndex, UNASSIGNED, unassignedNumbers, usesFirstChapter } from './bukhariSections';
+import { cleanHadithChapterTitle, resolveVerifiedChapterTitleAr } from './hadithTypography';
 import type { TadabburLanguageCode } from '../language/tadabburLanguageRegistry';
 import { loadHadithBook, type LoadedHadithBook } from '../realCorpusService';
 import {
@@ -153,7 +154,8 @@ export async function loadClassicalHadithBook(
       if (data?.ok && Array.isArray(data.chapters) && data.chapters.length >= 1) {
         const cleaned = data.chapters.map(ch => ({
           ...ch,
-          title_ar: ch.title_ar && /\p{Script=Arabic}/u.test(ch.title_ar) ? ch.title_ar : null,
+          title_en: cleanHadithChapterTitle(ch.title_en),
+          title_ar: resolveVerifiedChapterTitleAr(def.slug, ch.chapter_number, ch.title_ar),
           title_ur: ch.title_ur === ch.title_en ? null : ch.title_ur,
         }));
         // Counts alone cannot establish continuous numbering.
@@ -280,7 +282,13 @@ export async function loadClassicalChapterEntries(args: {
     }
 
     if (!entries && chapter) throw new Error('Could not load the selected chapter.');
-    entries = entries ?? [];
+    entries = (entries ?? [])
+      .slice()
+      .sort((a, b) => {
+        const na = Number.parseFloat(String(a.hadith_number_int || a.hadith_number || 0));
+        const nb = Number.parseFloat(String(b.hadith_number_int || b.hadith_number || 0));
+        return (Number.isFinite(na) ? na : 0) - (Number.isFinite(nb) ? nb : 0);
+      });
     if (entries.length > 0) {
       chapterEntriesCache.set(cacheKey, entries);
     }
@@ -405,32 +413,71 @@ export async function searchClassicalHadith(args: {
     maxHadithMatches: 60,
   });
 
-  // Also try live Worker search endpoint for cross-book coverage when available
+  const pureNum = /^\d{1,5}$/.test(cleanQuery) ? Number.parseInt(cleanQuery, 10) : null;
+  const merged = new Map<string, HadithEntry>();
+
+  // Direct numeric Hadith lookup across all 6 canonical collections FIRST
+  if (pureNum !== null) {
+    const targetBooks = args.scope === 'all_books'
+      ? CANONICAL_HADITH_BOOKS
+      : [def];
+    await Promise.all(
+      targetBooks.map(async (b) => {
+        try {
+          const resp = await fetch(`/api/tadabbur/hadith/entry/${encodeURIComponent(`${b.slug}:${pureNum}`)}`, {
+            headers: { Accept: 'application/json' },
+          });
+          if (!resp.ok) return;
+          const data = (await resp.json()) as { ok?: boolean; entry?: HadithEntry };
+          if (data?.ok && data.entry?.id) {
+            merged.set(data.entry.id, data.entry);
+          }
+        } catch {
+          // Non-fatal fallback
+        }
+      })
+    );
+  }
+
+  // Live Worker POST search endpoint (handles full-text Arabic, English, Urdu & citation queries)
   try {
-    const params = new URLSearchParams({ q: cleanQuery, limit: '40' });
+    const body: Record<string, unknown> = { q: cleanQuery, limit: 40 };
     if (args.scope === 'active_book') {
-      params.set('book_slug', def.slug);
+      body.book_slug = def.slug;
     }
-    const resp = await fetch(`/api/tadabbur/hadith/search?${params.toString()}`, {
-      headers: { Accept: 'application/json' },
+    const resp = await fetch('/api/tadabbur/hadith/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
     });
     const ct = resp.headers.get('content-type') || '';
     if (resp.ok && ct.includes('application/json')) {
       const data = (await resp.json()) as HadithSearchResponse;
-      if (data?.ok && Array.isArray(data.results) && data.results.length > 0) {
-        const merged = new Map<string, HadithEntry>();
-        for (const r of data.results) merged.set(r.id, r);
-        for (const r of localResult.hadithMatches) {
-          if (!merged.has(r.id)) merged.set(r.id, r);
+      if (data?.ok && Array.isArray(data.results)) {
+        for (const r of data.results) {
+          if (r?.id && !merged.has(r.id)) merged.set(r.id, r);
         }
-        return {
-          chapterMatches: localResult.chapterMatches,
-          hadithMatches: Array.from(merged.values()).slice(0, 60),
-        };
       }
     }
   } catch {
-    // Local real-corpus search already succeeded
+    // Local real-corpus fallback handles offline gracefully
+  }
+
+  for (const r of localResult.hadithMatches) {
+    if (!merged.has(r.id)) merged.set(r.id, r);
+  }
+
+  const chapterMatches = localResult.chapterMatches.map((ch) => ({
+    ...ch,
+    title_en: cleanHadithChapterTitle(ch.title_en),
+    title_ar: resolveVerifiedChapterTitleAr(ch.book_slug, ch.chapter_number, ch.title_ar),
+  }));
+
+  if (merged.size > 0 || chapterMatches.length > 0) {
+    return {
+      chapterMatches,
+      hadithMatches: Array.from(merged.values()).slice(0, 60),
+    };
   }
 
   return localResult;

@@ -60,39 +60,15 @@ const ClassicalHadithReaderScreen = lazy(() =>
     default: m.ClassicalHadithReaderScreen,
   }))
 );
-const ClassicalFiqhIndexScreen = lazy(() =>
-  import('../fiqh/ClassicalFiqhIndexScreen').then((m) => ({
-    default: m.ClassicalFiqhIndexScreen,
-  }))
-);
-const ClassicalFiqhReaderScreen = lazy(() =>
-  import('../fiqh/ClassicalFiqhReaderScreen').then((m) => ({
-    default: m.ClassicalFiqhReaderScreen,
-  }))
-);
+import { ClassicalFiqhIndexScreen } from '../fiqh/ClassicalFiqhIndexScreen';
+import { ClassicalFiqhReaderScreen } from '../fiqh/ClassicalFiqhReaderScreen';
+import { ClassicalIbadahIndexScreen } from '../ibadah/ClassicalIbadahIndexScreen';
+import { ClassicalIbadahReaderScreen } from '../ibadah/ClassicalIbadahReaderScreen';
+import { ClassicalNamesIndexScreen } from '../names/ClassicalNamesIndexScreen';
+import { ClassicalNamesReaderScreen } from '../names/ClassicalNamesReaderScreen';
 const MasailPdfDeepViewer = lazy(() =>
   import('../masail/MasailPdfDeepViewer').then((m) => ({
     default: m.MasailPdfDeepViewer,
-  }))
-);
-const ClassicalIbadahIndexScreen = lazy(() =>
-  import('../ibadah/ClassicalIbadahIndexScreen').then((m) => ({
-    default: m.ClassicalIbadahIndexScreen,
-  }))
-);
-const ClassicalIbadahReaderScreen = lazy(() =>
-  import('../ibadah/ClassicalIbadahReaderScreen').then((m) => ({
-    default: m.ClassicalIbadahReaderScreen,
-  }))
-);
-const ClassicalNamesIndexScreen = lazy(() =>
-  import('../names/ClassicalNamesIndexScreen').then((m) => ({
-    default: m.ClassicalNamesIndexScreen,
-  }))
-);
-const ClassicalNamesReaderScreen = lazy(() =>
-  import('../names/ClassicalNamesReaderScreen').then((m) => ({
-    default: m.ClassicalNamesReaderScreen,
   }))
 );
 const ClassicalBooksIndexScreen = lazy(() =>

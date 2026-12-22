@@ -1,20 +1,30 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { LAWAIH_TOKENS, MOTION } from '../../theme/tokens';
 import { SolarIcon } from '../../components/icons/SolarIcons';
+import { useTadabburLanguage } from '../../context/TadabburLanguageContext';
 import { CityRecord } from './data/pakistanCities';
 import { detectGpsSalahLocation, selectManualCity } from './locationService';
+import {
+  formatSharedPrayerCountdown,
+  usePrayerMinuteClock,
+} from './prayerClockStore';
 import {
   CALCULATION_PRESETS,
   computeDailySalahSchedule,
   computePrayerProgress,
   FARD_PRAYER_ORDER,
   FardPrayerId,
-  formatClockTime,
   formatHHMM,
   NAFL_PRAYER_ORDER,
   PRAYER_LABELS,
   resolveJamaatTime,
 } from './salahEngine';
+import {
+  formatTimeInTimezone,
+  getShortTimezoneAbbr,
+  isDifferentFromBrowserTimezone,
+  resolveCityTimezone,
+} from './salahTimezone';
 import {
   checkAndroidSilentPermission,
   isAndroidCapacitor,
@@ -40,7 +50,7 @@ const C = {
   surfaceElevated: '#242424',
   hairline: 'rgba(255, 255, 255, 0.06)',
   hairlineStrong: 'rgba(255, 255, 255, 0.14)',
-  textPrimary: LAWAIH_TOKENS.textPrimary,
+  textPrimary: '#F5F5F5',
   textMuted: '#A7A7A7',
   accent: '#34D399',
   accentSurface: 'rgba(52, 211, 153, 0.12)',
@@ -83,10 +93,132 @@ const ToggleSwitch: React.FC<{
   </button>
 );
 
+const SALAH_PRAYER_I18N: Record<'en' | 'ur' | 'ar', Record<string, string>> = {
+  en: {
+    fajr: 'Fajr',
+    dhuhr: 'Dhuhr',
+    asr: 'Asr',
+    maghrib: 'Maghrib',
+    isha: 'Isha',
+    tahajjud: 'Tahajjud',
+    ishraq: 'Ishraq',
+    chasht: 'Chasht',
+    nextPrayer: 'Next prayer',
+    sunrise: 'Sunrise',
+    zawal: 'Zawal',
+    sunset: 'Sunset',
+    allAlarms: 'All Namaz alarms',
+    prayer: 'Prayer',
+    azan: 'Azan',
+    jamaat: "Jama'at",
+    alert: 'Alert',
+    silent: 'Silent',
+    nawafil: 'Nawafil',
+    lastThirdUntil: 'Last third · until',
+    sunrisePlus20: 'Sunrise +20m',
+    qiblaDirection: 'Qibla direction',
+    fromNorth: 'from North',
+    hanafi: 'Hanafi',
+    shafii: "Shafi'i",
+    city: 'City',
+    gps: 'GPS',
+    allowDnd: 'Allow DND',
+    autoSilent: 'Auto-silent',
+    selectedCity: 'Selected city',
+    detectedGps: 'Detected GPS',
+    androidHint: 'Background Azan alarms on Android →',
+    androidSyncHint: 'Syncs 5 min before prayer',
+    calibrationNote: 'True North · move in figure-8 to calibrate',
+  },
+  ur: {
+    fajr: 'فجر',
+    dhuhr: 'ظہر',
+    asr: 'عصر',
+    maghrib: 'مغرب',
+    isha: 'عشاء',
+    tahajjud: 'تہجد',
+    ishraq: 'اشراق',
+    chasht: 'چاشت',
+    nextPrayer: 'اگلی نماز',
+    sunrise: 'طلوع',
+    zawal: 'زوال',
+    sunset: 'غروب',
+    allAlarms: 'تمام نماز الارم',
+    prayer: 'نماز',
+    azan: 'اذان',
+    jamaat: 'جماعت',
+    alert: 'الارم',
+    silent: 'سائلنٹ',
+    nawafil: 'نوافل',
+    lastThirdUntil: 'آخری تہائی تا',
+    sunrisePlus20: 'طلوع کے ۲۰ منٹ بعد',
+    qiblaDirection: 'سمتِ قبلہ',
+    fromNorth: 'شمال سے',
+    hanafi: 'حنفی',
+    shafii: 'شافعی',
+    city: 'شہر',
+    gps: 'جی پی ایس',
+    allowDnd: 'اجازت دیں',
+    autoSilent: 'آٹو سائلنٹ',
+    selectedCity: 'منتخب شہر',
+    detectedGps: 'جی پی ایس مقام',
+    androidHint: 'اینڈرائیڈ پر اذان الارم →',
+    androidSyncHint: 'نماز سے ۵ منٹ پہلے',
+    calibrationNote: 'حقیقی شمال · کیلیبریٹ کے لیے ۸ بنائیں',
+  },
+  ar: {
+    fajr: 'الفجر',
+    dhuhr: 'الظهر',
+    asr: 'العصر',
+    maghrib: 'المغرب',
+    isha: 'العشاء',
+    tahajjud: 'التهجد',
+    ishraq: 'الإشراق',
+    chasht: 'الضحى',
+    nextPrayer: 'الصلاة القادمة',
+    sunrise: 'الشروق',
+    zawal: 'الزوال',
+    sunset: 'الغروب',
+    allAlarms: 'تنبيهات الصلوات',
+    prayer: 'الصلاة',
+    azan: 'الأذان',
+    jamaat: 'الجماعة',
+    alert: 'تنبيه',
+    silent: 'صامت',
+    nawafil: 'النوافل',
+    lastThirdUntil: 'الثلث الأخير حتى',
+    sunrisePlus20: 'بعد الشروق ٢٠ د',
+    qiblaDirection: 'اتجاه القبلة',
+    fromNorth: 'من الشمال',
+    hanafi: 'حنفي',
+    shafii: 'شافعي',
+    city: 'مدينة',
+    gps: 'GPS',
+    allowDnd: 'إذن الصامت',
+    autoSilent: 'صامت تلقائي',
+    selectedCity: 'المدينة المختارة',
+    detectedGps: 'موقع GPS',
+    androidHint: 'تنبيهات الأذان على أندرويد ←',
+    androidSyncHint: 'قبل الصلاة بـ ٥ دقائق',
+    calibrationNote: 'الشمال الحقيقي · حرّك الهاتف للمعايرة',
+  },
+};
+
 export const SalahScreen: React.FC<SalahScreenProps> = ({
   onBack,
   initialSection = 'times',
 }) => {
+  const { language, isRtl, formatNumber } = useTadabburLanguage();
+  const uiLang: 'en' | 'ur' | 'ar' =
+    language === 'ur' ? 'ur' : language === 'ar' ? 'ar' : 'en';
+  const isUrdu = uiLang === 'ur';
+  const t = SALAH_PRAYER_I18N[uiLang];
+  const scriptFont = isUrdu
+    ? "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', serif"
+    : uiLang === 'ar'
+    ? "'Noto Naskh Arabic', 'Amiri', 'Inter', system-ui, sans-serif"
+    : undefined;
+
   const {
     state,
     allNamazAlarmsEnabled,
@@ -104,7 +236,8 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
     setAutoPauseOnAdhan,
   } = useSalahStore();
 
-  const [now, setNow] = useState(() => new Date());
+  const minuteNowMs = usePrayerMinuteClock();
+  const now = useMemo(() => new Date(minuteNowMs), [minuteNowMs]);
   const [activeView, setActiveView] = useState<'times' | 'qibla'>(initialSection);
   const [cityModalOpen, setCityModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
@@ -120,12 +253,6 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
   useEffect(() => {
     setActiveView(initialSection);
   }, [initialSection]);
-
-  // 1-second live tick for countdown & midnight rollover
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   // Check native Android DND permission when mounting or returning to app
   useEffect(() => {
@@ -157,7 +284,18 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
   }, [state]);
 
   const calcConfig = useMemo(() => toCalculationConfig(state), [state]);
-  const utcOffsetMin = state.location.countryCode === 'PK' ? 300 : undefined;
+  const cityTz = useMemo(
+    () =>
+      resolveCityTimezone({
+        id: state.location.cityId,
+        countryCode: state.location.countryCode,
+        timezone: state.location.timezone,
+      }),
+    [state.location.cityId, state.location.countryCode, state.location.timezone]
+  );
+  const showTzBadge = useMemo(() => isDifferentFromBrowserTimezone(cityTz), [cityTz]);
+  const tzAbbr = useMemo(() => getShortTimezoneAbbr(now, cityTz), [now, cityTz]);
+  const fmtTime = (d: Date) => formatTimeInTimezone(d, cityTz, 'en-US');
   const schedule = useMemo(
     () => computeDailySalahSchedule(calcConfig, now),
     [calcConfig, now]
@@ -165,6 +303,10 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
   const progress = useMemo(
     () => computePrayerProgress(calcConfig, now),
     [calcConfig, now]
+  );
+  const sharedCountdown = useMemo(
+    () => formatSharedPrayerCountdown(progress.nextPrayerTime, minuteNowMs, uiLang, formatNumber),
+    [progress.nextPrayerTime, minuteNowMs, uiLang, formatNumber]
   );
 
   const presetShortLabel = useMemo(() => {
@@ -236,18 +378,26 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
   };
 
   const bearingDeg = Math.round(schedule.qiblaBearing);
+  const locationDisplay = showTzBadge
+    ? `${state.location.pillLabel} · ${tzAbbr}`
+    : state.location.pillLabel;
 
   return (
     <div
-      dir="ltr"
+      dir={isRtl ? 'rtl' : 'ltr'}
+      lang={uiLang}
+      data-testid="salah-screen-root"
       style={{
         minHeight: '100%',
         backgroundColor: C.base,
         color: C.textPrimary,
         padding: '14px 14px 120px',
         boxSizing: 'border-box',
-        direction: 'ltr',
-        textAlign: 'left',
+        direction: isRtl ? 'rtl' : 'ltr',
+        textAlign: isRtl ? 'right' : 'left',
+        fontFamily: scriptFont,
+        fontStyle: 'normal',
+        letterSpacing: isUrdu ? 0 : undefined,
       }}
     >
       <div
@@ -316,19 +466,19 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               }}
             >
               <SolarIcon name="map-point" weight="BoldDuotone" size={15} color={C.accent} />
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {state.location.pillLabel}
+              <span dir="ltr" data-testid="salah-location-pill" style={{ overflow: 'hidden', textOverflow: 'ellipsis', unicodeBidi: 'isolate' }}>
+                {locationDisplay}
               </span>
               <span
                 style={{
                   fontSize: 10,
                   fontWeight: 600,
                   color: C.textMuted,
-                  paddingLeft: 4,
+                  paddingInlineStart: 4,
                   opacity: 0.85,
                 }}
               >
-                {state.location.source === 'gps' ? 'GPS' : 'City'}
+                {state.location.source === 'gps' ? t.gps : t.city}
               </span>
               <SolarIcon name="chevron-down" weight="LineDuotone" size={14} color={C.textMuted} />
             </button>
@@ -404,8 +554,8 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             }}
           >
             <div style={{ textAlign: 'center' }}>
-              <div style={{ color: C.textMuted, fontSize: 12, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                Qibla direction
+              <div style={{ color: C.textMuted, fontSize: 12, fontWeight: 600, letterSpacing: isRtl ? 0 : '0.04em', textTransform: isRtl ? 'none' : 'uppercase' }}>
+                {t.qiblaDirection}
               </div>
               <div
                 style={{
@@ -416,7 +566,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                   marginTop: 4,
                 }}
               >
-                {bearingDeg}° <span style={{ fontSize: 15, color: C.accent, fontWeight: 600 }}>from North</span>
+                <span dir="ltr">{bearingDeg}°</span> <span style={{ fontSize: 15, color: C.accent, fontWeight: 600 }}>{t.fromNorth}</span>
               </div>
             </div>
 
@@ -461,13 +611,16 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             </svg>
 
             <div style={{ color: C.textMuted, fontSize: 12, fontVariantNumeric: 'tabular-nums', textAlign: 'center', lineHeight: 1.5 }}>
-              {state.location.source === 'gps' ? 'Detected GPS' : 'Selected city'}: {state.location.pillLabel} ({state.location.latitude.toFixed(2)}°N, {state.location.longitude.toFixed(2)}°E)
+              {state.location.source === 'gps' ? t.detectedGps : t.selectedCity}:{' '}
+              <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+                {locationDisplay} ({state.location.latitude.toFixed(2)}°N, {state.location.longitude.toFixed(2)}°E)
+              </span>
             </div>
             <div
               data-testid="qibla-calibration-note"
-              style={{ color: '#8A8A8A', fontSize: 11, textAlign: 'center', maxWidth: 340, lineHeight: 1.5 }}
+              style={{ color: '#8A8A8A', fontSize: 11, textAlign: 'center', maxWidth: 340, lineHeight: isUrdu ? 2.1 : 1.5 }}
             >
-              Bearing is relative to True North. Move your phone in a figure-8 away from magnets to calibrate.
+              {t.calibrationNote}
             </div>
           </section>
         ) : (
@@ -495,16 +648,20 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               >
                 <div style={{ minWidth: 0 }}>
                   <div
+                    data-testid="salah-next-countdown"
                     style={{
                       color: C.accent,
                       fontSize: 11,
                       fontWeight: 700,
-                      letterSpacing: '0.06em',
-                      textTransform: 'uppercase',
+                      letterSpacing: isRtl ? 0 : '0.06em',
+                      textTransform: isRtl ? 'none' : 'uppercase',
                       marginBottom: 4,
+                      lineHeight: isUrdu ? 2.1 : 1.4,
                     }}
                   >
-                    Next prayer · {progress.countdownShort}
+                    {isRtl
+                      ? `${t.nextPrayer}  |  ${sharedCountdown.text}`
+                      : `${t.nextPrayer} · in ${sharedCountdown.text}`}
                   </div>
                   <div
                     style={{
@@ -519,14 +676,15 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                         color: C.textPrimary,
                         fontSize: 28,
                         fontWeight: 700,
-                        letterSpacing: '-0.025em',
-                        lineHeight: 1.1,
+                        letterSpacing: isRtl ? 0 : '-0.025em',
+                        lineHeight: isUrdu ? 1.8 : 1.1,
                       }}
                     >
-                      {progress.nextPrayerLabel}
+                      {t[progress.nextPrayerId] || progress.nextPrayerLabel}
                     </span>
                     <span
                       dir="ltr"
+                      data-testid="salah-next-time"
                       style={{
                         color: '#E6F4EE',
                         fontSize: 20,
@@ -535,7 +693,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                         unicodeBidi: 'isolate',
                       }}
                     >
-                      {formatClockTime(progress.nextPrayerTime, utcOffsetMin)}
+                      {fmtTime(progress.nextPrayerTime)}
                     </span>
                   </div>
                 </div>
@@ -599,21 +757,32 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 }}
               >
                 <div
-                  dir="ltr"
+                  dir={isRtl ? 'rtl' : 'ltr'}
+                  data-testid="salah-sun-boundaries"
                   style={{
                     color: 'rgba(255, 255, 255, 0.72)',
                     fontSize: 12,
                     fontVariantNumeric: 'tabular-nums',
-                    lineHeight: 1.4,
+                    lineHeight: isUrdu ? 2.1 : 1.4,
                     unicodeBidi: 'isolate',
                   }}
                 >
-                  Sunrise {formatClockTime(schedule.makruh.sunrise.start, utcOffsetMin)} · Zawal{' '}
-                  {formatClockTime(schedule.makruh.zawal.start, utcOffsetMin)} · Sunset{' '}
-                  {formatClockTime(schedule.makruh.sunset.start, utcOffsetMin)}
+                  {t.sunrise}{' '}
+                  <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{fmtTime(schedule.makruh.sunrise.start)}</span>
+                  {isRtl ? '  |  ' : ' · '}
+                  {t.zawal}{' '}
+                  <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{fmtTime(schedule.makruh.zawal.start)}</span>
+                  {isRtl ? '  |  ' : ' · '}
+                  {t.sunset}{' '}
+                  <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{fmtTime(schedule.makruh.sunset.start)}</span>
                 </div>
-                <span style={{ color: 'rgba(255, 255, 255, 0.56)', fontSize: 11, fontWeight: 500 }}>
-                  {state.madhab === 'hanafi' ? 'Hanafi' : "Shafi'i"} · {presetShortLabel}
+                <span
+                  data-testid="salah-method-summary"
+                  style={{ color: 'rgba(255, 255, 255, 0.56)', fontSize: 11, fontWeight: 500 }}
+                >
+                  {state.madhab === 'hanafi' ? t.hanafi : t.shafii}
+                  {isRtl ? '  |  ' : ' · '}
+                  <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>{presetShortLabel}</span>
                 </span>
               </div>
             </section>
@@ -649,7 +818,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                     color={allNamazAlarmsEnabled ? C.accent : C.textMuted}
                   />
                   <span style={{ color: C.textPrimary, fontSize: 14, fontWeight: 600 }}>
-                    All Namaz alarms
+                    {t.allAlarms}
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -673,7 +842,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                       }}
                     >
                       <SolarIcon name="volume-mute" weight="LineDuotone" size={13} color={state.masjidAutoSilentEnabled ? C.accent : C.textMuted} />
-                      <span>{!dndGranted ? 'Allow DND' : 'Auto-silent'}</span>
+                      <span>{!dndGranted ? t.allowDnd : t.autoSilent}</span>
                     </button>
                   ) : null}
                   <ToggleSwitch
@@ -696,22 +865,22 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                   fontSize: 11,
                   fontWeight: 600,
                   textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
+                  letterSpacing: isRtl ? 0 : '0.04em',
                 }}
               >
-                <span>Prayer</span>
-                <span style={{ textAlign: 'right' }}>Azan</span>
-                <span style={{ textAlign: 'right' }}>Jama&apos;at</span>
-                <span style={{ textAlign: 'center' }}>Alert</span>
-                <span style={{ textAlign: 'center' }}>Silent</span>
+                <span>{t.prayer}</span>
+                <span style={{ textAlign: isRtl ? 'left' : 'right' }}>{t.azan}</span>
+                <span style={{ textAlign: isRtl ? 'left' : 'right' }}>{t.jamaat}</span>
+                <span style={{ textAlign: 'center' }}>{t.alert}</span>
+                <span style={{ textAlign: 'center' }}>{t.silent}</span>
               </div>
 
               {FARD_PRAYER_ORDER.map((id) => {
                 const cfg = state.fardConfigs[id];
                 const azanTime = schedule.fard[id];
-                const jamaatTime = resolveJamaatTime(azanTime, cfg, utcOffsetMin);
+                const jamaatTime = resolveJamaatTime(azanTime, cfg, cityTz);
                 const isNextOrCurrent = progress.nextPrayerId === id;
-                const label = PRAYER_LABELS[id];
+                const label = t[id] || PRAYER_LABELS[id];
 
                 return (
                   <div
@@ -755,8 +924,9 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                     {/* Azan Time */}
                     <div
                       dir="ltr"
+                      data-testid={`salah-azan-${id}`}
                       style={{
-                        textAlign: 'right',
+                        textAlign: isRtl ? 'left' : 'right',
                         color: '#C7C7C7',
                         fontSize: 13,
                         fontWeight: 500,
@@ -765,7 +935,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                         unicodeBidi: 'isolate',
                       }}
                     >
-                      {formatClockTime(azanTime, utcOffsetMin)}
+                      {fmtTime(azanTime)}
                     </div>
 
                     {/* Borderless Tappable Jama'at Time */}
@@ -773,7 +943,8 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                       <button
                         type="button"
                         dir="ltr"
-                        aria-label={`Edit ${label} Jama'at time, currently ${formatClockTime(jamaatTime, utcOffsetMin)}`}
+                        data-testid={`salah-jamaat-${id}`}
+                        aria-label={`Edit ${PRAYER_LABELS[id]} Jama'at time, currently ${fmtTime(jamaatTime)}`}
                         onClick={() => setEditingJamaatPrayer(id)}
                         style={{
                           height: 30,
@@ -790,7 +961,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                           unicodeBidi: 'isolate',
                         }}
                       >
-                        {formatClockTime(jamaatTime, utcOffsetMin)}
+                        {fmtTime(jamaatTime)}
                       </button>
                     </div>
 
@@ -882,9 +1053,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 }}
               >
                 <span>
-                  {isAndroid
-                    ? 'Alarms & auto-silent sync 5 min before each prayer.'
-                    : 'Get full background Azan alarms on Android →'}
+                  {isAndroid ? t.androidSyncHint : t.androidHint}
                 </span>
               </div>
             </section>
@@ -919,10 +1088,10 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ color: C.textPrimary, fontSize: 14, fontWeight: 600 }}>
-                    Nawafil
+                    {t.nawafil}
                   </span>
                   <span style={{ color: '#8E8E8E', fontSize: 12 }}>
-                    Tahajjud · Ishraq · Chasht
+                    {t.tahajjud}{isRtl ? ' | ' : ' · '}{t.ishraq}{isRtl ? ' | ' : ' · '}{t.chasht}
                   </span>
                 </div>
                 <SolarIcon
@@ -938,13 +1107,13 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                   {NAFL_PRAYER_ORDER.map((id) => {
                     const naflData = schedule.nawafil[id];
                     const cfg = state.naflConfigs[id];
-                    const label = PRAYER_LABELS[id];
+                    const label = t[id] || PRAYER_LABELS[id];
                     const subtitle =
                       id === 'tahajjud'
-                        ? `Last third · until ${formatClockTime(naflData.end, utcOffsetMin)}`
+                        ? `${t.lastThirdUntil} ${fmtTime(naflData.end)}`
                         : id === 'ishraq'
-                        ? 'Sunrise +20m'
-                        : `${formatClockTime(naflData.start, utcOffsetMin)} – ${formatClockTime(naflData.end, utcOffsetMin)}`;
+                        ? t.sunrisePlus20
+                        : `${fmtTime(naflData.start)} – ${fmtTime(naflData.end)}`;
 
                     return (
                       <div
@@ -983,7 +1152,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                             <input
                               type="time"
                               aria-label="Chasht reminder time"
-                              value={formatHHMM(naflData.anchor, utcOffsetMin)}
+                              value={formatHHMM(naflData.anchor, cityTz)}
                               onChange={(e) => {
                                 setChashtCustomTime(e.target.value);
                                 setEditingChasht(false);
@@ -1005,7 +1174,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                             <button
                               type="button"
                               dir="ltr"
-                              aria-label={`Edit Chasht reminder time, currently ${formatClockTime(naflData.anchor, utcOffsetMin)}`}
+                              aria-label={`Edit Chasht reminder time, currently ${fmtTime(naflData.anchor)}`}
                               onClick={() => setEditingChasht(true)}
                               style={{
                                 height: 30,
@@ -1022,11 +1191,12 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                                 unicodeBidi: 'isolate',
                               }}
                             >
-                              {formatClockTime(naflData.anchor, utcOffsetMin)}
+                              {fmtTime(naflData.anchor)}
                             </button>
                           ) : (
                             <span
                               dir="ltr"
+                              data-testid={`salah-nafl-${id}`}
                               style={{
                                 color: '#E5E5E5',
                                 fontSize: 13,
@@ -1036,7 +1206,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                                 unicodeBidi: 'isolate',
                               }}
                             >
-                              {formatClockTime(naflData.anchor, utcOffsetMin)}
+                              {fmtTime(naflData.anchor)}
                             </span>
                           )}
 
@@ -1108,7 +1278,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
         prayerId={editingJamaatPrayer}
         azanTime={editingJamaatPrayer ? schedule.fard[editingJamaatPrayer] : null}
         config={editingJamaatPrayer ? state.fardConfigs[editingJamaatPrayer] : null}
-        utcOffsetMinutes={utcOffsetMin}
+        timeZone={cityTz}
         onClose={() => setEditingJamaatPrayer(null)}
         onSave={(patch) => {
           if (editingJamaatPrayer) {

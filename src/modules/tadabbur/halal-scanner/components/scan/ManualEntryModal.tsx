@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Camera, FileText, Hash, X } from 'lucide-react';
 import { decodeBarcodeFromImageFile } from '../../camera/useBarcodeScanner';
 import type { ScannerLang } from '../../types/scanner.types';
+import { isRtlScannerLang, scannerLabel } from '../../utils/scannerI18n';
 
 export interface ManualEntryModalProps {
   isOpen: boolean;
@@ -66,7 +67,8 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
 
   if (!isOpen) return null;
 
-  const isUrdu = lang === 'ur';
+  const isRtl = isRtlScannerLang(lang);
+  const textDir = isRtl ? 'rtl' : 'ltr';
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -92,9 +94,12 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
         onSubmitBarcode(detected);
       } else {
         setBarcodePhotoError(
-          isUrdu
-            ? 'تصویر میں واضح بارکوڈ نہیں ملا۔ براہ کرم نمبر دستی درج کریں۔'
-            : 'No readable barcode found in photo. Try clearer lighting or enter the digits manually.'
+          scannerLabel(
+            lang,
+            'No barcode found in photo',
+            'تصویر میں واضح بارکوڈ نہیں ملا',
+            'لم يُعثر على باركود واضح'
+          )
         );
       }
     } finally {
@@ -106,8 +111,8 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
     <div className="hs-modal-backdrop" role="dialog" aria-modal="true" aria-label="Manual Entry">
       <div className="hs-modal-card">
         <div className="hs-modal-header">
-          <h3 className="hs-modal-title">
-            {isUrdu ? 'دستی بارکوڈ یا اجزاء چیک کریں' : 'Manual barcode or ingredients'}
+          <h3 className="hs-modal-title" dir={textDir} lang={lang}>
+            {scannerLabel(lang, 'Manual barcode or ingredients', 'دستی بارکوڈ یا اجزاء', 'إدخال الباركود أو المكونات')}
           </h3>
           <button
             type="button"
@@ -120,7 +125,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
         </div>
 
         {bannerMessage && (
-          <div className="hs-inline-notice" dir={isUrdu ? 'rtl' : 'ltr'}>
+          <div className="hs-inline-notice" dir={textDir} lang={lang}>
             {bannerMessage}
           </div>
         )}
@@ -134,7 +139,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
             onClick={() => setTab('barcode')}
           >
             <Hash size={14} aria-hidden="true" />
-            <span>{isUrdu ? 'بارکوڈ نمبر' : 'Barcode'}</span>
+            <span>{scannerLabel(lang, 'Barcode', 'بارکوڈ نمبر', 'باركود')}</span>
           </button>
           <button
             type="button"
@@ -144,7 +149,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
             onClick={() => setTab('ingredients')}
           >
             <FileText size={14} aria-hidden="true" />
-            <span>{isUrdu ? 'اجزاء / کیمرہ OCR' : 'Ingredients / OCR'}</span>
+            <span>{scannerLabel(lang, 'Ingredients / OCR', 'اجزاء / کیمرہ OCR', 'المكونات / OCR')}</span>
           </button>
         </div>
 
@@ -176,19 +181,15 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
                 <Camera size={16} aria-hidden="true" />
                 <span>
                   {barcodePhotoScanning
-                    ? isUrdu
-                      ? 'بارکوڈ پڑھا جا رہا ہے…'
-                      : 'Reading barcode photo…'
-                    : isUrdu
-                      ? 'بارکوڈ کی تصویر سے اسکین کریں'
-                      : 'Scan barcode from photo'}
+                    ? scannerLabel(lang, 'Reading barcode photo…', 'بارکوڈ پڑھا جا رہا ہے…', 'جاري قراءة الباركود…')
+                    : scannerLabel(lang, 'Scan barcode from photo', 'تصویر سے بارکوڈ اسکین کریں', 'مسح الباركود من صورة')}
                 </span>
               </button>
               {barcodePhotoError && <p className="hs-error-text">{barcodePhotoError}</p>}
             </div>
 
-            <label className="hs-field-label" htmlFor="hs-barcode-input">
-              {isUrdu ? 'EAN-13 / UPC بارکوڈ درج کریں' : 'EAN-13 / UPC barcode'}
+            <label className="hs-field-label" htmlFor="hs-barcode-input" dir={textDir} lang={lang}>
+              {scannerLabel(lang, 'EAN-13 / UPC barcode', 'EAN-13 / UPC بارکوڈ', 'باركود EAN-13 / UPC')}
             </label>
             <input
               id="hs-barcode-input"
@@ -208,7 +209,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
               className="hs-btn-primary hs-tap-target"
               disabled={!barcode.trim()}
             >
-              {isUrdu ? 'بارکوڈ چیک کریں' : 'Check barcode'}
+              {scannerLabel(lang, 'Check barcode', 'بارکوڈ چیک کریں', 'فحص الباركود')}
             </button>
           </form>
         ) : (
@@ -245,9 +246,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
                 <span>
                   {ocrRunning
                     ? `Reading label (${ocrProgress}%)…`
-                    : isUrdu
-                      ? 'لیبل کی تصویر سے اجزاء پڑھیں (OCR)'
-                      : 'Scan label photo (OCR)'}
+                    : scannerLabel(lang, 'Scan label photo (OCR)', 'لیبل سے اجزاء پڑھیں (OCR)', 'مسح صورة الملصق (OCR)')}
                 </span>
               </button>
               {ocrError && <p className="hs-error-text">{ocrError}</p>}
@@ -255,8 +254,8 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
 
             <div className="hs-two-col">
               <div>
-                <label className="hs-field-label" htmlFor="hs-brand-input">
-                  {isUrdu ? 'برانڈ (اختیاری)' : 'Brand (optional)'}
+                <label className="hs-field-label" htmlFor="hs-brand-input" dir={textDir} lang={lang}>
+                  {scannerLabel(lang, 'Brand (optional)', 'برانڈ (اختیاری)', 'العلامة (اختياري)')}
                 </label>
                 <input
                   id="hs-brand-input"
@@ -269,8 +268,8 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
                 />
               </div>
               <div>
-                <label className="hs-field-label" htmlFor="hs-product-input">
-                  {isUrdu ? 'پروڈکٹ نام (اختیاری)' : 'Product name'}
+                <label className="hs-field-label" htmlFor="hs-product-input" dir={textDir} lang={lang}>
+                  {scannerLabel(lang, 'Product name', 'پروڈکٹ نام (اختیاری)', 'اسم المنتج')}
                 </label>
                 <input
                   id="hs-product-input"
@@ -284,8 +283,8 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
               </div>
             </div>
 
-            <label className="hs-field-label" htmlFor="hs-ingredients-input">
-              {isUrdu ? 'اجزاء کی فہرست پیسٹ کریں' : 'Ingredients list'}
+            <label className="hs-field-label" htmlFor="hs-ingredients-input" dir={textDir} lang={lang}>
+              {scannerLabel(lang, 'Ingredients list', 'اجزاء کی فہرست', 'قائمة المكونات')}
             </label>
             <textarea
               id="hs-ingredients-input"
@@ -302,7 +301,7 @@ export const ManualEntryModal: React.FC<ManualEntryModalProps> = ({
               className="hs-btn-primary hs-tap-target"
               disabled={!ingredientsText.trim() && !brand.trim()}
             >
-              {isUrdu ? 'فقہ حنفی و بائیکاٹ چیک کریں' : 'Analyze ingredients'}
+              {scannerLabel(lang, 'Analyze ingredients', 'فقہ حنفی و بائیکاٹ چیک', 'تحليل المكونات')}
             </button>
           </form>
         )}

@@ -170,10 +170,14 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
   const accent = palette.accentPrimary;
 
   const activeBbox: NormalizedBBox | null = useMemo(() => {
+    // Only draw dashed highlight box when the target PDF page mapping is explicitly verified
+    if (!maslaId || typeof window === 'undefined') return null;
+    const isVerifiedParam = new URLSearchParams(window.location.search).get('verified') === '1';
+    if (!isVerifiedParam) return null;
     if (currentPage === safeTargetPage) return primaryBbox;
     if (endPage && currentPage === endPage && overflowBbox) return overflowBbox;
     return null;
-  }, [currentPage, safeTargetPage, primaryBbox, endPage, overflowBbox]);
+  }, [maslaId, currentPage, safeTargetPage, primaryBbox, endPage, overflowBbox]);
 
   // Reset current page if route target changes
   useEffect(() => {
@@ -395,11 +399,16 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
   }, [currentPage, safeTargetPage]);
 
   const handleBack = useCallback(() => {
-    const safeReturn =
-      returnTo && (returnTo.startsWith('/fiqh') || returnTo.startsWith('/masail'))
-        ? returnTo
-        : '/fiqh';
-    onNavigateRelative(safeReturn);
+    let raw = (returnTo || '').trim();
+    if (raw.startsWith('/tadabbur/')) {
+      raw = raw.slice('/tadabbur'.length);
+    }
+    const isSafeInternal =
+      Boolean(raw) &&
+      !raw.startsWith('//') &&
+      !raw.includes('://') &&
+      (raw.startsWith('/fiqh') || raw.startsWith('/masail'));
+    onNavigateRelative(isSafeInternal ? raw : '/fiqh');
   }, [onNavigateRelative, returnTo]);
 
   const handleToggleSave = useCallback(() => {
@@ -590,7 +599,8 @@ export const MasailPdfDeepViewer: React.FC<MasailPdfDeepViewerProps> = ({
           flex: 1,
           minHeight: 0,
           overflow: 'auto',
-          padding: '16px 16px 92px',
+          padding: '16px 16px 96px',
+          scrollPaddingBottom: 96,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',

@@ -28,11 +28,17 @@ import {
   ResolvedSalahLocation,
   saveCachedSalahLocation,
 } from './locationService';
+import {
+  resolveCityTimezone,
+  resolveRegionalPrayerDefaults,
+} from './salahTimezone';
 
 export interface SalahStoreState {
   location: ResolvedSalahLocation;
   preset: CalculationPresetId;
   madhab: MadhabId;
+  presetManualOverride?: boolean;
+  madhabManualOverride?: boolean;
   minuteOffsets: PrayerMinuteOffsets;
   fardConfigs: Record<FardPrayerId, FardPrayerConfig>;
   naflConfigs: Record<NaflPrayerId, NaflPrayerConfig>;
@@ -112,9 +118,21 @@ export function loadSalahStoreState(): SalahStoreState {
     }
 
     return {
-      location: saved.location?.name ? { ...base.location, ...saved.location } : base.location,
+      location: saved.location?.name
+        ? {
+            ...base.location,
+            ...saved.location,
+            timezone: resolveCityTimezone({
+              id: saved.location.cityId,
+              countryCode: saved.location.countryCode || base.location.countryCode,
+              timezone: saved.location.timezone,
+            }),
+          }
+        : base.location,
       preset: saved.preset || base.preset,
       madhab: saved.madhab === 'shafii' ? 'shafii' : 'hanafi',
+      presetManualOverride: Boolean(saved.presetManualOverride),
+      madhabManualOverride: Boolean(saved.madhabManualOverride),
       minuteOffsets: mergedOffsets,
       fardConfigs: mergedFard,
       naflConfigs: mergedNafl,
@@ -246,6 +264,36 @@ export function applyChashtCustomTime(
   };
 }
 
+/** Pure transition: Update location and auto-apply regional prayer defaults on cross-country switch unless manually locked. */
+export function applyLocationChange(
+  prev: SalahStoreState,
+  location: ResolvedSalahLocation
+): SalahStoreState {
+  const normalizedLoc: ResolvedSalahLocation = {
+    ...location,
+    timezone: resolveCityTimezone({
+      id: location.cityId,
+      countryCode: location.countryCode,
+      timezone: location.timezone,
+    }),
+  };
+  const prevCc = (prev.location.countryCode || '').toUpperCase();
+  const nextCc = (normalizedLoc.countryCode || '').toUpperCase();
+  const crossedCountry = Boolean(nextCc && nextCc !== 'GPS' && nextCc !== prevCc);
+
+  if (!crossedCountry) {
+    return { ...prev, location: normalizedLoc };
+  }
+
+  const regional = resolveRegionalPrayerDefaults(nextCc);
+  return {
+    ...prev,
+    location: normalizedLoc,
+    preset: prev.presetManualOverride ? prev.preset : regional.preset,
+    madhab: prev.madhabManualOverride ? prev.madhab : regional.madhab ?? prev.madhab,
+  };
+}
+
 /** Extract pure SalahCalculationConfig from store state. */
 export function toCalculationConfig(state: SalahStoreState): SalahCalculationConfig {
   return {
@@ -255,6 +303,11 @@ export function toCalculationConfig(state: SalahStoreState): SalahCalculationCon
     madhab: state.madhab,
     minuteOffsets: state.minuteOffsets,
     chashtCustomTime: state.naflConfigs.chasht.customAnchorTime,
+    timeZone: resolveCityTimezone({
+      id: state.location.cityId,
+      countryCode: state.location.countryCode,
+      timezone: state.location.timezone,
+    }),
   };
 }
 
@@ -264,7 +317,10 @@ function syncLegacySalahSettings(state: SalahStoreState): void {
     .then(async ({ getSalahSettings, saveSalahSettings }) => {
       const existing = await getSalahSettings();
       const legacyMethod =
-        state.preset === 'MWL'
+        state.preset === 'MWL' ||
+        state.preset === 'MOONSIGHTING' ||
+        state.preset === 'DIYANET' ||
+        state.preset === 'SINGAPORE'
           ? 'mwl'
           : state.preset === 'UMM_AL_QURA'
           ? 'umm_al_qura'
@@ -359,12 +415,14 @@ export function useSalahStore() {
   );
 
   const setPreset = useCallback(
-    (preset: CalculationPresetId) => update((prev) => ({ ...prev, preset })),
+    (preset: CalculationPresetId) =>
+      update((prev) => ({ ...prev, preset, presetManualOverride: true })),
     [update]
   );
 
   const setMadhab = useCallback(
-    (madhab: MadhabId) => update((prev) => ({ ...prev, madhab })),
+    (madhab: MadhabId) =>
+      update((prev) => ({ ...prev, madhab, madhabManualOverride: true })),
     [update]
   );
 
@@ -380,7 +438,8 @@ export function useSalahStore() {
   );
 
   const setLocation = useCallback(
-    (location: ResolvedSalahLocation) => update((prev) => ({ ...prev, location })),
+    (location: ResolvedSalahLocation) =>
+      update((prev) => applyLocationChange(prev, location)),
     [update]
   );
 

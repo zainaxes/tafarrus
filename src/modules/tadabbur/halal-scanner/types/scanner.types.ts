@@ -8,9 +8,10 @@
 export interface BilingualText {
   en: string;
   ur: string;
+  ar?: string;
 }
 
-export type ScannerLang = 'en' | 'ur';
+export type ScannerLang = 'en' | 'ur' | 'ar';
 
 export type HalalVerdict = 'HALAL' | 'MASHBOOH' | 'HARAM' | 'INSUFFICIENT_DATA';
 

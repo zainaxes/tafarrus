@@ -11,6 +11,11 @@
  */
 
 import type { TadabburLanguageCode } from './language/tadabburLanguageRegistry';
+import {
+  filterVerifiedFiqhEntries,
+  matchesFiqhQueryWithSynonyms,
+} from './fiqh/fiqhIntegrity';
+import { scoreNameSearchMatch } from './names/namesPolish';
 import type { ClassicalIndexEntry, ClassicalReaderItem, FontScaleStep } from './classical-engine/types';
 import {
   resolveFiqhCategoryTitle,
@@ -61,8 +66,9 @@ export function buildFiqhCategoryIndexItems(
   rulingsUnitLabel: string,
   pack?: LocalizedContentPack
 ): ClassicalIndexEntry<MasailCategory>[] {
+  const verifiedEntries = filterVerifiedFiqhEntries(entries);
   const countsByCategory = new Map<string, number>();
-  for (const entry of entries) {
+  for (const entry of verifiedEntries) {
     countsByCategory.set(
       entry.category_slug,
       (countsByCategory.get(entry.category_slug) ?? 0) + 1
@@ -70,7 +76,7 @@ export function buildFiqhCategoryIndexItems(
   }
 
   return categories.map((cat, idx) => {
-    const liveCount = Math.max(cat.published_count || 0, countsByCategory.get(cat.slug) ?? 0);
+    const liveCount = countsByCategory.get(cat.slug) ?? 0;
     const subPreview = cat.subcategories
       .slice(0, 2)
       .map((s) => (language === 'ur' ? s.label_ur : s.label_en))
@@ -98,7 +104,7 @@ export function deepSearchFiqh(
 ): FiqhSearchResult[] {
   const q = normalizeQuery(query);
   if (!q) return [];
-  const tokens = q.split(' ').filter(Boolean);
+  const verifiedEntries = filterVerifiedFiqhEntries(entries);
   const results: Array<{ score: number; item: FiqhSearchResult }> = [];
 
   for (const cat of categories) {
@@ -112,10 +118,10 @@ export function deepSearchFiqh(
         ...cat.subcategories.flatMap((s) => [s.label_en, s.label_ur]),
       ].join(' ')
     );
-    if (tokens.every((t) => haystack.includes(t))) {
+    if (matchesFiqhQueryWithSynonyms(q, haystack)) {
       const exactTitle = normalizeQuery(localizedTitle).includes(q);
       results.push({
-        score: exactTitle ? 120 : 80,
+        score: exactTitle ? 120 : 85,
         item: {
           kind: 'category',
           id: `cat:${cat.slug}`,
@@ -132,13 +138,14 @@ export function deepSearchFiqh(
     }
   }
 
-  for (const entry of entries) {
+  for (const entry of verifiedEntries) {
     const localized = resolveFiqhRulingFields(entry, language, pack);
     const haystack = normalizeQuery(
       [
         localized.title,
         localized.shortAnswer,
         localized.verbatimText,
+        entry.category_slug.replace(/-/g, ' '),
         entry.title_en,
         entry.title_ur || '',
         entry.short_answer_en,
@@ -150,7 +157,7 @@ export function deepSearchFiqh(
       ].join(' ')
     );
 
-    if (tokens.every((t) => haystack.includes(t))) {
+    if (matchesFiqhQueryWithSynonyms(q, haystack)) {
       const titleHit =
         normalizeQuery(localized.title).includes(q) ||
         normalizeQuery(entry.title_en).includes(q);
@@ -470,47 +477,49 @@ export function filterNamesEntries(
   pack?: LocalizedContentPack
 ): NameEntry[] {
   const q = normalizeQuery(filters.query);
-  const tokens = q ? q.split(' ').filter(Boolean) : [];
   const letter = filters.startingLetter.trim();
   const letterLower = letter.toLowerCase();
+  const normArChar = (ch: string) =>
+    ch.replace(/[أإآٱ]/gu, 'ا').replace(/[ىی]/gu, 'ي').replace(/ک/gu, 'ك').replace(/ة|ہ/gu, 'ه');
+  const normLetter = normArChar(letter);
 
-  return entries.filter((entry) => {
+  const scored: Array<{ entry: NameEntry; score: number }> = [];
+
+  for (const entry of entries) {
     if (filters.category !== 'all' && filters.category !== 'ahkam') {
-      if (!entryMatchesNamesCategory(entry, filters.category)) return false;
+      if (!entryMatchesNamesCategory(entry, filters.category)) continue;
     }
     if (filters.gender !== 'all' && entry.gender !== filters.gender) {
-      return false;
+      continue;
     }
     if (filters.origin !== 'all' && entry.origin !== filters.origin) {
-      return false;
+      continue;
     }
     if (letter) {
       const enMatch = entry.firstLetterEn.toLowerCase() === letterLower;
-      const urMatch = entry.firstLetterUr === letter;
-      const arStart = entry.arabic.trim().startsWith(letter);
-      if (!enMatch && !urMatch && !arStart) return false;
+      const urMatch = normArChar(entry.firstLetterUr) === normLetter;
+      const arPlain = entry.arabic.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '').trim();
+      const arStart = normArChar(arPlain).startsWith(normLetter);
+      if (!enMatch && !urMatch && !arStart) continue;
     }
-    if (tokens.length > 0) {
+    if (q) {
       const meaning = resolveNameMeaning(entry, language, pack);
       const regional = resolveNameRegionalSpelling(entry, language);
-      const haystack = normalizeQuery(
-        [
-          entry.english,
-          entry.arabic,
-          entry.urdu,
-          entry.phonetic,
-          entry.meaning.en,
-          entry.meaning.ur,
-          meaning,
-          regional,
-          entry.historicalNote?.en || '',
-          entry.historicalNote?.ur || '',
-        ].join(' ')
-      );
-      if (!tokens.every((t) => haystack.includes(t))) return false;
+      const res = scoreNameSearchMatch(entry, filters.query, meaning, regional);
+      if (res.score <= 0) continue;
+      scored.push({ entry, score: res.score });
+    } else {
+      scored.push({ entry, score: 1 });
     }
-    return true;
-  });
+  }
+
+  if (q) {
+    scored.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.entry.english.localeCompare(b.entry.english);
+    });
+  }
+  return scored.map((s) => s.entry);
 }
 
 /* ============================================================================
