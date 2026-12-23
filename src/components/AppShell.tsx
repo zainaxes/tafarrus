@@ -2117,7 +2117,6 @@ const AppShellInner: React.FC = () => {
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <DaroodPillAndPanel compact onNavigate={router.navigate} />
                   <button
                     type="button"
                     aria-label="Search"
@@ -2156,6 +2155,7 @@ const AppShellInner: React.FC = () => {
                       showToast('Signed out');
                     }}
                   />
+                  <DaroodPillAndPanel compact onNavigate={router.navigate} />
                 </div>
               </div>
 

@@ -1008,8 +1008,6 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           justifySelf: 'end',
         }}
       >
-        <DaroodPillAndPanel onNavigate={onNavigate} />
-
         <ThemeToggle />
 
         <React.Suspense
@@ -1086,6 +1084,8 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           onOpenAuth={onOpenAuth}
           onSignOut={onSignOut}
         />
+
+        <DaroodPillAndPanel onNavigate={onNavigate} />
       </div>
     </header>
   );
