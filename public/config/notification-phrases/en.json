@@ -1,149 +1,149 @@
 {
   "lang": "en",
-  "updated_at": "2026-12-22T00:00:00Z",
+  "updated_at": "2026-12-23T00:00:00Z",
   "phrases": {
     "post_jamaat_resume": {
       "quiet": [
-        { "id": "pjr-q-01", "title": "After {prayer}", "body": "{surah}, Ayah {ayah} is waiting quietly." },
-        { "id": "pjr-q-02", "title": "A quiet pause", "body": "Continue from {surah}, Ayah {ayah}." },
-        { "id": "pjr-q-03", "title": "{prayer} has passed", "body": "Return softly to {surah}, Ayah {ayah}." },
-        { "id": "pjr-q-04", "title": "Stillness after {prayer}", "body": "Your bookmark sits at {surah}, Ayah {ayah}." },
-        { "id": "pjr-q-05", "title": "Open when ready", "body": "{surah}, Ayah {ayah} — even two lines." },
-        { "id": "pjr-q-06", "title": "Your reading place", "body": "{surah}, Ayah {ayah}." },
-        { "id": "pjr-q-07", "title": "A moment of calm", "body": "Pick up {surah} at Ayah {ayah}." },
-        { "id": "pjr-q-08", "title": "Gentle continuation", "body": "{surah}, Ayah {ayah} is open for you." },
-        { "id": "pjr-q-09", "title": "Following {prayer}", "body": "A few quiet breaths with {surah}, Ayah {ayah}." },
-        { "id": "pjr-q-10", "title": "Where you paused", "body": "{surah}, Ayah {ayah}." },
-        { "id": "pjr-q-11", "title": "Keep the heart settled", "body": "Read a little from {surah}, Ayah {ayah}." },
-        { "id": "pjr-q-12", "title": "Peace after {prayer}", "body": "Next line: {surah}, Ayah {ayah}." },
-        { "id": "pjr-q-13", "title": "Quiet moment", "body": "Unrushed minutes with {surah}, Ayah {ayah}." },
-        { "id": "pjr-q-14", "title": "A small portion", "body": "Begin again at {surah}, Ayah {ayah}." },
-        { "id": "pjr-q-15", "title": "Ready when you are", "body": "Your marker rests on {surah}, Ayah {ayah}." }
+        { "id": "pjr-q-01", "title": "After {prayer}", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-02", "title": "Continue Quran", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-03", "title": "{prayer} reading", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-04", "title": "Resume reading", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-05", "title": "Daily Quran", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-06", "title": "Next ayah", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-07", "title": "After {prayer}", "body": "Continue {surah}, Ayah {ayah}" },
+        { "id": "pjr-q-08", "title": "Reading mark", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-09", "title": "Quran reminder", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-10", "title": "Pick up reading", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-11", "title": "After {prayer}", "body": "Resume {surah}, Ayah {ayah}" },
+        { "id": "pjr-q-12", "title": "Daily recitation", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-13", "title": "Continue reading", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-14", "title": "Saved position", "body": "{surah}, Ayah {ayah}" },
+        { "id": "pjr-q-15", "title": "Tilawat", "body": "{surah}, Ayah {ayah}" }
       ],
       "warm": [
-        { "id": "pjr-w-01", "title": "Five quiet minutes after {prayer}", "body": "You paused at {surah}, Ayah {ayah}. Even five ayahs right now bring light to your day." },
-        { "id": "pjr-w-02", "title": "A calm breath after {prayer}", "body": "Before the day rushes in, sit gently with {surah}, Ayah {ayah}." },
-        { "id": "pjr-w-03", "title": "Your place is kept", "body": "{surah}, Ayah {ayah} awaits — no hurry, just a few sincere verses." },
-        { "id": "pjr-w-04", "title": "Right after {prayer}", "body": "Take a quiet minute with {surah}, starting from Ayah {ayah}." },
-        { "id": "pjr-w-05", "title": "While the heart is still", "body": "Continue {surah} at Ayah {ayah}. Small, steady reading softens the whole day." },
-        { "id": "pjr-w-06", "title": "Stillness is here", "body": "You left off at {surah}, Ayah {ayah}. Even half a page carries real peace." },
-        { "id": "pjr-w-07", "title": "A soft moment after {prayer}", "body": "Pause the noise for two minutes and read from {surah}, Ayah {ayah}." },
-        { "id": "pjr-w-08", "title": "Back to your page", "body": "{surah}, Ayah {ayah} is right where your heart left it." },
-        { "id": "pjr-w-09", "title": "Ease before the rush", "body": "Read a few lines of {surah} from Ayah {ayah} while {prayer} lingers." },
-        { "id": "pjr-w-10", "title": "Keep it gentle", "body": "No long goal needed — just revisit {surah}, Ayah {ayah}." },
-        { "id": "pjr-w-11", "title": "For a quiet heart", "body": "Spend a calm moment with {surah}, starting at Ayah {ayah}." },
-        { "id": "pjr-w-12", "title": "Your daily pause", "body": "After {prayer}, even three verses from {surah} (Ayah {ayah}) anchor the mind." },
-        { "id": "pjr-w-13", "title": "Pick up gently", "body": "Continue listening or reading at {surah}, Ayah {ayah}." },
-        { "id": "pjr-w-14", "title": "Before the next task", "body": "Give two quiet minutes to {surah}, Ayah {ayah}." },
-        { "id": "pjr-w-15", "title": "A steady companion", "body": "You stopped at {surah}, Ayah {ayah}. Come back whenever your heart feels ready." }
+        { "id": "pjr-w-01", "title": "After {prayer}", "body": "Continue {surah}, Ayah {ayah}." },
+        { "id": "pjr-w-02", "title": "Continue Quran", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-w-03", "title": "{prayer} reading", "body": "Resume {surah}, Ayah {ayah}." },
+        { "id": "pjr-w-04", "title": "Resume reading", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-w-05", "title": "Daily Quran", "body": "Continue {surah}, Ayah {ayah}." },
+        { "id": "pjr-w-06", "title": "Reading mark", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-w-07", "title": "After {prayer}", "body": "Resume {surah}, Ayah {ayah}." },
+        { "id": "pjr-w-08", "title": "Next ayah", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-w-09", "title": "Quran reminder", "body": "Continue {surah}, Ayah {ayah}." },
+        { "id": "pjr-w-10", "title": "Daily recitation", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-w-11", "title": "Continue reading", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-w-12", "title": "Tilawat", "body": "Resume {surah}, Ayah {ayah}." },
+        { "id": "pjr-w-13", "title": "Saved position", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-w-14", "title": "Pick up reading", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-w-15", "title": "{prayer} Quran", "body": "{surah}, Ayah {ayah}." }
       ],
       "virtue": [
-        { "id": "pjr-v-01", "title": "Consistent small deeds", "body": "After {prayer}, read even a few verses from {surah}, Ayah {ayah} — beloved deeds are the steady ones." },
-        { "id": "pjr-v-02", "title": "Light for the day", "body": "Every letter recited brings reward. Continue at {surah}, Ayah {ayah}." },
-        { "id": "pjr-v-03", "title": "Tranquility descends", "body": "Sit briefly with the Book after {prayer} — resume {surah}, Ayah {ayah}." },
-        { "id": "pjr-v-04", "title": "Ten rewards per letter", "body": "A minute after {prayer} at {surah}, Ayah {ayah} fills the scale quietly." },
-        { "id": "pjr-v-05", "title": "Intercession on the Last Day", "body": "Keep companionship with the Quran today at {surah}, Ayah {ayah}." },
-        { "id": "pjr-v-06", "title": "Barakah in your hours", "body": "Begin this window after {prayer} with {surah}, Ayah {ayah}." },
-        { "id": "pjr-v-07", "title": "A gentle portion", "body": "Even a few recited lines from {surah}, Ayah {ayah} polish the heart." },
-        { "id": "pjr-v-08", "title": "Mercy after {prayer}", "body": "Continue your recitation from {surah}, Ayah {ayah} with calm reflection." },
-        { "id": "pjr-v-09", "title": "Ascend in peace", "body": "Recite and reflect at your own pace from {surah}, Ayah {ayah}." },
-        { "id": "pjr-v-10", "title": "Remembrance brings rest", "body": "Return to {surah}, Ayah {ayah} for a quiet share of mercy." },
-        { "id": "pjr-v-11", "title": "Keep the covenant alive", "body": "A brief sitting with {surah}, Ayah {ayah} preserves your daily bond." },
-        { "id": "pjr-v-12", "title": "Sincere minutes", "body": "What lasts is what is done calmly and regularly — resume {surah}, Ayah {ayah}." },
-        { "id": "pjr-v-13", "title": "Guidance close at hand", "body": "Open {surah}, Ayah {ayah} after {prayer} and reflect on a single verse." },
-        { "id": "pjr-v-14", "title": "A house lit by recitation", "body": "Share a few verses from {surah}, Ayah {ayah} in the stillness after {prayer}." },
-        { "id": "pjr-v-15", "title": "Steadfast step", "body": "Resume at {surah}, Ayah {ayah} — consistency outweighs haste." }
+        { "id": "pjr-v-01", "title": "After {prayer}", "body": "Continue {surah}, Ayah {ayah}." },
+        { "id": "pjr-v-02", "title": "Daily recitation", "body": "{surah}, Ayah {ayah} — ten rewards per letter." },
+        { "id": "pjr-v-03", "title": "Steady recitation", "body": "Resume {surah}, Ayah {ayah}." },
+        { "id": "pjr-v-04", "title": "Quran reminder", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-v-05", "title": "{prayer} reading", "body": "Continue {surah}, Ayah {ayah}." },
+        { "id": "pjr-v-06", "title": "Daily Quran", "body": "Resume {surah}, Ayah {ayah}." },
+        { "id": "pjr-v-07", "title": "Continue reading", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-v-08", "title": "After {prayer}", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-v-09", "title": "Tilawat", "body": "Continue {surah}, Ayah {ayah}." },
+        { "id": "pjr-v-10", "title": "Consistent portion", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-v-11", "title": "Resume Quran", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-v-12", "title": "Reading mark", "body": "Resume {surah}, Ayah {ayah}." },
+        { "id": "pjr-v-13", "title": "Daily reflection", "body": "{surah}, Ayah {ayah}." },
+        { "id": "pjr-v-14", "title": "Saved position", "body": "Continue {surah}, Ayah {ayah}." },
+        { "id": "pjr-v-15", "title": "{prayer} Quran", "body": "Resume {surah}, Ayah {ayah}." }
       ]
     },
     "post_jamaat_start": {
       "quiet": [
-        { "id": "pjs-q-01", "title": "After {prayer}", "body": "Begin with a single page of the Quran." },
-        { "id": "pjs-q-02", "title": "Quiet beginning", "body": "Surah Al-Fatihah awaits when ready." },
-        { "id": "pjs-q-03", "title": "A small start", "body": "Even one verse settles the heart." }
+        { "id": "pjs-q-01", "title": "After {prayer}", "body": "Start with Surah Al-Fatihah." },
+        { "id": "pjs-q-02", "title": "Daily Quran", "body": "Open Surah Al-Fatihah." },
+        { "id": "pjs-q-03", "title": "{prayer} reading", "body": "Begin from page 1." }
       ],
       "warm": [
-        { "id": "pjs-w-01", "title": "A quiet moment after {prayer}", "body": "Begin with just one page of the Quran — no rush, no burden." },
-        { "id": "pjs-w-02", "title": "Start gently today", "body": "Open Surah Al-Fatihah after {prayer} for a calm beginning." },
-        { "id": "pjs-w-03", "title": "First quiet step", "body": "Two unhurried minutes with the Quran can shift the entire day." }
+        { "id": "pjs-w-01", "title": "After {prayer}", "body": "Start with one page of the Quran." },
+        { "id": "pjs-w-02", "title": "Daily Quran", "body": "Begin with Surah Al-Fatihah." },
+        { "id": "pjs-w-03", "title": "{prayer} reading", "body": "Open Surah Al-Fatihah." }
       ],
       "virtue": [
-        { "id": "pjs-v-01", "title": "Begin with barakah", "body": "Every sincere beginning carries reward — open a single page after {prayer}." },
-        { "id": "pjs-v-02", "title": "Light for the morning", "body": "Start your reading softly with Surah Al-Fatihah." },
-        { "id": "pjs-v-03", "title": "A beloved habit", "body": "Even a short daily opening becomes a lasting witness." }
+        { "id": "pjs-v-01", "title": "After {prayer}", "body": "Begin daily recitation from page 1." },
+        { "id": "pjs-v-02", "title": "Daily Quran", "body": "Start with Surah Al-Fatihah." },
+        { "id": "pjs-v-03", "title": "Tilawat", "body": "Read a page after {prayer}." }
       ]
     },
     "jummah_kahf_morning": {
       "quiet": [
-        { "id": "jkm-q-01", "title": "Jummah Mubarak", "body": "Surah Al-Kahf is ready when you pause today." },
-        { "id": "jkm-q-02", "title": "Friday morning", "body": "Open Surah Al-Kahf and send salawat upon the Prophet ﷺ." }
+        { "id": "jkm-q-01", "title": "Jummah", "body": "Surah Al-Kahf · Durood" },
+        { "id": "jkm-q-02", "title": "Surah Al-Kahf", "body": "Friday recitation" }
       ],
       "warm": [
-        { "id": "jkm-w-01", "title": "A blessed Friday morning", "body": "Whenever you find a quiet pocket today, begin Surah Al-Kahf and increase in Durood." },
-        { "id": "jkm-w-02", "title": "Jummah light", "body": "Start Surah Al-Kahf in small portions — a few pages now, the rest before Maghrib." }
+        { "id": "jkm-w-01", "title": "Surah Al-Kahf", "body": "Friday recitation and Durood." },
+        { "id": "jkm-w-02", "title": "Jummah", "body": "Read Surah Al-Kahf before Maghrib." }
       ],
       "virtue": [
-        { "id": "jkm-v-01", "title": "Light until next Jummah", "body": "Recite Surah Al-Kahf today and send abundant Durood upon the Beloved Prophet ﷺ." },
-        { "id": "jkm-v-02", "title": "Sunnah of Friday", "body": "Surah Al-Kahf illuminates the week between two Fridays." }
+        { "id": "jkm-v-01", "title": "Surah Al-Kahf", "body": "Light between two Fridays." },
+        { "id": "jkm-v-02", "title": "Jummah Sunnah", "body": "Recite Surah Al-Kahf and send Durood." }
       ]
     },
     "jummah_kahf_afternoon": {
       "quiet": [
-        { "id": "jka-q-01", "title": "Before Maghrib", "body": "Finish Surah Al-Kahf from Ayah {ayah}." }
+        { "id": "jka-q-01", "title": "Surah Al-Kahf", "body": "Continue from Ayah {ayah} before Maghrib." }
       ],
       "warm": [
-        { "id": "jka-w-01", "title": "A calm window before Maghrib", "body": "You're at Ayah {ayah} of Surah Al-Kahf — finish the remaining ayahs before Maghrib." },
-        { "id": "jka-w-02", "title": "Finish your Friday portion", "body": "Your marker rests at Ayah {ayah} of Surah Al-Kahf while daylight remains." }
+        { "id": "jka-w-01", "title": "Surah Al-Kahf", "body": "Resume at Ayah {ayah} before Maghrib." },
+        { "id": "jka-w-02", "title": "Before Maghrib", "body": "Finish Surah Al-Kahf from Ayah {ayah}." }
       ],
       "virtue": [
-        { "id": "jka-v-01", "title": "Last blessed hour of Jummah", "body": "Complete Surah Al-Kahf from Ayah {ayah} before Maghrib and pause for dua." }
+        { "id": "jka-v-01", "title": "Surah Al-Kahf", "body": "Complete from Ayah {ayah} before Maghrib." }
       ]
     },
     "nightly_mulk": {
       "quiet": [
-        { "id": "nm-q-01", "title": "Before rest", "body": "Surah Al-Mulk awaits quietly." },
-        { "id": "nm-q-02", "title": "Evening stillness", "body": "Read or listen to Surah Al-Mulk before sleep." }
+        { "id": "nm-q-01", "title": "Surah Al-Mulk", "body": "Before sleep" },
+        { "id": "nm-q-02", "title": "Nightly recitation", "body": "Surah Al-Mulk" }
       ],
       "warm": [
-        { "id": "nm-w-01", "title": "Before you rest tonight", "body": "A quiet recitation of Surah Al-Mulk takes only a few minutes and brings deep comfort." },
-        { "id": "nm-w-02", "title": "End the day softly", "body": "Close your evening with Surah Al-Mulk before putting the screen away." }
+        { "id": "nm-w-01", "title": "Surah Al-Mulk", "body": "Recite or listen before sleep." },
+        { "id": "nm-w-02", "title": "Before sleep", "body": "Surah Al-Mulk (30 ayahs)." }
       ],
       "virtue": [
-        { "id": "nm-v-01", "title": "A nightly shield", "body": "Read Surah Al-Mulk before sleep — thirty verses that plead for their companion." },
-        { "id": "nm-v-02", "title": "Peace for the night", "body": "Keep the nightly sunnah of Surah Al-Mulk alive before you sleep." }
+        { "id": "nm-v-01", "title": "Surah Al-Mulk", "body": "Nightly Sunnah before sleep." },
+        { "id": "nm-v-02", "title": "Before sleep", "body": "Read Surah Al-Mulk — 30 ayahs." }
       ]
     },
     "book_resume": {
       "quiet": [
-        { "id": "br-q-01", "title": "Your reading place", "body": "{book}, page {page}." }
+        { "id": "br-q-01", "title": "Continue book", "body": "{book}, p. {page}" }
       ],
       "warm": [
-        { "id": "br-w-01", "title": "Continue your chapter", "body": "You paused on page {page} of {book} — pick up whenever you have a few calm minutes." }
+        { "id": "br-w-01", "title": "Continue reading", "body": "{book}, page {page}." }
       ],
       "virtue": [
-        { "id": "br-v-01", "title": "Knowledge sought steadily", "body": "Return to page {page} of {book} — steady study leaves deep roots." }
+        { "id": "br-v-01", "title": "Resume study", "body": "{book}, page {page}." }
       ]
     },
     "drift_gentle": {
       "quiet": [
-        { "id": "dg-q-01", "title": "Still here", "body": "Even one ayah in {surah} is never small." }
+        { "id": "dg-q-01", "title": "Continue Quran", "body": "{surah}, Ayah {ayah}" }
       ],
       "warm": [
-        { "id": "dg-w-01", "title": "No rush at all", "body": "Even one ayah is never small. Your page in {surah} is right where you left it." },
-        { "id": "dg-w-02", "title": "Return gently", "body": "Pick up {surah}, Ayah {ayah} whenever you have a quiet minute." }
+        { "id": "dg-w-01", "title": "Resume reading", "body": "{surah}, Ayah {ayah}." },
+        { "id": "dg-w-02", "title": "Continue Quran", "body": "{surah}, Ayah {ayah}." }
       ],
       "virtue": [
-        { "id": "dg-v-01", "title": "A single verse holds mercy", "body": "Return softly to {surah}, Ayah {ayah} — consistency begins with one small step." }
+        { "id": "dg-v-01", "title": "Daily Quran", "body": "{surah}, Ayah {ayah}." }
       ]
     },
     "sacred_occasion": {
       "quiet": [
-        { "id": "so-q-01", "title": "{occasion}", "body": "A blessed time has begun after Maghrib." }
+        { "id": "so-q-01", "title": "{occasion}", "body": "Begins after Maghrib." }
       ],
       "warm": [
-        { "id": "so-w-01", "title": "{occasion}", "body": "As Maghrib passes, welcome this sacred time with quiet remembrance and sincere dua." }
+        { "id": "so-w-01", "title": "{occasion}", "body": "Starts after Maghrib." }
       ],
       "virtue": [
-        { "id": "so-v-01", "title": "{occasion}", "body": "This sacred window carries abundant mercy — pause for Quran, istighfar, and salawat." }
+        { "id": "so-v-01", "title": "{occasion}", "body": "Quran, dhikr, and dua after Maghrib." }
       ]
     }
   }

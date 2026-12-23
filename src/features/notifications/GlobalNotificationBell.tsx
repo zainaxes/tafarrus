@@ -57,7 +57,32 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
   }, [open]);
 
   const hasUnread = snap.unreadCount > 0;
-  const upcomingTadabbur = useMemo(() => snap.scheduled.slice(0, 6), [snap.scheduled]);
+  const upcomingTadabbur = useMemo(() => {
+    const seenLinks = new Set<string>();
+    const deduped: typeof snap.scheduled = [];
+    for (const rem of snap.scheduled) {
+      const linkKey = rem.deepLink.split('&source=')[0];
+      if (seenLinks.has(linkKey)) continue;
+      seenLinks.add(linkKey);
+      deduped.push(rem);
+      if (deduped.length >= 5) break;
+    }
+    return deduped;
+  }, [snap.scheduled]);
+
+  const formatReminderWhen = (fireAtMs: number) => {
+    const d = new Date(fireAtMs);
+    const time = formatLocalTime(d, snap.prefs.timezone);
+    try {
+      const tz = snap.prefs.timezone || undefined;
+      const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+      if (dayFmt.format(d) === dayFmt.format(new Date())) return time;
+      const wk = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(d);
+      return `${wk} · ${time}`;
+    } catch {
+      return time;
+    }
+  };
 
   const groupedServerItems = useMemo(() => {
     const now = Date.now();
@@ -126,19 +151,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
           data-testid="notification-centre-popover"
         >
           <div className="tnotif-header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 15, fontWeight: 600 }}>Notifications</span>
-              {snap.permission !== 'granted' && snap.permission !== 'unsupported' ? (
-                <button
-                  type="button"
-                  className="tnotif-link-btn"
-                  data-testid="enable-notifications-cta"
-                  onClick={() => void notificationEngine.requestOsPermissionExplicitly()}
-                >
-                  Enable notifications
-                </button>
-              ) : null}
-            </div>
+            <span style={{ fontSize: 15, fontWeight: 600 }}>Notifications</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {worldTab === 'activity' && snap.unreadCount > 0 ? (
                 <button
@@ -147,7 +160,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
                   onClick={() => void notificationEngine.markReadOptimistic('all')}
                 >
                   <CheckCheck size={14} style={{ verticalAlign: 'middle', marginRight: 3 }} />
-                  Mark all read
+                  Mark read
                 </button>
               ) : null}
               <button
@@ -214,71 +227,98 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
           <div className="tnotif-scroll">
             {worldTab === 'ibadah' ? (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 18px 8px', borderBottom: '1px solid var(--tn-border)' }}>
-                  <span style={{ fontSize: 11.5, color: 'var(--tn-ink-muted)' }}>
-                    {snap.prefs.city} · {snap.prefs.calc_method} ({snap.prefs.madhab})
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 18px 6px', gap: 10 }}>
+                  <span style={{ fontSize: 11.5, color: 'var(--tn-ink-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {snap.prefs.city} · {snap.prefs.calc_method}
                   </span>
-                  <button
-                    type="button"
-                    className="tnotif-link-btn"
-                    onClick={() => {
-                      setOpen(false);
-                      onOpenSettings?.();
-                    }}
-                  >
-                    Adjust times / tone
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+                    {snap.permission !== 'granted' && snap.permission !== 'unsupported' ? (
+                      <button
+                        type="button"
+                        className="tnotif-link-btn"
+                        data-testid="enable-notifications-cta"
+                        onClick={() => void notificationEngine.requestOsPermissionExplicitly()}
+                      >
+                        Enable alerts
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="tnotif-link-btn"
+                      style={{ textDecoration: 'none', color: 'var(--tn-ink-muted)', fontWeight: 500 }}
+                      onClick={() => {
+                        setOpen(false);
+                        onOpenSettings?.();
+                      }}
+                    >
+                      Adjust
+                    </button>
+                  </div>
                 </div>
 
                 {upcomingTadabbur.length === 0 ? (
                   <div style={{ padding: '28px 12px', textAlign: 'center', fontSize: 12.5, color: 'var(--tn-ink-muted)' }}>
-                    No upcoming reminders scheduled
+                    No upcoming reminders
                   </div>
                 ) : (
                   upcomingTadabbur.map((rem) => (
-                    <div key={rem.id} className="tnotif-item" onClick={() => { setOpen(false); onNavigate?.(rem.deepLink); }}>
+                    <div
+                      key={rem.id}
+                      className="tnotif-item"
+                      role="button"
+                      tabIndex={0}
+                      style={{ padding: '11px 18px', gap: 3 }}
+                      onClick={() => { setOpen(false); onNavigate?.(rem.deepLink); }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setOpen(false);
+                          onNavigate?.(rem.deepLink);
+                        }
+                      }}
+                    >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                         <span
                           dir="auto"
                           className={isUrdu(rem.title) ? 'tnotif-item-ur' : undefined}
-                          style={{ fontSize: 13, fontWeight: 600 }}
+                          style={{ fontSize: 13.5, fontWeight: 600 }}
                         >
                           {rem.title}
                         </span>
-                        <span style={{ fontSize: 11, color: 'var(--tn-ink-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
-                          {formatLocalTime(new Date(rem.fireAtMs), snap.prefs.timezone)}
-                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                          <span style={{ fontSize: 11, color: 'var(--tn-ink-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                            {formatReminderWhen(rem.fireAtMs)}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label="Snooze after next salah"
+                            title="Snooze after next salah"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              notificationEngine.snoozeAfterNextSalah(rem.id);
+                            }}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              padding: 3,
+                              color: 'var(--tn-ink-muted)',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              borderRadius: 6,
+                            }}
+                          >
+                            <Clock size={13} />
+                          </button>
+                        </div>
                       </div>
                       <div
                         dir="auto"
                         className={isUrdu(rem.body) ? 'tnotif-item-ur' : undefined}
-                        style={{ fontSize: 12, color: 'var(--tn-ink-muted)', lineHeight: isUrdu(rem.body) ? 2.35 : 1.5 }}
+                        style={{ fontSize: 12, color: 'var(--tn-ink-muted)', lineHeight: isUrdu(rem.body) ? 2.15 : 1.4 }}
                       >
                         {rem.body}
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 4 }}>
-                        <button
-                          type="button"
-                          className="tnotif-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setOpen(false);
-                            onNavigate?.(rem.deepLink);
-                          }}
-                        >
-                          Open Now
-                        </button>
-                        <button
-                          type="button"
-                          className="tnotif-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            notificationEngine.snoozeAfterNextSalah(rem.id);
-                          }}
-                        >
-                          <Clock size={12} />
-                          <span>After Next Salah</span>
-                        </button>
                       </div>
                     </div>
                   ))
