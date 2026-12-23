@@ -158,6 +158,64 @@
   background-color: rgba(44, 34, 23, 0.12);
 }
 
+/* Subtle persistent monochrome highlights & reading mark clue */
+mark.taffarus-hl {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+[data-theme="light"] mark.taffarus-hl,
+[data-paper-theme="ivory"] mark.taffarus-hl {
+  background-color: rgba(10, 10, 10, 0.09);
+  border-bottom-color: rgba(10, 10, 10, 0.45);
+}
+
+[data-paper-theme="sepia"] mark.taffarus-hl {
+  background-color: rgba(120, 88, 36, 0.15);
+  border-bottom-color: rgba(120, 88, 36, 0.5);
+}
+
+.taffarus-mark-clue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(290px, calc(100vw - 32px));
+  padding: 5px 8px;
+  border-radius: 9999px;
+  background-color: #18181B;
+  color: #F4F4F5;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 11px;
+  font-weight: 500;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+.taffarus-mark-clue[data-paper-theme="ivory"],
+.taffarus-mark-clue[data-paper-theme="sepia"] {
+  background-color: #FAFAFA;
+  color: #0A0A0A;
+  border-color: rgba(10, 10, 10, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.taffarus-mark-clue-btn,
+.taffarus-mark-clue-x {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Minimal Docked Top Contextual Ayah Bar (legacy fallback styles) */
 .tayah-top-bar {
   width: 100%;

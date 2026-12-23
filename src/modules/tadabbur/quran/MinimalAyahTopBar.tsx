@@ -13,6 +13,8 @@ import {
   BookOpen,
   Check,
   Copy,
+  Highlighter,
+  MapPin,
   PanelRight,
   Play,
   Share2,
@@ -41,6 +43,8 @@ interface MinimalAyahTopBarProps {
   meaningOpen: boolean;
   tafseerOpen: boolean;
   isBookmarked: boolean;
+  isMarkedStop?: boolean;
+  isHighlighted?: boolean;
   copied: boolean;
   wordGloss?: string;
   language?: string;
@@ -48,6 +52,8 @@ interface MinimalAyahTopBarProps {
   onToggleMeaning: () => void;
   onToggleTafseer: () => void;
   onBookmark: () => void;
+  onMarkStop?: () => void;
+  onToggleHighlight?: () => void;
   onShare: () => void;
   onCopy: () => void;
   onClose: () => void;
@@ -80,6 +86,8 @@ export const MinimalAyahTopBar: React.FC<MinimalAyahTopBarProps> = ({
   meaningOpen,
   tafseerOpen,
   isBookmarked,
+  isMarkedStop = false,
+  isHighlighted = false,
   copied,
   wordGloss,
   language = 'en',
@@ -87,6 +95,8 @@ export const MinimalAyahTopBar: React.FC<MinimalAyahTopBarProps> = ({
   onToggleMeaning,
   onToggleTafseer,
   onBookmark,
+  onMarkStop,
+  onToggleHighlight,
   onShare,
   onCopy,
   onClose,
@@ -231,6 +241,37 @@ export const MinimalAyahTopBar: React.FC<MinimalAyahTopBarProps> = ({
           <PanelRight size={11} aria-hidden="true" />
           <span>Tafseer</span>
         </button>
+
+        {onMarkStop ? (
+          <button
+            type="button"
+            className="tayah-mini-btn"
+            data-testid="ayah-bar-mark"
+            data-active={isMarkedStop ? 'true' : 'false'}
+            aria-pressed={isMarkedStop}
+            onClick={onMarkStop}
+            title={isMarkedStop ? 'Marked stop' : 'Mark where you left off'}
+            aria-label={isMarkedStop ? 'Clear mark' : 'Mark stop'}
+          >
+            <MapPin size={11} aria-hidden="true" />
+            <span>{isMarkedStop ? 'Marked' : 'Mark'}</span>
+          </button>
+        ) : null}
+
+        {onToggleHighlight ? (
+          <button
+            type="button"
+            className="tayah-mini-btn"
+            data-testid="ayah-bar-highlight"
+            data-active={isHighlighted ? 'true' : 'false'}
+            aria-pressed={isHighlighted}
+            onClick={onToggleHighlight}
+            title={isHighlighted ? 'Remove highlight' : 'Highlight'}
+            aria-label={isHighlighted ? 'Remove highlight' : 'Highlight'}
+          >
+            <Highlighter size={11} aria-hidden="true" />
+          </button>
+        ) : null}
 
         <button
           type="button"

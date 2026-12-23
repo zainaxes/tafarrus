@@ -90,6 +90,19 @@ import {
 } from './quranTypography';
 import { MonochromeDropdown } from './MonochromeDropdown';
 import { MinimalAyahTopBar } from './MinimalAyahTopBar';
+import {
+  clearReadingMark,
+  isTextHighlighted,
+  setReadingMark,
+  toggleHighlight,
+  unwrapHighlightFromDom,
+  makeHighlightId,
+} from '../progress/highlightsStore';
+import {
+  loadReadingProgressState,
+  saveReadingProgressState,
+  toggleExplicitStopAnchor,
+} from '../progress/readingProgressStore';
 import { useAutoDownloadOnRepeatVisit } from '../../../features/offline/autoDownloadTracker';
 import './quranReaderPolish.css';
 
@@ -2224,6 +2237,23 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
       meaningOpen={wordMeaningOpen}
       tafseerOpen={showTafseer}
       isBookmarked={Boolean(drawerAyah && savedAyahs.isSaved(drawerAyah.key))}
+      isMarkedStop={Boolean(
+        drawerAyah &&
+          (() => {
+            const st = loadReadingProgressState();
+            return (
+              st.explicitStop?.surahId === drawerAyah.surah &&
+              st.explicitStop?.ayahNumber === drawerAyah.ayah
+            );
+          })()
+      )}
+      isHighlighted={Boolean(
+        drawerAyah &&
+          isTextHighlighted(
+            selectedWordToken ? selectedWordToken.text_uthmani : drawerAyah.text_uthmani,
+            `/tadabbur/quran/${drawerAyah.surah}`
+          )
+      )}
       copied={Boolean(drawerAyah && copiedId === drawerAyah.key)}
       language={language}
       wordGloss={
@@ -2258,6 +2288,48 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           arabicSnippet: drawerAyah.text_uthmani,
           translationSnippet: getAyahTranslation(drawerAyah),
         });
+      }}
+      onMarkStop={() => {
+        if (!drawerAyah) return;
+        const route = `/tadabbur/quran/${drawerAyah.surah}`;
+        const surahLabel = pack?.name_en || `Surah ${drawerAyah.surah}`;
+        const { marked, next } = toggleExplicitStopAnchor(loadReadingProgressState(), {
+          surahId: drawerAyah.surah,
+          surahName: surahLabel,
+          ayahId: drawerAyah.ayah,
+          ayahNumber: drawerAyah.ayah,
+          pageNumber: activeMushafPage,
+        });
+        saveReadingProgressState(next);
+        if (marked) {
+          setReadingMark(
+            `${surahLabel} ${drawerAyah.surah}:${drawerAyah.ayah}`,
+            'Stopped here',
+            route
+          );
+          saveUnifiedReadingPosition({
+            module: 'quran',
+            title: surahLabel,
+            subtitle: `Ayah ${drawerAyah.ayah}`,
+            route: `${route}/${drawerAyah.ayah}`,
+            pageNumber: activeMushafPage,
+            itemId: drawerAyah.key,
+          });
+        } else {
+          clearReadingMark(route);
+        }
+        setDrawerAyah({ ...drawerAyah });
+      }}
+      onToggleHighlight={() => {
+        if (!drawerAyah) return;
+        const route = `/tadabbur/quran/${drawerAyah.surah}`;
+        const text = selectedWordToken ? selectedWordToken.text_uthmani : drawerAyah.text_uthmani;
+        const hlId = makeHighlightId(route, text);
+        const res = toggleHighlight(text, route);
+        if (!res.highlighted) {
+          unwrapHighlightFromDom(hlId);
+        }
+        setDrawerAyah({ ...drawerAyah });
       }}
       onShare={() => {
         if (!drawerAyah) return;

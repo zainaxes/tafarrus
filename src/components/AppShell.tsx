@@ -236,6 +236,7 @@ import { bindNativeOAuthListeners } from '../platform/authAdapter';
 import { isCapacitorNative, isTauriDesktop } from '../platform/detect';
 import { LawaihMediaBridge } from '../platform/mediaAdapter';
 import { startWidgetSyncCoordinator } from '../platform/widgetSyncCoordinator';
+import { UniversalSelectionActionBar } from '../modules/tadabbur/progress/UniversalSelectionActionBar';
 import {
   initPlatformUpdater,
   PendingUpdateState,
@@ -3474,6 +3475,7 @@ const AppShellInner: React.FC = () => {
         ) : null}
 
         <SocialErrorToast />
+        <UniversalSelectionActionBar activePath={router.path} />
       </div>
     );
   }
@@ -3560,6 +3562,7 @@ const AppShellInner: React.FC = () => {
       </React.Suspense>
 
       <SocialErrorToast />
+      <UniversalSelectionActionBar activePath={router.path} />
     </SafeAreaView>
   );
 };
