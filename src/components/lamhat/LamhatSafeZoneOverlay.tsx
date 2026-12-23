@@ -537,22 +537,29 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               onClick={() => onToggleFollow(clip)}
               aria-pressed={isFollowing}
               style={{
-                height: 26,
-                padding: '0 10px',
-                borderRadius: 6,
-                border: `1px solid ${borderCol}`,
-                backgroundColor: 'transparent',
+                height: 28,
+                padding: '0 14px',
+                borderRadius: 9999,
+                border: 'none',
+                backgroundColor: external
+                  ? isFollowing
+                    ? LAWAIH_TOKENS.bgElevated
+                    : LAWAIH_TOKENS.accentPrimary
+                  : isFollowing
+                  ? 'rgba(255, 255, 255, 0.22)'
+                  : 'rgba(28, 29, 32, 0.88)',
                 color: external
                   ? isFollowing
-                    ? LAWAIH_TOKENS.textSecondary
-                    : LAWAIH_TOKENS.textPrimary
+                    ? LAWAIH_TOKENS.textPrimary
+                    : LAWAIH_TOKENS.accentOnPrimary
                   : '#FFFFFF',
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
-                textShadow: external ? 'none' : '0 1px 4px rgba(0, 0, 0, 0.65)',
+                textShadow: 'none',
+                transition: 'background-color 140ms ease, opacity 140ms ease',
               }}
             >
               {isFollowing ? 'Following' : 'Follow'}
@@ -827,7 +834,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
           userSelect: 'none',
         }}
       >
-        {/* Wide Desktop: Left External Creator Meta + Verified Tick + Follow + Title */}
+        {/* Wide Desktop: Left External Creator Meta tucked tightly against the left edge of the video card */}
         {useExternalChrome ? (
           <div
             className="clips-desktop-side-meta"
@@ -839,7 +846,18 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               pointerEvents: cleanView ? 'none' : 'auto',
             }}
           >
-            {renderCreatorMeta(true)}
+            <div
+              style={{
+                width: 'fit-content',
+                maxWidth: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: 8,
+              }}
+            >
+              {renderCreatorMeta(true)}
+            </div>
           </div>
         ) : null}
 

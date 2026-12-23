@@ -94,7 +94,7 @@ body.clips-active-lock::-webkit-scrollbar {
 .clips-desktop-side-meta {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: flex-end;
   gap: 8px;
   min-width: 210px;
