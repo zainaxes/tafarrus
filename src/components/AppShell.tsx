@@ -2505,11 +2505,11 @@ const AppShellInner: React.FC = () => {
               left: 0,
               right: 0,
               bottom: 0,
-              height: 'calc(76px + var(--sab))',
-              paddingTop: 14,
+              height: 'calc(82px + var(--sab))',
+              paddingTop: 12,
               paddingBottom: 'var(--sab)',
-              paddingLeft: 'max(10px, env(safe-area-inset-left))',
-              paddingRight: 'max(10px, env(safe-area-inset-right))',
+              paddingLeft: 'max(8px, env(safe-area-inset-left))',
+              paddingRight: 'max(8px, env(safe-area-inset-right))',
               borderTop: 'none',
               boxShadow: 'none',
               display: 'grid',
@@ -2524,6 +2524,7 @@ const AppShellInner: React.FC = () => {
                 {
                   key: 'home',
                   label: 'Home',
+                  shortLabel: 'Home',
                   path: webPlayerHome,
                   icon: 'home' as SolarIconName,
                   isCenter: false,
@@ -2531,6 +2532,7 @@ const AppShellInner: React.FC = () => {
                 {
                   key: 'tadabbur',
                   label: 'Tadabbur',
+                  shortLabel: 'Tadabbur',
                   path: '/tadabbur',
                   icon: 'book' as SolarIconName,
                   isCenter: false,
@@ -2538,6 +2540,7 @@ const AppShellInner: React.FC = () => {
                 {
                   key: 'lamhat',
                   label: 'Clips',
+                  shortLabel: 'Clips',
                   path: '/clips',
                   icon: 'play-circle' as SolarIconName,
                   isCenter: true,
@@ -2545,6 +2548,7 @@ const AppShellInner: React.FC = () => {
                 {
                   key: 'explore',
                   label: 'Explore',
+                  shortLabel: 'Explore',
                   path: '/explore',
                   icon: 'compass' as SolarIconName,
                   isCenter: false,
@@ -2552,6 +2556,7 @@ const AppShellInner: React.FC = () => {
                 {
                   key: 'social',
                   label: 'Social Corner',
+                  shortLabel: 'Social',
                   path: '/social-corner',
                   icon: 'gallery' as SolarIconName,
                   isCenter: false,
@@ -2559,13 +2564,12 @@ const AppShellInner: React.FC = () => {
               ] as const
             ).map((tab) => {
               const active = mobileTabActive(tab.key);
-              const iconSize = tab.isCenter ? 36 : 28;
+              const iconSize = tab.isCenter ? 38 : 30;
               return (
                 <button
                   key={tab.key}
                   type="button"
                   aria-label={shellLabel(shellLanguage, tab.label)}
-                  title={shellLabel(shellLanguage, tab.label)}
                   aria-current={active ? 'page' : undefined}
                   className="taffarus-nav-icon-btn"
                   onMouseEnter={() => {
@@ -2576,15 +2580,17 @@ const AppShellInner: React.FC = () => {
                   }}
                   onClick={() => router.navigate(tab.path)}
                   style={{
-                    height: 60,
+                    height: 62,
                     width: '100%',
                     minWidth: 0,
-                    padding: 0,
+                    padding: '4px 0',
                     background: 'transparent',
                     border: 'none',
                     display: 'flex',
+                    flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    gap: 3,
                     cursor: 'pointer',
                     pointerEvents: 'auto',
                     opacity: 1,
@@ -2596,6 +2602,18 @@ const AppShellInner: React.FC = () => {
                     size={iconSize}
                     color="currentColor"
                   />
+                  <span
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: active ? 600 : 500,
+                      lineHeight: 1.1,
+                      letterSpacing: '0.01em',
+                      whiteSpace: 'nowrap',
+                      opacity: active ? 1 : 0.82,
+                    }}
+                  >
+                    {shellLabel(shellLanguage, tab.shortLabel)}
+                  </span>
                 </button>
               );
             })}

@@ -268,10 +268,17 @@ ${renderPaletteVars('light')}
       height: 44px;
       flex: none;
       padding: 0;
-      color: var(--taffarus-text-primary);
+      color: var(--taffarus-text-primary, #121212);
       background: transparent;
       border: 0;
       border-radius: 50%;
+      cursor: pointer;
+    }
+    :root[data-theme="light"] .taffarus-theme-toggle {
+      color: #121212;
+    }
+    :root[data-theme="dark"] .taffarus-theme-toggle {
+      color: #FFFFFF;
     }
     .taffarus-theme-toggle:focus-visible {
       outline: 2px solid currentColor;
@@ -573,39 +580,39 @@ ${renderPaletteVars('light')}
     .taffarus-mobile-bottom-nav {
       background: linear-gradient(
         to top,
-        rgba(245, 245, 245, 0.98) 0%,
-        rgba(245, 245, 245, 0.88) 54%,
-        rgba(245, 245, 245, 0) 100%
+        rgba(248, 248, 248, 0.99) 0%,
+        rgba(248, 248, 248, 0.92) 58%,
+        rgba(248, 248, 248, 0) 100%
       );
-      color: #000000;
+      color: #121212;
     }
     .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn {
-      color: #1A1A1A;
-      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.7));
+      color: #262626;
+      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.75));
     }
     .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn[aria-current="page"] {
       color: #000000;
-      transform: scale(1.06);
+      transform: scale(1.04);
     }
     :root[data-theme="dark"] .taffarus-mobile-bottom-nav,
     .taffarus-mobile-bottom-nav[data-on-media="true"] {
       background: linear-gradient(
         to top,
         rgba(0, 0, 0, 0.96) 0%,
-        rgba(0, 0, 0, 0.74) 56%,
+        rgba(0, 0, 0, 0.78) 60%,
         rgba(0, 0, 0, 0) 100%
       );
       color: #FFFFFF;
     }
     :root[data-theme="dark"] .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn,
     .taffarus-mobile-bottom-nav[data-on-media="true"] .taffarus-nav-icon-btn {
-      color: rgba(255, 255, 255, 0.9);
-      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.82));
+      color: rgba(255, 255, 255, 0.88);
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.88));
     }
     :root[data-theme="dark"] .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn[aria-current="page"],
     .taffarus-mobile-bottom-nav[data-on-media="true"] .taffarus-nav-icon-btn[aria-current="page"] {
       color: #FFFFFF;
-      transform: scale(1.06);
+      transform: scale(1.04);
     }
     .taffarus-shimmer,
     .encore-skeleton {
