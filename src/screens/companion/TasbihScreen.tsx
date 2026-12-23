@@ -49,11 +49,13 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
     dailyTotal: 0,
     dailyDate: new Date().toISOString().slice(0, 10),
     countsByZikr: {},
+    lifetimeByZikr: {},
     customAzkar: [],
   });
   const [customInput, setCustomInput] = useState('');
   const [customArabic, setCustomArabic] = useState('');
   const [showCustom, setShowCustom] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [quietMode, setQuietMode] = useState(false);
   const lastTapMsRef = useRef<number>(0);
@@ -115,12 +117,17 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
         ...(prev.countsByZikr || {}),
         [prev.zikr]: prev.count,
       };
+      const nextLifetime: Record<string, number> = {
+        ...(prev.lifetimeByZikr || {}),
+        [label]: Math.max(prev.lifetimeByZikr?.[label] ?? 0, nextMap[label] ?? 0),
+      };
       const restoredCount = typeof nextMap[label] === 'number' ? nextMap[label] : 0;
       const next: TasbihState = {
         ...prev,
         zikr: label,
         count: restoredCount,
         countsByZikr: nextMap,
+        lifetimeByZikr: nextLifetime,
         customAzkar: nextCustom,
       };
       saveTasbihState(next).catch(() => {});
@@ -136,6 +143,10 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
       const nextCustom = (prev.customAzkar || []).filter((c) => c.label !== labelToRemove);
       const nextMap: Record<string, number> = { ...(prev.countsByZikr || {}) };
       delete nextMap[labelToRemove];
+      const nextLifetime: Record<string, number> = { ...(prev.lifetimeByZikr || {}) };
+      if ((nextLifetime[labelToRemove] ?? 0) <= 0) {
+        delete nextLifetime[labelToRemove];
+      }
       const nextZikr = prev.zikr === labelToRemove ? 'Durood-e-Khizri' : prev.zikr;
       const nextCount = nextZikr === prev.zikr ? prev.count : (nextMap[nextZikr] ?? 0);
       const next: TasbihState = {
@@ -143,6 +154,7 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
         zikr: nextZikr,
         count: nextCount,
         countsByZikr: nextMap,
+        lifetimeByZikr: nextLifetime,
         customAzkar: nextCustom,
       };
       saveTasbihState(next).catch(() => {});
@@ -171,12 +183,18 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
         ...(prev.countsByZikr || {}),
         [prev.zikr]: nextCount,
       };
+      const prevLifetime = Math.max(prev.lifetimeByZikr?.[prev.zikr] ?? 0, prev.count);
+      const nextLifetime: Record<string, number> = {
+        ...(prev.lifetimeByZikr || {}),
+        [prev.zikr]: prevLifetime + 1,
+      };
       const next: TasbihState = {
         ...prev,
         count: nextCount,
         dailyTotal: prev.dailyTotal + 1,
         dailyDate: new Date().toISOString().slice(0, 10),
         countsByZikr: nextMap,
+        lifetimeByZikr: nextLifetime,
       };
       saveTasbihState(next).catch(() => {});
       return next;
@@ -185,10 +203,13 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
 
   const handleTapRef = useRef(handleTap);
   handleTapRef.current = handleTap;
+  const showHistoryRef = useRef(showHistory);
+  showHistoryRef.current = showHistory;
 
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (showHistoryRef.current) return;
       if (e.code !== 'Space' && e.key !== ' ') return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName?.toUpperCase() || '';
@@ -209,6 +230,46 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
   }, []);
 
   const activeItem = allAzkar.find((p) => p.label === state.zikr);
+
+  const historyRows = useMemo(() => {
+    const lifetimeMap = state.lifetimeByZikr || {};
+    const countsMap = state.countsByZikr || {};
+    const customSet = new Set((state.customAzkar || []).map((c) => c.label));
+    const presetSet = new Set(PRESET_AZKAR.map((p) => p.label));
+    const seen = new Set<string>();
+    const rows: Array<{ label: string; total: number; isCustom: boolean; selectable: boolean }> = [];
+
+    const pushRow = (label: string, isCustom: boolean, selectable: boolean) => {
+      if (!label || seen.has(label)) return;
+      seen.add(label);
+      const total = Math.max(
+        lifetimeMap[label] ?? 0,
+        countsMap[label] ?? 0,
+        label === state.zikr ? state.count : 0
+      );
+      rows.push({ label, total, isCustom, selectable });
+    };
+
+    for (const p of PRESET_AZKAR) pushRow(p.label, false, true);
+    for (const c of state.customAzkar || []) pushRow(c.label, true, true);
+    for (const key of Object.keys(lifetimeMap)) {
+      pushRow(key, customSet.has(key) || !presetSet.has(key), presetSet.has(key) || customSet.has(key));
+    }
+    for (const key of Object.keys(countsMap)) {
+      pushRow(key, customSet.has(key) || !presetSet.has(key), presetSet.has(key) || customSet.has(key));
+    }
+
+    rows.sort((a, b) => {
+      if (b.total !== a.total) return b.total - a.total;
+      return a.label.localeCompare(b.label);
+    });
+    return rows;
+  }, [state.lifetimeByZikr, state.countsByZikr, state.customAzkar, state.zikr, state.count]);
+
+  const lifetimeGrandTotal = useMemo(
+    () => historyRows.reduce((sum, row) => sum + row.total, 0),
+    [historyRows]
+  );
 
   const handleReset = () => {
     if (!confirmReset) {
@@ -241,36 +302,106 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
             <SolarIcon name="arrow-left" weight="LineDuotone" size={20} color={ENCORE.textPrimary} />
           </TouchableOpacity>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.headerTitle}>Tasbih</Text>
-            <Text style={styles.headerSub}>Today: {state.dailyTotal}</Text>
+            <Text style={styles.headerTitle}>{showHistory ? 'History' : 'Tasbih'}</Text>
+            <Text style={styles.headerSub}>
+              {showHistory
+                ? `${lifetimeGrandTotal.toLocaleString()} lifetime`
+                : `Today: ${state.dailyTotal} · Lifetime: ${lifetimeGrandTotal.toLocaleString()}`}
+            </Text>
           </View>
           <TouchableOpacity
             style={styles.textAction}
-            onPress={() => setQuietMode((q) => !q)}
+            onPress={() => {
+              setConfirmReset(false);
+              setShowHistory((v) => !v);
+            }}
             accessibilityRole="button"
-            accessibilityLabel={quietMode ? 'Disable quiet mode' : 'Enable quiet mode'}
+            accessibilityLabel={showHistory ? 'Show counter' : 'Show history'}
           >
-            <Text style={styles.textActionLabel}>{quietMode ? 'Quiet' : 'Haptics'}</Text>
-          </TouchableOpacity>
-          {confirmReset ? (
-            <TouchableOpacity
-              style={styles.textAction}
-              onPress={() => setConfirmReset(false)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.textActionLabel}>Cancel</Text>
-            </TouchableOpacity>
-          ) : null}
-          <TouchableOpacity
-            style={styles.textAction}
-            onPress={handleReset}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.textActionLabel, confirmReset && styles.textActionStrong]}>
-              {confirmReset ? 'Confirm Reset' : 'Reset'}
+            <Text style={[styles.textActionLabel, showHistory && styles.textActionStrong]}>
+              {showHistory ? 'Counter' : 'History'}
             </Text>
           </TouchableOpacity>
+          {!showHistory ? (
+            <>
+              <TouchableOpacity
+                style={styles.textAction}
+                onPress={() => setQuietMode((q) => !q)}
+                accessibilityRole="button"
+                accessibilityLabel={quietMode ? 'Disable quiet mode' : 'Enable quiet mode'}
+              >
+                <Text style={styles.textActionLabel}>{quietMode ? 'Quiet' : 'Haptics'}</Text>
+              </TouchableOpacity>
+              {confirmReset ? (
+                <TouchableOpacity
+                  style={styles.textAction}
+                  onPress={() => setConfirmReset(false)}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.textActionLabel}>Cancel</Text>
+                </TouchableOpacity>
+              ) : null}
+              <TouchableOpacity
+                style={styles.textAction}
+                onPress={handleReset}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.textActionLabel, confirmReset && styles.textActionStrong]}>
+                  {confirmReset ? 'Confirm Reset' : 'Reset'}
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : null}
         </View>
+
+        {showHistory ? (
+          <ScrollView
+            style={styles.historyScroll}
+            contentContainerStyle={styles.historyContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.historyHero}>
+              <Text style={styles.historyHeroLabel}>Lifetime total</Text>
+              <Text style={styles.historyHeroNumber}>
+                {lifetimeGrandTotal.toLocaleString()}
+              </Text>
+            </View>
+
+            <View style={styles.historyList}>
+              {historyRows.map((row) => (
+                <TouchableOpacity
+                  key={row.label}
+                  style={styles.historyRow}
+                  disabled={!row.selectable}
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    if (!row.selectable) return;
+                    handleSelectZikr(row.label);
+                    setShowHistory(false);
+                  }}
+                >
+                  <View style={styles.historyRowLeft}>
+                    <Text style={styles.historyRowTitle} numberOfLines={1}>
+                      {row.label}
+                    </Text>
+                    {row.isCustom ? (
+                      <Text style={styles.historyRowTag}>Custom</Text>
+                    ) : null}
+                  </View>
+                  <Text
+                    style={[
+                      styles.historyRowCount,
+                      row.total === 0 && styles.historyRowCountMuted,
+                    ]}
+                  >
+                    {row.total.toLocaleString()}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </ScrollView>
+        ) : (
+          <>
 
         {/* Open Hairline-Underlined Dhikr Selector Strip */}
         <View style={styles.zikrStripWrap}>
@@ -435,6 +566,8 @@ export const TasbihScreen: React.FC<TasbihScreenProps> = ({ onBack }) => {
             })}
           </View>
         </View>
+          </>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -671,6 +804,71 @@ const styles = StyleSheet.create({
   targetChipTextActive: {
     color: ENCORE.textHeading,
     fontWeight: '700',
+  },
+  historyScroll: {
+    flex: 1,
+    width: '100%',
+  },
+  historyContent: {
+    paddingHorizontal: 20,
+    paddingTop: 32,
+    paddingBottom: 48,
+    gap: 32,
+  },
+  historyHero: {
+    gap: 4,
+  },
+  historyHeroLabel: {
+    color: ENCORE.textSubdued,
+    fontSize: 11.5,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  historyHeroNumber: {
+    color: ENCORE.textHeading,
+    fontSize: 48,
+    fontWeight: '700',
+    letterSpacing: -1.5,
+    ...TABULAR_NUMS_STYLE,
+  },
+  historyList: {
+    gap: 16,
+  },
+  historyRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 16,
+    paddingVertical: 4,
+  },
+  historyRowLeft: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 8,
+  },
+  historyRowTitle: {
+    color: ENCORE.textPrimary,
+    fontSize: 15,
+    fontWeight: '500',
+    flexShrink: 1,
+  },
+  historyRowTag: {
+    color: ENCORE.textSubdued,
+    fontSize: 11.5,
+    fontWeight: '400',
+  },
+  historyRowCount: {
+    color: ENCORE.textHeading,
+    fontSize: 15,
+    fontWeight: '600',
+    ...TABULAR_NUMS_STYLE,
+  },
+  historyRowCountMuted: {
+    color: ENCORE.textSubdued,
+    fontWeight: '400',
   },
 });
 

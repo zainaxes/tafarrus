@@ -485,7 +485,7 @@ export const DaroodPillAndPanel: React.FC<DaroodPillAndPanelProps> = ({
           flexShrink: 0,
         }}
       >
-        <SolarIcon name="sparkles" weight="LineDuotone" size={14} color="currentColor" />
+        <SolarIcon name="globe" weight="LineDuotone" size={14} color="currentColor" />
         <span>{`${formatCompactDarood(snap.globalTotal)} / 1B`}</span>
       </button>
 

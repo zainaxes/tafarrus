@@ -135,6 +135,7 @@ export async function getTasbihState(): Promise<TasbihState> {
     dailyTotal: 0,
     dailyDate: today,
     countsByZikr: {},
+    lifetimeByZikr: {},
     customAzkar: [],
   });
   const migratedZikr =
@@ -149,6 +150,21 @@ export async function getTasbihState(): Promise<TasbihState> {
   if (rawCounts[migratedZikr] == null) {
     rawCounts[migratedZikr] = activeCount;
   }
+  const rawLifetime: Record<string, number> = {};
+  if (saved.lifetimeByZikr && typeof saved.lifetimeByZikr === 'object') {
+    for (const [k, v] of Object.entries(saved.lifetimeByZikr)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v >= 0) {
+        const key = k === 'Durood-e-Ibrahim' ? 'Durood-e-Khizri' : k;
+        rawLifetime[key] = Math.max(rawLifetime[key] ?? 0, Math.floor(v));
+      }
+    }
+  }
+  for (const [k, v] of Object.entries(rawCounts)) {
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+      const key = k === 'Durood-e-Ibrahim' ? 'Durood-e-Khizri' : k;
+      rawLifetime[key] = Math.max(rawLifetime[key] ?? 0, Math.floor(v));
+    }
+  }
   const customAzkar = Array.isArray(saved.customAzkar)
     ? saved.customAzkar.filter((c) => c && typeof c.label === 'string' && c.label.trim().length > 0)
     : [];
@@ -157,6 +173,7 @@ export async function getTasbihState(): Promise<TasbihState> {
     zikr: migratedZikr,
     count: rawCounts[migratedZikr] ?? activeCount,
     countsByZikr: rawCounts,
+    lifetimeByZikr: rawLifetime,
     customAzkar,
     dailyTotal: saved.dailyDate === today ? saved.dailyTotal : 0,
     dailyDate: today,

@@ -306,6 +306,8 @@ export interface TasbihState {
   dailyDate: string;
   /** Persisted count per dhikr label so switching never resets previous progress. */
   countsByZikr?: Record<string, number>;
+  /** Lifetime cumulative count per dhikr label (never reset by session reset or custom removal). */
+  lifetimeByZikr?: Record<string, number>;
   /** User-added custom tasbih/wazifa items saved permanently. */
   customAzkar?: CustomTasbihItem[];
 }
