@@ -269,7 +269,11 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [canScrollHoriz, setCanScrollHoriz] = useState(false);
 
-  const visibleRowCount = Math.max(1, Math.min(4, tracks.length));
+  const colCount = width >= 1024 ? 3 : width >= 640 ? 2 : 1;
+  const visibleRowCount =
+    tracks.length >= colCount * 4
+      ? 4
+      : Math.max(1, Math.min(4, Math.ceil(tracks.length / colCount)));
   const uiDir = getUiTextDir();
   const uiAlign = getUiTextAlign();
 
@@ -476,16 +480,25 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
           data-testid="compact-track-grid-rows"
           onScroll={updateScrollOverflow}
           className="encore-no-scrollbar"
-          style={{
-            display: 'grid',
-            gridAutoFlow: 'column',
-            gridTemplateRows: `repeat(${visibleRowCount}, 64px)`,
-            gridAutoColumns: columnWidth,
-            gap: '8px 16px',
-            overflowX: 'auto',
-            scrollSnapType: 'x mandatory',
-            paddingBottom: 2,
-          }}
+          style={
+            tracks.length >= colCount * 4
+              ? {
+                  display: 'grid',
+                  gridAutoFlow: 'column',
+                  gridTemplateRows: `repeat(${visibleRowCount}, 64px)`,
+                  gridAutoColumns: columnWidth,
+                  gap: '8px 16px',
+                  overflowX: 'auto',
+                  scrollSnapType: 'x mandatory',
+                  paddingBottom: 2,
+                }
+              : {
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))`,
+                  gap: '8px 16px',
+                  paddingBottom: 2,
+                }
+          }
         >
           {tracks.map((track, idx) => (
             <TrackedCompactRow
