@@ -66,6 +66,7 @@ import {
 import { ClipSlide } from './lamhat/LamhatSafeZoneOverlay';
 import { LamhatOverlaySheets } from './lamhat/LamhatSheets';
 import { SlidingIndicator, TAFFARUS_MOTION, type IndicatorLayout } from '../motion';
+import { ThemeToggle } from './encore/ThemeToggle';
 
 export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   seedTrackId,
@@ -2114,36 +2115,257 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             }
       }
     >
-      {/* Ultra-Minimal Header: Following | For You + Discrete Filter Trigger (sits above frame on desktop, overlaid on mobile) */}
-      <header
-        data-clips-header="1"
-        style={{
-          position: isDesktop ? 'relative' : 'absolute',
-          flexShrink: 0,
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: Z_LOCAL.CHROME,
-          paddingTop: isDesktop ? 10 : 'max(14px, env(safe-area-inset-top, 0px))',
-          paddingLeft: isDesktop ? 20 : 'max(16px, env(safe-area-inset-left, 0px))',
-          paddingRight: isDesktop ? 20 : 'max(16px, env(safe-area-inset-right, 0px))',
-          paddingBottom: isDesktop ? 8 : 10,
-          display: 'grid',
-          gridTemplateColumns: '1fr auto 1fr',
-          alignItems: 'center',
-          background: 'transparent',
-          pointerEvents: 'none',
-          opacity: cleanView ? 0 : 1,
-          transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
-          {!isDesktop && onClose ? (
+      {/* Floating Light/Dark Mode Switch Only on Desktop (no top bar on /clips) */}
+      {isDesktop ? (
+        <div
+          data-clips-theme-switch="1"
+          style={{
+            position: 'absolute',
+            top: 14,
+            right: 16,
+            zIndex: Z_LOCAL.CHROME_TOP,
+            opacity: cleanView ? 0 : 1,
+            pointerEvents: cleanView ? 'none' : 'auto',
+            transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
+          }}
+        >
+          <ThemeToggle />
+        </div>
+      ) : null}
+
+      {/* Following | For You Overlay — Pinned INSIDE the top center of the video frame on BOTH desktop & mobile */}
+      {isDesktop ? (
+        <div
+          data-clips-header="1"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: Z_LOCAL.CHROME,
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            gap: isWideDesktop ? 18 : 0,
+            paddingInline: isWideDesktop ? 24 : 0,
+            paddingTop: 12,
+            paddingBottom: 12,
+            boxSizing: 'border-box',
+            pointerEvents: 'none',
+            opacity: cleanView ? 0 : 1,
+            transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
+          }}
+        >
+          {isWideDesktop ? <div className="clips-desktop-side-meta" aria-hidden="true" /> : null}
+          <div
+            style={{
+              aspectRatio: '9 / 16',
+              maxHeight: '100%',
+              height: '100%',
+              width: 'auto',
+              maxWidth: isWideDesktop ? 'min(520px, calc(100% - 140px))' : 'calc(100% - 32px)',
+              borderRadius: 14,
+              overflow: 'hidden',
+              position: 'relative',
+              flexShrink: 0,
+              pointerEvents: 'none',
+            }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                paddingTop: 14,
+                paddingBottom: 24,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background:
+                  'linear-gradient(to bottom, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0.16) 60%, transparent 100%)',
+                pointerEvents: 'none',
+              }}
+            >
+              <nav
+                ref={tabNavRef}
+                aria-label="Clips feed switcher"
+                style={{
+                  position: 'relative',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 22,
+                  pointerEvents: cleanView ? 'none' : 'auto',
+                }}
+              >
+                {(
+                  [
+                    { id: 'following' as ClipFeedTab, label: 'Following' },
+                    { id: 'for_you' as ClipFeedTab, label: 'For You' },
+                  ] as const
+                ).map((t, idx) => {
+                  const active = feedTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      ref={(el) => {
+                        tabBtnRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      aria-pressed={active}
+                      data-clips-tab={t.id}
+                      onClick={() => setFeedTab(t.id)}
+                      style={{
+                        position: 'relative',
+                        height: 30,
+                        padding: '0 2px',
+                        border: 'none',
+                        borderRadius: 0,
+                        background: 'transparent',
+                        color: '#FFFFFF',
+                        opacity: active ? 1 : 0.68,
+                        fontSize: 15,
+                        fontWeight: active ? 600 : 500,
+                        textShadow: '0 1px 6px rgba(0, 0, 0, 0.72)',
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                        transition: `opacity ${TAFFARUS_MOTION.duration.micro}ms ${TAFFARUS_MOTION.css.tactile}`,
+                      }}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
+                <SlidingIndicator
+                  activeIndex={feedTab === 'following' ? 0 : 1}
+                  layouts={tabLayouts}
+                  variant="underline"
+                  color="#FFFFFF"
+                  style={{ bottom: 2 }}
+                />
+              </nav>
+            </div>
+          </div>
+          {isWideDesktop ? (
+            <>
+              <div className="clips-desktop-action-rail" aria-hidden="true" />
+              <div className="clips-desktop-side-meta-spacer" aria-hidden="true" />
+            </>
+          ) : null}
+        </div>
+      ) : (
+        <header
+          data-clips-header="1"
+          style={{
+            position: 'absolute',
+            flexShrink: 0,
+            top: 0,
+            left: 0,
+            right: 0,
+            zIndex: Z_LOCAL.CHROME,
+            paddingTop: 'max(14px, env(safe-area-inset-top, 0px))',
+            paddingLeft: 'max(16px, env(safe-area-inset-left, 0px))',
+            paddingRight: 'max(16px, env(safe-area-inset-right, 0px))',
+            paddingBottom: 10,
+            display: 'grid',
+            gridTemplateColumns: '1fr auto 1fr',
+            alignItems: 'center',
+            background: 'transparent',
+            pointerEvents: 'none',
+            opacity: cleanView ? 0 : 1,
+            transition: 'opacity 180ms cubic-bezier(0.2, 0, 0, 1)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
+            {onClose ? (
+              <button
+                type="button"
+                aria-label="Close Clips"
+                onClick={onClose}
+                style={{
+                  width: 36,
+                  height: 36,
+                  border: 'none',
+                  background: 'transparent',
+                  color: '#E5E5E7',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  pointerEvents: cleanView ? 'none' : 'auto',
+                  filter: 'drop-shadow(0 1px 4px rgba(0, 0, 0, 0.72))',
+                }}
+              >
+                <Ionicons name="arrow-back" size={20} color="#E5E5E7" aria-hidden={true} />
+              </button>
+            ) : null}
+          </div>
+
+          <nav
+            ref={tabNavRef}
+            aria-label="Clips feed switcher"
+            style={{
+              position: 'relative',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 20,
+              pointerEvents: cleanView ? 'none' : 'auto',
+            }}
+          >
+            {(
+              [
+                { id: 'following' as ClipFeedTab, label: 'Following' },
+                { id: 'for_you' as ClipFeedTab, label: 'For You' },
+              ] as const
+            ).map((t, idx) => {
+              const active = feedTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  ref={(el) => {
+                    tabBtnRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  aria-pressed={active}
+                  data-clips-tab={t.id}
+                  onClick={() => setFeedTab(t.id)}
+                  style={{
+                    position: 'relative',
+                    height: 32,
+                    padding: '0 2px',
+                    border: 'none',
+                    borderRadius: 0,
+                    background: 'transparent',
+                    color: '#FFFFFF',
+                    opacity: active ? 1 : 0.65,
+                    fontSize: 15,
+                    fontWeight: active ? 600 : 500,
+                    textShadow: '0 1px 4px rgba(0, 0, 0, 0.65)',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: `opacity ${TAFFARUS_MOTION.duration.micro}ms ${TAFFARUS_MOTION.css.tactile}`,
+                  }}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+            <SlidingIndicator
+              activeIndex={feedTab === 'following' ? 0 : 1}
+              layouts={tabLayouts}
+              variant="underline"
+              color="#FFFFFF"
+              style={{ bottom: 2 }}
+            />
+          </nav>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
             <button
               type="button"
-              aria-label="Close Clips"
-              onClick={onClose}
+              aria-label="Filter clips"
+              aria-expanded={filterSheetOpen}
+              data-clips-filter-btn="1"
+              onClick={() => setFilterSheetOpen((open) => !open)}
               style={{
+                position: 'relative',
                 width: 36,
                 height: 36,
                 border: 'none',
@@ -2157,115 +2379,31 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 filter: 'drop-shadow(0 1px 4px rgba(0, 0, 0, 0.72))',
               }}
             >
-              <Ionicons name="arrow-back" size={20} color="#E5E5E7" aria-hidden={true} />
-            </button>
-          ) : null}
-        </div>
-
-        <nav
-          ref={tabNavRef}
-          aria-label="Clips feed switcher"
-          style={{
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 20,
-            pointerEvents: cleanView ? 'none' : 'auto',
-          }}
-        >
-          {(
-            [
-              { id: 'following' as ClipFeedTab, label: 'Following' },
-              { id: 'for_you' as ClipFeedTab, label: 'For You' },
-            ] as const
-          ).map((t, idx) => {
-            const active = feedTab === t.id;
-            return (
-              <button
-                key={t.id}
-                ref={(el) => {
-                  tabBtnRefs.current[idx] = el;
-                }}
-                type="button"
-                aria-pressed={active}
-                data-clips-tab={t.id}
-                onClick={() => setFeedTab(t.id)}
-                style={{
-                  position: 'relative',
-                  height: 32,
-                  padding: '0 2px',
-                  border: 'none',
-                  borderRadius: 0,
-                  background: 'transparent',
-                  color: isDesktop ? LAWAIH_TOKENS.textPrimary : '#FFFFFF',
-                  opacity: active ? 1 : 0.6,
-                  fontSize: 15,
-                  fontWeight: active ? 600 : 500,
-                  textShadow: isDesktop ? 'none' : '0 1px 4px rgba(0, 0, 0, 0.65)',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  transition: `opacity ${TAFFARUS_MOTION.duration.micro}ms ${TAFFARUS_MOTION.css.tactile}`,
-                }}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-          <SlidingIndicator
-            activeIndex={feedTab === 'following' ? 0 : 1}
-            layouts={tabLayouts}
-            variant="underline"
-            color={ENCORE.accentPrimary}
-            style={{ bottom: 2 }}
-          />
-        </nav>
-
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-          <button
-            type="button"
-            aria-label="Filter clips"
-            aria-expanded={filterSheetOpen}
-            data-clips-filter-btn="1"
-            onClick={() => setFilterSheetOpen((open) => !open)}
-            style={{
-              position: 'relative',
-              width: 36,
-              height: 36,
-              border: 'none',
-              background: 'transparent',
-              color: isDesktop ? LAWAIH_TOKENS.textPrimary : '#E5E5E7',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              pointerEvents: cleanView ? 'none' : 'auto',
-              filter: isDesktop ? 'none' : 'drop-shadow(0 1px 4px rgba(0, 0, 0, 0.72))',
-            }}
-          >
-            <Ionicons
-              name="options-outline"
-              size={20}
-              color={isDesktop ? LAWAIH_TOKENS.textPrimary : '#E5E5E7'}
-              aria-hidden={true}
-            />
-            {topicFilter ? (
-              <span
-                aria-hidden="true"
-                data-clips-filter-dot="1"
-                style={{
-                  position: 'absolute',
-                  top: 6,
-                  right: 6,
-                  width: 6,
-                  height: 6,
-                  borderRadius: 9999,
-                  backgroundColor: 'var(--taffarus-accent-primary, #FFFFFF)',
-                }}
+              <Ionicons
+                name="options-outline"
+                size={20}
+                color="#E5E5E7"
+                aria-hidden={true}
               />
-            ) : null}
-          </button>
-        </div>
-      </header>
+              {topicFilter ? (
+                <span
+                  aria-hidden="true"
+                  data-clips-filter-dot="1"
+                  style={{
+                    position: 'absolute',
+                    top: 6,
+                    right: 6,
+                    width: 6,
+                    height: 6,
+                    borderRadius: 9999,
+                    backgroundColor: 'var(--taffarus-accent-primary, #FFFFFF)',
+                  }}
+                />
+              ) : null}
+            </button>
+          </div>
+        </header>
+      )}
 
       {/* Desktop Arrow Step Buttons (anchored cleanly to right edge inside Clips pane) */}
       {isDesktop && clips.length > 1 && !cleanView ? (
@@ -2291,7 +2429,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               height: 40,
               borderRadius: 9999,
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              border: 'none',
               color: LAWAIH_TOKENS.textPrimary,
               opacity: activeIndex === 0 ? 0.35 : 0.94,
               cursor: activeIndex === 0 ? 'not-allowed' : 'pointer',
@@ -2312,7 +2450,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               height: 40,
               borderRadius: 9999,
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              border: 'none',
               color: LAWAIH_TOKENS.textPrimary,
               opacity: activeIndex >= clips.length - 1 ? 0.35 : 0.94,
               cursor: activeIndex >= clips.length - 1 ? 'not-allowed' : 'pointer',
@@ -2347,11 +2485,11 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               ...(isDesktop
                 ? {
                     aspectRatio: '9 / 16',
-                    maxHeight: 'calc(100% - 32px)',
-                    height: 'calc(100% - 32px)',
+                    maxHeight: '100%',
+                    height: '100%',
                     width: 'auto',
-                    maxWidth: 'calc(100% - 48px)',
-                    borderRadius: 2,
+                    maxWidth: 'calc(100% - 32px)',
+                    borderRadius: 14,
                   }
                 : {
                     width: '100%',

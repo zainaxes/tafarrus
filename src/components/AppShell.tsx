@@ -1986,8 +1986,8 @@ const AppShellInner: React.FC = () => {
           </div>
         ) : null}
 
-        {/* Region 1: Desktop Global Top Bar OR Mobile Top Bar (can be hidden via hideGlobalTopBar layout hook) */}
-        {!effectiveHideGlobalTopBar ? (
+        {/* Region 1: Desktop Global Top Bar OR Mobile Top Bar (hidden on desktop /clips for full-height Instagram-style stage) */}
+        {!effectiveHideGlobalTopBar && !(isDesktop && router.route.name === 'lamhat') ? (
           isDesktop ? (
             <GlobalTopBar
               language={shellLanguage}

@@ -820,8 +820,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
           justifyContent: 'center',
           gap: useExternalChrome ? 18 : 0,
           paddingInline: useExternalChrome ? 24 : 0,
-          paddingTop: isDesktop ? 6 : 0,
-          paddingBottom: isDesktop ? 18 : 0,
+          paddingTop: isDesktop ? 12 : 0,
+          paddingBottom: isDesktop ? 12 : 0,
           overflow: 'hidden',
           backgroundColor: isDesktop ? LAWAIH_TOKENS.bgCanvas : '#0A0B0C',
           userSelect: 'none',
@@ -866,8 +866,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   maxHeight: '100%',
                   height: '100%',
                   width: 'auto',
-                  maxWidth: useExternalChrome ? 'min(460px, calc(100% - 300px))' : 'calc(100% - 48px)',
-                  borderRadius: 2,
+                  maxWidth: useExternalChrome ? 'min(520px, calc(100% - 140px))' : 'calc(100% - 32px)',
+                  borderRadius: 14,
                   alignSelf: 'center',
                 }
               : {
