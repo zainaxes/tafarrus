@@ -95,7 +95,7 @@ class CreatorLatestWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        super.onDeleted(context)
+        super.onDeleted(context, appWidgetIds)
         val appCtx = context.applicationContext
         receiverScope.launch {
             CreatorWidgetRepository(WidgetDatabaseProvider.get(appCtx)).deleteBindings(appWidgetIds)

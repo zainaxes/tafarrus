@@ -77,7 +77,7 @@ class CreatorLatestGlanceWidget : GlanceAppWidget() {
                             style = TextStyle(
                                 color = ColorProvider(palette.inkPrimaryColor),
                                 fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.Medium
                             )
                         )
                     }
@@ -99,7 +99,7 @@ class CreatorLatestGlanceWidget : GlanceAppWidget() {
                                 style = TextStyle(
                                     color = ColorProvider(palette.inkPrimaryColor),
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.Medium
                                 ),
                                 maxLines = 1,
                                 modifier = GlanceModifier.defaultWeight()
@@ -120,7 +120,7 @@ class CreatorLatestGlanceWidget : GlanceAppWidget() {
                                 .fillMaxWidth()
                                 .defaultWeight()
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalArrangement = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = binding.latestTitle ?: "No recent drop",

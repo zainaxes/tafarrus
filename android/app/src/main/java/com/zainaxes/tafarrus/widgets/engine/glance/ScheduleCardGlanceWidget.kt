@@ -81,7 +81,7 @@ class ScheduleCardGlanceWidget : GlanceAppWidget() {
                             style = TextStyle(
                                 color = ColorProvider(palette.inkPrimaryColor),
                                 fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.Medium
                             ),
                             maxLines = 1
                         )
@@ -153,7 +153,7 @@ class ScheduleCardGlanceWidget : GlanceAppWidget() {
                                 style = TextStyle(
                                     color = ColorProvider(palette.inkPrimaryColor),
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.Medium
                                 ),
                                 maxLines = 1
                             )

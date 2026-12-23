@@ -110,7 +110,7 @@ class ContinueReadingGlanceWidget : GlanceAppWidget() {
                             style = TextStyle(
                                 color = ColorProvider(palette.inkPrimaryColor),
                                 fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.Medium
                             ),
                             maxLines = 1
                         )
