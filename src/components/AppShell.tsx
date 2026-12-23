@@ -1949,9 +1949,9 @@ const AppShellInner: React.FC = () => {
                   router.navigate(`/playlist/${encodeURIComponent(pl.id)}`);
                 }}
                 style={{
-                  backgroundColor: 'transparent',
+                  backgroundColor: 'rgba(128, 128, 128, 0.24)',
                   color: ENCORE.accentOnPrimary,
-                  border: `1px solid ${ENCORE.accentOnPrimary}`,
+                  border: 'none',
                   borderRadius: 9999,
                   padding: '4px 12px',
                   fontSize: 12,
@@ -2029,7 +2029,7 @@ const AppShellInner: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 flexShrink: 0,
-                borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+                borderBottom: 'none',
                 position: 'relative',
                 zIndex: Z_INDEX.POPOVER_MENU,
               }}
@@ -2147,9 +2147,7 @@ const AppShellInner: React.FC = () => {
                           height: 36,
                           padding: '0 12px',
                           borderRadius: 9999,
-                          border: active
-                            ? `1px solid ${ENCORE.accentPrimary}`
-                            : `1px solid ${ENCORE.borderSubtle}`,
+                          border: 'none',
                           backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgElevated,
                           color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
                           fontSize: 13,
@@ -2179,7 +2177,7 @@ const AppShellInner: React.FC = () => {
             aria-live="polite"
             style={{
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+              borderBottom: 'none',
               color: LAWAIH_TOKENS.textPrimary,
               padding: '8px 16px',
               fontSize: 13,
@@ -2590,7 +2588,7 @@ const AppShellInner: React.FC = () => {
                 key={job.clipId}
                 style={{
                   backgroundColor: ENCORE.bgElevated,
-                  border: `1px solid ${job.status === 'error' ? ENCORE.stateDanger : ENCORE.borderSubtle}`,
+                  border: job.status === 'error' ? `1px solid ${ENCORE.stateDanger}` : 'none',
                   borderRadius: 12,
                   padding: '12px 16px',
                   boxShadow: ENCORE.shadowLg,
@@ -2983,7 +2981,7 @@ const AppShellInner: React.FC = () => {
                       style={{
                         backgroundColor: ENCORE.bgElevated,
                         color: ENCORE.textPrimary,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        border: 'none',
                         borderRadius: 6,
                         padding: '4px 8px',
                         fontSize: 12,
@@ -3119,7 +3117,7 @@ const AppShellInner: React.FC = () => {
                 height: '100%',
                 overscrollBehavior: 'contain',
                 backgroundColor: ENCORE.bgBase,
-                borderLeft: `1px solid ${ENCORE.borderSubtle}`,
+                borderLeft: 'none',
                 boxShadow: ENCORE.shadowLg,
                 display: 'flex',
                 flexDirection: 'column',
@@ -3129,7 +3127,7 @@ const AppShellInner: React.FC = () => {
               <div
                 style={{
                   padding: '12px 16px',
-                  borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+                  borderBottom: 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -3529,8 +3527,7 @@ const styles = StyleSheet.create({
     height: 60,
     flexDirection: 'row',
     backgroundColor: LAWAIH_TOKENS.bgSidebar,
-    borderTopWidth: 1,
-    borderTopColor: ENCORE.borderSubtle,
+    borderTopWidth: 0,
   },
   nativeTabBtn: {
     flex: 1,

@@ -297,7 +297,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               padding: 4,
               borderRadius: 8,
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              border: 'none',
             }}
           >
             <button
@@ -888,7 +888,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               gap: 10,
               marginTop: 10,
               paddingBottom: 10,
-              borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+              borderBottom: 'none',
             }}
           >
             <ConcurrentBadge trackId={track.id} joinPresence={playback.isPlaying} />
@@ -901,7 +901,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               style={{
                 marginLeft: 'auto',
                 background: 'transparent',
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                border: 'none',
                 borderRadius: 6,
                 padding: '3px 8px',
                 color: commentsOpen ? ENCORE.textPrimary : ENCORE.textSecondary,
@@ -961,7 +961,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                     onClick={() => setMushafLang((m) => (m === 'ur' ? 'en' : 'ur'))}
                     style={{
                       backgroundColor: ENCORE.bgSurface,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      border: 'none',
                       color: ENCORE.textPrimary,
                       fontSize: 11,
                       fontWeight: 600,
@@ -1208,8 +1208,8 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                     height: 30,
                     padding: '0 16px',
                     borderRadius: 9999,
-                    border: `1px solid ${isFollowing ? ENCORE.textPrimary : ENCORE.borderStrong}`,
-                    backgroundColor: 'transparent',
+                    border: 'none',
+                    backgroundColor: isFollowing ? ENCORE.bgSurface : ENCORE.bgElevated,
                     color: ENCORE.textPrimary,
                     fontSize: 12,
                     fontWeight: 600,

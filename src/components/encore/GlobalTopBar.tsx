@@ -160,7 +160,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
             <div
               style={{
                 padding: '8px 12px',
-                borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+                borderBottom: 'none',
                 marginBottom: 4,
                 fontSize: 12,
                 color: ENCORE.textSecondary,
@@ -187,7 +187,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
               width: '100%',
               padding: '8px 12px',
               borderRadius: 6,
-              border: `1px solid ${ENCORE.borderStrong}`,
+              border: 'none',
               background: ENCORE.bgSurface,
               color: ENCORE.textPrimary,
               display: 'flex',
@@ -311,7 +311,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 <div style={{ fontSize: 13, fontWeight: 600 }}>Profile</div>
               </button>
 
-              <div style={{ height: 1, backgroundColor: ENCORE.borderSubtle, margin: '4px 8px' }} />
+              <div style={{ height: 8 }} />
 
               <button
                 type="button"
@@ -928,7 +928,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
                 fontSize: 12,
                 color: ENCORE.textPrimary,
                 backgroundColor: ENCORE.bgElevated,
-                borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+                borderBottom: 'none',
                 zIndex: Z_INDEX.POPOVER_MENU + 1,
                 pointerEvents: 'none',
               }}

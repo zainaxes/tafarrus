@@ -657,7 +657,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             fontSize: 11,
             fontWeight: 600,
             color: LAWAIH_TOKENS.textSubdued,
-            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            borderBottom: 'none',
             marginBottom: 2,
           }}
         >
@@ -1872,8 +1872,7 @@ const nativeStyles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: LAWAIH_TOKENS.borderSubtle,
+    borderWidth: 0,
     gap: 8,
     overflow: 'hidden',
   },
