@@ -34,6 +34,7 @@ export const SUPPORTED_LANGUAGES = Object.freeze({
   pa: { code: 'pa', name: 'Punjabi', script: 'gurmukhi', is_rtl: false, group: 'popular' },
   fr: { code: 'fr', name: 'French', script: 'latin', is_rtl: false, group: 'popular' },
   es: { code: 'es', name: 'Spanish', script: 'latin', is_rtl: false, group: 'popular' },
+  dv: { code: 'dv', name: 'Dhivehi', script: 'thaana', is_rtl: true, group: 'popular' },
   // More 19 (Total = 34 languages)
   de: { code: 'de', name: 'German', script: 'latin', is_rtl: false, group: 'more' },
   pt: { code: 'pt', name: 'Portuguese', script: 'latin', is_rtl: false, group: 'more' },
@@ -895,9 +896,79 @@ async function attachTranslationFromR2OrLlm(env, safeId, payload, targetLang, op
   };
 }
 
+const QURAN_R2_EDITION_BY_LANG = Object.freeze({
+  tr: { editionId: 'tr.yazir', script: 'latin', is_rtl: false },
+  id: { editionId: 'id.indonesian', script: 'latin', is_rtl: false },
+  ms: { editionId: 'ms.basmeih', script: 'latin', is_rtl: false },
+  ru: { editionId: 'ru.kalam', script: 'cyrillic', is_rtl: false },
+  uz: { editionId: 'uz.sodik', script: 'cyrillic', is_rtl: false },
+  bs: { editionId: 'bs.korkut', script: 'latin', is_rtl: false },
+  sq: { editionId: 'sq.nahi', script: 'latin', is_rtl: false },
+  sw: { editionId: 'sw.barwani', script: 'latin', is_rtl: false },
+  dv: { editionId: 'dv.divehi', script: 'thaana', is_rtl: true },
+});
+
+async function decodePossiblyGzipJsonWorker(res) {
+  const buf = await res.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  const isRawGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+  if (isRawGzip && typeof DecompressionStream !== 'undefined') {
+    const ds = new DecompressionStream('gzip');
+    const stream = new Blob([bytes]).stream().pipeThrough(ds);
+    const text = await new Response(stream).text();
+    return JSON.parse(text);
+  }
+  const text = new TextDecoder('utf-8').decode(bytes);
+  return JSON.parse(text);
+}
+
+async function fetchVerifiedQuranEditionWorker(env, surahNum, targetLang) {
+  if (targetLang === 'ar-Latn') {
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/en.transliteration`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const ayahs = Array.isArray(data?.data?.ayahs) ? data.data.ayahs : [];
+      const map = {};
+      for (const a of ayahs) {
+        const n = Number(a?.numberInSurah);
+        if (Number.isInteger(n) && typeof a?.text === 'string' && a.text.trim()) {
+          map[n] = a.text.trim();
+        }
+      }
+      return Object.keys(map).length > 0 ? { map, script: 'latin', is_rtl: false } : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const meta = QURAN_R2_EDITION_BY_LANG[targetLang];
+  if (!meta) return null;
+
+  const relKey = `quran/translations/${meta.editionId}/${surahNum}.json.gz`;
+  try {
+    const r2Base = (env?.TADABBUR_R2_BASE_URL || 'https://tadabburstorage.taffarus.com').replace(/\/+$/, '');
+    const res = await fetch(`${r2Base}/${relKey}`);
+    if (!res.ok) return null;
+    const doc = await decodePossiblyGzipJsonWorker(res);
+    const rawAyahs = doc?.ayahs && typeof doc.ayahs === 'object' ? doc.ayahs : null;
+    if (!rawAyahs) return null;
+    const map = {};
+    for (const [k, v] of Object.entries(rawAyahs)) {
+      const n = Number(k);
+      if (Number.isInteger(n) && typeof v === 'string' && v.trim()) {
+        map[n] = v.trim();
+      }
+    }
+    return Object.keys(map).length > 0 ? { map, script: meta.script, is_rtl: meta.is_rtl } : null;
+  } catch {
+    return null;
+  }
+}
+
 async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, durationSec, targetLang) {
   const quranR2Key = `lyrics/quran/${reciterId || 7}/${surahNum}.json`;
-  const applyQuranTargetLang = (basePayload) => {
+  const applyQuranTargetLang = async (basePayload) => {
     const baseLines = Array.isArray(basePayload?.lines) ? basePayload.lines : [];
     if (targetLang === 'original' || targetLang === 'ar') {
       return {
@@ -907,6 +978,8 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
           translation_lang: null,
           translation_script: null,
           translation_is_rtl: false,
+          translation_unavailable: false,
+          translation_notice: null,
           lines: baseLines.map((l) => ({ ...l, tr: null })),
         },
         cacheHeader: 'HIT',
@@ -920,6 +993,8 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
           translation_lang: 'ur',
           translation_script: 'urdu_nastaliq',
           translation_is_rtl: true,
+          translation_unavailable: false,
+          translation_notice: null,
           lines: baseLines.map((l) => ({ ...l, tr: l.translations?.ur || l.tr || null })),
         },
         cacheHeader: 'HIT',
@@ -933,6 +1008,8 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
           translation_lang: 'ur-Latn',
           translation_script: 'latin',
           translation_is_rtl: false,
+          translation_unavailable: false,
+          translation_notice: null,
           lines: baseLines.map((l) => ({ ...l, tr: l.translations?.['ur-Latn'] || l.tr || null })),
         },
         cacheHeader: 'HIT',
@@ -946,12 +1023,49 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
           translation_lang: 'en',
           translation_script: 'latin',
           translation_is_rtl: false,
+          translation_unavailable: false,
+          translation_notice: null,
           lines: baseLines.map((l) => ({ ...l, tr: l.translations?.en || l.tr || null })),
         },
         cacheHeader: 'HIT',
       };
     }
-    return null;
+
+    // Verified R2 Ahl-us-Sunnah Quran editions + deterministic transliteration (ZERO AI LLM!)
+    const edition = await fetchVerifiedQuranEditionWorker(env, surahNum, targetLang);
+    if (edition) {
+      return {
+        payload: {
+          ...basePayload,
+          track_id: safeId,
+          translation_lang: targetLang,
+          translation_script: edition.script,
+          translation_is_rtl: edition.is_rtl,
+          translation_unavailable: false,
+          translation_notice: null,
+          lines: baseLines.map((l, idx) => {
+            const num = Number(l.ayah_number ?? idx + 1);
+            return { ...l, tr: edition.map[num] || null };
+          }),
+        },
+        cacheHeader: 'HIT',
+      };
+    }
+
+    // Strictly refuse LLM generation on Holy Quran text; return honest notice
+    return {
+      payload: {
+        ...basePayload,
+        track_id: safeId,
+        translation_lang: null,
+        translation_script: null,
+        translation_is_rtl: false,
+        translation_unavailable: true,
+        translation_notice: 'Verified Ahl-us-Sunnah Quran translation is available in 12 languages and transliteration.',
+        lines: baseLines.map((l) => ({ ...l, tr: null })),
+      },
+      cacheHeader: 'BYPASS',
+    };
   };
 
   if (env.LAWAIH_R2) {
@@ -959,7 +1073,7 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
       const cached = await env.LAWAIH_R2.get(quranR2Key);
       if (cached) {
         const cachedPayload = await cached.json();
-        const out = applyQuranTargetLang(cachedPayload);
+        const out = await applyQuranTargetLang(cachedPayload);
         if (out) return out;
       }
     } catch {
@@ -1144,10 +1258,7 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
     }).catch(() => {});
   }
 
-  const direct = applyQuranTargetLang(basePayload);
-  if (direct) return direct;
-
-  return attachTranslationFromR2OrLlm(env, safeId, basePayload, targetLang);
+  return applyQuranTargetLang(basePayload);
 }
 
 async function runSingleOrChunkedTranscription(env, deps, safeId, firstChunkBytes, totalBytes, finalUrl, hint, durationSec) {
@@ -1262,7 +1373,7 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
 
   const targetInfo = SUPPORTED_LANGUAGES[targetLang];
   const edgeCache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = `${reqUrl.origin}/api/lyrics/${encodeURIComponent(safeId)}?v=2&lang=${encodeURIComponent(targetLang)}`;
+  const edgeCacheKey = `${reqUrl.origin}/api/lyrics/${encodeURIComponent(safeId)}?v=3&lang=${encodeURIComponent(targetLang)}`;
   const edgeCacheReq = new Request(edgeCacheKey, { method: 'GET' });
 
   // Serve cached ready responses cleanly from Cloudflare Edge Cache (never cached for 202/400)
