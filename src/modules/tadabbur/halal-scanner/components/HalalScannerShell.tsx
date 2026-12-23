@@ -13,6 +13,7 @@ import { useIngredientOcr } from '../camera/useIngredientOcr';
 import { GOLDEN_SCANNER_SEED_PACK } from '../data/goldenSeedPack';
 import type { OpenFoodFactsClientOptions } from '../services/openFoodFactsClient';
 import { loadScannerPackOfflineFirst } from '../services/scannerPackSync';
+import { checkWeeklyBoycottSync } from '../data/boycottNormalizedStore';
 import { useScanFlow } from '../state/useScanFlow';
 import type { ScannerStorageAdapter } from '../storage/scannerDb';
 import type {
@@ -52,7 +53,7 @@ const SHELL_TABS: ReadonlyArray<{
 }> = [
   { id: 'scan', labelEn: 'Scan', labelUr: 'اسکین', labelAr: 'مسح', Icon: ScanBarcode },
   { id: 'ecodes', labelEn: 'E-Codes', labelUr: 'ای کوڈز', labelAr: 'رموز E', Icon: ListFilter },
-  { id: 'brands', labelEn: 'Brands', labelUr: 'برانڈز', labelAr: 'العلامات', Icon: Building2 },
+  { id: 'brands', labelEn: 'Boycott', labelUr: 'بائیکاٹ', labelAr: 'المقاطعة', Icon: Building2 },
   { id: 'fiqh_guide', labelEn: 'Fiqh guide', labelUr: 'فقہی رہنمائی', labelAr: 'الدليل الفقهي', Icon: BookOpen },
 ];
 
@@ -75,9 +76,12 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
   const [manualModalOpen, setManualModalOpen] = useState(false);
   const [manualInitialTab, setManualInitialTab] = useState<'barcode' | 'ingredients'>('barcode');
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [focusedBrandId, setFocusedBrandId] = useState<string | null>(null);
+  const [focusedBrandView, setFocusedBrandView] = useState<'list' | 'details' | 'alternatives'>('list');
 
   // Hydrate offline-first pack from IndexedDB if not explicitly injected (zero network calls)
   useEffect(() => {
+    void checkWeeklyBoycottSync();
     if (packProp) {
       setActivePack(packProp);
       return;
@@ -207,6 +211,11 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
                 activeMode={resultMode}
                 onModeChange={setResultMode}
                 onScanNext={scanFlow.resetToScanner}
+                onOpenBrandAlternatives={(brandId) => {
+                  setFocusedBrandId(brandId);
+                  setFocusedBrandView('alternatives');
+                  setActiveTab('brands');
+                }}
                 lang={lang}
               />
             ) : (
@@ -244,6 +253,12 @@ export const HalalScannerShellInner: React.FC<HalalScannerShellProps> = ({
           <BoycottBrandSearchView
             companies={activePack.boycottBrands}
             lang={lang}
+            initialBrandId={focusedBrandId}
+            initialSubView={focusedBrandView}
+            onConsumeInitialFocus={() => {
+              setFocusedBrandId(null);
+              setFocusedBrandView('list');
+            }}
           />
         )}
 

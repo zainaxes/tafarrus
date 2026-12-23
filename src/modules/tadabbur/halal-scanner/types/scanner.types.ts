@@ -158,6 +158,8 @@ export type BoycottCompanyRecord = BoycottBrandRecord;
 
 export interface BoycottEvaluation {
   status: BoycottVerdict;
+  brandId?: string;
+  logoUrl?: string;
   matchedBrand?: string;
   parentCompany?: string;
   category?: string;

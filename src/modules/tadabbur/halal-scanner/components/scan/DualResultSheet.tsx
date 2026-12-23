@@ -27,6 +27,7 @@ import type {
   ScannerMode,
 } from '../../types/scanner.types';
 import { AlternativesStrip } from './AlternativesStrip';
+import { CircularBrandLogo } from '../boycott/CircularBrandLogo';
 import {
   isRtlScannerLang,
   renderBidiText,
@@ -39,6 +40,7 @@ export interface DualResultSheetProps {
   activeMode: ScannerMode;
   onModeChange: (mode: ScannerMode) => void;
   onScanNext: () => void;
+  onOpenBrandAlternatives?: (brandId: string) => void;
   lang?: ScannerLang;
 }
 
@@ -74,15 +76,236 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
   activeMode,
   onModeChange,
   onScanNext,
+  onOpenBrandAlternatives,
   lang = 'en',
 }) => {
   const [expandedCode, setExpandedCode] = useState<string | null>(null);
+  const [alertDismissed, setAlertDismissed] = useState(false);
   const { halal, boycott } = evaluation;
 
   const halalMeta = HALAL_LABEL[halal.verdict];
   const boycottMeta = BOYCOTT_LABEL[boycott.status];
   const isRtl = isRtlScannerLang(lang);
   const textDir = isRtl ? 'rtl' : 'ltr';
+
+  const isBoycottHit =
+    boycott.status === 'BOYCOTT_LISTED' || boycott.status === 'ISRAELI_BARCODE_729';
+
+  // Full-screen blood-red alert when scanned/checked product matches boycott list
+  if (isBoycottHit && !alertDismissed) {
+    const brandDisplayName = boycott.matchedBrand || evaluation.brand || evaluation.productName;
+    const reasonMeta = resolveScannerTextMeta(boycott.reason, lang);
+    const orderedAlts = [
+      ...boycott.localAlternativesPk,
+      ...boycott.globalAlternatives,
+    ];
+    const previewAlts = orderedAlts.slice(0, 4);
+    const hasMoreAlts = orderedAlts.length > 4 && Boolean(boycott.brandId && onOpenBrandAlternatives);
+
+    return (
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-label={`Boycott alert: ${brandDisplayName}`}
+        data-testid="boycott-blood-red-alert"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 9000,
+          backgroundColor: '#7F0A0A',
+          color: '#FFFFFF',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '32px 24px',
+          overflowY: 'auto',
+          boxSizing: 'border-box',
+          gap: 28,
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 520,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            gap: 20,
+          }}
+        >
+          <CircularBrandLogo
+            name={brandDisplayName}
+            logoUrl={boycott.logoUrl}
+            size={84}
+            inverted
+          />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <h2
+              style={{
+                margin: 0,
+                fontSize: 30,
+                fontWeight: 800,
+                letterSpacing: '-0.02em',
+                color: '#FFFFFF',
+              }}
+            >
+              {brandDisplayName}
+            </h2>
+            <p
+              dir={reasonMeta.dir}
+              lang={reasonMeta.lang}
+              style={{
+                margin: 0,
+                fontSize: 15.5,
+                lineHeight: 1.55,
+                color: 'rgba(255,255,255,0.92)',
+              }}
+            >
+              {renderBidiText(reasonMeta.value, reasonMeta.lang)}
+            </p>
+          </div>
+
+          <div style={{ width: '100%', marginTop: 8 }}>
+            {previewAlts.length === 0 ? (
+              <div
+                style={{
+                  fontSize: 15,
+                  fontWeight: 500,
+                  color: 'rgba(255,255,255,0.82)',
+                }}
+              >
+                No alternative found in system
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
+                <div
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: 'rgba(255,255,255,0.72)',
+                  }}
+                >
+                  Alternatives
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                    gap: 14,
+                    width: '100%',
+                    maxWidth: 420,
+                  }}
+                >
+                  {previewAlts.map((alt) => (
+                    <div
+                      key={`${alt.region}-${alt.name}`}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        textAlign: 'left',
+                      }}
+                    >
+                      <CircularBrandLogo name={alt.name} size={34} inverted />
+                      <span
+                        style={{
+                          fontSize: 14,
+                          fontWeight: 600,
+                          color: '#FFFFFF',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {alt.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {hasMoreAlts ? (
+                  <button
+                    type="button"
+                    data-testid="boycott-alert-view-more"
+                    onClick={() => {
+                      if (boycott.brandId && onOpenBrandAlternatives) {
+                        onOpenBrandAlternatives(boycott.brandId);
+                      }
+                    }}
+                    style={{
+                      marginTop: 6,
+                      height: 38,
+                      padding: '0 22px',
+                      borderRadius: 9999,
+                      border: 'none',
+                      backgroundColor: '#FFFFFF',
+                      color: '#7F0A0A',
+                      fontSize: 13.5,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    View more
+                  </button>
+                ) : null}
+              </div>
+            )}
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 12,
+              flexWrap: 'wrap',
+              marginTop: 12,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setAlertDismissed(true)}
+              style={{
+                height: 40,
+                padding: '0 18px',
+                borderRadius: 9999,
+                border: 'none',
+                backgroundColor: 'rgba(255,255,255,0.18)',
+                color: '#FFFFFF',
+                fontSize: 13.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Halal check
+            </button>
+            <button
+              type="button"
+              onClick={onScanNext}
+              style={{
+                height: 40,
+                padding: '0 20px',
+                borderRadius: 9999,
+                border: 'none',
+                backgroundColor: 'rgba(0,0,0,0.32)',
+                color: '#FFFFFF',
+                fontSize: 13.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Scan next
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section className="hs-result-sheet" aria-label="Scan Result" data-testid="dual-result-sheet">

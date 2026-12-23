@@ -8,6 +8,10 @@
  */
 
 import { GOLDEN_BOYCOTT_BRANDS } from '../data/goldenSeedPack';
+import {
+  cacheBarcodeMapping,
+  findNormalizedBrandForMatch,
+} from '../data/boycottNormalizedStore';
 import type {
   BoycottAlternative,
   BoycottBrandRecord,
@@ -193,8 +197,18 @@ export function evaluateBoycott(
             term.raw,
             input.categoriesTags
           );
+          const normHit = findNormalizedBrandForMatch({
+            barcode: input.barcode,
+            brand: term.raw,
+            productName: input.productName,
+          });
+          if (input.barcode && input.barcode.replace(/\D+/g, '').length >= 8) {
+            cacheBarcodeMapping(input.barcode, normHit?.brand.id || company.id, term.raw);
+          }
           return {
             status: 'BOYCOTT_LISTED',
+            brandId: normHit?.brand.id || company.id,
+            logoUrl: normHit?.brand.logo_url || undefined,
             matchedBrand: term.raw,
             parentCompany: company.parentName || company.parentCompany,
             category: company.category,
@@ -209,6 +223,40 @@ export function evaluateBoycott(
         }
       }
     }
+  }
+
+  // Layer 2b: Check full offline 861-brand normalized TechForPalestine dataset + gtin_cache
+  const normMatch = findNormalizedBrandForMatch({
+    barcode: input.barcode,
+    brand: input.brand,
+    productName: input.productName,
+  });
+  if (normMatch) {
+    return {
+      status: normMatch.isIsraeli729 ? 'ISRAELI_BARCODE_729' : 'BOYCOTT_LISTED',
+      brandId: normMatch.brand.id,
+      logoUrl: normMatch.brand.logo_url || undefined,
+      matchedBrand: normMatch.brand.name,
+      parentCompany: normMatch.brand.parent_id,
+      reason: {
+        en: normMatch.reason,
+        ur: normMatch.isIsraeli729
+          ? 'بارکوڈ کا ابتدائی نمبر 729 اسرائیل (GS1 Israel) کے لیے مختص ہے۔'
+          : normMatch.reason,
+      },
+      proofSources: [],
+      localAlternativesPk: normMatch.brand.alternatives_pk.map((name) => ({
+        name,
+        region: 'PK' as const,
+        category: '',
+      })),
+      globalAlternatives: normMatch.brand.alternatives_intl.map((name) => ({
+        name,
+        region: 'GLOBAL' as const,
+        category: '',
+      })),
+      isIsraeliPrefix729: Boolean(normMatch.isIsraeli729),
+    };
   }
 
   return {

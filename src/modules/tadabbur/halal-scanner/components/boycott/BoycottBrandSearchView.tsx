@@ -1,51 +1,52 @@
 /**
- * Taffarus Tadabbur — Feature #3, Phase 3 + Phase 4 Virtualized Offline Boycott Brand Search
+ * Taffarus Tadabbur — Minimal Offline Boycott Directory (861 verified brands, 651 parent companies)
  *
- * Strictly decoupled from Shariah Fiqh rulings.
- * Phase 4 Upgrade: Lightweight spacer-based windowed virtualization activates automatically when
- * `matches.length > 40`, capping mounted cards cleanly at `<= 18` for locked 60fps scrolling
- * across 1,500+ brands while keeping `<AlternativesStrip />` crisp inside each visible card.
+ * Strictly zero visual clutter:
+ *  - Circular logo + Brand Name + two actions: `Details` | `Alternative`
+ *  - `Details`: ONLY circular logo, brand name, and short boycott reason (zero category/proof/parent clutter)
+ *  - `Alternative`: `Pakistani` and `International` headings with logo + name only;
+ *    or `No alternative found in system` when empty (never fake).
+ *  - Works 100% offline immediately from bundled normalized JSON.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ExternalLink, Search, X } from 'lucide-react';
+import { ArrowLeft, Search, X } from 'lucide-react';
 import {
-  type BoycottCategoryFilter,
-  type BoycottSearchMatch,
-  searchBoycottBrands,
-} from '../../search/scannerOfflineSearch';
-import {
-  BOYCOTT_MACRO_CATEGORIES,
-  type BoycottCompanyRecord,
-  type ScannerLang,
+  findNormalizedBrandById,
+  getNormalizedBoycottDataset,
+  getParentReason,
+  type NormalizedBoycottBrand,
+} from '../../data/boycottNormalizedStore';
+import type {
+  BoycottCompanyRecord,
+  ScannerLang,
 } from '../../types/scanner.types';
-import { AlternativesStrip } from '../scan/AlternativesStrip';
+import { CircularBrandLogo } from './CircularBrandLogo';
 import {
   isRtlScannerLang,
-  renderBidiText,
-  resolveScannerTextMeta,
   scannerLabel,
 } from '../../utils/scannerI18n';
 
 export const BRANDS_VIRTUALIZE_THRESHOLD = 40;
-export const BRANDS_MAX_MOUNTED_CARDS = 18;
-const BRAND_ESTIMATED_CARD_PX = 210;
-const BRAND_VIEWPORT_HEIGHT_PX = 620;
-const BRAND_OVERSCAN = 3;
+export const BRANDS_MAX_MOUNTED_CARDS = 24;
+const ROW_ESTIMATED_PX = 68;
+const VIEWPORT_HEIGHT_PX = 680;
+const OVERSCAN = 4;
+
+export type BoycottSubView = 'list' | 'details' | 'alternatives';
 
 export interface BoycottBrandSearchViewProps {
   companies: readonly BoycottCompanyRecord[];
   lang: ScannerLang;
-}
-
-function isSafeHttpsUrl(url?: string): boolean {
-  return Boolean(url && /^https:\/\//i.test(url.trim()));
+  initialBrandId?: string | null;
+  initialSubView?: BoycottSubView;
+  onConsumeInitialFocus?: () => void;
 }
 
 export function computeBrandsWindow(
   totalCount: number,
   scrollTop: number,
-  viewportHeight: number = BRAND_VIEWPORT_HEIGHT_PX
+  viewportHeight: number = VIEWPORT_HEIGHT_PX
 ): {
   isVirtualized: boolean;
   startIndex: number;
@@ -62,164 +63,439 @@ export function computeBrandsWindow(
       bottomSpacerPx: 0,
     };
   }
-
-  const visibleCount = Math.ceil(viewportHeight / BRAND_ESTIMATED_CARD_PX);
-  const rawStart = Math.max(0, Math.floor(scrollTop / BRAND_ESTIMATED_CARD_PX) - BRAND_OVERSCAN);
-  const maxSpan = Math.min(BRANDS_MAX_MOUNTED_CARDS, visibleCount + BRAND_OVERSCAN * 2);
+  const visibleCount = Math.ceil(viewportHeight / ROW_ESTIMATED_PX);
+  const rawStart = Math.max(0, Math.floor(scrollTop / ROW_ESTIMATED_PX) - OVERSCAN);
+  const maxSpan = Math.min(BRANDS_MAX_MOUNTED_CARDS, visibleCount + OVERSCAN * 2);
   const clampedStart = Math.min(rawStart, Math.max(0, totalCount - maxSpan));
   const endIndex = Math.min(totalCount, clampedStart + maxSpan);
-
   return {
     isVirtualized: true,
     startIndex: clampedStart,
     endIndex,
-    topSpacerPx: clampedStart * BRAND_ESTIMATED_CARD_PX,
-    bottomSpacerPx: Math.max(0, (totalCount - endIndex) * BRAND_ESTIMATED_CARD_PX),
+    topSpacerPx: clampedStart * ROW_ESTIMATED_PX,
+    bottomSpacerPx: Math.max(0, (totalCount - endIndex) * ROW_ESTIMATED_PX),
   };
 }
 
+function normSearch(val: string): string {
+  return String(val || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
-  companies,
   lang,
+  initialBrandId,
+  initialSubView = 'list',
+  onConsumeInitialFocus,
 }) => {
+  const dataset = useMemo(() => getNormalizedBoycottDataset(), []);
   const [query, setQuery] = useState('');
-  const [macroCategory, setMacroCategory] = useState<BoycottCategoryFilter>('ALL');
+  const [selectedBrand, setSelectedBrand] = useState<NormalizedBoycottBrand | null>(() =>
+    initialBrandId ? findNormalizedBrandById(initialBrandId) : null
+  );
+  const [subView, setSubView] = useState<BoycottSubView>(() =>
+    initialBrandId && initialSubView !== 'list' ? initialSubView : 'list'
+  );
   const [scrollTop, setScrollTop] = useState(0);
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const rafIdRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   const isRtl = isRtlScannerLang(lang);
   const textDir = isRtl ? 'rtl' : 'ltr';
 
-  const matches = useMemo(
-    () => searchBoycottBrands(companies, query, macroCategory),
-    [companies, query, macroCategory]
-  );
+  useEffect(() => {
+    if (initialBrandId) {
+      const target = findNormalizedBrandById(initialBrandId);
+      if (target) {
+        setSelectedBrand(target);
+        setSubView(initialSubView === 'details' ? 'details' : 'alternatives');
+      }
+      onConsumeInitialFocus?.();
+    }
+  }, [initialBrandId, initialSubView, onConsumeInitialFocus]);
+
+  const filteredBrands = useMemo(() => {
+    const q = normSearch(query);
+    if (!q) return dataset.brands;
+    return dataset.brands.filter((b) => {
+      const nameNorm = normSearch(b.name);
+      if (nameNorm.includes(q)) return true;
+      const parentName = normSearch(dataset.parents[b.parent_id]?.name || '');
+      return parentName.includes(q);
+    });
+  }, [dataset, query]);
 
   useEffect(() => {
     setScrollTop(0);
-    if (viewportRef.current) {
-      viewportRef.current.scrollTop = 0;
-    }
-  }, [query, macroCategory]);
+    if (viewportRef.current) viewportRef.current.scrollTop = 0;
+  }, [query]);
 
   useEffect(() => {
     return () => {
-      if (rafIdRef.current !== null && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(rafIdRef.current);
+      if (rafRef.current !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafRef.current);
       }
     };
   }, []);
 
-  const handleViewportScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     const nextTop = e.currentTarget.scrollTop;
     if (typeof requestAnimationFrame !== 'function') {
       setScrollTop(nextTop);
       return;
     }
-    if (rafIdRef.current !== null) return;
-    rafIdRef.current = requestAnimationFrame(() => {
-      rafIdRef.current = null;
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
       setScrollTop(nextTop);
     });
   }, []);
 
   const windowSlice = useMemo(
-    () => computeBrandsWindow(matches.length, scrollTop),
-    [matches.length, scrollTop]
+    () => computeBrandsWindow(filteredBrands.length, scrollTop),
+    [filteredBrands.length, scrollTop]
   );
 
-  const renderedMatches = useMemo(
-    () => matches.slice(windowSlice.startIndex, windowSlice.endIndex),
-    [matches, windowSlice.startIndex, windowSlice.endIndex]
+  const renderedBrands = useMemo(
+    () => filteredBrands.slice(windowSlice.startIndex, windowSlice.endIndex),
+    [filteredBrands, windowSlice.startIndex, windowSlice.endIndex]
   );
 
-  const renderBrandCard = (match: BoycottSearchMatch) => {
-    const { company, matchedAlias, localAlternativesPk, globalAlternatives } = match;
-    const showBrandArrow =
-      matchedAlias.toLowerCase() !== company.parentName.toLowerCase();
+  // DETAIL VIEW: Only circular logo + name + short reason (nothing else)
+  if (subView === 'details' && selectedBrand) {
+    const shortReason = getParentReason(selectedBrand.parent_id);
+    return (
+      <section
+        aria-label={`${selectedBrand.name} details`}
+        data-testid="boycott-details-view"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 24,
+          paddingTop: 8,
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setSubView('list')}
+          style={{
+            alignSelf: 'flex-start',
+            border: 'none',
+            background: 'transparent',
+            color: 'var(--hs-muted)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            fontSize: 13.5,
+            fontWeight: 600,
+            padding: '4px 0',
+            cursor: 'pointer',
+          }}
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>{scannerLabel(lang, 'Boycott', 'بائیکاٹ', 'المقاطعة')}</span>
+        </button>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <CircularBrandLogo
+            name={selectedBrand.name}
+            logoUrl={selectedBrand.logo_url}
+            size={56}
+          />
+          <h2
+            style={{
+              margin: 0,
+              fontSize: 22,
+              fontWeight: 700,
+              color: 'var(--hs-text)',
+            }}
+          >
+            {selectedBrand.name}
+          </h2>
+        </div>
+
+        <p
+          style={{
+            margin: 0,
+            fontSize: 15.5,
+            lineHeight: 1.6,
+            color: 'var(--hs-text)',
+            maxWidth: 640,
+          }}
+        >
+          {shortReason}
+        </p>
+      </section>
+    );
+  }
+
+  // ALTERNATIVE VIEW: Pakistani + International headings (logo + name only, no details)
+  if (subView === 'alternatives' && selectedBrand) {
+    const pkList = selectedBrand.alternatives_pk || [];
+    const intlList = selectedBrand.alternatives_intl || [];
+    const hasAny = pkList.length > 0 || intlList.length > 0;
 
     return (
-      <article
-        key={`${company.id}-${match.categoryId}`}
-        role="listitem"
-        className="hs-brand-card"
-        data-testid={`brand-card-${company.id}`}
+      <section
+        aria-label={`${selectedBrand.name} alternatives`}
+        data-testid="boycott-alternatives-view"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 24,
+          paddingTop: 8,
+        }}
       >
-        <div className="hs-brand-head">
-          <div className="hs-brand-identity" dir="ltr">
-            <span className="hs-brand-matched">{matchedAlias}</span>
-            {showBrandArrow && (
-              <>
-                <ArrowRight size={13} className="hs-brand-arrow" aria-hidden="true" />
-                <span className="hs-brand-parent">{company.parentName}</span>
-              </>
-            )}
+        <button
+          type="button"
+          onClick={() => setSubView('list')}
+          style={{
+            alignSelf: 'flex-start',
+            border: 'none',
+            background: 'transparent',
+            color: 'var(--hs-muted)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            fontSize: 13.5,
+            fontWeight: 600,
+            padding: '4px 0',
+            cursor: 'pointer',
+          }}
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>{scannerLabel(lang, 'Boycott', 'بائیکاٹ', 'المقاطعة')}</span>
+        </button>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <CircularBrandLogo
+            name={selectedBrand.name}
+            logoUrl={selectedBrand.logo_url}
+            size={52}
+          />
+          <h2
+            style={{
+              margin: 0,
+              fontSize: 22,
+              fontWeight: 700,
+              color: 'var(--hs-text)',
+            }}
+          >
+            {selectedBrand.name}
+          </h2>
+        </div>
+
+        {!hasAny ? (
+          <div
+            data-testid="no-alternative-found"
+            style={{
+              padding: '24px 0',
+              fontSize: 15,
+              fontWeight: 500,
+              color: 'var(--hs-muted)',
+            }}
+          >
+            No alternative found in system
           </div>
-          <span className="hs-tie-badge" dir="ltr">
-            {company.tieType}
-          </span>
-        </div>
-
-        <div className="hs-brand-meta" dir="ltr">
-          <span>{company.macroCategory}</span>
-          <span aria-hidden="true">·</span>
-          <span>{company.category}</span>
-        </div>
-
-        {(() => {
-          const reasonMeta = resolveScannerTextMeta(company.reason, lang);
-          return (
-            <p
-              className="hs-ruling-text"
-              dir={reasonMeta.dir}
-              lang={reasonMeta.lang}
-            >
-              {renderBidiText(reasonMeta.value, reasonMeta.lang)}
-            </p>
-          );
-        })()}
-
-        {company.proofSources.length > 0 && (
-          <div className="hs-proof-list">
-            {company.proofSources
-              .filter((src) => isSafeHttpsUrl(src.url))
-              .map((src) => (
-                <a
-                  key={src.url + src.label}
-                  href={src.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hs-link-inline"
-                  dir={textDir}
-                  lang={lang}
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+            {pkList.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                    color: 'var(--hs-muted)',
+                  }}
                 >
-                  <span>
-                    {scannerLabel(lang, 'Proof source', 'ماخذ', 'المصدر')}{' '}
-                    <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>· {src.label}</span>
-                  </span>
-                  <ExternalLink size={12} aria-hidden="true" />
-                </a>
-              ))}
+                  Pakistani
+                </h3>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
+                    gap: 14,
+                  }}
+                >
+                  {pkList.map((alt) => (
+                    <div
+                      key={alt}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        padding: '6px 0',
+                      }}
+                    >
+                      <CircularBrandLogo name={alt} size={38} />
+                      <span
+                        style={{
+                          fontSize: 14.5,
+                          fontWeight: 600,
+                          color: 'var(--hs-text)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {alt}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {intlList.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                    color: 'var(--hs-muted)',
+                  }}
+                >
+                  International
+                </h3>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
+                    gap: 14,
+                  }}
+                >
+                  {intlList.map((alt) => (
+                    <div
+                      key={alt}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        padding: '6px 0',
+                      }}
+                    >
+                      <CircularBrandLogo name={alt} size={38} />
+                      <span
+                        style={{
+                          fontSize: 14.5,
+                          fontWeight: 600,
+                          color: 'var(--hs-text)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                      >
+                        {alt}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
         )}
-
-        <AlternativesStrip
-          localAlternativesPk={localAlternativesPk}
-          globalAlternatives={globalAlternatives}
-          lang={lang}
-        />
-      </article>
+      </section>
     );
-  };
+  }
+
+  // LIST VIEW: Minimal circular logo + name + Details / Alternative (zero boxes, zero dividers)
+  const renderRow = (b: NormalizedBoycottBrand) => (
+    <div
+      key={b.id}
+      role="listitem"
+      data-testid={`brand-card-${b.id}`}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        padding: '10px 0',
+        minHeight: 60,
+      }}
+    >
+      <CircularBrandLogo name={b.name} logoUrl={b.logo_url} size={42} />
+
+      <span
+        dir="ltr"
+        style={{
+          flex: 1,
+          minWidth: 0,
+          fontSize: 15,
+          fontWeight: 600,
+          color: 'var(--hs-text)',
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
+        {b.name}
+      </span>
+
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedBrand(b);
+            setSubView('details');
+          }}
+          style={{
+            height: 32,
+            padding: '0 12px',
+            borderRadius: 9999,
+            border: 'none',
+            backgroundColor: 'var(--hs-surface)',
+            color: 'var(--hs-text)',
+            fontSize: 12.5,
+            fontWeight: 600,
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Details
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedBrand(b);
+            setSubView('alternatives');
+          }}
+          style={{
+            height: 32,
+            padding: '0 12px',
+            borderRadius: 9999,
+            border: 'none',
+            backgroundColor: 'var(--hs-accent)',
+            color: 'var(--hs-on-accent)',
+            fontSize: 12.5,
+            fontWeight: 600,
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Alternative
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <section
       className="hs-directory"
-      aria-label="Boycott Brand Search"
+      aria-label="Boycott"
       data-testid="boycott-brand-search-view"
+      style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
     >
-      {/* Instant Zero-Debounce Search Bar */}
+      {/* Minimal Borderless Search */}
       <div className="hs-search-wrap">
         <Search size={16} className="hs-search-icon" aria-hidden="true" />
         <input
@@ -229,80 +505,61 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
           onChange={(e) => setQuery(e.target.value)}
           placeholder={scannerLabel(
             lang,
-            'Search Nestle, Lays, Unilever, Apple…',
-            'برانڈ تلاش کریں: Nestle, Lays, Unilever…',
-            'ابحث: Nestle، Lays، Unilever…'
+            'Search boycott brands…',
+            'بائیکاٹ برانڈ تلاش کریں…',
+            'ابحث في المقاطعة…'
           )}
-          aria-label="Search brands and parent companies"
+          aria-label="Search boycott brands"
           autoComplete="off"
           spellCheck={false}
           data-testid="brands-search-input"
           dir="ltr"
+          style={{
+            borderBottom: 'none',
+            borderRadius: 9999,
+            backgroundColor: 'var(--hs-surface)',
+          }}
         />
         {query.length > 0 && (
           <button
             type="button"
             className="hs-search-clear"
             onClick={() => setQuery('')}
-            aria-label="Clear brand search"
+            aria-label="Clear search"
           >
             <X size={15} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {/* 6 Quick Category Filter Chips (+ All) */}
-      <div className="hs-filter-strip" role="group" aria-label="Filter by Industry Category">
-        <button
-          type="button"
-          className={`hs-filter-pill ${macroCategory === 'ALL' ? 'is-active' : ''}`}
-          aria-pressed={macroCategory === 'ALL'}
-          onClick={() => setMacroCategory('ALL')}
-          data-testid="brand-category-all"
+      {filteredBrands.length === 0 ? (
+        <div
+          data-testid="brands-not-listed-state"
+          style={{
+            padding: '28px 0',
+            textAlign: 'center',
+            color: 'var(--hs-muted)',
+            fontSize: 14,
+          }}
         >
           <span dir={textDir} lang={lang}>
-            {scannerLabel(lang, 'All', 'تمام', 'الكل')}
-          </span>
-        </button>
-
-        {BOYCOTT_MACRO_CATEGORIES.map((cat) => {
-          const active = macroCategory === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              className={`hs-filter-pill ${active ? 'is-active' : ''}`}
-              aria-pressed={active}
-              onClick={() => setMacroCategory(active ? 'ALL' : cat)}
-              data-testid={`brand-category-${cat.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-            >
-              <span dir="ltr">{cat}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Results or Clean "Not Listed in Database" Empty State (Virtualized when > 40 items) */}
-      {matches.length === 0 ? (
-        <div className="hs-empty-box" data-testid="brands-not-listed-state">
-          <div className="hs-empty-title" dir={textDir} lang={lang}>
             {scannerLabel(lang, 'Not listed in database', 'ڈیٹابیس میں شامل نہیں', 'غير مدرج في القاعدة')}
-          </div>
+          </span>
         </div>
       ) : windowSlice.isVirtualized ? (
         <div
           ref={viewportRef}
           className="hs-virtual-viewport"
-          onScroll={handleViewportScroll}
+          onScroll={handleScroll}
           data-testid="brands-virtual-viewport"
           data-virtualized="true"
-          data-mounted-count={renderedMatches.length}
+          data-mounted-count={renderedBrands.length}
         >
           {windowSlice.topSpacerPx > 0 && (
             <div style={{ height: `${windowSlice.topSpacerPx}px` }} aria-hidden="true" />
           )}
-          <div className="hs-list-stack" role="list" aria-label="Boycott Brand Results">
-            {renderedMatches.map(renderBrandCard)}
+          <div role="list" aria-label="Boycott Brands" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {renderedBrands.map(renderRow)}
           </div>
           {windowSlice.bottomSpacerPx > 0 && (
             <div style={{ height: `${windowSlice.bottomSpacerPx}px` }} aria-hidden="true" />
@@ -310,13 +567,13 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
         </div>
       ) : (
         <div
-          className="hs-list-stack"
           role="list"
-          aria-label="Boycott Brand Results"
+          aria-label="Boycott Brands"
           data-virtualized="false"
-          data-mounted-count={renderedMatches.length}
+          data-mounted-count={renderedBrands.length}
+          style={{ display: 'flex', flexDirection: 'column', gap: 4 }}
         >
-          {renderedMatches.map(renderBrandCard)}
+          {renderedBrands.map(renderRow)}
         </div>
       )}
     </section>
