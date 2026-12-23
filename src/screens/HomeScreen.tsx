@@ -971,6 +971,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       togglePlayPause();
     } else {
       playTrack(track, queue);
+      if (Platform.OS === 'web' && typeof window !== 'undefined' && !track.is_live_stream) {
+        try {
+          window.history.replaceState(
+            { ...(window.history.state || {}), taffarusTrackId: track.id },
+            '',
+            `/track/${encodeURIComponent(track.id)}`
+          );
+        } catch {
+          // ignore history errors
+        }
+      }
     }
   };
 
@@ -1149,7 +1160,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 aria-pressed={active}
                 data-active={active ? 'true' : 'false'}
                 className={active ? 'lawaih-home-pill' : 'lawaih-home-pill taffarus-chip'}
-                onClick={() => setActivePill(chip.key)}
+                onClick={() => {
+                  setActivePill(chip.key);
+                  if (chip.key === 'all') {
+                    onNavigate('/');
+                  } else {
+                    onNavigate(chip.path);
+                  }
+                }}
                 style={{
                   minHeight: 40,
                   padding: '8px 14px',

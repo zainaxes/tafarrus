@@ -460,6 +460,7 @@ const AppShellInner: React.FC = () => {
   const [fullPlayerVisible, setFullPlayerVisible] = useState<boolean>(false);
   const [mushafModalVisible, setMushafModalVisible] = useState<boolean>(false);
   const [lyricsOpen, setLyricsOpen] = useState<boolean>(false);
+  const lyricsPrevUrlRef = useRef<string | null>(null);
   const [activePopover, setActivePopover] = useState<'profile' | 'library-create' | null>(null);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | null>(null);
   const [authSession, setAuthSession] = useState<{ user?: { id?: string; email?: string | null } } | null>(null);
@@ -959,11 +960,46 @@ const AppShellInner: React.FC = () => {
   // Reset center stage scroll, close popovers & lyrics overlay on route change
   useEffect(() => {
     setActivePopover(null);
+    lyricsPrevUrlRef.current = null;
     setLyricsOpen(false);
     if (mainStageRef.current) {
       mainStageRef.current.scrollTop = 0;
     }
   }, [router.path]);
+
+  // Keep browser address bar synced with active playing track while viewing Synced Lyrics / Mushaf
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || !isDesktop) return;
+    if (lyricsOpen && playback.currentTrack && !playback.currentTrack.is_live_stream) {
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      const targetUrl = `/track/${encodeURIComponent(playback.currentTrack.id)}?view=lyrics`;
+      if (!currentUrl.includes('view=lyrics') && !lyricsPrevUrlRef.current) {
+        lyricsPrevUrlRef.current = currentUrl;
+      }
+      if (currentUrl !== targetUrl) {
+        try {
+          window.history.replaceState(
+            { ...(window.history.state || {}), taffarusLyrics: true },
+            '',
+            targetUrl
+          );
+        } catch {
+          // ignore history errors
+        }
+      }
+      document.title = `${playback.currentTrack.title} · Taffarus`;
+    } else if (!lyricsOpen && lyricsPrevUrlRef.current) {
+      const restoreUrl = lyricsPrevUrlRef.current;
+      lyricsPrevUrlRef.current = null;
+      if (window.location.search.includes('view=lyrics')) {
+        try {
+          window.history.replaceState(window.history.state, '', restoreUrl);
+        } catch {
+          // ignore history errors
+        }
+      }
+    }
+  }, [isDesktop, lyricsOpen, playback.currentTrack?.id, playback.currentTrack?.title]);
 
   // Global desktop keyboard shortcuts (Space, Arrows ±10s/Vol, Shift+Arrows next/prev, M, L, /, ?, Esc)
   useEffect(() => {
