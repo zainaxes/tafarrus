@@ -96,7 +96,7 @@
   font-weight: inherit !important;
   font-size: inherit !important;
   letter-spacing: inherit !important;
-  transition: color 85ms linear, text-shadow 120ms ease;
+  transition: color 24ms linear, text-shadow 60ms ease;
 }
 
 .lawaih-word[data-state="active"] {

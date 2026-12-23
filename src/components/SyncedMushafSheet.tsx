@@ -64,7 +64,7 @@ export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
   if (!surahNum) return null;
 
   const activeIdx = ayahs.findIndex(
-    (a) => positionMillis >= a.startMillis && positionMillis <= a.endMillis
+    (a) => positionMillis >= a.startMillis && positionMillis < a.endMillis
   );
 
   return (

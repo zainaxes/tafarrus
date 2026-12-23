@@ -967,7 +967,16 @@ async function fetchVerifiedQuranEditionWorker(env, surahNum, targetLang) {
 }
 
 async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, durationSec, targetLang) {
-  const quranR2Key = `lyrics/quran/${reciterId || 7}/${surahNum}.json`;
+  const prestoredTimestamps =
+    Array.isArray(trackRow?.ayah_timestamps) && trackRow.ayah_timestamps.length > 0
+      ? trackRow.ayah_timestamps
+      : null;
+
+  // STRICT RECITER LOCK: never attach reciter 7 (Alafasy) timestamps to an unknown/different Qari
+  const isFollowAlongOnly = reciterId === null && !prestoredTimestamps;
+  const quranR2Key = isFollowAlongOnly
+    ? `lyrics/quran/follow-along/${surahNum}.json`
+    : `lyrics/quran/${reciterId}/${surahNum}.json`;
   const applyQuranTargetLang = async (basePayload) => {
     const baseLines = Array.isArray(basePayload?.lines) ? basePayload.lines : [];
     if (targetLang === 'original' || targetLang === 'ar') {
@@ -1081,11 +1090,6 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
     }
   }
 
-  const prestoredTimestamps =
-    Array.isArray(trackRow?.ayah_timestamps) && trackRow.ayah_timestamps.length > 0
-      ? trackRow.ayah_timestamps
-      : null;
-
   const needEnBase =
     targetLang === 'en' ||
     (targetLang !== 'original' &&
@@ -1186,7 +1190,18 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
       cursorMs = endMs;
     }
 
-    if (words.length === 0 && qWords.length > 0) {
+    if (words.length > 0) {
+      words.sort((a, b) => a.s - b.s);
+      for (let wi = 1; wi < words.length; wi += 1) {
+        if (words[wi].s < words[wi - 1].e) {
+          words[wi - 1].e = Math.max(words[wi - 1].s + 40, words[wi].s);
+        }
+      }
+      if (words[0].s < startMs) startMs = words[0].s;
+      if (words[words.length - 1].e > endMs) endMs = words[words.length - 1].e;
+    }
+
+    if (!isFollowAlongOnly && words.length === 0 && qWords.length > 0) {
       const stepMs = Math.max(300, endMs - startMs) / qWords.length;
       words = qWords.map((qw, wi) => {
         const ws = Math.round(startMs + wi * stepMs);
@@ -1236,16 +1251,18 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
     version: 2,
     status: 'ready',
     track_id: safeId,
-    source: 'qdc_v4',
+    source: isFollowAlongOnly ? 'quran_verses' : 'qdc_v4',
     language: 'ar',
     script: 'arabic_naskh',
     is_rtl: true,
-    sync_type: exactWordCount > 0 ? 'word' : 'line',
+    sync_type: isFollowAlongOnly ? 'static' : exactWordCount > 0 ? 'word' : 'line',
+    isStaticKalam: isFollowAlongOnly,
+    isQuranFollowAlong: isFollowAlongOnly,
     duration_ms: maxEnd,
     surah_number: surahNum,
     quran_com_reciter_id: reciterId,
-    matched_audio_url: matchedAudioUrl,
-    word_sync_exact: exactWordCount > 0,
+    matched_audio_url: isFollowAlongOnly ? null : matchedAudioUrl,
+    word_sync_exact: !isFollowAlongOnly && exactWordCount > 0,
     translation_lang: null,
     translation_script: null,
     translation_is_rtl: false,
@@ -1282,6 +1299,12 @@ async function runSingleOrChunkedTranscription(env, deps, safeId, firstChunkByte
   allSegments.push(...res0.segments);
 
   // If audio file spans beyond chunk 0, stream subsequent <=12MB MPEG frame-aligned chunks sequentially
+  let accumulatedOffsetMs =
+    res0.durationSec > 0
+      ? Math.round(res0.durationSec * 1000)
+      : allWords.length > 0
+      ? allWords[allWords.length - 1].e
+      : 0;
   let cursorByte = firstChunkBytes.byteLength;
   let chunkIdx = 1;
   while (totalBytes > cursorByte && cursorByte > 0) {
@@ -1306,10 +1329,12 @@ async function runSingleOrChunkedTranscription(env, deps, safeId, firstChunkByte
 
     const frameStart = findMp3FrameStartOffset(rawBuf);
     const alignedSlice = frameStart > 0 ? rawBuf.slice(frameStart).buffer : rawBuf.buffer;
-    const prevLastEndMs =
-      allWords.length > 0 ? allWords[allWords.length - 1].e : Math.round((cursorByte / totalBytes) * estimatedTotalMs);
+    const prevLastEndMs = allWords.length > 0 ? allWords[allWords.length - 1].e : 0;
     const ratioOffsetMs = Math.round(((cursorByte + frameStart) / totalBytes) * estimatedTotalMs);
-    const offsetMs = Math.max(prevLastEndMs, Math.min(ratioOffsetMs, prevLastEndMs + 3500));
+    const offsetMs =
+      accumulatedOffsetMs > 0
+        ? Math.max(prevLastEndMs, accumulatedOffsetMs)
+        : Math.max(prevLastEndMs, ratioOffsetMs);
 
     const chunkOut = await transcribeAudioBytesWithFallback(
       env,
@@ -1321,6 +1346,11 @@ async function runSingleOrChunkedTranscription(env, deps, safeId, firstChunkByte
     if (chunkOut) {
       allWords.push(...chunkOut.words);
       allSegments.push(...chunkOut.segments);
+      if (chunkOut.durationSec > 0) {
+        accumulatedOffsetMs = offsetMs + Math.round(chunkOut.durationSec * 1000);
+      } else if (chunkOut.words.length > 0) {
+        accumulatedOffsetMs = chunkOut.words[chunkOut.words.length - 1].e;
+      }
     }
 
     cursorByte += rawBuf.byteLength;
@@ -1373,7 +1403,7 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
 
   const targetInfo = SUPPORTED_LANGUAGES[targetLang];
   const edgeCache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = `${reqUrl.origin}/api/lyrics/${encodeURIComponent(safeId)}?v=3&lang=${encodeURIComponent(targetLang)}`;
+  const edgeCacheKey = `${reqUrl.origin}/api/lyrics/${encodeURIComponent(safeId)}?v=4&lang=${encodeURIComponent(targetLang)}`;
   const edgeCacheReq = new Request(edgeCacheKey, { method: 'GET' });
 
   // Serve cached ready responses cleanly from Cloudflare Edge Cache (never cached for 202/400)

@@ -543,11 +543,13 @@ export function resolveQuranComMatchedAudio(track: Track | null | undefined): st
   if (!surahNum || typeof reciterId !== 'number' || !Number.isInteger(reciterId)) {
     return null;
   }
-  const cached = MEMORY_CACHE.get(track.id);
+  const cached = getCachedLyricsSync(track.id, 'original');
   if (cached?.matchedAudioUrl) return cached.matchedAudioUrl;
 
   const base = QURAN_COM_AUDIO_BY_RECITER_ID[reciterId];
-  return base ? `${base}/${surahNum}.mp3` : null;
+  if (!base) return null;
+  const fileNum = reciterId === 10 ? String(surahNum).padStart(3, '0') : String(surahNum);
+  return `${base}/${fileNum}.mp3`;
 }
 
 export function getCachedLyricsSync(
@@ -678,6 +680,27 @@ function normalizePayload(data: any): LyricsPayload {
     const tr = typeof line.tr === 'string' && line.tr.trim() ? line.tr.trim() : null;
     const ayahNum = line.ayah_number ?? line.ayahNumber;
 
+    // Widen line bounds to encompass its real word timestamps (fixes cross-boundary segments like Surah 67:2)
+    let effStartMs = startMs;
+    let effEndMs = Math.max(startMs + 200, endMs);
+    if (words && words.length > 0) {
+      words.sort((a, b) => (a.startMs ?? 0) - (b.startMs ?? 0));
+      for (let wi = 1; wi < words.length; wi += 1) {
+        const prev = words[wi - 1];
+        const curr = words[wi];
+        const pEnd = prev.endMs ?? 0;
+        const cStart = curr.startMs ?? 0;
+        if (cStart < pEnd) {
+          prev.endMs = Math.max((prev.startMs ?? 0) + 40, cStart);
+          prev.end = Number((prev.endMs / 1000).toFixed(3));
+        }
+      }
+      const firstWs = words[0].startMs ?? effStartMs;
+      const lastWe = words[words.length - 1].endMs ?? effEndMs;
+      if (firstWs < effStartMs) effStartMs = firstWs;
+      if (lastWe > effEndMs) effEndMs = lastWe;
+    }
+
     return {
       ...line,
       id: typeof line.id === 'number' ? line.id : idx,
@@ -685,10 +708,10 @@ function normalizePayload(data: any): LyricsPayload {
       ayah_number: ayahNum,
       text,
       tr: tr ?? line.translation ?? null,
-      startMs,
-      endMs: Math.max(startMs + 200, endMs),
-      start: Number((startMs / 1000).toFixed(3)),
-      end: Number((Math.max(startMs + 200, endMs) / 1000).toFixed(3)),
+      startMs: effStartMs,
+      endMs: effEndMs,
+      start: Number((effStartMs / 1000).toFixed(3)),
+      end: Number((effEndMs / 1000).toFixed(3)),
       words: words && words.length > 0 ? words : undefined,
     };
   });

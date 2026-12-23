@@ -273,23 +273,48 @@ function useDominantLyricsColor(track: Track | null): string {
   return color;
 }
 
+function getLineEffectiveBounds(line: SyncedLyricLine): [number, number] {
+  let s = line.startMs ?? Math.round((line.start || 0) * 1000);
+  let e = line.endMs ?? Math.round((line.end || 0) * 1000);
+  const words = line.words;
+  if (words && words.length > 0) {
+    const first = words[0];
+    const last = words[words.length - 1];
+    const ws = first.startMs ?? Math.round((first.start || 0) * 1000);
+    const we = last.endMs ?? Math.round((last.end || 0) * 1000);
+    if (ws < s) s = ws;
+    if (we > e) e = we;
+  }
+  return [s, Math.max(s + 1, e)];
+}
+
 /**
- * O(log N) binary search returning the active index where `startMs <= currentMs <= endMs`,
- * or the most recently started item when between pauses.
+ * O(log N) binary search returning the active line index matching actual spoken word bounds.
+ * Enforces left-inclusive `[s, e)` so boundary transitions fire on the exact millisecond.
  */
 function binarySearchActiveLine(lines: SyncedLyricLine[], currentMs: number): number {
   const n = lines.length;
   if (n === 0) return -1;
+  const [firstStart] = getLineEffectiveBounds(lines[0]);
+  if (currentMs < firstStart) return -1;
+
   let lo = 0;
   let hi = n - 1;
-  let candidate = -1;
+  let candidate = 0;
 
   while (lo <= hi) {
     const mid = (lo + hi) >>> 1;
-    const item = lines[mid];
-    const s = item.startMs ?? Math.round(item.start * 1000);
-    const e = item.endMs ?? Math.round(item.end * 1000);
-    if (currentMs >= s && currentMs <= e) {
+    const [s, e] = getLineEffectiveBounds(lines[mid]);
+    if (currentMs >= s && currentMs < e) {
+      // If a subsequent line's word already started at or before currentMs (cross-boundary segment), prefer it.
+      if (mid + 1 < n) {
+        const [nextS] = getLineEffectiveBounds(lines[mid + 1]);
+        if (currentMs >= nextS) {
+          lo = mid + 1;
+          candidate = mid + 1;
+          continue;
+        }
+      }
       return mid;
     }
     if (currentMs < s) {
@@ -303,27 +328,54 @@ function binarySearchActiveLine(lines: SyncedLyricLine[], currentMs: number): nu
 }
 
 /**
- * O(log N) binary search for the exact spoken word (`startMs <= currentMs <= endMs`).
+ * O(log N) binary search returning the exact spoken word index and the index of the
+ * most recently started word (for smooth gap handling without blinking off).
  */
-function binarySearchActiveWord(words: SyncedWord[] | undefined, currentMs: number): number {
-  if (!words || words.length === 0) return -1;
+function findActiveWordMatch(
+  words: SyncedWord[] | undefined,
+  currentMs: number
+): { activeIndex: number; passedThroughIndex: number } {
+  if (!words || words.length === 0) {
+    return { activeIndex: -1, passedThroughIndex: -1 };
+  }
+  const n = words.length;
   let lo = 0;
-  let hi = words.length - 1;
+  let hi = n - 1;
+  let lastStarted = -1;
+
   while (lo <= hi) {
     const mid = (lo + hi) >>> 1;
     const w = words[mid];
-    const s = w.startMs ?? Math.round(w.start * 1000);
-    const e = w.endMs ?? Math.round(w.end * 1000);
-    if (currentMs >= s && currentMs <= e) {
-      return mid;
+    const s = w.startMs ?? Math.round((w.start || 0) * 1000);
+    const e = w.endMs ?? Math.round((w.end || 0) * 1000);
+    if (currentMs >= s && currentMs < e) {
+      return { activeIndex: mid, passedThroughIndex: mid };
     }
     if (currentMs < s) {
       hi = mid - 1;
     } else {
+      lastStarted = mid;
       lo = mid + 1;
     }
   }
-  return -1;
+
+  // Tiny natural breath/consonant gap (< 180ms): hold the just-spoken word smoothly
+  // instead of flashing back to "past" color between adjacent syllables.
+  if (lastStarted >= 0 && lastStarted < n - 1) {
+    const prev = words[lastStarted];
+    const prevEnd = prev.endMs ?? Math.round((prev.end || 0) * 1000);
+    const next = words[lastStarted + 1];
+    const nextStart = next.startMs ?? Math.round((next.start || 0) * 1000);
+    if (nextStart - prevEnd <= 180 && currentMs - prevEnd < 180) {
+      return { activeIndex: lastStarted, passedThroughIndex: lastStarted };
+    }
+  }
+
+  return { activeIndex: -1, passedThroughIndex: lastStarted };
+}
+
+function binarySearchActiveWord(words: SyncedWord[] | undefined, currentMs: number): number {
+  return findActiveWordMatch(words, currentMs).activeIndex;
 }
 
 /**
@@ -413,21 +465,17 @@ export function useSyncedLyricsEngine(
   useEffect(() => {
     if (!active || Platform.OS !== 'web' || typeof window === 'undefined') return;
     let rafId = 0;
-    let lastCheckedMs = -1;
     let lastReportedLineIdx = -99;
 
     const tick = () => {
-      const nowMs = Math.round(mediaEngine.getPreciseCurrentTimeMs());
-      if (Math.abs(nowMs - lastCheckedMs) >= 16) {
-        lastCheckedMs = nowMs;
-        onFrameTimeMsRef?.current?.(nowMs);
-        const lines = payloadRef.current?.lines || [];
-        const nextLineIdx = binarySearchActiveLine(lines, nowMs);
-        if (nextLineIdx !== lastReportedLineIdx) {
-          lastReportedLineIdx = nextLineIdx;
-          setActiveLineIndex(nextLineIdx);
-          setLineSyncSec(nowMs / 1000);
-        }
+      const nowMs = mediaEngine.getPreciseCurrentTimeMs();
+      onFrameTimeMsRef?.current?.(nowMs);
+      const lines = payloadRef.current?.lines || [];
+      const nextLineIdx = binarySearchActiveLine(lines, nowMs);
+      if (nextLineIdx !== lastReportedLineIdx) {
+        lastReportedLineIdx = nextLineIdx;
+        setActiveLineIndex(nextLineIdx);
+        setLineSyncSec(nowMs / 1000);
       }
       rafId = window.requestAnimationFrame(tick);
     };
@@ -584,10 +632,7 @@ interface MemoLyricLineProps {
   line: SyncedLyricLine;
   idx: number;
   isStatic: boolean;
-  isActive: boolean;
-  isPassed: boolean;
   isSelected: boolean;
-  activeWordIndex: number;
   isRtl: boolean;
   isQuranPayload: boolean;
   showTranslation: boolean;
@@ -599,7 +644,6 @@ interface MemoLyricLineProps {
   transRtl: boolean;
   compactMobileFullscreen: boolean;
   shareMode: boolean;
-  isPlaying: boolean;
   registerLineEl: (idx: number, el: HTMLDivElement | null) => void;
   registerWordEl: (lineIdx: number, wordIdx: number, el: HTMLSpanElement | null) => void;
   onLineClick: (line: SyncedLyricLine, idx: number) => void;
@@ -611,10 +655,7 @@ const MemoLyricLine: React.FC<MemoLyricLineProps> = React.memo(
     line,
     idx,
     isStatic,
-    isActive,
-    isPassed,
     isSelected,
-    activeWordIndex,
     isRtl,
     isQuranPayload,
     showTranslation,
@@ -655,7 +696,7 @@ const MemoLyricLine: React.FC<MemoLyricLineProps> = React.memo(
       <div
         ref={(el) => registerLineEl(idx, el)}
         className={`lawaih-lyric-line ${scriptClass}`}
-        data-line-active={isActive ? 'true' : 'false'}
+        data-line-active={isStatic ? 'true' : undefined}
         role="button"
         tabIndex={0}
         onClick={() => onLineClick(line, idx)}
@@ -699,23 +740,12 @@ const MemoLyricLine: React.FC<MemoLyricLineProps> = React.memo(
           <span>
             {line.words.map((w, wi) => {
               const wStartMs = w.startMs ?? Math.round(w.start * 1000);
-              const initialState = isStatic
-                ? 'past'
-                : isActive
-                ? wi === activeWordIndex
-                  ? 'active'
-                  : wi < activeWordIndex
-                  ? 'past'
-                  : 'future'
-                : isPassed
-                ? 'past'
-                : 'future';
               return (
                 <span
                   key={wi}
                   ref={(el) => registerWordEl(idx, wi, el)}
                   className="lawaih-word"
-                  data-state={initialState}
+                  data-state={isStatic ? 'past' : undefined}
                   onClick={(e) => {
                     if (shareMode) return;
                     e.stopPropagation();
@@ -868,6 +898,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     []
   );
 
+  const applySyncToDomRef = useRef<((nowMs: number, forceAll?: boolean) => void) | null>(null);
+
   const handleSelectLanguage = useCallback(
     (code: string) => {
       saveLyricsLang(code);
@@ -889,6 +921,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
       if (manualPauseTimerRef.current) clearTimeout(manualPauseTimerRef.current);
       setManualScrollPaused(false);
       seekTo(wStartMs);
+      applySyncToDomRef.current?.(wStartMs, true);
       if (!playback.isPlaying) {
         mediaEngine.play();
       }
@@ -911,14 +944,28 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
   const { durationMillis: progressDurationMillis, isBuffering: progressIsBuffering } =
     usePlaybackProgress();
 
-  // Bind 60fps imperative DOM attribute updater to frameCallbackRef (zero React state churn)
+  // Bind 60fps imperative DOM attribute updater as SINGLE source of truth (zero React state conflict)
   useEffect(() => {
     const lines = payload?.lines || [];
     const isStatic = Boolean(payload?.isStaticKalam);
     const totalSec =
       progressDurationMillis > 0 ? progressDurationMillis / 1000 : track?.duration_sec || 0;
 
-    frameCallbackRef.current = (nowMs: number) => {
+    // Trim stale refs and force a full clean sweep whenever payload/lines/language swap
+    lineRefs.current.length = lines.length;
+    wordRefs.current.length = lines.length;
+    prevLineRef.current = -1;
+    prevWordRef.current = -1;
+
+    const setLineWordStates = (lineIdx: number, state: 'past' | 'future') => {
+      const words = wordRefs.current[lineIdx];
+      if (!words) return;
+      for (let wi = 0; wi < words.length; wi += 1) {
+        words[wi]?.setAttribute('data-state', state);
+      }
+    };
+
+    const applySyncToDom = (nowMs: number, forceAll = false) => {
       if (compactMobileFullscreen && totalSec > 0) {
         const pct = Math.max(0, Math.min(100, (nowMs / 1000 / totalSec) * 100));
         if (mobileProgressFillRef.current) {
@@ -929,45 +976,58 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
         }
       }
 
-      if (isStatic || lines.length === 0) return;
-      const nextLine = binarySearchActiveLine(lines, nowMs);
-      const nextWord = nextLine >= 0 ? binarySearchActiveWord(lines[nextLine]?.words, nowMs) : -1;
+      if (lines.length === 0) return;
+      if (isStatic) {
+        if (forceAll) {
+          for (let li = 0; li < lines.length; li += 1) {
+            lineRefs.current[li]?.setAttribute('data-line-active', 'true');
+            setLineWordStates(li, 'past');
+          }
+        }
+        return;
+      }
 
+      const nextLine = binarySearchActiveLine(lines, nowMs);
+      const wordMatch =
+        nextLine >= 0
+          ? findActiveWordMatch(lines[nextLine]?.words, nowMs)
+          : { activeIndex: -1, passedThroughIndex: -1 };
+      const nextWord = wordMatch.activeIndex;
       const prevLine = prevLineRef.current;
       const prevWord = prevWordRef.current;
-      if (nextLine === prevLine && nextWord === prevWord) return;
 
-      if (prevLine >= 0 && prevLine !== nextLine) {
-        const prevEl = lineRefs.current[prevLine];
-        if (prevEl) prevEl.setAttribute('data-line-active', 'false');
-        const prevLineObj = lines[prevLine];
-        const prevEndMs = prevLineObj
-          ? prevLineObj.endMs ?? Math.round((prevLineObj.end || 0) * 1000)
-          : 0;
-        const prevWordState = nowMs > prevEndMs ? 'past' : 'future';
-        const pWords = wordRefs.current[prevLine] || [];
-        for (let wi = 0; wi < pWords.length; wi += 1) {
-          pWords[wi]?.setAttribute('data-state', prevWordState);
+      if (!forceAll && nextLine === prevLine && nextWord === prevWord) {
+        return;
+      }
+
+      const needsFullSweep =
+        forceAll || prevLine === -1 || Math.abs(nextLine - prevLine) > 1;
+
+      if (needsFullSweep) {
+        for (let li = 0; li < lines.length; li += 1) {
+          const el = lineRefs.current[li];
+          if (li === nextLine) {
+            el?.setAttribute('data-line-active', 'true');
+          } else {
+            el?.setAttribute('data-line-active', 'false');
+            setLineWordStates(li, nextLine >= 0 && li < nextLine ? 'past' : 'future');
+          }
         }
+      } else if (prevLine >= 0 && prevLine !== nextLine) {
+        lineRefs.current[prevLine]?.setAttribute('data-line-active', 'false');
+        setLineWordStates(prevLine, nextLine >= 0 && prevLine < nextLine ? 'past' : 'future');
       }
 
       if (nextLine >= 0) {
-        const nextEl = lineRefs.current[nextLine];
-        if (nextEl) nextEl.setAttribute('data-line-active', 'true');
+        lineRefs.current[nextLine]?.setAttribute('data-line-active', 'true');
         const nWords = wordRefs.current[nextLine] || [];
         for (let wi = 0; wi < nWords.length; wi += 1) {
           const wEl = nWords[wi];
           if (!wEl) continue;
-          const wData = lines[nextLine]?.words?.[wi];
-          const wStart = wData ? wData.startMs ?? Math.round((wData.start || 0) * 1000) : 0;
           const state =
             wi === nextWord
               ? 'active'
-              : nextWord >= 0
-              ? wi < nextWord
-                ? 'past'
-                : 'future'
-              : nowMs >= wStart
+              : wi <= wordMatch.passedThroughIndex
               ? 'past'
               : 'future';
           wEl.setAttribute('data-state', state);
@@ -978,10 +1038,17 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
       prevWordRef.current = nextWord;
     };
 
+    applySyncToDomRef.current = applySyncToDom;
+    frameCallbackRef.current = (nowMs: number) => applySyncToDom(nowMs, false);
+
+    // Sync immediately on mount / payload load / language switch (after refs attach)
+    applySyncToDom(mediaEngine.getPreciseCurrentTimeMs(), true);
+
     return () => {
       frameCallbackRef.current = null;
+      applySyncToDomRef.current = null;
     };
-  }, [payload, compactMobileFullscreen, progressDurationMillis, track?.duration_sec]);
+  }, [payload, selectedLang, compactMobileFullscreen, progressDurationMillis, track?.duration_sec]);
 
   // Smart auto-scroll active line to vertical center unless user manually scrolled
   useEffect(() => {
@@ -1043,6 +1110,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
       setManualScrollPaused(false);
       const targetMs = line.startMs ?? Math.round((line.start || 0) * 1000);
       seekTo(targetMs);
+      applySyncToDomRef.current?.(targetMs, true);
       if (!playback.isPlaying) {
         mediaEngine.play();
       }
@@ -1644,11 +1712,6 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
           ) : (
             lines.map((line, idx) => {
               const isStatic = Boolean(payload?.isStaticKalam);
-              const isPassed = !isStatic && currentTimeSec > line.end;
-              const isActive =
-                isStatic ||
-                (currentTimeSec >= line.start && currentTimeSec <= line.end) ||
-                idx === activeLineIndex;
               const isSelected = selectedIndices.includes(idx);
 
               return (
@@ -1657,10 +1720,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   line={line}
                   idx={idx}
                   isStatic={isStatic}
-                  isActive={isActive}
-                  isPassed={isPassed}
                   isSelected={isSelected}
-                  activeWordIndex={isActive ? activeWordIndex : -1}
                   isRtl={isRtl}
                   isQuranPayload={isQuranPayload}
                   showTranslation={showTranslation}
@@ -1672,7 +1732,6 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   transRtl={transIsRtl}
                   compactMobileFullscreen={compactMobileFullscreen}
                   shareMode={shareMode}
-                  isPlaying={playback.isPlaying}
                   registerLineEl={registerLineEl}
                   registerWordEl={registerWordEl}
                   onLineClick={handleLineClick}
@@ -1828,7 +1887,9 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               if (durationSec <= 0 || track.is_live_stream) return;
               const rect = e.currentTarget.getBoundingClientRect();
               const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-              seekTo(ratio * durationSec * 1000);
+              const targetMs = ratio * durationSec * 1000;
+              seekTo(targetMs);
+              applySyncToDomRef.current?.(targetMs, true);
             }}
             style={{ padding: '8px 0', cursor: 'pointer' }}
           >
