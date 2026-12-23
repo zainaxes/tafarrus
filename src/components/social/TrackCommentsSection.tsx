@@ -1,7 +1,30 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { creatorSupabase } from '../../services/creatorService';
 import { parseCommentSegments } from '../../utils/commentParser';
-import { getTitleTypographyStyle, STUDIO_DARK, type StudioPalette } from '../../studio/studioTheme';
+import { getTitleTypographyStyle, type StudioPalette } from '../../studio/studioTheme';
+
+const THEME_AWARE_COMMENTS_PALETTE: StudioPalette = {
+  mode: 'dark',
+  canvas: 'var(--taffarus-bg-canvas, #121212)',
+  sidebar: 'var(--taffarus-bg-sidebar, #0A0B0C)',
+  surface1: 'var(--taffarus-bg-editorial, #181818)',
+  surface2: 'var(--taffarus-bg-elevated, #242424)',
+  hover: 'var(--taffarus-bg-surface-hover, #2A2A2A)',
+  border: 'var(--taffarus-border-subtle, rgba(128,128,128,0.16))',
+  borderStrong: 'var(--taffarus-border-strong, rgba(128,128,128,0.28))',
+  textPrimary: 'var(--taffarus-text-primary, #FFFFFF)',
+  textSecondary: 'var(--taffarus-text-secondary, #B3B3B3)',
+  textMuted: 'var(--taffarus-text-subdued, #7A7A7A)',
+  accent: 'var(--taffarus-accent-primary, #FFFFFF)',
+  accentOn: 'var(--taffarus-accent-on-primary, #000000)',
+  positive: 'var(--taffarus-text-primary, #FFFFFF)',
+  negative: 'var(--taffarus-text-secondary, #B3B3B3)',
+  chartGrid: 'rgba(128, 128, 128, 0.12)',
+  chartCompare: '#8A8A8A',
+  fontSans: "var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif)",
+  fontArabic: "'Amiri Quran', 'Noto Naskh Arabic', serif",
+  fontUrdu: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif",
+};
 
 export interface TrackCommentRow {
   id: string;
@@ -35,7 +58,7 @@ export const TrackCommentsSection: React.FC<TrackCommentsSectionProps> = ({
   trackId,
   trackOwnerId,
   currentUserId,
-  palette = STUDIO_DARK,
+  palette = THEME_AWARE_COMMENTS_PALETTE,
   onSeekToSecond,
 }) => {
   const [comments, setComments] = useState<TrackCommentRow[]>([]);
@@ -234,6 +257,7 @@ export const TrackCommentsSection: React.FC<TrackCommentsSectionProps> = ({
               padding: '0 14px',
               borderRadius: 8,
               border: 'none',
+              outline: 'none',
               backgroundColor: palette.surface2,
               color: palette.textPrimary,
               fontSize: 13,
@@ -389,6 +413,7 @@ export const TrackCommentsSection: React.FC<TrackCommentsSectionProps> = ({
                         padding: '0 12px',
                         borderRadius: 8,
                         border: 'none',
+                        outline: 'none',
                         backgroundColor: palette.surface2,
                         color: palette.textPrimary,
                         fontSize: 12,
