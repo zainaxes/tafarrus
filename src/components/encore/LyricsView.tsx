@@ -144,25 +144,34 @@ export function computeWcagLyricColors(bgHex: string): {
   let accentHue: number;
   let accentSat: number;
   if (s >= 0.08) {
-    accentHue = (h + 22) % 360;
-    accentSat = Math.min(0.88, Math.max(0.68, s * 1.35 + 0.25));
+    // High-separation color-wheel harmony anchored to this track's own background color:
+    // Cool backgrounds (green/teal/blue/indigo) -> luminous warm gold-amber
+    // Warm backgrounds (brown/amber/rust/burgundy) -> luminous cool sky-cyan
+    if (h >= 90 && h <= 270) {
+      accentHue = 40 + ((h - 90) / 180) * 18;
+      accentSat = 0.92;
+    } else {
+      const wrapped = h > 270 ? h - 270 : h + 90;
+      accentHue = 180 + (wrapped / 180) * 28;
+      accentSat = 0.88;
+    }
   } else {
     const hash = (bgRgb[0] * 31 + bgRgb[1] * 17 + bgRgb[2] * 13) >>> 0;
     accentHue = NEUTRAL_HARMONY_HUES[hash % NEUTRAL_HARMONY_HUES.length];
-    accentSat = 0.72;
+    accentSat = 0.88;
   }
 
-  let activeWord = isDarkBg ? '#F5D08A' : '#1D3557';
+  let activeWord = isDarkBg ? '#FFD166' : '#0F4C81';
   if (isDarkBg) {
-    for (let l = 0.70; l <= 0.88; l += 0.02) {
+    for (let l = 0.62; l <= 0.80; l += 0.02) {
       const candidate = rgbToHex(...hslToRgb(accentHue, accentSat, l));
-      if (wcagContrastRatio(candidate, bgHex) >= 6.0) {
+      if (wcagContrastRatio(candidate, bgHex) >= 6.5) {
         activeWord = candidate;
         break;
       }
     }
     if (wcagContrastRatio(activeWord, bgHex) < 4.5) {
-      for (let l = 0.86; l <= 0.96; l += 0.02) {
+      for (let l = 0.80; l <= 0.94; l += 0.02) {
         const candidate = rgbToHex(...hslToRgb(accentHue, accentSat, l));
         if (wcagContrastRatio(candidate, bgHex) >= 4.5) {
           activeWord = candidate;
@@ -183,9 +192,9 @@ export function computeWcagLyricColors(bgHex: string): {
   return {
     activeWord,
     pastWord: isDarkBg ? '#FFFFFF' : '#111111',
-    futureWord: isDarkBg ? 'rgba(255, 255, 255, 0.56)' : 'rgba(17, 17, 17, 0.52)',
+    futureWord: isDarkBg ? 'rgba(255, 255, 255, 0.50)' : 'rgba(17, 17, 17, 0.48)',
     activeLine: isDarkBg ? '#FFFFFF' : '#111111',
-    inactiveLine: isDarkBg ? 'rgba(255, 255, 255, 0.58)' : 'rgba(17, 17, 17, 0.52)',
+    inactiveLine: isDarkBg ? 'rgba(255, 255, 255, 0.52)' : 'rgba(17, 17, 17, 0.48)',
   };
 }
 
@@ -1287,85 +1296,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
           </div>
         )}
 
-        {/* Top-Right Utility Controls (rgba(0,0,0,0.35), height 32px, pill) */}
+        {/* Top-Right Utility Controls (single Translate dropdown — no duplicate Urdu/English/Both/Off pill) */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          {isQuranPayload && hasTranslation ? (
-            <div
-              role="group"
-              aria-label="Kanz-ul-Iman translation language"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                backgroundColor: 'rgba(0,0,0,0.38)',
-                borderRadius: 9999,
-                padding: 2,
-                gap: 2,
-              }}
-            >
-              {(['ur', 'en', 'both'] as const).map((mode) => {
-                const active =
-                  showTranslation &&
-                  quranTranslationMode === mode &&
-                  (selectedLang === 'ur' || selectedLang === 'en' || selectedLang === 'original');
-                const label = mode === 'ur' ? 'Urdu' : mode === 'en' ? 'English' : 'Both';
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => {
-                      setMushafLangPreference(mode);
-                      if (mode === 'ur' || mode === 'en') {
-                        saveLyricsLang(mode);
-                        setSelectedLang(mode);
-                      } else if (selectedLang !== 'ur' && selectedLang !== 'en') {
-                        saveLyricsLang('ur');
-                        setSelectedLang('ur');
-                      }
-                    }}
-                    style={{
-                      height: 28,
-                      padding: '0 12px',
-                      borderRadius: 9999,
-                      border: 'none',
-                      backgroundColor: active ? '#FFFFFF' : 'transparent',
-                      color: active ? '#111111' : '#FFFFFF',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => {
-                  const next = showTranslation ? 'off' : 'ur';
-                  setMushafLangPreference(next);
-                  const nextLang = next === 'off' ? 'original' : 'ur';
-                  saveLyricsLang(nextLang);
-                  setSelectedLang(nextLang);
-                }}
-                style={{
-                  height: 28,
-                  padding: '0 12px',
-                  borderRadius: 9999,
-                  border: 'none',
-                  backgroundColor: !showTranslation ? '#FFFFFF' : 'transparent',
-                  color: !showTranslation ? '#111111' : 'rgba(255,255,255,0.78)',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Off
-              </button>
-            </div>
-          ) : null}
-
           {/* Borderless Language Selector (Verified Quran Editions / Full Non-Quran List) */}
           <div ref={langMenuRef} style={{ position: 'relative' }}>
             <button

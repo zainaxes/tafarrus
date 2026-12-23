@@ -100,8 +100,8 @@
 }
 
 .lawaih-word[data-state="active"] {
-  color: var(--lawaih-lyric-active-word, #F5D08A) !important;
-  text-shadow: none;
+  color: var(--lawaih-lyric-active-word, #FFD166) !important;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--lawaih-lyric-active-word, #FFD166) 28%, transparent);
 }
 
 .lawaih-word[data-state="past"] {
@@ -109,7 +109,7 @@
 }
 
 .lawaih-word[data-state="future"] {
-  color: var(--lawaih-lyric-future-word, rgba(255, 255, 255, 0.56)) !important;
+  color: var(--lawaih-lyric-future-word, rgba(255, 255, 255, 0.50)) !important;
 }
 
 .lawaih-trans-subline {

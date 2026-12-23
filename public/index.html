@@ -210,11 +210,18 @@
         overflow: visible !important;
         transition: color 180ms ease, opacity 180ms ease, background-color 180ms ease;
       }
+      .lawaih-script-thaana {
+        font-family: 'Noto Sans Thaana', 'MV Boli', 'Faruma', sans-serif;
+        direction: rtl;
+        text-align: right;
+        letter-spacing: 0;
+        line-height: 2.05;
+      }
       .lawaih-lyric-line[data-line-active="true"] {
-        color: #FFFFFF;
+        color: var(--lawaih-lyric-active-line, #FFFFFF);
       }
       .lawaih-lyric-line[data-line-active="false"] {
-        color: rgba(255, 255, 255, 0.72);
+        color: var(--lawaih-lyric-inactive-line, rgba(255, 255, 255, 0.56));
       }
       .lawaih-word {
         display: inline;
@@ -224,14 +231,14 @@
         transition: color 85ms linear, text-shadow 120ms ease;
       }
       .lawaih-word[data-state="active"] {
-        color: #FFFFFF !important;
-        text-shadow: none;
+        color: var(--lawaih-lyric-active-word, #FFD166) !important;
+        text-shadow: 0 0 18px color-mix(in srgb, var(--lawaih-lyric-active-word, #FFD166) 28%, transparent);
       }
       .lawaih-word[data-state="past"] {
-        color: #FFFFFF !important;
+        color: var(--lawaih-lyric-past-word, #FFFFFF) !important;
       }
       .lawaih-word[data-state="future"] {
-        color: rgba(255, 255, 255, 0.72) !important;
+        color: var(--lawaih-lyric-future-word, rgba(255, 255, 255, 0.52)) !important;
       }
       .lawaih-trans-subline {
         margin-top: 8px;
