@@ -2083,7 +2083,7 @@ const AppShellInner: React.FC = () => {
                   gap: 8,
                 }}
               >
-                <div className="taffarus-brand-slot">
+                <div className="taffarus-brand-slot" style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                   <button
                     type="button"
                     aria-label="Taffarus Home"
@@ -2114,6 +2114,7 @@ const AppShellInner: React.FC = () => {
                       Taffarus
                     </span>
                   </button>
+                  <DaroodPillAndPanel compact onNavigate={router.navigate} />
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -2155,7 +2156,6 @@ const AppShellInner: React.FC = () => {
                       showToast('Signed out');
                     }}
                   />
-                  <DaroodPillAndPanel compact onNavigate={router.navigate} />
                 </div>
               </div>
 

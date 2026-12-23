@@ -831,6 +831,8 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
         >
           <SolarIcon name={rtl ? 'chevron-left' : 'chevron-right'} weight="LineDuotone" size={18} color="currentColor" />
         </button>
+
+        <DaroodPillAndPanel onNavigate={onNavigate} />
       </div>
 
       {/* Center Zone: Expanded Global Pill Search Bar */}
@@ -1084,8 +1086,6 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           onOpenAuth={onOpenAuth}
           onSignOut={onSignOut}
         />
-
-        <DaroodPillAndPanel onNavigate={onNavigate} />
       </div>
     </header>
   );
