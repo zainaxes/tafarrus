@@ -651,28 +651,29 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
             candidateArt: getCategoryThumbnail(t.slug, t.name),
           }));
 
-    // Guarantee ZERO repeated stock photos across Browse All tiles:
-    // each local photo is assigned to at most one primary category; remaining categories
-    // render a unique tilted thematic editorial badge via SmartArtwork (seedId=slug).
-    const usedPhotos = new Set<string>();
-    return baseList.map((tile) => {
-      let uniqueArt: string | null = tile.candidateArt || null;
-      if (uniqueArt) {
-        if (usedPhotos.has(uniqueArt)) {
-          uniqueArt = null;
-        } else {
-          usedPhotos.add(uniqueArt);
-        }
-      }
-      return {
-        key: tile.key,
-        slug: tile.slug,
-        name: tile.name,
-        path: tile.path,
-        color: tile.color,
-        art: uniqueArt,
-      };
-    });
+    const fallbackPool = [
+      '/categories/quran-tilawat.webp',
+      '/categories/naat-madinah.webp',
+      '/categories/bayan-lectures.webp',
+      '/categories/dua-ramzan.webp',
+      '/categories/madinah-courtyard.webp',
+      '/categories/tafsir-manuscript.webp',
+      '/categories/haramain-hajj.webp',
+      '/categories/sunni-kutub.webp',
+      '/categories/namaz-prayer.webp',
+      '/categories/azan-minaret.webp',
+      '/categories/islamic-arch.webp',
+      '/categories/aulia-architecture.webp',
+      '/categories/meraj-aqsa.webp',
+    ];
+    return baseList.map((tile, idx) => ({
+      key: tile.key,
+      slug: tile.slug,
+      name: tile.name,
+      path: tile.path,
+      color: tile.color,
+      art: tile.candidateArt || fallbackPool[idx % fallbackPool.length],
+    }));
   }, [catalog]);
 
   // Determine Top Result (prefer normalized prefix scholar match, else first track, else first book)
@@ -897,14 +898,14 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     dir="auto"
                     onClick={() => onQueryChange(ex.query)}
                     style={{
-                      minHeight: 36,
+                      minHeight: 34,
                       padding: '6px 14px',
-                      borderRadius: 8,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      borderRadius: 9999,
+                      border: 'none',
                       backgroundColor: LAWAIH_TOKENS.bgSurface,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: 'pointer',
                     }}
                   >
@@ -929,12 +930,12 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                           style={{
                             minHeight: 34,
                             padding: '6px 14px',
-                            borderRadius: 8,
-                            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                            backgroundColor: LAWAIH_TOKENS.bgEditorial,
+                            borderRadius: 9999,
+                            border: 'none',
+                            backgroundColor: LAWAIH_TOKENS.bgSurface,
                             color: LAWAIH_TOKENS.textPrimary,
                             fontSize: 13,
-                            fontWeight: 600,
+                            fontWeight: 500,
                             lineHeight: 1.35,
                             maxWidth: '100%',
                             textAlign: 'start',
@@ -963,12 +964,12 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                           style={{
                             minHeight: 34,
                             padding: '6px 14px',
-                            borderRadius: 8,
-                            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                            backgroundColor: LAWAIH_TOKENS.bgVoid,
-                            color: LAWAIH_TOKENS.accentPrimaryHover,
+                            borderRadius: 9999,
+                            border: 'none',
+                            backgroundColor: LAWAIH_TOKENS.bgSurface,
+                            color: LAWAIH_TOKENS.textPrimary,
                             fontSize: 13,
-                            fontWeight: 600,
+                            fontWeight: 500,
                             lineHeight: 1.35,
                             maxWidth: '100%',
                             textAlign: 'start',
@@ -1104,11 +1105,11 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                   onClick={() => onNavigate(tile.path)}
                   style={{
                     position: 'relative',
-                    height: isDesktop ? 124 : 108,
-                    borderRadius: 8,
-                    backgroundColor: tile.color,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                    padding: 14,
+                    height: isDesktop ? 120 : 104,
+                    borderRadius: 10,
+                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    border: 'none',
+                    padding: '16px 18px',
                     overflow: 'hidden',
                     cursor: 'pointer',
                     textAlign: 'start',
@@ -1116,11 +1117,35 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 12,
-                    boxShadow: LAWAIH_TOKENS.shadowSm,
+                    boxShadow: 'none',
                   }}
                 >
+                  {tile.art ? (
+                    <img
+                      src={tile.art}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        width: '68%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        opacity: 0.42,
+                        pointerEvents: 'none',
+                        WebkitMaskImage:
+                          'linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.38) 54%, rgba(0,0,0,0) 100%)',
+                        maskImage:
+                          'linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.38) 54%, rgba(0,0,0,0) 100%)',
+                      }}
+                    />
+                  ) : null}
                   <span
                     style={{
+                      position: 'relative',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: isDesktop ? 16 : 14,
                       fontWeight: 600,
@@ -1133,48 +1158,24 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
                     {tile.name}
                   </span>
                   {tile.slug === 'offline' && !tile.art ? (
-                    <div
+                    <span
                       aria-hidden="true"
                       style={{
+                        position: 'relative',
                         flexShrink: 0,
-                        width: isDesktop ? 56 : 46,
-                        height: isDesktop ? 56 : 46,
-                        borderRadius: 8,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                        backgroundColor: LAWAIH_TOKENS.bgElevated,
-                        display: 'flex',
+                        display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
+                        opacity: 0.55,
                       }}
                     >
                       <Ionicons
                         name="download-outline"
-                        size={isDesktop ? 24 : 20}
+                        size={isDesktop ? 26 : 22}
                         color={LAWAIH_TOKENS.textSecondary}
                       />
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        flexShrink: 0,
-                        width: isDesktop ? 64 : 52,
-                        height: isDesktop ? 64 : 52,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                        borderRadius: 6,
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <SmartArtwork
-                        uri={tile.art}
-                        seedId={`cat-${tile.slug}`}
-                        title={tile.name}
-                        categoryHint={tile.slug}
-                        variant={tile.art ? 'category' : 'auto'}
-                        size={isDesktop ? 64 : 52}
-                        borderRadius={6}
-                      />
-                    </div>
-                  )}
+                    </span>
+                  ) : null}
                 </button>
               ))}
             </div>

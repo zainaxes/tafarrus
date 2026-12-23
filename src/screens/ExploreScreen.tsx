@@ -107,19 +107,50 @@ const MOOD_GROUP_LABELS: Record<string, string> = {
   language: 'Language',
 };
 
+const REAL_STOCK_PHOTOS = [
+  '/categories/quran-tilawat.webp',
+  '/categories/naat-madinah.webp',
+  '/categories/madinah-courtyard.webp',
+  '/categories/namaz-prayer.webp',
+  '/categories/dua-ramzan.webp',
+  '/categories/haramain-hajj.webp',
+  '/categories/bayan-lectures.webp',
+  '/categories/tafsir-manuscript.webp',
+  '/categories/sunni-kutub.webp',
+  '/categories/islamic-arch.webp',
+  '/categories/azan-minaret.webp',
+  '/categories/aulia-architecture.webp',
+  '/categories/meraj-aqsa.webp',
+] as const;
+
+function resolveMoodStockPhoto(slugOrTitle: string, index = 0): string {
+  const s = String(slugOrTitle || '').toLowerCase();
+  if (/fajr|morning|azkar|dua/.test(s)) return '/categories/dua-ramzan.webp';
+  if (/tahajjud|night|qiyam|tawbah|salah|prayer|namaz/.test(s)) return '/categories/namaz-prayer.webp';
+  if (/ishq|rasool|rabi|milad|naat|madina|salawat|durood/.test(s)) return '/categories/naat-madinah.webp';
+  if (/sukun|tranquil|calm|peace|dhikr|zikr|heart/.test(s)) return '/categories/madinah-courtyard.webp';
+  if (/ramadan|taraweeh|iftar|suhoor/.test(s)) return '/categories/haramain-hajj.webp';
+  if (/jummah|kahf|quran|tajwid|recit|tilawat|hifz/.test(s)) return '/categories/quran-tilawat.webp';
+  if (/eid|blessed|barakah|meraj|aqsa|shab/.test(s)) return '/categories/meraj-aqsa.webp';
+  if (/dars|nizami|study|focus|fiqh|kitab|book|kutub/.test(s)) return '/categories/sunni-kutub.webp';
+  if (/tafsir|tafseer|manuscript|hadith/.test(s)) return '/categories/tafsir-manuscript.webp';
+  if (/bayan|lecture|khutbah|sermon/.test(s)) return '/categories/bayan-lectures.webp';
+  if (/azan|adhan|minaret/.test(s)) return '/categories/azan-minaret.webp';
+  if (/aulia|qawali|qawwali|chisti|sufi/.test(s)) return '/categories/aulia-architecture.webp';
+  return REAL_STOCK_PHOTOS[Math.abs(index) % REAL_STOCK_PHOTOS.length];
+}
+
 const ReleaseFallbackCover: React.FC<{ release: Release }> = ({ release }) => {
   const typeLabel = RELEASE_TYPE_LABELS[release.release_type] || 'Release';
-  const meshBgs = [
-    'radial-gradient(circle at 20% 20%, #1F4E43 0%, #142622 55%, #0D1614 100%)',
-    'radial-gradient(circle at 22% 18%, #362C52 0%, #1B1628 55%, #110E19 100%)',
-    'radial-gradient(circle at 20% 22%, #4A3920 0%, #241C11 55%, #14100B 100%)',
-  ];
   const seed = Math.abs(
     String(release.id || release.slug || release.title || '')
       .split('')
       .reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7)
   );
-  const bg = meshBgs[seed % meshBgs.length];
+  const photoUrl = resolveMoodStockPhoto(
+    `${release.release_type || ''} ${release.title || ''} ${release.slug || ''}`,
+    seed
+  );
   return (
     <div
       data-testid="release-fallback-cover"
@@ -127,7 +158,7 @@ const ReleaseFallbackCover: React.FC<{ release: Release }> = ({ release }) => {
         position: 'relative',
         width: '100%',
         height: '100%',
-        background: bg,
+        backgroundColor: '#141416',
         border: 'none',
         borderRadius: 8,
         padding: 14,
@@ -139,34 +170,37 @@ const ReleaseFallbackCover: React.FC<{ release: Release }> = ({ release }) => {
         overflow: 'hidden',
       }}
     >
-      <svg
+      <img
+        src={photoUrl}
+        alt=""
         aria-hidden="true"
-        viewBox="0 0 100 100"
+        loading="lazy"
         style={{
           position: 'absolute',
-          right: -18,
-          bottom: -18,
-          width: '72%',
-          height: '72%',
-          opacity: 0.14,
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          opacity: 0.65,
           pointerEvents: 'none',
         }}
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="1.2"
-      >
-        <g transform="translate(50 50)">
-          <rect x="-26" y="-26" width="52" height="52" rx="2" />
-          <rect x="-26" y="-26" width="52" height="52" rx="2" transform="rotate(45)" />
-          <circle cx="0" cy="0" r="14" />
-        </g>
-      </svg>
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(180deg, rgba(12,12,15,0.45) 0%, rgba(12,12,15,0.28) 45%, rgba(12,12,15,0.82) 100%)',
+          pointerEvents: 'none',
+        }}
+      />
       <span
         style={{
           position: 'relative',
           padding: '4px 10px',
           borderRadius: 9999,
-          backgroundColor: 'rgba(255,255,255,0.12)',
+          backgroundColor: 'rgba(12,12,15,0.55)',
           color: '#FFFFFF',
           fontSize: 10,
           fontWeight: 600,
@@ -177,12 +211,14 @@ const ReleaseFallbackCover: React.FC<{ release: Release }> = ({ release }) => {
       >
         {typeLabel}
       </span>
-      <SolarIcon
-        name={release.release_type === 'mushaf' ? 'book-bookmark' : 'headphones'}
-        weight="BoldDuotone"
-        size={30}
-        color="rgba(255,255,255,0.85)"
-      />
+      <span style={{ position: 'relative', display: 'inline-flex' }}>
+        <SolarIcon
+          name={release.release_type === 'mushaf' ? 'book-bookmark' : 'headphones'}
+          weight="BoldDuotone"
+          size={28}
+          color="rgba(255,255,255,0.92)"
+        />
+      </span>
     </div>
   );
 };
@@ -392,16 +428,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   const renderMoodTile = (tag: ExploreTag, index = 0) => {
     const isSelected = lastSelectedMood === tag.slug;
     const groupLabel = MOOD_GROUP_LABELS[String(tag.group_type || '').toLowerCase()] || '';
-    const toneIndex =
-      (index +
-        (tag.group_type === 'occasion'
-          ? 2
-          : tag.group_type === 'genre'
-          ? 4
-          : tag.group_type === 'language'
-          ? 6
-          : 0)) %
-      MOOD_JEWEL_TONES.length;
+    const photoUrl = resolveMoodStockPhoto(`${tag.slug} ${tag.label}`, index);
     return (
       <button
         key={tag.slug}
@@ -422,32 +449,64 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         className="taffarus-tone-tile"
         data-tone-surface="true"
         style={{
+          position: 'relative',
+          overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'flex-start',
           justifyContent: groupLabel ? 'space-between' : 'flex-end',
-          minHeight: 96,
-          height: 96,
-          backgroundColor: MOOD_JEWEL_TONES[toneIndex],
+          minHeight: 104,
+          height: 104,
+          backgroundColor: '#151518',
           border: 'none',
           borderRadius: 10,
           padding: 14,
           cursor: 'pointer',
           textAlign: 'left',
-          outline: isSelected ? '2px solid rgba(255,255,255,0.6)' : 'none',
+          outline: isSelected ? '2px solid rgba(255,255,255,0.55)' : 'none',
           transition: 'transform 160ms ease, filter 160ms ease',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.filter = 'brightness(1.16)';
+          e.currentTarget.style.filter = 'brightness(1.08)';
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.filter = 'none';
         }}
       >
+        <img
+          src={photoUrl}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            opacity: 0.62,
+            pointerEvents: 'none',
+            WebkitMaskImage:
+              'linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.42) 55%, rgba(0,0,0,0.08) 100%)',
+            maskImage:
+              'linear-gradient(to left, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.42) 55%, rgba(0,0,0,0.08) 100%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'linear-gradient(90deg, rgba(16,16,19,0.88) 0%, rgba(16,16,19,0.52) 58%, rgba(16,16,19,0.22) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
         {groupLabel ? (
           <span
             style={{
-              color: 'rgba(255,255,255,0.74)',
+              position: 'relative',
+              color: 'rgba(255,255,255,0.72)',
               fontSize: 11,
               fontWeight: 500,
               letterSpacing: '0.02em',
@@ -460,6 +519,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         <span
           dir="auto"
           style={{
+            position: 'relative',
             color: '#FFFFFF',
             fontSize: 15,
             fontWeight: 700,
@@ -1890,7 +1950,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       <div style={{ maxWidth: 1120, margin: '0 auto' }}>
         {renderBreadcrumb(tag?.label || moodSlug || 'Mood')}
 
-        {/* Minimal Editorial Mood Header */}
+        {/* Open Editorial Mood Header */}
         <div
           style={{
             display: 'flex',
@@ -1898,11 +1958,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 16,
-            padding: '20px 22px',
-            backgroundColor: LAWAIH_TOKENS.bgElevated,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 12,
-            marginBottom: 24,
+            padding: '12px 0 20px',
+            marginBottom: 16,
           }}
         >
           <div>
