@@ -139,18 +139,15 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
           <span>New releases</span>
         </button>
 
-        {/* Release Hero Card */}
+        {/* Open Release Hero */}
         <div
           style={{
             display: 'flex',
             flexDirection: isDesktop ? 'row' : 'column',
             alignItems: isDesktop ? 'flex-end' : 'flex-start',
-            gap: 24,
-            padding: isDesktop ? 24 : 16,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 12,
-            marginBottom: 24,
+            gap: isDesktop ? 28 : 20,
+            padding: isDesktop ? '8px 0 28px' : '4px 0 24px',
+            marginBottom: 8,
           }}
         >
           <div
@@ -160,7 +157,6 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
               borderRadius: 12,
               overflow: 'hidden',
               flexShrink: 0,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             }}
           >
             <SmartArtwork
@@ -289,10 +285,10 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 onClick={() => tracks[0] && startTrackMix(tracks[0])}
                 style={{
                   height: 40,
-                  padding: '0 16px',
+                  padding: '0 18px',
                   borderRadius: 9999,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: 'none',
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
@@ -318,17 +314,13 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                   })
                 }
                 style={{
-                  height: 38,
-                  padding: '0 16px',
+                  height: 40,
+                  padding: '0 18px',
                   borderRadius: 9999,
-                  border: `1px solid ${
-                    isCollectionItemSaved('saved_album', 'release', release.id)
-                      ? LAWAIH_TOKENS.accentPrimaryHover
-                      : LAWAIH_TOKENS.borderHover
-                  }`,
+                  border: 'none',
                   backgroundColor: isCollectionItemSaved('saved_album', 'release', release.id)
                     ? LAWAIH_TOKENS.bgCharcoal
-                    : 'transparent',
+                    : LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 14,
                   fontWeight: 600,
@@ -374,10 +366,10 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 }}
                 style={{
                   height: 40,
-                  padding: '0 16px',
+                  padding: '0 18px',
                   borderRadius: 9999,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  backgroundColor: 'transparent',
+                  border: 'none',
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
@@ -398,10 +390,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
         {/* Ordered Tracklist */}
         <div
           style={{
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 12,
-            padding: '8px 8px',
+            padding: '4px 0',
           }}
         >
           {tracks.length === 0 ? (
@@ -438,7 +427,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                   minHeight: 38,
                   padding: '0 18px',
                   borderRadius: 9999,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,

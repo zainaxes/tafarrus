@@ -244,7 +244,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               minWidth: isDesktop ? 280 : '100%',
               maxWidth: isDesktop ? 420 : '100%',
               boxSizing: 'border-box',
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              border: 'none',
             }}
           >
             <Ionicons name="search" size={16} color={ENCORE.textSecondary} style={{ flexShrink: 0 }} aria-hidden={true} />
@@ -326,8 +326,8 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                 height: 32,
                 padding: '0 14px',
                 borderRadius: 9999,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                backgroundColor: 'transparent',
+                border: 'none',
+                backgroundColor: ENCORE.bgChip,
                 color: ENCORE.textPrimary,
                 fontSize: 13,
                 fontWeight: 600,
@@ -348,10 +348,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 12,
-              padding: '10px 14px',
-              borderRadius: 10,
-              backgroundColor: LAWAIH_TOKENS.bgSurface,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              padding: '10px 0',
             }}
           >
             <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
@@ -367,8 +364,8 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                 minHeight: 36,
                 padding: '0 14px',
                 borderRadius: 9999,
-                border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
-                backgroundColor: 'transparent',
+                border: 'none',
+                backgroundColor: LAWAIH_TOKENS.bgElevated,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 12,
                 fontWeight: 600,
@@ -385,9 +382,6 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
           <div
             style={{
               padding: '56px 24px',
-              borderRadius: 12,
-              backgroundColor: ENCORE.bgCardSolid,
-              border: `1px solid ${ENCORE.borderSubtle}`,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -565,7 +559,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                     height: 40,
                     padding: '0 24px',
                     borderRadius: 9999,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    border: 'none',
                     backgroundColor: ENCORE.bgElevated,
                     color: ENCORE.textPrimary,
                     fontSize: 14,

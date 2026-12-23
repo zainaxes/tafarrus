@@ -1475,7 +1475,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 height: 32,
                 padding: '0 16px',
                 borderRadius: 9999,
-                border: profileTab === 'users' ? 'none' : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                border: 'none',
                 backgroundColor:
                   profileTab === 'users' ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
                 color: profileTab === 'users' ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
@@ -1493,8 +1493,7 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                 height: 32,
                 padding: '0 16px',
                 borderRadius: 9999,
-                border:
-                  profileTab === 'creators' ? 'none' : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                border: 'none',
                 backgroundColor:
                   profileTab === 'creators'
                     ? LAWAIH_TOKENS.accentPrimary
@@ -1511,13 +1510,10 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
 
           {profileTab === 'users' ? (
             <>
-              {/* Own Listener Profile Card */}
+              {/* Own Listener Profile Header */}
               <div
                 style={{
-                  padding: 20,
-                  borderRadius: 12,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  padding: '8px 0',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -1572,10 +1568,10 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
                       onClick={() => onNavigate(`/profile/${encodeURIComponent(myProfile.handle)}`)}
                       style={{
                         height: 36,
-                        padding: '0 14px',
+                        padding: '0 16px',
                         borderRadius: 9999,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                        backgroundColor: 'transparent',
+                        border: 'none',
+                        backgroundColor: LAWAIH_TOKENS.bgElevated,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 13,
                         fontWeight: 600,

@@ -5,8 +5,8 @@
   align-items: center;
   gap: 22px;
   overflow-x: auto;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding-bottom: 1px;
+  border-bottom: none;
+  padding-bottom: 4px;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -57,7 +57,7 @@
   aspect-ratio: 9 / 16;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   background-color: #141416;
   cursor: pointer;
   padding: 0;
@@ -82,17 +82,17 @@
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background-color: #141416;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px 0;
+  border-radius: 0;
+  background-color: transparent;
+  border: none;
 }
 
 .tcreator-action-pill {
   height: 36px;
   padding: 0 14px;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   background-color: #1C1D20;
   color: #E5E5E7;
   font-size: 13px;
@@ -147,7 +147,7 @@
 }
 
 [data-theme="light"] .tcreator-tabs {
-  border-bottom-color: rgba(10, 11, 12, 0.1);
+  border-bottom-color: transparent;
 }
 
 [data-theme="light"] .tcreator-tab {
@@ -158,10 +158,15 @@
   color: #0A0B0C;
 }
 
-[data-theme="light"] .tcreator-series-card,
+[data-theme="light"] .tcreator-series-card {
+  background-color: transparent;
+  border-color: transparent;
+  color: #0A0B0C;
+}
+
 [data-theme="light"] .tcreator-action-pill {
   background-color: var(--taffarus-bg-surface, #EBEBEB);
-  border-color: rgba(10, 11, 12, 0.1);
+  border-color: transparent;
   color: #0A0B0C;
 }
 

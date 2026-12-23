@@ -117,10 +117,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
       ) : !profile ? (
         <div
           style={{
-            padding: 32,
-            borderRadius: 12,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            padding: '24px 0',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'flex-start',
@@ -161,8 +158,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
               justifyContent: 'space-between',
               flexDirection: isDesktop ? 'row' : 'column',
               gap: 20,
-              paddingBottom: 24,
-              borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              paddingBottom: 8,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
@@ -244,10 +240,10 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                 onClick={() => onNavigate('/collection/profiles')}
                 style={{
                   height: 38,
-                  padding: '0 16px',
+                  padding: '0 18px',
                   borderRadius: 9999,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  border: 'none',
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
                   fontWeight: 600,
@@ -264,9 +260,9 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                   height: 38,
                   padding: '0 20px',
                   borderRadius: 9999,
-                  border: profile.is_following ? `1px solid ${LAWAIH_TOKENS.borderSubtle}` : 'none',
+                  border: 'none',
                   backgroundColor: profile.is_following
-                    ? 'transparent'
+                    ? LAWAIH_TOKENS.bgElevated
                     : LAWAIH_TOKENS.accentPrimary,
                   color: profile.is_following ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.accentOnPrimary,
                   fontSize: 14,
@@ -302,9 +298,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
             {playlists.length === 0 ? (
               <div
                 style={{
-                  padding: 24,
-                  borderRadius: 12,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  padding: '8px 0',
                   color: LAWAIH_TOKENS.textSubdued,
                   fontSize: 14,
                 }}

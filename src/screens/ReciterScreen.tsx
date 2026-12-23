@@ -416,10 +416,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               style={{
                 width: '100%',
                 maxWidth: 520,
-                backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 16,
-                border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
-                padding: 28,
+                backgroundColor: 'transparent',
+                borderRadius: 0,
+                border: 'none',
+                padding: '20px 0',
               }}
             >
               <span
@@ -930,10 +930,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             onClick={handleShuffleAll}
             style={{
               height: 36,
-              padding: '0 16px',
+              padding: '0 18px',
               borderRadius: 9999,
-              border: `1px solid ${ENCORE.borderSubtle}`,
-              backgroundColor: LAWAIH_TOKENS.bgSurface,
+              border: 'none',
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
               color: ENCORE.textPrimary,
               fontSize: 13,
               fontWeight: 600,
@@ -956,9 +956,9 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               height: 36,
               padding: '0 18px',
               borderRadius: 9999,
-              border: `1px solid ${isFollowing ? ENCORE.textPrimary : LAWAIH_TOKENS.borderStrong}`,
-              backgroundColor: 'transparent',
-              color: ENCORE.textPrimary,
+              border: 'none',
+              backgroundColor: isFollowing ? LAWAIH_TOKENS.bgElevated : LAWAIH_TOKENS.accentPrimary,
+              color: isFollowing ? ENCORE.textPrimary : LAWAIH_TOKENS.accentOnPrimary,
               fontSize: 13,
               fontWeight: 600,
               cursor: 'pointer',
@@ -1149,10 +1149,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                   trimmedFilter ? (
                     <div
                       style={{
-                        padding: '24px 16px',
-                        borderRadius: 8,
-                        backgroundColor: ENCORE.bgCardSolid,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        padding: '20px 0',
                         display: 'flex',
                         flexWrap: 'wrap',
                         alignItems: 'center',
@@ -1184,10 +1181,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                   ) : (
                     <div
                       style={{
-                        padding: '28px 18px',
-                        borderRadius: 8,
-                        backgroundColor: ENCORE.bgCardSolid,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        padding: '20px 0',
                         color: ENCORE.textSecondary,
                         fontSize: 14,
                       }}
@@ -1239,7 +1233,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                             height: 34,
                             padding: '0 16px',
                             borderRadius: 9999,
-                            border: `1px solid ${ENCORE.borderSubtle}`,
+                            border: 'none',
                             backgroundColor: ENCORE.bgElevated,
                             color: ENCORE.textPrimary,
                             fontSize: 13,
@@ -1379,10 +1373,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             collections.length === 0 ? (
               <div
                 style={{
-                  padding: '28px 18px',
-                  borderRadius: 8,
-                  backgroundColor: ENCORE.bgCardSolid,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  padding: '20px 0',
                   color: ENCORE.textSecondary,
                   fontSize: 14,
                 }}
@@ -1585,8 +1576,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nativeFollow: {
-    borderWidth: 1,
-    borderColor: LAWAIH_TOKENS.borderStrong,
+    borderWidth: 0,
+    backgroundColor: ENCORE.bgElevated,
     borderRadius: 9999,
     paddingHorizontal: 16,
     paddingVertical: 8,
