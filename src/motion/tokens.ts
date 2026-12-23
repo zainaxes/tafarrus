@@ -1,7 +1,7 @@
-import {
-  Easing,
-  type WithSpringConfig,
-  type WithTimingConfig,
+import { Easing } from 'react-native';
+import type {
+  WithSpringConfig,
+  WithTimingConfig,
 } from 'react-native-reanimated';
 
 export const TAFFARUS_MOTION = {

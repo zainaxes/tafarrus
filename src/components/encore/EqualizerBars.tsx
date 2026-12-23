@@ -2,7 +2,7 @@ import React from 'react';
 import {
   AudioPulseBars,
   type AudioPlaybackVisualState,
-} from '../../motion';
+} from '../../motion/components/AudioPulseBars';
 
 export const EqualizerBars: React.FC<{
   color?: string;

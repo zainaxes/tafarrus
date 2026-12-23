@@ -1,42 +1,52 @@
 import { useEffect, useState } from 'react';
-import { I18nManager, Platform } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { AccessibilityInfo, I18nManager, Platform } from 'react-native';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /**
- * Unified reduced-motion hook for Native (Reanimated) and Web/Tauri (matchMedia).
- * SSR-safe: defaults to false before hydration on web and updates via live listener.
- *
- * Policy: drop spatial movement (scale, translateX, translateY) and preserve
- * crisp 120ms opacity/color transitions so UI state stays legible.
+ * Unified reduced-motion hook for Native (AccessibilityInfo) and Web/Tauri (matchMedia).
+ * Zero reanimated runtime dependency so cold-start bundle stays lean.
  */
 export function useTaffarusReducedMotion(): boolean {
-  const nativeReduced = useReducedMotion();
-  const [webReduced, setWebReduced] = useState(false);
+  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    if (typeof window.matchMedia !== 'function') return;
+    if (Platform.OS === 'web') {
+      if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+      const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+      setReduced(mediaQuery.matches);
 
-    const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
-    setWebReduced(mediaQuery.matches);
+      const handleChange = (event: MediaQueryListEvent) => {
+        setReduced(event.matches);
+      };
 
-    const handleChange = (event: MediaQueryListEvent) => {
-      setWebReduced(event.matches);
-    };
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', handleChange);
+        return () => mediaQuery.removeEventListener('change', handleChange);
+      }
 
-    if (typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
+      // Legacy Safari/WebView fallback
+      mediaQuery.addListener(handleChange);
+      return () => mediaQuery.removeListener(handleChange);
     }
 
-    // Legacy Safari/WebView fallback
-    mediaQuery.addListener(handleChange);
-    return () => mediaQuery.removeListener(handleChange);
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled?.()
+      .then((enabled) => {
+        if (mounted) setReduced(Boolean(enabled));
+      })
+      .catch(() => {});
+
+    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (enabled) => {
+      setReduced(Boolean(enabled));
+    });
+    return () => {
+      mounted = false;
+      sub?.remove?.();
+    };
   }, []);
 
-  return Platform.OS === 'web' ? webReduced : Boolean(nativeReduced);
+  return reduced;
 }
 
 /**

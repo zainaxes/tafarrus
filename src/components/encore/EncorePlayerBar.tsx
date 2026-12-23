@@ -20,7 +20,7 @@ import { formatDuration, formatPosition } from '../../utils/formatDuration';
 import { useLawaih } from '../../context/LawaihContext';
 import { usePlaybackProgress } from '../../store/playbackProgressStore';
 import { SmartArtwork } from '../SmartArtwork';
-import { ContextMenuModal } from './ContextMenuModal';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { getScholarRoleLabel, resolveScholarRole } from '../../utils/catalogHygiene';
 import { getTrackTextTabLabel } from '../../utils/trackCapabilities';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
@@ -33,7 +33,13 @@ import {
   formatSleepCountdown,
   type SleepTimerOption,
 } from '../../features/audio/SleepTimerEngine';
-import { AudioPulseBars, TAFFARUS_MOTION, resolveTaffarusIsRtl } from '../../motion';
+import { AudioPulseBars } from '../../motion/components/AudioPulseBars';
+import { TAFFARUS_MOTION } from '../../motion/tokens';
+import { resolveTaffarusIsRtl } from '../../motion/reducedMotion';
+
+const ContextMenuModal = lazyWithRetry(() =>
+  import('./ContextMenuModal').then((m) => ({ default: m.ContextMenuModal }))
+);
 
 interface EncorePlayerBarProps {
   rightPanelOpen: boolean;
@@ -502,16 +508,20 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             </button>
           </div>
 
-          <ContextMenuModal
-            track={playerMenuCoords ? track : null}
-            coords={playerMenuCoords}
-            source="player"
-            onClose={() => setPlayerMenuCoords(null)}
-            onNavigate={onNavigate}
-            onToggleQueue={() => onToggleRightPanel('queue')}
-            onOpenCarMode={onOpenDriveMode}
-            onOpenConnect={onToggleConnect}
-          />
+          {playerMenuCoords ? (
+            <React.Suspense fallback={null}>
+              <ContextMenuModal
+                track={track}
+                coords={playerMenuCoords}
+                source="player"
+                onClose={() => setPlayerMenuCoords(null)}
+                onNavigate={onNavigate}
+                onToggleQueue={() => onToggleRightPanel('queue')}
+                onOpenCarMode={onOpenDriveMode}
+                onOpenConnect={onToggleConnect}
+              />
+            </React.Suspense>
+          ) : null}
         </>
       );
     }
@@ -1847,17 +1857,21 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
       </footer>
 
       {/* Unified Track & Player Action Menu */}
-      <ContextMenuModal
-        track={playerMenuCoords && track ? track : null}
-        coords={playerMenuCoords}
-        source="player"
-        onClose={() => setPlayerMenuCoords(null)}
-        onNavigate={onNavigate}
-        onToggleQueue={() => onToggleRightPanel('queue')}
-        onOpenFullPlayer={onOpenFullPlayer}
-        onOpenCarMode={onOpenDriveMode}
-        onOpenConnect={onToggleConnect}
-      />
+      {playerMenuCoords && track ? (
+        <React.Suspense fallback={null}>
+          <ContextMenuModal
+            track={track}
+            coords={playerMenuCoords}
+            source="player"
+            onClose={() => setPlayerMenuCoords(null)}
+            onNavigate={onNavigate}
+            onToggleQueue={() => onToggleRightPanel('queue')}
+            onOpenFullPlayer={onOpenFullPlayer}
+            onOpenCarMode={onOpenDriveMode}
+            onOpenConnect={onToggleConnect}
+          />
+        </React.Suspense>
+      ) : null}
     </>
   );
 };

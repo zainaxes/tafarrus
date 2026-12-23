@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import React, { Suspense, useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 import { SolarIcon } from '../../components/icons/SolarIcons';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
@@ -10,8 +10,11 @@ import {
   formatExactDarood,
   getCountryName,
 } from './countryMeta';
-import { CountryFlag } from './CountryFlag';
 import { daroodStore } from './daroodStore';
+
+const LazyCountryFlag = React.lazy(() =>
+  import('./CountryFlag').then((m) => ({ default: m.CountryFlag }))
+);
 
 const DAROOD_KHIZRI_ARABIC = 'صَلَّى اللَّهُ عَلَى حَبِيبِهِ مُحَمَّدٍ وَآلِهِ وَأَصْحَابِهِ وَسَلَّمْ';
 const RANK_UP_GREEN = '#3A9B64';
@@ -420,7 +423,9 @@ export const DaroodPillAndPanel: React.FC<DaroodPillAndPanelProps> = ({
                     )}
                   </span>
 
-                  <CountryFlag code={row.countryCode} width={20} height={14} />
+                  <Suspense fallback={<span style={{ width: 20, height: 14, display: 'inline-block', flexShrink: 0 }} />}>
+                    <LazyCountryFlag code={row.countryCode} width={20} height={14} />
+                  </Suspense>
 
                   <span
                     style={{

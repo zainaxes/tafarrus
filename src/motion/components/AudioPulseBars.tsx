@@ -1,22 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   AppState,
+  Easing,
   StyleSheet,
   View,
   type AppStateStatus,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
 import { useTaffarusReducedMotion } from '../reducedMotion';
-import { TAFFARUS_MOTION, timingOut } from '../tokens';
+import { TAFFARUS_MOTION } from '../tokens';
 
 export type AudioPlaybackVisualState = 'playing' | 'paused' | 'idle' | 'buffering';
 
@@ -47,10 +41,10 @@ export const AudioPulseBars: React.FC<AudioPulseBarsProps> = ({
     () => AppState.currentState !== 'background' && AppState.currentState !== 'inactive'
   );
 
-  const bar0 = useSharedValue(0.25);
-  const bar1 = useSharedValue(0.25);
-  const bar2 = useSharedValue(0.25);
-  const bufferOpacity = useSharedValue(1);
+  const bar0 = useRef(new Animated.Value(0.25)).current;
+  const bar1 = useRef(new Animated.Value(0.25)).current;
+  const bar2 = useRef(new Animated.Value(0.25)).current;
+  const bufferOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     const handleAppState = (nextState: AppStateStatus) => {
@@ -64,86 +58,119 @@ export const AudioPulseBars: React.FC<AudioPulseBarsProps> = ({
 
   useEffect(() => {
     const bars = [bar0, bar1, bar2];
+    const activeLoops: Animated.CompositeAnimation[] = [];
 
-    const cancelAll = () => {
-      bars.forEach((b) => cancelAnimation(b));
-      cancelAnimation(bufferOpacity);
+    const stopAll = () => {
+      activeLoops.forEach((anim) => anim.stop());
+      bars.forEach((b) => b.stopAnimation());
+      bufferOpacity.stopAnimation();
     };
 
     if (reducedMotion || !isAppActive) {
-      cancelAll();
+      stopAll();
       bars.forEach((b) => {
-        b.value = state === 'playing' ? 0.6 : 0.25;
+        b.setValue(state === 'playing' ? 0.6 : 0.25);
       });
-      bufferOpacity.value = 1;
-      return cancelAll;
+      bufferOpacity.setValue(1);
+      return stopAll;
     }
 
+    const useNativeDriver = true;
+
     if (state === 'playing') {
-      cancelAll();
-      bufferOpacity.value = withTiming(1, timingOut(TAFFARUS_MOTION.duration.micro));
+      stopAll();
+      Animated.timing(bufferOpacity, {
+        toValue: 1,
+        duration: TAFFARUS_MOTION.duration.micro,
+        useNativeDriver,
+      }).start();
       bars.forEach((b, idx) => {
         const { min, max } = BAR_PHASES[idx];
         const start = idx % 2 === 0 ? min : max;
         const end = idx % 2 === 0 ? max : min;
-        b.value = start;
-        b.value = withRepeat(
-          withTiming(end, {
-            duration: BAR_DURATIONS[idx],
-            easing: Easing.inOut(Easing.sin),
-          }),
-          -1,
-          true
+        b.setValue(start);
+        const loop = Animated.loop(
+          Animated.sequence([
+            Animated.timing(b, {
+              toValue: end,
+              duration: BAR_DURATIONS[idx],
+              easing: Easing.inOut(Easing.sin),
+              useNativeDriver,
+            }),
+            Animated.timing(b, {
+              toValue: start,
+              duration: BAR_DURATIONS[idx],
+              easing: Easing.inOut(Easing.sin),
+              useNativeDriver,
+            }),
+          ])
         );
+        activeLoops.push(loop);
+        loop.start();
       });
     } else if (state === 'buffering') {
-      cancelAll();
+      stopAll();
       bars.forEach((b) => {
-        b.value = withTiming(0.35, timingOut(TAFFARUS_MOTION.duration.surfaceOut));
+        Animated.timing(b, {
+          toValue: 0.35,
+          duration: TAFFARUS_MOTION.duration.surfaceOut,
+          useNativeDriver,
+        }).start();
       });
-      bufferOpacity.value = 0.4;
-      bufferOpacity.value = withRepeat(
-        withTiming(0.85, {
-          duration: 900,
-          easing: Easing.inOut(Easing.sin),
-        }),
-        -1,
-        true
+      bufferOpacity.setValue(0.4);
+      const pulse = Animated.loop(
+        Animated.sequence([
+          Animated.timing(bufferOpacity, {
+            toValue: 0.85,
+            duration: 900,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver,
+          }),
+          Animated.timing(bufferOpacity, {
+            toValue: 0.4,
+            duration: 900,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver,
+          }),
+        ])
       );
+      activeLoops.push(pulse);
+      pulse.start();
     } else {
-      cancelAll();
-      bufferOpacity.value = withTiming(1, timingOut(TAFFARUS_MOTION.duration.surfaceOut));
+      stopAll();
+      Animated.timing(bufferOpacity, {
+        toValue: 1,
+        duration: TAFFARUS_MOTION.duration.surfaceOut,
+        useNativeDriver,
+      }).start();
       bars.forEach((b) => {
-        b.value = withTiming(0.25, timingOut(TAFFARUS_MOTION.duration.surfaceOut));
+        Animated.timing(b, {
+          toValue: 0.25,
+          duration: TAFFARUS_MOTION.duration.surfaceOut,
+          useNativeDriver,
+        }).start();
       });
     }
 
-    return cancelAll;
+    return stopAll;
   }, [bar0, bar1, bar2, bufferOpacity, isAppActive, reducedMotion, state]);
 
-  // Anchor scaleY strictly to bottom edge via center-safe translateY math
-  // so Android, Web, and Tauri align identically.
-  const bar0Style = useAnimatedStyle(() => ({
-    opacity: bufferOpacity.value,
+  // Anchor scaleY strictly to bottom edge via center-safe translateY interpolation
+  const makeBarStyle = (barVal: Animated.Value) => ({
+    opacity: bufferOpacity,
     transform: [
-      { translateY: (size * (1 - bar0.value)) / 2 },
-      { scaleY: bar0.value },
+      {
+        translateY: barVal.interpolate({
+          inputRange: [0, 1],
+          outputRange: [size / 2, 0],
+        }),
+      },
+      { scaleY: barVal },
     ],
-  }));
-  const bar1Style = useAnimatedStyle(() => ({
-    opacity: bufferOpacity.value,
-    transform: [
-      { translateY: (size * (1 - bar1.value)) / 2 },
-      { scaleY: bar1.value },
-    ],
-  }));
-  const bar2Style = useAnimatedStyle(() => ({
-    opacity: bufferOpacity.value,
-    transform: [
-      { translateY: (size * (1 - bar2.value)) / 2 },
-      { scaleY: bar2.value },
-    ],
-  }));
+  });
+  const bar0Style = makeBarStyle(bar0);
+  const bar1Style = makeBarStyle(bar1);
+  const bar2Style = makeBarStyle(bar2);
 
   if (reducedMotion) {
     return (

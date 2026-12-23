@@ -96,6 +96,7 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/r2/') ||
+    url.pathname.startsWith('/ota/') ||
     url.pathname.startsWith('/releases/') ||
     url.pathname.startsWith('/marketing/') ||
     url.pathname === '/donate' ||

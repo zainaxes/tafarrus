@@ -125,22 +125,33 @@ async function handleBookCoverApi(request, ctx) {
 async function handleOtaManifestApi(request, env) {
   const reqUrl = new URL(request.url);
   const platform = (request.headers.get('expo-platform') || reqUrl.searchParams.get('platform') || 'android').toLowerCase();
+  const safePlatform = platform === 'ios' ? 'ios' : 'android';
   const runtimeVersion = request.headers.get('expo-runtime-version') || reqUrl.searchParams.get('runtime-version') || '1.0.0';
   const currentUpdateId = request.headers.get('expo-current-update-id') || '';
 
-  const assetRes = await env.ASSETS.fetch(new Request(`${reqUrl.origin}/ota/${platform}-manifest.json`));
-  if (!assetRes || !assetRes.ok) {
-    return new Response(null, {
-      status: 204,
-      headers: { 'expo-protocol-version': '1', 'expo-sfv-version': '0', 'cache-control': 'no-store', ...CORS_HEADERS },
-    });
+  const noUpdateHeaders = {
+    'expo-protocol-version': '1',
+    'expo-sfv-version': '0',
+    'cache-control': 'no-store',
+    ...CORS_HEADERS,
+  };
+
+  let manifest = null;
+  if (env?.ASSETS && typeof env.ASSETS.fetch === 'function') {
+    try {
+      const assetRes = await env.ASSETS.fetch(new Request(`${reqUrl.origin}/ota/${safePlatform}-manifest.json`));
+      const ct = (assetRes?.headers?.get('content-type') || '').toLowerCase();
+      // Single-page-application fallback serves index.html (text/html) with HTTP 200 when a JSON file is absent
+      if (assetRes && assetRes.ok && ct.includes('application/json')) {
+        manifest = await assetRes.json().catch(() => null);
+      }
+    } catch {
+      manifest = null;
+    }
   }
-  const manifest = await assetRes.json();
+
   if (!manifest || !manifest.id || manifest.runtimeVersion !== runtimeVersion) {
-    return new Response(null, {
-      status: 204,
-      headers: { 'expo-protocol-version': '1', 'expo-sfv-version': '0', 'cache-control': 'no-store', ...CORS_HEADERS },
-    });
+    return new Response(null, { status: 204, headers: noUpdateHeaders });
   }
   const absolutize = (u) => (typeof u === 'string' && u.startsWith('/') ? `${reqUrl.origin}${u}` : u);
   const resolved = {
