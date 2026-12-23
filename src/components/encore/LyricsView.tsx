@@ -12,11 +12,13 @@ import {
   getSavedLyricsLang,
   LYRICS_LANGUAGE_GROUPS,
   LYRICS_LANGUAGES_BY_CODE,
+  QURAN_LYRICS_LANGUAGE_GROUPS,
   LyricsPayload,
   saveLyricsLang,
   SyncedLyricLine,
   SyncedWord,
 } from '../../services/lyricsService';
+import { ensureThaanaFontLoaded } from '../../modules/quran/scriptTokens';
 import { Track } from '../../types/catalog';
 import { SmartArtwork } from '../SmartArtwork';
 import {
@@ -47,6 +49,144 @@ function pickDeterministicCanvasColor(seed: string): string {
     h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   }
   return LYRICS_CANVAS_PALETTE[h % LYRICS_CANVAS_PALETTE.length];
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = String(hex || '').replace('#', '').trim();
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return [26, 26, 26];
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+  return `#${[clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  const toLinear = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
+function wcagContrastRatio(hexA: string, hexB: string): number {
+  const lA = relativeLuminance(hexToRgb(hexA));
+  const lB = relativeLuminance(hexToRgb(hexB));
+  const lighter = Math.max(lA, lB);
+  const darker = Math.min(lA, lB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+  else if (max === gn) h = ((bn - rn) / d + 2) / 6;
+  else h = ((rn - gn) / d + 4) / 6;
+  return [h * 360, s, l];
+}
+
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  const hn = (((h % 360) + 360) % 360) / 360;
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return [v, v, v];
+  }
+  const hue2rgb = (p: number, q: number, t: number) => {
+    let tn = t;
+    if (tn < 0) tn += 1;
+    if (tn > 1) tn -= 1;
+    if (tn < 1 / 6) return p + (q - p) * 6 * tn;
+    if (tn < 1 / 2) return q;
+    if (tn < 2 / 3) return p + (q - p) * (2 / 3 - tn) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return [
+    Math.round(hue2rgb(p, q, hn + 1 / 3) * 255),
+    Math.round(hue2rgb(p, q, hn) * 255),
+    Math.round(hue2rgb(p, q, hn - 1 / 3) * 255),
+  ];
+}
+
+const NEUTRAL_HARMONY_HUES = [38, 162, 204, 24, 268, 190, 48];
+
+/**
+ * Computes a WCAG AA+ (>= 6.0:1 target, >= 4.5:1 floor) active spoken-word color
+ * derived directly from the track's current lyrics background color — never one universal color.
+ */
+export function computeWcagLyricColors(bgHex: string): {
+  activeWord: string;
+  pastWord: string;
+  futureWord: string;
+  activeLine: string;
+  inactiveLine: string;
+} {
+  const bgRgb = hexToRgb(bgHex);
+  const bgLum = relativeLuminance(bgRgb);
+  const isDarkBg = bgLum < 0.35;
+  const [h, s] = rgbToHsl(bgRgb[0], bgRgb[1], bgRgb[2]);
+
+  let accentHue: number;
+  let accentSat: number;
+  if (s >= 0.08) {
+    accentHue = (h + 22) % 360;
+    accentSat = Math.min(0.88, Math.max(0.68, s * 1.35 + 0.25));
+  } else {
+    const hash = (bgRgb[0] * 31 + bgRgb[1] * 17 + bgRgb[2] * 13) >>> 0;
+    accentHue = NEUTRAL_HARMONY_HUES[hash % NEUTRAL_HARMONY_HUES.length];
+    accentSat = 0.72;
+  }
+
+  let activeWord = isDarkBg ? '#F5D08A' : '#1D3557';
+  if (isDarkBg) {
+    for (let l = 0.70; l <= 0.88; l += 0.02) {
+      const candidate = rgbToHex(...hslToRgb(accentHue, accentSat, l));
+      if (wcagContrastRatio(candidate, bgHex) >= 6.0) {
+        activeWord = candidate;
+        break;
+      }
+    }
+    if (wcagContrastRatio(activeWord, bgHex) < 4.5) {
+      for (let l = 0.86; l <= 0.96; l += 0.02) {
+        const candidate = rgbToHex(...hslToRgb(accentHue, accentSat, l));
+        if (wcagContrastRatio(candidate, bgHex) >= 4.5) {
+          activeWord = candidate;
+          break;
+        }
+      }
+    }
+  } else {
+    for (let l = 0.34; l >= 0.16; l -= 0.02) {
+      const candidate = rgbToHex(...hslToRgb(accentHue, accentSat, l));
+      if (wcagContrastRatio(candidate, bgHex) >= 6.0) {
+        activeWord = candidate;
+        break;
+      }
+    }
+  }
+
+  return {
+    activeWord,
+    pastWord: isDarkBg ? '#FFFFFF' : '#111111',
+    futureWord: isDarkBg ? 'rgba(255, 255, 255, 0.56)' : 'rgba(17, 17, 17, 0.52)',
+    activeLine: isDarkBg ? '#FFFFFF' : '#111111',
+    inactiveLine: isDarkBg ? 'rgba(255, 255, 255, 0.58)' : 'rgba(17, 17, 17, 0.52)',
+  };
 }
 
 /**
@@ -488,10 +628,17 @@ const MemoLyricLine: React.FC<MemoLyricLineProps> = React.memo(
 
     const urduKanzText = line.translations?.ur || line.translation || '';
     const englishKanzText = line.translations?.en || line.translationEn || '';
+    const usingSpecificAltLang =
+      isQuranPayload &&
+      selectedLang !== 'original' &&
+      selectedLang !== 'ar' &&
+      selectedLang !== 'ur' &&
+      selectedLang !== 'en';
     const dynamicAltTr =
       line.tr &&
       selectedLang !== 'original' &&
-      (!isQuranPayload || (selectedLang !== 'ur' && selectedLang !== 'en'))
+      selectedLang !== 'ar' &&
+      (!isQuranPayload || usingSpecificAltLang)
         ? line.tr
         : '';
 
@@ -576,14 +723,14 @@ const MemoLyricLine: React.FC<MemoLyricLineProps> = React.memo(
           <span>{line.text}</span>
         )}
 
-        {/* Quran Kanz-ul-Iman quick toggle translations */}
-        {isQuranPayload && showTranslation && (quranTranslationMode === 'ur' || quranTranslationMode === 'both') && urduKanzText ? (
+        {/* Quran Kanz-ul-Iman quick toggle translations (hidden when another specific language is selected) */}
+        {isQuranPayload && !usingSpecificAltLang && selectedLang !== 'ar' && showTranslation && (quranTranslationMode === 'ur' || quranTranslationMode === 'both') && urduKanzText ? (
           <div className="lawaih-trans-subline lawaih-script-urdu" dir="rtl" lang="ur">
             {urduKanzText}
           </div>
         ) : null}
 
-        {isQuranPayload && showTranslation && (quranTranslationMode === 'en' || quranTranslationMode === 'both') && englishKanzText ? (
+        {isQuranPayload && !usingSpecificAltLang && selectedLang !== 'ar' && showTranslation && (quranTranslationMode === 'en' || quranTranslationMode === 'both') && englishKanzText ? (
           <div className="lawaih-trans-subline lawaih-script-latin" dir="ltr" lang="en">
             {englishKanzText}
           </div>
@@ -644,9 +791,35 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
 
   const [selectedLang, setSelectedLang] = useState<string>(() => getSavedLyricsLang());
   const [langMenuOpen, setLangMenuOpen] = useState<boolean>(false);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
   const frameCallbackRef = useRef<((nowMs: number) => void) | null>(null);
 
   const bgColor = useDominantLyricsColor(track);
+  const lyricColors = useMemo(() => computeWcagLyricColors(bgColor), [bgColor]);
+
+  useEffect(() => {
+    if (selectedLang === 'dv') {
+      ensureThaanaFontLoaded();
+    }
+  }, [selectedLang]);
+
+  useEffect(() => {
+    if (!langMenuOpen || Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLangMenuOpen(false);
+    };
+    const onDown = (e: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
+  }, [langMenuOpen]);
   const {
     payload,
     loading,
@@ -692,8 +865,10 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
       setSelectedLang(code);
       if (code === 'ur' || code === 'en') {
         setMushafLangPreference(code);
-      } else if (code === 'original') {
+      } else if (code === 'original' || code === 'ar') {
         setMushafLangPreference('off');
+      } else {
+        setMushafLangPreference('ur');
       }
       setLangMenuOpen(false);
     },
@@ -984,7 +1159,10 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     Boolean(transOpt?.isRtl) ||
     transScriptClass === 'lawaih-script-urdu' ||
     transScriptClass === 'lawaih-script-arabic' ||
-    transScriptClass === 'lawaih-script-persian';
+    transScriptClass === 'lawaih-script-persian' ||
+    transScriptClass === 'lawaih-script-thaana';
+
+  const visibleLanguageGroups = isQuranPayload ? QURAN_LYRICS_LANGUAGE_GROUPS : LYRICS_LANGUAGE_GROUPS;
 
   const durationSec =
     progressDurationMillis > 0
@@ -1008,6 +1186,11 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
         overflow: 'hidden',
         paddingTop: compactMobileFullscreen ? 'var(--sat)' : 0,
         paddingBottom: compactMobileFullscreen ? 'var(--sab)' : 0,
+        ['--lawaih-lyric-active-word' as any]: lyricColors.activeWord,
+        ['--lawaih-lyric-past-word' as any]: lyricColors.pastWord,
+        ['--lawaih-lyric-future-word' as any]: lyricColors.futureWord,
+        ['--lawaih-lyric-active-line' as any]: lyricColors.activeLine,
+        ['--lawaih-lyric-inactive-line' as any]: lyricColors.inactiveLine,
       }}
     >
       {/* Top Bar: Mobile Track Header OR Desktop Floating Utility Pills */}
@@ -1120,13 +1303,25 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               }}
             >
               {(['ur', 'en', 'both'] as const).map((mode) => {
-                const active = showTranslation && quranTranslationMode === mode;
+                const active =
+                  showTranslation &&
+                  quranTranslationMode === mode &&
+                  (selectedLang === 'ur' || selectedLang === 'en' || selectedLang === 'original');
                 const label = mode === 'ur' ? 'Urdu' : mode === 'en' ? 'English' : 'Both';
                 return (
                   <button
                     key={mode}
                     type="button"
-                    onClick={() => setMushafLangPreference(mode)}
+                    onClick={() => {
+                      setMushafLangPreference(mode);
+                      if (mode === 'ur' || mode === 'en') {
+                        saveLyricsLang(mode);
+                        setSelectedLang(mode);
+                      } else if (selectedLang !== 'ur' && selectedLang !== 'en') {
+                        saveLyricsLang('ur');
+                        setSelectedLang('ur');
+                      }
+                    }}
                     style={{
                       height: 28,
                       padding: '0 12px',
@@ -1146,7 +1341,13 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               })}
               <button
                 type="button"
-                onClick={() => setMushafLangPreference(showTranslation ? 'off' : 'ur')}
+                onClick={() => {
+                  const next = showTranslation ? 'off' : 'ur';
+                  setMushafLangPreference(next);
+                  const nextLang = next === 'off' ? 'original' : 'ur';
+                  saveLyricsLang(nextLang);
+                  setSelectedLang(nextLang);
+                }}
                 style={{
                   height: 28,
                   padding: '0 12px',
@@ -1165,8 +1366,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             </div>
           ) : null}
 
-          {/* Grouped 35-Language Selector Pill (Translations + Transliteration) */}
-          <div style={{ position: 'relative' }}>
+          {/* Borderless Language Selector (Verified Quran Editions / Full Non-Quran List) */}
+          <div ref={langMenuRef} style={{ position: 'relative' }}>
             <button
               type="button"
               aria-expanded={langMenuOpen}
@@ -1176,9 +1377,9 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 height: 32,
                 padding: '0 12px',
                 borderRadius: 9999,
-                border: '1px solid rgba(255,255,255,0.16)',
+                border: 'none',
                 backgroundColor:
-                  selectedLang !== 'original' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.42)',
+                  selectedLang !== 'original' ? 'rgba(255,255,255,0.20)' : 'rgba(0,0,0,0.42)',
                 color: '#FFFFFF',
                 fontSize: 12,
                 fontWeight: 600,
@@ -1214,69 +1415,71 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   position: 'absolute',
                   right: 0,
                   top: 38,
-                  width: 268,
-                  maxHeight: 360,
+                  width: 260,
+                  maxHeight: 380,
                   overflowY: 'auto',
                   backgroundColor: ENCORE.bgFlyout,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  border: 'none',
                   borderRadius: 12,
-                  padding: 8,
+                  padding: '8px 6px',
                   boxShadow: ENCORE.shadowLg,
                   zIndex: Z_LOCAL.CHROME_TOP + 5,
                 }}
               >
-                {LYRICS_LANGUAGE_GROUPS.map((group) => (
-                  <div key={group.id} style={{ marginBottom: 8 }}>
+                {visibleLanguageGroups.map((group, groupIdx) => (
+                  <div key={group.id} style={{ marginTop: groupIdx === 0 ? 0 : 12 }}>
                     <div
                       style={{
-                        fontSize: 11,
+                        fontSize: 10.5,
                         fontWeight: 600,
-                        letterSpacing: '0.06em',
+                        letterSpacing: '0.07em',
                         textTransform: 'uppercase',
                         color: ENCORE.textSubdued,
-                        padding: '4px 8px',
+                        padding: '4px 10px 4px',
                       }}
                     >
                       {group.label}
                     </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, padding: '2px 4px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                       {group.options.map((opt) => {
                         const isPicked = selectedLang === opt.code;
                         return (
                           <button
                             key={opt.code}
                             type="button"
+                            role="menuitemradio"
+                            aria-checked={isPicked}
+                            className="encore-sidebar-row"
                             onClick={() => handleSelectLanguage(opt.code)}
                             style={{
-                              padding: '4px 8px',
-                              borderRadius: 8,
-                              border: isPicked
-                                ? `1px solid ${ENCORE.accentPrimary}`
-                                : `1px solid ${ENCORE.borderSubtle}`,
-                              backgroundColor: isPicked
-                                ? ENCORE.accentPrimary
-                                : ENCORE.bgSurface,
-                              color: isPicked ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
+                              width: '100%',
+                              padding: '8px 10px',
+                              borderRadius: 6,
+                              border: 'none',
+                              backgroundColor: isPicked ? ENCORE.bgSurface : 'transparent',
+                              color: ENCORE.textPrimary,
                               fontFamily:
-                                "'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Inter', sans-serif",
-                              fontSize: 12,
+                                "'Noto Sans Thaana', 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Inter', sans-serif",
+                              fontSize: 13,
                               fontWeight: isPicked ? 600 : 500,
                               cursor: 'pointer',
-                              display: 'inline-flex',
+                              display: 'flex',
                               alignItems: 'center',
-                              gap: 4,
+                              justifyContent: 'space-between',
+                              gap: 10,
+                              textAlign: 'left',
                             }}
                           >
-                            <span>{opt.nativeName}</span>
-                            {opt.nativeName !== opt.name && opt.code !== 'original' ? (
-                              <span
-                                style={{
-                                  fontSize: 11,
-                                  color: isPicked ? ENCORE.accentOnPrimary : ENCORE.textSubdued,
-                                }}
-                              >
-                                ({opt.name})
-                              </span>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                              <span>{opt.nativeName}</span>
+                              {opt.nativeName !== opt.name && opt.code !== 'original' ? (
+                                <span style={{ fontSize: 11.5, color: ENCORE.textSubdued, fontWeight: 400 }}>
+                                  {opt.name}
+                                </span>
+                              ) : null}
+                            </span>
+                            {isPicked ? (
+                              <Ionicons name="checkmark" size={16} color={ENCORE.textPrimary} />
                             ) : null}
                           </button>
                         );
@@ -1399,7 +1602,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 width: 32,
                 height: 32,
                 borderRadius: '50%',
-                border: '1px solid rgba(255,255,255,0.16)',
+                border: 'none',
                 backgroundColor: 'rgba(0,0,0,0.42)',
                 color: '#FFFFFF',
                 cursor: 'pointer',
@@ -1438,6 +1641,19 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             padding: compactMobileFullscreen ? '36px 22px 140px' : '64px 48px 160px',
           }}
         >
+          {payload?.translation_unavailable && payload?.translation_notice ? (
+            <div
+              role="status"
+              style={{
+                color: lyricColors.inactiveLine,
+                fontSize: 13,
+                fontWeight: 500,
+                marginBottom: 20,
+              }}
+            >
+              {payload.translation_notice}
+            </div>
+          ) : null}
           {isGenerating ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
               <div
@@ -1466,7 +1682,12 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               ))}
             </div>
           ) : lines.length === 0 ? (
-            <div style={{ paddingTop: 48, textAlign: 'center' }}>
+            <div
+              style={{
+                paddingTop: 48,
+                textAlign: 'center',
+              }}
+            >
               <div
                 style={{
                   color: '#FFFFFF',
@@ -1549,7 +1770,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               height: 36,
               padding: '0 16px',
               borderRadius: 9999,
-              border: '1px solid rgba(255,255,255,0.18)',
+              border: 'none',
               backgroundColor: 'rgba(19, 19, 19, 0.92)',
               color: '#FFFFFF',
               fontSize: 13,
@@ -1606,8 +1827,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               height: 30,
               padding: '0 12px',
               borderRadius: 9999,
-              border: '1px solid rgba(255,255,255,0.22)',
-              backgroundColor: 'transparent',
+              border: 'none',
+              backgroundColor: 'rgba(255,255,255,0.12)',
               color: '#FFFFFF',
               fontSize: 12,
               fontWeight: 600,
@@ -1768,6 +1989,7 @@ export const MobileLyricsPreviewCard: React.FC<{
   onExpand: () => void;
 }> = ({ track, onExpand }) => {
   const bgColor = useDominantLyricsColor(track);
+  const lyricColors = useMemo(() => computeWcagLyricColors(bgColor), [bgColor]);
   const preferredLang = useMemo(() => getSavedLyricsLang(), [track?.id]);
   const { payload, loading, currentTimeSec, activeLineIndex } = useSyncedLyricsEngine(
     track,
@@ -1904,10 +2126,10 @@ export const MobileLyricsPreviewCard: React.FC<{
                     paddingTop: isUrduPreview ? 4 : 0,
                     paddingBottom: isUrduPreview ? 4 : 0,
                     color: isActive
-                      ? '#FFFFFF'
+                      ? lyricColors.activeWord
                       : isPassed
-                      ? 'rgba(255,255,255,0.78)'
-                      : 'rgba(255,255,255,0.72)',
+                      ? lyricColors.pastWord
+                      : lyricColors.futureWord,
                     whiteSpace: 'nowrap',
                     overflow: isUrduPreview ? 'visible' : 'hidden',
                     textOverflow: isUrduPreview ? 'clip' : 'ellipsis',

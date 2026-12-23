@@ -66,6 +66,16 @@
   line-height: 1.85;
 }
 
+.lawaih-script-thaana {
+  font-family: 'Noto Sans Thaana', 'MV Boli', 'Faruma', sans-serif;
+  direction: rtl;
+  text-align: start;
+  letter-spacing: 0;
+  line-height: 2.05;
+  padding-block: 0.2em;
+  overflow: visible !important;
+}
+
 .lawaih-lyric-line {
   position: relative;
   overflow: visible !important;
@@ -73,11 +83,11 @@
 }
 
 .lawaih-lyric-line[data-line-active="true"] {
-  color: #FFFFFF;
+  color: var(--lawaih-lyric-active-line, #FFFFFF);
 }
 
 .lawaih-lyric-line[data-line-active="false"] {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--lawaih-lyric-inactive-line, rgba(255, 255, 255, 0.58));
 }
 
 /* Constant font-weight/size eliminates Nastaleeq glyph breaking & horizontal layout jump */
@@ -90,16 +100,16 @@
 }
 
 .lawaih-word[data-state="active"] {
-  color: #FFFFFF !important;
+  color: var(--lawaih-lyric-active-word, #F5D08A) !important;
   text-shadow: none;
 }
 
 .lawaih-word[data-state="past"] {
-  color: #FFFFFF !important;
+  color: var(--lawaih-lyric-past-word, #FFFFFF) !important;
 }
 
 .lawaih-word[data-state="future"] {
-  color: rgba(255, 255, 255, 0.72) !important;
+  color: var(--lawaih-lyric-future-word, rgba(255, 255, 255, 0.56)) !important;
 }
 
 .lawaih-trans-subline {
