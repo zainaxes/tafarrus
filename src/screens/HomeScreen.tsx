@@ -49,6 +49,7 @@ import { formatDuration, formatPosition } from '../utils/formatDuration';
 import { SolarIcon, type SolarIconName } from '../components/icons/SolarIcons';
 import { useComfortMode } from '../features/comfort/ComfortModeProvider';
 import { useUiPreferences } from '../features/preferences/uiPreferences';
+import { FeaturedSurahsHero } from '../features/home/FeaturedSurahsHero';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const LivingHomeHero = lazyWithRetry(() =>
@@ -1271,136 +1272,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   onNavigate={onNavigate}
                   onDismiss={handleDismissResume}
                 />
-              ) : showResumeSection && starterTrack ? (
-                <section
-                  aria-label="Start here"
-                  data-testid="home-starter-card"
-                  style={{
-                    position: 'relative', overflow: 'hidden', isolation: 'isolate', borderRadius: 12,
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    color: LAWAIH_TOKENS.textPrimary,
-                    border: 'none',
-                    padding: isDesktop ? '28px 32px' : '22px 18px',
-                  }}
-                >
-                  <img alt="" src={resolveSurahReadTarget(starterTrack).label === 'Read Surah'
-                    ? '/categories/quran-tilawat.webp' : '/categories/madinah-courtyard.webp'}
-                    style={{ position: 'absolute', insetBlock: 0, right: 0, height: '100%',
-                      width: isDesktop ? '45%' : '58%', objectFit: 'cover', objectPosition: '50% 55%', zIndex: -2 }} />
-                  <button
-                    type="button"
-                    data-testid="home-starter-dismiss"
-                    aria-label="Dismiss featured recording"
-                    title="Dismiss"
-                    onClick={handleDismissResume}
-                    style={{
-                      position: 'absolute',
-                      top: 10,
-                      insetInlineEnd: 10,
-                      width: 32,
-                      height: 32,
-                      padding: 0,
-                      border: 'none',
-                      borderRadius: 9999,
-                      backgroundColor: 'transparent',
-                      color: LAWAIH_TOKENS.textSubdued,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer',
-                      zIndex: 2,
-                    }}
-                  >
-                    <SolarIcon name="x" size={16} color="currentColor" aria-hidden />
-                  </button>
-                  <div aria-hidden="true" style={{
-                    position: 'absolute', inset: 0, zIndex: -1,
-                    background: isDesktop
-                      ? `linear-gradient(90deg, ${LAWAIH_TOKENS.bgSurface} 55%, color-mix(in srgb, ${LAWAIH_TOKENS.bgSurface} 75%, transparent) 64%, transparent 87%)`
-                      : `linear-gradient(90deg, ${LAWAIH_TOKENS.bgSurface} 42%, color-mix(in srgb, ${LAWAIH_TOKENS.bgSurface} 85%, transparent) 62%, color-mix(in srgb, ${LAWAIH_TOKENS.bgSurface} 18%, transparent))`,
-                  }} />
-                  <h2 style={{ fontSize: 13, margin: 0, color: LAWAIH_TOKENS.textSecondary, fontWeight: 500, letterSpacing: 0 }}>
-                    {resolveSurahReadTarget(starterTrack).label === 'Read Surah' ? 'Featured Surah' : 'Featured recording'}
-                  </h2>
-                  <button type="button" onClick={() => onNavigate('/track/' + encodeURIComponent(starterTrack.id))}
-                    title={starterTrack.title} style={{
-                      background: 'none', color: LAWAIH_TOKENS.textHeading, border: 0, textAlign: 'start', padding: 0,
-                      margin: '8px 0 4px', cursor: 'pointer', ...ONE_LINE_STYLE,
-                      maxWidth: isDesktop ? '62%' : '82%', fontFamily: "Georgia, 'Noto Naskh Arabic', serif",
-                      fontSize: 'clamp(22px, 2.8vw, 36px)', lineHeight: 1.25,
-                    }}>
-                    <bdi>{formatMinimalTitle(starterTrack.title, starterTrack.reciter?.name, 42)}</bdi>
-                  </button>
-                  <div style={{ ...TABULAR_NUMS_STYLE, ...ONE_LINE_STYLE, lineHeight: 1.5, color: LAWAIH_TOKENS.textSecondary, fontSize: 14, maxWidth: isDesktop ? '62%' : '83%' }}>
-                    <bdi>{[formatMinimalProfileName(starterTrack.reciter?.name || starterTrack.category?.name, 26),
-                      starterTrack.duration_sec > 0 && formatDuration(starterTrack.duration_sec, false)]
-                      .filter(Boolean).join(' · ')}</bdi>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 20 }}>
-                      <button
-                        type="button"
-                        data-testid="home-starter-listen"
-                        onClick={() =>
-                          handleTrackPlay(starterTrack, [
-                            starterTrack,
-                            ...trendingNowTracks.filter((t) => t.id !== starterTrack.id),
-                          ])
-                        }
-                        style={{
-                          minHeight: 44,
-                          padding: '0 18px',
-                          borderRadius: 8,
-                          border: 'none',
-                          backgroundColor: LAWAIH_TOKENS.textPrimary,
-                          color: LAWAIH_TOKENS.bgVoid,
-                          fontSize: 14,
-                          fontWeight: 600,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          whiteSpace: 'nowrap',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <Ionicons
-                          name={
-                            playback.currentTrack?.id === starterTrack.id && playback.isPlaying
-                              ? 'pause'
-                              : 'play'
-                          }
-                          size={15}
-                          color="currentColor"
-                          aria-hidden={true}
-                        />
-                        <span>
-                          {playback.currentTrack?.id === starterTrack.id && playback.isPlaying
-                            ? 'Pause'
-                            : 'Listen'}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        data-testid="home-starter-read"
-                        onClick={() => onNavigate(resolveSurahReadTarget(starterTrack).path)}
-                        style={{
-                          minHeight: 44,
-                          padding: '0 18px',
-                          borderRadius: 8,
-                          backgroundColor: LAWAIH_TOKENS.bgElevated,
-                          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                          color: LAWAIH_TOKENS.textPrimary,
-                          fontSize: 14,
-                          fontWeight: 600,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          whiteSpace: 'nowrap',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {resolveSurahReadTarget(starterTrack).label}
-                      </button>
-                  </div>
-                </section>
+              ) : showResumeSection ? (
+                <FeaturedSurahsHero
+                  allTracks={allTracks}
+                  currentTrackId={playback.currentTrack?.id}
+                  isPlaying={playback.isPlaying}
+                  isDesktop={isDesktop}
+                  onPlayTrack={handleTrackPlay}
+                  onNavigate={onNavigate}
+                  onDismiss={handleDismissResume}
+                />
               ) : null}
 
               {/* 1. High-Density Weighted 3x4 Trending Now Shelf (Naats / Bayans / Quran) */}
