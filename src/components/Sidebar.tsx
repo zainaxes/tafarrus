@@ -40,6 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
   const [creatingPlaylist, setCreatingPlaylist] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
   const [sortOrder, setSortOrder] = useState<'recents' | 'az'>('recents');
+  const [hoverTip, setHoverTip] = useState<{ label: string; top: number; left: number } | null>(null);
   const { width } = useWindowDimensions();
   const isTabletWidth = width >= 768 && width < 1024;
   const [tabletOverride, setTabletOverride] = useState<boolean | null>(null);
@@ -58,6 +59,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
   }, [isTabletWidth]);
 
   const isCollapsed = isTabletWidth ? (tabletOverride ?? true) : collapsed;
+
+  const showRailTip = (label: string, el: HTMLElement) => {
+    if (!isCollapsed) return;
+    const r = el.getBoundingClientRect();
+    setHoverTip({ label, top: r.top + r.height / 2, left: r.right + 10 });
+  };
+  const hideRailTip = () => setHoverTip(null);
+
+  useEffect(() => {
+    if (!isCollapsed) setHoverTip(null);
+  }, [isCollapsed]);
 
   const toggleCollapsed = () => {
     if (isTabletWidth) {
@@ -182,11 +194,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
+        hideRailTip();
         onNavigate(path);
       }}
+      onMouseEnter={(e) => showRailTip(text(label), e.currentTarget)}
+      onMouseLeave={hideRailTip}
+      onFocus={(e) => showRailTip(text(label), e.currentTarget)}
+      onBlur={hideRailTip}
       className="lawaih-sidebar-item"
       aria-current={active ? 'page' : undefined}
-      title={text(label)}
+      aria-label={isCollapsed ? text(label) : undefined}
       style={{
         width: '100%',
         height: 40,
@@ -281,10 +298,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
         </a>}
         <button
           type="button"
-          onClick={toggleCollapsed}
+          onClick={() => {
+            hideRailTip();
+            toggleCollapsed();
+          }}
+          onMouseEnter={(e) => showRailTip('Expand sidebar', e.currentTarget)}
+          onMouseLeave={hideRailTip}
+          onFocus={(e) => showRailTip('Expand sidebar', e.currentTarget)}
+          onBlur={hideRailTip}
           aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           aria-expanded={!isCollapsed}
-          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={isCollapsed ? undefined : 'Collapse sidebar'}
           className="lawaih-sidebar-item"
           style={{
             width: 30,
@@ -331,8 +355,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
             className="lawaih-sidebar-item"
             aria-haspopup="menu"
             aria-expanded={flyoutOpen}
-            title={text('Collection')}
-            onClick={() => (flyoutOpen ? setFlyoutOpen(false) : openFlyout())}
+            aria-label={isCollapsed ? text('Collection') : undefined}
+            onMouseEnter={(e) => showRailTip(text('Collection'), e.currentTarget)}
+            onMouseLeave={hideRailTip}
+            onFocus={(e) => showRailTip(text('Collection'), e.currentTarget)}
+            onBlur={hideRailTip}
+            onClick={() => {
+              hideRailTip();
+              if (flyoutOpen) setFlyoutOpen(false);
+              else openFlyout();
+            }}
             style={{
               width: '100%',
               height: 40,
@@ -514,9 +546,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
         <button
           type="button"
           className="lawaih-sidebar-item"
-          onClick={() => onNavigate('/saved')}
+          onClick={() => {
+            hideRailTip();
+            onNavigate('/saved');
+          }}
+          onMouseEnter={(e) => showRailTip(text('Saved'), e.currentTarget)}
+          onMouseLeave={hideRailTip}
+          onFocus={(e) => showRailTip(text('Saved'), e.currentTarget)}
+          onBlur={hideRailTip}
           aria-current={isLikedActive ? 'page' : undefined}
-          title={text('Saved')}
+          aria-label={isCollapsed ? text('Saved') : undefined}
           style={{
             width: '100%',
             height: 38,
@@ -552,8 +591,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
           <button
             type="button"
             aria-label="Create playlist"
-            title="Create playlist"
+            onMouseEnter={(e) => showRailTip('Create playlist', e.currentTarget)}
+            onMouseLeave={hideRailTip}
+            onFocus={(e) => showRailTip('Create playlist', e.currentTarget)}
+            onBlur={hideRailTip}
             onClick={() => {
+              hideRailTip();
               toggleCollapsed();
               setCreatingPlaylist(true);
             }}
@@ -717,6 +760,29 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
           </div>
         </>
       )}
+      {isCollapsed && hoverTip ? (
+        <div
+          role="tooltip"
+          style={{
+            position: 'fixed',
+            top: hoverTip.top,
+            left: hoverTip.left,
+            transform: 'translateY(-50%)',
+            zIndex: 2000,
+            backgroundColor: '#1C1D20',
+            color: '#FFFFFF',
+            fontSize: 12,
+            fontWeight: 500,
+            padding: '6px 12px',
+            borderRadius: 9999,
+            boxShadow: '0 6px 20px rgba(0, 0, 0, 0.24)',
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+          }}
+        >
+          {hoverTip.label}
+        </div>
+      ) : null}
     </aside>
   );
 };
