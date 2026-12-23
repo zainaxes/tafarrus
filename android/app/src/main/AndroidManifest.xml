@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
@@ -34,7 +35,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- PKCE Google OAuth Callback -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -45,7 +45,6 @@
                     android:pathPrefix="/callback" />
             </intent-filter>
 
-            <!-- Android App Links (https://taffarus.com/*) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -55,7 +54,6 @@
                     android:host="taffarus.com" />
             </intent-filter>
 
-            <!-- Custom Taffarus Deep Link Scheme (taffarus://* & legacy lawaih://*) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -65,7 +63,46 @@
             </intent-filter>
         </activity>
 
-        <!-- Background Audio & Lock-Screen Media Session Service -->
+        <activity
+            android:name=".widgets.engine.tasbih.TasbihConfigActivity"
+            android:exported="true"
+            android:label="Tasbih"
+            android:theme="@style/Theme.Taffarus.WidgetConfig">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.engine.tasbih.TasbihTrioConfigActivity"
+            android:exported="true"
+            android:label="Tasbih Trio"
+            android:theme="@style/Theme.Taffarus.WidgetConfig">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.engine.glance.DailyExcerptConfigActivity"
+            android:exported="true"
+            android:label="Daily Excerpt"
+            android:theme="@style/Theme.Taffarus.WidgetConfig">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.engine.glance.CreatorLatestConfigActivity"
+            android:exported="true"
+            android:label="Creator Drop"
+            android:theme="@style/Theme.Taffarus.WidgetConfig">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".LawaihMediaService"
             android:exported="false"
@@ -75,12 +112,10 @@
             </intent-filter>
         </service>
 
-        <!-- Widget & Notification Media Control Broadcast Receiver (Android 12+ background-safe) -->
         <receiver
             android:name=".LawaihMediaActionReceiver"
             android:exported="false" />
 
-        <!-- Salah Masjid Auto-Silent (DND) & 5-Min-Early Reminder Broadcast Receiver -->
         <receiver
             android:name=".LawaihSilentReceiver"
             android:exported="false">
@@ -94,36 +129,175 @@
             </intent-filter>
         </receiver>
 
-        <!-- Background Clip Export Foreground Service -->
+        <receiver
+            android:name=".widgets.sync.WidgetTimeChangeReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".LawaihExportService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- Widget 1: Quick Search & Shortcuts (4x2) -->
+        <!-- P1.1 Interactive Tasbih (Single) -->
         <receiver
-            android:name=".LawaihQuickWidgetProvider"
-            android:label="Taffarus Quick Search"
-            android:exported="true">
+            android:name=".widgets.engine.tasbih.TasbihSingleWidgetProvider"
+            android:exported="true"
+            android:label="Tasbih">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_quick_info" />
+                android:resource="@xml/widget_info_tasbih_single" />
         </receiver>
 
-        <!-- Widget 2: Now Playing (4x1 / Resizable 4x2) -->
+        <!-- P1.1 Interactive Tasbih (Trio 4x2) -->
         <receiver
-            android:name=".LawaihNowPlayingWidgetProvider"
-            android:label="Taffarus Now Playing"
-            android:exported="true">
+            android:name=".widgets.engine.tasbih.TasbihTrioWidgetProvider"
+            android:exported="true"
+            android:label="Tasbih Trio">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_now_playing_info" />
+                android:resource="@xml/widget_info_tasbih_trio" />
+        </receiver>
+
+        <!-- P1.2 Now Playing & Quick Resume -->
+        <receiver
+            android:name=".widgets.engine.glance.NowPlayingWidgetReceiver"
+            android:exported="true"
+            android:label="Now Playing">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_now_playing" />
+        </receiver>
+
+        <!-- P1.3 Continue Reading -->
+        <receiver
+            android:name=".widgets.engine.glance.ContinueReadingWidgetReceiver"
+            android:exported="true"
+            android:label="Continue Reading">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_continue_reading" />
+        </receiver>
+
+        <!-- P1.4 Daily Excerpt Card -->
+        <receiver
+            android:name=".widgets.engine.glance.DailyExcerptWidgetReceiver"
+            android:exported="true"
+            android:label="Daily Excerpt">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_daily_excerpt" />
+        </receiver>
+
+        <!-- P1.5 Quick Launch Dock -->
+        <receiver
+            android:name=".widgets.engine.glance.QuickLaunchWidgetReceiver"
+            android:exported="true"
+            android:label="Quick Launch">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_quick_launch" />
+        </receiver>
+
+        <!-- P2.1 Schedule-Aware Smart Card -->
+        <receiver
+            android:name=".widgets.engine.glance.ScheduleCardWidgetReceiver"
+            android:exported="true"
+            android:label="Schedule">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_schedule_card" />
+        </receiver>
+
+        <!-- P2.2 Universal Saved Feed -->
+        <receiver
+            android:name=".widgets.engine.glance.SavedFeedWidgetReceiver"
+            android:exported="true"
+            android:label="Saved Feed">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_saved_feed" />
+        </receiver>
+
+        <!-- P2.3 Community Counter -->
+        <receiver
+            android:name=".widgets.engine.glance.CommunityCounterWidgetReceiver"
+            android:exported="true"
+            android:label="Community">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_community_counter" />
+        </receiver>
+
+        <!-- P3.1 Offline Library & Downloads -->
+        <receiver
+            android:name=".widgets.engine.glance.OfflineLibraryWidgetReceiver"
+            android:exported="true"
+            android:label="Offline Library">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_offline_library" />
+        </receiver>
+
+        <!-- P3.2 Daily Consistency Ledger -->
+        <receiver
+            android:name=".widgets.engine.glance.ConsistencyLedgerWidgetReceiver"
+            android:exported="true"
+            android:label="Daily Ledger">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_consistency_ledger" />
+        </receiver>
+
+        <!-- P3.3 Creator Latest Drop -->
+        <receiver
+            android:name=".widgets.engine.glance.CreatorLatestWidgetReceiver"
+            android:exported="true"
+            android:label="Creator Drop">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_creator_latest" />
         </receiver>
 
         <provider

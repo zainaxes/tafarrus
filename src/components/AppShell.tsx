@@ -235,6 +235,7 @@ import { StatusBar, Style as StatusBarStyle } from '@capacitor/status-bar';
 import { bindNativeOAuthListeners } from '../platform/authAdapter';
 import { isCapacitorNative, isTauriDesktop } from '../platform/detect';
 import { LawaihMediaBridge } from '../platform/mediaAdapter';
+import { startWidgetSyncCoordinator } from '../platform/widgetSyncCoordinator';
 import {
   initPlatformUpdater,
   PendingUpdateState,
@@ -678,6 +679,8 @@ const AppShellInner: React.FC = () => {
         })
       : null;
 
+    const stopWidgetSync = isCapacitorNative() ? startWidgetSyncCoordinator() : () => {};
+
     if (isCapacitorNative()) {
       // Cold-start queued deep link from Android Quick Search / Now Playing widgets
       LawaihMediaBridge.getPendingDeepLink()
@@ -724,6 +727,7 @@ const AppShellInner: React.FC = () => {
       backSub?.then((s) => s.remove()).catch(() => {});
       appUrlOpenSub?.then((s) => s.remove()).catch(() => {});
       void bridgeDeepLinkHandle?.remove().catch(() => {});
+      stopWidgetSync();
     };
   }, [
     contextMenu,

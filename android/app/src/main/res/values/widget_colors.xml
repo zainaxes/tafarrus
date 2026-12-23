@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Strict monochrome light tokens -->
+    <color name="widget_surface">#FAFAFA</color>
+    <color name="widget_surface_alt">#F2F2F2</color>
+    <color name="widget_ink_primary">#0A0A0A</color>
+    <color name="widget_ink_secondary">#5C5C5C</color>
+    <color name="widget_ink_muted">#8A8A8A</color>
+    <color name="widget_rule">#240A0A0A</color>
+    <color name="widget_progress_track">#1F0A0A0A</color>
+    <color name="widget_progress_fill">#0A0A0A</color>
+    <color name="widget_surface_light">#FAFAFA</color>
+    <color name="widget_surface_dark">#0A0A0A</color>
+    <color name="widget_rule_light">#240A0A0A</color>
+    <color name="widget_rule_dark">#24FAFAFA</color>
+</resources>

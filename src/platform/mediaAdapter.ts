@@ -4,6 +4,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen, UnlistenFn } from '@tauri-apps/api/event';
 import { Track } from '../types/catalog';
 import { getApiOrigin, isCapacitorNative, isTauriDesktop } from './detect';
+import { syncWidgetPlayback } from './widgetBridge';
 
 export interface LawaihMediaBridgePluginApi {
   updateState(options: {
@@ -52,6 +53,10 @@ class PlatformMediaAdapter {
   private lastTitle = 'Taffarus Audio';
   private lastCreator = 'Taffarus';
   private lastCoverUrl = '';
+  private lastTrackId = '';
+  private lastSourceLabel = '';
+  private lastPositionMs = 0;
+  private lastDurationMs = 0;
   private lastIsPlaying = false;
 
   public async bindHandlers(handlers: PlatformMediaHandlers): Promise<() => void> {
@@ -159,6 +164,9 @@ class PlatformMediaAdapter {
     this.lastTitle = track.title || 'Taffarus Audio';
     this.lastCreator = artist;
     this.lastCoverUrl = artwork;
+    this.lastTrackId = track.id || '';
+    this.lastSourceLabel = album;
+    this.lastDurationMs = Math.max(0, Math.round((track.duration_sec || 0) * 1000));
 
     if (isCapacitorNative()) {
       try {
@@ -181,6 +189,16 @@ class PlatformMediaAdapter {
       } catch {
         // Fallback silently
       }
+      void syncWidgetPlayback({
+        title: this.lastTitle,
+        speaker: this.lastCreator,
+        coverUrl: this.lastCoverUrl,
+        isPlaying: this.lastIsPlaying,
+        trackId: this.lastTrackId || undefined,
+        sourceLabel: this.lastSourceLabel || undefined,
+        positionMs: this.lastPositionMs,
+        durationMs: this.lastDurationMs,
+      });
       return;
     }
 
@@ -205,7 +223,11 @@ class PlatformMediaAdapter {
     durationMs: number,
     playbackRate: number
   ): Promise<void> {
+    const stateChanged = isPlaying !== this.lastIsPlaying;
+    const seekJumped = Math.abs(positionMs - this.lastPositionMs) >= 10_000;
     this.lastIsPlaying = isPlaying;
+    this.lastPositionMs = Math.max(0, Math.round(positionMs));
+    if (durationMs > 0) this.lastDurationMs = Math.round(durationMs);
 
     if (isCapacitorNative()) {
       try {
@@ -231,6 +253,18 @@ class PlatformMediaAdapter {
         });
       } catch {
         // Ignore
+      }
+      if (stateChanged || seekJumped) {
+        void syncWidgetPlayback({
+          title: this.lastTitle,
+          speaker: this.lastCreator,
+          coverUrl: this.lastCoverUrl,
+          isPlaying,
+          trackId: this.lastTrackId || undefined,
+          sourceLabel: this.lastSourceLabel || undefined,
+          positionMs: this.lastPositionMs,
+          durationMs: this.lastDurationMs,
+        });
       }
       return;
     }

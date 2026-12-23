@@ -14,6 +14,13 @@ import {
   saveOfflineMedia,
 } from '../platform/storageAdapter';
 
+function notifyWidgetsOfflineChanged(): void {
+  if (!isCapacitorNative()) return;
+  void import('../platform/widgetSyncCoordinator')
+    .then((m) => m.notifyOfflineLibraryChanged())
+    .catch(() => {});
+}
+
 const INDEX_KEY = 'lawaih_offline_tracks_v1';
 const WEB_BLOB_STORE = localforage.createInstance({
   name: 'lawaih_offline_media',
@@ -385,6 +392,7 @@ export async function downloadTrack(
     track,
   };
   await saveOfflineRecord(record);
+  notifyWidgetsOfflineChanged();
   return record;
 }
 
@@ -419,6 +427,7 @@ export async function removeDownload(trackId: string): Promise<void> {
   const current = await getDownloadedTracks();
   const next = current.filter((item) => item.trackId !== trackId);
   await AsyncStorage.setItem(INDEX_KEY, JSON.stringify(next));
+  notifyWidgetsOfflineChanged();
 }
 
 export type NetworkStatus = 'online' | 'offline';

@@ -218,6 +218,50 @@ export async function handleDaroodRoute(request, env, ctx, pathname, url) {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
+  // GET /api/community/stats — edge-cached summary for Android Community Counter widget
+  if (pathname === '/api/community/stats' && request.method === 'GET') {
+    const edgeCache = typeof caches !== 'undefined' ? caches.default : null;
+    const cacheKey = new Request(`${url.origin}/api/community/stats`, { method: 'GET' });
+    if (edgeCache) {
+      try {
+        const hit = await edgeCache.match(cacheKey);
+        if (hit) return hit;
+      } catch {
+        // fall through
+      }
+    }
+
+    try {
+      const summary = await readDaroodSummaryFromDb(env);
+      const count = Math.max(0, Number(summary?.globalTotal || 0));
+      const res = jsonResponse(
+        {
+          count,
+          activeCount: count,
+          label: 'Darood sent',
+          updatedAt: new Date().toISOString(),
+        },
+        200,
+        'public, max-age=30, s-maxage=60'
+      );
+      if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(edgeCache.put(cacheKey, res.clone()).catch(() => {}));
+      }
+      return res;
+    } catch {
+      return jsonResponse(
+        {
+          count: 0,
+          activeCount: 0,
+          label: 'Darood sent',
+          updatedAt: new Date().toISOString(),
+        },
+        200,
+        'no-store'
+      );
+    }
+  }
+
   // GET /api/darood/summary — edge cached 10-15s
   if (pathname === '/api/darood/summary' && request.method === 'GET') {
     const edgeCache = typeof caches !== 'undefined' ? caches.default : null;

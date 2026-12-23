@@ -160,7 +160,9 @@ public class LawaihMediaService extends Service {
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.notify(NOTIFICATION_ID, notification);
         }
-        LawaihNowPlayingWidgetProvider.refreshAllWidgets(this);
+        LawaihNowPlayingWidgetProvider.updateAllWidgets(
+            this, title, creator, prefs.getString("cover_url", ""), isPlaying
+        );
     }
 
     private PendingIntent broadcastActionPi(String action, int reqCode) {

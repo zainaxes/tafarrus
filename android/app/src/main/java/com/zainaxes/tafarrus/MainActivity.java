@@ -14,6 +14,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
+import com.zainaxes.tafarrus.widgets.core.routing.WidgetDeepLinkRouter;
+import com.zainaxes.tafarrus.widgets.sync.TaffarusWidgetBridgePlugin;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -34,6 +36,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LawaihNativePlugins.LawaihMediaBridgePlugin.class);
         registerPlugin(LawaihNativePlugins.LawaihExportPlugin.class);
         registerPlugin(LawaihSilentPlugin.class);
+        registerPlugin(TaffarusWidgetBridgePlugin.class);
         super.onCreate(savedInstanceState);
 
         micPermissionLauncher = registerForActivityResult(
@@ -120,6 +123,12 @@ public class MainActivity extends BridgeActivity {
 
         if (ACTION_VOICE_SEARCH.equals(action)) {
             launchNativeVoiceSearch();
+            return;
+        }
+
+        String widgetRoute = WidgetDeepLinkRouter.resolveAppPath(intent);
+        if (widgetRoute != null && widgetRoute.startsWith("/")) {
+            LawaihNativePlugins.LawaihMediaBridgePlugin.dispatchDeepLink(widgetRoute);
             return;
         }
 

@@ -51,12 +51,24 @@ public class LawaihNowPlayingWidgetProvider extends AppWidgetProvider {
         if (coverUrl != null) editor.putString("cover_url", coverUrl);
         editor.putBoolean("is_playing", isPlaying);
         editor.apply();
+        com.zainaxes.tafarrus.widgets.sync.WidgetUpdateDispatcher.onPlaybackChanged(
+            context,
+            title != null ? title : "",
+            creator != null ? creator : "",
+            coverUrl != null ? coverUrl : "",
+            isPlaying,
+            null,
+            "",
+            0L,
+            0L
+        );
         refreshAllWidgets(context);
     }
 
     public static void refreshAllWidgets(Context context) {
         if (context == null) return;
         Context appCtx = context.getApplicationContext();
+        com.zainaxes.tafarrus.widgets.sync.WidgetUpdateDispatcher.refreshNowPlaying(appCtx);
         AppWidgetManager mgr = AppWidgetManager.getInstance(appCtx);
         int[] ids = mgr.getAppWidgetIds(new ComponentName(appCtx, LawaihNowPlayingWidgetProvider.class));
         if (ids == null || ids.length == 0) return;

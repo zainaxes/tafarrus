@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tasbih_trio_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_surface_system"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="28dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:text="TASBIH"
+            android:textColor="@color/widget_ink_muted"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/tasbih_btn_reset"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:contentDescription="Reset"
+            android:padding="5dp"
+            android:src="@drawable/ic_solar_linear_restart"
+            android:tint="@color/widget_ink_secondary" />
+
+        <ImageView
+            android:id="@+id/tasbih_btn_settings"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:contentDescription="Settings"
+            android:padding="5dp"
+            android:src="@drawable/ic_solar_linear_settings"
+            android:tint="@color/widget_ink_secondary" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/trio_row_0"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <TextView
+                android:id="@+id/trio_phrase_0"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="true"
+                android:maxLines="1"
+                android:text="SubhanAllah"
+                android:textColor="@color/widget_ink_primary"
+                android:textDirection="anyRtl"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/trio_count_0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:text="0"
+                android:textColor="@color/widget_ink_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/trio_target_0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:fontFeatureSettings="tnum"
+                android:text="of 33"
+                android:textColor="@color/widget_ink_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="1.5dp">
+
+            <ProgressBar
+                android:id="@+id/trio_progress_0_light"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="1.5dp"
+                android:max="33"
+                android:progress="0"
+                android:progressDrawable="@drawable/widget_progress_light" />
+
+            <ProgressBar
+                android:id="@+id/trio_progress_0_dark"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="1.5dp"
+                android:max="33"
+                android:progress="0"
+                android:progressDrawable="@drawable/widget_progress_dark"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <View
+        android:id="@+id/tasbih_trio_rule_1"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/widget_rule" />
+
+    <LinearLayout
+        android:id="@+id/trio_row_1"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <TextView
+                android:id="@+id/trio_phrase_1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="true"
+                android:maxLines="1"
+                android:text="Alhamdulillah"
+                android:textColor="@color/widget_ink_primary"
+                android:textDirection="anyRtl"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/trio_count_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:text="0"
+                android:textColor="@color/widget_ink_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/trio_target_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:fontFeatureSettings="tnum"
+                android:text="of 33"
+                android:textColor="@color/widget_ink_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="1.5dp">
+
+            <ProgressBar
+                android:id="@+id/trio_progress_1_light"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="1.5dp"
+                android:max="33"
+                android:progress="0"
+                android:progressDrawable="@drawable/widget_progress_light" />
+
+            <ProgressBar
+                android:id="@+id/trio_progress_1_dark"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="1.5dp"
+                android:max="33"
+                android:progress="0"
+                android:progressDrawable="@drawable/widget_progress_dark"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <View
+        android:id="@+id/tasbih_trio_rule_2"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/widget_rule" />
+
+    <LinearLayout
+        android:id="@+id/trio_row_2"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <TextView
+                android:id="@+id/trio_phrase_2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="true"
+                android:maxLines="1"
+                android:text="Allahu Akbar"
+                android:textColor="@color/widget_ink_primary"
+                android:textDirection="anyRtl"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/trio_count_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:text="0"
+                android:textColor="@color/widget_ink_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/trio_target_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:fontFeatureSettings="tnum"
+                android:text="of 34"
+                android:textColor="@color/widget_ink_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="1.5dp">
+
+            <ProgressBar
+                android:id="@+id/trio_progress_2_light"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="1.5dp"
+                android:max="34"
+                android:progress="0"
+                android:progressDrawable="@drawable/widget_progress_light" />
+
+            <ProgressBar
+                android:id="@+id/trio_progress_2_dark"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="1.5dp"
+                android:max="34"
+                android:progress="0"
+                android:progressDrawable="@drawable/widget_progress_dark"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tasbih_reset_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <View
+            android:id="@+id/tasbih_reset_rule_top"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/widget_rule" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tasbih_reset_left"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="Confirm Reset"
+                android:textColor="@color/widget_ink_primary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <View
+                android:id="@+id/tasbih_reset_divider_v"
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/widget_rule" />
+
+            <TextView
+                android:id="@+id/tasbih_reset_right"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="Cancel"
+                android:textColor="@color/widget_ink_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

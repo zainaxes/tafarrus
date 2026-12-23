@@ -1088,7 +1088,11 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       return handleVaultRoute(request, env, pathname, url);
     }
 
-    if (pathname === '/api/darood' || pathname === '/api/darood/summary') {
+    if (
+      pathname === '/api/darood' ||
+      pathname === '/api/darood/summary' ||
+      pathname === '/api/community/stats'
+    ) {
       return handleDaroodRoute(request, env, ctx, pathname, url);
     }
 

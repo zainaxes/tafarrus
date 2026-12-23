@@ -1,8 +1,12 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+apply plugin: 'org.jetbrains.kotlin.plugin.serialization'
+apply plugin: 'com.google.devtools.ksp'
 
 def envKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?: ""
 def envKeystorePass = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
-def envKeyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: "lawaih"
+def envKeystoreAlias = System.getenv("ANDROID_KEY_ALIAS") ?: "lawaih"
 def envKeyPass = System.getenv("ANDROID_KEY_PASSWORD") ?: envKeystorePass
 def hasReleaseKeystore = envKeystorePath?.trim() && file(envKeystorePath).exists() && envKeystorePass?.trim()
 
@@ -12,6 +16,7 @@ android {
 
     buildFeatures {
         buildConfig true
+        compose true
     }
 
     defaultConfig {
@@ -26,12 +31,25 @@ android {
         }
     }
 
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+
+    kotlinOptions {
+        jvmTarget = '21'
+    }
+
+    sourceSets {
+        androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
+    }
+
     signingConfigs {
         if (hasReleaseKeystore) {
             release {
                 storeFile file(envKeystorePath)
                 storePassword envKeystorePass
-                keyAlias envKeyAlias
+                keyAlias envKeystoreAlias
                 keyPassword envKeyPass
             }
         }
@@ -58,6 +76,19 @@ android {
             }
         }
     }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            returnDefaultValues = true
+        }
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.incremental", "true")
+    arg("room.generateKotlin", "true")
 }
 
 repositories {
@@ -72,11 +103,44 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation "androidx.media:media:1.7.0"
+    implementation "androidx.activity:activity-compose:$androidxActivityVersion"
+
+    // Kotlin & Serialization
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1"
+    implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0"
+
+    // Jetpack Compose (strictly monochrome; no dynamic color theming)
+    implementation platform("androidx.compose:compose-bom:2025.12.00")
+    implementation "androidx.compose.ui:ui"
+    implementation "androidx.compose.foundation:foundation"
+    implementation "androidx.compose.material3:material3"
+    implementation "androidx.compose.ui:ui-tooling-preview"
+    debugImplementation "androidx.compose.ui:ui-tooling"
+
+    // Jetpack Glance (AppWidget engine for P1.2 through P3.3)
+    implementation "androidx.glance:glance-appwidget:1.2.0"
+
+    // Room persistence with strict versioned migrations and exported schema JSON
+    def roomVersion = "2.8.5"
+    implementation "androidx.room:room-runtime:$roomVersion"
+    implementation "androidx.room:room-ktx:$roomVersion"
+    ksp "androidx.room:room-compiler:$roomVersion"
+
+    // DataStore Preferences (per-appWidgetId preferences and orphan cleanup)
+    implementation "androidx.datastore:datastore-preferences:1.3.0"
+
+    // WorkManager (boundary and conditional periodic widget sync)
+    implementation "androidx.work:work-runtime-ktx:2.12.0"
+
     implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+
     testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1"
+    testImplementation "androidx.room:room-testing:$roomVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-    implementation project(':capacitor-cordova-android-plugins')
+    androidTestImplementation "androidx.room:room-testing:$roomVersion"
 }
 
 apply from: 'capacitor.build.gradle'
