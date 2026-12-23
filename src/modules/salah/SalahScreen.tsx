@@ -62,9 +62,9 @@ const ToggleSwitch: React.FC<{
       width: 38,
       height: 22,
       borderRadius: 9999,
-      border: `1px solid ${checked ? ENCORE.accentPrimary : ENCORE.borderStrong}`,
+      border: 'none',
       padding: 2,
-      backgroundColor: checked ? ENCORE.accentPrimary : 'transparent',
+      backgroundColor: checked ? ENCORE.accentPrimary : ENCORE.bgElevated,
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: checked ? 'flex-end' : 'flex-start',
@@ -449,8 +449,6 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
     ? `${state.location.pillLabel} · ${tzAbbr}`
     : state.location.pillLabel;
 
-  const hairline = `1px solid ${ENCORE.borderSubtle}`;
-
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
@@ -471,13 +469,11 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
       <div
         style={{
           width: '100%',
-          maxWidth: 880,
-          margin: '0 auto',
-          padding: '0 20px',
+          padding: '8px clamp(16px, 3vw, 40px) 0',
           boxSizing: 'border-box',
         }}
       >
-        {/* Full-Screen Top Header — Open hairline bar, zero boxes */}
+        {/* Full-Screen Top Header — Open, borderless, zero slice lines */}
         <header
           style={{
             display: 'flex',
@@ -485,7 +481,6 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             justifyContent: 'space-between',
             gap: 12,
             minHeight: 58,
-            borderBottom: hairline,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -525,19 +520,20 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             </h1>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
             <button
               type="button"
               onClick={() => setActiveView('times')}
               aria-pressed={activeView === 'times'}
               style={{
+                height: 32,
+                padding: '0 14px',
+                borderRadius: 9999,
                 border: 'none',
-                borderBottom: activeView === 'times' ? `2px solid ${ENCORE.accentPrimary}` : '2px solid transparent',
-                background: 'transparent',
-                color: activeView === 'times' ? ENCORE.textHeading : ENCORE.textSecondary,
-                fontSize: 13.5,
-                fontWeight: activeView === 'times' ? 600 : 500,
-                padding: '6px 0',
+                backgroundColor: activeView === 'times' ? ENCORE.accentPrimary : ENCORE.bgElevated,
+                color: activeView === 'times' ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
+                fontSize: 13,
+                fontWeight: 600,
                 cursor: 'pointer',
               }}
             >
@@ -548,13 +544,14 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               onClick={() => setActiveView('qibla')}
               aria-pressed={activeView === 'qibla'}
               style={{
+                height: 32,
+                padding: '0 14px',
+                borderRadius: 9999,
                 border: 'none',
-                borderBottom: activeView === 'qibla' ? `2px solid ${ENCORE.accentPrimary}` : '2px solid transparent',
-                background: 'transparent',
-                color: activeView === 'qibla' ? ENCORE.textHeading : ENCORE.textSecondary,
-                fontSize: 13.5,
-                fontWeight: activeView === 'qibla' ? 600 : 500,
-                padding: '6px 0',
+                backgroundColor: activeView === 'qibla' ? ENCORE.accentPrimary : ENCORE.bgElevated,
+                color: activeView === 'qibla' ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
+                fontSize: 13,
+                fontWeight: 600,
                 cursor: 'pointer',
                 fontVariantNumeric: 'tabular-nums',
               }}
@@ -591,8 +588,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: '8px 16px',
-            padding: '14px 0',
-            borderBottom: hairline,
+            padding: '10px 0 6px',
           }}
         >
           <button
@@ -628,15 +624,15 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             disabled={detectingGps}
             data-testid="salah-gps-detect-btn"
             style={{
+              height: 30,
+              padding: '0 12px',
+              borderRadius: 9999,
               border: 'none',
-              background: 'transparent',
+              backgroundColor: ENCORE.bgElevated,
               color: ENCORE.textPrimary,
-              fontSize: 13,
+              fontSize: 12.5,
               fontWeight: 600,
-              textDecoration: 'underline',
-              textUnderlineOffset: '0.2em',
               cursor: detectingGps ? 'wait' : 'pointer',
-              padding: 0,
               opacity: detectingGps ? 0.6 : 1,
             }}
           >
@@ -648,10 +644,9 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
           <div
             role="alert"
             style={{
-              padding: '10px 0',
+              padding: '8px 0',
               fontSize: 12.5,
               color: ENCORE.textPrimary,
-              borderBottom: hairline,
             }}
           >
             {gpsError}
@@ -660,10 +655,9 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
           <div
             role="status"
             style={{
-              padding: '10px 0',
+              padding: '8px 0',
               fontSize: 12.5,
               color: ENCORE.textSecondary,
-              borderBottom: hairline,
             }}
           >
             {gpsSuccess}
@@ -788,7 +782,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               ) : null}
             </div>
 
-            <div style={{ width: '100%', maxWidth: 520, borderTop: hairline, paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 6, textAlign: 'center' }}>
+            <div style={{ width: '100%', maxWidth: 520, paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 6, textAlign: 'center' }}>
               <div style={{ color: ENCORE.textSecondary, fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
                 {state.location.source === 'gps' ? t.detectedGps : t.selectedCity}:{' '}
                 <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
@@ -808,15 +802,14 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
           </section>
         ) : (
           <>
-            {/* Open Next Prayer Hero — Directly on canvas, zero boxes, zero gradients */}
+            {/* Open Next Prayer Hero — Directly on canvas, zero boxes, zero dividers */}
             <section
               aria-label="Next prayer summary"
               style={{
-                padding: '28px 0 22px',
-                borderBottom: hairline,
+                padding: '32px 0 28px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 14,
+                gap: 16,
               }}
             >
               <div
@@ -849,10 +842,10 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                     <span
                       style={{
                         color: ENCORE.textHeading,
-                        fontSize: 38,
+                        fontSize: 'clamp(36px, 4vw, 52px)',
                         fontWeight: 700,
                         letterSpacing: isRtl ? 0 : '-0.03em',
-                        lineHeight: isUrdu ? 1.8 : 1.05,
+                        lineHeight: isUrdu ? 1.8 : 1.02,
                       }}
                     >
                       {t[progress.nextPrayerId] || progress.nextPrayerLabel}
@@ -862,7 +855,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                       data-testid="salah-next-time"
                       style={{
                         color: ENCORE.textPrimary,
-                        fontSize: 26,
+                        fontSize: 'clamp(24px, 2.6vw, 34px)',
                         fontWeight: 500,
                         fontVariantNumeric: 'tabular-nums',
                         unicodeBidi: 'isolate',
@@ -925,10 +918,10 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               </div>
             </section>
 
-            {/* Open 5-Row Fard Prayer Table — Hairline dividers only */}
+            {/* Open 5-Row Fard Prayer List — Zero lines, clean spacing */}
             <section
               aria-label="Daily Fard prayers"
-              style={{ paddingTop: 18 }}
+              style={{ paddingTop: 12 }}
             >
               <div
                 style={{
@@ -936,8 +929,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 12,
-                  paddingBottom: 14,
-                  borderBottom: hairline,
+                  paddingBottom: 18,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -982,16 +974,15 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'minmax(84px, 1.3fr) minmax(80px, 1fr) minmax(86px, 1fr) 44px 44px',
+                  gridTemplateColumns: 'minmax(100px, 1.6fr) minmax(88px, 1fr) minmax(94px, 1fr) 52px 52px',
                   alignItems: 'center',
-                  gap: 8,
-                  padding: '12px 0 8px',
+                  gap: 12,
+                  padding: '4px 12px 10px',
                   color: ENCORE.textSubdued,
                   fontSize: 11,
                   fontWeight: 600,
                   textTransform: 'uppercase',
                   letterSpacing: isRtl ? 0 : '0.06em',
-                  borderBottom: hairline,
                 }}
               >
                 <span>{t.prayer}</span>
@@ -1001,6 +992,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 <span style={{ textAlign: 'center' }}>{t.silent}</span>
               </div>
 
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {FARD_PRAYER_ORDER.map((id) => {
                 const cfg = state.fardConfigs[id];
                 const azanTime = schedule.fard[id];
@@ -1014,12 +1006,13 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                     className="taffarus-salah-row"
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'minmax(84px, 1.3fr) minmax(80px, 1fr) minmax(86px, 1fr) 44px 44px',
+                      gridTemplateColumns: 'minmax(100px, 1.6fr) minmax(88px, 1fr) minmax(94px, 1fr) 52px 52px',
                       alignItems: 'center',
-                      gap: 8,
-                      minHeight: 54,
-                      padding: '8px 0',
-                      borderBottom: hairline,
+                      gap: 12,
+                      minHeight: 56,
+                      padding: '8px 12px',
+                      borderRadius: 10,
+                      backgroundColor: isNextOrCurrent ? ENCORE.bgElevated : 'transparent',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -1074,9 +1067,6 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                           fontSize: 14,
                           fontWeight: 600,
                           fontVariantNumeric: 'tabular-nums',
-                          textDecoration: 'underline',
-                          textDecorationColor: ENCORE.borderSubtle,
-                          textUnderlineOffset: '0.2em',
                           cursor: 'pointer',
                           whiteSpace: 'nowrap',
                           unicodeBidi: 'isolate',
@@ -1146,10 +1136,11 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                   </div>
                 );
               })}
+              </div>
 
               <div
                 style={{
-                  padding: '12px 0 4px',
+                  padding: '16px 12px 4px',
                   fontSize: 12,
                   color: ENCORE.textSubdued,
                 }}
@@ -1161,7 +1152,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             {/* Open Collapsible Nawafil Section */}
             <section
               aria-label="Nawafil prayer times"
-              style={{ marginTop: 22, borderTop: hairline }}
+              style={{ marginTop: 28 }}
             >
               <button
                 type="button"
@@ -1170,7 +1161,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                 style={{
                   width: '100%',
                   minHeight: 48,
-                  padding: '12px 0',
+                  padding: '12px 12px',
                   border: 'none',
                   background: 'transparent',
                   display: 'flex',
@@ -1178,7 +1169,6 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                   justifyContent: 'space-between',
                   cursor: 'pointer',
                   textAlign: 'left',
-                  borderBottom: nawafilExpanded ? hairline : 'none',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1198,7 +1188,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               </button>
 
               {nawafilExpanded ? (
-                <div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   {NAFL_PRAYER_ORDER.map((id) => {
                     const naflData = schedule.nawafil[id];
                     const cfg = state.naflConfigs[id];
@@ -1220,8 +1210,8 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                           justifyContent: 'space-between',
                           gap: 12,
                           minHeight: 54,
-                          padding: '8px 0',
-                          borderBottom: hairline,
+                          padding: '8px 12px',
+                          borderRadius: 10,
                         }}
                       >
                         <div style={{ minWidth: 0 }}>
@@ -1277,8 +1267,6 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                                 fontSize: 14,
                                 fontWeight: 600,
                                 fontVariantNumeric: 'tabular-nums',
-                                textDecoration: 'underline',
-                                textDecorationColor: ENCORE.borderSubtle,
                                 cursor: 'pointer',
                                 whiteSpace: 'nowrap',
                                 unicodeBidi: 'isolate',
