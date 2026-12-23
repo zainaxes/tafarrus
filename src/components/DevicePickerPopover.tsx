@@ -158,10 +158,10 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 8,
-                  padding: '8px 12px',
+                  padding: '10px 12px',
                   borderRadius: 8,
                   backgroundColor: active ? ENCORE.bgSurfaceHover : ENCORE.bgSurface,
-                  border: `1px solid ${active ? ENCORE.borderStrong : ENCORE.borderSubtle}`,
+                  border: 'none',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -268,7 +268,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
         ) : null}
 
         {/* Adaptive Stream Quality Selector */}
-        <div style={{ borderTop: `1px solid ${ENCORE.borderSubtle}`, paddingTop: 12 }}>
+        <div style={{ paddingTop: 6 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <span style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13, fontWeight: 600 }}>
               Stream quality

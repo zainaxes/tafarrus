@@ -18,7 +18,8 @@
   max-height: min(620px, calc(100dvh - 80px));
   background-color: var(--tn-bg);
   border: 1px solid var(--tn-border);
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
   color: var(--tn-ink);
   display: flex;
   flex-direction: column;
@@ -64,7 +65,7 @@
   align-items: center;
   gap: 20px;
   padding: 0 18px;
-  border-bottom: 1px solid var(--tn-border);
+  border-bottom: none;
 }
 
 .tnotif-tab {
@@ -118,7 +119,7 @@
   text-align: start;
   padding: 14px 18px;
   border: none;
-  border-bottom: 1px solid var(--tn-border);
+  border-bottom: none;
   border-radius: 0;
   background-color: transparent;
   color: var(--tn-ink);
@@ -213,9 +214,9 @@
 .tnotif-section-box {
   background-color: transparent;
   border: none;
-  border-bottom: 1px solid var(--tn-border);
+  border-bottom: none;
   border-radius: 0;
-  padding: 0 0 18px;
+  padding: 0 0 8px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -234,8 +235,8 @@
   height: 30px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid var(--tn-border);
-  background-color: transparent;
+  border: none;
+  background-color: var(--tn-elevated);
   color: var(--tn-ink-muted);
   font-size: 12px;
   font-weight: 500;
@@ -245,6 +246,5 @@
 
 .tnotif-chip[data-active="true"] {
   background-color: var(--tn-accent);
-  border-color: var(--tn-accent);
   color: var(--taffarus-accent-on-primary, #000000);
 }

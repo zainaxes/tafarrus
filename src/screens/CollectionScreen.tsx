@@ -983,10 +983,10 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   gap: 12,
-                  padding: '10px 14px',
-                  borderRadius: 8,
-                  backgroundColor: LAWAIH_TOKENS.bgElevated,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  padding: '6px 0',
+                  borderRadius: 0,
+                  backgroundColor: 'transparent',
+                  border: 'none',
                 }}
               >
                 <ConcurrentBadge
@@ -1003,10 +1003,10 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
                   onClick={() => setShareSheetOpen(true)}
                   style={{
                     marginLeft: 'auto',
-                    height: 30,
+                    height: 32,
                     padding: '0 12px',
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderStrong}`,
+                    borderRadius: 9999,
+                    border: 'none',
                     backgroundColor: ENCORE.bgSurface,
                     color: ENCORE.textPrimary,
                     fontSize: 12,

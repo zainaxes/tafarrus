@@ -614,7 +614,7 @@
   right: 0;
   min-width: 176px;
   background-color: var(--tv-elevated);
-  border: 1px solid var(--tv-border-strong);
+  border: 1px solid var(--tv-border);
   border-radius: 10px;
   padding: 4px;
   z-index: 60;
@@ -691,7 +691,7 @@
   width: 100%;
   max-width: 460px;
   background-color: var(--tv-surface);
-  border: 1px solid var(--tv-border-strong);
+  border: 1px solid var(--tv-border);
   border-radius: 12px;
   padding: 20px;
   color: var(--tv-ink);
@@ -726,12 +726,11 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid var(--tv-border);
+  border: none;
   background-color: var(--tv-bg);
   cursor: pointer;
 }
 
 .tvault-radio-row[data-selected="true"] {
-  border-color: var(--tv-teal);
   background-color: var(--tv-elevated);
 }

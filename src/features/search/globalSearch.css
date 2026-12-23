@@ -18,7 +18,7 @@
   padding: 16px 18px;
   border-radius: 14px;
   background-color: #141416;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   box-sizing: border-box;
 }
 
@@ -80,7 +80,7 @@
   height: 36px;
   padding: 0 16px;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   background-color: #1C1D20;
   color: #E5E5E7;
   font-size: 13px;
@@ -94,7 +94,7 @@
   align-items: center;
   gap: 18px;
   overflow-x: auto;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: none;
   padding-bottom: 1px;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -149,7 +149,7 @@
   height: 30px;
   padding: 0 10px;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: none;
   background-color: #141416;
   color: #E5E5E7;
   font-size: 12.5px;
@@ -159,7 +159,7 @@
 .tsearch-results-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .tsearch-result-row {
@@ -169,8 +169,8 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: 10px;
-  background-color: #141416;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: transparent;
+  border: none;
   color: #E5E5E7;
   cursor: pointer;
   text-align: start;
@@ -194,11 +194,18 @@
 }
 
 [data-theme="light"] .tsearch-top-hit,
-[data-theme="light"] .tsearch-result-row,
 [data-theme="light"] .tsearch-recent-chip {
   background-color: var(--taffarus-bg-surface, #EBEBEB);
-  border-color: rgba(10, 11, 12, 0.1);
   color: #0A0B0C;
+}
+
+[data-theme="light"] .tsearch-result-row {
+  background-color: transparent;
+  color: #0A0B0C;
+}
+
+[data-theme="light"] .tsearch-result-row:hover {
+  background-color: var(--taffarus-bg-surface, #EBEBEB);
 }
 
 [data-theme="light"] .tsearch-top-hit-ar,
@@ -210,10 +217,9 @@
 [data-theme="light"] .tsearch-btn-listen,
 [data-theme="light"] .tsearch-meta-badge {
   background-color: #E7E9EE;
-  border-color: rgba(10, 11, 12, 0.12);
   color: #0A0B0C;
 }
 
 [data-theme="light"] .tsearch-tabs {
-  border-bottom-color: rgba(10, 11, 12, 0.1);
+  border-bottom-color: transparent;
 }

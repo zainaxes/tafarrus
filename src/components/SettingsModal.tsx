@@ -326,8 +326,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             paddingVertical: 8,
                             borderRadius: 9999,
                             backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
-                            borderWidth: 1,
-                            borderColor: active ? ENCORE.accentPrimary : ENCORE.borderSubtle,
+                            borderWidth: 0,
                           }}
                         >
                           <Text style={{ color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary, fontSize: 13, fontWeight: '600' }}>
@@ -359,8 +358,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             paddingVertical: 8,
                             borderRadius: 9999,
                             backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
-                            borderWidth: 1,
-                            borderColor: active ? ENCORE.accentPrimary : ENCORE.borderSubtle,
+                            borderWidth: 0,
                           }}
                         >
                           <Text style={{ color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary, fontSize: 13, fontWeight: '600' }}>
@@ -919,8 +917,7 @@ const styles = StyleSheet.create({
   },
   headerRowPage: {
     backgroundColor: 'transparent',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: ENCORE.borderSubtle,
+    borderBottomWidth: 0,
     paddingHorizontal: 32,
     paddingVertical: 20,
     width: '100%',
@@ -938,8 +935,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     backgroundColor: ENCORE.bgEditorial,
-    borderBottomWidth: 1,
-    borderBottomColor: ENCORE.borderSubtle,
+    borderBottomWidth: 0,
     zIndex: Z_INDEX.STICKY_HEADER,
   },
   headerRowMobile: {
@@ -988,11 +984,10 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     backgroundColor: 'transparent',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: ENCORE.borderSubtle,
+    borderBottomWidth: 0,
     borderRadius: 0,
     paddingVertical: 18,
-    marginBottom: 20,
+    marginBottom: 16,
   },
   statBox: {
     flex: 1,
@@ -1031,8 +1026,7 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingVertical: 15,
     paddingHorizontal: 0,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: ENCORE.borderSubtle,
+    borderBottomWidth: 0,
   },
   rowLast: {
     borderBottomWidth: 0,
@@ -1094,8 +1088,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: ENCORE.bgCharcoal,
-    borderWidth: 1,
-    borderColor: ENCORE.borderSubtle,
+    borderWidth: 0,
     borderRadius: 8,
     paddingVertical: 8,
     paddingHorizontal: 16,

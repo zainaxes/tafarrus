@@ -195,13 +195,13 @@ export const TrackCommentsSection: React.FC<TrackCommentsSectionProps> = ({
     <section
       aria-label="Track comments"
       style={{
-        backgroundColor: palette.surface1,
-        border: `1px solid ${palette.border}`,
-        borderRadius: 8,
-        padding: 16,
+        backgroundColor: 'transparent',
+        border: 'none',
+        borderRadius: 0,
+        padding: '8px 0',
         display: 'flex',
         flexDirection: 'column',
-        gap: 14,
+        gap: 16,
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -230,10 +230,10 @@ export const TrackCommentsSection: React.FC<TrackCommentsSectionProps> = ({
             }}
             style={{
               flex: 1,
-              height: 36,
-              padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${palette.border}`,
+              height: 40,
+              padding: '0 14px',
+              borderRadius: 8,
+              border: 'none',
               backgroundColor: palette.surface2,
               color: palette.textPrimary,
               fontSize: 13,
@@ -278,8 +278,8 @@ export const TrackCommentsSection: React.FC<TrackCommentsSectionProps> = ({
               <div
                 key={comment.id}
                 style={{
-                  borderBottom: `1px solid ${palette.border}`,
-                  paddingBottom: 12,
+                  borderBottom: 'none',
+                  paddingBottom: 8,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 6,
@@ -385,10 +385,10 @@ export const TrackCommentsSection: React.FC<TrackCommentsSectionProps> = ({
                       onChange={(e) => setReplyDraft(e.target.value)}
                       style={{
                         flex: 1,
-                        height: 32,
-                        padding: '0 10px',
-                        borderRadius: 6,
-                        border: `1px solid ${palette.border}`,
+                        height: 34,
+                        padding: '0 12px',
+                        borderRadius: 8,
+                        border: 'none',
                         backgroundColor: palette.surface2,
                         color: palette.textPrimary,
                         fontSize: 12,
@@ -420,10 +420,10 @@ export const TrackCommentsSection: React.FC<TrackCommentsSectionProps> = ({
                     style={{
                       marginLeft: 18,
                       paddingLeft: 12,
-                      borderLeft: `1px solid ${palette.border}`,
+                      borderLeft: 'none',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: 8,
+                      gap: 10,
                       marginTop: 4,
                     }}
                   >
@@ -452,13 +452,14 @@ export const TrackCommentsSection: React.FC<TrackCommentsSectionProps> = ({
           }}
           style={{
             alignSelf: 'flex-start',
-            height: 30,
-            padding: '0 12px',
-            borderRadius: 6,
-            border: `1px solid ${palette.border}`,
+            height: 32,
+            padding: '0 14px',
+            borderRadius: 9999,
+            border: 'none',
             backgroundColor: palette.surface2,
             color: palette.textPrimary,
             fontSize: 12,
+            fontWeight: 600,
             cursor: 'pointer',
           }}
         >

@@ -338,7 +338,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                   height: 38,
                   padding: '0 12px',
                   borderRadius: 8,
-                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 14,
@@ -353,11 +353,11 @@ export const SaveToPlaylistModal: React.FC = () => {
                       type="button"
                       onClick={() => setVisibility(vis)}
                       style={{
-                        padding: '4px 12px',
+                        padding: '5px 12px',
                         borderRadius: 9999,
-                        border: `1px solid ${visibility === vis ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderSubtle}`,
-                        backgroundColor: visibility === vis ? LAWAIH_TOKENS.bgSurfaceHover : LAWAIH_TOKENS.bgElevated,
-                        color: visibility === vis ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
+                        border: 'none',
+                        backgroundColor: visibility === vis ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.bgElevated,
+                        color: visibility === vis ? LAWAIH_TOKENS.bgVoid : LAWAIH_TOKENS.textSubdued,
                         fontSize: 12,
                         fontWeight: 600,
                         cursor: 'pointer',
