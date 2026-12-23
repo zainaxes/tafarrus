@@ -31,6 +31,7 @@ import {
 } from '../utils/clientSeo';
 
 import { ThemeToggle } from './encore/ThemeToggle';
+import { DaroodPillAndPanel } from '../features/darood/DaroodPillAndPanel';
 import { SolarIcon, type SolarIconName } from './icons/SolarIcons';
 import { GlobalTopBar, LawaihMarkSvg, ProfileDropdownButton } from './encore/GlobalTopBar';
 import { AppShellLayoutProvider, useAppShellLayout } from '../context/AppShellLayoutContext';
@@ -2115,7 +2116,8 @@ const AppShellInner: React.FC = () => {
                   </button>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <DaroodPillAndPanel compact onNavigate={router.navigate} />
                   <button
                     type="button"
                     aria-label="Search"

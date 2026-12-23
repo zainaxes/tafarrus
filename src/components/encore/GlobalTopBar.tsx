@@ -6,6 +6,7 @@ import { getPlatform, isTauriDesktop } from '../../platform/detect';
 import { useVoiceSearch } from '../../hooks/useVoiceSearch';
 import { LAWAIH_TOKENS } from '../../theme/tokens';
 import { ThemeToggle } from './ThemeToggle';
+import { DaroodPillAndPanel } from '../../features/darood/DaroodPillAndPanel';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 const GlobalNotificationBell = lazyWithRetry(() =>
   import('../../features/notifications/GlobalNotificationBell').then((m) => ({
@@ -996,7 +997,7 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
         </div>
       </div>
 
-      {/* Right Zone: Theme Toggle + Install App (auto-hidden when PWA installed) + Profile Menu */}
+      {/* Right Zone: Darood Counter Pill + Theme Toggle + Notifications + Install App + Profile Menu */}
       <div
         style={{
           display: 'flex',
@@ -1007,6 +1008,8 @@ export const GlobalTopBar: React.FC<GlobalTopBarProps> = ({
           justifySelf: 'end',
         }}
       >
+        <DaroodPillAndPanel onNavigate={onNavigate} />
+
         <ThemeToggle />
 
         <React.Suspense

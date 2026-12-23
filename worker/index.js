@@ -40,6 +40,7 @@ import {
 import { handleLibraryV1Route } from './libraryRoutes.js';
 import { handleVaultRoute } from './vaultRoutes.js';
 import { handleNotificationRoute } from './notificationRoutes.js';
+import { handleDaroodRoute, runDailyDaroodRollup } from './daroodRoutes.js';
 import { handleForgivingSearchApi } from './searchRoutes.js';
 import { handleAdminMlopsRoute, runNightlyMlTuner } from './mlTunerCron.js';
 import {
@@ -296,6 +297,10 @@ export default {
     // Nightly (03:00 UTC) off-policy clipped SNIPS + 95% CRM LCB ranking weight tuner
     if (cron === '0 3 * * *') {
       ctx.waitUntil(runNightlyMlTuner(env));
+    }
+    // Daily 00:00 PKT (19:00 UTC) 1 Billion Darood Shareef Top 11 snapshot rollup
+    if (cron === '0 19 * * *') {
+      ctx.waitUntil(runDailyDaroodRollup(env));
     }
   },
 };
@@ -1081,6 +1086,10 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
     if (pathname === '/api/vault/push' || pathname === '/api/vault/pull') {
       return handleVaultRoute(request, env, pathname, url);
+    }
+
+    if (pathname === '/api/darood' || pathname === '/api/darood/summary') {
+      return handleDaroodRoute(request, env, ctx, pathname, url);
     }
 
     if (

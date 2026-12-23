@@ -77,8 +77,8 @@ tag = "v2"
 new_sqlite_classes = ["UserConnectDO"]
 
 [triggers]
-# Hourly A/B killswitch, 6-hour Trend & Maintenance cron, & nightly 03:00 UTC SNIPS ML weight tuner
-crons = ["0 * * * *", "0 */6 * * *", "0 3 * * *"]
+# Hourly A/B killswitch, 6-hour Trend & Maintenance cron, nightly 03:00 UTC ML tuner, & daily 19:00 UTC (00:00 PKT) Darood rollup
+crons = ["0 * * * *", "0 */6 * * *", "0 3 * * *", "0 19 * * *"]
 
 [observability.logs]
 enabled = true
