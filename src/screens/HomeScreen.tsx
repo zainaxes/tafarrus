@@ -1148,6 +1148,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             display: 'flex',
             flexWrap: 'nowrap',
             alignItems: 'center',
+            justifyContent: width >= 460 ? 'center' : 'flex-start',
             gap: 8,
             overflowX: 'auto',
           }}

@@ -259,7 +259,7 @@ export const FeaturedSurahsHero: React.FC<FeaturedSurahsHeroProps> = ({
             border: 'none',
             textAlign: 'start',
             padding: 0,
-            margin: '8px 0 4px',
+            margin: '8px 0 0',
             cursor: 'pointer',
             fontFamily: "Georgia, 'Noto Naskh Arabic', serif",
             fontSize: 'clamp(28px, 3.2vw, 42px)',
@@ -270,17 +270,6 @@ export const FeaturedSurahsHero: React.FC<FeaturedSurahsHeroProps> = ({
         >
           {activeSurah.name}
         </button>
-
-        <div
-          style={{
-            lineHeight: 1.5,
-            color: LAWAIH_TOKENS.textSecondary,
-            fontSize: 14,
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          Mishary Rashid Alafasy · {activeSurah.ayahs} Ayahs
-        </div>
 
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
           <button
@@ -336,47 +325,60 @@ export const FeaturedSurahsHero: React.FC<FeaturedSurahsHeroProps> = ({
         </div>
       </div>
 
-      {/* Minimal borderless Surah tab selector — click any Surah or let it auto-rotate every 7s */}
+      {/* Minimal Previous / Next navigation using SolarIcon only */}
       <div
-        role="tablist"
-        aria-label="Choose featured Surah"
+        aria-label="Browse featured Surahs"
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: isDesktop ? 18 : 14,
-          marginTop: 22,
-          overflowX: 'auto',
-          scrollbarWidth: 'none',
-          paddingBottom: 2,
+          gap: 10,
+          marginTop: 18,
         }}
       >
-        {FEATURED_SURAHS.map((s, idx) => {
-          const active = idx === activeIndex;
-          return (
-            <button
-              key={s.num}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => switchTo(idx)}
-              style={{
-                border: 'none',
-                borderBottom: active ? `2px solid ${LAWAIH_TOKENS.textPrimary}` : '2px solid transparent',
-                background: 'transparent',
-                color: active ? LAWAIH_TOKENS.textHeading : LAWAIH_TOKENS.textSubdued,
-                fontSize: 12.5,
-                fontWeight: active ? 600 : 500,
-                padding: '4px 0',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-                cursor: 'pointer',
-                transition: 'color 160ms ease, border-color 160ms ease',
-              }}
-            >
-              {s.shortLabel}
-            </button>
-          );
-        })}
+        <button
+          type="button"
+          data-testid="home-starter-prev"
+          aria-label="Previous Surah"
+          onClick={() => switchTo(activeIndex - 1)}
+          style={{
+            width: 36,
+            height: 36,
+            padding: 0,
+            borderRadius: 9999,
+            border: 'none',
+            boxShadow: 'none',
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            color: LAWAIH_TOKENS.textPrimary,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <SolarIcon name="chevron-left" weight="LineDuotone" size={18} color="currentColor" aria-hidden />
+        </button>
+        <button
+          type="button"
+          data-testid="home-starter-next"
+          aria-label="Next Surah"
+          onClick={() => switchTo(activeIndex + 1)}
+          style={{
+            width: 36,
+            height: 36,
+            padding: 0,
+            borderRadius: 9999,
+            border: 'none',
+            boxShadow: 'none',
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            color: LAWAIH_TOKENS.textPrimary,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <SolarIcon name="chevron-right" weight="LineDuotone" size={18} color="currentColor" aria-hidden />
+        </button>
       </div>
     </section>
   );
