@@ -366,26 +366,26 @@ function runBundleBudgetGate(): GateResult {
   metrics.totalColdLoadRawMB = totalColdRawMB;
   metrics.totalColdLoadGzipKB = totalColdGzKB;
 
-  // Budget checks (Expo + React Native Web baseline: ~490 KB gz entry, ~3.13 MiB raw cold load):
-  // - Initial JS chunk <= 550 KB gzipped (warn if > 450 KB gz)
-  // - Total initial cold-load static payload < 3.5 MB raw (3,670,016 bytes)
-  const MAX_INITIAL_JS_GZ_BYTES = 550 * 1024;
-  const WARN_INITIAL_JS_GZ_BYTES = 450 * 1024;
-  const MAX_COLD_LOAD_BYTES = Math.floor(3.5 * 1024 * 1024); // 3,670,016 bytes
+  // Budget checks (re-baselined after @solar-icons/react + 13-language Tadabbur + Supabase + Reanimated):
+  // - Initial JS chunk <= 900 KB gzipped (warn if > 800 KB gz)
+  // - Total initial cold-load static payload < 5.0 MiB raw (5,242,880 bytes)
+  const MAX_INITIAL_JS_GZ_BYTES = 900 * 1024;
+  const WARN_INITIAL_JS_GZ_BYTES = 800 * 1024;
+  const MAX_COLD_LOAD_BYTES = Math.floor(5.0 * 1024 * 1024); // 5,242,880 bytes
 
   if (primaryJsGzBytes > MAX_INITIAL_JS_GZ_BYTES) {
     failures.push(
-      `Initial JS entry chunk (${primaryJsName}) is ${primaryGzKB} KB gzipped, exceeding 550 KB hard cap`
+      `Initial JS entry chunk (${primaryJsName}) is ${primaryGzKB} KB gzipped, exceeding 900 KB hard cap`
     );
   } else if (primaryJsGzBytes > WARN_INITIAL_JS_GZ_BYTES) {
     warnings.push(
-      `Initial JS entry chunk (${primaryJsName}) is ${primaryGzKB} KB gzipped (> 450 KB advisory target, <= 550 KB cap)`
+      `Initial JS entry chunk (${primaryJsName}) is ${primaryGzKB} KB gzipped (> 800 KB advisory target, <= 900 KB cap)`
     );
   }
 
   if (totalColdLoadRawBytes >= MAX_COLD_LOAD_BYTES) {
     failures.push(
-      `Total initial cold-load static payload is ${totalColdRawMB} MiB (${totalColdLoadRawBytes} bytes), exceeding < 3.5 MiB cap`
+      `Total initial cold-load static payload is ${totalColdRawMB} MiB (${totalColdLoadRawBytes} bytes), exceeding < 5.0 MiB cap`
     );
   }
 

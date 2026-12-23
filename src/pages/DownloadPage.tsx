@@ -57,15 +57,24 @@ export function DownloadPage({ onNavigate }: { onNavigate: (path: string) => voi
     if (!file) return null;
     const format = file.url.split('.').pop()?.toUpperCase().replace('APPIMAGE', 'AppImage');
     const label = id === 'android' ? formats.android : formats[id] + ' · ' + format;
+    const firstRunNote =
+      id === 'windows'
+        ? 'If SmartScreen appears on first launch, choose More info → Run anyway. No admin rights needed for future updates.'
+        : id === 'macos'
+        ? 'On first open, right-click Taffarus → Open (or System Settings → Privacy & Security → Open Anyway). Or install the web app below with zero warning.'
+        : id === 'android'
+        ? 'Allow “Install unknown apps” once. Future UI and content updates install automatically in the background.'
+        : 'Mark the AppImage executable (chmod +x) or install the web app below.';
     return (
       <section className="installer" key={id} data-platform={id}>
-        <div>
+        <div className="installer-copy">
           <h2>{devices[id]}</h2>
           <p>{label} · v{file.version} · <span style={{ whiteSpace: 'nowrap' }}>{(file.bytes / 1e6).toFixed(1)} MB</span></p>
+          <p className="hint">{firstRunNote}</p>
         </div>
         <div className="installer-actions">
           <a className={id === device ? 'primary' : 'action'} href={file.url}>Download for {devices[id]}</a>
-          {file.signatureUrl && <a href={file.signatureUrl}>Signature for {devices[id]}</a>}
+          {file.signatureUrl && <a href={file.signatureUrl}>Signature</a>}
         </div>
       </section>
     );
@@ -100,17 +109,19 @@ export function DownloadPage({ onNavigate }: { onNavigate: (path: string) => voi
         .downloads h1 { font-size: clamp(32px,5vw,44px); margin-bottom: 24px; }
         .downloads h2 { font-size: 20px; }
         .downloads p { margin: 6px 0 0; color: ${colors.textSecondary}; }
+        .downloads .hint { font-size: 13.5px; color: ${colors.textSubdued}; max-width: 48ch; }
+        .downloads .installer-copy { flex: 1; min-width: 220px; }
         .downloads [role="status"] { line-height: 1.5; }
-        .downloads section { padding-block: 24px; border-top: 1px solid ${colors.borderSubtle}; }
-        .downloads .installer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-        .downloads .installer-actions { display: flex; align-items: center; gap: 0 16px; flex-wrap: wrap; }
+        .downloads section { padding-block: 22px; }
+        .downloads .installer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+        .downloads .installer-actions { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
         .downloads a, .downloads button { font: inherit; font-size: 15px; font-weight: 500; display: inline-flex;
           align-items: center; min-height: 44px; color: inherit; text-underline-offset: .2em; }
         .downloads button { background: none; padding: 0; border: 0; text-decoration: underline; cursor: pointer; }
-        .downloads :is(.primary,.action) { padding: 8px 18px; border: 1px solid ${colors.textPrimary};
-          border-radius: 24px; text-decoration: none; font-weight: 600; }
+        .downloads :is(.primary,.action) { padding: 8px 20px; border: 0; border-radius: 9999px;
+          text-decoration: none; font-weight: 600; background: ${colors.bgElevated}; color: ${colors.textPrimary}; }
         .downloads .primary { background: ${colors.textPrimary}; color: ${colors.textInverse}; }
-        .downloads :is(button,a):hover { text-decoration: underline; }
+        .downloads :is(button,a):hover { opacity: 0.86; }
         .downloads :focus-visible { outline: 2px solid ${colors.textPrimary}; outline-offset: 3px; }
         .downloads [data-platform="web"] button { margin-top: 12px; }
       `}</style>

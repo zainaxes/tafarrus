@@ -10,6 +10,26 @@
   "background_color": "#F4F4F2",
   "theme_color": "#F4F4F2",
   "categories": ["education", "books", "music"],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": ["navigate-existing", "auto"]
+  },
+  "screenshots": [
+    {
+      "src": "/screenshots/home-light.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Taffarus desktop home in light mode"
+    },
+    {
+      "src": "/screenshots/home-dark.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Taffarus desktop home in dark mode"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Quran Tilawat",
