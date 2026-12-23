@@ -149,6 +149,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
   const {
     playback,
     togglePlayPause,
+    dismissPlayer,
     playNext,
     playPrevious,
     seekTo,
@@ -335,18 +336,18 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             aria-label="Mini audio player"
             style={{
               position: 'fixed',
-              left: 8,
-              right: 8,
-              bottom: 'calc(64px + env(safe-area-inset-bottom, 0px))',
+              left: 10,
+              right: 10,
+              bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))',
               height: 58,
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              border: 'none',
               borderRadius: 12,
-              boxShadow: LAWAIH_TOKENS.shadowMd,
+              boxShadow: '0 4px 18px rgba(0, 0, 0, 0.14)',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              padding: '0 12px',
+              padding: '0 8px 0 10px',
               zIndex: Z_INDEX.PLAYER_BAR,
               overflow: 'hidden',
             }}
@@ -359,7 +360,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 left: 0,
                 right: 0,
                 height: 2,
-                backgroundColor: LAWAIH_TOKENS.borderSubtle,
+                backgroundColor: 'transparent',
                 overflow: 'hidden',
               }}
             >
@@ -369,7 +370,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   height: '100%',
                   transform: `scaleX(${isLive ? 1 : Math.max(0, Math.min(1, progressRatio))})`,
                   transformOrigin: isRtlText(track.title) ? 'right center' : 'left center',
-                  backgroundColor: ENCORE.accentPrimary,
+                  backgroundColor: LAWAIH_TOKENS.textPrimary,
                   willChange: 'transform',
                 }}
               />
@@ -381,7 +382,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 8,
+                gap: 10,
                 flex: 1,
                 minWidth: 0,
                 background: 'transparent',
@@ -401,7 +402,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   borderRadius={6}
                 />
               </div>
-              <div style={{ minWidth: 0, flex: 1, maxWidth: 160 }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
                 <MarqueeTitle title={formatMinimalTitle(track.title, track.reciter?.name, 40)} fontSize={14} />
                 <div
                   dir="auto"
@@ -420,38 +421,13 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               </div>
             </button>
 
-            <AudioPulseBars
-              state={
-                isBuffering
-                  ? 'buffering'
-                  : playback.isPlaying
-                  ? 'playing'
-                  : 'paused'
-              }
-              color={ENCORE.accentPrimary}
-              size={14}
-            />
-
-            <button
-              type="button"
-              onClick={() => toggleLike(track.id)}
-              aria-label={isLiked ? 'Unlike' : 'Like'}
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: '50%',
-                border: 'none',
-                background: 'transparent',
-                color: isLiked ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textSubdued,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
-            >
-              <Ionicons name={isLiked ? 'thumbs-up' : 'thumbs-up-outline'} size={18} color="currentColor" />
-            </button>
+            {playback.isPlaying || isBuffering ? (
+              <AudioPulseBars
+                state={isBuffering ? 'buffering' : 'playing'}
+                color={LAWAIH_TOKENS.textPrimary}
+                size={14}
+              />
+            ) : null}
 
             <button
               type="button"
@@ -474,7 +450,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               {isBuffering ? (
                 <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
               ) : (
-                <Ionicons name={playback.isPlaying ? 'pause' : 'play'} size={18} color={LAWAIH_TOKENS.bgVoid} />
+                <Ionicons name={playback.isPlaying ? 'pause' : 'play'} size={17} color={LAWAIH_TOKENS.bgVoid} />
               )}
             </button>
 
@@ -486,8 +462,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               }}
               aria-label="More track options"
               style={{
-                width: 32,
-                height: 32,
+                width: 30,
+                height: 30,
                 borderRadius: '50%',
                 border: 'none',
                 background: 'transparent',
@@ -499,7 +475,30 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 flexShrink: 0,
               }}
             >
-              <Ionicons name="ellipsis-vertical" size={18} color="currentColor" />
+              <Ionicons name="ellipsis-vertical" size={17} color="currentColor" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="mini-player-dismiss"
+              onClick={() => void dismissPlayer()}
+              aria-label="Close player"
+              title="Close player"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: '50%',
+                border: 'none',
+                background: 'transparent',
+                color: LAWAIH_TOKENS.textSubdued,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              <SolarIcon name="x" size={16} color="currentColor" aria-hidden />
             </button>
           </div>
 
@@ -1819,6 +1818,31 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               </div>
             ) : null}
           </div>
+          {track ? (
+            <button
+              type="button"
+              data-testid="desktop-player-dismiss"
+              onClick={() => void dismissPlayer()}
+              aria-label="Close player"
+              title="Close player"
+              className="taffarus-player-icon-btn"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: '50%',
+                border: 'none',
+                background: 'transparent',
+                color: LAWAIH_TOKENS.textSubdued,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              <SolarIcon name="x" size={16} color="currentColor" aria-hidden />
+            </button>
+          ) : null}
         </div>
       </footer>
 

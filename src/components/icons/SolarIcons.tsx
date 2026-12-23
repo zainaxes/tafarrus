@@ -5,20 +5,25 @@
  */
 import React from 'react';
 import { Home2Icon as HomeBold } from '@solar-icons/react/bold-duotone/home-2';
+import { Home2Icon as HomeSolid } from '@solar-icons/react/bold/home-2';
 import { Home2Icon as HomeLine } from '@solar-icons/react/line-duotone/home-2';
 import { CompassIcon as CompassBold } from '@solar-icons/react/bold-duotone/compass';
+import { CompassBigIcon as CompassSolid } from '@solar-icons/react/bold/compass-big';
 import { CompassIcon as CompassLine } from '@solar-icons/react/line-duotone/compass';
 import { PlayCircleIcon as PlayCircleBold } from '@solar-icons/react/bold-duotone/play-circle';
+import { PlayCircleIcon as PlayCircleSolid } from '@solar-icons/react/bold/play-circle';
 import { PlayCircleIcon as PlayCircleLine } from '@solar-icons/react/line-duotone/play-circle';
 import { PlayIcon as PlayBold } from '@solar-icons/react/bold-duotone/play';
 import { PlayIcon as PlayLine } from '@solar-icons/react/line-duotone/play';
 import { PauseIcon as PauseBold } from '@solar-icons/react/bold-duotone/pause';
 import { PauseIcon as PauseLine } from '@solar-icons/react/line-duotone/pause';
 import { Book2Icon as BookBold } from '@solar-icons/react/bold-duotone/book-2';
+import { Book2Icon as BookSolid } from '@solar-icons/react/bold/book-2';
 import { Book2Icon as BookLine } from '@solar-icons/react/line-duotone/book-2';
 import { BookBookmarkIcon as BookBookmarkBold } from '@solar-icons/react/bold-duotone/book-bookmark';
 import { BookBookmarkIcon as BookBookmarkLine } from '@solar-icons/react/line-duotone/book-bookmark';
 import { GalleryMinimalisticIcon as GalleryBold } from '@solar-icons/react/bold-duotone/gallery-minimalistic';
+import { GalleryMinimalisticIcon as GallerySolid } from '@solar-icons/react/bold/gallery-minimalistic';
 import { GalleryMinimalisticIcon as GalleryLine } from '@solar-icons/react/line-duotone/gallery-minimalistic';
 import { LibraryIcon as LibraryBold } from '@solar-icons/react/bold-duotone/library';
 import { LibraryIcon as LibraryLine } from '@solar-icons/react/line-duotone/library';
@@ -239,7 +244,7 @@ import { BookMinimalisticIcon as BookOpenLine } from '@solar-icons/react/line-du
 import { RecordCircleIcon as RecordCircleLine } from '@solar-icons/react/line-duotone/record-circle';
 import { CloseCircleIcon as CloseCircleBold } from '@solar-icons/react/bold-duotone/close-circle';
 
-export type SolarWeight = 'BoldDuotone' | 'LineDuotone';
+export type SolarWeight = 'Bold' | 'BoldDuotone' | 'LineDuotone';
 
 export type SolarIconName =
   | 'home'
@@ -386,6 +391,14 @@ export type SolarIconName =
   | 'close-circle';
 
 type SvgIconComponent = React.ComponentType<React.SVGProps<SVGSVGElement> & { size?: number | string; color?: string }>;
+
+const SOLID_ICONS: Partial<Record<SolarIconName, SvgIconComponent>> = {
+  home: HomeSolid,
+  compass: CompassSolid,
+  'play-circle': PlayCircleSolid,
+  book: BookSolid,
+  gallery: GallerySolid,
+};
 
 const ICONS: Record<SolarIconName, { BoldDuotone: SvgIconComponent; LineDuotone: SvgIconComponent }> = {
   home: { BoldDuotone: HomeBold, LineDuotone: HomeLine },
@@ -551,7 +564,10 @@ export const SolarIcon: React.FC<SolarIconProps> = ({
   style,
   'aria-hidden': ariaHidden = true,
 }) => {
-  const IconComp = ICONS[name][weight];
+  const IconComp =
+    weight === 'Bold'
+      ? SOLID_ICONS[name] || ICONS[name].BoldDuotone
+      : ICONS[name][weight];
   return (
     <IconComp
       width={size}

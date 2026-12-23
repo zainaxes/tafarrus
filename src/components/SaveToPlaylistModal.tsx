@@ -91,8 +91,8 @@ export const SaveToPlaylistModal: React.FC = () => {
           width: isDesktop ? 420 : '100%',
           maxHeight: isDesktop ? '78vh' : '82vh',
           backgroundColor: LAWAIH_TOKENS.bgFlyout,
-          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-          borderRadius: isDesktop ? 12 : '16px 16px 0 0',
+          border: 'none',
+          borderRadius: isDesktop ? 16 : '16px 16px 0 0',
           boxShadow: LAWAIH_TOKENS.shadowLg,
           display: 'flex',
           flexDirection: 'column',
@@ -105,8 +105,7 @@ export const SaveToPlaylistModal: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '16px 16px 12px',
-            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            padding: '18px 18px 10px',
           }}
         >
           <span
@@ -146,9 +145,7 @@ export const SaveToPlaylistModal: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            padding: '12px 16px',
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            padding: '8px 18px 14px',
           }}
         >
           <div style={{ width: 38, height: 38, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
@@ -299,9 +296,7 @@ export const SaveToPlaylistModal: React.FC = () => {
         {/* Footer: + New Playlist */}
         <div
           style={{
-            padding: '12px 16px 16px',
-            borderTop: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
+            padding: '12px 18px 18px',
           }}
         >
           {!creatingNew ? (
@@ -310,11 +305,11 @@ export const SaveToPlaylistModal: React.FC = () => {
               onClick={() => setCreatingNew(true)}
               style={{
                 width: '100%',
-                height: 40,
+                height: 44,
                 borderRadius: 9999,
-                border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
-                backgroundColor: LAWAIH_TOKENS.bgCharcoal,
-                color: LAWAIH_TOKENS.textPrimary,
+                border: 'none',
+                backgroundColor: LAWAIH_TOKENS.textPrimary,
+                color: LAWAIH_TOKENS.bgVoid,
                 fontSize: 14,
                 fontWeight: 600,
                 display: 'flex',
@@ -324,7 +319,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                 cursor: 'pointer',
               }}
             >
-              <Ionicons name="add" size={18} color={LAWAIH_TOKENS.textPrimary} aria-hidden={true} />
+              <Ionicons name="add" size={18} color={LAWAIH_TOKENS.bgVoid} aria-hidden={true} />
               <span>New playlist</span>
             </button>
           ) : (

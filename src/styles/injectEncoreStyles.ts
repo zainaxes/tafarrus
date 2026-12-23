@@ -573,37 +573,39 @@ ${renderPaletteVars('light')}
     .taffarus-mobile-bottom-nav {
       background: linear-gradient(
         to top,
-        rgba(245, 245, 245, 0.94) 0%,
-        rgba(245, 245, 245, 0.68) 52%,
+        rgba(245, 245, 245, 0.98) 0%,
+        rgba(245, 245, 245, 0.88) 54%,
         rgba(245, 245, 245, 0) 100%
       );
-      color: #121212;
+      color: #000000;
     }
     .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn {
-      color: #262626;
-      filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.55));
+      color: #1A1A1A;
+      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.7));
     }
     .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn[aria-current="page"] {
       color: #000000;
+      transform: scale(1.06);
     }
     :root[data-theme="dark"] .taffarus-mobile-bottom-nav,
     .taffarus-mobile-bottom-nav[data-on-media="true"] {
       background: linear-gradient(
         to top,
-        rgba(0, 0, 0, 0.92) 0%,
-        rgba(0, 0, 0, 0.62) 52%,
+        rgba(0, 0, 0, 0.96) 0%,
+        rgba(0, 0, 0, 0.74) 56%,
         rgba(0, 0, 0, 0) 100%
       );
       color: #FFFFFF;
     }
     :root[data-theme="dark"] .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn,
     .taffarus-mobile-bottom-nav[data-on-media="true"] .taffarus-nav-icon-btn {
-      color: rgba(255, 255, 255, 0.82);
-      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.75));
+      color: rgba(255, 255, 255, 0.9);
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.82));
     }
     :root[data-theme="dark"] .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn[aria-current="page"],
     .taffarus-mobile-bottom-nav[data-on-media="true"] .taffarus-nav-icon-btn[aria-current="page"] {
       color: #FFFFFF;
+      transform: scale(1.06);
     }
     .taffarus-shimmer,
     .encore-skeleton {

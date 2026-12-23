@@ -48,6 +48,7 @@ import { getSnapshot, subscribe } from '../store/playbackProgressStore';
 import { formatDuration, formatPosition } from '../utils/formatDuration';
 import { SolarIcon, type SolarIconName } from '../components/icons/SolarIcons';
 import { useComfortMode } from '../features/comfort/ComfortModeProvider';
+import { useUiPreferences } from '../features/preferences/uiPreferences';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const LivingHomeHero = lazyWithRetry(() =>
@@ -215,6 +216,7 @@ const HomeResumeRow: React.FC<{
   isDesktop: boolean;
   onToggleResume: () => void;
   onNavigate: (path: string) => void;
+  onDismiss?: () => void;
 }> = ({
   track,
   isPlaying,
@@ -223,6 +225,7 @@ const HomeResumeRow: React.FC<{
   isDesktop,
   onToggleResume,
   onNavigate,
+  onDismiss,
 }) => {
   const posSec = React.useSyncExternalStore(subscribe, positionSeconds, zeroSeconds);
   const durSec = React.useSyncExternalStore(subscribe, durationSeconds, zeroSeconds)
@@ -250,18 +253,45 @@ const HomeResumeRow: React.FC<{
       data-testid="home-resume-row"
       style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
     >
-      <h2
-        style={{
-          margin: 0,
-          color: LAWAIH_TOKENS.textHeading,
-          fontSize: isDesktop ? 20 : 18,
-          fontWeight: 600,
-          letterSpacing: '-0.02em',
-          lineHeight: 1.25,
-        }}
-      >
-        {heading}
-      </h2>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <h2
+          style={{
+            margin: 0,
+            color: LAWAIH_TOKENS.textHeading,
+            fontSize: isDesktop ? 20 : 18,
+            fontWeight: 600,
+            letterSpacing: '-0.02em',
+            lineHeight: 1.25,
+          }}
+        >
+          {heading}
+        </h2>
+        {onDismiss ? (
+          <button
+            type="button"
+            data-testid="home-resume-dismiss"
+            aria-label="Dismiss continue listening"
+            title="Dismiss"
+            onClick={onDismiss}
+            style={{
+              width: 30,
+              height: 30,
+              padding: 0,
+              border: 'none',
+              borderRadius: 9999,
+              background: 'transparent',
+              color: LAWAIH_TOKENS.textSubdued,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <SolarIcon name="x" size={16} color="currentColor" aria-hidden />
+          </button>
+        ) : null}
+      </div>
       <div
         className="taffarus-resume-card"
         style={{
@@ -414,6 +444,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
   const { comfortView } = useComfortMode();
+  const uiPrefs = useUiPreferences();
+  const [heroDismissed, setHeroDismissed] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && window.sessionStorage?.getItem('taffarus_home_hero_dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [resumeDismissed, setResumeDismissed] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && window.sessionStorage?.getItem('taffarus_home_resume_dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const handleDismissHero = useCallback(() => {
+    setHeroDismissed(true);
+    try {
+      window.sessionStorage?.setItem('taffarus_home_hero_dismissed', '1');
+    } catch {
+      // ignore
+    }
+  }, []);
+  const handleDismissResume = useCallback(() => {
+    setResumeDismissed(true);
+    try {
+      window.sessionStorage?.setItem('taffarus_home_resume_dismissed', '1');
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const {
     catalog,
@@ -481,6 +542,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const allBooks = catalog?.books || [];
   const allStreams = catalog?.liveStreams || [];
 
+  const showHeroStrip = uiPrefs.showHomeRecommendations && !heroDismissed;
+  const showResumeSection = uiPrefs.showHomeRecommendations && !resumeDismissed;
+
+  const prevTrendingIdsRef = useRef<string[]>([]);
   const localTrendingTracks = useMemo(
     () =>
       buildLocalTrendingNowFeed({
@@ -488,6 +553,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         catalog,
         preferredScholarIds: onboarding.scholarIds,
         preferredLanguages: onboarding.languages,
+        excludeTopIds: prevTrendingIdsRef.current.slice(0, 4),
         limit: 36,
       }),
     [feedSeed, catalog, onboarding.scholarIds, onboarding.languages]
@@ -502,10 +568,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       catalog,
       preferredScholarIds: onboarding.scholarIds,
       preferredLanguages: onboarding.languages,
+      excludeTopIds: prevTrendingIdsRef.current.slice(0, 4),
       limit: 36,
     })
       .then((res) => {
         if (active && res.length >= 12) {
+          prevTrendingIdsRef.current = res.slice(0, 12).map((t) => t.id);
           setApiTrendingTracks(res);
         }
       })
@@ -1119,9 +1187,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             gap: isDesktop ? 36 : 28,
           }}
         >
-          <React.Suspense fallback={<div style={{ minHeight: 92 }} />}>
-            <LivingHomeHero onNavigate={onNavigate} />
-          </React.Suspense>
+          {showHeroStrip ? (
+            <React.Suspense fallback={null}>
+              <LivingHomeHero onNavigate={onNavigate} onDismiss={handleDismissHero} />
+            </React.Suspense>
+          ) : null}
           {activePill === 'all' ? (
             <>
               {(catalogError || !isOnline) && allTracks.length > 0 ? (
@@ -1167,7 +1237,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </div>
               ) : null}
 
-              {resumeTrack ? (
+              {showResumeSection && resumeTrack ? (
                 <HomeResumeRow
                   track={resumeTrack}
                   isPlaying={playback.isPlaying}
@@ -1181,8 +1251,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     )
                   }
                   onNavigate={onNavigate}
+                  onDismiss={handleDismissResume}
                 />
-              ) : starterTrack ? (
+              ) : showResumeSection && starterTrack ? (
                 <section
                   aria-label="Start here"
                   data-testid="home-starter-card"
@@ -1198,6 +1269,32 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     ? '/categories/quran-tilawat.webp' : '/categories/madinah-courtyard.webp'}
                     style={{ position: 'absolute', insetBlock: 0, right: 0, height: '100%',
                       width: isDesktop ? '45%' : '58%', objectFit: 'cover', objectPosition: '50% 55%', zIndex: -2 }} />
+                  <button
+                    type="button"
+                    data-testid="home-starter-dismiss"
+                    aria-label="Dismiss featured recording"
+                    title="Dismiss"
+                    onClick={handleDismissResume}
+                    style={{
+                      position: 'absolute',
+                      top: 10,
+                      insetInlineEnd: 10,
+                      width: 32,
+                      height: 32,
+                      padding: 0,
+                      border: 'none',
+                      borderRadius: 9999,
+                      backgroundColor: 'transparent',
+                      color: LAWAIH_TOKENS.textSubdued,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      zIndex: 2,
+                    }}
+                  >
+                    <SolarIcon name="x" size={16} color="currentColor" aria-hidden />
+                  </button>
                   <div aria-hidden="true" style={{
                     position: 'absolute', inset: 0, zIndex: -1,
                     background: isDesktop

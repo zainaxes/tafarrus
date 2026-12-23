@@ -38,6 +38,7 @@ import {
   subscribeNetworkStatus,
 } from '../services/offlineStorage';
 import { canDownloadTrack } from '../utils/trackCapabilities';
+import { getUiPreferences } from '../features/preferences/uiPreferences';
 import { cleanTrackTitle } from '../services/artworkResolver';
 import {
   downloadBookOffline,
@@ -157,6 +158,7 @@ interface LawaihContextValue {
   playTrack: (track: Track, queue?: Track[], startPositionMillis?: number) => Promise<void>;
   playLiveStream: (stream: LiveStream) => Promise<void>;
   togglePlayPause: () => Promise<void>;
+  dismissPlayer: () => Promise<void>;
   seekTo: (ms: number) => Promise<void>;
   playNext: () => Promise<void>;
   playPrevious: () => Promise<void>;
@@ -1111,6 +1113,10 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
       return;
     }
     restoredResumeRef.current = true;
+    // Only auto-restore the mini-player bar on return when explicitly enabled in Settings (default OFF)
+    if (!getUiPreferences().showMiniPlayerOnReturn) {
+      return;
+    }
     // Only restore a persisted track if the user explicitly played a track previously
     if (
       Platform.OS === 'web' &&
@@ -1516,6 +1522,7 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
         },
         playLiveStream: (s) => mediaEngine.playLiveStream(s),
         togglePlayPause: () => mediaEngine.togglePlayPause(),
+        dismissPlayer: () => mediaEngine.dismissPlayer(),
         seekTo: (ms) => mediaEngine.seekTo(ms),
         playNext: () => mediaEngine.playNext(),
         playPrevious: () => mediaEngine.playPrevious(),

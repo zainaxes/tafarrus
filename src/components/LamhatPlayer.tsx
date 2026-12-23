@@ -2024,10 +2024,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   const handleOpenCreator = useCallback(
     (c: LamhatClip) => {
       const slug = c.reciter_slug || slugifyLabel(c.reciter_name || 'scholar');
-      onClose?.();
       onNavigate?.(`/scholar/${encodeURIComponent(slug)}`);
     },
-    [onClose, onNavigate]
+    [onNavigate]
   );
   const handleNativeVideoRef = useCallback((el: HTMLVideoElement | null) => {
     nativeVideoRef.current = el;

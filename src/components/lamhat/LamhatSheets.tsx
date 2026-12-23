@@ -958,7 +958,6 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                         const slug =
                           moreMenuClip.reciter_slug || slugifyLabel(moreMenuClip.reciter_name || 'scholar');
                         setMoreMenuClip(null);
-                        onClose?.();
                         onNavigate(`/scholar/${encodeURIComponent(slug)}`);
                       },
                     },

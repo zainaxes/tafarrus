@@ -2525,7 +2525,7 @@ const AppShellInner: React.FC = () => {
               ] as const
             ).map((tab) => {
               const active = mobileTabActive(tab.key);
-              const iconSize = tab.isCenter ? 32 : 26;
+              const iconSize = tab.isCenter ? 36 : 28;
               return (
                 <button
                   key={tab.key}
@@ -2542,7 +2542,7 @@ const AppShellInner: React.FC = () => {
                   }}
                   onClick={() => router.navigate(tab.path)}
                   style={{
-                    height: 58,
+                    height: 60,
                     width: '100%',
                     minWidth: 0,
                     padding: 0,
@@ -2553,12 +2553,12 @@ const AppShellInner: React.FC = () => {
                     justifyContent: 'center',
                     cursor: 'pointer',
                     pointerEvents: 'auto',
-                    opacity: active ? 1 : 0.88,
+                    opacity: 1,
                   }}
                 >
                   <SolarIcon
                     name={tab.icon}
-                    weight="BoldDuotone"
+                    weight="Bold"
                     size={iconSize}
                     color="currentColor"
                   />

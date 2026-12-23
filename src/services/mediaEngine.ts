@@ -33,6 +33,7 @@ import { playbackResume } from '../telemetry/playbackResume';
 import { claimAudioFocus, releaseAudioFocus } from './audioFocus';
 import { playbackSpeedMemory } from '../features/audio/PlaybackSpeedMemory';
 import { adhanAudioGuard, matchDueAdhan } from '../features/audio/AdhanAudioGuard';
+import { getUiPreferences } from '../features/preferences/uiPreferences';
 import { sleepTimerEngine, type SleepTimerOption } from '../features/audio/SleepTimerEngine';
 import type { PrayerKey } from '../features/notifications/types';
 
@@ -446,13 +447,14 @@ class MediaEngine {
         : [];
       this.playHistory = restoredHistory;
 
-      // Zero Ghost Pre-Loaded Track on First Visit:
-      // Only restore a persisted track if the user explicitly played a track in a previous session
+      // Respect user preference for reopening the floating mini-player automatically on return
+      // (defaults to OFF so returning visitors use Home's Continue Listening/Reading strip instead).
       const hasExplicitPlaybackHistory = Boolean(
         window.localStorage.getItem(LAST_PLAYED_STORAGE_KEY)
       );
+      const allowAutoRestoreBar = getUiPreferences().showMiniPlayerOnReturn;
 
-      if (!parsed || typeof parsed !== 'object' || !hasExplicitPlaybackHistory) {
+      if (!parsed || typeof parsed !== 'object' || !hasExplicitPlaybackHistory || !allowAutoRestoreBar) {
         this.state = {
           ...this.state,
           volume: vol,
@@ -2503,6 +2505,42 @@ class MediaEngine {
     }
     this.emit({ queue: [current], queueIndex: 0 });
     this.persistResumeIfNeeded(true);
+  }
+
+  /**
+   * Cleanly dismisses the floating mini-player / audio bar without deleting
+   * the user's saved listening progress for Home's Continue Listening strip.
+   */
+  public async dismissPlayer() {
+    this.playSeq += 1;
+    this.pendingRestoredAudioLoad = false;
+    this.wantsWebPlayback = false;
+    releaseAudioFocus(this);
+    this.persistResumeIfNeeded(true);
+    if (this.state.currentTrack && !this.state.currentTrack.is_live_stream) {
+      playbackTelemetry.onPause(this.state.currentTrack.id);
+      if (this.state.durationMillis > 0) {
+        void playbackResume.saveProgress(
+          this.state.currentTrack.id,
+          this.state.positionMillis / 1000,
+          this.state.durationMillis / 1000,
+          { immediate: true }
+        );
+      }
+    }
+    sleepTimerEngine.cancel();
+    await this.unloadCurrent();
+    resetPlaybackProgress();
+    this.emit({
+      currentTrack: null,
+      isPlaying: false,
+      isBuffering: false,
+      positionMillis: 0,
+      durationMillis: 0,
+      error: null,
+      sleepTimerEndsAt: null,
+      sleepTimerEndOfTrack: false,
+    });
   }
 
   public reorderQueue(fromIndex: number, toIndex: number) {

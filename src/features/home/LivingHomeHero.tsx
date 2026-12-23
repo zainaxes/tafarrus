@@ -27,6 +27,7 @@ import './livingHomeHero.css';
 interface LivingHomeHeroProps {
   onNavigate: (path: string) => void;
   nowOverride?: Date;
+  onDismiss?: () => void;
 }
 
 function readStoredPrefs(): NotificationPrefs {
@@ -55,7 +56,7 @@ function readStoredReadingCtx(): Partial<TadabburReadingContext> {
   return {};
 }
 
-export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowOverride }) => {
+export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowOverride, onDismiss }) => {
   const vault = useVaultSnapshot();
   const { playback, setSleepTimer, showToast } = useLawaih();
   const [tickNow, setTickNow] = useState<Date>(() => nowOverride || new Date());
@@ -158,12 +159,29 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
     showToast('Sleep timer set for 30 min (8s fade + -30s rewind)');
   };
 
+  const dismissButton = onDismiss ? (
+    <button
+      type="button"
+      className="living-home-dismiss"
+      data-testid="living-home-hero-dismiss"
+      aria-label="Dismiss recommendations"
+      title="Dismiss"
+      onClick={(e) => {
+        e.stopPropagation();
+        onDismiss();
+      }}
+    >
+      <SolarIcon name="x" size={16} color="currentColor" aria-hidden />
+    </button>
+  ) : null;
+
   if (windowKind === 'post_fajr') {
     const quranLink = lastQuran
       ? `/tadabbur/quran/${lastQuran.surahNum}?ayah=${lastQuran.ayahNum}`
       : '/tadabbur/quran/1';
     return (
       <section className="living-home-hero" data-window="post_fajr" data-testid="living-home-hero" aria-label="Morning Tadabbur">
+        {dismissButton}
         <button type="button" className="living-home-card" onClick={() => onNavigate(quranLink)}>
           <div className="living-home-card-kicker">
             <SolarIcon name="sun" size={13} color="currentColor" aria-hidden />
@@ -192,6 +210,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
     const kahfLink = kahfDone ? '/tadabbur/quran/18?ayah=1' : `/tadabbur/quran/18?ayah=${Math.max(1, kahfLastAyah)}`;
     return (
       <section className="living-home-hero" data-window="jummah" data-testid="living-home-hero" aria-label="Jummah Companion">
+        {dismissButton}
         <button type="button" className="living-home-card" onClick={() => onNavigate(kahfLink)}>
           <div className="living-home-card-kicker">
             {kahfDone ? (
@@ -230,6 +249,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
   if (windowKind === 'late_night') {
     return (
       <section className="living-home-hero" data-window="late_night" data-testid="living-home-hero" aria-label="Night Reflection">
+        {dismissButton}
         <button type="button" className="living-home-card" onClick={() => onNavigate('/tadabbur/quran/67?ayah=1')}>
           <div className="living-home-card-kicker">
             <SolarIcon name="moon" size={13} color="currentColor" aria-hidden />
@@ -255,6 +275,7 @@ export const LivingHomeHero: React.FC<LivingHomeHeroProps> = ({ onNavigate, nowO
   // Window D — Standard Daytime resume strip
   return (
     <section className="living-home-hero" data-window="daytime" data-testid="living-home-hero" aria-label="Continue Listening and Reading">
+      {dismissButton}
       <button
         type="button"
         className="living-home-card"

@@ -1,15 +1,41 @@
-/* Living Prayer-Cycle Home Strip — Open flat monochrome hairline rows, zero boxes */
+/* Living Prayer-Cycle Home Strip — Open flat monochrome layout, zero boxes or heavy hairlines */
 
 .living-home-hero {
-  min-height: 60px;
+  position: relative;
+  min-height: 52px;
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 0 28px;
   width: 100%;
   box-sizing: border-box;
-  margin-bottom: 8px;
-  border-top: 1px solid var(--taffarus-border-subtle, rgba(255, 255, 255, 0.1));
-  border-bottom: 1px solid var(--taffarus-border-subtle, rgba(255, 255, 255, 0.1));
+  padding-inline-end: 36px;
+  margin-bottom: 4px;
+  border-top: none;
+  border-bottom: none;
+}
+
+.living-home-dismiss {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 9999;
+  background: transparent;
+  color: var(--taffarus-text-subdued, #B3B3B3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+  z-index: 2;
+}
+
+.living-home-dismiss:hover {
+  color: var(--taffarus-text-primary, #FFFFFF);
+  background: var(--taffarus-bg-elevated, rgba(255, 255, 255, 0.08));
 }
 
 .living-home-hero[data-window="daytime"] {
@@ -21,8 +47,8 @@
   flex-direction: column;
   justify-content: center;
   gap: 3px;
-  min-height: 64px;
-  padding: 14px 0;
+  min-height: 56px;
+  padding: 10px 0;
   border-radius: 0;
   background: transparent;
   border: none;
@@ -85,22 +111,21 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0;
+  gap: 2px;
   min-width: 0;
 }
 
 .living-home-mini-pill {
   flex: 1;
-  min-height: 40px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 0;
+  padding: 4px 0;
   border-radius: 0;
   background: transparent;
   border: none;
-  border-bottom: 1px solid var(--taffarus-border-subtle, rgba(255, 255, 255, 0.08));
   color: var(--taffarus-text-primary, #FFFFFF);
   font-size: 13.5px;
   font-weight: 500;
@@ -111,10 +136,6 @@
   text-overflow: ellipsis;
 }
 
-.living-home-mini-pill:last-child {
-  border-bottom: none;
-}
-
 .living-home-mini-pill:hover {
   opacity: 0.72;
 }
@@ -123,20 +144,17 @@
   .living-home-hero,
   .living-home-hero[data-window="daytime"] {
     grid-template-columns: 1fr;
-    gap: 0;
+    gap: 4px;
     min-height: 0;
+    padding-inline-end: 34px;
   }
 
   .living-home-card {
-    border-bottom: 1px solid var(--taffarus-border-subtle, rgba(255, 255, 255, 0.08));
+    padding: 8px 0;
   }
 
   .living-home-compact-stack {
     flex-direction: row;
     gap: 20px;
-  }
-
-  .living-home-mini-pill {
-    border-bottom: none;
   }
 }

@@ -1960,6 +1960,14 @@ export async function handleTrendingNowApi(request, env) {
   const seed = String(url.searchParams.get('seed') || Date.now()).slice(0, 64);
   const limit = clampInt(url.searchParams.get('limit'), 12, 36, 36);
   const isFriday = new Date().getUTCDay() === 5;
+  const excludeTopParam = String(url.searchParams.get('exclude_top') || '');
+  const excludeTopSet = new Set(
+    excludeTopParam
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 12)
+  );
 
   const [trRes, chartRes, profRes] = await Promise.all([
     sbFetch(
@@ -2006,17 +2014,18 @@ export async function handleTrendingNowApi(request, env) {
       (Array.isArray(t.genre_tags) && t.genre_tags.some((g) => prefLangs.has(String(g).toLowerCase()))
         ? 0.15
         : 0);
-    const featuredBoost = t.is_featured ? 0.25 : 0;
-    const artBoost = t.cover_url || t.reciter_avatar_url ? 0.15 : 0;
+    const featuredBoost = t.is_featured ? 0.14 : 0;
+    const artBoost = t.cover_url || t.reciter_avatar_url ? 0.12 : 0;
     const fridayKahfBoost =
       isFriday && (t.surah_number === 18 || /\b(al[-\s]?kahf|kahf)\b/i.test(t.title || ''))
-        ? 1.5
+        ? 1.2
         : 0;
-    const jitter = fnvSeedHash(`${seed}:${t.id}`) * 0.42;
+    const refreshDemotion = excludeTopSet.has(t.id) ? 0.85 : 0;
+    const jitter = fnvSeedHash(`${seed}:${t.id}`) * 1.15;
     return {
       track: { ...t, play_count: playCount || undefined },
       bucket: classifyTrendingBucket(t),
-      score: popNorm + prefBoost + featuredBoost + artBoost + fridayKahfBoost + jitter,
+      score: popNorm * 0.55 + prefBoost + featuredBoost + artBoost + fridayKahfBoost + jitter - refreshDemotion,
     };
   });
 
@@ -2052,8 +2061,9 @@ export async function handleTrendingNowApi(request, env) {
     return null;
   };
 
+  const patternOffset = Math.floor(fnvSeedHash(`${seed}:pattern`) * SLOT_PATTERN.length);
   while (selected.length < limit) {
-    const slotBucket = SLOT_PATTERN[selected.length % SLOT_PATTERN.length];
+    const slotBucket = SLOT_PATTERN[(selected.length + patternOffset) % SLOT_PATTERN.length];
     const prevReciterId = selected.length > 0 ? selected[selected.length - 1].reciter_id : null;
     const order = [slotBucket, ...['naat', 'bayan', 'quran'].filter((b) => b !== slotBucket)];
     let picked = null;

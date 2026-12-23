@@ -35,6 +35,11 @@ import {
 } from '../platform/otaUpdater';
 import { isAppRunningInstalled } from '../hooks/usePWAInstall';
 import { LawaihPlatform } from '../platform/detect';
+import {
+  setShowHomeRecommendations,
+  setShowMiniPlayerOnReturn,
+  useUiPreferences,
+} from '../features/preferences/uiPreferences';
 
 const LAWAIH_LOGO = require('../assets/images/lawaih-logo.png');
 
@@ -85,6 +90,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
   const { comfortView, setComfortView } = useComfortMode();
+  const uiPrefs = useUiPreferences();
   const [autoPauseAdhan, setAutoPauseAdhan] = useState<boolean>(() => adhanAudioGuard.isEnabled());
   const [offlineBytes, setOfflineBytes] = useState<number>(() => offlineShield.getTotalCachedBytes());
   const [clearingOffline, setClearingOffline] = useState(false);
@@ -551,6 +557,60 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
             <Text style={styles.sectionLabel}>Preferences</Text>
             <View style={styles.group}>
+              <TouchableOpacity
+                testID="settings-home-recs-row"
+                accessibilityRole="switch"
+                accessibilityState={{ checked: uiPrefs.showHomeRecommendations }}
+                style={styles.row}
+                onPress={() => {
+                  const next = !uiPrefs.showHomeRecommendations;
+                  setShowHomeRecommendations(next);
+                  if (next && typeof window !== 'undefined') {
+                    try {
+                      window.sessionStorage?.removeItem('taffarus_home_hero_dismissed');
+                      window.sessionStorage?.removeItem('taffarus_home_resume_dismissed');
+                    } catch {
+                      // ignore
+                    }
+                  }
+                  showToast(next ? 'Home recommendations enabled' : 'Home recommendations hidden');
+                }}
+              >
+                <Ionicons name="sparkles-outline" size={18} color={uiPrefs.showHomeRecommendations ? ENCORE.textPrimary : ENCORE.textSecondary} />
+                <View style={styles.updateTextCol}>
+                  <Text style={styles.rowTitle}>Home recommendations</Text>
+                  <Text style={styles.updateSubText}>
+                    Top recommendation strip &amp; continue where you left off
+                  </Text>
+                </View>
+                <Text style={[styles.rowMeta, uiPrefs.showHomeRecommendations ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
+                  {uiPrefs.showHomeRecommendations ? 'On' : 'Off'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                testID="settings-mini-player-return-row"
+                accessibilityRole="switch"
+                accessibilityState={{ checked: uiPrefs.showMiniPlayerOnReturn }}
+                style={styles.row}
+                onPress={() => {
+                  const next = !uiPrefs.showMiniPlayerOnReturn;
+                  setShowMiniPlayerOnReturn(next);
+                  showToast(next ? 'Mini-player will reopen on return' : 'Mini-player hidden on return');
+                }}
+              >
+                <Ionicons name="play-circle-outline" size={18} color={uiPrefs.showMiniPlayerOnReturn ? ENCORE.textPrimary : ENCORE.textSecondary} />
+                <View style={styles.updateTextCol}>
+                  <Text style={styles.rowTitle}>Resume mini-player</Text>
+                  <Text style={styles.updateSubText}>
+                    Show the floating audio bar automatically when you return
+                  </Text>
+                </View>
+                <Text style={[styles.rowMeta, uiPrefs.showMiniPlayerOnReturn ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
+                  {uiPrefs.showMiniPlayerOnReturn ? 'On' : 'Off'}
+                </Text>
+              </TouchableOpacity>
+
               <TouchableOpacity
                 testID="settings-auto-pause-adhan-row"
                 accessibilityRole="switch"

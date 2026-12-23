@@ -261,9 +261,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
   const divider = (
     <div
       style={{
-        height: 1,
-        backgroundColor: LAWAIH_TOKENS.borderSubtle,
-        margin: '4px 8px',
+        height: 8,
       }}
     />
   );
@@ -294,8 +292,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           maxHeight: isDesktop ? 'min(80vh, 600px)' : '82vh',
           overflowY: 'auto',
           backgroundColor: LAWAIH_TOKENS.bgFlyout,
-          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-          borderRadius: isDesktop ? 12 : '16px 16px 0 0',
+          border: 'none',
+          borderRadius: isDesktop ? 14 : '16px 16px 0 0',
           boxShadow: LAWAIH_TOKENS.shadowLg,
           padding: isDesktop ? 8 : '12px 12px 24px',
         }}
@@ -305,9 +303,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 8,
-            padding: '8px 12px 12px',
-            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            gap: 10,
+            padding: '10px 12px 12px',
             marginBottom: 4,
           }}
         >

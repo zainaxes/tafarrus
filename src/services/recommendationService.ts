@@ -1054,6 +1054,7 @@ export function buildLocalTrendingNowFeed(params: {
   catalog: CatalogSnapshot | null;
   preferredScholarIds?: string[];
   preferredLanguages?: string[];
+  excludeTopIds?: string[];
   limit?: number;
 }): Track[] {
   const limit = Math.max(12, Math.min(36, params.limit ?? 36));
@@ -1065,6 +1066,7 @@ export function buildLocalTrendingNowFeed(params: {
   const isFriday = new Date().getDay() === 5;
   const scholarSet = new Set(params.preferredScholarIds || []);
   const langSet = new Set((params.preferredLanguages || []).map((l) => l.toLowerCase()));
+  const excludeTopSet = new Set((params.excludeTopIds || []).slice(0, 12));
 
   const scored = raw.map((t) => {
     const playNorm = Math.log1p(Math.max(0, Number(t.play_count) || 0)) / Math.log1p(10000);
@@ -1073,17 +1075,18 @@ export function buildLocalTrendingNowFeed(params: {
       Array.isArray(t.genre_tags) && t.genre_tags.some((g) => langSet.has(g.toLowerCase()))
         ? 0.15
         : 0;
-    const featuredBoost = t.is_featured ? 0.28 : 0;
-    const artBoost = t.cover_url || t.reciter?.avatar_url ? 0.15 : 0;
+    const featuredBoost = t.is_featured ? 0.14 : 0;
+    const artBoost = t.cover_url || t.reciter?.avatar_url ? 0.12 : 0;
     const fridayKahfBoost =
       isFriday && (t.surah_number === 18 || /\b(al[-\s]?kahf|kahf)\b/i.test(t.title || ''))
-        ? 1.5
+        ? 1.2
         : 0;
-    const jitter = seededTrackHash(params.seed, t.id) * 0.42;
+    const refreshDemotion = excludeTopSet.has(t.id) ? 0.85 : 0;
+    const jitter = seededTrackHash(params.seed, t.id) * 1.15;
     return {
       track: t,
       bucket: classifyLocalTrendingBucket(t),
-      score: playNorm + scholarBoost + langBoost + featuredBoost + artBoost + fridayKahfBoost + jitter,
+      score: playNorm * 0.55 + scholarBoost + langBoost + featuredBoost + artBoost + fridayKahfBoost + jitter - refreshDemotion,
     };
   });
 
@@ -1119,8 +1122,9 @@ export function buildLocalTrendingNowFeed(params: {
     return null;
   };
 
+  const patternOffset = Math.floor(seededTrackHash(params.seed, '__pattern__') * SLOT_PATTERN.length);
   while (selected.length < limit) {
-    const slotBucket = SLOT_PATTERN[selected.length % SLOT_PATTERN.length];
+    const slotBucket = SLOT_PATTERN[(selected.length + patternOffset) % SLOT_PATTERN.length];
     const prevScholar = selected.length > 0 ? selected[selected.length - 1].reciter_id : null;
     const order = [slotBucket, ...(['naat', 'bayan', 'quran'] as const).filter((b) => b !== slotBucket)];
     let picked: Track | null = null;
@@ -1153,6 +1157,7 @@ export async function fetchTrendingNowFeed(params: {
   catalog: CatalogSnapshot | null;
   preferredScholarIds?: string[];
   preferredLanguages?: string[];
+  excludeTopIds?: string[];
   limit?: number;
 }): Promise<Track[]> {
   const limit = Math.max(12, Math.min(36, params.limit ?? 36));
@@ -1168,6 +1173,9 @@ export async function fetchTrendingNowFeed(params: {
         seed: params.seed,
         limit: String(limit),
       });
+      if (params.excludeTopIds && params.excludeTopIds.length > 0) {
+        qs.set('exclude_top', params.excludeTopIds.slice(0, 12).join(','));
+      }
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = controller ? setTimeout(() => controller.abort(), 3000) : null;
       const res = await fetch(`${getApiBase()}/api/feed/trending-now?${qs.toString()}`, {
