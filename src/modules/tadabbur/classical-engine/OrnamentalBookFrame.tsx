@@ -492,7 +492,9 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
           minHeight: 0,
           minWidth: 0,
           width: '100%',
-          overflow: 'hidden',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          WebkitOverflowScrolling: 'touch',
           position: 'relative',
           boxSizing: 'border-box',
         }}

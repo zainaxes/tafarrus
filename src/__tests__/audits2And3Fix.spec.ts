@@ -36,7 +36,7 @@ describe('Audit #2 — Tadabbur: Ahadith Typography & Data Integrity', () => {
     expect(formatCountLabel(24, 'book', 'books')).toBe('24 books');
     expect(
       formatHadithChapterSubtitle({ rangeStart: 1, rangeEnd: 7, hadithCount: 7 })
-    ).toBe('Hadith 1 – 7 · 7 narrations');
+    ).toBe('Hadith 1–7');
     expect(
       formatHadithChapterSubtitle({ rangeStart: null, rangeEnd: null, hadithCount: 584 })
     ).toBe('584 narrations');

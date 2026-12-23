@@ -15,6 +15,41 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <script data-document src="/appearance.js"></script>
     <link rel="stylesheet" href="/document.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://taffarus.com/#organization",
+            "name": "Taffarus",
+            "url": "https://taffarus.com/",
+            "founder": {
+              "@type": "Person",
+              "name": "Zain Ul Abidin"
+            },
+            "parentOrganization": {
+              "@type": "Organization",
+              "name": "ZainAxes",
+              "url": "https://zainaxes.com/"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Layyah",
+              "addressRegion": "Punjab",
+              "addressCountry": "PK"
+            }
+          },
+          {
+            "@type": "AboutPage",
+            "name": "About Taffarus",
+            "url": "https://taffarus.com/about",
+            "description": "Taffarus is a free, zero-ads Ahl-us-Sunnah wal-Jama'ah Islamic audio and book platform built by Zain Ul Abidin (ZainAxes) in Layyah, Punjab, Pakistan.",
+            "mainEntity": { "@id": "https://taffarus.com/#organization" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#document">Skip to content</a>

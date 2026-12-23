@@ -1337,6 +1337,12 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
               className="tquran-scroll-lane"
               style={{
                 width: '100%',
+                height: '100%',
+                minHeight: 0,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                WebkitOverflowScrolling: 'touch',
+                paddingBottom: 40,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'flex-start',

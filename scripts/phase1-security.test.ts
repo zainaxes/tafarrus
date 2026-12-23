@@ -226,7 +226,7 @@ test('AUD-SEC-005: Paddle webhook verification enforces ts:rawBody HMAC-SHA256, 
 // 2. AUD-SEC-002 — POST /api/search/voice Hardening
 // ============================================================================
 
-test('AUD-SEC-002: POST /api/search/voice enforces 401 auth, 415 MIME, 413 Content-Length & streaming cap, and KV 10/min + 60/day 429', async () => {
+test('AUD-SEC-002: POST /api/search/voice enforces guest+JWT CORS, 415 MIME, 413 Content-Length & streaming cap, and KV 10/min + 60/day 429', async () => {
   const mockKv = createMockKv();
   const baseEnv = { SEARCH_KV: mockKv };
   const fakeAuth = async () => ({
@@ -235,21 +235,23 @@ test('AUD-SEC-002: POST /api/search/voice enforces 401 auth, 415 MIME, 413 Conte
     profile: { role: 'listener' },
   });
 
-  // 1. Unauthenticated request -> 401 (no wildcard CORS)
-  const unauthRes = await handleVoiceSearchApi(
+  // 1. Guest request allowed with strict Origin CORS (no wildcard) and IP rate limiting
+  const guestRes = await handleVoiceSearchApi(
     new Request('https://tafarrus.com/api/search/voice', {
       method: 'POST',
       headers: {
         Origin: 'https://tafarrus.com',
         'Content-Type': 'audio/webm',
+        'CF-Connecting-IP': '198.51.100.10',
       },
       body: new Uint8Array(64),
     }),
-    baseEnv
+    baseEnv,
+    { transcribeOverride: async () => ({ transcript: 'Al-Fatihah', language: 'ar', provider: 'groq' }) }
   );
-  assert.equal(unauthRes.status, 401);
-  assert.equal(unauthRes.headers.get('Access-Control-Allow-Origin'), 'https://tafarrus.com');
-  assert.notEqual(unauthRes.headers.get('Access-Control-Allow-Origin'), '*');
+  assert.equal(guestRes.status, 200);
+  assert.equal(guestRes.headers.get('Access-Control-Allow-Origin'), 'https://tafarrus.com');
+  assert.notEqual(guestRes.headers.get('Access-Control-Allow-Origin'), '*');
 
   // 2. Invalid raw MIME -> 415 Unsupported Media Type
   const badMimeRes = await handleVoiceSearchApi(

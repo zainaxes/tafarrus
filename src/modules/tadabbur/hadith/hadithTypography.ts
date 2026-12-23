@@ -42,15 +42,11 @@ export function formatHadithChapterSubtitle(params: {
   const fmt = params.formatNumber ?? ((v: number | string) => String(v));
   const count = Math.max(0, Number(params.hadithCount || 0));
   if (params.rangeStart !== null && params.rangeEnd !== null) {
-    const range =
-      params.rangeStart === params.rangeEnd
-        ? `Hadith ${fmt(params.rangeStart)}`
-        : `Hadith ${fmt(params.rangeStart)} – ${fmt(params.rangeEnd)}`;
-    return count > 0
-      ? `${range} · ${fmt(count)} ${count === 1 ? 'narration' : 'narrations'}`
-      : range;
+    return params.rangeStart === params.rangeEnd
+      ? `Hadith ${fmt(params.rangeStart)}`
+      : `Hadith ${fmt(params.rangeStart)}–${fmt(params.rangeEnd)}`;
   }
-  return `${fmt(count)} ${count === 1 ? 'narration' : 'narrations'}`;
+  return count > 0 ? `${fmt(count)} ${count === 1 ? 'narration' : 'narrations'}` : '';
 }
 
 /**
