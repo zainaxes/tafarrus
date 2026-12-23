@@ -1497,7 +1497,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             }}
           >
             <SolarIcon
-              name={catSlug === 'quran' ? 'book' : 'chat-dots'}
+              name="document"
               weight={lyricsOpen ? 'BoldDuotone' : 'LineDuotone'}
               size={18}
               color="currentColor"
