@@ -16,11 +16,15 @@ export const SHOW_MINI_PLAYER_ON_RETURN_KEY = 'taffarus_show_mini_player_on_retu
 export interface UiPreferences {
   showHomeRecommendations: boolean;
   showMiniPlayerOnReturn: boolean;
+  autoDownloadOnRepeatVisit: boolean;
 }
+
+export const AUTO_DOWNLOAD_KEY = 'taffarus_auto_download_v1';
 
 const DEFAULT_PREFS: UiPreferences = {
   showHomeRecommendations: true,
   showMiniPlayerOnReturn: false,
+  autoDownloadOnRepeatVisit: true,
 };
 
 type Listener = (prefs: UiPreferences) => void;
@@ -51,6 +55,7 @@ export function getUiPreferences(): UiPreferences {
   return {
     showHomeRecommendations: readBool(SHOW_HOME_RECS_KEY, DEFAULT_PREFS.showHomeRecommendations),
     showMiniPlayerOnReturn: readBool(SHOW_MINI_PLAYER_ON_RETURN_KEY, DEFAULT_PREFS.showMiniPlayerOnReturn),
+    autoDownloadOnRepeatVisit: readBool(AUTO_DOWNLOAD_KEY, DEFAULT_PREFS.autoDownloadOnRepeatVisit),
   };
 }
 
@@ -66,6 +71,11 @@ export function setShowHomeRecommendations(enabled: boolean): void {
 
 export function setShowMiniPlayerOnReturn(enabled: boolean): void {
   writeBool(SHOW_MINI_PLAYER_ON_RETURN_KEY, enabled);
+  emit();
+}
+
+export function setAutoDownloadOnRepeatVisit(enabled: boolean): void {
+  writeBool(AUTO_DOWNLOAD_KEY, enabled);
   emit();
 }
 

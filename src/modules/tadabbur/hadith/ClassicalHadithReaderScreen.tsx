@@ -541,9 +541,9 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           style={{
             width: '100%',
             boxSizing: 'border-box',
-            padding: '8px 8px 12px',
-            marginBottom: 8,
-            borderBottom: '1px solid var(--paper-highlight)',
+            padding: '10px 8px 14px',
+            marginBottom: 10,
+            borderBottom: 'none',
           }}
         >
           {/* Classical Hadith Reference Header Badge (tappable even when Translation is OFF!) */}
@@ -563,9 +563,9 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 onClick={isMeasure ? undefined : (ev) => openHadithPopover(ev, entry)}
                 style={{
                   height: 22,
-                  paddingInline: 8,
+                  paddingInline: 6,
                   borderRadius: 4,
-                  border: '1px solid var(--paper-border-secondary)',
+                  border: 'none',
                   backgroundColor: 'var(--paper-surface)',
                   color: 'var(--paper-accent)',
                   fontSize: 12,
@@ -1032,7 +1032,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
               display: 'flex',
               gap: 8,
               padding: 8,
-              borderBottom: '1px solid var(--paper-highlight)',
+              borderBottom: 'none',
               flexShrink: 0,
             }}
           >

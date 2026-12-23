@@ -353,7 +353,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
           gap: 8,
           paddingBottom: 8,
           marginBottom: 8,
-          borderBottom: '1px solid var(--paper-highlight)',
+          borderBottom: 'none',
         }}
       >
         <span
@@ -377,8 +377,8 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
               minWidth: 28,
               height: 28,
               paddingInline: 8,
-              borderRadius: 4,
-              border: '1px solid var(--paper-border-secondary)',
+              borderRadius: 9999,
+              border: 'none',
               backgroundColor: 'transparent',
               color: 'var(--paper-ink-muted)',
               fontSize: 12,
@@ -440,7 +440,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
             gap: 8,
             paddingBottom: isCompact ? 4 : 8,
             marginBottom: isCompact ? 8 : 12,
-            borderBottom: '1px solid var(--paper-highlight)',
+            borderBottom: 'none',
             position: 'relative',
           }}
         >
@@ -459,21 +459,11 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
           </div>
 
           {headerCenter ? (
-            <span style={{ textAlign: 'center', minWidth: 32, padding: '3px 9px', fontSize: 13,
-              border: '3px double var(--paper-border-primary)', borderRadius: '50%', lineHeight: 1.4 }}>
+            <span style={{ textAlign: 'center', minWidth: 32, padding: '2px 8px', fontSize: 12,
+              border: 'none', lineHeight: 1.4, opacity: 0.72 }}>
               {headerCenter}
             </span>
-          ) : <span
-            aria-hidden="true"
-            style={{
-              width: 5,
-              height: 5,
-              transform: 'rotate(45deg)',
-              backgroundColor: 'var(--paper-border-secondary)',
-              opacity: 0.7,
-              flexShrink: 0,
-            }}
-          />}
+          ) : null}
 
           <div
             style={{
@@ -509,8 +499,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
       >
         {children}
       </div>
-      {footer && <div style={{ alignSelf: 'center', fontSize: 11, border: '1px solid var(--paper-border-secondary)',
-        borderRadius: '50%', padding: '4px 16px', marginTop: 4 }}>{footer}</div>}
+      {footer && <div style={{ alignSelf: 'center', fontSize: 11, opacity: 0.72, padding: '4px 12px', marginTop: 4 }}>{footer}</div>}
     </div>
   );
 
@@ -535,106 +524,14 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
         transition: 'max-width 180ms cubic-bezier(0.2, 0, 0, 1), background-color 180ms cubic-bezier(0.2, 0, 0, 1)',
       }}
     >
-      {/* Top Edge Strip */}
+      {/* Clean open reading canvas without ornamental box borders or corner rosettes */}
       <div
         style={{
-          position: 'absolute',
-          top: 0,
-          left: cornerSize - 2,
-          right: cornerSize - 2,
-          height: stripThickness,
-          zIndex: 4,
-          pointerEvents: 'none',
-        }}
-      >
-        <OrnamentalEdgeStrip
-          orientation="horizontal"
-          thickness={stripThickness}
-          patternId={`edge-top-${uid}`}
-        />
-      </div>
-
-      {/* Bottom Edge Strip */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: cornerSize - 2,
-          right: cornerSize - 2,
-          height: stripThickness,
-          zIndex: 4,
-          pointerEvents: 'none',
-          transform: 'scaleY(-1)',
-        }}
-      >
-        <OrnamentalEdgeStrip
-          orientation="horizontal"
-          thickness={stripThickness}
-          patternId={`edge-bot-${uid}`}
-        />
-      </div>
-
-      {/* Left Edge Strip */}
-      <div
-        style={{
-          position: 'absolute',
-          top: cornerSize - 2,
-          bottom: cornerSize - 2,
-          left: 0,
-          width: stripThickness,
-          zIndex: 4,
-          pointerEvents: 'none',
-        }}
-      >
-        <OrnamentalEdgeStrip
-          orientation="vertical"
-          thickness={stripThickness}
-          patternId={`edge-left-${uid}`}
-        />
-      </div>
-
-      {/* Right Edge Strip */}
-      <div
-        style={{
-          position: 'absolute',
-          top: cornerSize - 2,
-          bottom: cornerSize - 2,
-          right: 0,
-          width: stripThickness,
-          zIndex: 4,
-          pointerEvents: 'none',
-          transform: 'scaleX(-1)',
-        }}
-      >
-        <OrnamentalEdgeStrip
-          orientation="vertical"
-          thickness={stripThickness}
-          patternId={`edge-right-${uid}`}
-        />
-      </div>
-
-      {/* 4 Fixed-Aspect Corner Rosettes / Arabesque Finials */}
-      <div style={{ position: 'absolute', top: 0, left: 0, zIndex: 5, pointerEvents: 'none' }}>
-        <CornerRosetteSvg size={cornerSize} corner="tl" />
-      </div>
-      <div style={{ position: 'absolute', top: 0, right: 0, zIndex: 5, pointerEvents: 'none' }}>
-        <CornerRosetteSvg size={cornerSize} corner="tr" />
-      </div>
-      <div style={{ position: 'absolute', bottom: 0, left: 0, zIndex: 5, pointerEvents: 'none' }}>
-        <CornerRosetteSvg size={cornerSize} corner="bl" />
-      </div>
-      <div style={{ position: 'absolute', bottom: 0, right: 0, zIndex: 5, pointerEvents: 'none' }}>
-        <CornerRosetteSvg size={cornerSize} corner="br" />
-      </div>
-
-      {/* Strict Safe Inner Area (physically inside the ornamental borders) */}
-      <div
-        style={{
-          position: 'absolute',
-          top: stripThickness + 2,
-          bottom: stripThickness + 2,
-          left: stripThickness + 2,
-          right: stripThickness + 2,
+          position: 'relative',
+          flex: 1,
+          minHeight: 0,
+          width: '100%',
+          height: '100%',
           zIndex: 2,
           overflow: 'hidden',
           display: 'flex',
@@ -651,12 +548,10 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
               <div
                 aria-hidden="true"
                 style={{
-                  width: 4,
+                  width: 1,
                   flexShrink: 0,
                   height: '100%',
-                  borderLeft: '1px solid var(--paper-border-primary)',
-                  borderRight: '0.5px solid var(--paper-border-secondary)',
-                  opacity: 0.7,
+                  backgroundColor: 'var(--paper-highlight)',
                   boxSizing: 'border-box',
                 }}
               />
@@ -695,12 +590,10 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
               <div
                 aria-hidden="true"
                 style={{
-                  width: 4,
+                  width: 1,
                   flexShrink: 0,
                   height: '100%',
-                  borderLeft: '0.5px solid var(--paper-border-secondary)',
-                  borderRight: '1px solid var(--paper-border-primary)',
-                  opacity: 0.7,
+                  backgroundColor: 'var(--paper-highlight)',
                   boxSizing: 'border-box',
                 }}
               />
@@ -726,7 +619,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
               {mainMushafZone}
             </div>
 
-            {/* Ornamental horizontal divider separating Mushaf & Hashiya */}
+            {/* Subtle drag handle strip separating Mushaf & Hashiya */}
             <div
               aria-hidden="true"
               style={{
@@ -737,8 +630,6 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: 'var(--paper-surface)',
-                borderTop: '1px solid var(--paper-border-primary)',
-                borderBottom: '0.5px solid var(--paper-border-secondary)',
               }}
             >
               <span

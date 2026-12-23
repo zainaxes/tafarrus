@@ -696,7 +696,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                     flexWrap: 'wrap',
                     gap: 10,
                     paddingTop: 8,
-                    borderTop: '1px solid var(--paper-border-secondary)',
+                    borderTop: 'none',
                     fontSize: 12,
                     color: 'var(--paper-ink-muted)',
                     fontFamily: UI_CHROME_FONT,

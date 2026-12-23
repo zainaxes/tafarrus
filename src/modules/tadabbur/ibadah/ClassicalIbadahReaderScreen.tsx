@@ -393,9 +393,9 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
           <article
             data-testid={`ibadah-step-block-${step.stepNo}`}
             style={{
-              paddingBottom: 16,
-              marginBottom: 16,
-              borderBottom: '1px solid var(--paper-border-secondary)',
+              paddingBottom: 18,
+              marginBottom: 18,
+              borderBottom: 'none',
             }}
           >
             <header
@@ -553,7 +553,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
           style={{
             paddingBottom: 16,
             marginBottom: 16,
-            borderBottom: '1px solid var(--paper-border-secondary)',
+            borderBottom: 'none',
           }}
         >
           {entry.segmentIndex === 0 ? (

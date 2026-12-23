@@ -90,7 +90,7 @@ import {
 } from './quranTypography';
 import { MonochromeDropdown } from './MonochromeDropdown';
 import { MinimalAyahTopBar } from './MinimalAyahTopBar';
-import { SaveForOfflineButton } from '../../../features/offline/SaveForOfflineButton';
+import { useAutoDownloadOnRepeatVisit } from '../../../features/offline/autoDownloadTracker';
 import './quranReaderPolish.css';
 
 const quranMetaExecutor = (data: Record<string, unknown>) =>
@@ -206,8 +206,9 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
   const [surahFilter, setSurahFilter] = useState<string>('');
   const surahDropdownRef = useRef<HTMLDivElement | null>(null);
 
-  // Selected Ayah (MinimalAyahTopBar), Full-Screen & Copy feedback state
+  // Selected Ayah (anchored minimal floating bar), Full-Screen & Copy feedback state
   const [drawerAyah, setDrawerAyah] = useState<AyahRecord | null>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
@@ -486,13 +487,26 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     return list;
   }, [pack, currentSurahMeta, showTranslation, getAyahTranslation]);
 
-  // Helper to select word & open docked Minimal Top Contextual Bar (NO overlapping floating popup!)
+  // Silent auto-download after 2+ visits (controlled by Settings > Auto-download, default ON)
+  useAutoDownloadOnRepeatVisit(
+    pack
+      ? {
+          id: `surah:${surahNum}:${translationMeta?.lang || language}`,
+          kind: 'surah',
+          title: `Surah ${pack.name_en || surahNum}`,
+          url: `/api/quran/surah/${surahNum}?lang=${encodeURIComponent(translationMeta?.lang || language)}`,
+        }
+      : null
+  );
+
+  // Helper to select word & open minimal anchored popover directly above/below the tapped word
   const openWordPopover = useCallback(
     (ev: React.MouseEvent | React.KeyboardEvent, ayah: AyahRecord, word: WordToken) => {
       ev.stopPropagation();
       setFocusedAyah(ayah.ayah);
       setDrawerAyah(ayah);
       setSelectedWordToken(word);
+      setAnchorEl(ev.currentTarget as HTMLElement);
       setWordMeaningOpen(true);
       void playWord(ayah, word);
 
@@ -533,9 +547,10 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
   );
 
   const openAyahPopover = useCallback(
-    (_targetEl: HTMLElement, ayah: AyahRecord) => {
+    (targetEl: HTMLElement | null | undefined, ayah: AyahRecord) => {
       setFocusedAyah(ayah.ayah);
       setDrawerAyah(ayah);
+      setAnchorEl(targetEl || null);
       setSelectedWordToken(null);
     },
     []
@@ -564,10 +579,10 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             {/* Classical Illuminated Surah Cartouche */}
             <div dir="rtl"
               style={{
-                border: '3px double var(--paper-border-primary)',
-                borderRadius: '20px 4px',
-                padding: '6px 14px',
-                backgroundColor: 'var(--paper-surface)',
+                border: 'none',
+                borderRadius: 0,
+                padding: '6px 4px',
+                backgroundColor: 'transparent',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -704,7 +719,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             marginBottom: showTranslation ? 6 : 2,
             borderRadius: 6,
             backgroundColor: isRecitingThisAyah ? 'var(--paper-highlight)' : 'transparent',
-            borderBottom: showTranslation ? '1px solid var(--paper-highlight)' : 'none',
+            borderBottom: 'none',
             transition: 'background-color 180ms ease',
           }}
         >
@@ -1757,8 +1772,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           margin: '0 auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: 32,
-          paddingBlock: inFullScreen ? '8px 80px' : '10px 40px',
+          gap: 24,
+          paddingBlock: inFullScreen ? '12px 110px' : '12px 96px',
           boxSizing: 'border-box',
         }}
       >
@@ -1796,10 +1811,13 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 selectedAyahNum={drawerAyah?.ayah ?? focusedAyah}
                 recitingAyahNum={reciting ? recitation.state.ayah : null}
                 naturalHeight={true}
-                onSelectAyah={(ayah) => {
+                onSelectAyah={(ayah, el) => {
                   setFocusedAyah(ayah.ayah);
                   setDrawerAyah(ayah);
+                  setSelectedWordToken(null);
+                  setAnchorEl(el || null);
                 }}
+                onSelectWord={(ev, ayah, word) => openWordPopover(ev, ayah, word)}
               />
             </div>
           );
@@ -1813,8 +1831,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 12,
-            paddingTop: 12,
-            borderTop: '1px solid var(--paper-rule)',
+            paddingTop: 14,
+            borderTop: 'none',
           }}
         >
           {surahNum > 1 ? (
@@ -1882,8 +1900,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           margin: '0 auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: 18,
-          paddingBlock: '10px 48px',
+          gap: 20,
+          paddingBlock: '12px 96px',
           paddingInline: 8,
           boxSizing: 'border-box',
         }}
@@ -1897,17 +1915,17 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               else normalPageRefs.current.delete(pg.pageNumber);
             }}
             style={{
-              backgroundColor: 'var(--paper-bg)',
-              border: '1px solid var(--paper-border-secondary)',
-              borderRadius: 8,
-              padding: 'clamp(12px, 2.2vw, 20px)',
+              backgroundColor: 'transparent',
+              border: 'none',
+              borderRadius: 0,
+              padding: 'clamp(8px, 2vw, 14px) 0',
               display: 'flex',
               flexDirection: 'column',
-              gap: 14,
+              gap: 12,
               scrollMarginTop: 12,
             }}
           >
-            <div dir="rtl" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--paper-ink-muted)', borderBottom: '1px solid var(--paper-rule)', paddingBottom: 6, fontFamily: UI_CHROME_FONT }}>
+            <div dir="rtl" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--paper-ink-muted)', paddingBottom: 4, fontFamily: UI_CHROME_FONT }}>
               <span>{pack.name_ar} · {toEasternIndic(surahNum)}</span>
               <span>{dict.page} {formatNumber(pg.pageNumber)}</span>
             </div>
@@ -1923,16 +1941,18 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   data-ayah-num={ayah.ayah}
                   data-canonical-id={'quran:' + ayah.key}
                   data-reciting={reciting && recitation.state.ayah === ayah.ayah}
-                  onClick={() => {
+                  onClick={(ev) => {
                     setFocusedAyah(ayah.ayah);
                     setDrawerAyah(ayah);
+                    setSelectedWordToken(null);
+                    setAnchorEl(ev.currentTarget);
                   }}
                   style={{
                     padding: '8px 10px',
-                    borderRadius: 6,
+                    borderRadius: 8,
                     cursor: 'pointer',
                     backgroundColor: isActive ? 'var(--paper-highlight)' : 'transparent',
-                    borderBottom: '1px solid var(--paper-highlight)',
+                    border: 'none',
                   }}
                 >
                   <div
@@ -1995,7 +2015,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                       style={{
                         marginTop: 8,
                         paddingTop: 6,
-                        borderTop: '1px dashed var(--paper-rule)',
+                        borderTop: 'none',
                         fontSize: 13,
                         lineHeight: 2.0,
                         color: 'var(--paper-ink)',
@@ -2070,75 +2090,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 maxWidth={260}
               />
             )}
-            <SaveForOfflineButton
-              compact
-              target={{
-                id: `surah:${surahNum}:${translationMeta?.lang || language}`,
-                kind: 'surah',
-                title: `Surah ${pack?.name_en || surahNum}`,
-                url: `/api/quran/surah/${surahNum}?lang=${encodeURIComponent(translationMeta?.lang || language)}`,
-              }}
-            />
           </div>
         )}
-        <MinimalAyahTopBar
-          ayah={drawerAyah}
-          surahName={pack?.name_en || currentSurahMeta?.name_en || `Surah ${surahNum}`}
-          selectedWord={selectedWordToken}
-          meaningOpen={wordMeaningOpen}
-          tafseerOpen={showTafseer}
-          isBookmarked={Boolean(drawerAyah && savedAyahs.isSaved(drawerAyah.key))}
-          copied={Boolean(drawerAyah && copiedId === drawerAyah.key)}
-          language={language}
-          wordGloss={
-            selectedWordToken
-              ? selectedWordToken.meanings_by_lang?.[language] ||
-                (language === 'ur' ? selectedWordToken.meaning_ur : selectedWordToken.meaning_en) ||
-                selectedWordToken.meaning_en ||
-                selectedWordToken.meaning_ur ||
-                undefined
-              : drawerAyah
-              ? getAyahTranslation(drawerAyah)
-              : undefined
-          }
-          onRecite={() => {
-            if (drawerAyah) recitation.playFromAyah(drawerAyah.surah, drawerAyah.ayah);
-          }}
-          onToggleMeaning={() => setWordMeaningOpen((v) => !v)}
-          onToggleTafseer={() => toggleTafseer()}
-          onBookmark={() => {
-            if (!drawerAyah) return;
-            savedAyahs.toggleSave({
-              id: drawerAyah.key,
-              surahId: drawerAyah.surah,
-              surahName: pack?.name_en || `Surah ${drawerAyah.surah}`,
-              ayahNumber: drawerAyah.ayah,
-              pageNumber: activeMushafPage,
-              arabicSnippet: drawerAyah.text_uthmani,
-              translationSnippet: getAyahTranslation(drawerAyah),
-            });
-          }}
-          onShare={() => {
-            if (!drawerAyah) return;
-            const shareUrl = `${window.location.origin}/tadabbur/quran/${drawerAyah.surah}?ayah=${drawerAyah.ayah}`;
-            if (navigator.clipboard?.writeText) {
-              void navigator.clipboard.writeText(shareUrl).catch(() => {});
-            }
-            handleCopyText(drawerAyah.key, shareUrl);
-          }}
-          onCopy={() => {
-            if (!drawerAyah) return;
-            handleCopyText(
-              drawerAyah.key,
-              `${drawerAyah.text_uthmani}\n\n${getAyahTranslation(drawerAyah)}\n— ${pack?.name_en || dict.surah} (${drawerAyah.key})`
-            );
-          }}
-          onClose={() => {
-            setDrawerAyah(null);
-            setSelectedWordToken(null);
-            setWordMeaningOpen(false);
-          }}
-        />
         {wordPlayback.notice && <div role="status" style={{ fontSize: 12, textAlign: 'center', padding: 2 }}>{wordPlayback.notice}</div>}
         </div>
       }
@@ -2198,7 +2151,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               data-testid="quran-synced-tafseer-sidebar"
               aria-label="Synced Tafseer"
             >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--paper-highlight)', paddingBottom: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 10 }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--paper-ink)' }}>
                   Tafseer · {pack.name_en} {surahNum}:{activeNumber}
                 </span>
@@ -2260,6 +2213,74 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     >
       {renderScrollableMushafStack(true)}
     </FullScreenReaderShell>
+
+    {/* Anchored Minimal Ayah/Word Action Popover (portaled into fullscreenElement || body) */}
+    <MinimalAyahTopBar
+      ayah={drawerAyah}
+      surahName={pack?.name_en || currentSurahMeta?.name_en || `Surah ${surahNum}`}
+      selectedWord={selectedWordToken}
+      anchorEl={anchorEl}
+      paperTheme={paperTheme}
+      meaningOpen={wordMeaningOpen}
+      tafseerOpen={showTafseer}
+      isBookmarked={Boolean(drawerAyah && savedAyahs.isSaved(drawerAyah.key))}
+      copied={Boolean(drawerAyah && copiedId === drawerAyah.key)}
+      language={language}
+      wordGloss={
+        selectedWordToken
+          ? selectedWordToken.meanings_by_lang?.[language] ||
+            (language === 'ur' ? selectedWordToken.meaning_ur : selectedWordToken.meaning_en) ||
+            selectedWordToken.meaning_en ||
+            selectedWordToken.meaning_ur ||
+            undefined
+          : drawerAyah
+          ? getAyahTranslation(drawerAyah)
+          : undefined
+      }
+      onRecite={() => {
+        if (drawerAyah) recitation.playFromAyah(drawerAyah.surah, drawerAyah.ayah);
+      }}
+      onToggleMeaning={() => setWordMeaningOpen((v) => !v)}
+      onToggleTafseer={() => {
+        if (isFullScreen && !showTafseer) {
+          setIsFullScreen(false);
+        }
+        toggleTafseer();
+      }}
+      onBookmark={() => {
+        if (!drawerAyah) return;
+        savedAyahs.toggleSave({
+          id: drawerAyah.key,
+          surahId: drawerAyah.surah,
+          surahName: pack?.name_en || `Surah ${drawerAyah.surah}`,
+          ayahNumber: drawerAyah.ayah,
+          pageNumber: activeMushafPage,
+          arabicSnippet: drawerAyah.text_uthmani,
+          translationSnippet: getAyahTranslation(drawerAyah),
+        });
+      }}
+      onShare={() => {
+        if (!drawerAyah) return;
+        const shareUrl = `${window.location.origin}/tadabbur/quran/${drawerAyah.surah}?ayah=${drawerAyah.ayah}`;
+        if (navigator.clipboard?.writeText) {
+          void navigator.clipboard.writeText(shareUrl).catch(() => {});
+        }
+        handleCopyText(drawerAyah.key, shareUrl);
+      }}
+      onCopy={() => {
+        if (!drawerAyah) return;
+        handleCopyText(
+          drawerAyah.key,
+          `${drawerAyah.text_uthmani}\n\n${getAyahTranslation(drawerAyah)}\n— ${pack?.name_en || dict.surah} (${drawerAyah.key})`
+        );
+      }}
+      onClose={() => {
+        setDrawerAyah(null);
+        setSelectedWordToken(null);
+        setAnchorEl(null);
+        setWordMeaningOpen(false);
+      }}
+    />
     </>
   );
 };

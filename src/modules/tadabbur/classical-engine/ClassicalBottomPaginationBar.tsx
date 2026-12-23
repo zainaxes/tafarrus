@@ -46,64 +46,23 @@ function ChevronSvg({ direction }: { direction: 'left' | 'right' }) {
   );
 }
 
-/** Inline SVG classical Arabic octagonal rosette / cartouche framing the page number */
+/** Inline SVG classical Arabic octagonal rosette removed in favor of clean open tabular counter */
 const PageMedallionSvg: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <span
       style={{
-        position: 'relative',
         display: 'inline-flex',
-        alignItems: 'center',
+        alignItems: 'baseline',
         justifyContent: 'center',
-        minWidth: 94,
-        height: 36,
-        paddingInline: 16,
+        gap: 4,
+        minWidth: 64,
+        height: 32,
+        paddingInline: 8,
+        whiteSpace: 'nowrap',
         boxSizing: 'border-box',
       }}
     >
-      <svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 120 38"
-        preserveAspectRatio="none"
-        fill="none"
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          pointerEvents: 'none',
-        }}
-      >
-        {/* Outer pointed classical cartouche */}
-        <path
-          d="M12 3 H108 L117 19 L108 35 H12 L3 19 Z"
-          fill="var(--paper-surface)"
-          stroke="var(--paper-border-primary)"
-          strokeWidth="1.25"
-        />
-        {/* Inner hairline double rule */}
-        <path
-          d="M14.5 6.5 H105.5 L112.5 19 L105.5 31.5 H14.5 L7.5 19 Z"
-          fill="none"
-          stroke="var(--paper-border-secondary)"
-          strokeWidth="0.7"
-        />
-        {/* Subtle end-cap floral dots */}
-        <circle cx="11.5" cy="19" r="1.5" fill="var(--paper-border-primary)" />
-        <circle cx="108.5" cy="19" r="1.5" fill="var(--paper-border-primary)" />
-      </svg>
-      <span
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          display: 'inline-flex',
-          alignItems: 'baseline',
-          gap: 4,
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {children}
-      </span>
+      {children}
     </span>
   );
 };
@@ -213,12 +172,12 @@ export const ClassicalBottomPaginationBar: React.FC<
       data-reading-direction={effectiveDir}
       dir="ltr"
       style={{
-        minHeight: 50,
+        minHeight: 48,
         width: '100%',
-        paddingTop: 8,
+        paddingTop: 6,
         paddingBottom: 'calc(8px + env(safe-area-inset-bottom, 0px))',
-        paddingInline: 'clamp(8px, 2.5vw, 24px)',
-        borderTop: '1px solid var(--paper-highlight)',
+        paddingInline: 'clamp(10px, 2.5vw, 24px)',
+        borderTop: 'none',
         backgroundColor: 'var(--paper-bg)',
         display: 'flex',
         alignItems: 'center',
@@ -242,14 +201,14 @@ export const ClassicalBottomPaginationBar: React.FC<
           height: 36,
           paddingInline: 8,
           borderRadius: 6,
-          border: '1px solid var(--paper-highlight)',
+          border: 'none',
           backgroundColor: 'transparent',
           color: 'var(--paper-ink)',
           fontSize: 13,
           fontWeight: 500,
           fontFamily: 'var(--tadabbur-ui-font, inherit)',
           cursor: isDisabledForAction(leftAction) ? 'not-allowed' : 'pointer',
-          opacity: isDisabledForAction(leftAction) ? 0.45 : 1,
+          opacity: isDisabledForAction(leftAction) ? 0.35 : 1,
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'flex-start',
@@ -413,14 +372,14 @@ export const ClassicalBottomPaginationBar: React.FC<
           height: 36,
           paddingInline: 8,
           borderRadius: 6,
-          border: '1px solid var(--paper-highlight)',
+          border: 'none',
           backgroundColor: 'transparent',
           color: 'var(--paper-ink)',
           fontSize: 13,
           fontWeight: 500,
           fontFamily: 'var(--tadabbur-ui-font, inherit)',
           cursor: isDisabledForAction(rightAction) ? 'not-allowed' : 'pointer',
-          opacity: isDisabledForAction(rightAction) ? 0.45 : 1,
+          opacity: isDisabledForAction(rightAction) ? 0.35 : 1,
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'flex-end',

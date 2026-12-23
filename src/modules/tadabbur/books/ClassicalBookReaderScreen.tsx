@@ -41,7 +41,16 @@ import {
 } from '../classical-engine';
 import { saveUnifiedReadingPosition } from '../progress/unifiedReadingProgress';
 import { vaultStore } from '../../../features/vault/VaultStore';
-import { SaveForOfflineButton } from '../../../features/offline/SaveForOfflineButton';
+import { useAutoDownloadOnRepeatVisit } from '../../../features/offline/autoDownloadTracker';
+
+const SilentBookAutoDownload: React.FC<{ id: string; title: string; url: string }> = ({
+  id,
+  title,
+  url,
+}) => {
+  useAutoDownloadOnRepeatVisit({ id, kind: 'book', title, url });
+  return null;
+};
 
 export interface ClassicalBookReaderScreenProps {
   book: Book;
@@ -390,7 +399,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
             gap: 8,
           }}
         >
-          <div style={{ paddingBottom: 8, borderBottom: '1px solid var(--paper-border-secondary)' }}>
+          <div style={{ paddingBottom: 8 }}>
             <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--paper-ink)' }}>
               {displayTitle}
             </div>
@@ -514,14 +523,10 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
         {shareCopied ? <Check size={14} /> : <Share2 size={14} />}
       </button>
       {sourceUri ? (
-        <SaveForOfflineButton
-          compact
-          target={{
-            id: `book:${book.id}`,
-            kind: 'book',
-            title: displayTitle,
-            url: sourceUri,
-          }}
+        <SilentBookAutoDownload
+          id={`book:${book.id}`}
+          title={displayTitle}
+          url={sourceUri}
         />
       ) : null}
       <button

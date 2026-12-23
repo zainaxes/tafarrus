@@ -647,18 +647,17 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           width: 100%;
           padding: 0;
           margin: 0;
-          border: 1px solid #242528;
+          border: none;
           border-radius: 8px;
           background: transparent;
           cursor: pointer;
           text-align: center;
-          transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), border-color 140ms cubic-bezier(0.2, 0, 0, 1);
+          transition: transform 140ms cubic-bezier(0.2, 0, 0, 1);
           -webkit-tap-highlight-color: transparent;
         }
         @media (hover: hover) and (pointer: fine) {
           .tadabbur-book-btn:hover {
             transform: translateY(-2px);
-            border-color: rgba(52, 136, 136, 0.35);
           }
           .tadabbur-book-btn:hover .tadabbur-book-volume {
             box-shadow:

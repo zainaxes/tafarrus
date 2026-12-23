@@ -918,7 +918,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
         paddingTop: 'calc(4px + env(safe-area-inset-top, 0px))',
         paddingBottom: 4,
         paddingInline: isVeryNarrow ? 4 : isMobile ? 8 : 16,
-        borderBottom: '1px solid var(--paper-highlight)',
+        borderBottom: 'none',
         backgroundColor: 'var(--paper-bg)',
         display: 'flex',
         flexDirection: 'row',

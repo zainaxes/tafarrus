@@ -36,6 +36,7 @@ import {
 import { isAppRunningInstalled } from '../hooks/usePWAInstall';
 import { LawaihPlatform } from '../platform/detect';
 import {
+  setAutoDownloadOnRepeatVisit,
   setShowHomeRecommendations,
   setShowMiniPlayerOnReturn,
   useUiPreferences,
@@ -608,6 +609,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </View>
                 <Text style={[styles.rowMeta, uiPrefs.showMiniPlayerOnReturn ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
                   {uiPrefs.showMiniPlayerOnReturn ? 'On' : 'Off'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                testID="settings-auto-download-row"
+                accessibilityRole="switch"
+                accessibilityState={{ checked: uiPrefs.autoDownloadOnRepeatVisit }}
+                style={styles.row}
+                onPress={() => {
+                  const next = !uiPrefs.autoDownloadOnRepeatVisit;
+                  setAutoDownloadOnRepeatVisit(next);
+                  showToast(next ? 'Auto-download enabled' : 'Auto-download off');
+                }}
+              >
+                <Ionicons name="cloud-download-outline" size={18} color={uiPrefs.autoDownloadOnRepeatVisit ? ENCORE.textPrimary : ENCORE.textSecondary} />
+                <View style={styles.updateTextCol}>
+                  <Text style={styles.rowTitle}>Auto-download</Text>
+                  <Text style={styles.updateSubText}>
+                    Silently save repeat-visited surahs &amp; books offline
+                  </Text>
+                </View>
+                <Text style={[styles.rowMeta, uiPrefs.autoDownloadOnRepeatVisit ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
+                  {uiPrefs.autoDownloadOnRepeatVisit ? 'On' : 'Off'}
                 </Text>
               </TouchableOpacity>
 

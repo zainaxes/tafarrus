@@ -1,15 +1,13 @@
 /**
- * Minimal Docked Top Contextual Ayah Bar (`MinimalAyahTopBar.tsx`)
+ * Minimal Floating Anchored Ayah/Word Action Bar (`MinimalAyahTopBar.tsx`)
  *
- * Replaces overlapping floating Word/Ayah popovers with a calm `52px` docked bar:
- *   Left:  Al-Kahf · 18:1 (tabular-nums)
- *   Right: Recite | Meaning | Tafseer | Bookmark | Share | Copy | ×
- *
- * Clicking `Meaning` reveals a single-line docked Word Meaning Strip directly underneath
- * (`Arabic Word · Transliteration · Gloss`) — ZERO overlap over the Mushaf page below.
+ * Appears directly ABOVE the selected ayah/word when space allows, otherwise
+ * directly BELOW it. Renders via portal into `document.fullscreenElement || document.body`
+ * so it works identically in both normal reading mode AND distraction-free fullscreen
+ * across all 114 Surahs.
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Bookmark,
   BookOpen,
@@ -24,10 +22,22 @@ import type { AyahRecord, WordToken } from '../types';
 import { QURAN_MUSHAF_FONT, normalizeQuranMarks } from './quranTypography';
 import './quranReaderPolish.css';
 
+export interface AnchorRectLike {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+  width: number;
+  height: number;
+}
+
 interface MinimalAyahTopBarProps {
   ayah: AyahRecord | null;
   surahName: string;
   selectedWord: WordToken | null;
+  anchorEl?: HTMLElement | null;
+  anchorRect?: AnchorRectLike | null;
+  paperTheme?: 'ivory' | 'sepia' | 'dark';
   meaningOpen: boolean;
   tafseerOpen: boolean;
   isBookmarked: boolean;
@@ -43,10 +53,30 @@ interface MinimalAyahTopBarProps {
   onClose: () => void;
 }
 
+function measureRect(el?: HTMLElement | null, fallback?: AnchorRectLike | null): AnchorRectLike | null {
+  if (el && el.isConnected && typeof el.getBoundingClientRect === 'function') {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 || r.height > 0) {
+      return {
+        top: r.top,
+        bottom: r.bottom,
+        left: r.left,
+        right: r.right,
+        width: r.width,
+        height: r.height,
+      };
+    }
+  }
+  return fallback || null;
+}
+
 export const MinimalAyahTopBar: React.FC<MinimalAyahTopBarProps> = ({
   ayah,
   surahName,
   selectedWord,
+  anchorEl,
+  anchorRect,
+  paperTheme = 'dark',
   meaningOpen,
   tafseerOpen,
   isBookmarked,
@@ -61,6 +91,11 @@ export const MinimalAyahTopBar: React.FC<MinimalAyahTopBarProps> = ({
   onCopy,
   onClose,
 }) => {
+  const popRef = useRef<HTMLDivElement | null>(null);
+  const [pos, setPos] = useState<{ top: number; left: number; placement: 'above' | 'below' } | null>(null);
+  const [tick, setTick] = useState(0);
+
+  // Close on Escape
   useEffect(() => {
     if (!ayah) return;
     const onKey = (e: KeyboardEvent) => {
@@ -69,119 +104,195 @@ export const MinimalAyahTopBar: React.FC<MinimalAyahTopBarProps> = ({
         onClose();
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [ayah, onClose]);
 
-  if (!ayah) return null;
+  // Close on outside click
+  useEffect(() => {
+    if (!ayah) return;
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (popRef.current?.contains(target)) return;
+      if (target.closest('[data-mushaf-word-id], [data-mushaf-ayah="1"], [data-ayah-key]')) return;
+      onClose();
+    };
+    window.addEventListener('pointerdown', onDown, true);
+    return () => window.removeEventListener('pointerdown', onDown, true);
+  }, [ayah, onClose]);
 
-  return (
-    <div style={{ width: '100%', flexShrink: 0 }} data-testid="minimal-ayah-top-bar-wrap">
-      <div
-        role="toolbar"
-        aria-label={`Actions for ${surahName} ${ayah.surah}:${ayah.ayah}`}
-        data-testid="minimal-ayah-top-bar"
-        className="tayah-top-bar"
-      >
-        <div className="tayah-ref" dir="auto">
-          {surahName} · {ayah.surah}:{ayah.ayah}
-        </div>
+  // Re-measure on scroll/resize while visible
+  useEffect(() => {
+    if (!ayah) return;
+    const bump = () => setTick((t) => t + 1);
+    window.addEventListener('scroll', bump, true);
+    window.addEventListener('resize', bump);
+    return () => {
+      window.removeEventListener('scroll', bump, true);
+      window.removeEventListener('resize', bump);
+    };
+  }, [ayah]);
 
-        <div className="tayah-actions">
-          <button
-            type="button"
-            className="tayah-action-btn"
-            data-testid="ayah-bar-recite"
-            onClick={onRecite}
-          >
-            <Play size={13} aria-hidden="true" />
-            <span>Recite</span>
-          </button>
+  useLayoutEffect(() => {
+    if (!ayah) {
+      setPos(null);
+      return;
+    }
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+    const rect = measureRect(anchorEl, anchorRect);
+    const popEl = popRef.current;
+    const popW = popEl?.offsetWidth || Math.min(310, vw - 16);
+    const popH = popEl?.offsetHeight || (meaningOpen ? 76 : 36);
+    const gap = 8;
+    const pad = 8;
 
-          <button
-            type="button"
-            className="tayah-action-btn"
-            data-testid="ayah-bar-meaning"
-            data-active={meaningOpen ? 'true' : 'false'}
-            aria-pressed={meaningOpen}
-            onClick={onToggleMeaning}
-          >
-            <BookOpen size={13} aria-hidden="true" />
-            <span>Meaning</span>
-          </button>
+    if (!rect) {
+      setPos({
+        top: Math.max(pad, Math.round(vh * 0.22)),
+        left: Math.max(pad, Math.round((vw - popW) / 2)),
+        placement: 'below',
+      });
+      return;
+    }
 
-          <button
-            type="button"
-            className="tayah-action-btn"
-            data-testid="ayah-bar-tafseer"
-            data-active={tafseerOpen ? 'true' : 'false'}
-            aria-pressed={tafseerOpen}
-            onClick={onToggleTafseer}
-          >
-            <PanelRight size={13} aria-hidden="true" />
-            <span>Tafseer</span>
-          </button>
+    const spaceAbove = rect.top - pad;
+    const spaceBelow = vh - rect.bottom - pad;
+    const placeAbove = spaceAbove >= popH + gap || spaceAbove >= spaceBelow;
 
-          <button
-            type="button"
-            className="tayah-action-btn"
-            data-testid="ayah-bar-bookmark"
-            data-active={isBookmarked ? 'true' : 'false'}
-            aria-pressed={isBookmarked}
-            onClick={onBookmark}
-          >
-            <Bookmark size={13} aria-hidden="true" fill={isBookmarked ? 'currentColor' : 'none'} />
-            <span>{isBookmarked ? 'Saved' : 'Bookmark'}</span>
-          </button>
+    let top = placeAbove ? rect.top - popH - gap : rect.bottom + gap;
+    top = Math.max(pad, Math.min(vh - popH - pad, Math.round(top)));
 
-          <button
-            type="button"
-            className="tayah-action-btn"
-            data-testid="ayah-bar-share"
-            onClick={onShare}
-          >
-            <Share2 size={13} aria-hidden="true" />
-            <span>Share</span>
-          </button>
+    const centerX = rect.left + rect.width / 2;
+    let left = Math.round(centerX - popW / 2);
+    left = Math.max(pad, Math.min(vw - popW - pad, left));
 
-          <button
-            type="button"
-            className="tayah-action-btn"
-            data-testid="ayah-bar-copy"
-            onClick={onCopy}
-          >
-            {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-            <span>{copied ? 'Copied' : 'Copy'}</span>
-          </button>
+    setPos({ top, left, placement: placeAbove ? 'above' : 'below' });
+  }, [ayah, anchorEl, anchorRect, meaningOpen, tick]);
 
-          <button
-            type="button"
-            className="tayah-action-btn"
-            data-testid="ayah-bar-close"
-            aria-label="Close ayah bar"
-            onClick={onClose}
-            style={{ padding: '0 7px' }}
-          >
-            <X size={14} aria-hidden="true" />
-          </button>
-        </div>
+  if (!ayah || typeof document === 'undefined') return null;
+
+  const portalTarget = (document.fullscreenElement as HTMLElement | null) || document.body;
+
+  const node = (
+    <div
+      ref={popRef}
+      role="toolbar"
+      aria-label={`Actions for ${surahName} ${ayah.surah}:${ayah.ayah}`}
+      data-testid="minimal-ayah-top-bar"
+      data-paper-theme={paperTheme}
+      data-placement={pos?.placement || 'above'}
+      className="tayah-popover"
+      onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      style={{
+        position: 'fixed',
+        top: pos?.top ?? -9999,
+        left: pos?.left ?? -9999,
+        visibility: pos ? 'visible' : 'hidden',
+        zIndex: 10020,
+      }}
+    >
+      <div className="tayah-popover-row">
+        <button
+          type="button"
+          className="tayah-mini-btn"
+          data-testid="ayah-bar-recite"
+          onClick={onRecite}
+          title="Recite"
+        >
+          <Play size={11} aria-hidden="true" />
+          <span>Recite</span>
+        </button>
+
+        <button
+          type="button"
+          className="tayah-mini-btn"
+          data-testid="ayah-bar-meaning"
+          data-active={meaningOpen ? 'true' : 'false'}
+          aria-pressed={meaningOpen}
+          onClick={onToggleMeaning}
+          title="Meaning"
+        >
+          <BookOpen size={11} aria-hidden="true" />
+          <span>Meaning</span>
+        </button>
+
+        <button
+          type="button"
+          className="tayah-mini-btn"
+          data-testid="ayah-bar-tafseer"
+          data-active={tafseerOpen ? 'true' : 'false'}
+          aria-pressed={tafseerOpen}
+          onClick={onToggleTafseer}
+          title="Tafseer"
+        >
+          <PanelRight size={11} aria-hidden="true" />
+          <span>Tafseer</span>
+        </button>
+
+        <button
+          type="button"
+          className="tayah-mini-btn"
+          data-testid="ayah-bar-bookmark"
+          data-active={isBookmarked ? 'true' : 'false'}
+          aria-pressed={isBookmarked}
+          onClick={onBookmark}
+          title={isBookmarked ? 'Saved' : 'Bookmark'}
+          aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark ayah'}
+        >
+          <Bookmark size={11} aria-hidden="true" fill={isBookmarked ? 'currentColor' : 'none'} />
+        </button>
+
+        <button
+          type="button"
+          className="tayah-mini-btn"
+          data-testid="ayah-bar-share"
+          onClick={onShare}
+          title="Share"
+          aria-label="Share ayah"
+        >
+          <Share2 size={11} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          className="tayah-mini-btn"
+          data-testid="ayah-bar-copy"
+          onClick={onCopy}
+          title={copied ? 'Copied' : 'Copy'}
+          aria-label={copied ? 'Copied' : 'Copy ayah'}
+        >
+          {copied ? <Check size={11} aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
+        </button>
+
+        <button
+          type="button"
+          className="tayah-mini-btn"
+          data-testid="ayah-bar-close"
+          aria-label="Close"
+          title="Close"
+          onClick={onClose}
+        >
+          <X size={12} aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Sleek Single-Line Docked Word Meaning Strip (Zero overlap over Mushaf text) */}
       {meaningOpen ? (
-        <div className="tayah-meaning-strip" data-testid="ayah-word-meaning-strip">
+        <div className="tayah-popover-meaning" data-testid="ayah-word-meaning-strip">
           {selectedWord ? (
             <>
               <span
                 dir="rtl"
                 lang="ar"
-                style={{ fontFamily: QURAN_MUSHAF_FONT, fontSize: 22, lineHeight: 1.5 }}
+                style={{ fontFamily: QURAN_MUSHAF_FONT, fontSize: 17, lineHeight: 1.45 }}
               >
                 {normalizeQuranMarks(selectedWord.text_uthmani)}
               </span>
               {selectedWord.transliteration ? (
-                <span style={{ color: '#8E9696', fontStyle: 'italic' }}>
-                  · {selectedWord.transliteration}
+                <span style={{ opacity: 0.65, fontStyle: 'italic' }}>
+                  {selectedWord.transliteration}
                 </span>
               ) : null}
               <span
@@ -189,19 +300,30 @@ export const MinimalAyahTopBar: React.FC<MinimalAyahTopBarProps> = ({
                 lang={language === 'ur' ? 'ur' : undefined}
                 style={{
                   fontWeight: 500,
-                  lineHeight: language === 'ur' ? 2.2 : 1.4,
+                  lineHeight: language === 'ur' ? 2.0 : 1.35,
                 }}
               >
-                · {wordGloss || selectedWord.meaning_en || selectedWord.meaning_ur || 'Tap word for gloss'}
+                {wordGloss || selectedWord.meaning_en || selectedWord.meaning_ur || 'Tap a word for meaning'}
               </span>
             </>
           ) : (
-            <span style={{ color: '#8E9696' }}>
-              {wordGloss || 'Tap any word in the ayah to inspect its gloss'}
+            <span style={{ opacity: 0.8 }} dir="auto">
+              {wordGloss || 'Tap any word to see its meaning'}
             </span>
           )}
         </div>
       ) : null}
     </div>
   );
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const ReactDOM = require('react-dom');
+    if (typeof ReactDOM?.createPortal === 'function') {
+      return ReactDOM.createPortal(node, portalTarget);
+    }
+  } catch {
+    // fallback inline
+  }
+  return node;
 };

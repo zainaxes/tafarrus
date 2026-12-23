@@ -18,7 +18,7 @@
  */
 
 import React from 'react';
-import type { AyahRecord } from '../types';
+import type { AyahRecord, WordToken } from '../types';
 import { BISMILLAH_UTHMANI } from '../realCorpusService';
 import { QURAN_MUSHAF_FONT, UI_CHROME_FONT, normalizeQuranMarks } from './quranTypography';
 import './quranReaderPolish.css';
@@ -171,7 +171,8 @@ export interface MushafPageViewProps {
   selectedAyahNum: number | null;
   activeWordId?: string;
   recitingAyahNum: number | null;
-  onSelectAyah: (ayah: AyahRecord) => void;
+  onSelectAyah: (ayah: AyahRecord, anchorEl?: HTMLElement | null) => void;
+  onSelectWord?: (ev: React.MouseEvent | React.KeyboardEvent, ayah: AyahRecord, word: WordToken) => void;
   contentRef?: React.Ref<HTMLDivElement>;
   touchHandlers?: React.HTMLAttributes<HTMLDivElement>;
   loading?: boolean;
@@ -197,6 +198,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
   recitingAyahNum,
   activeWordId,
   onSelectAyah,
+  onSelectWord,
   contentRef,
   touchHandlers,
   loading = false,
@@ -285,7 +287,7 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
         </div>
       </div>
 
-      {/* Double Ornamental Rectangular Frame */}
+      {/* Double Ornamental Rectangular Frame — flattened into clean open editorial sheet */}
       <div
         ref={contentRef}
         {...touchHandlers}
@@ -296,21 +298,15 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
           minHeight: naturalHeight ? undefined : 0,
           width: '100%',
           boxSizing: 'border-box',
-          border: '2px solid var(--paper-border-primary)',
-          padding: 4,
+          border: 'none',
+          padding: 0,
           backgroundColor: 'var(--paper-bg)',
           display: 'flex',
           flexDirection: 'column',
           overflow: naturalHeight ? 'visible' : 'hidden',
         }}
       >
-        {/* Subtle Corner Geometry Squares */}
-        <span aria-hidden="true" style={cornerSquareStyle('top', 'left')} />
-        <span aria-hidden="true" style={cornerSquareStyle('top', 'right')} />
-        <span aria-hidden="true" style={cornerSquareStyle('bottom', 'left')} />
-        <span aria-hidden="true" style={cornerSquareStyle('bottom', 'right')} />
-
-        {/* Inner 1px Border & Safe Reading Field (+8px horizontal padding so Ruku ع never touches border) */}
+        {/* Inner Safe Reading Field */}
         <div
           className="tquran-scroll-lane"
           style={{
@@ -318,8 +314,8 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
             minHeight: naturalHeight ? undefined : 0,
             width: '100%',
             boxSizing: 'border-box',
-            border: '1px solid var(--paper-border-secondary)',
-            padding: 'clamp(12px, 2vw, 20px) clamp(20px, 3.2vw, 30px) clamp(18px, 2.6vw, 26px)',
+            border: 'none',
+            padding: 'clamp(10px, 2vw, 18px) clamp(12px, 2.8vw, 24px) clamp(20px, 3vw, 28px)',
             overflowY: naturalHeight ? 'visible' : 'auto',
             overflowX: 'hidden',
             display: 'flex',
@@ -359,13 +355,9 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                       gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
                       alignItems: 'center',
                       gap: 8,
-                      padding: '8px 14px',
-                      backgroundColor: 'var(--paper-surface)',
-                      borderTop: '2px solid var(--paper-border-primary)',
-                      borderBottom: '2px solid var(--paper-border-primary)',
-                      borderLeft: '1px solid var(--paper-border-secondary)',
-                      borderRight: '1px solid var(--paper-border-secondary)',
-                      boxShadow: 'inset 0 0 0 2px var(--paper-bg), inset 0 0 0 3px var(--paper-border-secondary)',
+                      padding: '10px 4px',
+                      backgroundColor: 'transparent',
+                      border: 'none',
                       fontFamily: INDOPAK_QURAN_FONT,
                       color: 'var(--paper-ink)',
                     }}
@@ -463,16 +455,53 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                   const isSelected = selectedAyahNum === seg.ayah.ayah;
                   const isReciting = recitingAyahNum === seg.ayah.ayah;
                   const highlighted = isSelected || isReciting;
-                  const words = isReciting && activeWordId && seg.ayah.words?.length ? seg.ayah.words : null;
+                  const interactiveWords = seg.ayah.words?.length ? seg.ayah.words : null;
+                  const useWordTap = Boolean(onSelectWord && interactiveWords);
+                  const words = isReciting && activeWordId && interactiveWords ? interactiveWords : null;
                   const lastWordStart = seg.text.lastIndexOf(' ') + 1;
-                  const renderWord = (word: NonNullable<typeof words>[number]) => (
-                    <span data-active-word={word.id === activeWordId || undefined}
-                      style={word.id === activeWordId ? {
-                        background: 'var(--paper-ink)', color: 'var(--paper-bg)', borderRadius: 3,
-                      } : undefined}>
+                  const renderWord = (word: NonNullable<typeof interactiveWords>[number]) => (
+                    <span
+                      role={useWordTap ? 'button' : undefined}
+                      tabIndex={useWordTap ? 0 : undefined}
+                      className={useWordTap ? 'tm-mushaf-word' : undefined}
+                      data-mushaf-word-id={word.id}
+                      data-active-word={word.id === activeWordId || undefined}
+                      onClick={
+                        onSelectWord
+                          ? (ev) => {
+                              ev.stopPropagation();
+                              onSelectWord(ev, seg.ayah, word);
+                            }
+                          : undefined
+                      }
+                      onKeyDown={
+                        onSelectWord
+                          ? (ev) => {
+                              if (ev.key === 'Enter' || ev.key === ' ') {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                                onSelectWord(ev, seg.ayah, word);
+                              }
+                            }
+                          : undefined
+                      }
+                      style={
+                        word.id === activeWordId
+                          ? {
+                              background: 'var(--paper-ink)',
+                              color: 'var(--paper-bg)',
+                              borderRadius: 3,
+                              cursor: useWordTap ? 'pointer' : undefined,
+                            }
+                          : useWordTap
+                          ? { cursor: 'pointer' }
+                          : undefined
+                      }
+                    >
                       {normalizeQuranMarks(word.waqf_before)}{normalizeQuranMarks(word.text_uthmani)}{normalizeQuranMarks(word.waqf_after)}
                     </span>
                   );
+                  const displayWords = useWordTap ? interactiveWords : words;
                   return (
                     <span
                       key={seg.key}
@@ -482,12 +511,12 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                       tabIndex={0}
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectAyah(seg.ayah);
+                        onSelectAyah(seg.ayah, e.currentTarget);
                       }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          onSelectAyah(seg.ayah);
+                          onSelectAyah(seg.ayah, e.currentTarget);
                         }
                       }}
                       style={{
@@ -508,11 +537,11 @@ export const MushafPageView: React.FC<MushafPageViewProps> = ({
                       {seg.showSajdahMark ? (
                         <span aria-hidden="true" style={marginMarkStyle}>۩ </span>
                       ) : null}
-                      {words ? words.slice(0, -1).map(word => (
+                      {displayWords ? displayWords.slice(0, -1).map(word => (
                         <React.Fragment key={word.id}>{renderWord(word)}{' '}</React.Fragment>
                       )) : normalizeQuranMarks(seg.text.slice(0, lastWordStart))}
                       <span style={{ whiteSpace: 'nowrap' }} data-mushaf-ending="">
-                        {words ? renderWord(words[words.length - 1]) : normalizeQuranMarks(seg.text.slice(lastWordStart))}
+                        {displayWords ? renderWord(displayWords[displayWords.length - 1]) : normalizeQuranMarks(seg.text.slice(lastWordStart))}
                         {seg.isFinalPart && (
                           <>
                             {'\u00A0'}

@@ -345,9 +345,9 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
         <article
           data-testid={`ahkam-card-${card.id}`}
           style={{
-            paddingBottom: 16,
-            marginBottom: 16,
-            borderBottom: '1px solid var(--paper-border-secondary)',
+            paddingBottom: 18,
+            marginBottom: 18,
+            borderBottom: 'none',
           }}
         >
           <h2
