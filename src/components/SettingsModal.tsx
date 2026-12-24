@@ -241,30 +241,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {subView !== 'main' ? (
             <TouchableOpacity
               onPress={() => setSubView('main')}
-              style={[styles.closeBtn, (isMobile || asPage) && styles.closeBtnMobile]}
-              hitSlop={8}
+              style={styles.iconActionBtn}
+              hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Back to Settings"
             >
-              <Ionicons name="arrow-back" size={18} color={LAWAIH_TOKENS.textPrimary} />
+              <Ionicons name="arrow-back" size={20} color={LAWAIH_TOKENS.textPrimary} />
             </TouchableOpacity>
           ) : asPage ? (
             <TouchableOpacity
               onPress={handleClose}
-              style={[styles.closeBtn, styles.closeBtnMobile]}
-              hitSlop={8}
+              style={styles.iconActionBtn}
+              hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Back"
             >
-              <Ionicons name="arrow-back" size={18} color={LAWAIH_TOKENS.textPrimary} />
+              <Ionicons name="arrow-back" size={20} color={LAWAIH_TOKENS.textPrimary} />
             </TouchableOpacity>
-          ) : (
-            <Image
-              source={LAWAIH_LOGO}
-              style={styles.logo}
-              resizeMode="contain"
-            />
-          )}
+          ) : null}
           <Text style={styles.title}>
             {subView === 'feed_preferences'
               ? 'Feed preferences'
@@ -278,8 +272,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {!asPage ? (
           <TouchableOpacity
             onPress={handleClose}
-            style={[styles.closeBtn, isMobile && styles.closeBtnMobile]}
-            hitSlop={8}
+            style={styles.iconActionBtn}
+            hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Close Settings"
           >
@@ -396,445 +390,334 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </TouchableOpacity>
               </View>
             ) : subView === 'reading_language' ? (
-              <View style={{ gap: 12 }}>
-                <Text style={{ color: ENCORE.textSecondary, fontSize: 13, lineHeight: 19 }}>
-                  Applies to Quran, Ahadith, Fiqh, Ibadah, Names, and Books in Tadabbur.
-                </Text>
-                <View style={styles.group}>
-                  {tadabburLanguages.map((item, idx) => {
-                    const active = item.code === tadabburLanguage;
-                    const isLast = idx === tadabburLanguages.length - 1;
-                    return (
-                      <TouchableOpacity
-                        key={item.code}
-                        testID={`settings-lang-option-${item.code}`}
-                        style={[
-                          styles.row,
-                          isLast ? styles.rowLast : null,
-                          active ? { backgroundColor: ENCORE.bgSurfaceHover } : null,
-                        ]}
-                        onPress={() => {
-                          selectTadabburLanguage(item.code);
-                          showToast(`Reading language set to ${item.englishName}`);
-                          setSubView('main');
-                        }}
-                      >
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.rowTitle, { fontWeight: active ? '600' : '500' }]}>
-                            {item.nativeName}
-                          </Text>
-                          <Text style={styles.updateSubText}>{item.englishName}</Text>
-                        </View>
-                        {active ? (
-                          <Ionicons name="checkmark-circle" size={18} color={ENCORE.accentPrimary} />
-                        ) : (
-                          <Ionicons name="chevron-forward" size={15} color={ENCORE.textSubdued} />
-                        )}
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-            ) : (
-              <>
-            <View style={styles.statsRow}>
-              <View style={styles.statBox}>
-                <Text style={styles.statVal}>{likedTracks.length}</Text>
-                <Text style={styles.statLabel}>Liked</Text>
-              </View>
-              <View style={styles.statBox}>
-                <Text style={styles.statVal}>{playlists.length}</Text>
-                <Text style={styles.statLabel}>Playlists</Text>
-              </View>
-              <View style={styles.statBox}>
-                <Text style={styles.statVal}>{downloads.length + offlineBooks.length}</Text>
-                <Text style={styles.statLabel}>Offline</Text>
-              </View>
-            </View>
-
-            <Text style={styles.sectionLabel}>Data &amp; Sync</Text>
-            <View style={styles.group}>
-              <TouchableOpacity style={styles.row} onPress={handleExport}>
-                <Ionicons name="download-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>Export Backup</Text>
-                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.row}
-                onPress={() => setRestoreModalOpen(true)}
-              >
-                <Ionicons name="cloud-upload-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>Import Backup</Text>
-                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="settings-offline-storage-row"
-                style={[styles.row, styles.rowLast]}
-                disabled={clearingOffline}
-                onPress={async () => {
-                  if (clearingOffline) return;
-                  setClearingOffline(true);
-                  try {
-                    const cleared = await offlineShield.clearOfflineMediaCache();
-                    setOfflineBytes(0);
-                    const msg = cleared > 0
-                      ? `Cleared ${formatBytesCompact(cleared)} of offline files`
-                      : 'Offline media cache is already clear';
-                    setStatusMsg({ text: msg, tone: 'success' });
-                    showToast(msg);
-                  } finally {
-                    setClearingOffline(false);
-                  }
-                }}
-              >
-                <Ionicons name="cloud-offline-outline" size={18} color={ENCORE.textSecondary} />
-                <View style={styles.updateTextCol}>
-                  <Text style={styles.rowTitle}>Offline Storage</Text>
-                  <Text style={styles.updateSubText}>
-                    Clears cached media only — saved bookmarks stay intact
-                  </Text>
-                </View>
-                <Text style={styles.rowMeta}>
-                  {clearingOffline ? 'Clearing…' : `${formatBytesCompact(offlineBytes)} · Clear`}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {statusMsg ? (
-              <Text
-                style={statusMsg.tone === 'error' ? styles.statusErrorText : styles.statusText}
-                accessibilityRole={statusMsg.tone === 'error' ? 'alert' : undefined}
-              >
-                {statusMsg.text}
-              </Text>
-            ) : null}
-
-            {Platform.OS === 'web' ? (
-              <VaultBackupModal
-                visible={restoreModalOpen}
-                onClose={() => setRestoreModalOpen(false)}
-                onToast={(msg) => {
-                  setStatusMsg({ text: msg, tone: 'success' });
-                  showToast(msg);
-                }}
-              />
-            ) : (
-              <RestoreBackupModal
-                visible={restoreModalOpen}
-                onClose={() => setRestoreModalOpen(false)}
-                onRestored={() => setStatusMsg({ text: 'Library restored.', tone: 'success' })}
-              />
-            )}
-
-            <Text style={styles.sectionLabel}>Appearance</Text>
-            <View style={styles.group}>
-              <TouchableOpacity
-                testID="settings-comfort-view-row"
-                accessibilityRole="switch"
-                accessibilityState={{ checked: comfortView }}
-                style={[styles.row, styles.rowLast]}
-                onPress={() => {
-                  const next = !comfortView;
-                  setComfortView(next);
-                  showToast(next ? 'Comfort View enabled' : 'Standard View restored');
-                }}
-              >
-                <Ionicons name="reader-outline" size={18} color={comfortView ? ENCORE.textPrimary : ENCORE.textSecondary} />
-                <View style={styles.updateTextCol}>
-                  <Text style={styles.rowTitle}>Comfort View</Text>
-                  <Text style={styles.updateSubText}>
-                    Larger Arabic &amp; Urdu type, spacious cards &amp; 56px targets
-                  </Text>
-                </View>
-                <Text style={[styles.rowMeta, comfortView ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
-                  {comfortView ? 'On' : 'Off'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <Text style={styles.sectionLabel}>Preferences</Text>
-            <View style={styles.group}>
-              <TouchableOpacity
-                testID="settings-home-recs-row"
-                accessibilityRole="switch"
-                accessibilityState={{ checked: uiPrefs.showHomeRecommendations }}
-                style={styles.row}
-                onPress={() => {
-                  const next = !uiPrefs.showHomeRecommendations;
-                  setShowHomeRecommendations(next);
-                  if (next && typeof window !== 'undefined') {
-                    try {
-                      window.sessionStorage?.removeItem('taffarus_home_hero_dismissed');
-                      window.sessionStorage?.removeItem('taffarus_home_resume_dismissed');
-                    } catch {
-                      // ignore
-                    }
-                  }
-                  showToast(next ? 'Home recommendations enabled' : 'Home recommendations hidden');
-                }}
-              >
-                <Ionicons name="sparkles-outline" size={18} color={uiPrefs.showHomeRecommendations ? ENCORE.textPrimary : ENCORE.textSecondary} />
-                <View style={styles.updateTextCol}>
-                  <Text style={styles.rowTitle}>Home recommendations</Text>
-                  <Text style={styles.updateSubText}>
-                    Top recommendation strip &amp; continue where you left off
-                  </Text>
-                </View>
-                <Text style={[styles.rowMeta, uiPrefs.showHomeRecommendations ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
-                  {uiPrefs.showHomeRecommendations ? 'On' : 'Off'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="settings-mini-player-return-row"
-                accessibilityRole="switch"
-                accessibilityState={{ checked: uiPrefs.showMiniPlayerOnReturn }}
-                style={styles.row}
-                onPress={() => {
-                  const next = !uiPrefs.showMiniPlayerOnReturn;
-                  setShowMiniPlayerOnReturn(next);
-                  showToast(next ? 'Mini-player will reopen on return' : 'Mini-player hidden on return');
-                }}
-              >
-                <Ionicons name="play-circle-outline" size={18} color={uiPrefs.showMiniPlayerOnReturn ? ENCORE.textPrimary : ENCORE.textSecondary} />
-                <View style={styles.updateTextCol}>
-                  <Text style={styles.rowTitle}>Resume mini-player</Text>
-                  <Text style={styles.updateSubText}>
-                    Show the floating audio bar automatically when you return
-                  </Text>
-                </View>
-                <Text style={[styles.rowMeta, uiPrefs.showMiniPlayerOnReturn ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
-                  {uiPrefs.showMiniPlayerOnReturn ? 'On' : 'Off'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="settings-auto-download-row"
-                accessibilityRole="switch"
-                accessibilityState={{ checked: uiPrefs.autoDownloadOnRepeatVisit }}
-                style={styles.row}
-                onPress={() => {
-                  const next = !uiPrefs.autoDownloadOnRepeatVisit;
-                  setAutoDownloadOnRepeatVisit(next);
-                  showToast(next ? 'Auto-download enabled' : 'Auto-download off');
-                }}
-              >
-                <Ionicons name="cloud-download-outline" size={18} color={uiPrefs.autoDownloadOnRepeatVisit ? ENCORE.textPrimary : ENCORE.textSecondary} />
-                <View style={styles.updateTextCol}>
-                  <Text style={styles.rowTitle}>Auto-download</Text>
-                  <Text style={styles.updateSubText}>
-                    Silently save repeat-visited surahs &amp; books offline
-                  </Text>
-                </View>
-                <Text style={[styles.rowMeta, uiPrefs.autoDownloadOnRepeatVisit ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
-                  {uiPrefs.autoDownloadOnRepeatVisit ? 'On' : 'Off'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="settings-auto-pause-adhan-row"
-                accessibilityRole="switch"
-                accessibilityState={{ checked: autoPauseAdhan }}
-                style={styles.row}
-                onPress={() => {
-                  const next = !autoPauseAdhan;
-                  adhanAudioGuard.setEnabled(next);
-                  setAutoPauseAdhan(next);
-                  showToast(next ? 'Auto-pause on Adhan enabled' : 'Auto-pause on Adhan off');
-                }}
-              >
-                <Ionicons name="volume-mute-outline" size={18} color={autoPauseAdhan ? ENCORE.textPrimary : ENCORE.textSecondary} />
-                <View style={styles.updateTextCol}>
-                  <Text style={styles.rowTitle}>Auto-pause on Adhan</Text>
-                  <Text style={styles.updateSubText}>
-                    Smooth 6s fade-out when local Adhan begins
-                  </Text>
-                </View>
-                <Text style={[styles.rowMeta, autoPauseAdhan ? { color: ENCORE.textPrimary, fontWeight: '700' } : null]}>
-                  {autoPauseAdhan ? 'On' : 'Off'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="settings-reading-language-row"
-                style={styles.row}
-                onPress={() => setSubView('reading_language')}
-              >
-                <Ionicons name="globe-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>Reading language</Text>
-                <Text style={styles.rowMeta}>{tadabburLanguageMeta.nativeName}</Text>
-                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                testID="settings-notifications-row"
-                style={styles.row}
-                onPress={() => setSubView('notifications')}
-              >
-                <Ionicons name="notifications-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>Notifications</Text>
-                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.row}
-                onPress={() => setSubView('feed_preferences')}
-              >
-                <Ionicons name="options-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>Feed preferences</Text>
-                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-              </TouchableOpacity>
-
-              {showDevTools ? (
-                <TouchableOpacity style={styles.row} onPress={handleRefreshCatalog}>
-                  <Ionicons name="sync-outline" size={18} color={ENCORE.textSecondary} />
-                  <Text style={styles.rowTitle}>
-                    {refreshing ? 'Syncing…' : 'Sync catalog'}
-                  </Text>
-                  <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-                </TouchableOpacity>
-              ) : null}
-
-              <TouchableOpacity
-                style={[styles.row, styles.rowLast]}
-                onPress={handleCheckUpdate}
-                disabled={isUpdateBusy}
-              >
-                <Ionicons name="arrow-up-circle-outline" size={18} color={ENCORE.textSecondary} />
-                <View style={styles.updateTextCol}>
-                  <Text style={styles.rowTitle}>App updates</Text>
-                  <Text
-                    style={[
-                      styles.updateSubText,
-                      updateSnap.status === 'error' && { color: ENCORE.stateDanger },
-                    ]}
-                  >
-                    {PLATFORM_LABELS[updateSnap.platform]} ·{' '}
-                    {applyingUpdate && updateSnap.status !== 'applying' && updateSnap.status !== 'downloading'
-                      ? 'Applying update…'
-                      : updateSnap.message}
-                  </Text>
-                  {showUpdateProgress ? (
-                    <View
-                      style={styles.progressTrack}
-                      accessibilityRole="progressbar"
-                      accessibilityValue={{ min: 0, max: 100, now: Math.round(effectiveProgressPct) }}
+              <View style={styles.list}>
+                {tadabburLanguages.map((item) => {
+                  const active = item.code === tadabburLanguage;
+                  return (
+                    <TouchableOpacity
+                      key={item.code}
+                      testID={`settings-lang-option-${item.code}`}
+                      style={styles.row}
+                      onPress={() => {
+                        selectTadabburLanguage(item.code);
+                        showToast(`Reading language set to ${item.englishName}`);
+                        setSubView('main');
+                      }}
                     >
-                      <View
-                        style={[
-                          styles.progressFill,
-                          { width: `${effectiveProgressPct}%` },
-                        ]}
+                      <Ionicons
+                        name="globe-outline"
+                        size={19}
+                        color={active ? ENCORE.textPrimary : ENCORE.textSecondary}
                       />
-                    </View>
-                  ) : null}
-                </View>
-                <Text style={styles.rowMeta}>
-                  {updateSnap.status === 'checking'
-                    ? 'Checking…'
-                    : showUpdateProgress
-                    ? `${Math.round(effectiveProgressPct)}%`
-                    : 'Check'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+                      <Text
+                        style={[
+                          styles.rowTitle,
+                          { fontWeight: active ? '600' : '400' },
+                        ]}
+                      >
+                        {item.nativeName}
+                      </Text>
+                      {active ? (
+                        <Ionicons name="checkmark" size={18} color={ENCORE.textPrimary} />
+                      ) : null}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ) : (
+              <View style={styles.list}>
+                <TouchableOpacity
+                  testID="settings-reading-language-row"
+                  style={styles.row}
+                  onPress={() => setSubView('reading_language')}
+                >
+                  <Ionicons name="globe-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>Reading language</Text>
+                  <Text style={styles.rowMeta}>{tadabburLanguageMeta.nativeName}</Text>
+                </TouchableOpacity>
 
-            {updateSnap.readyToApply || showDevTools ? (
-              <View style={styles.updateActionsRow}>
-                {updateSnap.readyToApply ? (
-                  <TouchableOpacity
-                    style={[styles.updatePrimaryBtn, isUpdateBusy && { opacity: 0.7 }]}
-                    onPress={handleApplyOrForceSync}
-                    disabled={isUpdateBusy}
-                  >
-                    <Ionicons name="refresh-circle-outline" size={16} color={ENCORE.accentOnPrimary} />
-                    <Text style={styles.updatePrimaryBtnText}>
-                      {isUpdateBusy
-                        ? `Applying… ${Math.round(effectiveProgressPct)}%`
-                        : updateSnap.status === 'native_available'
-                        ? `Install v${(updateSnap.latestVersion || '').replace(/^v/i, '')}`
-                        : 'Restart & apply update'}
+                <TouchableOpacity
+                  testID="settings-notifications-row"
+                  style={styles.row}
+                  onPress={() => setSubView('notifications')}
+                >
+                  <Ionicons name="notifications-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>Notifications</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.row}
+                  onPress={() => setSubView('feed_preferences')}
+                >
+                  <Ionicons name="options-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>Feed preferences</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  testID="settings-comfort-view-row"
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: comfortView }}
+                  style={styles.row}
+                  onPress={() => {
+                    const next = !comfortView;
+                    setComfortView(next);
+                    showToast(next ? 'Comfort View enabled' : 'Standard View restored');
+                  }}
+                >
+                  <Ionicons
+                    name="reader-outline"
+                    size={19}
+                    color={comfortView ? ENCORE.textPrimary : ENCORE.textSecondary}
+                  />
+                  <Text style={styles.rowTitle}>Comfort View</Text>
+                  <Text style={[styles.rowMeta, comfortView && styles.rowMetaActive]}>
+                    {comfortView ? 'On' : 'Off'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  testID="settings-home-recs-row"
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: uiPrefs.showHomeRecommendations }}
+                  style={styles.row}
+                  onPress={() => {
+                    const next = !uiPrefs.showHomeRecommendations;
+                    setShowHomeRecommendations(next);
+                    if (next && typeof window !== 'undefined') {
+                      try {
+                        window.sessionStorage?.removeItem('taffarus_home_hero_dismissed');
+                        window.sessionStorage?.removeItem('taffarus_home_resume_dismissed');
+                      } catch {
+                        // ignore
+                      }
+                    }
+                    showToast(next ? 'Home recommendations enabled' : 'Home recommendations hidden');
+                  }}
+                >
+                  <Ionicons
+                    name="sparkles-outline"
+                    size={19}
+                    color={uiPrefs.showHomeRecommendations ? ENCORE.textPrimary : ENCORE.textSecondary}
+                  />
+                  <Text style={styles.rowTitle}>Home recommendations</Text>
+                  <Text style={[styles.rowMeta, uiPrefs.showHomeRecommendations && styles.rowMetaActive]}>
+                    {uiPrefs.showHomeRecommendations ? 'On' : 'Off'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  testID="settings-mini-player-return-row"
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: uiPrefs.showMiniPlayerOnReturn }}
+                  style={styles.row}
+                  onPress={() => {
+                    const next = !uiPrefs.showMiniPlayerOnReturn;
+                    setShowMiniPlayerOnReturn(next);
+                    showToast(next ? 'Mini-player will reopen on return' : 'Mini-player hidden on return');
+                  }}
+                >
+                  <Ionicons
+                    name="play-circle-outline"
+                    size={19}
+                    color={uiPrefs.showMiniPlayerOnReturn ? ENCORE.textPrimary : ENCORE.textSecondary}
+                  />
+                  <Text style={styles.rowTitle}>Resume mini-player</Text>
+                  <Text style={[styles.rowMeta, uiPrefs.showMiniPlayerOnReturn && styles.rowMetaActive]}>
+                    {uiPrefs.showMiniPlayerOnReturn ? 'On' : 'Off'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  testID="settings-auto-download-row"
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: uiPrefs.autoDownloadOnRepeatVisit }}
+                  style={styles.row}
+                  onPress={() => {
+                    const next = !uiPrefs.autoDownloadOnRepeatVisit;
+                    setAutoDownloadOnRepeatVisit(next);
+                    showToast(next ? 'Auto-download enabled' : 'Auto-download off');
+                  }}
+                >
+                  <Ionicons
+                    name="cloud-download-outline"
+                    size={19}
+                    color={uiPrefs.autoDownloadOnRepeatVisit ? ENCORE.textPrimary : ENCORE.textSecondary}
+                  />
+                  <Text style={styles.rowTitle}>Auto-download</Text>
+                  <Text style={[styles.rowMeta, uiPrefs.autoDownloadOnRepeatVisit && styles.rowMetaActive]}>
+                    {uiPrefs.autoDownloadOnRepeatVisit ? 'On' : 'Off'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  testID="settings-auto-pause-adhan-row"
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: autoPauseAdhan }}
+                  style={styles.row}
+                  onPress={() => {
+                    const next = !autoPauseAdhan;
+                    adhanAudioGuard.setEnabled(next);
+                    setAutoPauseAdhan(next);
+                    showToast(next ? 'Auto-pause on Adhan enabled' : 'Auto-pause on Adhan off');
+                  }}
+                >
+                  <Ionicons
+                    name="volume-mute-outline"
+                    size={19}
+                    color={autoPauseAdhan ? ENCORE.textPrimary : ENCORE.textSecondary}
+                  />
+                  <Text style={styles.rowTitle}>Auto-pause on Adhan</Text>
+                  <Text style={[styles.rowMeta, autoPauseAdhan && styles.rowMetaActive]}>
+                    {autoPauseAdhan ? 'On' : 'Off'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.row} onPress={handleExport}>
+                  <Ionicons name="download-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>Export backup</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.row}
+                  onPress={() => setRestoreModalOpen(true)}
+                >
+                  <Ionicons name="cloud-upload-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>Import backup</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  testID="settings-offline-storage-row"
+                  style={styles.row}
+                  disabled={clearingOffline}
+                  onPress={async () => {
+                    if (clearingOffline) return;
+                    setClearingOffline(true);
+                    try {
+                      const cleared = await offlineShield.clearOfflineMediaCache();
+                      setOfflineBytes(0);
+                      const msg = cleared > 0
+                        ? `Cleared ${formatBytesCompact(cleared)} of offline files`
+                        : 'Offline media cache is already clear';
+                      setStatusMsg({ text: msg, tone: 'success' });
+                      showToast(msg);
+                    } finally {
+                      setClearingOffline(false);
+                    }
+                  }}
+                >
+                  <Ionicons name="cloud-offline-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>Offline storage</Text>
+                  {clearingOffline || offlineBytes > 0 ? (
+                    <Text style={styles.rowMeta}>
+                      {clearingOffline ? 'Clearing…' : formatBytesCompact(offlineBytes)}
+                    </Text>
+                  ) : null}
+                </TouchableOpacity>
+
+                {showDevTools ? (
+                  <TouchableOpacity style={styles.row} onPress={handleRefreshCatalog}>
+                    <Ionicons name="sync-outline" size={19} color={ENCORE.textSecondary} />
+                    <Text style={styles.rowTitle}>
+                      {refreshing ? 'Syncing…' : 'Sync catalog'}
                     </Text>
                   </TouchableOpacity>
+                ) : null}
+
+                <TouchableOpacity
+                  style={styles.row}
+                  onPress={updateSnap.readyToApply ? handleApplyOrForceSync : handleCheckUpdate}
+                  disabled={isUpdateBusy}
+                >
+                  <Ionicons name="arrow-up-circle-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>App updates</Text>
+                  {updateSnap.status === 'checking' || showUpdateProgress || updateSnap.readyToApply ? (
+                    <Text style={styles.rowMeta}>
+                      {updateSnap.status === 'checking'
+                        ? 'Checking…'
+                        : showUpdateProgress
+                        ? `${Math.round(effectiveProgressPct)}%`
+                        : 'Update'}
+                    </Text>
+                  ) : null}
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.row}
+                  onPress={() => {
+                    closeSettings();
+                    if (
+                      Platform.OS === 'web' &&
+                      typeof window !== 'undefined' &&
+                      window.location.hostname.toLowerCase() === 'taffarus.com'
+                    ) {
+                      window.location.href = 'https://creator.taffarus.com/dashboard';
+                    } else {
+                      onNavigate?.('/creators/dashboard');
+                    }
+                  }}
+                >
+                  <Ionicons name="mic-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>Taffarus for Creators</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.row}
+                  onPress={() => {
+                    closeSettings();
+                    openReportModal(null);
+                  }}
+                >
+                  <Ionicons name="flag-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>Report an issue</Text>
+                </TouchableOpacity>
+
+                {(
+                  [
+                    ...(!isAppRunningInstalled()
+                      ? [{ label: 'Download app', path: '/download', icon: 'laptop-outline' as const }]
+                      : []),
+                    { label: 'About', path: '/about', icon: 'information-circle-outline' as const },
+                    { label: 'Privacy', path: '/privacy', icon: 'shield-checkmark-outline' as const },
+                    { label: 'Terms', path: '/terms', icon: 'document-text-outline' as const },
+                    { label: 'Contact', path: '/contact', icon: 'mail-outline' as const },
+                  ] as const
+                ).map((item) => (
+                  <TouchableOpacity
+                    key={item.path}
+                    style={styles.row}
+                    onPress={() => navigateItem(item.path)}
+                  >
+                    <Ionicons name={item.icon} size={19} color={ENCORE.textSecondary} />
+                    <Text style={styles.rowTitle}>{item.label}</Text>
+                  </TouchableOpacity>
+                ))}
+
+                {statusMsg ? (
+                  <Text
+                    style={statusMsg.tone === 'error' ? styles.statusErrorText : styles.statusText}
+                    accessibilityRole={statusMsg.tone === 'error' ? 'alert' : undefined}
+                  >
+                    {statusMsg.text}
+                  </Text>
+                ) : null}
+
+                {Platform.OS === 'web' ? (
+                  <VaultBackupModal
+                    visible={restoreModalOpen}
+                    onClose={() => setRestoreModalOpen(false)}
+                    onToast={(msg) => {
+                      setStatusMsg({ text: msg, tone: 'success' });
+                      showToast(msg);
+                    }}
+                  />
                 ) : (
-                  <TouchableOpacity
-                    style={[
-                      styles.updateSecondaryBtn,
-                      isUpdateBusy && { opacity: 0.7 },
-                    ]}
-                    onPress={handleApplyOrForceSync}
-                    disabled={isUpdateBusy}
-                  >
-                    <Ionicons name="cloud-download-outline" size={15} color={ENCORE.textPrimary} />
-                    <Text style={styles.updateSecondaryBtnText}>
-                      {isUpdateBusy ? `Syncing… ${Math.round(effectiveProgressPct)}%` : 'Force sync latest build'}
-                    </Text>
-                  </TouchableOpacity>
+                  <RestoreBackupModal
+                    visible={restoreModalOpen}
+                    onClose={() => setRestoreModalOpen(false)}
+                    onRestored={() => setStatusMsg({ text: 'Library restored.', tone: 'success' })}
+                  />
                 )}
               </View>
-            ) : null}
-
-            <Text style={styles.sectionLabel}>More</Text>
-            <View style={styles.group}>
-              <TouchableOpacity
-                style={styles.row}
-                onPress={() => {
-                  closeSettings();
-                  if (
-                    Platform.OS === 'web' &&
-                    typeof window !== 'undefined' &&
-                    window.location.hostname.toLowerCase() === 'taffarus.com'
-                  ) {
-                    window.location.href = 'https://creator.taffarus.com/dashboard';
-                  } else {
-                    onNavigate?.('/creators/dashboard');
-                  }
-                }}
-              >
-                <Ionicons name="mic-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>Taffarus for Creators</Text>
-                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.row}
-                onPress={() => {
-                  closeSettings();
-                  openReportModal(null);
-                }}
-              >
-                <Ionicons name="flag-outline" size={18} color={ENCORE.textSecondary} />
-                <Text style={styles.rowTitle}>Report an issue</Text>
-                <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-              </TouchableOpacity>
-
-              {(
-                [
-                  ...(!isAppRunningInstalled()
-                    ? [{ label: 'Download native app', path: '/download', icon: 'laptop-outline' as const }]
-                    : []),
-                  { label: 'About', path: '/about', icon: 'information-circle-outline' as const },
-                  { label: 'Privacy', path: '/privacy', icon: 'shield-checkmark-outline' as const },
-                  { label: 'Terms & copyright', path: '/terms', icon: 'document-text-outline' as const },
-                  { label: 'Contact', path: '/contact', icon: 'mail-outline' as const },
-                ] as const
-              ).map((item, idx, arr) => (
-                <TouchableOpacity
-                  key={item.path}
-                  style={[styles.row, idx === arr.length - 1 && styles.rowLast]}
-                  onPress={() => navigateItem(item.path)}
-                >
-                  <Ionicons name={item.icon} size={18} color={ENCORE.textSecondary} />
-                  <Text style={styles.rowTitle}>{item.label}</Text>
-                  <Ionicons name="chevron-forward" size={16} color={ENCORE.textSubdued} />
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            <Text style={styles.footerText}>Taffarus · ZainAxes</Text>
-              </>
             )}
           </ScrollView>
     </View>
@@ -881,14 +764,13 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: ENCORE.bgBase,
-    borderRadius: 12,
-    maxWidth: 460,
+    borderRadius: 0,
+    maxWidth: 480,
     maxHeight: '88%',
     width: '100%',
     alignSelf: 'center',
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: ENCORE.borderSubtle,
+    borderWidth: 0,
   },
   cardMobile: {
     flex: 1,
@@ -903,28 +785,29 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     minHeight: '100%',
-    backgroundColor: ENCORE.bgCanvas,
+    backgroundColor: ENCORE.bgBase,
     alignItems: 'stretch',
   },
   cardPage: {
-    backgroundColor: ENCORE.bgCanvas,
+    backgroundColor: ENCORE.bgBase,
     flex: 1,
     width: '100%',
-    maxWidth: '100%',
-    alignSelf: 'stretch',
+    maxWidth: 640,
+    alignSelf: 'center',
     borderRadius: 0,
     borderWidth: 0,
   },
   headerRowPage: {
     backgroundColor: 'transparent',
     borderBottomWidth: 0,
-    paddingHorizontal: 32,
-    paddingVertical: 20,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 8,
     width: '100%',
   },
   scrollBodyPage: {
-    paddingHorizontal: 32,
-    paddingTop: 12,
+    paddingHorizontal: 20,
+    paddingTop: 8,
     paddingBottom: 112,
     width: '100%',
   },
@@ -933,139 +816,82 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 16,
-    backgroundColor: ENCORE.bgEditorial,
+    paddingVertical: 14,
+    backgroundColor: 'transparent',
     borderBottomWidth: 0,
     zIndex: Z_INDEX.STICKY_HEADER,
   },
   headerRowMobile: {
-    minHeight: 56,
+    minHeight: 52,
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    ...(Platform.OS === 'web'
-      ? ({ paddingTop: 'max(12px, env(safe-area-inset-top))' } as any)
-      : {}),
+    paddingVertical: 10,
   },
   scrollBody: {
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
+    paddingTop: 8,
+    paddingBottom: 32,
   },
   scrollBodyMobile: {
     paddingHorizontal: 16,
-    paddingBottom: 44,
+    paddingBottom: 56,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
   },
-  logo: {
-    width: 30,
-    height: 30,
+  iconActionBtn: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
   },
   title: {
     color: ENCORE.textPrimary,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '600',
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 9999,
-    backgroundColor: ENCORE.bgSurfaceHover,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  closeBtnMobile: {
-    width: 40,
-    height: 40,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    backgroundColor: 'transparent',
-    borderBottomWidth: 0,
-    borderRadius: 0,
-    paddingVertical: 18,
-    marginBottom: 16,
-  },
-  statBox: {
-    flex: 1,
-    alignItems: 'flex-start',
-  },
-  statVal: {
-    color: ENCORE.textPrimary,
-    fontSize: 22,
-    fontWeight: '600',
-    fontVariant: ['tabular-nums'],
-    ...TABULAR_NUMS_STYLE,
-  },
-  statLabel: {
-    color: ENCORE.textSecondary,
-    fontSize: 12,
-    marginTop: 2,
+    letterSpacing: -0.3,
   },
   sectionLabel: {
     color: ENCORE.textSubdued,
-    fontSize: 11.5,
-    fontWeight: '600',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    marginTop: 20,
-    marginBottom: 6,
-  },
-  group: {
-    backgroundColor: 'transparent',
-    borderRadius: 0,
-    overflow: 'visible',
+    fontSize: 12,
+    fontWeight: '500',
+    marginTop: 14,
     marginBottom: 8,
+  },
+  list: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingVertical: 15,
-    paddingHorizontal: 0,
-    borderBottomWidth: 0,
-  },
-  rowLast: {
+    gap: 16,
+    minHeight: 50,
+    paddingVertical: 13,
+    paddingHorizontal: 4,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
     borderBottomWidth: 0,
   },
   rowTitle: {
     flex: 1,
     color: ENCORE.textPrimary,
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '400',
+    letterSpacing: -0.1,
   },
   rowMeta: {
     color: ENCORE.textSecondary,
     fontSize: 13,
-    fontWeight: '500',
+    fontWeight: '400',
     ...TABULAR_NUMS_STYLE,
   },
-  updateTextCol: {
-    flex: 1,
-    gap: 2,
-  },
-  updateSubText: {
-    color: ENCORE.textSecondary,
-    fontSize: 12,
-  },
-  progressTrack: {
-    height: 4,
-    borderRadius: 9999,
-    backgroundColor: ENCORE.borderSubtle,
-    overflow: 'hidden',
-    marginTop: 4,
-  },
-  progressFill: {
-    height: 4,
-    borderRadius: 9999,
-    backgroundColor: ENCORE.accentPrimary,
-  },
-  updateActionsRow: {
-    marginTop: -4,
-    marginBottom: 12,
+  rowMetaActive: {
+    color: ENCORE.textPrimary,
+    fontWeight: '500',
   },
   updatePrimaryBtn: {
     flexDirection: 'row',

@@ -7,6 +7,8 @@
  * Preserves canonical Hadith numbers (`{book_slug}:{hadith_number}`) across all languages (`ar`, `en`, `ur`, `tr`, `bn`).
  */
 
+import { buildHadithPackCandidateUrls, resolveHadithApiUrl } from './hadithLocalization';
+
 export type HadithI18nLang = 'ar' | 'en' | 'ur' | 'tr' | 'bn' | 'ms';
 
 export interface HadithLanguageOption {
@@ -170,7 +172,7 @@ export async function fetchHadithEditions(
   fetchImpl: typeof fetch = defaultFetch
 ): Promise<{ ok: boolean; editions: HadithI18nEdition[] }> {
   const qs = lang ? `?lang=${encodeURIComponent(lang)}` : '';
-  const resp = await fetchImpl(`/api/tadabbur/hadith/editions${qs}`, {
+  const resp = await fetchImpl(resolveHadithApiUrl(`/api/tadabbur/hadith/editions${qs}`), {
     method: 'GET',
     headers: { Accept: 'application/json' },
     signal,
@@ -195,7 +197,9 @@ export async function fetchCanonicalHadithTranslation(
 ): Promise<CanonicalTranslationRecord | null> {
   const canonicalId = buildCanonicalPackId(bookSlug, hadithNumber);
   const resp = await fetchImpl(
-    `/api/tadabbur/hadith/canonical/${encodeURIComponent(canonicalId)}?lang=${encodeURIComponent(lang)}`,
+    resolveHadithApiUrl(
+      `/api/tadabbur/hadith/canonical/${encodeURIComponent(canonicalId)}?lang=${encodeURIComponent(lang)}`
+    ),
     {
       method: 'GET',
       headers: { Accept: 'application/json' },
@@ -224,45 +228,76 @@ export async function fetchHadithPackByNumber(
   const cached = packMemoryCache.get(cacheKey);
   if (cached) return cached;
 
-  const resp = await fetchImpl(
-    `/api/tadabbur/hadith/pack/${encodeURIComponent(lang)}/${encodeURIComponent(packBook)}`,
-    {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal,
-    }
-  );
-  if (resp.status === 404) {
-    return null;
-  }
-  const ct = resp.headers.get('content-type') || '';
-  if (!resp.ok || !ct.includes('application/json')) {
-    throw new Error(`Hadith pack fetch failed (${resp.status})`);
-  }
-  const data = (await resp.json()) as HadithPackResponse;
-  if ((data.book_slug && toPackBookSlug(data.book_slug) !== packBook) ||
-      (data.lang && data.lang !== lang)) throw new Error('Hadith edition mismatch');
-  const items = Array.isArray(data.hadiths)
-    ? data.hadiths
-    : Array.isArray(data.entries)
-      ? data.entries
-      : [];
-
-  const byNum = new Map<string, HadithPackItem>();
-  for (const item of items) {
-    if (item && item.hadith_number !== undefined && item.hadith_number !== null) {
-      const number = String(item.hadith_number).trim();
-      const canonical = buildCanonicalPackId(bookSlug, number);
-      if (item.canonical_id && item.canonical_id.replace(/^hadith:/, '') !== canonical) {
-        throw new Error('Hadith reference mismatch');
-      }
-      if (byNum.has(number.toLowerCase())) throw new Error('Ambiguous Hadith number');
-      const text = item.text_display ?? item.text;
-      if (text?.trim()) byNum.set(number.toLowerCase(), {
-        ...item, text, edition_id: data.edition_id || data.edition_slug,
+  const candidates = buildHadithPackCandidateUrls(lang, packBook);
+  for (const candidate of candidates) {
+    try {
+      const resp = await fetchImpl(candidate.url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal,
       });
+      if (!resp.ok) continue;
+      const ct = resp.headers.get('content-type') || '';
+      if (ct && !ct.includes('json') && !ct.includes('text/plain')) continue;
+
+      const data = (await resp.json()) as HadithPackResponse & {
+        hadiths?: Array<HadithPackItem & { hadithnumber?: string | number }>;
+      };
+
+      if (candidate.format === 'taffarus') {
+        if (
+          (data.book_slug && toPackBookSlug(data.book_slug) !== packBook) ||
+          (data.lang && data.lang !== lang)
+        ) {
+          continue;
+        }
+      }
+
+      const items = Array.isArray(data.hadiths)
+        ? data.hadiths
+        : Array.isArray(data.entries)
+          ? data.entries
+          : [];
+
+      const byNum = new Map<string, HadithPackItem>();
+      const editionId = data.edition_id || data.edition_slug || candidate.editionId;
+
+      for (const rawItem of items) {
+        if (!rawItem) continue;
+        const item = rawItem as HadithPackItem & { hadithnumber?: string | number };
+        const rawNum = item.hadith_number ?? item.hadithnumber;
+        if (rawNum === undefined || rawNum === null) continue;
+        const number = String(rawNum).trim();
+        if (!number) continue;
+
+        const canonical = buildCanonicalPackId(bookSlug, number);
+        if (item.canonical_id && item.canonical_id.replace(/^hadith:/, '') !== canonical) {
+          continue;
+        }
+
+        const key = number.toLowerCase();
+        if (byNum.has(key)) continue;
+
+        const text = String(item.text_display ?? item.text ?? '').trim();
+        if (!text) continue;
+
+        byNum.set(key, {
+          ...item,
+          hadith_number: number,
+          text,
+          edition_id: editionId,
+        });
+      }
+
+      if (byNum.size > 0) {
+        packMemoryCache.set(cacheKey, byNum);
+        return byNum;
+      }
+    } catch {
+      if (signal?.aborted) return null;
+      // Try next candidate cleanly
     }
   }
-  if (byNum.size) packMemoryCache.set(cacheKey, byNum);
-  return byNum;
+
+  return null;
 }

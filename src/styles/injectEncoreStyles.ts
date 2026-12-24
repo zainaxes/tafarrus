@@ -315,6 +315,20 @@ ${renderPaletteVars('light')}
       background: var(--taffarus-scrollbar);
       border-radius: 9999px;
     }
+    button,
+    a,
+    [role="button"],
+    .encore-card,
+    .encore-track-row,
+    .taffarus-chip,
+    .taffarus-nav-icon-btn,
+    .taffarus-hover-card,
+    .taffarus-resume-card,
+    .taffarus-surah-card,
+    .taffarus-module-card {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
     .encore-card {
       position: relative;
       transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1);
@@ -322,12 +336,14 @@ ${renderPaletteVars('light')}
     .encore-card-fab:not(.is-playing),
     .taffarus-hover-fab:not(.is-playing) {
       opacity: 0;
+      pointer-events: none;
       transform: translateY(8px);
       transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .encore-card-fab.is-playing,
     .taffarus-hover-fab.is-playing {
       opacity: 1;
+      pointer-events: auto;
       transform: translateY(0);
     }
     .taffarus-player-icon-btn {
@@ -356,6 +372,14 @@ ${renderPaletteVars('light')}
       .encore-card:hover,
       .taffarus-hover-card:not([data-tone-surface]):hover {
         background-color: var(--taffarus-bg-elevated) !important;
+      }
+      .encore-card:hover .encore-card-fab,
+      .encore-card:focus-within .encore-card-fab,
+      .taffarus-hover-card:hover .taffarus-hover-fab,
+      .taffarus-hover-card:focus-within .taffarus-hover-fab {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
       }
       .encore-card:hover .encore-play-fab,
       .encore-card:hover .encore-card-fab,
@@ -572,10 +596,15 @@ ${renderPaletteVars('light')}
       }
     }
     .taffarus-nav-icon-btn {
-      transition: transform 160ms cubic-bezier(0.32, 0.72, 0, 1), opacity 160ms ease, color 160ms ease;
+      transition: opacity 140ms ease, color 140ms ease;
     }
-    .taffarus-nav-icon-btn:active {
-      transform: scale(0.88);
+    .taffarus-nav-icon-btn > svg,
+    .taffarus-nav-icon-btn > span {
+      transition: transform 140ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .taffarus-nav-icon-btn:active > svg,
+    .taffarus-nav-icon-btn:active > span {
+      transform: scale(0.9);
     }
     .taffarus-mobile-bottom-nav {
       background: linear-gradient(

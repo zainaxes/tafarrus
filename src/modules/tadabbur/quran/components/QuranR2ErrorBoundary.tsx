@@ -117,7 +117,7 @@ export class QuranR2ErrorBoundary extends React.Component<
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '24px 16px',
+          padding: '24px 20px',
           boxSizing: 'border-box',
           fontFamily: 'var(--lawaih-font-ui, system-ui, -apple-system, sans-serif)',
         }}
@@ -125,40 +125,25 @@ export class QuranR2ErrorBoundary extends React.Component<
         <div
           style={{
             width: '100%',
-            maxWidth: 420,
-            backgroundColor: LAWAIH_TOKENS.bgElevated,
-            border: `1px solid ${LAWAIH_TOKENS.bgSurface}`,
-            borderRadius: 16,
-            padding: '24px 20px',
+            maxWidth: 320,
             display: 'flex',
             flexDirection: 'column',
-            gap: 16,
-            boxSizing: 'border-box',
+            alignItems: 'center',
+            textAlign: 'center',
+            gap: 20,
           }}
         >
-          <h2
-            style={{
-              margin: 0,
-              fontSize: 18,
-              lineHeight: 1.35,
-              fontWeight: 600,
-              color: LAWAIH_TOKENS.textPrimary,
-            }}
-          >
-            Quran offline pack needs refresh
-          </h2>
-
           <p
             style={{
               margin: 0,
-              fontSize: 14,
-              lineHeight: 1.6,
-              color: LAWAIH_TOKENS.textSecondary,
+              fontSize: 15,
+              lineHeight: 1.5,
+              fontWeight: 500,
+              color: LAWAIH_TOKENS.textPrimary,
+              letterSpacing: '-0.01em',
             }}
           >
-            A cached Surah file could not be read. Resetting the Quran pack cache
-            fetches fresh data while keeping your saved Ayahs, bookmarks, and reading
-            progress.
+            Unable to open this page.
           </p>
 
           <button
@@ -169,20 +154,18 @@ export class QuranR2ErrorBoundary extends React.Component<
               void this.handleResetCacheAndReload();
             }}
             style={{
-              width: '100%',
-              minHeight: 46,
-              padding: '10px 16px',
-              borderRadius: 12,
-              border: `1px solid ${LAWAIH_TOKENS.accentPrimary}`,
-              backgroundColor: LAWAIH_TOKENS.accentPrimary,
-              color: LAWAIH_TOKENS.accentOnPrimary,
-              fontSize: 14,
-              fontWeight: 600,
+              minHeight: 40,
+              padding: '0 20px',
+              borderRadius: 6,
+              border: 'none',
+              backgroundColor: LAWAIH_TOKENS.textPrimary,
+              color: LAWAIH_TOKENS.bgBase,
+              fontSize: 13,
+              fontWeight: 500,
               cursor: this.state.isResetting ? 'wait' : 'pointer',
-              boxSizing: 'border-box',
             }}
           >
-            Reset Quran pack cache and reload
+            {this.state.isResetting ? 'Reloading…' : 'Reload'}
           </button>
         </div>
       </div>

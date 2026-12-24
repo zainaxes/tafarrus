@@ -66,33 +66,22 @@ export class ErrorBoundary extends React.Component<
 
     return (
       <View style={styles.root}>
-        <View style={styles.card}>
-          <View style={{ marginBottom: 16 }}>
-            <LawaihMarkSvg size={48} />
-          </View>
-          <Text style={styles.title}>Something interrupted playback</Text>
-          <Text style={styles.body}>
-            Taffarus encountered an unexpected error. Your saved playlists and offline library remain safe.
-          </Text>
-          {this.state.errorMessage ? (
-            <Text style={styles.detail} numberOfLines={3}>
-              {this.state.errorMessage}
-            </Text>
-          ) : null}
+        <View style={styles.content}>
+          <Text style={styles.title}>Something went wrong.</Text>
           <View style={styles.actions}>
             <TouchableOpacity
               accessibilityRole="button"
               style={styles.primaryBtn}
               onPress={this.handleReload}
             >
-              <Text style={styles.primaryBtnText}>Reload Taffarus</Text>
+              <Text style={styles.primaryBtnText}>Reload</Text>
             </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"
               style={styles.secondaryBtn}
               onPress={this.handleResetCache}
             >
-              <Text style={styles.secondaryBtnText}>Reset cache</Text>
+              <Text style={styles.secondaryBtnText}>Reset</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -104,61 +93,50 @@ export class ErrorBoundary extends React.Component<
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: ENCORE.bgBlack,
+    backgroundColor: ENCORE.bgBase,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
+    paddingHorizontal: 24,
+    paddingVertical: 32,
   },
-  card: {
+  content: {
     width: '100%',
-    maxWidth: 420,
-    backgroundColor: ENCORE.bgCardSolid,
-    borderRadius: 8,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: ENCORE.borderSubtle,
+    maxWidth: 320,
+    alignItems: 'center',
   },
   title: {
     color: ENCORE.textPrimary,
-    fontSize: 20,
-    fontWeight: '600',
-  },
-  body: {
-    color: ENCORE.textSecondary,
-    fontSize: 14,
-    lineHeight: 20,
-    marginTop: 12,
-  },
-  detail: {
-    color: ENCORE.textSubdued,
-    fontSize: 12,
-    marginTop: 12,
+    fontSize: 16,
+    fontWeight: '500',
+    letterSpacing: -0.2,
+    textAlign: 'center',
   },
   actions: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+    marginTop: 22,
   },
   primaryBtn: {
-    backgroundColor: ENCORE.accentPrimary,
-    borderRadius: 9999,
+    backgroundColor: ENCORE.textPrimary,
+    borderRadius: 6,
     paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingVertical: 10,
   },
   primaryBtnText: {
-    color: ENCORE.accentOnPrimary,
+    color: ENCORE.bgBase,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   secondaryBtn: {
-    backgroundColor: ENCORE.bgChip,
-    borderRadius: 9999,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 8,
+    paddingVertical: 10,
   },
   secondaryBtnText: {
-    color: ENCORE.textPrimary,
+    color: ENCORE.textSecondary,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

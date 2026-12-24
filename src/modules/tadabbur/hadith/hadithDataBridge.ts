@@ -21,6 +21,7 @@ import {
   type HadithI18nLang,
   type HadithPackItem,
 } from './hadithI18nService';
+import { resolveHadithApiUrl } from './hadithLocalization';
 import type {
   HadithBookChaptersResponse,
   HadithChapter,
@@ -145,7 +146,7 @@ export async function loadClassicalHadithBook(
   // 1. Try live Cloudflare Worker endpoint first
   try {
     const resp = await fetch(
-      `/api/tadabbur/hadith/book/${encodeURIComponent(def.slug)}/chapters`,
+      resolveHadithApiUrl(`/api/tadabbur/hadith/book/${encodeURIComponent(def.slug)}/chapters`),
       { headers: { Accept: 'application/json' } }
     );
     const ct = resp.headers.get('content-type') || '';
@@ -210,7 +211,9 @@ async function fetchChapterRows(slug: string, id: string): Promise<HadithEntry[]
   let pages = 1;
   for (let page = 1; page <= pages; page++) {
     const response = await fetch(
-      `/api/tadabbur/hadith/book/${encodeURIComponent(slug)}/chapter/${encodeURIComponent(id)}?page=${page}&limit=100`,
+      resolveHadithApiUrl(
+        `/api/tadabbur/hadith/book/${encodeURIComponent(slug)}/chapter/${encodeURIComponent(id)}?page=${page}&limit=100`
+      ),
       { headers: { Accept: 'application/json' } }
     );
     if (!response.ok) throw new Error('Could not load the chapter.');
@@ -357,7 +360,9 @@ export async function resolveHadithAnchorTarget(
     return { bookSlug: def.slug, chapterId: UNASSIGNED, hadithNumber: cleanNum };
   }
   const id = def.slug + ':' + cleanNum;
-  const response = await fetch('/api/tadabbur/hadith/entry/' + encodeURIComponent(id));
+  const response = await fetch(
+    resolveHadithApiUrl('/api/tadabbur/hadith/entry/' + encodeURIComponent(id))
+  );
   if (response.ok) {
     const { entry } = await response.json();
     if (entry?.book_slug === def.slug && entry.hadith_number === cleanNum &&
@@ -424,9 +429,12 @@ export async function searchClassicalHadith(args: {
     await Promise.all(
       targetBooks.map(async (b) => {
         try {
-          const resp = await fetch(`/api/tadabbur/hadith/entry/${encodeURIComponent(`${b.slug}:${pureNum}`)}`, {
-            headers: { Accept: 'application/json' },
-          });
+          const resp = await fetch(
+            resolveHadithApiUrl(`/api/tadabbur/hadith/entry/${encodeURIComponent(`${b.slug}:${pureNum}`)}`),
+            {
+              headers: { Accept: 'application/json' },
+            }
+          );
           if (!resp.ok) return;
           const data = (await resp.json()) as { ok?: boolean; entry?: HadithEntry };
           if (data?.ok && data.entry?.id) {
@@ -445,7 +453,7 @@ export async function searchClassicalHadith(args: {
     if (args.scope === 'active_book') {
       body.book_slug = def.slug;
     }
-    const resp = await fetch('/api/tadabbur/hadith/search', {
+    const resp = await fetch(resolveHadithApiUrl('/api/tadabbur/hadith/search'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body),

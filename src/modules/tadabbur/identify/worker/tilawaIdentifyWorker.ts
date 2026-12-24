@@ -192,7 +192,14 @@ function createSafeTilawaStorage(cacheName: string): TilawaModelStorage {
 }
 
 async function ensureTilawaReady(
-  config: Extract<IdentifyWorkerInMessage, { type: 'INIT_AND_START' }>['config']
+  config: {
+    assetBaseUrl?: string;
+    wasmPaths?: string;
+    tier: 'auto' | 'lite' | 'full';
+    models: 'v3';
+    cacheName: string;
+  },
+  silent = false
 ): Promise<{ tilawa: Tilawa; fromCache: boolean }> {
   const assetKey = `${config.models}|${config.tier}|${config.assetBaseUrl ?? 'default'}|${config.wasmPaths ?? 'default'}|${config.cacheName}`;
 
@@ -220,11 +227,11 @@ async function ensureTilawaReady(
   const storage = createSafeTilawaStorage(config.cacheName || 'tilawa-models');
   // Let ORT load the bundled runtime directly. A range probe bypasses the
   // offline service worker and used to redirect cached readers to a CDN.
-  const loadModel = (tier: typeof config.tier) => createTilawa({
+  const loadModel = (tier: typeof config.tier, customWasmPaths?: string) => createTilawa({
     models: config.models,
     tier,
     ...(config.assetBaseUrl ? { assetBase: config.assetBaseUrl } : {}),
-    ...(config.wasmPaths ? { wasmPaths: config.wasmPaths } : {}),
+    ...(customWasmPaths ? { wasmPaths: customWasmPaths } : {}),
     storage,
     providers: ['wasm'],
     threads: 1,
@@ -234,6 +241,7 @@ async function ensureTilawaReady(
       if (!p.fromCache && p.stage === 'model') {
         modelWasCached = false;
       }
+      if (silent) return;
       const combined = Math.max(maxFraction, combineLoadProgress(p.stage, p.fraction));
       maxFraction = combined;
       post({
@@ -250,17 +258,21 @@ async function ensureTilawaReady(
   let instance: Tilawa;
   try {
     try {
-      instance = await loadModel(config.tier);
-    } catch (error) {
-      // A failed Full transfer should still allow a cached Lite model to
-      // start. Only retry network failures, never an explicit cancellation.
-      const message = error instanceof Error ? error.message : String(error);
-      if (controller.signal.aborted || config.tier !== 'auto' ||
-          !/failed to fetch|networkerror|network request failed|load failed/i.test(message)) {
-        throw error;
+      instance = await loadModel(config.tier, config.wasmPaths);
+    } catch (firstError) {
+      if (controller.signal.aborted) throw firstError;
+      // Fallback 1: retry with 'lite' tier (handles OOM, tight mobile WebView memory, or full transfer errors)
+      try {
+        maxFraction = 0;
+        instance = await loadModel('lite', config.wasmPaths);
+      } catch (secondError) {
+        if (controller.signal.aborted) throw secondError;
+        // Fallback 2: if local /tadabbur-workers/ort/ failed (e.g. subpath/WebView origin),
+        // retry letting @tilawa/core load ORT WASM from its assetBase CDN
+        if (!config.wasmPaths) throw secondError;
+        maxFraction = 0;
+        instance = await loadModel('lite', undefined);
       }
-      maxFraction = 0;
-      instance = await loadModel('lite');
     }
   } finally {
     if (initAbortController === controller) initAbortController = null;
@@ -278,6 +290,16 @@ async function handleMessage(msg: IdentifyWorkerInMessage): Promise<void> {
     await teardownActiveSession(false);
     activeSessionId = null;
     latestCandidates = [];
+    return;
+  }
+
+  if (msg.type === 'PREWARM') {
+    try {
+      const { fromCache } = await ensureTilawaReady(msg.config, true);
+      post({ type: 'PREWARM_DONE', ok: true, fromCache });
+    } catch {
+      post({ type: 'PREWARM_DONE', ok: false, fromCache: false });
+    }
     return;
   }
 

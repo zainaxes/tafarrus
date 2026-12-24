@@ -3,6 +3,13 @@ import { Track } from '../types/catalog';
 import { supabase } from './supabaseClient';
 import { fetchVerifiedQuranVerses } from './quranSyncService';
 import { getApiOrigin } from '../platform/detect';
+import {
+  detectQuranSurahNumber,
+  getVerifiedQuranEditionForLanguage,
+  isForbiddenPayloadForQuranTrack,
+  isQuranTaggedTrack,
+  sanitizeLyricsLanguageForTrack,
+} from './lyricsQuranPolicy';
 
 export interface SyncedWord {
   start: number;
@@ -238,53 +245,40 @@ async function decodePossiblyGzipJson(res: Response): Promise<any> {
   return JSON.parse(text);
 }
 
+const EDITION_MEMORY_CACHE = new Map<string, { map: Record<number, string>; script: string; isRtl: boolean }>();
+
+async function fetchWithTimeoutClient(url: string, timeoutMs = 5500): Promise<Response | null> {
+  if (typeof AbortController === 'undefined') {
+    return fetch(url).catch(() => null);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchQuranEditionAyahMap(
   surahNum: number,
   lang: string
 ): Promise<{ map: Record<number, string>; script: string; isRtl: boolean } | null> {
-  if (lang === 'ar-Latn') {
-    try {
-      const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/en.transliteration`);
-      if (!res.ok) return null;
-      const data = await res.json();
-      const ayahs: any[] = Array.isArray(data?.data?.ayahs) ? data.data.ayahs : [];
-      if (ayahs.length === 0) return null;
-      const map: Record<number, string> = {};
-      for (const a of ayahs) {
-        const num = Number(a?.numberInSurah);
-        if (Number.isInteger(num) && typeof a?.text === 'string' && a.text.trim()) {
-          map[num] = a.text.trim();
-        }
-      }
-      return Object.keys(map).length > 0 ? { map, script: 'latin', isRtl: false } : null;
-    } catch {
-      return null;
-    }
-  }
+  const cacheKey = `${surahNum}::${lang}`;
+  const cached = EDITION_MEMORY_CACHE.get(cacheKey);
+  if (cached) return cached;
 
-  if (lang === 'ur-Latn') {
-    try {
-      const res = await fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?translations=831&per_page=300`);
-      if (!res.ok) return null;
-      const data = await res.json();
-      const verses: any[] = Array.isArray(data?.verses) ? data.verses : [];
-      const map: Record<number, string> = {};
-      for (const v of verses) {
-        const num = Number(v?.verse_number);
-        const raw = v?.translations?.[0]?.text;
-        const clean = String(raw || '').replace(/<[^>]+>/g, '').trim();
-        if (Number.isInteger(num) && clean) map[num] = clean;
-      }
-      return Object.keys(map).length > 0 ? { map, script: 'latin', isRtl: false } : null;
-    } catch {
-      return null;
-    }
-  }
-
+  const verifiedMeta = getVerifiedQuranEditionForLanguage(lang);
   const r2Meta = QURAN_R2_EDITION_BY_LANG[lang];
-  if (!r2Meta) return null;
+  const editionId = r2Meta?.editionId || verifiedMeta?.editionId;
+  if (!editionId) return null;
 
-  const relPath = `quran/translations/${r2Meta.editionId}/${surahNum}.json.gz`;
+  const script = r2Meta?.script || (verifiedMeta?.rtl ? 'urdu_nastaliq' : 'latin');
+  const isRtl = r2Meta ? r2Meta.isRtl : Boolean(verifiedMeta?.rtl);
+
+  const relPath = `quran/translations/${editionId}/${surahNum}.json.gz`;
   const candidates = [`${R2_QURAN_TRANSLATION_BASE}/${relPath}`];
   const origin = getApiOrigin();
   if (origin) candidates.push(`${origin}/api/r2-tadabbur/${relPath}`);
@@ -294,8 +288,8 @@ async function fetchQuranEditionAyahMap(
 
   for (const url of candidates) {
     try {
-      const res = await fetch(url);
-      if (!res.ok) continue;
+      const res = await fetchWithTimeoutClient(url, 4500);
+      if (!res || !res.ok) continue;
       const doc = await decodePossiblyGzipJson(res);
       const rawAyahs = doc?.ayahs && typeof doc.ayahs === 'object' ? doc.ayahs : null;
       if (!rawAyahs) continue;
@@ -307,7 +301,9 @@ async function fetchQuranEditionAyahMap(
         }
       }
       if (Object.keys(map).length > 0) {
-        return { map, script: r2Meta.script, isRtl: r2Meta.isRtl };
+        const result = { map, script, isRtl };
+        EDITION_MEMORY_CACHE.set(cacheKey, result);
+        return result;
       }
     } catch {
       // try next candidate
@@ -319,8 +315,9 @@ async function fetchQuranEditionAyahMap(
 async function applyVerifiedQuranEditionClientSide(
   payload: LyricsPayload,
   surahNum: number,
-  resolvedLang: string
+  requestedLang: string
 ): Promise<LyricsPayload> {
+  const resolvedLang = sanitizeLyricsLanguageForTrack(requestedLang, true);
   if (resolvedLang === 'original' || resolvedLang === 'ar') {
     return {
       ...payload,
@@ -338,7 +335,7 @@ async function applyVerifiedQuranEditionClientSide(
       return {
         ...payload,
         translation_lang: 'ur',
-        translation_script: 'urdu_nastaleeq',
+        translation_script: 'urdu_nastaliq',
         translation_is_rtl: true,
         translation_unavailable: false,
         translation_notice: null,
@@ -375,7 +372,7 @@ async function applyVerifiedQuranEditionClientSide(
     return payload;
   }
 
-  // Fetch directly from verified R2 Ahl-us-Sunnah pack or deterministic transliteration
+  // Fetch directly from our verified 13-language Quran database/R2 packs (ZERO AI!)
   const edition = await fetchQuranEditionAyahMap(surahNum, resolvedLang);
   if (edition) {
     return {
@@ -403,7 +400,7 @@ async function applyVerifiedQuranEditionClientSide(
     translation_script: null,
     translation_is_rtl: false,
     translation_unavailable: true,
-    translation_notice: 'Verified Ahl-us-Sunnah Quran translation is available in 12 languages and transliteration.',
+    translation_notice: 'Verified Quran translations are available in our 13 database languages.',
     lines: payload.lines.map((l) => ({ ...l, tr: null })),
   };
 }
@@ -435,7 +432,7 @@ export function detectScriptClass(
   return 'lawaih-script-latin';
 }
 
-const IDB_NAME = 'lawaih_lyrics_cache_v4';
+const IDB_NAME = 'lawaih_lyrics_cache_v5';
 const IDB_STORE = 'tracks';
 const MEMORY_CACHE = new Map<string, LyricsPayload>();
 const IN_FLIGHT = new Map<string, Promise<LyricsPayload>>();
@@ -484,51 +481,17 @@ const QURAN_COM_AUDIO_BY_RECITER_ID: Record<number, string> = {
 };
 
 /**
- * Strict Quran detection — relies on locked `category_slug === 'quran'` or `surah_number != null`.
- * Never misclassifies a Bayan, Naat, or Tafsir as Quran Tilawat.
+ * Strict Quran detection — relies on locked `category_slug`, `genre_tags`, or `surah_number`.
+ * Never misclassifies a Bayan, Naat, or Nasheed as Quran Tilawat.
  */
 export function isQuranTilawatTrack(track: Track | null | undefined): boolean {
   if (!track || track.is_live_stream) return false;
-  const slug = (track.category_slug || track.category?.slug || '').toLowerCase().trim();
-  if (slug === 'quran' || slug === 'quran-tilawat' || slug === 'quran_tilawat') {
-    return true;
-  }
-  if (typeof track.surah_number === 'number' && track.surah_number >= 1 && track.surah_number <= 114) {
-    return true;
-  }
-  return false;
+  return isQuranTaggedTrack(track);
 }
 
 export function detectTrackSurahNumber(track: Track | null | undefined): number | null {
   if (!track || !isQuranTilawatTrack(track)) return null;
-  if (
-    typeof track.surah_number === 'number' &&
-    Number.isInteger(track.surah_number) &&
-    track.surah_number >= 1 &&
-    track.surah_number <= 114
-  ) {
-    return track.surah_number;
-  }
-  const clean = String(track.title || '').trim();
-  if (!clean) return null;
-  const numMatch = clean.match(/(?:surah|sura|chapter|\b)\s*0?(\d{1,3})\b/i);
-  if (numMatch) {
-    const n = parseInt(numMatch[1], 10);
-    if (n >= 1 && n <= 114) return n;
-  }
-  const norm = clean
-    .toLowerCase()
-    .replace(/['`’\-_]/g, '')
-    .replace(/\b(surah|sura|surat|al|ar|as|ash|at|az|ad|an)\b/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  for (const [alias, num] of Object.entries(SURAH_ALIASES)) {
-    if (norm.includes(alias)) return num;
-  }
-  for (let i = 0; i < SURAH_NAMES.length; i += 1) {
-    if (norm.includes(SURAH_NAMES[i])) return i + 1;
-  }
-  return null;
+  return detectQuranSurahNumber(track);
 }
 
 /**
@@ -1158,27 +1121,35 @@ async function fetchEdgeV2Lyrics(
   track: Track,
   durationSec: number,
   lang: string,
-  tMs = 0
+  tMs = 0,
+  isQuran = false,
+  surahNum: number | null = null
 ): Promise<LyricsPayload | null> {
   try {
     const qs = new URLSearchParams();
-    qs.set('lang', lang);
+    qs.set('lang', sanitizeLyricsLanguageForTrack(lang, isQuran));
     if (tMs > 0) qs.set('t_ms', String(Math.round(tMs)));
     if (track.title) qs.set('title', track.title);
     if (track.reciter?.name || track.reciter?.slug) {
       qs.set('scholar', track.reciter?.name || track.reciter?.slug || '');
     }
-    if (track.category?.slug) qs.set('category', track.category.slug);
+    const categorySlug = track.category_slug || track.category?.slug || '';
+    if (categorySlug) qs.set('category', categorySlug);
+    if (isQuran) qs.set('is_quran', '1');
+    if (surahNum && surahNum >= 1 && surahNum <= 114) qs.set('surah', String(surahNum));
     const dur = durationSec > 1000 ? Math.round(durationSec / 1000) : Math.round(durationSec || track.duration_sec || 0);
     if (dur > 0) qs.set('duration', String(dur));
     const audioCandidate = track.audio_64k_url || track.audio_320k_url;
     if (audioCandidate) qs.set('audioUrl', audioCandidate);
 
-    const res = await fetch(
-      `${getLyricsApiBase()}/api/lyrics/${encodeURIComponent(track.id)}?${qs.toString()}`
+    const res = await fetchWithTimeoutClient(
+      `${getLyricsApiBase()}/api/lyrics/${encodeURIComponent(track.id)}?${qs.toString()}`,
+      6500
     );
+    if (!res) return null;
 
     if (res.status === 202) {
+      if (isQuran) return null; // Hard kill-switch: Quran tracks NEVER enter Whisper processing queue
       const body = await res.json().catch(() => ({}));
       return {
         version: 2,
@@ -1193,6 +1164,7 @@ async function fetchEdgeV2Lyrics(
     if (!res.ok) return null;
     const raw = await res.json().catch(() => null);
     if (raw && (raw.status === 'processing' || raw.status === 'generating')) {
+      if (isQuran) return null;
       return {
         version: 2,
         source: raw.source || 'r2_whisper',
@@ -1203,6 +1175,10 @@ async function fetchEdgeV2Lyrics(
       };
     }
     if (!raw || raw.status === 'unavailable' || !Array.isArray(raw.lines) || raw.lines.length === 0) {
+      return null;
+    }
+    // Hard kill-switch: reject any Whisper ASR transcript on a Quran-tagged track
+    if (isForbiddenPayloadForQuranTrack(isQuran, raw.source)) {
       return null;
     }
     return normalizePayload(raw);
@@ -1217,10 +1193,10 @@ export async function fetchSyncedLyrics(
   lang = 'original',
   tMs = 0
 ): Promise<LyricsPayload> {
-  const resolvedLang = LYRICS_LANGUAGES_BY_CODE[lang] ? lang : 'original';
+  const isQuran = isQuranTilawatTrack(track);
+  const resolvedLang = sanitizeLyricsLanguageForTrack(lang, isQuran);
   const key = `${track.id}::${resolvedLang}`;
 
-  const isQuran = isQuranTilawatTrack(track) || track.surah_number != null;
   const surahNumForLang = isQuran ? detectTrackSurahNumber(track) : null;
   const cacheNeedsExactLang = isQuran && resolvedLang !== 'original' && resolvedLang !== 'ar';
 
@@ -1229,6 +1205,7 @@ export async function fetchSyncedLyrics(
     mem &&
     mem.status === 'ready' &&
     mem.lines.length > 0 &&
+    !isForbiddenPayloadForQuranTrack(isQuran, mem.source) &&
     (!cacheNeedsExactLang || mem.translation_lang === resolvedLang || mem.translation_unavailable)
   ) {
     return mem;
@@ -1242,7 +1219,11 @@ export async function fetchSyncedLyrics(
   const job = (async (): Promise<LyricsPayload> => {
     try {
       const idbCached = await readFromIdb(key);
-      if (idbCached && idbCached.lines.length > 0) {
+      if (
+        idbCached &&
+        idbCached.lines.length > 0 &&
+        !isForbiddenPayloadForQuranTrack(isQuran, idbCached.source)
+      ) {
         const normalized = normalizePayload(idbCached);
         if (!cacheNeedsExactLang || normalized.translation_lang === resolvedLang) {
           MEMORY_CACHE.set(key, normalized);
@@ -1250,40 +1231,31 @@ export async function fetchSyncedLyrics(
         }
       }
 
-      // PRIMARY V2 ENGINE (/api/lyrics/:trackId?lang=...)
-      // Worker enforces strict Quran vs Whisper separation, atomic concurrency lock, and R2 caching.
-      const edgePayload = await fetchEdgeV2Lyrics(track, durationSec, resolvedLang, tMs);
-      if (edgePayload) {
-        if (edgePayload.status === 'processing') {
-          return edgePayload;
-        }
-        if (edgePayload.lines.length > 0) {
-          const finalPayload =
-            isQuran && surahNumForLang
-              ? await applyVerifiedQuranEditionClientSide(edgePayload, surahNumForLang, resolvedLang)
-              : edgePayload;
-          MEMORY_CACHE.set(key, finalPayload);
-          if (!finalPayload.translation_unavailable) {
-            writeToIdb(key, finalPayload).catch(() => {});
-          }
-          return finalPayload;
-        }
-      }
-
-      // OFFLINE / LOCAL BACKUP PATH 1: QURAN TILAWAT (ZERO-AI ISOLATION)
+      // QURAN FAST PATH: Run Edge V2 (reciter-locked word timestamps) and local verified DB in parallel
       if (isQuran) {
-        const quranPayload = await fetchVerifiedQuranLyrics(track).catch(() => null);
-        if (quranPayload && quranPayload.lines.length > 0) {
-          const normalized = normalizePayload(quranPayload);
+        const [edgePayload, localQuranPayload] = await Promise.all([
+          fetchEdgeV2Lyrics(track, durationSec, resolvedLang, tMs, true, surahNumForLang),
+          surahNumForLang ? fetchVerifiedQuranLyrics(track).catch(() => null) : Promise.resolve(null),
+        ]);
+
+        const chosenBase =
+          edgePayload && edgePayload.lines.length > 0 && !isForbiddenPayloadForQuranTrack(true, edgePayload.source)
+            ? edgePayload
+            : localQuranPayload && localQuranPayload.lines.length > 0
+            ? normalizePayload(localQuranPayload)
+            : null;
+
+        if (chosenBase) {
           const finalPayload = surahNumForLang
-            ? await applyVerifiedQuranEditionClientSide(normalized, surahNumForLang, resolvedLang)
-            : normalized;
+            ? await applyVerifiedQuranEditionClientSide(chosenBase, surahNumForLang, resolvedLang)
+            : chosenBase;
           MEMORY_CACHE.set(key, finalPayload);
           if (!finalPayload.translation_unavailable) {
             writeToIdb(key, finalPayload).catch(() => {});
           }
           return finalPayload;
         }
+
         return {
           source: 'quran_verses',
           status: 'unavailable',
@@ -1294,8 +1266,20 @@ export async function fetchSyncedLyrics(
         };
       }
 
-      // OFFLINE / LOCAL BACKUP PATH 2: NON-QURAN HUMAN-VERIFIED `public.track_lyrics`
-      const verifiedKalam = await fetchSupabaseTrackLyrics(track, durationSec);
+      // NON-QURAN FAST PATH (ZERO AI TRANSLATION):
+      // Fetch Edge V2 (Edge Cache / R2 / Whisper) and verified Supabase `track_lyrics` in parallel!
+      const [edgePayload, verifiedKalam] = await Promise.all([
+        fetchEdgeV2Lyrics(track, durationSec, 'original', tMs, false, null),
+        fetchSupabaseTrackLyrics(track, durationSec).catch(() => null),
+      ]);
+
+      // Prefer verified human-curated track_lyrics if edge returned processing/null, or prefer word-synced edge when ready
+      if (edgePayload && edgePayload.status === 'ready' && edgePayload.lines.length > 0) {
+        MEMORY_CACHE.set(key, edgePayload);
+        writeToIdb(key, edgePayload).catch(() => {});
+        return edgePayload;
+      }
+
       if (verifiedKalam && verifiedKalam.lines.length > 0) {
         const normalized = normalizePayload(verifiedKalam);
         MEMORY_CACHE.set(key, normalized);
@@ -1303,7 +1287,11 @@ export async function fetchSyncedLyrics(
         return normalized;
       }
 
-      // OFFLINE / LOCAL BACKUP PATH 3: NON-QURAN INLINE `track.lyrics_or_translation`
+      if (edgePayload && edgePayload.status === 'processing') {
+        return edgePayload;
+      }
+
+      // OFFLINE / LOCAL BACKUP PATH: NON-QURAN INLINE `track.lyrics_or_translation`
       const inlineRaw = String(track.lyrics_or_translation || '').trim();
       if (inlineRaw.length > 0) {
         const inlineLines = inlineRaw
@@ -1360,7 +1348,8 @@ export async function fetchSyncedLyrics(
 
 export function prefetchSyncedLyrics(track: Track | null | undefined): void {
   if (Platform.OS !== 'web' || !track || track.is_live_stream) return;
-  const lang = getSavedLyricsLang();
+  const isQuran = isQuranTilawatTrack(track);
+  const lang = sanitizeLyricsLanguageForTrack(getSavedLyricsLang(), isQuran);
   const key = `${track.id}::${lang}`;
   if (MEMORY_CACHE.has(key) || IN_FLIGHT.has(key)) return;
   fetchSyncedLyrics(track, track.duration_sec || 0, lang).catch(() => {});

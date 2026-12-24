@@ -227,7 +227,7 @@ export async function handleContentReportApi(request, env, ctx) {
   if (!shouldNotify && isOfficialProtected && track) {
     const repRes = await supabaseServiceFetch(
       env,
-      `content_reports?track_id=eq.${encodeURIComponent(trackId)}&select=reporter_user_id`
+      `content_reports?track_id=eq.${encodeURIComponent(trackId)}&select=reporter_user_id&limit=25`
     );
     const reps = repRes.ok ? await repRes.json() : [];
     const distinctReporters = new Set(

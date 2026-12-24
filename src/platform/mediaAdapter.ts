@@ -32,6 +32,8 @@ export interface PlatformMediaHandlers {
   onNext: () => void;
   onPrevious: () => void;
   onSeekTo: (positionMs: number) => void;
+  onDuck?: () => void;
+  onUnduck?: () => void;
 }
 
 function resolveHttpsArtwork(track: Track | null): string {
@@ -58,6 +60,34 @@ class PlatformMediaAdapter {
   private lastPositionMs = 0;
   private lastDurationMs = 0;
   private lastIsPlaying = false;
+  private isAudioDucked = false;
+  private preDuckVolumes = new WeakMap<HTMLMediaElement, number>();
+
+  private applyTransientDuck(duck: boolean): void {
+    if (typeof document === 'undefined') return;
+    const mediaEls = document.querySelectorAll<HTMLMediaElement>('audio, video');
+    if (duck) {
+      if (this.isAudioDucked) return;
+      this.isAudioDucked = true;
+      mediaEls.forEach((el) => {
+        if (!this.preDuckVolumes.has(el)) {
+          this.preDuckVolumes.set(el, el.volume);
+        }
+        const baseVol = this.preDuckVolumes.get(el) ?? el.volume;
+        el.volume = Math.max(0, Math.min(1, baseVol * 0.2));
+      });
+    } else {
+      if (!this.isAudioDucked) return;
+      this.isAudioDucked = false;
+      mediaEls.forEach((el) => {
+        const prev = this.preDuckVolumes.get(el);
+        if (typeof prev === 'number' && Number.isFinite(prev)) {
+          el.volume = Math.max(0, Math.min(1, prev));
+          this.preDuckVolumes.delete(el);
+        }
+      });
+    }
+  }
 
   public async bindHandlers(handlers: PlatformMediaHandlers): Promise<() => void> {
     if (isCapacitorNative() && !this.boundMobile) {
@@ -101,6 +131,18 @@ class PlatformMediaAdapter {
             handlers.onNext();
           } else if (cmd === 'previous' || cmd === 'prev') {
             handlers.onPrevious();
+          } else if (cmd === 'duck') {
+            if (handlers.onDuck) {
+              handlers.onDuck();
+            } else {
+              this.applyTransientDuck(true);
+            }
+          } else if (cmd === 'unduck') {
+            if (handlers.onUnduck) {
+              handlers.onUnduck();
+            } else {
+              this.applyTransientDuck(false);
+            }
           }
         });
       } catch {

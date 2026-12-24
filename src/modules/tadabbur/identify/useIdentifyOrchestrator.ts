@@ -106,7 +106,11 @@ async function checkModelCacheHint(): Promise<boolean> {
     if (typeof caches === 'undefined') return false;
     const cache = await caches.open(TILAWA_CACHE_NAME);
     const keys = await cache.keys();
-    return keys.some((req) => req.url.includes('tilawa-' + TILAWA_MODEL_SET + '-') && req.url.endsWith('/model.onnx'));
+    return keys.some(
+      (req) =>
+        req.url.includes(`tilawa-${TILAWA_MODEL_SET}-`) &&
+        (req.url.endsWith('/model.onnx') || req.url.endsWith('.onnx'))
+    );
   } catch {
     return false;
   }
@@ -145,6 +149,7 @@ export function useIdentifyOrchestrator(
   );
   const tier2AbortRef = useRef<AbortController | null>(null);
   const tier2InFlightRef = useRef<boolean>(false);
+  const cloudOnlyModeRef = useRef<boolean>(false);
   const activeSessionIdRef = useRef<string | null>(null);
   const stateRef = useRef<IdentifySessionState>('idle');
   stateRef.current = state;
@@ -423,8 +428,12 @@ export function useIdentifyOrchestrator(
         }
       }
 
-      // Escalate to Tier 2 automatically if sufficient speech was captured
-      if (ringBufferRef.current.speechDurationMs >= TIER2_MIN_MANUAL_STOP_SPEECH_MS) {
+      // Escalate to Tier 2 automatically whenever enough audio was captured
+      // (prevents quiet mobile mics from silently dropping into no_match without checking catalog/Quran)
+      if (
+        ringBufferRef.current.speechDurationMs >= TIER2_MIN_MANUAL_STOP_SPEECH_MS ||
+        ringBufferRef.current.durationMs >= TIER2_MIN_CLOUD_BOOST_AUDIO_MS
+      ) {
         await runTier2Waterfall(sessionId, 'ecosystem');
         return;
       }
@@ -504,18 +513,23 @@ export function useIdentifyOrchestrator(
           setSilenceWarning(silentFor >= SILENCE_WARN_AFTER_MS);
         }, 250);
 
-        // Seamless Phase 2 Waterfall: at 6.5s, if Tier 1 hasn't locked and has no strong Quran
-        // narrowing candidates, seamlessly escalate buffered 6.5s audio to Tier 2
+        // Seamless Phase 2 Waterfall: at 6.5s (or 5.0s if Tier 1 is in cloud-only fallback),
+        // if Tier 1 hasn't locked and has no strong Quran narrowing candidates, seamlessly escalate
+        // buffered audio to Tier 2 (using duration fallback so quieter mobile mics are never skipped)
+        const triggerMs = cloudOnlyModeRef.current ? 5_000 : TIER2_WATERFALL_TRIGGER_MS;
         waterfallTimerRef.current = setTimeout(() => {
           if (activeSessionIdRef.current !== sessionId) return;
           if (stateRef.current !== 'listening' && stateRef.current !== 'narrowing') return;
 
           const topScore = latestCoordsRef.current[0]?.score ?? 0;
           const hasStrongQuranNarrowing = stateRef.current === 'narrowing' && topScore >= 0.55;
-          if (!hasStrongQuranNarrowing && ringBufferRef.current.speechDurationMs >= 2000) {
+          const hasEnoughAudio =
+            ringBufferRef.current.speechDurationMs >= 1_200 ||
+            ringBufferRef.current.durationMs >= 3_500;
+          if (!hasStrongQuranNarrowing && hasEnoughAudio) {
             void runTier2Waterfall(sessionId, 'ecosystem');
           }
-        }, TIER2_WATERFALL_TRIGGER_MS);
+        }, triggerMs);
 
         softTimerRef.current = setTimeout(() => {
           if (activeSessionIdRef.current !== sessionId) return;
@@ -575,6 +589,7 @@ export function useIdentifyOrchestrator(
       ) {
         return;
       }
+      cloudOnlyModeRef.current = true;
       setDownloadProgress(null);
       setError(null);
       void beginAudioListening(sessionId);
@@ -703,6 +718,7 @@ export function useIdentifyOrchestrator(
 
     const sessionId = createSessionId();
     activeSessionIdRef.current = sessionId;
+    cloudOnlyModeRef.current = false;
     latestCoordsRef.current = [];
     setError(null);
     setLockedMatch(null);
@@ -784,11 +800,12 @@ export function useIdentifyOrchestrator(
     if (stateRef.current === 'listening' || stateRef.current === 'narrowing') {
       postToWorker({ type: 'STOP_SESSION', sessionId });
 
-      // Manual Stop before 6.5s triggers Tier 2 immediately if >= 3.5s speech was captured
+      // Manual Stop before 6.5s triggers Tier 2 immediately if enough audio was captured
       // and Tier 1 has no strong Quran candidates
       if (
         latestCoordsRef.current.length === 0 &&
-        ringBufferRef.current.speechDurationMs >= TIER2_MIN_MANUAL_STOP_SPEECH_MS
+        (ringBufferRef.current.speechDurationMs >= TIER2_MIN_MANUAL_STOP_SPEECH_MS ||
+          ringBufferRef.current.durationMs >= TIER2_MIN_CLOUD_BOOST_AUDIO_MS)
       ) {
         await runTier2Waterfall(sessionId, 'ecosystem');
         return;

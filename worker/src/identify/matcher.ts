@@ -143,7 +143,7 @@ export async function loadWorkerQuranIndex(
     if (env.ASSETS) {
       try {
         const assetReq = new Request(
-          `${(originUrl || 'https://tafarrus.com').replace(/\/+$/, '')}/tadabbur-data/quran-kanzuliman-all.json`
+          `${(originUrl || 'https://taffarus.com').replace(/\/+$/, '')}/tadabbur-data/quran-kanzuliman-all.json`
         );
         const res = await env.ASSETS.fetch(assetReq);
         if (res.ok) {
@@ -169,6 +169,25 @@ export async function loadWorkerQuranIndex(
         if (obj) corpus = await obj.json<QuranCorpusFile>();
       } catch {
         corpus = null;
+      }
+    }
+
+    if (!corpus) {
+      const publicUrls = [
+        `${(originUrl || 'https://taffarus.com').replace(/\/+$/, '')}/tadabbur-data/quran-kanzuliman-all.json`,
+        'https://taffarus.com/tadabbur-data/quran-kanzuliman-all.json',
+        'https://tadabburstorage.taffarus.com/quran/quran-kanzuliman-all.json',
+      ];
+      for (const fallbackUrl of publicUrls) {
+        try {
+          const res = await fetch(fallbackUrl, { signal: AbortSignal.timeout(3500) });
+          if (res.ok) {
+            corpus = (await res.json()) as QuranCorpusFile;
+            if (corpus && Array.isArray(corpus.surahs) && corpus.surahs.length > 0) break;
+          }
+        } catch {
+          // try next fallback URL
+        }
       }
     }
 

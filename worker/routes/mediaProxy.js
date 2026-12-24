@@ -4,6 +4,7 @@ import {
   MAX_IMAGE_BYTES,
   getCachedMediaRedirect,
   setCachedMediaRedirect,
+  resolvedMediaRedirectCache,
   ALLOWED_IMAGE_HOST_SUFFIXES,
   ALLOWED_MEDIA_HOST_SUFFIXES,
   jsonResponse,
@@ -124,21 +125,84 @@ async function handleMediaProxy(request, envOrOptions = {}, maybeOptions = {}) {
     if (r2Direct) {
       const rangeHeader = request.headers.get('range');
       let r2Range;
+      let isSuffixRange = false;
+      let rangeInvalid = false;
+
       if (rangeHeader) {
-        const m = rangeHeader.match(/^bytes=(\d*)-(\d*)$/i);
-        if (m) {
-          const start = m[1] ? Number.parseInt(m[1], 10) : 0;
-          const end = m[2] ? Number.parseInt(m[2], 10) : undefined;
-          if (Number.isFinite(start) && (end === undefined || end >= start)) {
-            r2Range = end !== undefined ? { offset: start, length: end - start + 1 } : { offset: start };
+        const trimmedRange = rangeHeader.trim();
+        const suffixMatch = trimmedRange.match(/^bytes=-(\d+)$/i);
+        if (suffixMatch) {
+          isSuffixRange = true;
+          const suffixLen = Number.parseInt(suffixMatch[1], 10);
+          if (!Number.isFinite(suffixLen) || suffixLen <= 0) {
+            rangeInvalid = true;
+          } else {
+            const headObj = await r2Direct.bucket.head(r2Direct.key);
+            if (!headObj) {
+              return jsonResponse({ error: 'Media object not found' }, 404, 0);
+            }
+            if (headObj.size === 0) {
+              return new Response(null, {
+                status: 416,
+                headers: {
+                  'Accept-Ranges': 'bytes',
+                  'Content-Range': 'bytes */0',
+                  ...SECURITY_HEADERS,
+                  ...CORS_HEADERS,
+                },
+              });
+            }
+            const length = Math.min(suffixLen, headObj.size);
+            r2Range = { offset: headObj.size - length, length };
+          }
+        } else {
+          const m = trimmedRange.match(/^bytes=(\d+)-(\d*)$/i);
+          if (m) {
+            const start = Number.parseInt(m[1], 10);
+            const end = m[2] ? Number.parseInt(m[2], 10) : undefined;
+            if (Number.isFinite(start) && start >= 0 && (end === undefined || (Number.isFinite(end) && end >= start))) {
+              r2Range = end !== undefined ? { offset: start, length: end - start + 1 } : { offset: start };
+            } else {
+              rangeInvalid = true;
+            }
+          } else {
+            rangeInvalid = true;
           }
         }
       }
+
+      if (rangeInvalid) {
+        const headObj = await r2Direct.bucket.head(r2Direct.key);
+        const totalSize = headObj ? headObj.size : '*';
+        return new Response(null, {
+          status: 416,
+          headers: {
+            'Accept-Ranges': 'bytes',
+            'Content-Range': `bytes */${totalSize}`,
+            ...SECURITY_HEADERS,
+            ...CORS_HEADERS,
+          },
+        });
+      }
+
       const obj =
         request.method === 'HEAD'
           ? await r2Direct.bucket.head(r2Direct.key)
           : await r2Direct.bucket.get(r2Direct.key, r2Range ? { range: r2Range } : undefined);
       if (obj) {
+        const totalSize = obj.size || 0;
+        if (r2Range && totalSize > 0 && r2Range.offset >= totalSize) {
+          return new Response(null, {
+            status: 416,
+            headers: {
+              'Accept-Ranges': 'bytes',
+              'Content-Range': `bytes */${totalSize}`,
+              ...SECURITY_HEADERS,
+              ...CORS_HEADERS,
+            },
+          });
+        }
+
         const respHeaders = new Headers({
           'Cache-Control': 'public, max-age=86400',
           'Cross-Origin-Resource-Policy': 'cross-origin',
@@ -147,21 +211,32 @@ async function handleMediaProxy(request, envOrOptions = {}, maybeOptions = {}) {
           ...CORS_HEADERS,
         });
         if (typeof obj.writeHttpMetadata === 'function') obj.writeHttpMetadata(respHeaders);
+        if (obj.httpEtag) respHeaders.set('ETag', obj.httpEtag);
         if (!respHeaders.get('Content-Type') || respHeaders.get('Content-Type') === 'application/octet-stream') {
           const ext = r2Direct.key.split('.').pop()?.toLowerCase() || '';
           respHeaders.set(
             'Content-Type',
-            ext === 'pdf' ? 'application/pdf' : ext === 'm4a' ? 'audio/mp4' : ext === 'opus' ? 'audio/opus' : ext === 'mp4' ? 'video/mp4' : 'audio/mpeg'
+            ext === 'pdf'
+              ? 'application/pdf'
+              : ext === 'm4a'
+              ? 'audio/mp4'
+              : ext === 'opus'
+              ? 'audio/opus'
+              : ext === 'mp4'
+              ? 'video/mp4'
+              : ext === 'webm'
+              ? 'video/webm'
+              : 'audio/mpeg'
           );
         }
-        if (r2Range && obj.size) {
+        if ((r2Range || isSuffixRange) && totalSize > 0) {
           const start = r2Range.offset || 0;
-          const end = r2Range.length ? Math.min(obj.size - 1, start + r2Range.length - 1) : obj.size - 1;
-          respHeaders.set('Content-Range', `bytes ${start}-${end}/${obj.size}`);
-          respHeaders.set('Content-Length', String(end - start + 1));
+          const end = r2Range.length ? Math.min(totalSize - 1, start + r2Range.length - 1) : totalSize - 1;
+          respHeaders.set('Content-Range', `bytes ${start}-${end}/${totalSize}`);
+          respHeaders.set('Content-Length', String(Math.max(0, end - start + 1)));
           return new Response(request.method === 'HEAD' ? null : obj.body, { status: 206, headers: respHeaders });
         }
-        if (obj.size) respHeaders.set('Content-Length', String(obj.size));
+        respHeaders.set('Content-Length', String(totalSize));
         return new Response(request.method === 'HEAD' ? null : obj.body, { status: 200, headers: respHeaders });
       }
     }

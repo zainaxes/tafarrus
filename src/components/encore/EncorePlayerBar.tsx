@@ -248,10 +248,10 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
     }
   }, [track, openBarPopover]);
 
-  // Close player bar popovers on outside click or Escape
+  // Close player bar popovers on outside click or Escape without swallowing target taps
   useEffect(() => {
     if (!openBarPopover || Platform.OS !== 'web') return;
-    const onDown = (e: PointerEvent) => {
+    const onOutsideClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (
         target?.closest('[data-lawaih-bar-popover="1"]') ||
@@ -264,10 +264,13 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpenBarPopover(null);
     };
-    window.addEventListener('pointerdown', onDown, true);
+    const timer = window.setTimeout(() => {
+      window.addEventListener('click', onOutsideClick);
+    }, 0);
     window.addEventListener('keydown', onKey);
     return () => {
-      window.removeEventListener('pointerdown', onDown, true);
+      window.clearTimeout(timer);
+      window.removeEventListener('click', onOutsideClick);
       window.removeEventListener('keydown', onKey);
     };
   }, [openBarPopover]);

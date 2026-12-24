@@ -11,6 +11,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ENCORE } from '../../../constants/encoreTheme';
+import { CollisionAwarePopover } from '../../../components/CollisionAwarePopover';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import { READER_PAPER_THEMES, READER_THEME_TOKENS } from './engineLogic';
 import type { ReaderPaperTheme, ReaderToggleControl } from './types';
@@ -107,25 +108,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
 }) => {
   const { dict, isRtl } = useTadabburLanguage();
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (ev: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(ev.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const themeLabels: Record<ReaderPaperTheme, string> = {
     ivory: dict.paperIvory,
@@ -135,7 +118,6 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
 
   return (
     <div
-      ref={rootRef}
       style={{
         position: 'relative',
         display: 'inline-flex',
@@ -144,6 +126,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
       }}
     >
       <button
+        ref={triggerRef}
         type="button"
         data-testid="paper-theme-switcher-trigger"
         aria-label={dict.paperTheme}
@@ -172,25 +155,30 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
         <ThreeDotsSvg />
       </button>
 
-      {open ? (
+      <CollisionAwarePopover
+        open={open}
+        onClose={() => setOpen(false)}
+        anchorRef={triggerRef}
+        align="end"
+        menuWidth={200}
+        menuHeight={220}
+        role="menu"
+        ariaLabel={dict.paperTheme}
+        testId="paper-theme-popover"
+        sheetTitle={dict.paperTheme}
+      >
         <div
-          role="menu"
-          data-testid="paper-theme-popover"
-          aria-label={dict.paperTheme}
           style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            ...(isRtl ? { left: 0 } : { right: 0 }),
-            minWidth: 184,
+            width: '100%',
             padding: '12px 12px 8px',
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
             boxShadow: ENCORE.shadowMd,
-            zIndex: 80,
             display: 'flex',
             flexDirection: 'column',
             gap: 4,
+            boxSizing: 'border-box',
           }}
         >
           <div
@@ -272,7 +260,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
             );
           })}
         </div>
-      ) : null}
+      </CollisionAwarePopover>
     </div>
   );
 };
@@ -779,7 +767,7 @@ export const ClassicalIndexTopBar: React.FC<ClassicalIndexTopBarProps> = ({
       style={{
         minHeight: 52,
         width: '100%',
-        paddingTop: 'calc(8px + env(safe-area-inset-top, 0px))',
+        paddingTop: 'calc(8px + var(--taffarus-safe-top, env(safe-area-inset-top, 0px)))',
         paddingBottom: 8,
         paddingInline: isCompact ? 8 : 16,
         borderBottom: '1px solid var(--paper-highlight)',
@@ -915,7 +903,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
       style={{
         minHeight: isMobile ? 48 : 52,
         width: '100%',
-        paddingTop: 'calc(4px + env(safe-area-inset-top, 0px))',
+        paddingTop: 'calc(4px + var(--taffarus-safe-top, env(safe-area-inset-top, 0px)))',
         paddingBottom: 4,
         paddingInline: isVeryNarrow ? 4 : isMobile ? 8 : 16,
         borderBottom: 'none',

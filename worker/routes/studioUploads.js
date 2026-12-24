@@ -20,27 +20,50 @@ import {
   screenUploadInline,
 } from './moderation.js';
 import { sliceTrackIntoVirtualClips } from '../../shared/virtualClipsEngine.js';
+import {
+  ORPHAN_UPLOAD_TTL_MS,
+  STAGING_MARKER_PREFIX,
+  UPLOAD_LIMITS,
+  UploadValidationError,
+  buildCanonicalR2PublicUrl,
+  classifyUploadMedia,
+  createR2PresignedUrl,
+  createValidatedUploadStream,
+  getMaxBytesForKind,
+  resolveR2PresignConfig,
+  validateMagicBytes,
+} from '../utils/r2UploadSecurity.js';
 
-const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB
-const MAX_AUDIO_BYTES = 150 * 1024 * 1024; // 150 MB
-const MAX_VIDEO_BYTES = 60 * 1024 * 1024; // 60 MB
+const MAX_AVATAR_BYTES = UPLOAD_LIMITS.avatar; // 2 MB
+const MAX_MULTIPART_PART_BYTES = 100 * 1024 * 1024; // 100 MB per multipart chunk
 
-const AUDIO_EXT_MAP = {
-  'audio/mpeg': '.mp3',
-  'audio/mp3': '.mp3',
-  'audio/mp4': '.m4a',
-  'audio/x-m4a': '.m4a',
-  'audio/aac': '.m4a',
-  'audio/ogg': '.ogg',
-  'audio/wav': '.wav',
-  'audio/x-wav': '.wav',
-};
+function extractUploadIdFromKey(r2Key) {
+  const m = /^uploads\/[^/]+\/([a-f0-9-]{36})\.[a-z0-9]+$/i.exec(String(r2Key || '').trim());
+  return m ? m[1] : null;
+}
 
-const VIDEO_EXT_MAP = {
-  'video/mp4': '.mp4',
-  'video/quicktime': '.mov',
-  'video/webm': '.webm',
-};
+function stagingMarkerKey(uploadId) {
+  return `${STAGING_MARKER_PREFIX}${uploadId}.json`;
+}
+
+async function writeStagingMarker(env, marker) {
+  if (!env?.LAWAIH_R2 || !marker?.uploadId) return;
+  await env.LAWAIH_R2.put(stagingMarkerKey(marker.uploadId), JSON.stringify(marker), {
+    httpMetadata: { contentType: 'application/json' },
+  }).catch(() => {});
+}
+
+async function deleteStagingMarker(env, uploadId) {
+  if (!env?.LAWAIH_R2 || !uploadId) return;
+  await env.LAWAIH_R2.delete(stagingMarkerKey(uploadId)).catch(() => {});
+}
+
+async function readR2HeaderBytes(bucket, key, length = 64) {
+  const sliceObj = await bucket.get(key, { range: { offset: 0, length } });
+  if (!sliceObj) return null;
+  const ab = await sliceObj.arrayBuffer();
+  return new Uint8Array(ab);
+}
 
 function sanitizeSlug(raw) {
   return String(raw || '')
@@ -175,6 +198,11 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
     }
 
+    const declaredLen = Number(request.headers.get('content-length') || 0);
+    if (Number.isFinite(declaredLen) && declaredLen > MAX_AVATAR_BYTES + 64 * 1024) {
+      return v1Json(request, { ok: false, error: 'Avatar exceeds 2 MB limit' }, 413);
+    }
+
     let bytes;
     let contentType = 'image/webp';
     const reqCt = (request.headers.get('content-type') || '').toLowerCase();
@@ -185,6 +213,9 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       if (!file || typeof file === 'string') {
         return v1Json(request, { ok: false, error: 'Missing avatar file' }, 400);
       }
+      if (file.size <= 0 || file.size > MAX_AVATAR_BYTES) {
+        return v1Json(request, { ok: false, error: 'Avatar exceeds 2 MB limit' }, 413);
+      }
       contentType = (file.type || 'image/webp').toLowerCase();
       bytes = await file.arrayBuffer();
     } else {
@@ -193,10 +224,15 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     }
 
     if (!['image/webp', 'image/jpeg', 'image/png'].includes(contentType)) {
-      return v1Json(request, { ok: false, error: 'Avatar must be WebP, JPG, or PNG' }, 400);
+      return v1Json(request, { ok: false, error: 'Avatar must be WebP, JPG, or PNG' }, 415);
     }
     if (!bytes || bytes.byteLength === 0 || bytes.byteLength > MAX_AVATAR_BYTES) {
       return v1Json(request, { ok: false, error: 'Avatar exceeds 2 MB limit' }, 413);
+    }
+
+    const avatarMagic = validateMagicBytes(new Uint8Array(bytes.slice(0, 64)), 'avatar');
+    if (!avatarMagic.valid) {
+      return v1Json(request, { ok: false, error: 'Invalid image signature. Upload a genuine WebP, JPG, or PNG.' }, 415);
     }
 
     const ext = contentType === 'image/png' ? 'png' : contentType === 'image/jpeg' ? 'jpg' : 'webp';
@@ -208,7 +244,7 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       },
     });
 
-    const avatarUrl = `https://taffarus.com/r2/${r2Key}`;
+    const avatarUrl = buildCanonicalR2PublicUrl(env, r2Key, 'lawaih');
     const profile = await ensureCreatorAndReciter(env, auth.user);
 
     await supabaseServiceFetch(env, `creator_profiles?id=eq.${encodeURIComponent(auth.user.id)}`, {
@@ -242,10 +278,13 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     return v1Json(request, { ok: true, data: { items: Array.isArray(tracks) ? tracks : [] } });
   }
 
-  // 4. Init R2 Upload
+  // 4. Init R2 Upload (Direct-to-R2 SigV4 Presigned URL OR Zero-RAM Streaming Fallback)
   if (pathname === '/api/uploads/init' && request.method === 'POST') {
     const auth = await requireAuth(request, env);
     if (!auth.ok) return auth.response;
+    if (!env.LAWAIH_R2) {
+      return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
+    }
 
     let body;
     try {
@@ -254,26 +293,38 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       return v1Json(request, { ok: false, error: 'Invalid JSON body' }, 400);
     }
 
-    const mime = String(body?.mime_type || '').toLowerCase().split(';')[0].trim();
-    const sizeBytes = Number(body?.size_bytes || 0);
-    const sha256 = String(body?.sha256 || '').trim().toLowerCase();
-
-    const isVideo = Boolean(VIDEO_EXT_MAP[mime]);
-    const isAudio = Boolean(AUDIO_EXT_MAP[mime]);
-    if (!isVideo && !isAudio) {
-      return v1Json(request, { ok: false, error: 'Unsupported media format' }, 400);
-    }
-    const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_AUDIO_BYTES;
-    if (!Number.isFinite(sizeBytes) || sizeBytes <= 0 || sizeBytes > maxBytes) {
+    const mediaInfo = classifyUploadMedia(body?.mime_type, body?.filename, body?.kind);
+    if (!mediaInfo) {
       return v1Json(
         request,
-        { ok: false, error: `File size exceeds ${isVideo ? '60 MB' : '150 MB'} limit` },
+        { ok: false, error: 'Unsupported media format. Allowed: MP3, M4A, OGG, WAV, FLAC, MP4, MOV, WebM, PDF, PNG, JPG, WebP.' },
+        415
+      );
+    }
+
+    const sizeBytes = Number(body?.size_bytes || 0);
+    const sha256 = String(body?.sha256 || '').trim().toLowerCase();
+    const maxBytes = mediaInfo.maxBytes;
+
+    if (!Number.isFinite(sizeBytes) || sizeBytes <= 0) {
+      return v1Json(request, { ok: false, error: 'File size must be greater than 0 bytes' }, 400);
+    }
+    if (sizeBytes > maxBytes) {
+      const limitMb = Math.round(maxBytes / (1024 * 1024));
+      return v1Json(
+        request,
+        { ok: false, error: `File size exceeds ${limitMb} MB ${mediaInfo.kind} limit` },
         413
       );
     }
 
     const profile = await ensureCreatorAndReciter(env, auth.user);
-    if (profile?.is_banned) {
+    if (
+      profile?.is_banned ||
+      profile?.can_upload === false ||
+      auth.profile?.can_upload === false ||
+      String(profile?.account_status || 'active').toLowerCase() !== 'active'
+    ) {
       return v1Json(request, { ok: false, error: 'Account is suspended from uploading.' }, 403);
     }
 
@@ -298,25 +349,255 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       }
     }
 
-    const ext = isVideo ? VIDEO_EXT_MAP[mime] : AUDIO_EXT_MAP[mime];
     const uploadId = crypto.randomUUID();
-    const r2Key = `uploads/${auth.user.id}/${uploadId}${ext}`;
+    const r2Key = `uploads/${auth.user.id}/${uploadId}${mediaInfo.ext}`;
+
+    // Persist tiny staging marker so 24h cleanup cron can reclaim abandoned uploads without touching committed media
+    await writeStagingMarker(env, {
+      uploadId,
+      r2Key,
+      userId: auth.user.id,
+      kind: mediaInfo.kind,
+      mime: mediaInfo.mime,
+      sizeBytes,
+      multipartUploadId: null,
+      createdAt: Date.now(),
+    });
+
+    const presignCfg = resolveR2PresignConfig(env);
+    let uploadUrl = `/api/uploads/part?key=${encodeURIComponent(r2Key)}`;
+    let uploadMode = 'worker_stream';
+    let requiresAuthHeader = true;
+    const expiresInSec = 900;
+
+    if (presignCfg) {
+      uploadUrl = await createR2PresignedUrl({
+        ...presignCfg,
+        objectKey: r2Key,
+        method: 'PUT',
+        expiresSec: expiresInSec,
+      });
+      uploadMode = 'presigned_put';
+      requiresAuthHeader = false;
+    }
 
     return v1Json(request, {
       ok: true,
       data: {
         upload_id: uploadId,
         r2_key: r2Key,
-        upload_url: `/api/uploads/part?key=${encodeURIComponent(r2Key)}`,
-        media_type: isVideo ? 'video' : 'audio',
+        upload_url: uploadUrl,
+        upload_mode: uploadMode,
+        requires_auth_header: requiresAuthHeader,
+        expires_in_sec: expiresInSec,
+        media_type: mediaInfo.kind,
+        max_bytes: maxBytes,
+        public_url: buildCanonicalR2PublicUrl(env, r2Key, 'lawaih'),
       },
     });
   }
 
-  // 5. PUT direct media binary to R2
+  // 4b. Zero-RAM Native R2 Multipart Upload Init (for resumable chunked uploads)
+  if (pathname === '/api/uploads/multipart/init' && request.method === 'POST') {
+    const auth = await requireAuth(request, env);
+    if (!auth.ok) return auth.response;
+    if (!env.LAWAIH_R2) {
+      return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return v1Json(request, { ok: false, error: 'Invalid JSON body' }, 400);
+    }
+
+    const mediaInfo = classifyUploadMedia(body?.mime_type, body?.filename, body?.kind);
+    if (!mediaInfo) {
+      return v1Json(request, { ok: false, error: 'Unsupported media format' }, 415);
+    }
+    const sizeBytes = Number(body?.size_bytes || 0);
+    if (!Number.isFinite(sizeBytes) || sizeBytes <= 0 || sizeBytes > mediaInfo.maxBytes) {
+      return v1Json(
+        request,
+        { ok: false, error: `File size exceeds ${Math.round(mediaInfo.maxBytes / (1024 * 1024))} MB limit` },
+        413
+      );
+    }
+
+    const profile = await ensureCreatorAndReciter(env, auth.user);
+    if (profile?.is_banned || profile?.can_upload === false || auth.profile?.can_upload === false) {
+      return v1Json(request, { ok: false, error: 'Account is suspended from uploading.' }, 403);
+    }
+
+    const uploadId = crypto.randomUUID();
+    const r2Key = `uploads/${auth.user.id}/${uploadId}${mediaInfo.ext}`;
+    const mp = await env.LAWAIH_R2.createMultipartUpload(r2Key, {
+      httpMetadata: {
+        contentType: mediaInfo.mime,
+        cacheControl: 'public, max-age=31536000, immutable',
+      },
+    });
+
+    await writeStagingMarker(env, {
+      uploadId,
+      r2Key,
+      userId: auth.user.id,
+      kind: mediaInfo.kind,
+      mime: mediaInfo.mime,
+      sizeBytes,
+      multipartUploadId: mp.uploadId,
+      createdAt: Date.now(),
+    });
+
+    return v1Json(request, {
+      ok: true,
+      data: {
+        upload_id: uploadId,
+        multipart_upload_id: mp.uploadId,
+        r2_key: r2Key,
+        media_type: mediaInfo.kind,
+        part_url_template: `/api/uploads/multipart/part?key=${encodeURIComponent(r2Key)}&uploadId=${encodeURIComponent(mp.uploadId)}`,
+        max_bytes: mediaInfo.maxBytes,
+      },
+    });
+  }
+
+  // 4c. Zero-RAM Native R2 Multipart Upload Part
+  if (pathname === '/api/uploads/multipart/part' && request.method === 'PUT') {
+    const auth = await requireAuth(request, env);
+    if (!auth.ok) return auth.response;
+    if (!env.LAWAIH_R2) {
+      return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
+    }
+
+    const r2Key = String(url.searchParams.get('key') || '').trim();
+    const mpUploadId = String(url.searchParams.get('uploadId') || '').trim();
+    const partNumber = Number.parseInt(String(url.searchParams.get('partNumber') || '0'), 10);
+
+    if (!r2Key.startsWith(`uploads/${auth.user.id}/`) || r2Key.includes('..')) {
+      return v1Json(request, { ok: false, error: 'Forbidden upload key' }, 403);
+    }
+    if (!mpUploadId || !Number.isFinite(partNumber) || partNumber < 1 || partNumber > 10000) {
+      return v1Json(request, { ok: false, error: 'Valid uploadId and partNumber (1..10000) are required' }, 400);
+    }
+    if (!request.body) {
+      return v1Json(request, { ok: false, error: 'Missing upload part body' }, 400);
+    }
+
+    const mediaInfo = classifyUploadMedia(request.headers.get('content-type'), r2Key);
+    const partCap = Math.min(MAX_MULTIPART_PART_BYTES, mediaInfo ? mediaInfo.maxBytes : UPLOAD_LIMITS.audio);
+    const declaredLen = Number(request.headers.get('content-length') || 0);
+    if (Number.isFinite(declaredLen) && declaredLen > partCap) {
+      return v1Json(request, { ok: false, error: 'Upload part exceeds maximum part size' }, 413);
+    }
+
+    const guarded = createValidatedUploadStream({
+      maxBytes: partCap,
+      expectedKind: mediaInfo?.kind || 'audio',
+      validateHeader: partNumber === 1,
+    });
+
+    try {
+      const mp = env.LAWAIH_R2.resumeMultipartUpload(r2Key, mpUploadId);
+      const uploaded = await mp.uploadPart(partNumber, request.body.pipeThrough(guarded));
+      return v1Json(request, {
+        ok: true,
+        data: {
+          partNumber: uploaded.partNumber,
+          etag: uploaded.etag,
+          bytes: guarded.state.bytesRead,
+        },
+      });
+    } catch (err) {
+      if (err instanceof UploadValidationError) {
+        return v1Json(request, { ok: false, error: err.message }, err.status);
+      }
+      return v1Json(request, { ok: false, error: 'Multipart part upload failed' }, 502);
+    }
+  }
+
+  // 4d. Zero-RAM Native R2 Multipart Upload Complete
+  if (pathname === '/api/uploads/multipart/complete' && request.method === 'POST') {
+    const auth = await requireAuth(request, env);
+    if (!auth.ok) return auth.response;
+    if (!env.LAWAIH_R2) {
+      return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return v1Json(request, { ok: false, error: 'Invalid JSON body' }, 400);
+    }
+
+    const r2Key = String(body?.r2_key || '').trim();
+    const mpUploadId = String(body?.multipart_upload_id || '').trim();
+    const parts = Array.isArray(body?.parts) ? body.parts : [];
+
+    if (!r2Key.startsWith(`uploads/${auth.user.id}/`) || r2Key.includes('..')) {
+      return v1Json(request, { ok: false, error: 'Forbidden upload key' }, 403);
+    }
+    if (!mpUploadId || parts.length === 0) {
+      return v1Json(request, { ok: false, error: 'multipart_upload_id and non-empty parts array required' }, 400);
+    }
+
+    try {
+      const mp = env.LAWAIH_R2.resumeMultipartUpload(r2Key, mpUploadId);
+      const normalizedParts = parts.map((p) => ({
+        partNumber: Number(p.partNumber),
+        etag: String(p.etag || ''),
+      }));
+      const obj = await mp.complete(normalizedParts);
+      return v1Json(request, {
+        ok: true,
+        data: {
+          r2_key: r2Key,
+          size: obj?.size || 0,
+          etag: obj?.httpEtag || null,
+        },
+      });
+    } catch {
+      return v1Json(request, { ok: false, error: 'Failed to complete multipart upload' }, 400);
+    }
+  }
+
+  // 4e. Native R2 Multipart Upload Abort
+  if (pathname === '/api/uploads/multipart/abort' && request.method === 'POST') {
+    const auth = await requireAuth(request, env);
+    if (!auth.ok) return auth.response;
+    if (!env.LAWAIH_R2) {
+      return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return v1Json(request, { ok: false, error: 'Invalid JSON body' }, 400);
+    }
+
+    const r2Key = String(body?.r2_key || '').trim();
+    const mpUploadId = String(body?.multipart_upload_id || '').trim();
+    if (!r2Key.startsWith(`uploads/${auth.user.id}/`) || r2Key.includes('..')) {
+      return v1Json(request, { ok: false, error: 'Forbidden upload key' }, 403);
+    }
+    if (mpUploadId) {
+      await env.LAWAIH_R2.resumeMultipartUpload(r2Key, mpUploadId).abort().catch(() => {});
+    }
+    const uploadId = extractUploadIdFromKey(r2Key);
+    if (uploadId) await deleteStagingMarker(env, uploadId);
+    return v1Json(request, { ok: true, data: { aborted: true } });
+  }
+
+  // 5. PUT direct media binary stream to R2 (Zero-RAM Fallback: byte-capped + 64-byte magic sniffer)
   if (pathname === '/api/uploads/part' && request.method === 'PUT') {
     const auth = await requireAuth(request, env);
     if (!auth.ok) return auth.response;
+    if (auth.profile?.can_upload === false) {
+      return v1Json(request, { ok: false, error: 'Uploading is disabled for this account.' }, 403);
+    }
     if (!env.LAWAIH_R2) {
       return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
     }
@@ -325,24 +606,63 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     if (!r2Key.startsWith(`uploads/${auth.user.id}/`) || r2Key.includes('..')) {
       return v1Json(request, { ok: false, error: 'Forbidden upload key' }, 403);
     }
+    if (!request.body) {
+      return v1Json(request, { ok: false, error: 'Missing upload body stream' }, 400);
+    }
 
-    const contentType =
-      (request.headers.get('content-type') || 'application/octet-stream').split(';')[0].trim();
+    const rawCt = (request.headers.get('content-type') || '').split(';')[0].trim();
+    const mediaInfo = classifyUploadMedia(rawCt, r2Key);
+    if (!mediaInfo) {
+      return v1Json(request, { ok: false, error: 'Unsupported media content type' }, 415);
+    }
 
-    await env.LAWAIH_R2.put(r2Key, request.body, {
-      httpMetadata: {
-        contentType,
-        cacheControl: 'public, max-age=31536000, immutable',
-      },
+    const declaredLen = Number(request.headers.get('content-length') || 0);
+    if (Number.isFinite(declaredLen) && declaredLen > mediaInfo.maxBytes) {
+      return v1Json(
+        request,
+        { ok: false, error: `File exceeds ${Math.round(mediaInfo.maxBytes / (1024 * 1024))} MB limit` },
+        413
+      );
+    }
+
+    const guarded = createValidatedUploadStream({
+      maxBytes: mediaInfo.maxBytes,
+      expectedKind: mediaInfo.kind,
+      validateHeader: true,
     });
 
-    return v1Json(request, { ok: true, data: { r2_key: r2Key } });
+    try {
+      await env.LAWAIH_R2.put(r2Key, request.body.pipeThrough(guarded), {
+        httpMetadata: {
+          contentType: mediaInfo.mime,
+          cacheControl: 'public, max-age=31536000, immutable',
+        },
+      });
+    } catch (err) {
+      await env.LAWAIH_R2.delete(r2Key).catch(() => {});
+      if (err instanceof UploadValidationError) {
+        return v1Json(request, { ok: false, error: err.message }, err.status);
+      }
+      return v1Json(request, { ok: false, error: 'Storage stream upload failed' }, 502);
+    }
+
+    return v1Json(request, {
+      ok: true,
+      data: {
+        r2_key: r2Key,
+        bytes: guarded.state.bytesRead,
+        detected_format: guarded.state.detectedFormat,
+      },
+    });
   }
 
-  // 6. Commit upload -> instant hash guard + DB insert (`scanning`) + AI dispatch
+  // 6. Commit upload -> size cap + 64-byte R2 magic-byte verification + hash guard + DB insert
   if (pathname === '/api/uploads/commit' && request.method === 'POST') {
     const auth = await requireAuth(request, env);
     if (!auth.ok) return auth.response;
+    if (auth.profile?.can_upload === false) {
+      return v1Json(request, { ok: false, error: 'Uploading is disabled for this account.' }, 403);
+    }
     if (!env.LAWAIH_R2) {
       return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
     }
@@ -358,7 +678,13 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     const title = String(body?.title || '').trim().slice(0, 180);
     const categorySlug = String(body?.category_slug || 'naat').trim().toLowerCase();
     const durationSec = Math.max(1, Math.round(Number(body?.duration_sec || 0)));
-    const mediaType = body?.media_type === 'video' ? 'video' : 'audio';
+    const inferredFromKey = classifyUploadMedia('', r2Key, body?.media_type);
+    const mediaType =
+      body?.media_type === 'book' || inferredFromKey?.kind === 'book'
+        ? 'book'
+        : body?.media_type === 'video' || inferredFromKey?.kind === 'video'
+        ? 'video'
+        : 'audio';
     const sha256 = String(body?.sha256 || '').trim().toLowerCase() || null;
     const coverUrl = typeof body?.cover_url === 'string' && body.cover_url.trim()
       ? body.cover_url.trim()
@@ -376,11 +702,45 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       return v1Json(request, { ok: false, error: 'Uploaded media object not found in storage' }, 404);
     }
 
+    const uploadId = String(body?.upload_id || extractUploadIdFromKey(r2Key) || '').trim();
+    const maxBytes = getMaxBytesForKind(mediaType);
+    if (!headObj.size || headObj.size <= 0) {
+      await env.LAWAIH_R2.delete(r2Key).catch(() => {});
+      if (uploadId) await deleteStagingMarker(env, uploadId);
+      return v1Json(request, { ok: false, error: 'Uploaded media file is empty' }, 400);
+    }
+    if (headObj.size > maxBytes) {
+      await env.LAWAIH_R2.delete(r2Key).catch(() => {});
+      if (uploadId) await deleteStagingMarker(env, uploadId);
+      return v1Json(
+        request,
+        { ok: false, error: `Uploaded file exceeds ${Math.round(maxBytes / (1024 * 1024))} MB limit` },
+        413
+      );
+    }
+
+    // Read ONLY the first 64 bytes from R2 to verify real magic bytes (zero RAM buffering!)
+    const headerBytes = await readR2HeaderBytes(env.LAWAIH_R2, r2Key, 64);
+    const magicCheck = validateMagicBytes(headerBytes, mediaType);
+    if (!magicCheck.valid) {
+      await env.LAWAIH_R2.delete(r2Key).catch(() => {});
+      if (uploadId) await deleteStagingMarker(env, uploadId);
+      return v1Json(
+        request,
+        {
+          ok: false,
+          error: magicCheck.reason || 'Uploaded file failed binary signature verification.',
+        },
+        415
+      );
+    }
+
     // Instant hash check
     if (sha256) {
       const hashCheck = await checkBlockedMediaHash(env, sha256);
       if (hashCheck.blocked) {
         await env.LAWAIH_R2.delete(r2Key).catch(() => {});
+        if (uploadId) await deleteStagingMarker(env, uploadId);
         return v1Json(
           request,
           {
@@ -394,6 +754,67 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     }
 
     const profile = await ensureCreatorAndReciter(env, auth.user);
+    const mediaPublicUrl = buildCanonicalR2PublicUrl(env, r2Key, 'lawaih');
+
+    // Book PDF commit path (unified zero-RAM R2 pipeline for Creator Studio books)
+    if (mediaType === 'book') {
+      const requestedAuthorId =
+        typeof body?.author_id === 'string' && UUID_RE.test(body.author_id.trim())
+          ? body.author_id.trim()
+          : null;
+      let authorId = profile?.linked_author_id || null;
+      if (requestedAuthorId) {
+        const authRes = await supabaseServiceFetch(
+          env,
+          `authors?id=eq.${encodeURIComponent(requestedAuthorId)}&select=id&limit=1`
+        );
+        const authRows = authRes.ok ? await authRes.json() : [];
+        if (Array.isArray(authRows) && authRows[0]?.id) {
+          authorId = authRows[0].id;
+        }
+      }
+      if (!authorId) {
+        return v1Json(request, { ok: false, error: 'Author profile setup incomplete for book upload' }, 400);
+      }
+
+      const bookPayload = {
+        title,
+        native_title: typeof body?.native_title === 'string' && body.native_title.trim() ? body.native_title.trim() : null,
+        author_id: authorId,
+        language: typeof body?.language === 'string' && body.language.trim() ? body.language.trim() : 'Urdu',
+        category: typeof body?.subject === 'string' && body.subject.trim() ? body.subject.trim() : 'Islamic Studies',
+        cover_url: coverUrl || profile?.avatar_url || null,
+        pdf_url: mediaPublicUrl,
+        page_count: Math.max(0, Math.round(Number(body?.page_count || 0))),
+        file_size_mb: Number((headObj.size / (1024 * 1024)).toFixed(2)),
+        description: typeof body?.description === 'string' && body.description.trim() ? body.description.trim() : null,
+        publisher: typeof body?.publisher === 'string' && body.publisher.trim() ? body.publisher.trim() : null,
+        uploaded_by: auth.user.id,
+        status: 'live',
+        is_verified_sunni: true,
+        is_quarantined: false,
+        is_featured: false,
+      };
+
+      const bookInsRes = await supabaseServiceFetch(env, 'books', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify(bookPayload),
+      });
+      if (!bookInsRes.ok) {
+        const errText = await bookInsRes.text().catch(() => '');
+        return v1Json(request, { ok: false, error: errText || 'Could not save book record' }, 400);
+      }
+      const createdBooks = await bookInsRes.json();
+      const createdBook = Array.isArray(createdBooks) ? createdBooks[0] : null;
+      if (uploadId) await deleteStagingMarker(env, uploadId);
+      return v1Json(
+        request,
+        { ok: true, data: { item: createdBook, book: createdBook, publicUrl: mediaPublicUrl } },
+        201
+      );
+    }
+
     const requestedReciterId =
       typeof body?.reciter_id === 'string' && UUID_RE.test(body.reciter_id.trim())
         ? body.reciter_id.trim()
@@ -446,7 +867,6 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     const isPublishedNow = inlineVerdict.moderation_status === 'published';
     const isRejectedNow = inlineVerdict.moderation_status === 'rejected';
     const isNativeClip = mediaType === 'video' && (durationSec <= 45 || body?.upload_as_clip === true);
-    const mediaPublicUrl = `https://taffarus.com/r2/${r2Key}`;
     const videoPosterUrl =
       typeof body?.video_poster_url === 'string' && body.video_poster_url.trim()
         ? body.video_poster_url.trim()
@@ -493,6 +913,8 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
 
     const createdRows = await insRes.json();
     const createdTrack = Array.isArray(createdRows) ? createdRows[0] : null;
+    if (uploadId) await deleteStagingMarker(env, uploadId);
+
     if (createdTrack?.id) {
       const postCommitWork = Promise.allSettled([
         dispatchAutoModeration(env, createdTrack.id),
@@ -505,7 +927,11 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       }
     }
 
-    return v1Json(request, { ok: true, data: { track: createdTrack } }, 201);
+    return v1Json(
+      request,
+      { ok: true, data: { track: createdTrack, publicUrl: mediaPublicUrl } },
+      201
+    );
   }
 
   // 7. Edit / Delete own upload (/api/uploads/:trackId)
@@ -602,4 +1028,96 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
   }
 
   return null;
+}
+
+/**
+ * Scheduled idempotent cleanup of uncommitted/abandoned staging uploads older than 24h.
+ * Aborts abandoned R2 multipart uploads, double-checks Supabase so committed production
+ * media is NEVER deleted, and removes orphaned R2 objects + staging markers.
+ */
+export async function cleanupAbandonedUploads(env, maxPerRun = 200) {
+  if (!env?.LAWAIH_R2) return { scanned: 0, deleted: 0, abortedMultipart: 0 };
+
+  const cutoffMs = Date.now() - ORPHAN_UPLOAD_TTL_MS;
+  let scanned = 0;
+  let deleted = 0;
+  let abortedMultipart = 0;
+  let cursor = undefined;
+
+  try {
+    while (scanned < maxPerRun) {
+      const batchLimit = Math.min(100, maxPerRun - scanned);
+      const listing = await env.LAWAIH_R2.list({
+        prefix: STAGING_MARKER_PREFIX,
+        limit: batchLimit,
+        cursor,
+      });
+      const objects = Array.isArray(listing?.objects) ? listing.objects : [];
+      if (objects.length === 0) break;
+
+      for (const obj of objects) {
+        scanned++;
+        const uploadedMs = obj.uploaded ? obj.uploaded.getTime() : 0;
+        if (uploadedMs && uploadedMs > cutoffMs) continue;
+
+        const markerObj = await env.LAWAIH_R2.get(obj.key).catch(() => null);
+        if (!markerObj) continue;
+
+        let marker = null;
+        try {
+          marker = await markerObj.json();
+        } catch {
+          // Malformed stale marker — delete marker safely without touching any media key
+          await env.LAWAIH_R2.delete(obj.key).catch(() => {});
+          continue;
+        }
+
+        const createdAt = Number(marker?.createdAt || uploadedMs || 0);
+        if (createdAt > cutoffMs) continue;
+
+        const r2Key = String(marker?.r2Key || '').trim();
+        if (marker?.multipartUploadId && r2Key) {
+          await env.LAWAIH_R2.resumeMultipartUpload(r2Key, marker.multipartUploadId)
+            .abort()
+            .then(() => {
+              abortedMultipart++;
+            })
+            .catch(() => {});
+        }
+
+        if (r2Key && r2Key.startsWith('uploads/')) {
+          // Safety double-check: never delete if committed in tracks or books
+          let isCommitted = false;
+          try {
+            const [trackRes, bookRes] = await Promise.all([
+              supabaseServiceFetch(env, `tracks?r2_hot_key=eq.${encodeURIComponent(r2Key)}&select=id&limit=1`),
+              supabaseServiceFetch(env, `books?pdf_url=ilike.*${encodeURIComponent(r2Key)}*&select=id&limit=1`),
+            ]);
+            const trackRows = trackRes.ok ? await trackRes.json() : [];
+            const bookRows = bookRes.ok ? await bookRes.json() : [];
+            isCommitted =
+              (Array.isArray(trackRows) && trackRows.length > 0) ||
+              (Array.isArray(bookRows) && bookRows.length > 0);
+          } catch {
+            // Fail closed on DB lookup error: skip deletion this cycle rather than risking live data
+            continue;
+          }
+
+          if (!isCommitted) {
+            await env.LAWAIH_R2.delete(r2Key).catch(() => {});
+            deleted++;
+          }
+        }
+
+        await env.LAWAIH_R2.delete(obj.key).catch(() => {});
+      }
+
+      if (!listing.truncated || !listing.cursor) break;
+      cursor = listing.cursor;
+    }
+  } catch {
+    // Non-fatal scheduled maintenance guard
+  }
+
+  return { scanned, deleted, abortedMultipart };
 }

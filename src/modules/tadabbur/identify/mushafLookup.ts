@@ -87,21 +87,76 @@ export function hydrateCandidateFromCorpus(
 
 /**
  * Hydrates an array of integer coordinate candidates into verified Mushaf cards
- * using Taffarus's cached `surahs-meta.json` and `quran-kanzuliman-all.json`.
+ * using Taffarus's cached `surahs-meta.json` and `quran-kanzuliman-all.json`,
+ * with a clean fallback to verified `quran_verses` when the local bundle is unavailable.
  */
 export async function resolveVerifiedMushafCandidates(
   candidates: ReadonlyArray<IdentifyCandidateCoordinate>
 ): Promise<VerifiedMushafCandidate[]> {
   if (!candidates || candidates.length === 0) return [];
-  const [surahsMeta, bundle] = await Promise.all([loadSurahsMeta(), loadFullQuranBundle()]);
   const hydrated: VerifiedMushafCandidate[] = [];
   const seenKeys = new Set<string>();
 
-  for (const candidate of candidates) {
-    const item = hydrateCandidateFromCorpus(candidate, surahsMeta, bundle);
-    if (!item || seenKeys.has(item.ayahKey)) continue;
-    seenKeys.add(item.ayahKey);
-    hydrated.push(item);
+  try {
+    const [surahsMeta, bundle] = await Promise.all([loadSurahsMeta(), loadFullQuranBundle()]);
+    for (const candidate of candidates) {
+      const item = hydrateCandidateFromCorpus(candidate, surahsMeta, bundle);
+      if (!item || seenKeys.has(item.ayahKey)) continue;
+      seenKeys.add(item.ayahKey);
+      hydrated.push(item);
+    }
+    if (hydrated.length > 0) return hydrated;
+  } catch {
+    // Fall back to per-Surah verified Quran verses service below
+  }
+
+  // Fallback: hydrate directly from verified Supabase/AlQuran.cloud Surah data
+  try {
+    const { fetchVerifiedQuranVerses } = await import('../../../services/quranSyncService');
+    const surahNumbers = Array.from(
+      new Set(
+        candidates
+          .map((c) => Math.trunc(c.surah))
+          .filter((n) => n >= 1 && n <= 114)
+      )
+    );
+    const versesBySurah = new Map<number, Awaited<ReturnType<typeof fetchVerifiedQuranVerses>>>();
+    await Promise.all(
+      surahNumbers.map(async (sNum) => {
+        try {
+          versesBySurah.set(sNum, await fetchVerifiedQuranVerses(sNum));
+        } catch {
+          // ignore individual surah fetch errors
+        }
+      })
+    );
+
+    for (const candidate of candidates) {
+      const surahNum = Math.trunc(candidate.surah);
+      const ayahNum = Math.trunc(candidate.ayah);
+      const ayahKey = `${surahNum}:${ayahNum}`;
+      if (seenKeys.has(ayahKey)) continue;
+      const verses = versesBySurah.get(surahNum);
+      const match = verses?.find((v) => v.numberInSurah === ayahNum);
+      if (!match) continue;
+      seenKeys.add(ayahKey);
+      hydrated.push({
+        surah: surahNum,
+        ayah: ayahNum,
+        word: Math.max(1, Math.trunc(candidate.word || 1)),
+        score: candidate.score,
+        ...(candidate.span ? { span: candidate.span } : {}),
+        ayahKey,
+        surahNameEn: `Surah ${surahNum}`,
+        surahNameAr: '',
+        arabicVerse: match.arabic,
+        nextWordsArabic: '',
+        translationEn: match.englishKanz || undefined,
+        translationUr: match.urduKanz || undefined,
+      });
+    }
+  } catch {
+    // non-fatal
   }
 
   return hydrated;

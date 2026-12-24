@@ -10,14 +10,18 @@ import {
   fetchSyncedLyrics,
   getCachedLyricsSync,
   getSavedLyricsLang,
-  LYRICS_LANGUAGE_GROUPS,
   LYRICS_LANGUAGES_BY_CODE,
-  QURAN_LYRICS_LANGUAGE_GROUPS,
   LyricsPayload,
   saveLyricsLang,
   SyncedLyricLine,
   SyncedWord,
 } from '../../services/lyricsService';
+import {
+  QURAN_ECOSYSTEM_TRANSLATION_OPTIONS,
+  isForbiddenPayloadForQuranTrack,
+  isQuranTaggedTrack,
+  sanitizeLyricsLanguageForTrack,
+} from '../../services/lyricsQuranPolicy';
 import { ensureThaanaFontLoaded } from '../../modules/quran/scriptTokens';
 import { Track } from '../../types/catalog';
 import { SmartArtwork } from '../SmartArtwork';
@@ -828,7 +832,14 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     } catch {}
   }, []);
 
-  const [selectedLang, setSelectedLang] = useState<string>(() => getSavedLyricsLang());
+  const isQuranTrack = useMemo(() => isQuranTaggedTrack(track), [track]);
+  const [selectedLang, setSelectedLang] = useState<string>(() =>
+    sanitizeLyricsLanguageForTrack(getSavedLyricsLang(), true)
+  );
+  const effectiveLang = useMemo(
+    () => sanitizeLyricsLanguageForTrack(selectedLang, isQuranTrack),
+    [selectedLang, isQuranTrack]
+  );
   const [langMenuOpen, setLangMenuOpen] = useState<boolean>(false);
   const langMenuRef = useRef<HTMLDivElement | null>(null);
   const frameCallbackRef = useRef<((nowMs: number) => void) | null>(null);
@@ -837,26 +848,30 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
   const lyricColors = useMemo(() => computeWcagLyricColors(bgColor), [bgColor]);
 
   useEffect(() => {
-    if (selectedLang === 'dv') {
+    if (effectiveLang === 'dv') {
       ensureThaanaFontLoaded();
     }
-  }, [selectedLang]);
+  }, [effectiveLang]);
 
   useEffect(() => {
     if (!langMenuOpen || Platform.OS !== 'web' || typeof window === 'undefined') return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLangMenuOpen(false);
     };
-    const onDown = (e: MouseEvent) => {
-      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
-        setLangMenuOpen(false);
-      }
+    const onOutsideClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (langMenuRef.current && langMenuRef.current.contains(target)) return;
+      if (target?.closest?.('[data-lyrics-lang-sheet="1"]')) return;
+      setLangMenuOpen(false);
     };
     window.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onDown);
+    const timer = window.setTimeout(() => {
+      document.addEventListener('click', onOutsideClick);
+    }, 0);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('click', onOutsideClick);
     };
   }, [langMenuOpen]);
   const {
@@ -867,7 +882,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     currentTimeSec,
     activeLineIndex,
     activeWordIndex,
-  } = useSyncedLyricsEngine(track, Boolean(track), selectedLang, frameCallbackRef);
+  } = useSyncedLyricsEngine(track, Boolean(track), effectiveLang, frameCallbackRef);
 
   const [shareMode, setShareMode] = useState<boolean>(false);
   const [shareAspect, setShareAspect] = useState<ShareCardAspect>('story');
@@ -902,18 +917,19 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
 
   const handleSelectLanguage = useCallback(
     (code: string) => {
-      saveLyricsLang(code);
-      setSelectedLang(code);
-      if (code === 'ur' || code === 'en') {
-        setMushafLangPreference(code);
-      } else if (code === 'original' || code === 'ar') {
+      const safeCode = sanitizeLyricsLanguageForTrack(code, isQuranTrack);
+      saveLyricsLang(safeCode);
+      setSelectedLang(safeCode);
+      if (safeCode === 'ur' || safeCode === 'en') {
+        setMushafLangPreference(safeCode);
+      } else if (safeCode === 'original' || safeCode === 'ar') {
         setMushafLangPreference('off');
       } else {
         setMushafLangPreference('ur');
       }
       setLangMenuOpen(false);
     },
-    [setMushafLangPreference]
+    [isQuranTrack, setMushafLangPreference]
   );
 
   const handleWordSeek = useCallback(
@@ -1048,7 +1064,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
       frameCallbackRef.current = null;
       applySyncToDomRef.current = null;
     };
-  }, [payload, selectedLang, compactMobileFullscreen, progressDurationMillis, track?.duration_sec]);
+  }, [payload, effectiveLang, compactMobileFullscreen, progressDurationMillis, track?.duration_sec]);
 
   // Smart auto-scroll active line to vertical center unless user manually scrolled
   useEffect(() => {
@@ -1210,36 +1226,34 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     );
   }
 
-  const lines = payload?.lines || [];
+  const isQuranPayload = isQuranTaggedTrack(track, payload?.source);
+  const blockedQuranWhisper = isForbiddenPayloadForQuranTrack(isQuranTrack, payload?.source);
+  const lines = blockedQuranWhisper ? [] : payload?.lines || [];
   const isRtl = Boolean(payload?.is_rtl);
-  const isQuranPayload =
-    payload?.source === 'qdc_v4' ||
-    payload?.source === 'quran_api' ||
-    payload?.source === 'quran_verses';
-  const hasTranslation = lines.some((l) => Boolean(l.translation || l.translationEn || l.tr));
-  const isProcessing = payload?.status === 'processing' || payload?.status === 'generating';
+  const hasTranslation = isQuranPayload && lines.some((l) => Boolean(l.translation || l.translationEn || l.tr));
+  const isProcessing = !blockedQuranWhisper && (payload?.status === 'processing' || payload?.status === 'generating');
   const isGenerating = loading || (isProcessing && lines.length === 0);
 
   const firstSample = lines[0]?.text || '';
   const lineScriptClass = detectScriptClass(payload?.script, payload?.language, isRtl, firstSample);
   const lineLangAttr = payload?.language || (isQuranPayload ? 'ar' : isRtl ? 'ar' : 'en');
   const firstTrSample = lines.find((l) => Boolean(l.tr))?.tr || '';
-  const transOpt = LYRICS_LANGUAGES_BY_CODE[selectedLang];
+  const selectedQuranOption = QURAN_ECOSYSTEM_TRANSLATION_OPTIONS.find((o) => o.code === effectiveLang);
+  const transOpt = LYRICS_LANGUAGES_BY_CODE[effectiveLang];
   const transScriptClass = detectScriptClass(
     payload?.translation_script || transOpt?.script,
-    selectedLang,
-    payload?.translation_is_rtl ?? transOpt?.isRtl,
+    effectiveLang,
+    payload?.translation_is_rtl ?? selectedQuranOption?.rtl ?? transOpt?.isRtl,
     firstTrSample
   );
   const transIsRtl =
     Boolean(payload?.translation_is_rtl) ||
+    Boolean(selectedQuranOption?.rtl) ||
     Boolean(transOpt?.isRtl) ||
     transScriptClass === 'lawaih-script-urdu' ||
     transScriptClass === 'lawaih-script-arabic' ||
     transScriptClass === 'lawaih-script-persian' ||
     transScriptClass === 'lawaih-script-thaana';
-
-  const visibleLanguageGroups = isQuranPayload ? QURAN_LYRICS_LANGUAGE_GROUPS : LYRICS_LANGUAGE_GROUPS;
 
   const durationSec =
     progressDurationMillis > 0
@@ -1270,31 +1284,35 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
         ['--lawaih-lyric-inactive-line' as any]: lyricColors.inactiveLine,
       }}
     >
-      {/* Top Bar: Mobile Track Header OR Desktop Floating Utility Pills */}
+      {/* Top Bar: Clean 2-Row Mobile Header (Zero Overlap) OR Desktop Floating Utility Pills */}
       <div
         style={{
           position: 'relative',
-          zIndex: Z_LOCAL.CONTENT,
+          zIndex: Z_LOCAL.CONTENT + 2,
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: compactMobileFullscreen ? 'column' : 'row',
+          alignItems: compactMobileFullscreen ? 'stretch' : 'center',
           justifyContent: 'space-between',
-          gap: 12,
-          padding: compactMobileFullscreen ? '12px 16px' : '16px 24px 0',
+          gap: compactMobileFullscreen ? 10 : 12,
+          padding: compactMobileFullscreen ? '10px 14px 8px' : '16px 24px 0',
           flexShrink: 0,
         }}
       >
         {compactMobileFullscreen ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, width: '100%' }}>
             <button
               type="button"
               aria-label="Close fullscreen lyrics"
+              data-testid="lyrics-mobile-close-btn"
               onClick={onClose}
               style={{
-                minWidth: 44,
-                minHeight: 44,
+                width: 40,
+                height: 40,
+                minWidth: 40,
+                minHeight: 40,
                 borderRadius: 9999,
-                backgroundColor: 'rgba(0,0,0,0.35)',
-                border: 'none',
+                backgroundColor: 'rgba(0,0,0,0.38)',
+                border: '1px solid rgba(255,255,255,0.10)',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
@@ -1303,15 +1321,17 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 flexShrink: 0,
               }}
             >
-              <Ionicons name="chevron-down" size={22} color="#FFFFFF" />
+              <Ionicons name="chevron-down" size={20} color="#FFFFFF" />
             </button>
-            <SmartArtwork
-              uri={track.cover_url}
-              title={track.title}
-              subtitle={track.reciter?.name}
-              size={36}
-              borderRadius={4}
-            />
+            <div style={{ flexShrink: 0 }}>
+              <SmartArtwork
+                uri={track.cover_url}
+                title={track.title}
+                subtitle={track.reciter?.name}
+                size={36}
+                borderRadius={6}
+              />
+            </div>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div
                 dir="auto"
@@ -1319,6 +1339,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   color: '#FFFFFF',
                   fontSize: 14,
                   fontWeight: 600,
+                  lineHeight: 1.3,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -1328,7 +1349,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               </div>
               <div
                 style={{
-                  color: 'rgba(255,255,255,0.75)',
+                  color: 'rgba(255,255,255,0.72)',
                   fontSize: 12,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -1351,8 +1372,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             >
               {isQuranPayload
                 ? payload?.isQuranFollowAlong
-                  ? 'Verified Quran text · Kanz-ul-Iman'
-                  : 'Synced Mushaf · Kanz-ul-Iman'
+                  ? 'Verified Quran text · 13-language database'
+                  : 'Synced Mushaf · Verified database'
                 : payload?.source === 'track_lyrics'
                 ? payload.poetName
                   ? `Verified kalam · ${payload.poetName}`
@@ -1364,132 +1385,148 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
           </div>
         )}
 
-        {/* Top-Right Utility Controls (single Translate dropdown — no duplicate Urdu/English/Both/Off pill) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          {/* Borderless Language Selector (Verified Quran Editions / Full Non-Quran List) */}
-          <div ref={langMenuRef} style={{ position: 'relative' }}>
-            <button
-              type="button"
-              aria-expanded={langMenuOpen}
-              aria-label="Select lyrics translation language"
-              onClick={() => setLangMenuOpen((prev) => !prev)}
-              style={{
-                height: 32,
-                padding: '0 12px',
-                borderRadius: 9999,
-                border: 'none',
-                backgroundColor:
-                  selectedLang !== 'original' ? 'rgba(255,255,255,0.20)' : 'rgba(0,0,0,0.42)',
-                color: '#FFFFFF',
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <Ionicons name="language-outline" size={14} color="#FFFFFF" />
-              <span>
-                {selectedLang === 'original'
-                  ? 'Translate'
-                  : transOpt?.nativeName || transOpt?.name || selectedLang}
-              </span>
-              {translating ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <Ionicons
-                  name={langMenuOpen ? 'chevron-up' : 'chevron-down'}
-                  size={13}
-                  color="rgba(255,255,255,0.8)"
-                />
-              )}
-            </button>
-
-            {langMenuOpen ? (
-              <div
-                role="menu"
-                aria-label={`${getTrackTextTabLabel(track)} language selector`}
+        {/* Action Toolbar — Translation pill ONLY renders for Quran-tagged tracks */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            flexShrink: 0,
+            flexWrap: 'wrap',
+            justifyContent: compactMobileFullscreen ? 'flex-start' : 'flex-end',
+          }}
+        >
+          {isQuranTrack ? (
+            <div ref={langMenuRef} style={{ position: 'relative' }}>
+              <button
+                type="button"
+                data-testid="lyrics-quran-translate-btn"
+                aria-expanded={langMenuOpen}
+                aria-label="Select verified Quran translation language"
+                onClick={() => setLangMenuOpen((prev) => !prev)}
                 style={{
-                  position: 'absolute',
-                  right: 0,
-                  top: 38,
-                  width: 260,
-                  maxHeight: 380,
-                  overflowY: 'auto',
-                  backgroundColor: ENCORE.bgFlyout,
-                  border: 'none',
-                  borderRadius: 12,
-                  padding: '8px 6px',
-                  boxShadow: ENCORE.shadowLg,
-                  zIndex: Z_LOCAL.CHROME_TOP + 5,
+                  height: compactMobileFullscreen ? 36 : 32,
+                  padding: '0 12px',
+                  borderRadius: 9999,
+                  border: '1px solid rgba(255,255,255,0.12)',
+                  backgroundColor:
+                    effectiveLang !== 'original' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.42)',
+                  color: '#FFFFFF',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  whiteSpace: 'nowrap',
+                  maxWidth: compactMobileFullscreen ? 'calc(100vw - 180px)' : 220,
                 }}
               >
-                {visibleLanguageGroups.map((group, groupIdx) => (
-                  <div key={group.id} style={{ marginTop: groupIdx === 0 ? 0 : 12 }}>
-                    <div
-                      style={{
-                        fontSize: 10.5,
-                        fontWeight: 600,
-                        letterSpacing: '0.07em',
-                        textTransform: 'uppercase',
-                        color: ENCORE.textSubdued,
-                        padding: '4px 10px 4px',
-                      }}
-                    >
-                      {group.label}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                      {group.options.map((opt) => {
-                        const isPicked = selectedLang === opt.code;
-                        return (
-                          <button
-                            key={opt.code}
-                            type="button"
-                            role="menuitemradio"
-                            aria-checked={isPicked}
-                            className="encore-sidebar-row"
-                            onClick={() => handleSelectLanguage(opt.code)}
-                            style={{
-                              width: '100%',
-                              padding: '8px 10px',
-                              borderRadius: 6,
-                              border: 'none',
-                              backgroundColor: isPicked ? ENCORE.bgSurface : 'transparent',
-                              color: ENCORE.textPrimary,
-                              fontFamily:
-                                "'Noto Sans Thaana', 'Noto Sans Bengali', 'Noto Sans Devanagari', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Inter', sans-serif",
-                              fontSize: 13,
-                              fontWeight: isPicked ? 600 : 500,
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: 10,
-                              textAlign: 'left',
-                            }}
-                          >
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-                              <span>{opt.nativeName}</span>
-                              {opt.nativeName !== opt.name && opt.code !== 'original' ? (
-                                <span style={{ fontSize: 11.5, color: ENCORE.textSubdued, fontWeight: 400 }}>
-                                  {opt.name}
+                <Ionicons name="language-outline" size={14} color="#FFFFFF" />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {effectiveLang === 'original'
+                    ? 'Translate (13)'
+                    : selectedQuranOption?.label || selectedQuranOption?.nativeLabel || effectiveLang}
+                </span>
+                {translating ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Ionicons
+                    name={langMenuOpen ? 'chevron-up' : 'chevron-down'}
+                    size={13}
+                    color="rgba(255,255,255,0.8)"
+                  />
+                )}
+              </button>
+
+              {langMenuOpen && !compactMobileFullscreen ? (
+                <div
+                  role="menu"
+                  data-testid="lyrics-quran-lang-menu"
+                  aria-label="Verified Quran translations (13 ecosystem languages)"
+                  style={{
+                    position: 'absolute',
+                    right: 0,
+                    top: 38,
+                    width: 280,
+                    maxWidth: 'calc(100vw - 24px)',
+                    maxHeight: 390,
+                    overflowY: 'auto',
+                    backgroundColor: '#141416',
+                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: 12,
+                    padding: '8px 6px',
+                    boxShadow: '0 18px 48px rgba(0,0,0,0.65)',
+                    zIndex: Z_LOCAL.CHROME_TOP + 15,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: 600,
+                      letterSpacing: '0.07em',
+                      textTransform: 'uppercase',
+                      color: '#8E9696',
+                      padding: '4px 10px 6px',
+                    }}
+                  >
+                    Verified Quran Translations (13)
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    {QURAN_ECOSYSTEM_TRANSLATION_OPTIONS.map((opt) => {
+                      const isPicked = effectiveLang === opt.code;
+                      return (
+                        <button
+                          key={opt.code}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={isPicked}
+                          data-testid={`lyrics-lang-opt-${opt.code}`}
+                          onClick={() => handleSelectLanguage(opt.code)}
+                          style={{
+                            width: '100%',
+                            minHeight: 38,
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            border: 'none',
+                            backgroundColor: isPicked ? 'rgba(255,255,255,0.12)' : 'transparent',
+                            color: '#F4F4F5',
+                            fontFamily:
+                              "'Noto Sans Thaana', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Inter', sans-serif",
+                            fontSize: 13,
+                            fontWeight: isPicked ? 600 : 500,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 10,
+                            textAlign: 'left',
+                          }}
+                        >
+                          <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, gap: 1 }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                              <span>{opt.label}</span>
+                              {opt.nativeLabel && opt.nativeLabel !== opt.label ? (
+                                <span style={{ fontSize: 12, color: '#A1A1AA', fontWeight: 400 }}>
+                                  {opt.nativeLabel}
                                 </span>
                               ) : null}
                             </span>
-                            {isPicked ? (
-                              <Ionicons name="checkmark" size={16} color={ENCORE.textPrimary} />
-                            ) : null}
-                          </button>
-                        );
-                      })}
-                    </div>
+                            <span style={{ fontSize: 10.5, color: '#71717A' }}>
+                              {opt.isQuarantined ? 'Edition verification pending' : opt.translator}
+                            </span>
+                          </span>
+                          {isPicked ? (
+                            <Ionicons name="checkmark" size={16} color="#348888" />
+                          ) : null}
+                        </button>
+                      );
+                    })}
                   </div>
-                ))}
-              </div>
-            ) : null}
-          </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {lines.length > 0 ? (
             <button
@@ -1525,7 +1562,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   }
                 } else {
                   const body = lines
-                    .map((l) => (l.tr && selectedLang !== 'original' ? `${l.text}\n${l.tr}` : l.text))
+                    .map((l) => (isQuranPayload && l.tr && effectiveLang !== 'original' ? `${l.text}\n${l.tr}` : l.text))
                     .join('\n');
                   copyText = `${body}\n\n— ${track.title}${track.reciter?.name ? ` (${track.reciter.name})` : ''}`;
                   toastMsg = 'Transcript copied to clipboard';
@@ -1723,9 +1760,9 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   isSelected={isSelected}
                   isRtl={isRtl}
                   isQuranPayload={isQuranPayload}
-                  showTranslation={showTranslation}
+                  showTranslation={isQuranTrack && effectiveLang !== 'original' && showTranslation}
                   quranTranslationMode={quranTranslationMode}
-                  selectedLang={selectedLang}
+                  selectedLang={effectiveLang}
                   scriptClass={lineScriptClass}
                   lineLang={lineLangAttr}
                   transScriptClass={transScriptClass}
@@ -1970,6 +2007,136 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
           </div>
         </div>
       ) : null}
+
+      {/* Mobile Viewport-Safe Dark Bottom Sheet for Verified 13-Language Quran Translations */}
+      {compactMobileFullscreen && isQuranTrack && langMenuOpen ? (
+        <div
+          data-lyrics-lang-sheet="1"
+          data-testid="lyrics-quran-lang-sheet-backdrop"
+          onClick={() => setLangMenuOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: Z_INDEX.MODAL_CONTENT + 20,
+            backgroundColor: 'rgba(0, 0, 0, 0.62)',
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            padding: '16px 12px calc(16px + env(safe-area-inset-bottom, 0px))',
+          }}
+        >
+          <div
+            role="menu"
+            data-testid="lyrics-quran-lang-menu"
+            aria-label="Verified Quran translations (13 ecosystem languages)"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 420,
+              maxHeight: '64dvh',
+              overflowY: 'auto',
+              backgroundColor: '#141416',
+              border: '1px solid rgba(255,255,255,0.12)',
+              borderRadius: 16,
+              padding: '12px 10px 14px',
+              boxShadow: '0 24px 64px rgba(0,0,0,0.75)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '2px 8px 8px',
+                borderBottom: '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#F4F4F5' }}>
+                  Quran Translations
+                </span>
+                <span style={{ fontSize: 11, color: '#8E9696' }}>
+                  13 verified database editions · Zero AI
+                </span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close translation menu"
+                onClick={() => setLangMenuOpen(false)}
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 9999,
+                  border: '1px solid rgba(255,255,255,0.10)',
+                  backgroundColor: '#1C1D20',
+                  color: '#E5E5E7',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                }}
+              >
+                <Ionicons name="close" size={16} color="#E5E5E7" />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {QURAN_ECOSYSTEM_TRANSLATION_OPTIONS.map((opt) => {
+                const isPicked = effectiveLang === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={isPicked}
+                    data-testid={`lyrics-lang-opt-${opt.code}`}
+                    onClick={() => handleSelectLanguage(opt.code)}
+                    style={{
+                      width: '100%',
+                      minHeight: 44,
+                      padding: '8px 10px',
+                      borderRadius: 10,
+                      border: 'none',
+                      backgroundColor: isPicked ? 'rgba(52,136,136,0.18)' : 'transparent',
+                      color: '#F4F4F5',
+                      fontFamily:
+                        "'Noto Sans Thaana', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Inter', sans-serif",
+                      fontSize: 13.5,
+                      fontWeight: isPicked ? 600 : 500,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, gap: 2 }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span>{opt.label}</span>
+                        {opt.nativeLabel && opt.nativeLabel !== opt.label ? (
+                          <span style={{ fontSize: 12.5, color: '#A1A1AA', fontWeight: 400 }}>
+                            {opt.nativeLabel}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span style={{ fontSize: 11, color: '#71717A' }}>
+                        {opt.isQuarantined ? 'Edition verification pending' : opt.translator}
+                      </span>
+                    </span>
+                    {isPicked ? (
+                      <Ionicons name="checkmark" size={18} color="#348888" />
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -1983,7 +2150,11 @@ export const MobileLyricsPreviewCard: React.FC<{
 }> = ({ track, onExpand }) => {
   const bgColor = useDominantLyricsColor(track);
   const lyricColors = useMemo(() => computeWcagLyricColors(bgColor), [bgColor]);
-  const preferredLang = useMemo(() => getSavedLyricsLang(), [track?.id]);
+  const isQuranPreview = useMemo(() => isQuranTaggedTrack(track), [track]);
+  const preferredLang = useMemo(
+    () => sanitizeLyricsLanguageForTrack(getSavedLyricsLang(), isQuranPreview),
+    [track?.id, isQuranPreview]
+  );
   const { payload, loading, currentTimeSec, activeLineIndex } = useSyncedLyricsEngine(
     track,
     true,

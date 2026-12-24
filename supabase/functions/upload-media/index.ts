@@ -252,8 +252,8 @@ Deno.serve(async (req: Request) => {
         ? 'm4a'
         : 'mp3';
 
-    const fileBytes = new Uint8Array(await file.arrayBuffer());
-    const magic = validateMagicBytes(effectiveKind, fileBytes.subarray(0, 16), ext);
+    const headerBytes = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+    const magic = validateMagicBytes(effectiveKind, headerBytes, ext);
     if (!magic.ok) {
       return jsonResponse(
         {
@@ -269,7 +269,7 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // 4. Construct ASCII-Safe Internet Archive Target & Stream PUT
+    // 4. Construct ASCII-Safe Internet Archive Target & Zero-RAM Stream PUT
     const year = new Date().getUTCFullYear();
     const iaIdentifier =
       effectiveKind === 'book'
@@ -285,13 +285,13 @@ Deno.serve(async (req: Request) => {
       headers: {
         Authorization: `LOW ${iaAccessKey}:${iaSecretKey}`,
         'Content-Type': magic.mime,
-        'Content-Length': String(fileBytes.byteLength),
+        'Content-Length': String(file.size),
         'x-archive-auto-make-bucket': '1',
         'x-archive-meta-mediatype': effectiveKind === 'book' ? 'texts' : effectiveKind === 'video' ? 'movies' : 'audio',
         'x-archive-meta-title': `Lawaih Community ${effectiveKind === 'book' ? 'Books' : effectiveKind === 'video' ? 'Clips' : 'Audio'} ${year}`,
         'x-archive-queue-derive': '0',
       },
-      body: fileBytes,
+      body: file.stream(),
     });
 
     if (!iaRes.ok) {
@@ -505,7 +505,7 @@ Deno.serve(async (req: Request) => {
     const publisher = String(form.get('publisher') || '').trim() || null;
     const authorIdParam = String(form.get('authorId') || '').trim();
     const pageCount = Math.max(0, Math.round(Number(form.get('pageCount') || 0)));
-    const fileSizeMb = Number((fileBytes.byteLength / (1024 * 1024)).toFixed(2));
+    const fileSizeMb = Number((file.size / (1024 * 1024)).toFixed(2));
 
     let authorId = profile.linked_author_id as string | null;
     if (attributionMode === 'scholar' && authorIdParam) {

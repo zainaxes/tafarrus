@@ -362,6 +362,10 @@ async function querySupabaseRest(env, tableAndQuery) {
   }
 }
 
+function deleteCachedMediaRedirect(url) {
+  resolvedMediaRedirectCache.delete(url);
+}
+
 export {
   SITE_ORIGIN,
   CORS_HEADERS,
@@ -372,6 +376,8 @@ export {
   MAX_REDIRECTS,
   getCachedMediaRedirect,
   setCachedMediaRedirect,
+  deleteCachedMediaRedirect,
+  resolvedMediaRedirectCache,
   ALLOWED_IMAGE_HOST_SUFFIXES,
   ALLOWED_MEDIA_HOST_SUFFIXES,
   UUID_REGEX,

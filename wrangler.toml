@@ -59,6 +59,7 @@ DATABASE_PRIMARY = "aeon"
 MAINTENANCE_MODE = "0"
 TADABBUR_ALLOWED_ORIGINS = "https://taffarus.com,https://www.taffarus.com,https://creator.taffarus.com,https://creators.taffarus.com,https://taffarusmain.taffarus.com,https://tadabburstorage.taffarus.com,https://cdn.taffarus.com,https://taffarus.info-zainaxes.workers.dev,http://localhost:3000,http://localhost:8081,capacitor://localhost,ionic://localhost,tauri://localhost"
 R2_PUBLIC_BASE_URL = "https://tadabburstorage.taffarus.com"
+R2_PUBLIC_URL = "https://cdn.taffarus.com"
 
 [[durable_objects.bindings]]
 name = "HALQAH_ROOMS"
@@ -106,4 +107,8 @@ enabled = false
 # - TELEGRAM_WEBHOOK_SECRET      # Optional ops webhook
 # - GITHUB_DISPATCH_TOKEN        # Optional upload auto-moderation trigger
 # - GITHUB_REPO                  # Optional (e.g., zainaxes/lawaih)
+# - R2_ACCOUNT_ID                # Optional direct-to-R2 SigV4 presigned PUT uploads (falls back to zero-RAM Worker stream when unset)
+# - R2_ACCESS_KEY_ID             # Optional direct-to-R2 SigV4 presigned PUT uploads
+# - R2_SECRET_ACCESS_KEY         # Optional direct-to-R2 SigV4 presigned PUT uploads
+# - R2_BUCKET_NAME               # Optional override (defaults to lawaih-updates)
 

@@ -62,12 +62,23 @@ export async function flushIndexNowQueue(env) {
     }
   }
 
-  for (const badUrl of invalidUrls) {
-    await env.TADABBUR_DB.prepare(
-      `UPDATE indexnow_queue SET status = 'failed', last_http = 422 WHERE url = ?`
-    )
-      .bind(badUrl)
-      .run();
+  const runChunkedUpdate = async (urls, buildSql, extraParams) => {
+    const CHUNK = 100;
+    for (let i = 0; i < urls.length; i += CHUNK) {
+      const slice = urls.slice(i, i + CHUNK);
+      const placeholders = slice.map(() => '?').join(', ');
+      await env.TADABBUR_DB.prepare(buildSql(placeholders))
+        .bind(...extraParams, ...slice)
+        .run();
+    }
+  };
+
+  if (invalidUrls.length > 0) {
+    await runChunkedUpdate(
+      invalidUrls,
+      (ph) => `UPDATE indexnow_queue SET status = 'failed', last_http = 422 WHERE url IN (${ph})`,
+      []
+    );
   }
 
   if (validUrls.length === 0) {
@@ -89,26 +100,23 @@ export async function flushIndexNowQueue(env) {
 
   const nowTs = Math.floor(Date.now() / 1000);
   if (resp.status === 200 || resp.status === 202) {
-    for (const u of validUrls) {
-      await env.TADABBUR_DB.prepare(
-        `UPDATE indexnow_queue SET status = 'sent', last_http = ?, sent_at = ? WHERE url = ?`
-      )
-        .bind(resp.status, nowTs, u)
-        .run();
-    }
+    await runChunkedUpdate(
+      validUrls,
+      (ph) => `UPDATE indexnow_queue SET status = 'sent', last_http = ?, sent_at = ? WHERE url IN (${ph})`,
+      [resp.status, nowTs]
+    );
     return { sent: validUrls.length, status: resp.status };
   }
 
-  for (const u of validUrls) {
-    await env.TADABBUR_DB.prepare(
+  await runChunkedUpdate(
+    validUrls,
+    (ph) =>
       `UPDATE indexnow_queue
        SET attempts = attempts + 1,
            last_http = ?,
            status = CASE WHEN attempts + 1 >= 5 THEN 'failed' ELSE 'pending' END
-       WHERE url = ?`
-    )
-      .bind(resp.status, u)
-      .run();
-  }
+       WHERE url IN (${ph})`,
+    [resp.status]
+  );
   return { sent: 0, status: resp.status };
 }

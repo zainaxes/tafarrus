@@ -18,6 +18,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bookmark, Check, Copy, Share2 } from 'lucide-react';
 import { HadithContext } from './HadithContext';
+import { getLocalizedSharhStrings } from './hadithLocalization';
 import {
   buildCanonicalPackId,
   HADITH_LANGUAGE_OPTIONS,
@@ -37,6 +38,7 @@ import {
   resolveVerifiedChapterTitleAr,
 } from './hadithTypography';
 import { MonochromeDropdown } from '../quran/MonochromeDropdown';
+import { CollisionAwarePopover } from '../../../components/CollisionAwarePopover';
 import '../quran/quranReaderPolish.css';
 import { ENCORE } from '../../../constants/encoreTheme';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
@@ -392,24 +394,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
     };
   }, [bookSlug, chapterId, editionLanguage, requestKey, retry, anchorHadithNumber]);
 
-  // Close Book & Chapter Dropdown on outside tap or Escape
-  useEffect(() => {
-    if (!selectorOpen) return;
-    const onPointerDown = (ev: PointerEvent) => {
-      if (selectorRef.current && !selectorRef.current.contains(ev.target as Node)) {
-        setSelectorOpen(false);
-      }
-    };
-    const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') setSelectorOpen(false);
-    };
-    window.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [selectorOpen]);
+  // Book & Chapter dropdown outside-tap / Escape handling is managed inside CollisionAwarePopover.
 
   const activeBookTitle = getLocalizedHadithBookTitle(bookSlug, language);
   const activeChapterTitle = useMemo(() => {
@@ -952,6 +937,23 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
       </button>
     </div>
   );
+  const [isWideViewport, setIsWideViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => setIsWideViewport(window.innerWidth >= 768);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const sharhLanguage =
+    showTranslation && editionLanguage && editionLanguage !== 'ar' ? editionLanguage : language;
+  const sharhStrings = useMemo(
+    () => getLocalizedSharhStrings(sharhLanguage),
+    [sharhLanguage]
+  );
+
   const readerToggles: ReaderToggleControl[] = useMemo(
     () => [
       {
@@ -961,9 +963,15 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         onToggle: toggleTranslation,
         testId: 'hadith-toggle-translation',
       },
-      { id: 'sharh', label: 'Sharh', active: showSharh, onToggle: () => setShowSharh(value => !value), testId: 'hadith-toggle-sharh' },
+      {
+        id: 'sharh',
+        label: sharhStrings.label,
+        active: showSharh,
+        onToggle: () => setShowSharh((value) => !value),
+        testId: 'hadith-toggle-sharh',
+      },
     ],
-    [dict.translation, showTranslation, toggleTranslation, showSharh]
+    [dict.translation, showTranslation, toggleTranslation, showSharh, sharhStrings.label]
   );
 
   // Book & Chapter Dropdown
@@ -1005,25 +1013,29 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         </span>
       </button>
 
-      {selectorOpen ? (
+      <CollisionAwarePopover
+        open={selectorOpen}
+        onClose={() => setSelectorOpen(false)}
+        anchorRef={selectorRef}
+        align="start"
+        menuWidth={288}
+        menuHeight={380}
+        testId="hadith-book-chapter-dropdown-menu"
+        sheetTitle={activeBookTitle}
+      >
         <div
-          data-testid="hadith-book-chapter-dropdown-menu"
           style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            ...(isRtl ? { right: 0 } : { left: 0 }),
-            width: 288,
-            maxWidth: 'min(288px, 88vw)',
-            maxHeight: 360,
+            width: '100%',
+            maxHeight: '100%',
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
             boxShadow: ENCORE.shadowMd,
             overscrollBehavior: 'contain',
-            zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
+            boxSizing: 'border-box',
           }}
         >
           {/* Switch between Chapters of active book or All 6 Sihah Sittah Books */}
@@ -1203,7 +1215,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
             </div>
           )}
         </div>
-      ) : null}
+      </CollisionAwarePopover>
     </div>
   );
 
@@ -1289,11 +1301,21 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         headerEnd={activeChapterTitle}
         headerCenter={activeEntry?.hadith_number}
         readingDirection="rtl"
-        showHashiya={showSharh}
+        showHashiya={isWideViewport && showSharh}
         onCloseHashiya={() => setShowSharh(false)}
-        hashiyaTitle="Sharh"
-        hashiyaContent={showSharh && activeEntry && <HadithContext entry={activeEntry}
-          edition={localizedPack?.get(String(activeEntry.hadith_number).toLowerCase())?.edition_id || editionLanguage} />}
+        hashiyaTitle={sharhStrings.label}
+        hashiyaContent={
+          isWideViewport && showSharh && activeEntry ? (
+            <HadithContext
+              entry={activeEntry}
+              language={sharhLanguage}
+              edition={
+                localizedPack?.get(String(activeEntry.hadith_number).toLowerCase())?.edition_id ||
+                editionLanguage
+              }
+            />
+          ) : null
+        }
         contentContainerRef={pagination.containerRef}
         canvasTouchHandlers={gestures.touchHandlers}
         testId="classical-hadith-reader-frame"
@@ -1317,7 +1339,23 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
               {dict.loading}
             </div>
           ) : failed ? (
-            <div role="alert">Could not load this chapter. <button onClick={() => setRetry(n => n + 1)}>Retry</button></div>
+            <div role="alert" style={{ padding: 24, textAlign: 'center', color: 'var(--paper-ink-muted)', fontSize: 14 }}>
+              Could not load this chapter.{' '}
+              <button
+                type="button"
+                onClick={() => setRetry((n) => n + 1)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: 'var(--paper-ink)',
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  font: 'inherit',
+                }}
+              >
+                Retry
+              </button>
+            </div>
           ) : pagination.pageItems.length === 0 ? (
             <div
               style={{
@@ -1360,18 +1398,110 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                     color: 'var(--paper-ink-muted)',
                     paddingBottom: 4,
                     marginBottom: 4,
-                    borderBottom: '0.5px dashed var(--paper-border-secondary)',
                     flexShrink: 0,
                   }}
                 >
-                  Translation unavailable for this edition.
+                  {dict.translationUnavailable}
                 </div>
               )}
-              {pagination.pageItems.map((paginatedEntry) => (
-                <React.Fragment key={paginatedEntry.instanceKey}>
-                  {renderHadithEntry(paginatedEntry, false)}
-                </React.Fragment>
-              ))}
+              {pagination.pageItems.map((paginatedEntry, idx) => {
+                const isTargetForInlineSharh =
+                  !isWideViewport &&
+                  activeEntry &&
+                  paginatedEntry.item.data.entry.id === activeEntry.id &&
+                  (idx === pagination.pageItems.length - 1 ||
+                    pagination.pageItems[idx + 1]?.item.data.entry.id !== activeEntry.id);
+
+                return (
+                  <React.Fragment key={paginatedEntry.instanceKey}>
+                    {renderHadithEntry(paginatedEntry, false)}
+                    {isTargetForInlineSharh ? (
+                      <div
+                        data-testid="hadith-inline-sharh-region"
+                        data-expanded={showSharh ? 'true' : 'false'}
+                        style={{
+                          display: 'grid',
+                          gridTemplateRows: showSharh ? '1fr' : '0fr',
+                          transition: 'grid-template-rows 200ms cubic-bezier(0.22, 1, 0.36, 1)',
+                          width: '100%',
+                          flexShrink: 0,
+                          marginTop: showSharh ? 10 : 0,
+                          marginBottom: showSharh ? 12 : 0,
+                        }}
+                      >
+                        <div style={{ overflow: 'hidden', minHeight: 0 }}>
+                          {showSharh ? (
+                            <aside
+                              data-testid="hadith-inline-sharh-panel"
+                              dir={sharhStrings.dir}
+                              lang={sharhLanguage}
+                              aria-label={sharhStrings.label}
+                              style={{
+                                padding: '12px 14px',
+                                borderRadius: 10,
+                                backgroundColor: 'var(--paper-surface)',
+                                boxSizing: 'border-box',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: 8,
+                                  marginBottom: 6,
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    fontSize: sharhStrings.isUrdu ? 15 : 12,
+                                    fontWeight: 600,
+                                    lineHeight: sharhStrings.isUrdu ? 2.1 : 1.4,
+                                    fontFamily: sharhStrings.isUrdu ? HADITH_URDU_FONT : undefined,
+                                    color: 'var(--paper-ink)',
+                                  }}
+                                >
+                                  {sharhStrings.label}
+                                </span>
+                                <button
+                                  type="button"
+                                  data-testid="hadith-inline-sharh-close"
+                                  aria-label={dict.close}
+                                  onClick={() => setShowSharh(false)}
+                                  style={{
+                                    width: 28,
+                                    height: 28,
+                                    borderRadius: 6,
+                                    border: 'none',
+                                    backgroundColor: 'transparent',
+                                    color: 'var(--paper-ink-muted)',
+                                    fontSize: 16,
+                                    lineHeight: 1,
+                                    cursor: 'pointer',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                >
+                                  ×
+                                </button>
+                              </div>
+                              <HadithContext
+                                entry={activeEntry}
+                                language={sharhLanguage}
+                                edition={
+                                  localizedPack?.get(String(activeEntry.hadith_number).toLowerCase())
+                                    ?.edition_id || editionLanguage
+                                }
+                              />
+                            </aside>
+                          ) : null}
+                        </div>
+                      </div>
+                    ) : null}
+                  </React.Fragment>
+                );
+              })}
             </div>
           )}
         </ClassicalPageTransition>

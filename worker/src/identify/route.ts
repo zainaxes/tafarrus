@@ -420,19 +420,33 @@ async function transcribeAudioWithFallback(
   }
 
   if (env.AI) {
-    const audioNumberArray = Array.from(audioBytes);
-    const models = ['@cf/openai/whisper-large-v3-turbo', '@cf/openai/whisper'];
+    let audioBase64: string | null = null;
+    const encodeBase64 = (bytes: Uint8Array): string => {
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    };
+
+    const models: Array<{ id: string; format: 'base64' | 'array' }> = [
+      { id: '@cf/openai/whisper-large-v3-turbo', format: 'base64' },
+      { id: '@cf/openai/whisper', format: 'array' },
+    ];
 
     for (const model of models) {
       try {
-        const input: Record<string, unknown> = {
-          audio: audioNumberArray,
-        };
+        const input: Record<string, unknown> =
+          model.format === 'base64'
+            ? { audio: (audioBase64 ??= encodeBase64(audioBytes)) }
+            : { audio: Array.from(audioBytes) };
         if (mode === 'quran_cloud_boost') {
           input.language = 'ar';
         }
-        const aiRes = await env.AI.run(model, input);
+        const aiRes = await env.AI.run(model.id, input);
         const transcript = String(aiRes?.text || '').trim();
+        if (!transcript) continue;
         const detectedLanguage = normalizeLanguageIso(
           aiRes?.language ||
             aiRes?.detected_language ||

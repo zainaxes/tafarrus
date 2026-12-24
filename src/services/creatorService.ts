@@ -572,17 +572,21 @@ async function uploadMediaViaR2Pipeline(
       };
     }
 
-    const { r2_key, upload_url, media_type } = initJson.data;
-    const resolvedPutUrl = /^https?:\/\//i.test(upload_url)
+    const { upload_id, r2_key, upload_url, media_type, requires_auth_header } = initJson.data;
+    const isAbsoluteUploadUrl = /^https?:\/\//i.test(String(upload_url || ''));
+    const resolvedPutUrl = isAbsoluteUploadUrl
       ? upload_url
       : `${apiBase}${upload_url.startsWith('/') ? '' : '/'}${upload_url}`;
+    const attachAuthHeader =
+      requires_auth_header === true ||
+      (requires_auth_header !== false && resolvedPutUrl.startsWith(apiBase));
 
     const sendPut = () =>
       new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open('PUT', resolvedPutUrl);
         xhr.timeout = 180000;
-        if (resolvedPutUrl.startsWith(apiBase)) {
+        if (attachAuthHeader) {
           xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`);
         }
         xhr.setRequestHeader('Content-Type', mimeType);
@@ -631,6 +635,7 @@ async function uploadMediaViaR2Pipeline(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
+        upload_id,
         r2_key,
         title: payload.title,
         native_title: payload.nativeTitle || undefined,
@@ -638,12 +643,18 @@ async function uploadMediaViaR2Pipeline(
         language: payload.language,
         attribution_mode: payload.attributionMode,
         reciter_id: payload.reciterId || undefined,
+        author_id: payload.authorId || undefined,
         cover_url: payload.coverUrl || undefined,
         video_poster_url: payload.videoPosterUrl || undefined,
         album_or_collection: payload.collection || undefined,
         description: payload.description || undefined,
+        subject: payload.subject || undefined,
+        publisher: payload.publisher || undefined,
+        page_count: payload.pageCount || undefined,
         duration_sec: payload.durationSec || 30,
-        media_type: media_type || (payload.kind === 'video' ? 'video' : 'audio'),
+        media_type:
+          media_type ||
+          (payload.kind === 'book' ? 'book' : payload.kind === 'video' ? 'video' : 'audio'),
         upload_as_clip: Boolean(payload.uploadAsClip),
         surah_number: payload.surahNumber || undefined,
         poet_name: payload.poetName || undefined,
@@ -655,6 +666,9 @@ async function uploadMediaViaR2Pipeline(
 
     const commitJson = await commitRes.json().catch(() => ({}));
     if (!commitRes.ok || !commitJson?.ok) {
+      if (payload.kind === 'book' && commitRes.status >= 500) {
+        return { ok: false, fallbackToEdge: true, error: commitJson?.error };
+      }
       return {
         ok: false,
         error: commitJson?.error || `Failed to finalize upload (HTTP ${commitRes.status}).`,
@@ -662,14 +676,19 @@ async function uploadMediaViaR2Pipeline(
     }
 
     onProgress?.(100);
-    const trackItem = commitJson.data?.track || commitJson.data?.item || commitJson.item;
-    const trackId = trackItem?.id;
+    const createdItem =
+      commitJson.data?.track || commitJson.data?.book || commitJson.data?.item || commitJson.item;
+    const itemId = createdItem?.id;
     return {
       ok: true,
-      item: trackItem,
+      item: createdItem,
       publicUrl:
         commitJson.data?.publicUrl ||
-        (trackId ? `https://taffarus.com/track/${encodeURIComponent(trackId)}` : undefined),
+        (itemId
+          ? payload.kind === 'book'
+            ? `https://taffarus.com/book/${encodeURIComponent(itemId)}`
+            : `https://taffarus.com/track/${encodeURIComponent(itemId)}`
+          : undefined),
       propagationNotice: 'Uploaded to Taffarus storage. Archiving runs in the background.',
     };
   } catch (err: any) {
@@ -685,8 +704,8 @@ export async function uploadMediaViaEdgeFunction(
   payload: UploadMediaPayload,
   onProgress?: (pct: number) => void
 ): Promise<{ ok: boolean; item?: any; publicUrl?: string; propagationNotice?: string; error?: string }> {
-  // Primary R2-first direct upload for audio & video (fast, CORS-safe, decoupled from Internet Archive)
-  if (payload.kind === 'audio' || payload.kind === 'video') {
+  // Unified zero-RAM R2-first direct/streaming upload for audio, video, and book PDFs
+  if (payload.kind === 'audio' || payload.kind === 'video' || payload.kind === 'book') {
     const r2Res = await uploadMediaViaR2Pipeline(accessToken, payload, onProgress);
     if (r2Res.ok || !r2Res.fallbackToEdge) {
       return r2Res;

@@ -8,6 +8,7 @@
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Bookmark,
   BookOpen,
@@ -149,34 +150,37 @@ export const MinimalAyahTopBar: React.FC<MinimalAyahTopBarProps> = ({
       setPos(null);
       return;
     }
-    const vw = typeof window !== 'undefined' ? window.innerWidth : 1024;
-    const vh = typeof window !== 'undefined' ? window.innerHeight : 768;
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    const vw = vv?.width || (typeof window !== 'undefined' ? window.innerWidth : 1024);
+    const vh = vv?.height || (typeof window !== 'undefined' ? window.innerHeight : 768);
+    const offsetLeft = vv?.offsetLeft || 0;
+    const offsetTop = vv?.offsetTop || 0;
     const rect = measureRect(anchorEl, anchorRect);
     const popEl = popRef.current;
     const popW = popEl?.offsetWidth || Math.min(310, vw - 16);
     const popH = popEl?.offsetHeight || (meaningOpen ? 76 : 36);
     const gap = 8;
-    const pad = 8;
+    const pad = 10;
 
     if (!rect) {
       setPos({
-        top: Math.max(pad, Math.round(vh * 0.22)),
-        left: Math.max(pad, Math.round((vw - popW) / 2)),
+        top: Math.max(offsetTop + pad, Math.round(offsetTop + vh * 0.22)),
+        left: Math.max(offsetLeft + pad, Math.round(offsetLeft + (vw - popW) / 2)),
         placement: 'below',
       });
       return;
     }
 
-    const spaceAbove = rect.top - pad;
-    const spaceBelow = vh - rect.bottom - pad;
+    const spaceAbove = rect.top - (offsetTop + pad);
+    const spaceBelow = offsetTop + vh - rect.bottom - pad;
     const placeAbove = spaceAbove >= popH + gap || spaceAbove >= spaceBelow;
 
     let top = placeAbove ? rect.top - popH - gap : rect.bottom + gap;
-    top = Math.max(pad, Math.min(vh - popH - pad, Math.round(top)));
+    top = Math.max(offsetTop + pad, Math.min(offsetTop + vh - popH - pad, Math.round(top)));
 
     const centerX = rect.left + rect.width / 2;
     let left = Math.round(centerX - popW / 2);
-    left = Math.max(pad, Math.min(vw - popW - pad, left));
+    left = Math.max(offsetLeft + pad, Math.min(offsetLeft + vw - popW - pad, left));
 
     setPos({ top, left, placement: placeAbove ? 'above' : 'below' });
   }, [ayah, anchorEl, anchorRect, meaningOpen, tick]);
@@ -357,14 +361,8 @@ export const MinimalAyahTopBar: React.FC<MinimalAyahTopBarProps> = ({
     </div>
   );
 
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const ReactDOM = require('react-dom');
-    if (typeof ReactDOM?.createPortal === 'function') {
-      return ReactDOM.createPortal(node, portalTarget);
-    }
-  } catch {
-    // fallback inline
+  if (typeof createPortal === 'function' && portalTarget) {
+    return createPortal(node, portalTarget);
   }
   return node;
 };

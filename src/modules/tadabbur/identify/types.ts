@@ -134,6 +134,16 @@ export type IdentifyWorkerInMessage =
       sessionId: string;
     }
   | {
+      type: 'PREWARM';
+      config: {
+        assetBaseUrl?: string;
+        wasmPaths?: string;
+        tier: 'auto' | 'lite' | 'full';
+        models: 'v3';
+        cacheName: string;
+      };
+    }
+  | {
       type: 'ABORT_DOWNLOAD';
     }
   | {
@@ -141,6 +151,11 @@ export type IdentifyWorkerInMessage =
     };
 
 export type IdentifyWorkerOutMessage =
+  | {
+      type: 'PREWARM_DONE';
+      ok: boolean;
+      fromCache: boolean;
+    }
   | {
       type: 'MODEL_PROGRESS';
       fraction: number;

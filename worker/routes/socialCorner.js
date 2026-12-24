@@ -1163,37 +1163,81 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
       if (cType !== 'social' && !UUID_RE.test(id)) {
         return adminJson(request, { ok: false, error: 'Invalid item ID' }, 400);
       }
+      const { enqueueOpsJob, writeOpsAuditLog } = await import('../opsPolicy.js');
+      const nowIso = new Date().toISOString();
       const result = await withAeonClient(env, async (db) => {
         if (cType === 'social') {
-          return (await db.query(`DELETE FROM public.social_posts WHERE id = $1 RETURNING id, r2_key`, [id])).rows[0] || null;
+          return (
+            await db.query(
+              `UPDATE public.social_posts
+               SET deleted_at = NOW(), deleted_by = $2, delete_reason = 'Soft-deleted via legacy admin route'
+               WHERE id = $1
+               RETURNING id, r2_key`,
+              [id, String(admin.email || admin.id)]
+            )
+          ).rows[0] || null;
         }
         if (cType === 'clip') {
-          return (await db.query(`DELETE FROM public.lamhat_clips WHERE id = $1::uuid RETURNING id`, [id])).rows[0] || null;
+          return (
+            await db.query(
+              `UPDATE public.lamhat_clips
+               SET is_active = FALSE, deleted_at = NOW(), deleted_by = $2, delete_reason = 'Soft-deleted via legacy admin route'
+               WHERE id = $1::uuid
+               RETURNING id`,
+              [id, String(admin.email || admin.id)]
+            )
+          ).rows[0] || null;
         }
         const tbl = cType === 'book' ? 'books' : 'tracks';
-        return (await db.query(`DELETE FROM public.${tbl} WHERE id = $1::uuid RETURNING id`, [id])).rows[0] || null;
+        return (
+          await db.query(
+            `UPDATE public.${tbl}
+             SET status = 'unlisted', deleted_at = NOW(), deleted_by = $2, delete_reason = 'Soft-deleted via legacy admin route'
+             WHERE id = $1::uuid
+             RETURNING id`,
+            [id, String(admin.email || admin.id)]
+          )
+        ).rows[0] || null;
       });
       if (!result) return adminJson(request, { ok: false, error: 'Item not found' }, 404);
-      if (cType === 'social' && result.r2_key && env.MAIN_R2) {
-        try { await env.MAIN_R2.delete(result.r2_key); } catch {}
-      }
-      return adminJson(request, { ok: true, deleted: id });
+
+      await enqueueOpsJob(env, {
+        jobType: 'asset_cleanup',
+        payload: {
+          target_type: cType === 'social' ? 'social_post' : cType,
+          target_id: id,
+          main_r2_key: result.r2_key || null,
+        },
+        priority: 75,
+        createdBy: String(admin.id || admin.email || 'admin'),
+      }).catch(() => {});
+
+      await writeOpsAuditLog(env, {
+        actor: { id: admin.id || admin.email, email: admin.email, role: 'super_admin', authMethod: 'supabase_jwt' },
+        capability: 'content.takedown',
+        action: 'admin.content.soft_delete',
+        targetType: cType,
+        targetId: id,
+        beforeState: { deleted_at: null },
+        afterState: { deleted_at: nowIso },
+        reason: 'Soft-deleted via /api/admin/content route',
+      });
+      return adminJson(request, { ok: true, deleted: id, soft_deleted: true });
     }
 
     // ---- SYSTEM CONTROLS & FEATURE FLAGS ----
     if (pathname === '/api/admin/system' && request.method === 'GET') {
-      const cfg = await withAeonClient(env, async (db) => {
-        const res = await db.query(
-          `SELECT id, announcement_banner, seasonal_theme, maintenance_mode, signups_enabled, feature_flags, updated_at
-           FROM public.remote_app_config WHERE id = 'default' LIMIT 1`
-        );
-        return res.rows[0] || { id: 'default', maintenance_mode: false, signups_enabled: true, feature_flags: {} };
-      });
+      const { loadAuthoritativeRuntimeConfig } = await import('./opsControlPlane.js');
+      const cfg = await loadAuthoritativeRuntimeConfig(env);
       return adminJson(request, { ok: true, system: cfg });
     }
 
     if (pathname === '/api/admin/system' && request.method === 'PATCH') {
       const body = await request.json().catch(() => ({}));
+      const { loadAuthoritativeRuntimeConfig } = await import('./opsControlPlane.js');
+      const { writeOpsAuditLog } = await import('../opsPolicy.js');
+      const before = await loadAuthoritativeRuntimeConfig(env);
+
       const sets = ['updated_at = now()'];
       const params = [];
       if (body.maintenance_mode !== undefined) {
@@ -1212,13 +1256,69 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
         params.push(JSON.stringify(body.feature_flags));
         sets.push(`feature_flags = $${params.length}::jsonb`);
       }
+
+      const nextCfg = {
+        ...before,
+        ...(body.maintenance_mode !== undefined ? { maintenance_mode: Boolean(body.maintenance_mode) } : {}),
+        ...(body.signups_enabled !== undefined ? { signups_enabled: Boolean(body.signups_enabled) } : {}),
+        ...(body.announcement_banner !== undefined
+          ? { announcement_banner: body.announcement_banner === null ? '' : cleanText(body.announcement_banner, 300) }
+          : {}),
+        ...(body.feature_flags && typeof body.feature_flags === 'object' && !Array.isArray(body.feature_flags)
+          ? { feature_flags: body.feature_flags }
+          : {}),
+        version: Number(before.version || 1) + 1,
+        updated_by: admin.email || admin.id || 'super_admin',
+        updated_at: new Date().toISOString(),
+      };
+
       const cfg = await withAeonClient(env, async (db) => {
-        const res = await db.query(
-          `UPDATE public.remote_app_config SET ${sets.join(', ')} WHERE id = 'default'
-           RETURNING id, announcement_banner, seasonal_theme, maintenance_mode, signups_enabled, feature_flags, updated_at`,
+        await db.query(
+          `UPDATE public.remote_app_config SET ${sets.join(', ')} WHERE id = 'default'`,
           params
-        );
-        return res.rows[0] || null;
+        ).catch(() => {});
+        await db.query(
+          `INSERT INTO public.ops_system_config
+            (id, maintenance_mode, signups_enabled, announcement_banner, feature_flags, version, updated_by, updated_at)
+           VALUES ('global', $1, $2, $3, $4::jsonb, $5, $6, NOW())
+           ON CONFLICT (id) DO UPDATE SET
+             maintenance_mode = EXCLUDED.maintenance_mode,
+             signups_enabled = EXCLUDED.signups_enabled,
+             announcement_banner = EXCLUDED.announcement_banner,
+             feature_flags = EXCLUDED.feature_flags,
+             version = EXCLUDED.version,
+             updated_by = EXCLUDED.updated_by,
+             updated_at = NOW()`,
+          [
+            nextCfg.maintenance_mode,
+            nextCfg.signups_enabled,
+            nextCfg.announcement_banner,
+            JSON.stringify(nextCfg.feature_flags || {}),
+            nextCfg.version,
+            nextCfg.updated_by,
+          ]
+        ).catch(() => {});
+        return nextCfg;
+      });
+
+      if (env?.SEARCH_KV?.put) {
+        await env.SEARCH_KV.put('ops:system_config:v1', JSON.stringify(cfg), { expirationTtl: 30 }).catch(() => {});
+      }
+      if (env?.LAWAIH_R2?.put) {
+        await env.LAWAIH_R2.put('remote-config.json', JSON.stringify(cfg), {
+          httpMetadata: { contentType: 'application/json' },
+        }).catch(() => {});
+      }
+
+      await writeOpsAuditLog(env, {
+        actor: { id: admin.id || admin.email, email: admin.email, role: 'super_admin', authMethod: 'supabase_jwt' },
+        capability: 'config.killswitch',
+        action: 'admin.system.update',
+        targetType: 'system_config',
+        targetId: 'global',
+        beforeState: before,
+        afterState: cfg,
+        reason: String(body?.reason || 'Updated system config via /api/admin/system'),
       });
       return adminJson(request, { ok: true, system: cfg });
     }

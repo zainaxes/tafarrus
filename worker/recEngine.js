@@ -1018,8 +1018,9 @@ async function authorizeEmbedRequest(request, env) {
   const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   if (!bearer) return false;
 
-  if (env.REC_ADMIN_SECRET && bearer === env.REC_ADMIN_SECRET) return true;
-  if (env.SUPABASE_SERVICE_ROLE_KEY && bearer === env.SUPABASE_SERVICE_ROLE_KEY) return true;
+  const { timingSafeEqualStr } = await import('./opsPolicy.js');
+  if (env.REC_ADMIN_SECRET && timingSafeEqualStr(bearer, env.REC_ADMIN_SECRET)) return true;
+  if (env.SUPABASE_SERVICE_ROLE_KEY && timingSafeEqualStr(bearer, env.SUPABASE_SERVICE_ROLE_KEY)) return true;
 
   const { url, anonKey } = getSupabaseConfig(env);
   try {
@@ -1030,12 +1031,12 @@ async function authorizeEmbedRequest(request, env) {
     const user = await uRes.json();
     if (!user?.id || !UUID_RE.test(user.id)) return false;
 
-    const cpRes = await sbFetch(env, `creator_profiles?id=eq.${user.id}&select=role,is_verified,is_banned&limit=1`, {
+    const cpRes = await sbFetch(env, `user_profiles?id=eq.${user.id}&select=role,is_banned,account_status&limit=1`, {
       useService: true,
     });
     const cp = Array.isArray(cpRes.data) ? cpRes.data[0] : null;
-    if (!cp || cp.is_banned) return false;
-    return cp.role === 'admin' || cp.role === 'super_admin' || Boolean(cp.is_verified);
+    if (!cp || cp.is_banned || String(cp.account_status || 'active').toLowerCase() !== 'active') return false;
+    return cp.role === 'admin' || cp.role === 'super_admin';
   } catch {
     return false;
   }

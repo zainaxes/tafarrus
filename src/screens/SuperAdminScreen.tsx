@@ -6,6 +6,8 @@ import { NotFoundScreen } from './NotFoundScreen';
 import { getApiOrigin } from '../platform/detect';
 import { creatorSupabase } from '../services/creatorService';
 import { supabase } from '../services/supabaseClient';
+import { OpsControlPlaneConsole } from './ops/OpsControlPlaneConsole';
+import { OpsActor, createOpsPreviewState, isLocalOpsPreviewRequested } from './ops/opsControlPlaneLogic';
 
 const GROUP_OPTIONS = [
   'Daily & Knowledge',
@@ -122,7 +124,7 @@ function resolveMediaUrl(rawUrl: string | null | undefined): string {
   return `${getApiOrigin()}${rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`}`;
 }
 
-async function getAdminSession(): Promise<{ token: string; email: string } | null> {
+async function getAdminSession(): Promise<{ token: string; email: string; actor: OpsActor } | null> {
   const candidates = [creatorSupabase, supabase];
   for (const client of candidates) {
     try {
@@ -130,13 +132,38 @@ async function getAdminSession(): Promise<{ token: string; email: string } | nul
       const session = data?.session;
       const email = String(session?.user?.email || '').trim().toLowerCase();
       if (session?.access_token && email) {
+        // Prefer unified Control Plane PEP verification
+        try {
+          const opsRes = await fetch(`${getApiOrigin()}/api/ops/verify`, {
+            headers: { Authorization: 'Bearer ' + session.access_token },
+          });
+          if (opsRes.ok) {
+            const opsData = await opsRes.json();
+            if (opsData?.ok && opsData?.data?.actor) {
+              return { token: session.access_token, email, actor: opsData.data.actor };
+            }
+          }
+        } catch {
+          // Fall back to legacy verify during rollout
+        }
         const res = await fetch(`${getApiOrigin()}/api/admin/verify`, {
           headers: { Authorization: 'Bearer ' + session.access_token },
         });
         if (!res.ok) continue;
-        const data = await res.json();
-        if (!data?.ok || data.role !== 'super_admin' || String(data.email).toLowerCase() !== email) continue;
-        return { token: session.access_token, email };
+        const verified = await res.json();
+        if (!verified?.ok || verified.role !== 'super_admin' || String(verified.email).toLowerCase() !== email) continue;
+        return {
+          token: session.access_token,
+          email,
+          actor: {
+            id: session.user.id,
+            email,
+            display_name: session.user.user_metadata?.display_name || email,
+            role: 'super_admin',
+            roles: ['super_admin'],
+            capabilities: ['*'],
+          },
+        };
       }
     } catch {
       // Try next auth client
@@ -149,6 +176,9 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
   const [authState, setAuthState] = useState<'checking' | 'denied' | 'allowed'>('checking');
   const [adminToken, setAdminToken] = useState<string>('');
   const [adminEmail, setAdminEmail] = useState<string>('');
+  const [opsActor, setOpsActor] = useState<OpsActor | null>(null);
+  const [previewMode, setPreviewMode] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<'ops' | 'legacy_social'>('ops');
 
   const [tab, setTab] = useState<AdminTab>('social');
   const [toast, setToast] = useState<{ text: string; kind: 'ok' | 'err' } | null>(null);
@@ -174,6 +204,16 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
     }
     let cancelled = false;
     (async () => {
+      if (isLocalOpsPreviewRequested()) {
+        if (cancelled) return;
+        const preview = createOpsPreviewState();
+        setOpsActor(preview.actor);
+        setAdminEmail(preview.actor.email);
+        setPreviewMode(true);
+        if (typeof document !== 'undefined') document.title = 'Taffarus Operations Control Plane';
+        setAuthState('allowed');
+        return;
+      }
       const sess = await getAdminSession();
       if (cancelled) return;
       if (!sess) {
@@ -182,7 +222,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
       }
       setAdminToken(sess.token);
       setAdminEmail(sess.email);
-      if (typeof document !== 'undefined') document.title = 'Taffarus Super Admin';
+      setOpsActor(sess.actor);
+      if (typeof document !== 'undefined') document.title = 'Taffarus Operations Control Plane';
       setAuthState('allowed');
     })();
     return () => {
@@ -731,6 +772,19 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
       <View style={{ flex: 1, backgroundColor: SOCIAL_MONO.bg, padding: 24 }}>
         <Text style={{ color: SOCIAL_MONO.text }}>Admin panel is web-only.</Text>
       </View>
+    );
+  }
+
+  if (viewMode === 'ops' && opsActor) {
+    return (
+      <OpsControlPlaneConsole
+        apiOrigin={getApiOrigin()}
+        token={adminToken}
+        actor={opsActor}
+        previewMode={previewMode}
+        onNavigate={onNavigate}
+        onOpenLegacySocial={previewMode ? undefined : () => setViewMode('legacy_social')}
+      />
     );
   }
 

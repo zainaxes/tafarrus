@@ -522,21 +522,39 @@ export async function handleBillingV1Route(request, env, pathname, url) {
     }
   }
 
-  // POST /api/v1/admin/payouts/run — Admin trigger for monthly user-centric payout computation
+  // POST /api/v1/admin/payouts/run — Audited, idempotent admin trigger for monthly user-centric payout computation
   if (pathname === '/api/v1/admin/payouts/run' && request.method === 'POST') {
-    const auth = await requireAuth(request, env, ['admin']);
-    if (!auth.ok) return auth.response;
-
     let body = {};
     try {
       body = await request.json();
     } catch {
       // default current month
     }
+    const {
+      checkIdempotencyKey,
+      enforceOpsPolicy,
+      saveIdempotencyKey,
+      writeOpsAuditLog,
+    } = await import('./opsPolicy.js');
+
+    const policy = await enforceOpsPolicy(request, env, {
+      capability: 'billing.payout_run',
+      requireStepUp: true,
+      requireReason: true,
+      reason: body?.reason || '',
+    });
+    if (!policy.ok) return policy.response;
+
     const periodMonth =
       typeof body?.period_month === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.period_month)
         ? body.period_month
         : new Date().toISOString().slice(0, 7) + '-01';
+
+    const idemKey = policy.idempotencyKey || `payout_run:${periodMonth}`;
+    const cached = await checkIdempotencyKey(env, idemKey, policy.actor.id, pathname);
+    if (cached) {
+      return v1Json(request, { ok: true, data: cached.response_body, next_cursor: null, error: null }, cached.response_status);
+    }
 
     try {
       const res = await supabaseServiceFetch(env, 'rpc/compute_monthly_scholar_payouts', {
@@ -547,6 +565,18 @@ export async function handleBillingV1Route(request, env, pathname, url) {
         return v1Json(request, { ok: false, error: 'Monthly payout computation failed' }, 500);
       }
       const data = await res.json();
+      await saveIdempotencyKey(env, idemKey, policy.actor.id, pathname, 200, data);
+      await writeOpsAuditLog(env, {
+        actor: policy.actor,
+        capability: 'billing.payout_run',
+        action: 'billing.payouts.run',
+        targetType: 'payout_period',
+        targetId: periodMonth,
+        beforeState: null,
+        afterState: { period_month: periodMonth, result: data },
+        reason: policy.reason,
+        idempotencyKey: idemKey,
+      });
       return v1Json(request, { ok: true, data, next_cursor: null, error: null });
     } catch {
       return v1Json(request, { ok: false, error: 'Payout RPC error' }, 502);

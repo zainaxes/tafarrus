@@ -9,7 +9,7 @@
     </script>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-content" />
     <title>Taffarus — Ahl-us-Sunnah Audio, Quran &amp; Books</title>
     <meta name="description" content="Free, zero-ads Ahl-us-Sunnah wal-Jama'ah Islamic Audio, Quran Tilawat, Bayans, Naats, and Islamic Books streaming platform." />
     <meta property="og:type" content="website" />
@@ -89,6 +89,8 @@
         --player-bar-height: 88px;
         --sat: env(safe-area-inset-top, 0px);
         --sab: env(safe-area-inset-bottom, 0px);
+        --taffarus-safe-top: env(safe-area-inset-top, 0px);
+        --vv-keyboard-inset: 0px;
         --font-sans: 'Inter', 'Noto Sans Arabic', 'Noto Sans Thaana', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Kohinoor Devanagari', 'Nirmala UI', 'Mangal', 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         --font-arabic: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', serif;
         --font-urdu: 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', serif;
@@ -219,6 +221,34 @@
         margin-top: 8px;
         font-size: 0.62em;
         color: rgba(255, 255, 255, 0.88);
+      }
+      @keyframes taffarusPopoverIn {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 4px, 0) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+      @keyframes taffarusSheetIn {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 20px, 0);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0);
+        }
+      }
+      .taffarus-popover-enter {
+        animation: taffarusPopoverIn 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        will-change: transform, opacity;
+      }
+      .taffarus-sheet-enter {
+        animation: taffarusSheetIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        will-change: transform, opacity;
       }
       @media (prefers-reduced-motion: reduce) {
         html, body, #root, .taffarus-theme-toggle { transition: none !important; }

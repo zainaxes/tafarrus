@@ -1,14 +1,15 @@
-export const UPLOAD_MAX_AUDIO_BYTES = 150 * 1024 * 1024; // 150 MB
-export const UPLOAD_MAX_VIDEO_BYTES = 60 * 1024 * 1024; // 60 MB
-export const UPLOAD_MAX_BOOK_BYTES = 50 * 1024 * 1024; // 50 MB (Creator Portal)
+export const UPLOAD_MAX_AUDIO_BYTES = 300 * 1024 * 1024; // 300 MB
+export const UPLOAD_MAX_VIDEO_BYTES = 150 * 1024 * 1024; // 150 MB
+export const UPLOAD_MAX_BOOK_BYTES = 150 * 1024 * 1024; // 150 MB (Creator Portal)
 export const UPLOAD_MAX_DURATION_SEC = 12 * 60 * 60; // 12 hours sanity ceiling
 export const CLIP_MAX_DURATION_SEC = 45;
 
 export const UPLOAD_AUDIO_FORMATS = [
   { ext: '.mp3', label: 'MP3', mimes: ['audio/mpeg', 'audio/mp3'] },
   { ext: '.m4a', label: 'M4A', mimes: ['audio/mp4', 'audio/x-m4a', 'audio/aac'] },
-  { ext: '.ogg', label: 'OGG', mimes: ['audio/ogg'] },
+  { ext: '.ogg', label: 'OGG', mimes: ['audio/ogg', 'audio/opus'] },
   { ext: '.wav', label: 'WAV', mimes: ['audio/wav', 'audio/x-wav'] },
+  { ext: '.flac', label: 'FLAC', mimes: ['audio/flac', 'audio/x-flac'] },
 ] as const;
 
 export const UPLOAD_VIDEO_FORMATS = [
@@ -24,16 +25,18 @@ export const UPLOAD_INPUT_ACCEPT = [
   'audio/mp4',
   'audio/aac',
   'audio/ogg',
+  'audio/opus',
   'audio/wav',
+  'audio/flac',
   'video/mp4',
   'video/quicktime',
   'video/webm',
 ].join(',');
 
-export const UPLOAD_FORMAT_SUMMARY = `${UPLOAD_AUDIO_FORMATS.map((f) => f.label).join(', ')} (up to 150 MB) · ${UPLOAD_VIDEO_FORMATS.map((f) => f.label).join(', ')} (up to 60 MB)`;
+export const UPLOAD_FORMAT_SUMMARY = `${UPLOAD_AUDIO_FORMATS.map((f) => f.label).join(', ')} (up to 300 MB) · ${UPLOAD_VIDEO_FORMATS.map((f) => f.label).join(', ')} (up to 150 MB)`;
 
 export const GUIDELINES_AUDIO_SUMMARY =
-  `Supported web formats: ${UPLOAD_AUDIO_FORMATS.map((f) => f.label).join(', ')} up to 150 MB; short video Clips (${UPLOAD_VIDEO_FORMATS.map((f) => f.label).join(', ')}) up to 60 MB.`;
+  `Supported web formats: ${UPLOAD_AUDIO_FORMATS.map((f) => f.label).join(', ')} up to 300 MB; short video Clips (${UPLOAD_VIDEO_FORMATS.map((f) => f.label).join(', ')}) up to 150 MB.`;
 
 export type MediaFileValidationResult =
   | { ok: true; isVideo: boolean; mimeType: string }
@@ -77,7 +80,7 @@ export function validateMediaUploadFile(file: File): MediaFileValidationResult {
   }
   if (file.size > maxBytes) {
     const mb = Math.round(file.size / (1024 * 1024));
-    const limitLabel = isVideo ? '60 MB' : '150 MB';
+    const limitLabel = isVideo ? '150 MB' : '300 MB';
     return {
       ok: false,
       reason: 'size',

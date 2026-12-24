@@ -51,6 +51,11 @@ import { useComfortMode } from '../features/comfort/ComfortModeProvider';
 import { useUiPreferences } from '../features/preferences/uiPreferences';
 import { FeaturedSurahsHero } from '../features/home/FeaturedSurahsHero';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+import {
+  PULL_TRIGGER_THRESHOLD_PX,
+  evaluatePullToRefreshGesture,
+  isInsideHorizontalScroller,
+} from '../utils/touchInteraction';
 
 const LivingHomeHero = lazyWithRetry(() =>
   import('../features/home/LivingHomeHero').then((m) => ({ default: m.LivingHomeHero }))
@@ -506,6 +511,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const [refreshing, setRefreshing] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const pullStartYRef = useRef<number | null>(null);
+  const pullStartXRef = useRef<number | null>(null);
+  const pullStartedHorizontalRef = useRef<boolean>(false);
   const homeRootRef = useRef<HTMLDivElement | null>(null);
   const [apiTrendingTracks, setApiTrendingTracks] = useState<Track[] | null>(null);
 
@@ -1027,33 +1034,45 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
       if (refreshing || e.touches.length !== 1) return;
       if (getScrollTop() <= 2) {
+        pullStartXRef.current = e.touches[0].clientX;
         pullStartYRef.current = e.touches[0].clientY;
+        pullStartedHorizontalRef.current = isInsideHorizontalScroller(e.target);
       } else {
+        pullStartXRef.current = null;
         pullStartYRef.current = null;
+        pullStartedHorizontalRef.current = false;
       }
     };
 
     const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-      if (pullStartYRef.current == null || refreshing) return;
-      if (getScrollTop() > 2) {
+      if (pullStartYRef.current == null || pullStartXRef.current == null || refreshing) return;
+      const evaluation = evaluatePullToRefreshGesture({
+        startX: pullStartXRef.current,
+        startY: pullStartYRef.current,
+        currentX: e.touches[0].clientX,
+        currentY: e.touches[0].clientY,
+        scrollTop: getScrollTop(),
+        startedInHorizontalScroller: pullStartedHorizontalRef.current,
+      });
+      if (evaluation.cancelGesture) {
+        pullStartXRef.current = null;
         pullStartYRef.current = null;
-        setPullDistance(0);
+        if (pullDistance !== 0) setPullDistance(0);
         return;
       }
-      const dy = e.touches[0].clientY - pullStartYRef.current;
-      if (dy > 6) {
-        setPullDistance(Math.min(84, Math.round(dy * 0.55)));
-      } else {
-        setPullDistance(0);
+      if (evaluation.active) {
+        setPullDistance(evaluation.pullDistance);
       }
     };
 
     const handleTouchEnd = () => {
       if (pullStartYRef.current == null) return;
+      pullStartXRef.current = null;
       pullStartYRef.current = null;
-      if (pullDistance >= 54 && !refreshing) {
+      pullStartedHorizontalRef.current = false;
+      if (pullDistance >= PULL_TRIGGER_THRESHOLD_PX && !refreshing) {
         void handlePullRefresh();
-      } else {
+      } else if (pullDistance !== 0) {
         setPullDistance(0);
       }
     };
@@ -1081,6 +1100,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
         style={{
           position: 'relative',
           minHeight: '100%',
@@ -1088,31 +1108,41 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           overscrollBehaviorY: 'contain',
         }}
       >
-        {/* Smooth Pull-to-Refresh Indicator */}
+        {/* Non-layout-shifting Pull-to-Refresh Overlay Indicator (never shifts tap hitboxes) */}
         {pullDistance > 0 || refreshing ? (
           <div
+            aria-live="polite"
             style={{
-              height: refreshing ? 40 : Math.min(48, pullDistance),
-              display: 'flex',
+              position: 'fixed',
+              top: 64,
+              left: '50%',
+              transform: `translate3d(-50%, ${refreshing ? 0 : Math.min(20, Math.round(pullDistance * 0.25))}px, 0)`,
+              zIndex: Z_INDEX.TOAST,
+              pointerEvents: 'none',
+              padding: '8px 14px',
+              borderRadius: 9999,
+              backgroundColor: LAWAIH_TOKENS.bgSurface,
+              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              boxShadow: ENCORE.shadowMd,
+              display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
               color: ENCORE.textPrimary,
               fontSize: 13,
               fontWeight: 600,
-              overflow: 'hidden',
-              transition: pullDistance === 0 ? 'height 150ms ease-out' : undefined,
+              transition: pullDistance === 0 ? 'transform 150ms ease-out, opacity 150ms ease-out' : undefined,
             }}
           >
             <Ionicons aria-hidden={true}
-              name={refreshing ? 'sync' : pullDistance >= 54 ? 'arrow-up-circle-outline' : 'arrow-down-circle-outline'}
+              name={refreshing ? 'sync' : pullDistance >= PULL_TRIGGER_THRESHOLD_PX ? 'arrow-up-circle-outline' : 'arrow-down-circle-outline'}
               size={16}
               color="currentColor"
             />
             <span>
               {refreshing
                 ? 'Refreshing feed…'
-                : pullDistance >= 54
+                : pullDistance >= PULL_TRIGGER_THRESHOLD_PX
                 ? 'Release to refresh'
                 : 'Pull to refresh'}
             </span>

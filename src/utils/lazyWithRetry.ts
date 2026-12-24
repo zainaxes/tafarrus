@@ -9,6 +9,11 @@ export function isChunkFetchError(error: unknown): boolean {
   return (
     name.includes('chunkloaderror') ||
     msg.includes('failed to fetch') ||
+    msg.includes('failed to load split bundle') ||
+    msg.includes('failed to load bundle') ||
+    msg.includes('502 bad gateway') ||
+    msg.includes('503 service unavailable') ||
+    msg.includes('504 gateway timeout') ||
     msg.includes('loading chunk') ||
     msg.includes('importing a module script failed') ||
     msg.includes('dynamically imported module') ||
@@ -35,11 +40,11 @@ export function triggerGuardedChunkReload(): boolean {
 
 /**
  * Wraps React.lazy dynamic imports with automatic exponential retries on
- * transient network / Metro / post-deploy chunk `Failed to fetch` errors.
+ * transient network / Metro split-bundle / post-deploy chunk errors.
  */
 export function lazyWithRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
-  retries = 2
+  retries = 3
 ): React.LazyExoticComponent<T> {
   return React.lazy(async () => {
     let lastError: unknown;
@@ -52,7 +57,7 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
           throw err;
         }
         if (attempt < retries) {
-          await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+          await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1) * (attempt + 1)));
         }
       }
     }

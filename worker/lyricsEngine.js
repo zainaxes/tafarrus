@@ -12,10 +12,153 @@ import { databaseFetch } from './aeonRest.js';
  *  5. Atomic Concurrency Locking via Supabase RPC (`acquire_lyrics_lock` / `release_lyrics_lock`).
  */
 
-const LYRICS_PUBLIC_CACHE_HEADER = 'public, max-age=86400';
+const LYRICS_PUBLIC_CACHE_HEADER = 'public, max-age=86400, stale-while-revalidate=86400';
 const CHUNK_SINGLE_PASS_LIMIT_BYTES = 4 * 1024 * 1024; // 4 MB inline cap; >4MB runs async with HTTP 202
 const CHUNK_TARGET_BYTES = 12 * 1024 * 1024; // 12 MB safe under Groq 25 MB limit
 const TRANSLATION_BATCH_SIZE = 25;
+
+async function fetchWithTimeout(url, init = {}, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const ARABIC_SURAH_FALLBACK = [
+  [1, ['الفاتحه', 'فاتحه']],
+  [2, ['البقره', 'بقره']],
+  [3, ['ال عمران', 'عمران']],
+  [4, ['النساء']],
+  [5, ['المائده']],
+  [6, ['الانعام']],
+  [7, ['الاعراف']],
+  [8, ['الانفال']],
+  [9, ['التوبه']],
+  [10, ['يونس']],
+  [11, ['هود']],
+  [12, ['يوسف']],
+  [13, ['الرعد']],
+  [14, ['ابراهيم']],
+  [15, ['الحجر']],
+  [16, ['النحل']],
+  [17, ['الاسراء']],
+  [18, ['الكهف', 'كهف']],
+  [19, ['مريم']],
+  [20, ['سوره طه']],
+  [21, ['الانبياء']],
+  [22, ['الحج']],
+  [23, ['المؤمنون']],
+  [24, ['النور']],
+  [25, ['الفرقان']],
+  [26, ['الشعراء']],
+  [27, ['النمل']],
+  [28, ['القصص']],
+  [29, ['العنكبوت']],
+  [30, ['الروم']],
+  [31, ['لقمان']],
+  [32, ['السجده']],
+  [33, ['الاحزاب']],
+  [35, ['فاطر']],
+  [36, ['ياسين', 'سوره يس']],
+  [37, ['الصافات']],
+  [39, ['الزمر']],
+  [40, ['غافر']],
+  [41, ['فصلت']],
+  [42, ['الشوري']],
+  [43, ['الزخرف']],
+  [44, ['الدخان']],
+  [47, ['سوره محمد']],
+  [48, ['الفتح']],
+  [49, ['الحجرات']],
+  [50, ['سوره ق']],
+  [51, ['الذاريات']],
+  [53, ['النجم']],
+  [54, ['القمر']],
+  [55, ['الرحمن', 'رحمن']],
+  [56, ['الواقعه', 'واقعه']],
+  [57, ['الحديد']],
+  [59, ['الحشر']],
+  [62, ['الجمعه']],
+  [67, ['الملك', 'سوره ملك']],
+  [68, ['القلم']],
+  [69, ['الحاقه']],
+  [71, ['نوح']],
+  [72, ['الجن']],
+  [73, ['المزمل']],
+  [74, ['المدثر']],
+  [75, ['القيامه']],
+  [76, ['الانسان']],
+  [78, ['النبا']],
+  [79, ['النازعات']],
+  [81, ['التكوير']],
+  [83, ['المطففين']],
+  [85, ['البروج']],
+  [86, ['الطارق']],
+  [87, ['الاعلي']],
+  [88, ['الغاشيه']],
+  [89, ['الفجر']],
+  [90, ['البلد']],
+  [91, ['الشمس']],
+  [92, ['الليل']],
+  [93, ['الضحي']],
+  [94, ['الشرح', 'الانشراح']],
+  [95, ['التين']],
+  [96, ['العلق']],
+  [97, ['القدر']],
+  [98, ['البينه']],
+  [99, ['الزلزله']],
+  [100, ['العاديات']],
+  [101, ['القارعه']],
+  [102, ['التكاثر']],
+  [103, ['العصر']],
+  [105, ['الفيل']],
+  [106, ['قريش']],
+  [107, ['الماعون']],
+  [108, ['الكوثر']],
+  [109, ['الكافرون']],
+  [110, ['النصر']],
+  [111, ['المسد', 'اللهب']],
+  [112, ['الاخلاص']],
+  [113, ['الفلق']],
+  [114, ['الناس']],
+];
+
+function detectArabicSurahFallback(rawTitle) {
+  const s = String(rawTitle || '')
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[إأآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!s || !/[\u0600-\u06FF]/.test(s)) return null;
+  for (const [num, keys] of ARABIC_SURAH_FALLBACK) {
+    for (const k of keys) {
+      if (s.includes(k)) return num;
+    }
+  }
+  return null;
+}
+
+function stripNonQuranTranslation(payload) {
+  if (!payload || typeof payload !== 'object') return payload;
+  return {
+    ...payload,
+    translation_lang: null,
+    translation_script: null,
+    translation_is_rtl: false,
+    translation_unavailable: false,
+    translation_notice: null,
+    lines: Array.isArray(payload.lines)
+      ? payload.lines.map((l) => ({ ...l, tr: null }))
+      : [],
+  };
+}
 
 export const SUPPORTED_LANGUAGES = Object.freeze({
   original: { code: 'original', name: 'Original', script: null, is_rtl: false, group: 'original' },
@@ -922,34 +1065,55 @@ async function decodePossiblyGzipJsonWorker(res) {
   return JSON.parse(text);
 }
 
-async function fetchVerifiedQuranEditionWorker(env, surahNum, targetLang) {
-  if (targetLang === 'ar-Latn') {
-    try {
-      const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/en.transliteration`);
-      if (!res.ok) return null;
-      const data = await res.json();
-      const ayahs = Array.isArray(data?.data?.ayahs) ? data.data.ayahs : [];
-      const map = {};
-      for (const a of ayahs) {
-        const n = Number(a?.numberInSurah);
-        if (Number.isInteger(n) && typeof a?.text === 'string' && a.text.trim()) {
-          map[n] = a.text.trim();
-        }
-      }
-      return Object.keys(map).length > 0 ? { map, script: 'latin', is_rtl: false } : null;
-    } catch {
-      return null;
-    }
+async function decodePossiblyGzipBytesWorker(buf) {
+  const bytes = new Uint8Array(buf);
+  const isRawGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+  if (isRawGzip && typeof DecompressionStream !== 'undefined') {
+    const ds = new DecompressionStream('gzip');
+    const stream = new Blob([bytes]).stream().pipeThrough(ds);
+    const text = await new Response(stream).text();
+    return JSON.parse(text);
   }
+  const text = new TextDecoder('utf-8').decode(bytes);
+  return JSON.parse(text);
+}
 
+async function fetchVerifiedQuranEditionWorker(env, surahNum, targetLang) {
   const meta = QURAN_R2_EDITION_BY_LANG[targetLang];
   if (!meta) return null;
 
   const relKey = `quran/translations/${meta.editionId}/${surahNum}.json.gz`;
+
+  // Fast path: direct R2 bucket binding (~5-15ms, zero external network hop)
+  const buckets = [env?.TADABBUR_R2, env?.BOOKS_R2, env?.LAWAIH_R2].filter(Boolean);
+  for (const bucket of buckets) {
+    try {
+      const obj = await bucket.get(relKey);
+      if (obj) {
+        const doc = await decodePossiblyGzipBytesWorker(await obj.arrayBuffer());
+        const rawAyahs = doc?.ayahs && typeof doc.ayahs === 'object' ? doc.ayahs : null;
+        if (rawAyahs) {
+          const map = {};
+          for (const [k, v] of Object.entries(rawAyahs)) {
+            const n = Number(k);
+            if (Number.isInteger(n) && typeof v === 'string' && v.trim()) {
+              map[n] = v.trim();
+            }
+          }
+          if (Object.keys(map).length > 0) {
+            return { map, script: meta.script, is_rtl: meta.is_rtl };
+          }
+        }
+      }
+    } catch {
+      // try next bucket or public CDN
+    }
+  }
+
   try {
     const r2Base = (env?.TADABBUR_R2_BASE_URL || 'https://tadabburstorage.taffarus.com').replace(/\/+$/, '');
-    const res = await fetch(`${r2Base}/${relKey}`);
-    if (!res.ok) return null;
+    const res = await fetchWithTimeout(`${r2Base}/${relKey}`, {}, 4500);
+    if (!res || !res.ok) return null;
     const doc = await decodePossiblyGzipJsonWorker(res);
     const rawAyahs = doc?.ayahs && typeof doc.ayahs === 'object' ? doc.ayahs : null;
     if (!rawAyahs) return null;
@@ -966,7 +1130,7 @@ async function fetchVerifiedQuranEditionWorker(env, surahNum, targetLang) {
   }
 }
 
-async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, durationSec, targetLang) {
+async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, durationSec, targetLang, deps) {
   const prestoredTimestamps =
     Array.isArray(trackRow?.ayah_timestamps) && trackRow.ayah_timestamps.length > 0
       ? trackRow.ayah_timestamps
@@ -1009,21 +1173,6 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
         cacheHeader: 'HIT',
       };
     }
-    if (targetLang === 'ur-Latn') {
-      return {
-        payload: {
-          ...basePayload,
-          track_id: safeId,
-          translation_lang: 'ur-Latn',
-          translation_script: 'latin',
-          translation_is_rtl: false,
-          translation_unavailable: false,
-          translation_notice: null,
-          lines: baseLines.map((l) => ({ ...l, tr: l.translations?.['ur-Latn'] || l.tr || null })),
-        },
-        cacheHeader: 'HIT',
-      };
-    }
     if (targetLang === 'en') {
       return {
         payload: {
@@ -1040,7 +1189,7 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
       };
     }
 
-    // Verified R2 Ahl-us-Sunnah Quran editions + deterministic transliteration (ZERO AI LLM!)
+    // Verified R2 Ahl-us-Sunnah 13-language Quran database editions (ZERO AI LLM!)
     const edition = await fetchVerifiedQuranEditionWorker(env, surahNum, targetLang);
     if (edition) {
       return {
@@ -1070,7 +1219,7 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
         translation_script: null,
         translation_is_rtl: false,
         translation_unavailable: true,
-        translation_notice: 'Verified Ahl-us-Sunnah Quran translation is available in 12 languages and transliteration.',
+        translation_notice: 'Verified Quran translations are available in our 13 database languages.',
         lines: baseLines.map((l) => ({ ...l, tr: null })),
       },
       cacheHeader: 'BYPASS',
@@ -1092,27 +1241,64 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
 
   const needEnBase =
     targetLang === 'en' ||
-    (targetLang !== 'original' &&
-      targetLang !== 'ur' &&
-      targetLang !== 'ur-Latn' &&
-      targetLang !== 'ar' &&
-      targetLang !== 'ar-Latn');
+    (targetLang !== 'original' && targetLang !== 'ur' && targetLang !== 'ar');
 
-  const [versesRes, transRes, qdcTransRes, timingRes] = await Promise.all([
-    fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?words=true&word_fields=text_uthmani&per_page=300`).catch(() => null),
-    fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/ur.kanzuliman,en.ahmedraza`).catch(() => null),
-    fetch(`https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?translations=234,20,831&per_page=300`).catch(() => null),
+  const [dbVersesRows, versesRes, transRes, qdcTransRes, timingRes] = await Promise.all([
+    deps?.querySupabaseRest
+      ? deps
+          .querySupabaseRest(
+            env,
+            `quran_verses?surah_number=eq.${surahNum}&select=ayah_number,text_uthmani,translation_urdu_kanzuliman,translation_en_kanzuliman&order=ayah_number.asc&limit=300`
+          )
+          .catch(() => null)
+      : Promise.resolve(null),
+    fetchWithTimeout(
+      `https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?words=true&word_fields=text_uthmani&per_page=300`,
+      {},
+      5000
+    ),
+    fetchWithTimeout(
+      `https://api.alquran.cloud/v1/surah/${surahNum}/editions/ur.kanzuliman,en.ahmedraza`,
+      {},
+      5000
+    ),
+    fetchWithTimeout(
+      `https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?translations=234,20&per_page=300`,
+      {},
+      5000
+    ),
     !prestoredTimestamps && reciterId !== null
-      ? fetch(`https://api.quran.com/api/v4/chapter_recitations/${reciterId}/${surahNum}?segments=true`).catch(() => null)
+      ? fetchWithTimeout(
+          `https://api.quran.com/api/v4/chapter_recitations/${reciterId}/${surahNum}?segments=true`,
+          {},
+          5000
+        )
       : Promise.resolve(null),
   ]);
 
-  const versesData = versesRes && versesRes.ok ? await versesRes.json() : null;
-  const transData = transRes && transRes.ok ? await transRes.json() : null;
-  const qdcTransData = qdcTransRes && qdcTransRes.ok ? await qdcTransRes.json() : null;
-  const timingData = timingRes && timingRes.ok ? await timingRes.json() : null;
-  const verses = Array.isArray(versesData?.verses) ? versesData.verses : [];
+  const dbVerses = Array.isArray(dbVersesRows) ? dbVersesRows : [];
+  const versesData = versesRes && versesRes.ok ? await versesRes.json().catch(() => null) : null;
+  const transData = transRes && transRes.ok ? await transRes.json().catch(() => null) : null;
+  const qdcTransData = qdcTransRes && qdcTransRes.ok ? await qdcTransRes.json().catch(() => null) : null;
+  const timingData = timingRes && timingRes.ok ? await timingRes.json().catch(() => null) : null;
+  const verses =
+    Array.isArray(versesData?.verses) && versesData.verses.length > 0
+      ? versesData.verses
+      : dbVerses.map((r) => ({
+          verse_number: Number(r.ayah_number),
+          verse_key: `${surahNum}:${r.ayah_number}`,
+          words: String(r.text_uthmani || '')
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((w, i) => ({ position: i + 1, char_type_name: 'word', text_uthmani: w })),
+        }));
   if (verses.length === 0) return null;
+
+  const dbVerseByNum = new Map();
+  for (const r of dbVerses) {
+    const n = Number(r?.ayah_number);
+    if (Number.isInteger(n)) dbVerseByNum.set(n, r);
+  }
 
   const transEditions = Array.isArray(transData?.data) ? transData.data : [];
   const urAyahs = transEditions[0]?.ayahs || [];
@@ -1218,14 +1404,12 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
     const qdcEn = stripHtml(qdcTransList.find((t) => Number(t?.resource_id) === 20)?.text);
     const qdcRoman = stripHtml(qdcTransList.find((t) => Number(t?.resource_id) === 831)?.text);
 
-    const urText = String(urAyahs[idx]?.text || qdcUr || '').trim();
-    const enText = String(enAyahs[idx]?.text || qdcEn || '').trim();
-    const romanUrText = qdcRoman || '';
+    const dbRow = dbVerseByNum.get(num);
+    const urText = String(dbRow?.translation_urdu_kanzuliman || urAyahs[idx]?.text || qdcUr || '').trim();
+    const enText = String(dbRow?.translation_en_kanzuliman || enAyahs[idx]?.text || qdcEn || '').trim();
     let baseTr = null;
     if (targetLang === 'ur') {
       baseTr = urText || null;
-    } else if (targetLang === 'ur-Latn') {
-      baseTr = romanUrText || urText || null;
     } else if (needEnBase) {
       baseTr = enText || null;
     }
@@ -1240,7 +1424,6 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
       translations: {
         ur: urText || undefined,
         en: enText || undefined,
-        'ur-Latn': romanUrText || undefined,
       },
       words,
     };
@@ -1403,7 +1586,7 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
 
   const targetInfo = SUPPORTED_LANGUAGES[targetLang];
   const edgeCache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = `${reqUrl.origin}/api/lyrics/${encodeURIComponent(safeId)}?v=4&lang=${encodeURIComponent(targetLang)}`;
+  const edgeCacheKey = `${reqUrl.origin}/api/lyrics/${encodeURIComponent(safeId)}?v=5&lang=${encodeURIComponent(targetLang)}`;
   const edgeCacheReq = new Request(edgeCacheKey, { method: 'GET' });
 
   // Serve cached ready responses cleanly from Cloudflare Edge Cache (never cached for 202/400)
@@ -1435,9 +1618,10 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
   const paramTitle = reqUrl.searchParams.get('title') || '';
   const paramScholar = reqUrl.searchParams.get('scholar') || '';
   const paramCategory = (reqUrl.searchParams.get('category') || '').toLowerCase();
+  const paramIsQuran = reqUrl.searchParams.get('is_quran') === '1';
+  const paramSurah = Number(reqUrl.searchParams.get('surah') || 0);
   const paramDurationSec = Number(reqUrl.searchParams.get('duration') || 0);
   const paramAudioUrl = reqUrl.searchParams.get('audioUrl') || '';
-  const paramTMs = Number(reqUrl.searchParams.get('t_ms') || 0);
 
   // Resolve track metadata
   let trackRow = null;
@@ -1460,7 +1644,7 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
 
   const title = paramTitle || String(trackRow?.title || '');
   const scholar = paramScholar || String(trackRow?.reciter_name || trackRow?.reciter_slug || '');
-  const category = paramCategory || String(trackRow?.category_slug || '').toLowerCase();
+  const category = (paramCategory || String(trackRow?.category_slug || '')).toLowerCase().trim();
   const durationSec = paramDurationSec > 0 ? paramDurationSec : Number(trackRow?.duration_sec || 0);
 
   if (trackRow?.is_live_stream === true || category === 'radios' || category === 'radio') {
@@ -1483,47 +1667,65 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
     );
   }
 
-  // 1. STRICT QURAN MAJEED SEPARATION -> Quran.com v4 + AlQuran.cloud, NEVER Whisper
-  const isQuranCat = category === 'quran' || category === 'tilawat';
+  // 1. STRICT QURAN MAJEED SEPARATION -> Verified DB/R2/Quran.com v4 ONLY, HARD WHISPER KILL-SWITCH
   const dbSurah = Number(trackRow?.surah_number || 0);
+  const isQuranCat =
+    paramIsQuran ||
+    (paramSurah >= 1 && paramSurah <= 114) ||
+    (dbSurah >= 1 && dbSurah <= 114) ||
+    category === 'quran' ||
+    category === 'tilawat' ||
+    category.includes('quran') ||
+    category.includes('tilawat') ||
+    category.includes('tilawah') ||
+    category === 'qirat' ||
+    category === 'qiraat';
+
   const surahNum =
     dbSurah >= 1 && dbSurah <= 114
       ? dbSurah
+      : paramSurah >= 1 && paramSurah <= 114
+      ? paramSurah
       : isQuranCat
-      ? deps.edgeDetectSurah(title)
+      ? deps.edgeDetectSurah(title) || detectArabicSurahFallback(title)
       : null;
 
-  if (isQuranCat && surahNum && surahNum >= 1 && surahNum <= 114) {
-    const reciterId =
-      Number(trackRow?.quran_com_reciter_id || 0) ||
-      deps.edgePickQuranReciterId(scholar, title);
-    const qResult = await handleQuranStrictV2(
-      env,
-      safeId,
-      surahNum,
-      reciterId,
-      trackRow,
-      durationSec,
-      targetLang
-    );
-    if (qResult) {
-      const extra = {};
-      if (qResult.cacheHeader) {
-        extra['X-Lyrics-Translation-Cache'] = qResult.cacheHeader;
+  if (isQuranCat) {
+    if (surahNum && surahNum >= 1 && surahNum <= 114) {
+      const reciterId =
+        Number(trackRow?.quran_com_reciter_id || 0) ||
+        deps.edgePickQuranReciterId(scholar, title);
+      const qResult = await handleQuranStrictV2(
+        env,
+        safeId,
+        surahNum,
+        reciterId,
+        trackRow,
+        durationSec,
+        targetLang,
+        deps
+      );
+      if (qResult) {
+        const extra = {};
+        if (qResult.cacheHeader) {
+          extra['X-Lyrics-Translation-Cache'] = qResult.cacheHeader;
+        }
+        const res = makeJsonResponse(deps, qResult.payload, 200, LYRICS_PUBLIC_CACHE_HEADER, extra);
+        if (qResult.cacheHeader !== 'BYPASS') {
+          putEdgeReadyCache(res);
+        }
+        return res;
       }
-      const res = makeJsonResponse(deps, qResult.payload, 200, LYRICS_PUBLIC_CACHE_HEADER, extra);
-      if (qResult.cacheHeader !== 'BYPASS') {
-        putEdgeReadyCache(res);
-      }
-      return res;
     }
+    // HARD KILL-SWITCH: NEVER fall through to Whisper ASR for any Quran-tagged track!
     return makeJsonResponse(
       deps,
       {
         version: 2,
         status: 'unavailable',
+        reason: surahNum ? 'quran_source_unavailable' : 'quran_surah_unmapped',
         track_id: safeId,
-        source: 'qdc_v4',
+        source: 'quran_verses',
         language: 'ar',
         script: 'arabic_naskh',
         is_rtl: true,
@@ -1535,29 +1737,84 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
     );
   }
 
-  // 2. NON-QURAN -> Check permanent R2 original.json FIRST
+  // 2. NON-QURAN -> Check permanent R2 original.json FIRST (ZERO AI TRANSLATION — original script only!)
   const r2OriginalKey = `lyrics/${safeId}/original.json`;
   if (env.LAWAIH_R2) {
     try {
       const existing = await env.LAWAIH_R2.get(r2OriginalKey);
       if (existing) {
         const origPayload = await existing.json();
-        const transOut = await attachTranslationFromR2OrLlm(env, safeId, origPayload, targetLang, {
-          tMs: paramTMs,
-          ctx,
+        const cleanPayload = stripNonQuranTranslation(origPayload);
+        const res = makeJsonResponse(deps, cleanPayload, 200, LYRICS_PUBLIC_CACHE_HEADER, {
+          'X-Lyrics-Source': cleanPayload.source || 'r2',
+          'X-Lyrics-Translation-Cache': 'BYPASS',
         });
-        const extra = { 'X-Lyrics-Source': origPayload.source || 'r2' };
-        if (transOut.cacheHeader) {
-          extra['X-Lyrics-Translation-Cache'] = transOut.cacheHeader;
-        }
-        const res = makeJsonResponse(deps, transOut.payload, 200, LYRICS_PUBLIC_CACHE_HEADER, extra);
-        if (!transOut.failed && !transOut.partial) {
-          putEdgeReadyCache(res);
-        }
+        putEdgeReadyCache(res);
         return res;
       }
     } catch {
-      // Corrupt/missing R2 JSON; fall through to regeneration
+      // Corrupt/missing R2 JSON; fall through
+    }
+  }
+
+  // 2b. NON-QURAN FAST PATH -> Verified Supabase `track_lyrics` before touching Whisper locks
+  if (deps.UUID_REGEX.test(safeId) && deps.querySupabaseRest) {
+    try {
+      const verifiedRows = await deps.querySupabaseRest(
+        env,
+        `track_lyrics?track_id=eq.${encodeURIComponent(safeId)}&is_verified=eq.true&select=poet_name,language,primary_lang,is_rtl,sync_type,lines_json,plain_text&limit=1`
+      );
+      const row = Array.isArray(verifiedRows) ? verifiedRows[0] : null;
+      if (row) {
+        const rawLines = Array.isArray(row.lines_json) ? row.lines_json : [];
+        const lines =
+          rawLines.length > 0
+            ? rawLines
+                .filter((l) => l && String(l.text || l.t || '').trim())
+                .map((l, idx) => {
+                  const s = Math.max(0, Math.round(Number(l.start_ms ?? l.startMs ?? l.s ?? (l.start || idx * 4) * 1000)));
+                  const e = Math.max(s + 200, Math.round(Number(l.end_ms ?? l.endMs ?? l.e ?? (l.end || (idx + 1) * 4) * 1000)));
+                  return { id: idx, s, e, t: String(l.text || l.t).trim(), tr: null, words: Array.isArray(l.words) ? l.words : undefined };
+                })
+            : String(row.plain_text || '')
+                .split(/\r?\n/)
+                .map((t) => t.trim())
+                .filter(Boolean)
+                .map((t, idx) => ({ id: idx, s: idx * 4000, e: (idx + 1) * 4000, t, tr: null }));
+        if (lines.length > 0) {
+          const langCode = String(row.primary_lang || row.language || (row.is_rtl ? 'ur' : 'en')).toLowerCase();
+          const dbPayload = {
+            version: 2,
+            status: 'ready',
+            track_id: safeId,
+            source: 'track_lyrics',
+            language: langCode,
+            script: langCode === 'ur' ? 'urdu_nastaliq' : langCode === 'ar' ? 'arabic_naskh' : 'latin',
+            is_rtl: Boolean(row.is_rtl || langCode === 'ur' || langCode === 'ar' || langCode === 'fa'),
+            sync_type: row.sync_type || (rawLines.length > 0 ? 'line' : 'static'),
+            poetName: row.poet_name || null,
+            isStaticKalam: (row.sync_type || 'static') === 'static' && rawLines.length === 0,
+            duration_ms: lines[lines.length - 1].e,
+            translation_lang: null,
+            translation_script: null,
+            translation_is_rtl: false,
+            lines,
+          };
+          if (env.LAWAIH_R2) {
+            const cachePut = env.LAWAIH_R2.put(r2OriginalKey, JSON.stringify(dbPayload), {
+              httpMetadata: { contentType: 'application/json; charset=utf-8' },
+            }).catch(() => {});
+            if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(cachePut);
+          }
+          const res = makeJsonResponse(deps, dbPayload, 200, LYRICS_PUBLIC_CACHE_HEADER, {
+            'X-Lyrics-Source': 'track_lyrics',
+          });
+          putEdgeReadyCache(res);
+          return res;
+        }
+      }
+    } catch {
+      // fall through to lock
     }
   }
 
@@ -1572,11 +1829,11 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
       if (obj) {
         const origPayload = await obj.json().catch(() => null);
         if (origPayload) {
-          const transOut = await attachTranslationFromR2OrLlm(env, safeId, origPayload, targetLang);
-          const extra = {};
-          if (transOut.cacheHeader) extra['X-Lyrics-Translation-Cache'] = transOut.cacheHeader;
-          const res = makeJsonResponse(deps, transOut.payload, 200, LYRICS_PUBLIC_CACHE_HEADER, extra);
-          if (!transOut.failed) putEdgeReadyCache(res);
+          const cleanPayload = stripNonQuranTranslation(origPayload);
+          const res = makeJsonResponse(deps, cleanPayload, 200, LYRICS_PUBLIC_CACHE_HEADER, {
+            'X-Lyrics-Source': cleanPayload.source || 'r2',
+          });
+          putEdgeReadyCache(res);
           return res;
         }
       }
@@ -1782,15 +2039,11 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
       word_count: wordCount,
     });
 
-    const transOut = await attachTranslationFromR2OrLlm(env, safeId, payload, targetLang);
-    const extra = { 'X-Lyrics-Source': payload.source };
-    if (transOut.cacheHeader) {
-      extra['X-Lyrics-Translation-Cache'] = transOut.cacheHeader;
-    }
-    const res = makeJsonResponse(deps, transOut.payload, 200, LYRICS_PUBLIC_CACHE_HEADER, extra);
-    if (!transOut.failed) {
-      putEdgeReadyCache(res);
-    }
+    const cleanPayload = stripNonQuranTranslation(payload);
+    const res = makeJsonResponse(deps, cleanPayload, 200, LYRICS_PUBLIC_CACHE_HEADER, {
+      'X-Lyrics-Source': payload.source,
+    });
+    putEdgeReadyCache(res);
     return res;
   } catch (err) {
     await safeRelease({

@@ -1,11 +1,13 @@
 /**
  * Custom Monochrome Dropdown (`MonochromeDropdown.tsx`)
- * Replaces native OS `<select>` elements for Translation, Tafseer, and Reciter selectors.
+ * Replaces native OS `<select>` elements for Translation, Tafseer, Reciter, and Hadith Language selectors.
+ * Uses `CollisionAwarePopover` so menus render in a top-level Portal, clamp inside viewport bounds,
+ * flip automatically when near screen edges, and open as a clean mobile bottom sheet on `< 640px`.
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
-import { AnchoredPopover } from '../../../motion';
+import { CollisionAwarePopover } from '../../../components/CollisionAwarePopover';
 import './quranReaderPolish.css';
 
 export interface DropdownOption {
@@ -34,31 +36,14 @@ export const MonochromeDropdown: React.FC<MonochromeDropdownProps> = ({
   align = 'start',
 }) => {
   const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const selected = options.find((o) => o.value === value) || options[0];
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('mousedown', onDown);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('mousedown', onDown);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
   return (
-    <div className="tm-select-wrap" ref={wrapRef}>
+    <div className="tm-select-wrap">
       <button
+        ref={triggerRef}
         type="button"
         data-testid={testId}
         aria-label={ariaLabel}
@@ -77,22 +62,29 @@ export const MonochromeDropdown: React.FC<MonochromeDropdownProps> = ({
         <ChevronDown size={13} aria-hidden="true" style={{ flexShrink: 0, opacity: 0.7 }} />
       </button>
 
-      <AnchoredPopover
-        visible={open}
-        anchor={align === 'end' ? 'top-end' : 'top-start'}
-        style={{
-          position: 'absolute',
-          top: '100%',
-          marginTop: 6,
-          zIndex: 9995,
-          ...(align === 'end' ? { right: 0 } : { left: 0 }),
-        }}
+      <CollisionAwarePopover
+        open={open}
+        onClose={() => setOpen(false)}
+        anchorRef={triggerRef}
+        align={align}
+        menuWidth={260}
+        menuHeight={300}
+        ariaLabel={ariaLabel}
+        role="listbox"
+        sheetTitle={ariaLabel}
       >
         <div
-          role="listbox"
-          aria-label={ariaLabel}
           className="tm-select-menu"
-          style={{ position: 'relative', top: 0, left: 0 }}
+          style={{
+            position: 'static',
+            top: 'auto',
+            left: 'auto',
+            width: '100%',
+            minWidth: 0,
+            maxWidth: '100%',
+            maxHeight: '100%',
+            boxSizing: 'border-box',
+          }}
         >
           {options.map((opt) => {
             const isSel = opt.value === value;
@@ -109,7 +101,7 @@ export const MonochromeDropdown: React.FC<MonochromeDropdownProps> = ({
                   onChange(opt.value);
                 }}
               >
-                <span dir="auto" lang={opt.lang} style={{ lineHeight: opt.lang === 'ur' ? 2.1 : 1.4 }}>
+                <span dir="auto" lang={opt.lang} style={{ lineHeight: opt.lang === 'ur' ? 2.2 : 1.45 }}>
                   {opt.label}
                 </span>
                 {isSel ? <Check size={14} color="currentColor" aria-hidden="true" style={{ flexShrink: 0 }} /> : null}
@@ -117,7 +109,7 @@ export const MonochromeDropdown: React.FC<MonochromeDropdownProps> = ({
             );
           })}
         </div>
-      </AnchoredPopover>
+      </CollisionAwarePopover>
     </div>
   );
 };

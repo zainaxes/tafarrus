@@ -446,7 +446,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 </span>
               </div>
               <span style={{ fontSize: 12, color: ENCORE.textSecondary, lineHeight: 1.45 }}>
-                One-time ~2.5 MB offline model saved on your device. Live microphone audio is analyzed locally and works offline afterward.
+                Finishing automatic offline audio setup on your device. Live microphone audio is analyzed locally and works offline afterward.
               </span>
             </div>
 

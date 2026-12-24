@@ -9,6 +9,8 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'https://tafarrus.com',
   'https://www.tafarrus.com',
   'https://creator.tafarrus.com',
+  'https://localhost',
+  'http://localhost',
   'http://localhost:3000',
   'http://localhost:8081',
   'capacitor://localhost',

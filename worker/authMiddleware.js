@@ -1,10 +1,11 @@
 import { databaseFetch, primary } from './aeonRest.js';
+import { evaluateAccountAccess, parseJwtClaims, roleSatisfies } from './opsPolicy.js';
 /**
  * Taffarus Phase 0 — Server-Side Supabase JWT Auth Middleware & /api/v1 Envelope Helpers
  *
  * Security invariants:
  *  - Verifies every Bearer JWT directly with Supabase Auth (`/auth/v1/user`)
- *  - Loads authoritative `user_profiles.role` from Supabase via service role (never trusts client claims)
+ *  - Loads authoritative `user_profiles` row (role, ban/suspension, session_revoked_at)
  *  - Restricts CORS on authenticated endpoints to explicit Taffarus / dev origins (no wildcard `*`)
  *  - Uniform `/api/v1/*` JSON envelope: `{ ok, data, next_cursor, error }`
  */
@@ -54,7 +55,7 @@ export function buildAuthHeaders(request, extra = {}) {
     'Access-Control-Allow-Origin': resolveAuthCorsOrigin(request),
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Client-Platform, X-App-Version, Range, X-Lawaih-User, X-Lawaih-Actor',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Client-Platform, X-App-Version, Range, X-Lawaih-User, X-Lawaih-Actor, Idempotency-Key, X-Ops-Step-Up',
     'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges, Content-Type',
     'Vary': 'Origin',
     ...extra,
@@ -116,7 +117,7 @@ export function extractBearerToken(request) {
 
 /**
  * Verifies a Supabase JWT server-side via `/auth/v1/user` and attaches
- * the user's authoritative `user_profiles` row (`role`, `verified_scholar_id`).
+ * the user's authoritative `user_profiles` row (`role`, `verified_scholar_id`, ban & revocation status).
  *
  * Returns `{ ok: true, user, profile, token }` or `{ ok: false, response }`.
  */
@@ -193,6 +194,9 @@ export async function requireAuth(request, env, allowedRoles = null) {
     id: authUser.id,
     display_name: authUser.user_metadata?.display_name || authUser.email?.split('@')[0] || 'Listener',
     role: 'listener',
+    account_status: 'active',
+    is_banned: false,
+    can_upload: true,
     verified_scholar_id: null,
     preferred_languages: ['ur', 'ar', 'en'],
     default_qari_id: null,
@@ -201,12 +205,12 @@ export async function requireAuth(request, env, allowedRoles = null) {
   };
 
   if (primary(env)) {
-    const scoped = {...env, AEON_SUBJECT:authUser.id};
-    const response = await supabaseServiceFetch(scoped,'user_profiles?select=*&id=eq.'+authUser.id+'&limit=1');
-    if (!response.ok) return {ok:false,response:v1Json(request,{ok:false,error:'Profile service unavailable'},503)};
-    const [record]=await response.json();
-    if (record && record.id!==authUser.id) return {ok:false,response:v1Json(request,{ok:false,error:'Profile mismatch'},403)};
-    if (record) profile=record;
+    const scoped = { ...env, AEON_SUBJECT: authUser.id };
+    const response = await supabaseServiceFetch(scoped, 'user_profiles?select=*&id=eq.' + authUser.id + '&limit=1');
+    if (!response.ok) return { ok: false, response: v1Json(request, { ok: false, error: 'Profile service unavailable' }, 503) };
+    const [record] = await response.json();
+    if (record && record.id !== authUser.id) return { ok: false, response: v1Json(request, { ok: false, error: 'Profile mismatch' }, 403) };
+    if (record) profile = record;
   } else if (serviceKey) {
     try {
       const pRes = await supabaseServiceFetch(
@@ -235,8 +239,20 @@ export async function requireAuth(request, env, allowedRoles = null) {
     }
   }
 
+  // Enforce ban, suspension, deletion, and session revocation globally across every authenticated route
+  const accessCheck = evaluateAccountAccess(profile, parseJwtClaims(token));
+  if (!accessCheck.allowed) {
+    return {
+      ok: false,
+      response: new Response(
+        JSON.stringify({ ok: false, code: accessCheck.code, data: null, error: accessCheck.message }),
+        { status: accessCheck.status, headers: buildAuthHeaders(request) }
+      ),
+    };
+  }
+
   if (Array.isArray(allowedRoles) && allowedRoles.length > 0) {
-    if (!allowedRoles.includes(profile.role)) {
+    if (!roleSatisfies(profile.role, allowedRoles)) {
       return {
         ok: false,
         response: v1Json(

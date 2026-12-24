@@ -286,10 +286,46 @@ function shouldPromoteTrack(track) {
   return false;
 }
 
-async function streamFromR2(env, r2Key, rangeHeader, tierLabel) {
+async function streamFromR2(env, r2Key, rangeHeader, tierLabel, isHead = false) {
   if (!env?.LAWAIH_R2 || !r2Key) return null;
 
-  const parsedRange = parseSingleByteRange(rangeHeader);
+  let parsedRange = null;
+  if (rangeHeader) {
+    const trimmed = rangeHeader.trim();
+    const suffixMatch = /^bytes=-(\d+)$/i.exec(trimmed);
+    if (suffixMatch) {
+      const suffixLen = Number.parseInt(suffixMatch[1], 10);
+      const headObj = await env.LAWAIH_R2.head(r2Key).catch(() => null);
+      if (!headObj) return null;
+      if (!Number.isFinite(suffixLen) || suffixLen <= 0 || headObj.size === 0) {
+        return new Response(null, {
+          status: 416,
+          headers: {
+            ...STREAM_CORS_HEADERS,
+            'Accept-Ranges': 'bytes',
+            'Content-Range': `bytes */${headObj.size}`,
+          },
+        });
+      }
+      const length = Math.min(suffixLen, headObj.size);
+      parsedRange = { offset: headObj.size - length, length };
+    } else {
+      parsedRange = parseSingleByteRange(trimmed);
+      if (!parsedRange) {
+        const headObj = await env.LAWAIH_R2.head(r2Key).catch(() => null);
+        if (!headObj) return null;
+        return new Response(null, {
+          status: 416,
+          headers: {
+            ...STREAM_CORS_HEADERS,
+            'Accept-Ranges': 'bytes',
+            'Content-Range': `bytes */${headObj.size}`,
+          },
+        });
+      }
+    }
+  }
+
   const r2Opts = parsedRange
     ? {
         range:
@@ -299,8 +335,21 @@ async function streamFromR2(env, r2Key, rangeHeader, tierLabel) {
       }
     : undefined;
 
-  const obj = await env.LAWAIH_R2.get(r2Key, r2Opts).catch(() => null);
+  const obj = isHead
+    ? await env.LAWAIH_R2.head(r2Key).catch(() => null)
+    : await env.LAWAIH_R2.get(r2Key, r2Opts).catch(() => null);
   if (!obj) return null;
+
+  if (parsedRange && obj.size > 0 && parsedRange.offset >= obj.size) {
+    return new Response(null, {
+      status: 416,
+      headers: {
+        ...STREAM_CORS_HEADERS,
+        'Accept-Ranges': 'bytes',
+        'Content-Range': `bytes */${obj.size}`,
+      },
+    });
+  }
 
   const headers = new Headers({
     ...STREAM_CORS_HEADERS,
@@ -310,6 +359,7 @@ async function streamFromR2(env, r2Key, rangeHeader, tierLabel) {
     'X-Lawaih-Stream-Tier': tierLabel,
   });
   obj.writeHttpMetadata(headers);
+  if (obj.httpEtag) headers.set('ETag', obj.httpEtag);
   if (!headers.get('Content-Type')) {
     headers.set('Content-Type', guessAudioContentType(r2Key));
   }
@@ -322,13 +372,13 @@ async function streamFromR2(env, r2Key, rangeHeader, tierLabel) {
         : obj.size - 1;
     headers.set('Content-Range', `bytes ${start}-${end}/${obj.size}`);
     headers.set('Content-Length', String(Math.max(0, end - start + 1)));
-    return new Response(obj.body, { status: 206, headers });
+    return new Response(isHead ? null : obj.body, { status: 206, headers });
   }
 
-  if (obj.size) {
+  if (obj.size !== undefined) {
     headers.set('Content-Length', String(obj.size));
   }
-  return new Response(obj.body, { status: 200, headers });
+  return new Response(isHead ? null : obj.body, { status: 200, headers });
 }
 
 async function fetchTrackForStream(env, trackId) {
@@ -421,8 +471,10 @@ export async function handleV1StreamProxy(request, env, ctx, trackId) {
   const effectiveTier = tier === 'low' ? 'low' : 'high';
   const rangeHeader = request.headers.get('range');
 
+  const isHead = request.method === 'HEAD';
+
   // Tier 1 fast-path: check deterministic R2 hot key before even hitting Supabase if present
-  const directHotResp = await streamFromR2(env, `hot/${effectiveTier}/${trackId}`, rangeHeader, effectiveTier);
+  const directHotResp = await streamFromR2(env, `hot/${effectiveTier}/${trackId}`, rangeHeader, effectiveTier, isHead);
   if (directHotResp) return directHotResp;
 
   const track = await fetchTrackForStream(env, trackId);
@@ -437,7 +489,7 @@ export async function handleV1StreamProxy(request, env, ctx, trackId) {
 
   // Tier 1: Hot-Tier LAWAIH_R2 (explicit r2_hot_key from DB)
   if (plan.mode === 'r2_hot' && plan.r2Key) {
-    const r2Resp = await streamFromR2(env, plan.r2Key, rangeHeader, plan.tier);
+    const r2Resp = await streamFromR2(env, plan.r2Key, rangeHeader, plan.tier, isHead);
     if (r2Resp) return r2Resp;
   }
 

@@ -233,7 +233,12 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style as StatusBarStyle } from '@capacitor/status-bar';
 import { bindNativeOAuthListeners } from '../platform/authAdapter';
-import { isCapacitorNative, isTauriDesktop } from '../platform/detect';
+import { getApiOrigin, isCapacitorNative, isTauriDesktop } from '../platform/detect';
+import {
+  AuthoritativeRuntimeConfig,
+  evaluateRuntimePolicy,
+  fetchAuthoritativeRuntimeConfig,
+} from '../services/opsRuntimeGuard';
 import { LawaihMediaBridge } from '../platform/mediaAdapter';
 import { startWidgetSyncCoordinator } from '../platform/widgetSyncCoordinator';
 import { UniversalSelectionActionBar } from '../modules/tadabbur/progress/UniversalSelectionActionBar';
@@ -279,6 +284,27 @@ const AppShellInner: React.FC = () => {
   const shellLanguage = 'en';
   const shellDir = 'ltr';
   const { effectiveHideGlobalTopBar, setHideGlobalTopBar, setRouteMeta } = useAppShellLayout();
+  const [runtimeConfig, setRuntimeConfig] = useState<AuthoritativeRuntimeConfig | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchAuthoritativeRuntimeConfig(getApiOrigin()).then((cfg) => {
+      if (active) setRuntimeConfig(cfg);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const runtimePolicy = useMemo(
+    () =>
+      evaluateRuntimePolicy(runtimeConfig, {
+        platform: isCapacitorNative() ? 'android' : isTauriDesktop() ? 'tauri' : 'web',
+        appVersion: '1.0.32',
+        pathname: router.path,
+      }),
+    [runtimeConfig, router.path]
+  );
 
   useEffect(() => {
     setHideGlobalTopBar(false);
@@ -319,6 +345,9 @@ const AppShellInner: React.FC = () => {
     settingsOpen,
     openSettings,
     closeSettings,
+    downloadSheetTrack,
+    reportModalOpen,
+    saveToPlaylistTrack,
     onboardingOpen,
     toastMessage,
     toastAction,
@@ -461,6 +490,12 @@ const AppShellInner: React.FC = () => {
   const [rightPanelTouched, setRightPanelTouched] = useState<boolean>(false);
   const [rightPanelMode, setRightPanelMode] = useState<'now-playing' | 'queue'>('now-playing');
   const [fullPlayerVisible, setFullPlayerVisible] = useState<boolean>(false);
+  const [fullPlayerMounted, setFullPlayerMounted] = useState<boolean>(false);
+  useEffect(() => {
+    if (fullPlayerVisible && !fullPlayerMounted) {
+      setFullPlayerMounted(true);
+    }
+  }, [fullPlayerVisible, fullPlayerMounted]);
   const [mushafModalVisible, setMushafModalVisible] = useState<boolean>(false);
   const [lyricsOpen, setLyricsOpen] = useState<boolean>(false);
   const lyricsPrevUrlRef = useRef<string | null>(null);
@@ -739,6 +774,61 @@ const AppShellInner: React.FC = () => {
     router.goBack,
     router.canGoBack,
   ]);
+
+  // Mobile viewport & soft-keyboard sync:
+  // 1) Capacitor Android sets StatusBar.overlaysWebView = false, so Android already insets the WebView below the status bar.
+  //    Normalizing --taffarus-safe-top to 0px eliminates duplicate blank top safe-area padding on Android APK.
+  // 2) Keep --vv-keyboard-inset synchronized with window.visualViewport and gently reveal focused inputs above the keyboard.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+    const root = document.documentElement;
+    if (isCapacitorNative() && /android/i.test(navigator.userAgent || '')) {
+      root.style.setProperty('--taffarus-safe-top', '0px');
+    }
+
+    let scrollTimer: ReturnType<typeof setTimeout> | null = null;
+    const syncKeyboardInset = () => {
+      const vv = window.visualViewport;
+      if (!vv) {
+        root.style.setProperty('--vv-keyboard-inset', '0px');
+        return;
+      }
+      const inset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      root.style.setProperty('--vv-keyboard-inset', inset >= 80 ? `${inset}px` : '0px');
+    };
+
+    const onFocusIn = (ev: FocusEvent) => {
+      const target = ev.target as HTMLElement | null;
+      if (!target) return;
+      const tag = target.tagName;
+      const isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable;
+      if (!isEditable || window.innerWidth >= 1024) return;
+      if (scrollTimer) clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        try {
+          target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch {
+          // ignore unsupported scrollIntoView options
+        }
+      }, 220);
+    };
+
+    syncKeyboardInset();
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', syncKeyboardInset);
+    vv?.addEventListener('scroll', syncKeyboardInset);
+    window.addEventListener('resize', syncKeyboardInset, { passive: true });
+    document.addEventListener('focusin', onFocusIn, true);
+    return () => {
+      if (scrollTimer) clearTimeout(scrollTimer);
+      vv?.removeEventListener('resize', syncKeyboardInset);
+      vv?.removeEventListener('scroll', syncKeyboardInset);
+      window.removeEventListener('resize', syncKeyboardInset);
+      document.removeEventListener('focusin', onFocusIn, true);
+    };
+  }, []);
 
   // Auto-open Right Now Playing Panel only on wide desktops (>=1280px) once a track starts playing
   useEffect(() => {
@@ -1926,6 +2016,88 @@ const AppShellInner: React.FC = () => {
       );
     };
 
+    if (router.route.name === 'admin_panel') {
+      return (
+        <React.Suspense fallback={<div style={{ minHeight: '100dvh', backgroundColor: '#0A0B0C' }} />}>
+          <SuperAdminScreen onNavigate={router.navigate} />
+        </React.Suspense>
+      );
+    }
+
+    if (runtimePolicy.blocked) {
+      return (
+        <main
+          style={{
+            minHeight: '100dvh',
+            backgroundColor: '#0A0B0C',
+            color: '#E5E5E7',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 24,
+          }}
+        >
+          <div
+            style={{
+              maxWidth: 460,
+              width: '100%',
+              backgroundColor: '#141416',
+              border: '1px solid rgba(255,255,255,0.08)',
+              borderRadius: 10,
+              padding: 24,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+            }}
+          >
+            <h1 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>
+              {runtimePolicy.gate === 'force_update' ? 'Update Required' : 'Scheduled Maintenance'}
+            </h1>
+            <p style={{ fontSize: 14, color: '#8E9696', margin: 0, lineHeight: 1.55 }}>
+              {runtimePolicy.message}
+            </p>
+            <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+              {runtimePolicy.gate === 'force_update' ? (
+                <a
+                  href={runtimePolicy.updateUrl}
+                  style={{
+                    backgroundColor: '#348888',
+                    color: '#FFFFFF',
+                    textDecoration: 'none',
+                    padding: '9px 16px',
+                    borderRadius: 6,
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  Download Update
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    fetchAuthoritativeRuntimeConfig(getApiOrigin()).then(setRuntimeConfig);
+                  }}
+                  style={{
+                    backgroundColor: '#348888',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    padding: '9px 16px',
+                    borderRadius: 6,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Check Again
+                </button>
+              )}
+            </div>
+          </div>
+        </main>
+      );
+    }
+
     return (
       <div
         style={{
@@ -2066,7 +2238,7 @@ const AppShellInner: React.FC = () => {
             <header
               data-testid="mobile-top-bar"
               style={{
-                paddingTop: 'env(safe-area-inset-top, var(--sat))',
+                paddingTop: 'var(--taffarus-safe-top, env(safe-area-inset-top, var(--sat)))',
                 backgroundColor: LAWAIH_TOKENS.bgSidebar,
                 display: 'flex',
                 flexDirection: 'column',
@@ -2868,10 +3040,10 @@ const AppShellInner: React.FC = () => {
               onOpenConnect={() => setConnectOpen((v) => !v)}
             />
           ) : null}
-          <SaveToPlaylistModal />
-          <QualityPickerSheet />
-          <ReportModal />
-          {router.route.name !== 'settings' ? (
+          {saveToPlaylistTrack ? <SaveToPlaylistModal /> : null}
+          {downloadSheetTrack ? <QualityPickerSheet /> : null}
+          {reportModalOpen ? <ReportModal /> : null}
+          {settingsOpen && router.route.name !== 'settings' ? (
             <SettingsModal
               onNavigate={router.navigate}
               onAfterClose={() => {
@@ -2880,11 +3052,13 @@ const AppShellInner: React.FC = () => {
               }}
             />
           ) : null}
-          <NowPlayingModal
-            visible={fullPlayerVisible}
-            onClose={() => setFullPlayerVisible(false)}
-            onNavigate={router.navigate}
-          />
+          {fullPlayerMounted ? (
+            <NowPlayingModal
+              visible={fullPlayerVisible}
+              onClose={() => setFullPlayerVisible(false)}
+              onNavigate={router.navigate}
+            />
+          ) : null}
           {firstLaunchPending &&
           !shouldSuppressAutoOnboarding(
             router.route.name,
@@ -3550,14 +3724,16 @@ const AppShellInner: React.FC = () => {
             onNavigate={router.navigate}
           />
         ) : null}
-        <QualityPickerSheet />
-        <ReportModal />
-        <SettingsModal onNavigate={router.navigate} />
-        <NowPlayingModal
-          visible={fullPlayerVisible}
-          onClose={() => setFullPlayerVisible(false)}
-          onNavigate={router.navigate}
-        />
+        {downloadSheetTrack ? <QualityPickerSheet /> : null}
+        {reportModalOpen ? <ReportModal /> : null}
+        {settingsOpen ? <SettingsModal onNavigate={router.navigate} /> : null}
+        {fullPlayerMounted ? (
+          <NowPlayingModal
+            visible={fullPlayerVisible}
+            onClose={() => setFullPlayerVisible(false)}
+            onNavigate={router.navigate}
+          />
+        ) : null}
         {onboardingOpen ? <OnboardingFlow onNavigate={router.navigate} /> : null}
       </React.Suspense>
 

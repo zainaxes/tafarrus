@@ -21,6 +21,7 @@ import { alignedText, matchTafseer } from './readerAlignment';
 import { useReaderEditions } from './useReaderEditions';
 import { useWordPlayback } from './useWordPlayback';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
+import { CollisionAwarePopover } from '../../../components/CollisionAwarePopover';
 import { creatorSupabase } from '../../../services/creatorService';
 import { ReaderDepthReveal, TafseerSidebarMotion } from '../../../motion';
 import {
@@ -420,24 +421,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     };
   }, [surahNum, packBaseUrl]);
 
-  // Close Surah dropdown on outside tap or Escape
-  useEffect(() => {
-    if (!surahDropdownOpen) return;
-    const onPointerDown = (ev: PointerEvent) => {
-      if (surahDropdownRef.current && !surahDropdownRef.current.contains(ev.target as Node)) {
-        setSurahDropdownOpen(false);
-      }
-    };
-    const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') setSurahDropdownOpen(false);
-    };
-    window.addEventListener('pointerdown', onPointerDown, true);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown, true);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [surahDropdownOpen]);
+  // Surah dropdown outside-tap / Escape handling is managed inside CollisionAwarePopover.
 
   const currentSurahMeta = useMemo(
     () => surahsMeta.find((s) => s.surah === surahNum) ?? null,
@@ -1255,25 +1239,29 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         </span>
       </button>
 
-      {surahDropdownOpen ? (
+      <CollisionAwarePopover
+        open={surahDropdownOpen}
+        onClose={() => setSurahDropdownOpen(false)}
+        anchorRef={surahDropdownRef}
+        align="start"
+        menuWidth={268}
+        menuHeight={360}
+        role="listbox"
+        testId="quran-surah-dropdown-menu"
+        sheetTitle={dict.surah}
+      >
         <div
-          role="listbox"
-          data-testid="quran-surah-dropdown-menu"
           style={{
-            position: 'absolute',
-            top: 'calc(100% + 6px)',
-            ...(isRtl ? { right: 0 } : { left: 0 }),
-            width: 268,
-            maxWidth: 'min(268px, 86vw)',
-            maxHeight: 340,
+            width: '100%',
+            maxHeight: '100%',
             borderRadius: 8,
             backgroundColor: 'var(--paper-surface-elevated)',
             border: '1px solid var(--paper-border-primary)',
             boxShadow: LAWAIH_TOKENS.shadowMd,
-            zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
+            boxSizing: 'border-box',
           }}
         >
           <div
@@ -1352,7 +1340,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             })}
           </div>
         </div>
-      ) : null}
+      </CollisionAwarePopover>
     </div>
   );
 

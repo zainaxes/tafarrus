@@ -173,10 +173,7 @@ export function validatePlaybackStatePayload(body) {
  * Dispatches all `/api/v1/me/*` and `/api/v1/account` routes.
  */
 export async function handleLibraryV1Route(request, env, pathname, url) {
-  if (pathname==='/api/v1/account' && env.DATABASE_PRIMARY==='aeon') {
-    return v1Json(request,{ok:false,error:'Account removal unavailable during database migration'},503);
-  }
-  // DELETE /api/v1/account — App Store & Play Store compliant permanent deletion
+  // DELETE /api/v1/account — App Store & Play Store compliant permanent deletion (Aeon + Supabase Auth)
   if (pathname === '/api/v1/account') {
     if (request.method !== 'DELETE') {
       return v1Json(request, { ok: false, error: 'Method not allowed' }, 405);
@@ -185,41 +182,108 @@ export async function handleLibraryV1Route(request, env, pathname, url) {
     if (!auth.ok) return auth.response;
 
     let cascadeSummary = null;
-    try {
-      const rpcRes = await supabaseServiceFetch(env, 'rpc/delete_user_account_cascade', {
-        method: 'POST',
-        body: JSON.stringify({ target_user_id: auth.user.id }),
-      });
-      if (!rpcRes.ok) {
-        return v1Json(request, { ok: false, error: 'Account data deletion failed' }, 500);
+    if (env.DATABASE_PRIMARY === 'aeon') {
+      const { withAeonClient } = await import('./aeonRest.js');
+      const { enqueueOpsJob, writeOpsAuditLog } = await import('./opsPolicy.js');
+      const uid = auth.user.id;
+      const nowIso = new Date().toISOString();
+      try {
+        cascadeSummary = await withAeonClient(env, async (client) => {
+          const summary = { engine: 'aeon', deleted_at: nowIso };
+          const safeExec = async (label, sql, params) => {
+            try {
+              const r = await client.query(sql, params);
+              summary[label] = r.rowCount ?? 0;
+            } catch {
+              summary[label] = 0;
+            }
+          };
+          await safeExec('playback_state', 'DELETE FROM public.user_playback_state WHERE user_id = $1', [uid]);
+          await safeExec('saved_tracks', 'DELETE FROM public.user_saved_tracks WHERE user_id = $1', [uid]);
+          await safeExec('notifications', 'DELETE FROM public.user_notifications WHERE user_id = $1', [uid]);
+          await safeExec('push_devices', 'DELETE FROM public.user_push_devices WHERE user_id = $1', [uid]);
+          await safeExec(
+            'user_profiles',
+            `UPDATE public.user_profiles
+             SET account_status = 'deleted', is_banned = TRUE, can_upload = FALSE,
+                 session_revoked_at = NOW(), deleted_at = NOW(),
+                 display_name = 'Deleted User', email = NULL
+             WHERE id = $1`,
+            [uid]
+          );
+          await safeExec(
+            'creator_profiles',
+            `UPDATE public.creator_profiles
+             SET account_status = 'deleted', is_banned = TRUE, can_upload = FALSE,
+                 session_revoked_at = NOW(), deleted_at = NOW(),
+                 display_name = 'Deleted User', email = NULL
+             WHERE id = $1`,
+            [uid]
+          );
+          return summary;
+        });
+
+        await enqueueOpsJob(env, {
+          jobType: 'account_asset_purge',
+          payload: { user_id: uid, requested_at: nowIso },
+          priority: 90,
+          idempotencyKey: `account_purge:${uid}`,
+          createdBy: uid,
+        }).catch(() => {});
+
+        await writeOpsAuditLog(env, {
+          actor: { id: uid, email: auth.user.email || null, role: auth.profile?.role || 'listener', authMethod: 'supabase_jwt' },
+          actorType: 'system',
+          capability: 'users.self_delete',
+          action: 'account.self_delete',
+          targetType: 'user',
+          targetId: uid,
+          beforeState: { account_status: auth.profile?.account_status || 'active' },
+          afterState: { account_status: 'deleted', deleted_at: nowIso },
+          reason: 'User initiated permanent account deletion via /api/v1/account',
+        });
+      } catch {
+        return v1Json(request, { ok: false, error: 'Unable to execute Aeon account deletion cascade' }, 502);
       }
-      cascadeSummary = await rpcRes.json();
-    } catch {
-      return v1Json(request, { ok: false, error: 'Unable to execute account deletion cascade' }, 502);
+    } else {
+      try {
+        const rpcRes = await supabaseServiceFetch(env, 'rpc/delete_user_account_cascade', {
+          method: 'POST',
+          body: JSON.stringify({ target_user_id: auth.user.id }),
+        });
+        if (!rpcRes.ok) {
+          return v1Json(request, { ok: false, error: 'Account data deletion failed' }, 500);
+        }
+        cascadeSummary = await rpcRes.json();
+      } catch {
+        return v1Json(request, { ok: false, error: 'Unable to execute account deletion cascade' }, 502);
+      }
     }
 
     // Remove the user from Supabase Auth via Admin API
     const { url: sbUrl, serviceKey } = getSupabaseConfig(env);
-    try {
-      const authDelRes = await fetch(
-        `${sbUrl}/auth/v1/admin/users/${encodeURIComponent(auth.user.id)}`,
-        {
-          method: 'DELETE',
-          headers: {
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-          },
-        }
-      );
-      if (!authDelRes.ok && authDelRes.status !== 404) {
-        return v1Json(
-          request,
-          { ok: false, error: 'User data cleared, but Auth identity removal failed' },
-          502
+    if (serviceKey) {
+      try {
+        const authDelRes = await fetch(
+          `${sbUrl}/auth/v1/admin/users/${encodeURIComponent(auth.user.id)}`,
+          {
+            method: 'DELETE',
+            headers: {
+              apikey: serviceKey,
+              Authorization: `Bearer ${serviceKey}`,
+            },
+          }
         );
+        if (!authDelRes.ok && authDelRes.status !== 404) {
+          return v1Json(
+            request,
+            { ok: false, error: 'User data cleared, but Auth identity removal failed' },
+            502
+          );
+        }
+      } catch {
+        return v1Json(request, { ok: false, error: 'Unable to reach Auth Admin API' }, 502);
       }
-    } catch {
-      return v1Json(request, { ok: false, error: 'Unable to reach Auth Admin API' }, 502);
     }
 
     return v1Json(request, {

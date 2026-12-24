@@ -249,6 +249,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
         body: JSON.stringify({
           mime_type: mimeType,
           size_bytes: file.size,
+          filename: file.name,
           sha256,
         }),
       });
@@ -260,15 +261,19 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
         throw new Error(initJson?.error || 'Could not initialize upload');
       }
 
-      const { r2_key, upload_url, media_type } = initJson.data;
-      const resolvedUploadUrl = /^https?:\/\//i.test(String(upload_url || ''))
-        ? upload_url
-        : `${apiOrigin}${upload_url}`;
+      const { upload_id, r2_key, upload_url, media_type, requires_auth_header } = initJson.data;
+      const isAbsoluteUploadUrl = /^https?:\/\//i.test(String(upload_url || ''));
+      const resolvedUploadUrl = isAbsoluteUploadUrl ? upload_url : `${apiOrigin}${upload_url}`;
+      const attachAuthHeader =
+        requires_auth_header === true ||
+        (requires_auth_header !== false && !isAbsoluteUploadUrl);
 
       await new Promise<void>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open('PUT', resolvedUploadUrl);
-        xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`);
+        if (attachAuthHeader) {
+          xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`);
+        }
         xhr.setRequestHeader('Content-Type', mimeType);
         xhr.upload.onprogress = (ev) => {
           if (ev.lengthComputable) {
@@ -279,7 +284,14 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
           if (xhr.status >= 200 && xhr.status < 300) resolve();
           else if (xhr.status === 401) {
             reject(new Error('Your session expired during upload. Sign in again and retry — your draft stays saved.'));
-          } else reject(new Error(`Upload failed (HTTP ${xhr.status}). Check your connection and retry.`));
+          } else {
+            let detail = '';
+            try {
+              const parsed = JSON.parse(xhr.responseText || '{}');
+              detail = parsed?.error || '';
+            } catch {}
+            reject(new Error(detail || `Upload failed (HTTP ${xhr.status}). Check your connection and retry.`));
+          }
         };
         xhr.onerror = () => reject(new Error('Network transfer interrupted. Your metadata is preserved — retry when ready.'));
         xhr.send(file);
@@ -293,6 +305,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          upload_id,
           r2_key,
           title: title.trim(),
           category_slug: categorySlug,

@@ -63,6 +63,12 @@ import {
   handleSocialCornerPublicRoute,
   handleSuperAdminRoute,
 } from './routes/socialCorner.js';
+import {
+  drainOpsJobs,
+  handleOpsControlPlaneRoute,
+  loadAuthoritativeRuntimeConfig,
+} from './routes/opsControlPlane.js';
+import { requireAuth as verifyConnectAuth } from './authMiddleware.js';
 import { handleLlmsTxtRoute } from './routes/llmsTxt.js';
 import { handlePodcastRssRoute } from './routes/podcastRss.js';
 import { flushIndexNowQueue, handleIndexNowKeyFile } from './routes/indexnowWorker.js';
@@ -79,7 +85,7 @@ import {
   isCleanScholarSlug,
 } from './middleware/seoSsr.js';
 import { catalogue } from './routes/catalogue.js';
-import { handleStudioUploadsRoutes } from './routes/studioUploads.js';
+import { cleanupAbandonedUploads, handleStudioUploadsRoutes } from './routes/studioUploads.js';
 import {
   handleTelemetryStudioRoutes,
   runTelemetryMaintenanceCron,
@@ -196,7 +202,8 @@ export default {
         pathname === '/api/telemetry/batch' ||
         pathname.startsWith('/api/engage/') ||
         pathname.startsWith('/api/studio/') ||
-        pathname.startsWith('/api/admin/')
+        pathname.startsWith('/api/admin/') ||
+        pathname.startsWith('/api/ops/')
       ) {
         return handleV1Preflight(request);
       }
@@ -282,17 +289,19 @@ export default {
 
   async scheduled(event, env, ctx) {
     const cron = String(event?.cron || '');
-    // Hourly A/B experiment regression auto-killswitch
+    // Hourly A/B experiment regression auto-killswitch + durable ops_jobs drainer
     if (cron === '0 * * * *' || !cron) {
       ctx.waitUntil(runHourlyExperimentKillswitch(env));
+      ctx.waitUntil(drainOpsJobs(env, 25));
     }
-    // 6-hour Trend Radar + Hijri Context + Charts Recompute + Embedding Backfill + Nightly Maintenance
+    // 6-hour Trend Radar + Hijri Context + Charts Recompute + Embedding Backfill + Orphan Upload Cleanup + Nightly Maintenance
     if (cron === '0 */6 * * *' || cron === '0 3 * * *' || !cron) {
       ctx.waitUntil(runTrendAndMaintenanceCron(env, cron));
       ctx.waitUntil(runTelemetryMaintenanceCron(env));
       ctx.waitUntil(recomputeCharts(env));
       ctx.waitUntil(runEmbeddingBackfillBatch(env, 120));
       ctx.waitUntil(flushIndexNowQueue(env));
+      ctx.waitUntil(cleanupAbandonedUploads(env));
     }
     // Nightly (03:00 UTC) off-policy clipped SNIPS + 95% CRM LCB ranking weight tuner
     if (cron === '0 3 * * *') {
@@ -419,6 +428,10 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     if (pathname.startsWith('/api/social/')) {
       const socialRes = await handleSocialCornerPublicRoute(request, env, pathname, url);
       if (socialRes) return socialRes;
+    }
+    if (pathname === '/api/ops' || pathname.startsWith('/api/ops/')) {
+      const opsRes = await handleOpsControlPlaneRoute(request, env, pathname, url);
+      if (opsRes) return opsRes;
     }
     if (pathname === '/api/admin' || pathname.startsWith('/api/admin/')) {
       const superAdminRes = await handleSuperAdminRoute(request, env, pathname, url);
@@ -749,7 +762,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     // -------------------------------------------------------------------------
     if (pathname.startsWith('/api/v1/')) {
       if (pathname === '/api/v1/config') {
-        return jsonResponse({ ok: true, courses_enabled: false }, 200, 300);
+        const cfg = await loadAuthoritativeRuntimeConfig(env);
+        return jsonResponse({ ok: true, courses_enabled: Boolean(cfg?.feature_flags?.courses_enabled), ...cfg }, 200, 30);
       }
 
       // Phase 6: Short-lived HMAC-SHA256 stream token minting
@@ -819,10 +833,9 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     }
 
     if (pathname === '/api/connect/ws' || pathname === '/api/connect/state') {
-      const userId = String(url.searchParams.get('userId') || request.headers.get('X-Lawaih-User') || '').trim();
-      if (!userId || !/^[a-zA-Z0-9_-]{4,80}$/.test(userId)) {
-        return jsonResponse({ error: 'Valid userId is required' }, 400, 0);
-      }
+      const auth = await verifyConnectAuth(request, env);
+      if (!auth.ok) return auth.response;
+      const userId = auth.user.id;
       if (!env.USER_CONNECT_DO) {
         return jsonResponse({ error: 'USER_CONNECT_DO binding unavailable' }, 503, 0);
       }
@@ -836,7 +849,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       if (liveState && liveState.track_id) {
         return jsonResponse({ ok: true, source: 'durable_object', state: liveState }, 200, 0);
       }
-      // Cold-start fallback from Supabase user_playback_state
+      // Cold-start fallback from user_playback_state
       const sbRows = await querySupabaseRest(
         env,
         `user_playback_state?user_id=eq.${encodeURIComponent(userId)}&limit=1`
@@ -1067,10 +1080,6 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       return handleVoiceSearchApi(request, env);
     }
 
-    if (pathname === '/api/v1/config') {
-      return jsonResponse({ ok: true, courses_enabled: false }, 200, 300);
-    }
-
     if (pathname === '/api/reports') {
       return handleContentReportApi(request, env, ctx);
     }
@@ -1177,12 +1186,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     }
 
     if (pathname === '/api/remote-config') {
-      const cfg = await readR2Json(env, 'remote-config.json', {
-        announcement_banner: '100% Free · Zero Ads · Verified Ahl-us-Sunnah & Halal Audio/Video',
-        seasonal_theme: 'emerald',
-        updatedAt: new Date().toISOString(),
-      });
-      return jsonResponse(cfg, 200, 60);
+      const cfg = await loadAuthoritativeRuntimeConfig(env);
+      return jsonResponse(cfg, 200, 30);
     }
 
     if (pathname === '/api/r2-manifest') {

@@ -179,10 +179,23 @@ public class LawaihNativePlugins {
                         return;
                     }
                     int remoteCode = androidObj.optInt("version_code", 0);
+                    int minSupportedCode = androidObj.optInt("min_version_code", 0);
                     String remoteName = json.optString("version", "");
                     String apkUrl = androidObj.optString("apk_url", "");
-                    if ((!force && remoteCode <= BuildConfig.VERSION_CODE) || apkUrl.isEmpty()) {
+                    String expectedSha256 = androidObj.optString("sha256", "").trim().toLowerCase();
+                    boolean forceRequired = force || (minSupportedCode > 0 && BuildConfig.VERSION_CODE < minSupportedCode);
+                    if ((!forceRequired && remoteCode <= BuildConfig.VERSION_CODE) || apkUrl.isEmpty()) {
                         call.resolve(new JSObject().put("available", false));
+                        return;
+                    }
+                    URL parsedApk = new URL(apkUrl);
+                    String apkHost = parsedApk.getHost() == null ? "" : parsedApk.getHost().toLowerCase();
+                    boolean trustedHost = apkHost.equals("taffarus.com")
+                        || apkHost.endsWith(".taffarus.com")
+                        || apkHost.equals("github.com")
+                        || apkHost.endsWith(".githubusercontent.com");
+                    if (!"https".equalsIgnoreCase(parsedApk.getProtocol()) || !trustedHost) {
+                        call.reject("Untrusted APK download host rejected");
                         return;
                     }
                     File apkFile = new File(getContext().getCacheDir(), "taffarus-update.apk");
@@ -192,13 +205,26 @@ public class LawaihNativePlugins {
                         call.reject("APK download returned HTTP " + dl.getResponseCode());
                         return;
                     }
+                    java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
                     try (InputStream in = new BufferedInputStream(dl.getInputStream());
                          FileOutputStream out = new FileOutputStream(apkFile)) {
                         byte[] buf = new byte[16384];
                         int n;
-                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        while ((n = in.read(buf)) > 0) {
+                            digest.update(buf, 0, n);
+                            out.write(buf, 0, n);
+                        }
                     } finally {
                         dl.disconnect();
+                    }
+                    if (!expectedSha256.isEmpty()) {
+                        StringBuilder hex = new StringBuilder();
+                        for (byte b : digest.digest()) hex.append(String.format("%02x", b));
+                        if (!expectedSha256.equals(hex.toString())) {
+                            apkFile.delete();
+                            call.reject("APK SHA-256 integrity verification failed");
+                            return;
+                        }
                     }
                     Uri apkUri = FileProvider.getUriForFile(
                         getContext(), getContext().getPackageName() + ".fileprovider", apkFile

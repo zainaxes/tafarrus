@@ -120,16 +120,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setFlyoutOpen(false);
     };
-    const onPointerDown = (e: PointerEvent) => {
+    const onOutsideClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest('[data-lawaih-collection-flyout="1"]')) return;
       setFlyoutOpen(false);
     };
     window.addEventListener('keydown', onKey);
-    window.addEventListener('pointerdown', onPointerDown, true);
+    const timer = window.setTimeout(() => {
+      window.addEventListener('click', onOutsideClick);
+    }, 0);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('click', onOutsideClick);
     };
   }, [flyoutOpen]);
 

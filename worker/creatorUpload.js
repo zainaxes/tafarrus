@@ -22,12 +22,24 @@ import {
   supabaseServiceFetch,
   v1Json,
 } from './authMiddleware.js';
+import {
+  UPLOAD_LIMITS,
+  UploadValidationError,
+  createValidatedUploadStream,
+} from './utils/r2UploadSecurity.js';
 
 export const ALLOWED_AUDIO_MIMES = new Set([
   'audio/mpeg',
+  'audio/mp3',
   'audio/mp4',
+  'audio/x-m4a',
+  'audio/aac',
   'audio/ogg',
+  'audio/opus',
+  'audio/wav',
+  'audio/x-wav',
   'audio/flac',
+  'audio/x-flac',
 ]);
 
 export const ALLOWED_VIDEO_MIMES = new Set([
@@ -50,17 +62,27 @@ export const CANONICAL_AUDIO_CATEGORIES = new Set([
 
 const MIME_TO_EXT = {
   'audio/mpeg': '.mp3',
+  'audio/mp3': '.mp3',
   'audio/mp4': '.m4a',
+  'audio/x-m4a': '.m4a',
+  'audio/aac': '.aac',
   'audio/ogg': '.ogg',
+  'audio/opus': '.opus',
+  'audio/wav': '.wav',
+  'audio/x-wav': '.wav',
   'audio/flac': '.flac',
+  'audio/x-flac': '.flac',
   'video/mp4': '.mp4',
   'video/webm': '.webm',
   'video/quicktime': '.mov',
   'application/pdf': '.pdf',
 };
 
-const MAX_AUDIO_BYTES = 250 * 1024 * 1024; // 250 MB
-const MAX_PDF_BYTES = 150 * 1024 * 1024;   // 150 MB
+const MAX_AUDIO_BYTES = UPLOAD_LIMITS.audio; // 300 MB
+const MAX_VIDEO_BYTES = UPLOAD_LIMITS.video; // 150 MB
+const MAX_PDF_BYTES = UPLOAD_LIMITS.book; // 150 MB
+const MAX_MULTIPART_FORM_BYTES = 10 * 1024 * 1024; // 10 MB cap for formData() parsing to prevent Worker OOM
+const SHA256_HEX_RE = /^[a-f0-9]{64}$/i;
 
 const IA_IDENTIFIER_RE = /^[a-z0-9][a-z0-9._-]{2,99}$/i;
 
@@ -283,6 +305,9 @@ export async function handleCreatorUpload(request, env) {
 
   const auth = await requireAuth(request, env, ['creator', 'admin']);
   if (!auth.ok) return auth.response;
+  if (auth.profile?.can_upload === false) {
+    return v1Json(request, { ok: false, error: 'Uploading is disabled for this account' }, 403);
+  }
 
   const iaAccessKey = String(env?.IA_ACCESS_KEY || '').trim();
   const iaSecretKey = String(env?.IA_SECRET_KEY || '').trim();
@@ -295,7 +320,9 @@ export async function handleCreatorUpload(request, env) {
   }
 
   const contentType = (request.headers.get('Content-Type') || '').toLowerCase();
-  let fileBytes = null;
+  const isMultipart = contentType.includes('multipart/form-data');
+  let sourceStream = null;
+  let declaredBytes = 0;
   let mimeType = '';
   let originalFilename = '';
   let title = '';
@@ -309,18 +336,43 @@ export async function handleCreatorUpload(request, env) {
   let durationSec = 0;
   let uploadAsClip = false;
   let videoPosterUrl = null;
+  let clientSha256 = '';
 
   try {
-    if (contentType.includes('multipart/form-data')) {
+    if (isMultipart) {
+      const reqContentLen = Number(request.headers.get('Content-Length') || 0);
+      if (Number.isFinite(reqContentLen) && reqContentLen > MAX_MULTIPART_FORM_BYTES) {
+        return v1Json(
+          request,
+          {
+            ok: false,
+            error:
+              'Multipart form uploads over 10 MB are disabled to prevent Worker memory exhaustion. Send raw binary with X-Lawaih-* headers or use /api/uploads/init.',
+          },
+          413
+        );
+      }
+
       const form = await request.formData();
       const file = form.get('file');
-      if (!file || typeof file.arrayBuffer !== 'function') {
+      if (!file || typeof file.stream !== 'function') {
         return v1Json(request, { ok: false, error: 'Missing required "file" field' }, 400);
+      }
+      if (file.size <= 0 || file.size > MAX_MULTIPART_FORM_BYTES) {
+        return v1Json(
+          request,
+          {
+            ok: false,
+            error:
+              'Multipart form uploads must be non-empty and <= 10 MB. Use raw binary streaming or /api/uploads/init for larger media.',
+          },
+          413
+        );
       }
       mimeType = String(file.type || '').split(';')[0].trim().toLowerCase();
       originalFilename = String(file.name || '');
-      const ab = await file.arrayBuffer();
-      fileBytes = new Uint8Array(ab);
+      declaredBytes = Number(file.size || 0);
+      sourceStream = file.stream();
 
       title = String(form.get('title') || '').trim();
       categorySlug = String(form.get('category_slug') || '').trim().toLowerCase();
@@ -333,7 +385,11 @@ export async function handleCreatorUpload(request, env) {
       durationSec = Math.max(0, Math.round(Number(form.get('duration_sec') || form.get('durationSec') || 0)));
       uploadAsClip = String(form.get('upload_as_clip') || form.get('uploadAsClip') || '').toLowerCase() === 'true';
       videoPosterUrl = form.get('video_poster_url') ? String(form.get('video_poster_url')).trim() : null;
+      clientSha256 = String(form.get('sha256') || '').trim().toLowerCase();
     } else {
+      if (!request.body) {
+        return v1Json(request, { ok: false, error: 'Missing upload request body stream' }, 400);
+      }
       mimeType = contentType.split(';')[0].trim().toLowerCase();
       originalFilename = String(request.headers.get('X-Lawaih-Filename') || 'upload');
       title = String(request.headers.get('X-Lawaih-Title') || '').trim();
@@ -355,8 +411,9 @@ export async function handleCreatorUpload(request, env) {
       videoPosterUrl = request.headers.get('X-Lawaih-Poster-Url')
         ? String(request.headers.get('X-Lawaih-Poster-Url')).trim()
         : null;
-      const ab = await request.arrayBuffer();
-      fileBytes = new Uint8Array(ab);
+      clientSha256 = String(request.headers.get('X-Lawaih-Sha256') || '').trim().toLowerCase();
+      declaredBytes = Number(request.headers.get('Content-Length') || 0);
+      sourceStream = request.body;
     }
   } catch {
     return v1Json(request, { ok: false, error: 'Unable to parse upload payload' }, 400);
@@ -369,7 +426,7 @@ export async function handleCreatorUpload(request, env) {
       {
         ok: false,
         error:
-          'Unsupported file type. Allowed: audio/mpeg, audio/mp4, audio/ogg, audio/flac, video/mp4, video/webm, video/quicktime, application/pdf',
+          'Unsupported file type. Allowed: audio/mpeg, audio/mp4, audio/ogg, audio/wav, audio/flac, video/mp4, video/webm, video/quicktime, application/pdf',
       },
       415
     );
@@ -377,15 +434,14 @@ export async function handleCreatorUpload(request, env) {
 
   const isPdf = mimeType === 'application/pdf';
   const isVideo = ALLOWED_VIDEO_MIMES.has(mimeType);
+  const expectedKind = isPdf ? 'book' : isVideo ? 'video' : 'audio';
   const isNativeClip = isVideo && ((durationSec > 0 && durationSec <= 45) || uploadAsClip);
-  const maxBytes = isPdf ? MAX_PDF_BYTES : MAX_AUDIO_BYTES;
-  if (!fileBytes || fileBytes.byteLength === 0) {
-    return v1Json(request, { ok: false, error: 'Uploaded file cannot be empty' }, 400);
-  }
-  if (fileBytes.byteLength > maxBytes) {
+  const maxBytes = isPdf ? MAX_PDF_BYTES : isVideo ? MAX_VIDEO_BYTES : MAX_AUDIO_BYTES;
+
+  if (Number.isFinite(declaredBytes) && declaredBytes > maxBytes) {
     return v1Json(
       request,
-      { ok: false, error: `File exceeds maximum allowed size (${isPdf ? '150MB' : '250MB'})` },
+      { ok: false, error: `File exceeds maximum allowed size (${Math.round(maxBytes / (1024 * 1024))}MB)` },
       413
     );
   }
@@ -422,42 +478,72 @@ export async function handleCreatorUpload(request, env) {
     return v1Json(request, { ok: false, error: 'Invalid author_id UUID' }, 400);
   }
 
-  // SHA-256 deduplication check against Supabase
-  const sha256Hex = await sha256HexFromBuffer(fileBytes);
   const tableName = isPdf ? 'books' : 'tracks';
-  try {
-    const dupRes = await supabaseServiceFetch(
-      env,
-      `${tableName}?audio_sha256=eq.${encodeURIComponent(sha256Hex)}&select=id,title,ia_identifier,moderation_status&limit=1`
-    );
-    if (dupRes.ok) {
-      const dupRows = await dupRes.json();
-      if (Array.isArray(dupRows) && dupRows[0]) {
-        return v1Json(
-          request,
-          {
-            ok: false,
-            data: {
-              duplicate: true,
-              existing_id: dupRows[0].id,
-              existing_title: dupRows[0].title,
-              existing_moderation_status: dupRows[0].moderation_status,
+  const validClientSha256 = SHA256_HEX_RE.test(clientSha256) ? clientSha256 : null;
+
+  // Upfront SHA-256 deduplication check (zero RAM buffering)
+  if (validClientSha256) {
+    try {
+      const dupRes = await supabaseServiceFetch(
+        env,
+        `${tableName}?audio_sha256=eq.${encodeURIComponent(validClientSha256)}&select=id,title,ia_identifier,moderation_status&limit=1`
+      );
+      if (dupRes.ok) {
+        const dupRows = await dupRes.json();
+        if (Array.isArray(dupRows) && dupRows[0]) {
+          return v1Json(
+            request,
+            {
+              ok: false,
+              data: {
+                duplicate: true,
+                existing_id: dupRows[0].id,
+                existing_title: dupRows[0].title,
+                existing_moderation_status: dupRows[0].moderation_status,
+              },
+              error: 'Duplicate file detected (matching SHA-256 hash already exists)',
             },
-            error: 'Duplicate file detected (matching SHA-256 hash already exists)',
-          },
-          409
-        );
+            409
+          );
+        }
       }
+    } catch {
+      return v1Json(request, { ok: false, error: 'Unable to verify file deduplication' }, 502);
     }
-  } catch {
-    return v1Json(request, { ok: false, error: 'Unable to verify file deduplication' }, 502);
   }
 
   // Build deterministic Internet Archive identifier & safe filename
-  const iaIdentifier = buildIaIdentifier(title, sha256Hex);
+  const idSeed = validClientSha256 || crypto.randomUUID().replace(/-/g, '');
+  const iaIdentifier = buildIaIdentifier(title, idSeed);
   const safeFilename = sanitizeArchiveFilename(originalFilename, mimeType, iaIdentifier);
 
-  // Stream PUT to Internet Archive S3 API (IAS3)
+  // Zero-RAM streaming guard: enforces byte ceiling AND validates first 64 magic bytes on the fly
+  const guarded = createValidatedUploadStream({
+    maxBytes,
+    expectedKind,
+    validateHeader: true,
+  });
+
+  let uploadBodyStream = sourceStream.pipeThrough(guarded);
+  let digestPromise = null;
+
+  // Compute streaming SHA-256 without buffering full file when Cloudflare DigestStream is available
+  if (!validClientSha256 && typeof crypto?.DigestStream === 'function') {
+    const [forUpload, forHash] = uploadBodyStream.tee();
+    uploadBodyStream = forUpload;
+    const digestStream = new crypto.DigestStream('SHA-256');
+    digestPromise = forHash
+      .pipeTo(digestStream)
+      .then(() => digestStream.digest)
+      .then((buf) =>
+        Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('')
+      )
+      .catch(() => null);
+  }
+
+  // Stream PUT directly to Internet Archive S3 API (IAS3) — ZERO Worker RAM buffering
   const iaEndpoint = `https://s3.us.archive.org/${encodeURIComponent(iaIdentifier)}/${encodeURIComponent(safeFilename)}`;
   const iaHeaders = {
     Authorization: `LOW ${iaAccessKey}:${iaSecretKey}`,
@@ -469,23 +555,31 @@ export async function handleCreatorUpload(request, env) {
     'x-archive-meta-creator': sanitizeHeaderMeta(scholarName, 140),
     'x-archive-meta-language': sanitizeHeaderMeta(language, 32),
     'x-archive-queue-derive': '1',
-    'x-archive-size-hint': String(fileBytes.byteLength),
   };
+  if (Number.isFinite(declaredBytes) && declaredBytes > 0) {
+    iaHeaders['Content-Length'] = String(declaredBytes);
+    iaHeaders['x-archive-size-hint'] = String(declaredBytes);
+  }
 
   let iaRes;
   try {
     iaRes = await fetch(iaEndpoint, {
       method: 'PUT',
       headers: iaHeaders,
-      body: fileBytes,
+      body: uploadBodyStream,
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof UploadValidationError) {
+      return v1Json(request, { ok: false, error: err.message }, err.status);
+    }
     return v1Json(
       request,
       { ok: false, error: 'Failed to connect to archive upload storage' },
       502
     );
   }
+
+  const sha256Hex = validClientSha256 || (digestPromise ? await digestPromise : null);
 
   if (!iaRes.ok) {
     return v1Json(
