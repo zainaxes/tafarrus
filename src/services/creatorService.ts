@@ -6,32 +6,37 @@ import { signInWithGooglePlatform } from '../platform/authAdapter';
 import { sendReportViaFormSubmit } from './formSubmitService';
 import { purgeUserSessionState } from '../utils/sessionPurge';
 
-function readCreatorEnv(viteKey: string, expoKey: string): string {
-  try {
-    const metaEnv =
-      typeof import.meta !== 'undefined' ? (import.meta as unknown as { env?: Record<string, unknown> }).env : undefined;
-    const fromMeta = metaEnv?.[viteKey] ?? metaEnv?.[expoKey];
-    if (typeof fromMeta === 'string' && fromMeta.trim()) return fromMeta.trim();
-  } catch {
-    // ignore import.meta unavailability under CJS/Metro
-  }
+// IMPORTANT: Expo/Metro ONLY statically inlines unguarded literal
+// `process.env.EXPO_PUBLIC_*` dot accesses. Never wrap them in
+// `typeof process !== 'undefined'` or dynamic bracket helpers (`process.env[key]`).
+const EXPO_SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const EXPO_SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+
+function readFallbackCreatorEnv(key: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY'): string {
   try {
     if (typeof process !== 'undefined' && process.env) {
-      const fromProc = process.env[viteKey] || process.env[expoKey];
-      if (typeof fromProc === 'string' && fromProc.trim()) return fromProc.trim();
+      const val =
+        key === 'VITE_SUPABASE_URL'
+          ? process.env.VITE_SUPABASE_URL
+          : process.env.VITE_SUPABASE_ANON_KEY;
+      if (typeof val === 'string' && val.trim()) return val.trim();
     }
   } catch {
-    // ignore process unavailability
+    // ignore process unavailability in browsers
   }
   return '';
 }
 
-const SUPABASE_URL = readCreatorEnv('VITE_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_URL');
-const SUPABASE_ANON_KEY = readCreatorEnv('VITE_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_SUPABASE_ANON_KEY');
+const SUPABASE_URL = (EXPO_SUPABASE_URL || readFallbackCreatorEnv('VITE_SUPABASE_URL') || '').trim();
+const SUPABASE_ANON_KEY = (
+  EXPO_SUPABASE_ANON_KEY ||
+  readFallbackCreatorEnv('VITE_SUPABASE_ANON_KEY') ||
+  ''
+).trim();
 
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   throw new Error(
-    'Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY environment variables. Copy .env.example to .env and populate your project credentials.'
+    'Missing EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_ANON_KEY environment variables. Copy .env.example to .env and populate your project credentials.'
   );
 }
 

@@ -68,7 +68,10 @@ jobs:
           VITE_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
           VITE_ENABLE_TAFFARUS_PLUS: "false"
           VITE_ENABLE_COURSES: "false"
-        run: npm run build
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || { echo "Missing EXPO_PUBLIC_SUPABASE_URL / VITE_SUPABASE_URL repository secret"; exit 1; }
+          test -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" || { echo "Missing EXPO_PUBLIC_SUPABASE_ANON_KEY / VITE_SUPABASE_ANON_KEY repository secret"; exit 1; }
+          npm run build
 
       - name: Verify Cloudflare credentials
         env:
