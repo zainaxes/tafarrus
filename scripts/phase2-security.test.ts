@@ -341,12 +341,14 @@ test('AUD-SEC-004 & AUD-SEC-007: Native CSP, Android allowBackup=false, camera=(
   assert.equal(publicHeaders.includes('camera=()'), false);
 
   const indexHtml = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
-  assert.equal(indexHtml.includes('googletagmanager.com'), false);
-  assert.equal(indexHtml.includes('GTM-'), false);
+  assert.ok(indexHtml.includes('googletagmanager.com/gtm.js?id=GTM-T84SQ539'));
+  assert.ok(indexHtml.includes('GTM-T84SQ539'));
 
   const htmlSecHeaders = buildHtmlSecurityHeaders({ allowFrameEmbed: false });
   assert.ok(htmlSecHeaders['Content-Security-Policy'].includes("default-src 'self'"));
-  assert.equal(htmlSecHeaders['Content-Security-Policy'].includes('googletagmanager.com'), false);
+  assert.ok(/script-src[^;]*https:\/\/googletagmanager\.com/.test(htmlSecHeaders['Content-Security-Policy']));
+  assert.ok(/img-src[^;]*https:\/\/googletagmanager\.com/.test(htmlSecHeaders['Content-Security-Policy']));
+  assert.ok(/connect-src[^;]*google-analytics\.com/.test(htmlSecHeaders['Content-Security-Policy']));
   assert.ok(htmlSecHeaders['Permissions-Policy'].includes('camera=(self)'));
   assert.equal(htmlSecHeaders['Permissions-Policy'].includes('camera=()'), false);
 });

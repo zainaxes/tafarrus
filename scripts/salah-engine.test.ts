@@ -372,7 +372,7 @@ test('Native Android LawaihSilentPlugin, BroadcastReceiver, MainActivity & Manif
     'utf8'
   );
 
-  assert.match(pluginSrc, /@CapacitorPlugin\(name\s*=\s*"LawaihSilent"\)/);
+  assert.match(pluginSrc, /@CapacitorPlugin\(\s*name\s*=\s*"LawaihSilent"/);
   assert.match(pluginSrc, /ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS/);
   assert.match(pluginSrc, /isNotificationPolicyAccessGranted/);
   assert.match(pluginSrc, /scheduleSilentWindows/);

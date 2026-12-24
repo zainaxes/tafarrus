@@ -237,12 +237,12 @@ export function applyStrictCorsToResponse(request, response, env = {}, options =
 export function buildHtmlSecurityHeaders({ allowFrameEmbed = false } = {}) {
   const csp = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com",
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://googletagmanager.com https://static.cloudflareinsights.com https://challenges.cloudflare.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com https://tafarrus.com https://media.tafarrus.com https://lawaih.zainaxes.com https://lawaihmedia.zainaxes.com",
-    "img-src 'self' data: blob: https:",
+    "img-src 'self' data: blob: https: https://www.googletagmanager.com https://googletagmanager.com https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net",
     "media-src 'self' blob: https://media.tafarrus.com https://media.taffarus.com https://lawaihmedia.zainaxes.com https:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://media.tafarrus.com https://media.taffarus.com https://lawaihmedia.zainaxes.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://tafarrus.com https://creator.tafarrus.com https://taffarus.com https://creator.taffarus.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
+    "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://*.supabase.co wss://*.supabase.co https://api.quran.com https://api.alquran.cloud https://cdn.jsdelivr.net https://everyayah.com https://verses.quran.com https://media.tafarrus.com https://media.taffarus.com https://lawaihmedia.zainaxes.com https://challenges.cloudflare.com https://archive.org https://*.archive.org https://tafarrus.com https://creator.tafarrus.com https://taffarus.com https://creator.taffarus.com https://geocoding-api.open-meteo.com https://nominatim.openstreetmap.org",
     "worker-src 'self' blob:",
     "frame-src 'self' https://challenges.cloudflare.com",
     allowFrameEmbed ? 'frame-ancestors *' : "frame-ancestors 'self'",
