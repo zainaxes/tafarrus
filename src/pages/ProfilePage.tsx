@@ -11,6 +11,8 @@ import { ImageCropModal } from '../components/ImageCropModal';
 import { NotificationCenter } from '../components/NotificationCenter';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { TadabburProfileLanguageCard } from '../modules/tadabbur/components/TadabburLanguageSelector';
+import { vaultStore } from '../features/vault/VaultStore';
+import { purgeUserSessionState } from '../utils/sessionPurge';
 
 interface ProfilePageProps {
   onNavigate: (path: string) => void;
@@ -123,6 +125,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const [deleteTarget, setDeleteTarget] = useState<MyUploadItem | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
+  const [deleteAccountConfirm, setDeleteAccountConfirm] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
 
   const restoreTriggerFocus = useCallback(() => {
@@ -137,6 +143,49 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     setToastMsg(msg);
     window.setTimeout(() => setToastMsg((cur) => (cur === msg ? null : cur)), 3200);
   }, []);
+
+  const handleDeleteAccount = useCallback(async () => {
+    if (deletingAccount) return;
+    if (deleteAccountConfirm.trim() !== 'DELETE') {
+      setDeleteAccountError('Type DELETE in all caps to confirm permanent deletion.');
+      return;
+    }
+    setDeletingAccount(true);
+    setDeleteAccountError(null);
+    try {
+      const { data } = await creatorSupabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      const token = data?.session?.access_token || session?.access_token;
+      if (!token) {
+        setDeleteAccountError('Your session has expired. Please sign in again to delete your account.');
+        return;
+      }
+      const apiBase = getApiOrigin() || '';
+      const res = await fetch(`${apiBase}/api/v1/account`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setDeleteAccountError(
+          body?.error || `Account deletion failed (${res.status}). Please try again or email contact@taffarus.com.`
+        );
+        return;
+      }
+      await vaultStore.clearAllLocalForReset().catch(() => {});
+      await purgeUserSessionState({ reason: 'sign_out' }).catch(() => {});
+      await creatorSupabase.auth.signOut().catch(() => {});
+      setSession(null);
+      setDeleteAccountOpen(false);
+      setDeleteAccountConfirm('');
+      onNavigate('/');
+    } catch (e: any) {
+      setDeleteAccountError(
+        e?.message || 'Could not reach the server. Please check your connection and try again.'
+      );
+    } finally {
+      setDeletingAccount(false);
+    }
+  }, [deleteAccountConfirm, deletingAccount, onNavigate, session]);
 
   const loadProfileAndUploads = useCallback(async (sess: Session) => {
     const uid = sess.user.id;
@@ -1473,6 +1522,139 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                     </div>
                   ) : null}
                 </form>
+
+                {/* Danger Zone — Permanent Account Deletion */}
+                <section
+                  aria-label="Danger zone"
+                  style={{
+                    marginTop: 8,
+                    backgroundColor: 'rgba(239, 68, 68, 0.06)',
+                    border: '1px solid rgba(239, 68, 68, 0.32)',
+                    borderRadius: 16,
+                    padding: 20,
+                    display: 'grid',
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                    <div style={{ display: 'grid', gap: 4 }}>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: LAWAIH_TOKENS.stateDanger }}>
+                        Danger Zone — Delete Account
+                      </div>
+                      <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSecondary, lineHeight: 1.5 }}>
+                        Permanently removes your account, synced vault, playlists, notifications, blocks, and any content you uploaded. The shared public catalog is untouched.
+                      </div>
+                    </div>
+                    {!deleteAccountOpen ? (
+                      <button
+                        type="button"
+                        data-testid="profile-delete-account-open-btn"
+                        onClick={() => {
+                          setDeleteAccountConfirm('');
+                          setDeleteAccountError(null);
+                          setDeleteAccountOpen(true);
+                        }}
+                        style={{
+                          height: 40,
+                          padding: '0 18px',
+                          borderRadius: 9999,
+                          border: `1px solid ${LAWAIH_TOKENS.stateDanger}`,
+                          backgroundColor: 'transparent',
+                          color: LAWAIH_TOKENS.stateDanger,
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Delete account
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {deleteAccountOpen ? (
+                    <div style={{ display: 'grid', gap: 10, paddingTop: 6, borderTop: '1px solid rgba(239, 68, 68, 0.22)' }}>
+                      <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>
+                        Type DELETE to confirm permanent removal of {session.user.email || 'your account'}
+                        <input
+                          type="text"
+                          data-testid="profile-delete-confirm-input"
+                          value={deleteAccountConfirm}
+                          onChange={(e) => {
+                            setDeleteAccountConfirm(e.target.value);
+                            if (deleteAccountError) setDeleteAccountError(null);
+                          }}
+                          placeholder="DELETE"
+                          autoComplete="off"
+                          disabled={deletingAccount}
+                          style={{
+                            height: 40,
+                            borderRadius: 10,
+                            border: `1px solid ${LAWAIH_TOKENS.stateDanger}`,
+                            backgroundColor: LAWAIH_TOKENS.bgSurface,
+                            color: LAWAIH_TOKENS.textPrimary,
+                            padding: '0 12px',
+                            fontWeight: 600,
+                            letterSpacing: '0.06em',
+                            maxWidth: 260,
+                          }}
+                        />
+                      </label>
+                      {deleteAccountError ? (
+                        <div role="alert" style={{ fontSize: 12, color: LAWAIH_TOKENS.stateDanger }}>
+                          {deleteAccountError}
+                        </div>
+                      ) : null}
+                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          disabled={deletingAccount}
+                          onClick={() => {
+                            setDeleteAccountOpen(false);
+                            setDeleteAccountConfirm('');
+                            setDeleteAccountError(null);
+                          }}
+                          style={{
+                            height: 40,
+                            padding: '0 18px',
+                            borderRadius: 9999,
+                            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                            backgroundColor: 'transparent',
+                            color: LAWAIH_TOKENS.textPrimary,
+                            fontSize: 13,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="profile-delete-confirm-btn"
+                          disabled={deleteAccountConfirm.trim() !== 'DELETE' || deletingAccount}
+                          onClick={handleDeleteAccount}
+                          style={{
+                            height: 40,
+                            padding: '0 20px',
+                            borderRadius: 9999,
+                            border: 'none',
+                            backgroundColor: LAWAIH_TOKENS.stateDanger,
+                            color: '#FFFFFF',
+                            fontSize: 13,
+                            fontWeight: 600,
+                            cursor:
+                              deleteAccountConfirm.trim() !== 'DELETE' || deletingAccount
+                                ? 'not-allowed'
+                                : 'pointer',
+                            opacity:
+                              deleteAccountConfirm.trim() !== 'DELETE' || deletingAccount ? 0.45 : 1,
+                          }}
+                        >
+                          {deletingAccount ? 'Deleting...' : 'Delete account permanently'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </section>
               </div>
             )}
           </>

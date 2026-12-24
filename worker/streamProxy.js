@@ -17,15 +17,19 @@
  */
 
 import { UUID_RE, supabaseServiceFetch } from './authMiddleware.js';
-import { checkStreamRateLimit, verifySignedStreamToken } from './streamGuard.js';
+import { buildScopedCorsHeaders } from './cors.js';
+import { checkStreamRateLimit, verifyHotlinkAndStreamAccess } from './streamGuard.js';
 
-const STREAM_CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-  'Access-Control-Allow-Headers': 'Range, Content-Type',
-  'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges, Content-Length, Content-Type',
-  'X-Content-Type-Options': 'nosniff',
-};
+function getStreamCorsHeaders(request, env, extra = {}) {
+  const hdrs = buildScopedCorsHeaders(request, env, {
+    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+    'Access-Control-Allow-Headers': 'Range, Content-Type, X-Lawaih-Stream-Token',
+    'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges, Content-Length, Content-Type',
+    'X-Content-Type-Options': 'nosniff',
+    ...extra,
+  });
+  return Object.fromEntries(hdrs.entries());
+}
 
 const IA_IDENTIFIER_RE = /^[a-zA-Z0-9._-]{3,120}$/;
 const HOT_PROMOTE_THRESHOLD = 25;
@@ -286,7 +290,7 @@ function shouldPromoteTrack(track) {
   return false;
 }
 
-async function streamFromR2(env, r2Key, rangeHeader, tierLabel, isHead = false) {
+async function streamFromR2(env, r2Key, rangeHeader, tierLabel, isHead = false, corsHeaders = {}) {
   if (!env?.LAWAIH_R2 || !r2Key) return null;
 
   let parsedRange = null;
@@ -301,7 +305,7 @@ async function streamFromR2(env, r2Key, rangeHeader, tierLabel, isHead = false) 
         return new Response(null, {
           status: 416,
           headers: {
-            ...STREAM_CORS_HEADERS,
+            ...corsHeaders,
             'Accept-Ranges': 'bytes',
             'Content-Range': `bytes */${headObj.size}`,
           },
@@ -317,7 +321,7 @@ async function streamFromR2(env, r2Key, rangeHeader, tierLabel, isHead = false) 
         return new Response(null, {
           status: 416,
           headers: {
-            ...STREAM_CORS_HEADERS,
+            ...corsHeaders,
             'Accept-Ranges': 'bytes',
             'Content-Range': `bytes */${headObj.size}`,
           },
@@ -344,7 +348,7 @@ async function streamFromR2(env, r2Key, rangeHeader, tierLabel, isHead = false) 
     return new Response(null, {
       status: 416,
       headers: {
-        ...STREAM_CORS_HEADERS,
+        ...corsHeaders,
         'Accept-Ranges': 'bytes',
         'Content-Range': `bytes */${obj.size}`,
       },
@@ -352,7 +356,7 @@ async function streamFromR2(env, r2Key, rangeHeader, tierLabel, isHead = false) 
   }
 
   const headers = new Headers({
-    ...STREAM_CORS_HEADERS,
+    ...corsHeaders,
     'Accept-Ranges': 'bytes',
     'Cache-Control': 'public, max-age=86400',
     'X-Lawaih-Stream-Source': 'r2-hot',
@@ -412,19 +416,20 @@ async function fetchTrackForStream(env, trackId) {
 }
 
 export async function handleV1StreamProxy(request, env, ctx, trackId) {
+  const streamCorsHeaders = getStreamCorsHeaders(request, env);
   if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: STREAM_CORS_HEADERS });
+    return new Response(null, { status: 204, headers: streamCorsHeaders });
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response(JSON.stringify({ ok: false, error: 'Method not allowed' }), {
       status: 405,
-      headers: { ...STREAM_CORS_HEADERS, 'Content-Type': 'application/json' },
+      headers: { ...streamCorsHeaders, 'Content-Type': 'application/json' },
     });
   }
   if (!UUID_RE.test(trackId)) {
     return new Response(JSON.stringify({ ok: false, error: 'Valid UUID trackId is required' }), {
       status: 400,
-      headers: { ...STREAM_CORS_HEADERS, 'Content-Type': 'application/json' },
+      headers: { ...streamCorsHeaders, 'Content-Type': 'application/json' },
     });
   }
 
@@ -440,30 +445,27 @@ export async function handleV1StreamProxy(request, env, ctx, trackId) {
     return new Response(JSON.stringify({ ok: false, error: 'Stream rate limit exceeded' }), {
       status: 429,
       headers: {
-        ...STREAM_CORS_HEADERS,
+        ...streamCorsHeaders,
         'Content-Type': 'application/json',
         'Retry-After': String(rl.retryAfterSec),
       },
     });
   }
 
-  // Phase 6 Cost Shield: Short-lived HMAC-SHA256 signed stream token guard (enforced when STREAM_SIGNING_SECRET is set)
-  const signingSecret = String(env?.STREAM_SIGNING_SECRET || '').trim();
-  if (signingSecret) {
-    const token =
-      url.searchParams.get('st') ||
-      request.headers.get('X-Lawaih-Stream-Token') ||
-      '';
-    const check = await verifySignedStreamToken(token, trackId, signingSecret);
-    if (!check.valid) {
-      return new Response(
-        JSON.stringify({ ok: false, error: `Stream token ${check.reason || 'invalid'}` }),
-        {
-          status: 403,
-          headers: { ...STREAM_CORS_HEADERS, 'Content-Type': 'application/json' },
-        }
-      );
-    }
+  // Batch 4 Security Shield: Anti-hotlink + fail-closed HMAC-SHA256 signed stream token guard
+  const access = await verifyHotlinkAndStreamAccess(request, env, {
+    trackId,
+    requireToken: true,
+    allowPublicAsset: false,
+  });
+  if (!access.ok) {
+    return new Response(
+      JSON.stringify({ ok: false, error: access.error || 'Forbidden' }),
+      {
+        status: access.status || 403,
+        headers: { ...streamCorsHeaders, 'Content-Type': 'application/json' },
+      }
+    );
   }
 
   const rawTier = (url.searchParams.get('tier') || 'auto').toLowerCase();
@@ -474,14 +476,21 @@ export async function handleV1StreamProxy(request, env, ctx, trackId) {
   const isHead = request.method === 'HEAD';
 
   // Tier 1 fast-path: check deterministic R2 hot key before even hitting Supabase if present
-  const directHotResp = await streamFromR2(env, `hot/${effectiveTier}/${trackId}`, rangeHeader, effectiveTier, isHead);
+  const directHotResp = await streamFromR2(
+    env,
+    `hot/${effectiveTier}/${trackId}`,
+    rangeHeader,
+    effectiveTier,
+    isHead,
+    streamCorsHeaders
+  );
   if (directHotResp) return directHotResp;
 
   const track = await fetchTrackForStream(env, trackId);
   if (!track || track.moderation_status === 'rejected') {
     return new Response(JSON.stringify({ ok: false, error: 'Track audio not found' }), {
       status: 404,
-      headers: { ...STREAM_CORS_HEADERS, 'Content-Type': 'application/json' },
+      headers: { ...streamCorsHeaders, 'Content-Type': 'application/json' },
     });
   }
 
@@ -489,7 +498,7 @@ export async function handleV1StreamProxy(request, env, ctx, trackId) {
 
   // Tier 1: Hot-Tier LAWAIH_R2 (explicit r2_hot_key from DB)
   if (plan.mode === 'r2_hot' && plan.r2Key) {
-    const r2Resp = await streamFromR2(env, plan.r2Key, rangeHeader, plan.tier, isHead);
+    const r2Resp = await streamFromR2(env, plan.r2Key, rangeHeader, plan.tier, isHead, streamCorsHeaders);
     if (r2Resp) return r2Resp;
   }
 
@@ -509,7 +518,7 @@ export async function handleV1StreamProxy(request, env, ctx, trackId) {
   if (!upstreamUrl || !isAllowedStreamUrl(upstreamUrl)) {
     return new Response(JSON.stringify({ ok: false, error: 'Stream source unavailable' }), {
       status: 404,
-      headers: { ...STREAM_CORS_HEADERS, 'Content-Type': 'application/json' },
+      headers: { ...streamCorsHeaders, 'Content-Type': 'application/json' },
     });
   }
 
@@ -529,7 +538,7 @@ export async function handleV1StreamProxy(request, env, ctx, trackId) {
   if (!upstreamRes || (!upstreamRes.ok && upstreamRes.status !== 206)) {
     return new Response(JSON.stringify({ ok: false, error: 'Upstream stream error' }), {
       status: 502,
-      headers: { ...STREAM_CORS_HEADERS, 'Content-Type': 'application/json' },
+      headers: { ...streamCorsHeaders, 'Content-Type': 'application/json' },
     });
   }
 
@@ -539,7 +548,7 @@ export async function handleV1StreamProxy(request, env, ctx, trackId) {
   }
 
   const outHeaders = new Headers({
-    ...STREAM_CORS_HEADERS,
+    ...streamCorsHeaders,
     'Content-Type': upstreamRes.headers.get('content-type') || guessAudioContentType(upstreamUrl),
     'Accept-Ranges': upstreamRes.headers.get('accept-ranges') || 'bytes',
     'Cache-Control': 'public, max-age=3600',

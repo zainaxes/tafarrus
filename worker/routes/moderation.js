@@ -3,6 +3,7 @@
  */
 
 import { UUID_RE, requireAuth, supabaseServiceFetch, v1Json } from '../authMiddleware.js';
+import { checkDistributedRateLimit } from '../rateLimit.js';
 import { sendTelegramModerationAlert } from './telegramAdmin.js';
 
 const REPORT_REASONS = new Set([
@@ -37,35 +38,95 @@ export async function checkBlockedMediaHash(env, sha256) {
 }
 
 /**
- * Cap newly created non-Official accounts (account_age < 7 days) to 3 uploads/day.
+ * Enforce upload init rate limits for ALL non-Official / non-Admin accounts:
+ *  - Account age < 7 days: max 5 uploads per 24 hours
+ *  - Account age >= 7 days: max 30 uploads per 24 hours AND max 10 uploads per 1 hour
  */
 export async function checkNewAccountUploadLimit(env, user, creatorProfile) {
-  if (creatorProfile?.is_official) {
+  const role = String(creatorProfile?.role || user?.role || '').toLowerCase();
+  if (creatorProfile?.is_official || role === 'admin' || role === 'super_admin') {
     return { allowed: true };
   }
-  const createdMs = Date.parse(creatorProfile?.created_at || user?.created_at || '');
-  const ageDays = Number.isFinite(createdMs) ? (Date.now() - createdMs) / 86_400_000 : 999;
-  if (ageDays >= 7) {
-    return { allowed: true };
+  const userId = String(user?.id || '').trim();
+  if (!userId) {
+    return { allowed: false, status: 401, error: 'Authentication required.' };
   }
 
-  const sinceIso = new Date(Date.now() - 86_400_000).toISOString();
-  const res = await supabaseServiceFetch(
-    env,
-    `tracks?uploaded_by=eq.${encodeURIComponent(user.id)}&created_at=gte.${encodeURIComponent(sinceIso)}&select=id`,
-    { headers: { Prefer: 'count=exact' } }
-  );
-  if (!res.ok) return { allowed: true };
-  const rows = await res.json();
-  const count = Array.isArray(rows) ? rows.length : 0;
-  if (count >= 3) {
+  const createdMs = Date.parse(creatorProfile?.created_at || user?.created_at || '');
+  const ageDays = Number.isFinite(createdMs) ? (Date.now() - createdMs) / 86_400_000 : 999;
+  const isNewAccount = ageDays < 7;
+  const dailyLimit = isNewAccount ? 5 : 30;
+  const hourlyLimit = isNewAccount ? 5 : 10;
+
+  const [hourRl, dayRl] = await Promise.all([
+    checkDistributedRateLimit(env, `upload_init_1h:${userId}`, {
+      bucket: 'upload_init_1h',
+      maxRequests: hourlyLimit,
+      windowMs: 3_600_000,
+    }),
+    checkDistributedRateLimit(env, `upload_init_24h:${userId}`, {
+      bucket: 'upload_init_24h',
+      maxRequests: dailyLimit,
+      windowMs: 86_400_000,
+    }),
+  ]);
+  if (!hourRl.allowed) {
     return {
       allowed: false,
-      error: 'New accounts are limited to 3 uploads per 24 hours.',
+      status: 429,
+      error: `Upload limit exceeded. Maximum ${hourlyLimit} uploads per hour.`,
     };
+  }
+  if (!dayRl.allowed) {
+    return {
+      allowed: false,
+      status: 429,
+      error: isNewAccount
+        ? 'New accounts are limited to 5 uploads per 24 hours.'
+        : 'Upload limit exceeded. Maximum 30 uploads per 24 hours.',
+    };
+  }
+
+  const sinceDayIso = new Date(Date.now() - 86_400_000).toISOString();
+  const res = await supabaseServiceFetch(
+    env,
+    `tracks?uploaded_by=eq.${encodeURIComponent(userId)}&created_at=gte.${encodeURIComponent(sinceDayIso)}&select=id,created_at&limit=50`,
+    { headers: { Prefer: 'count=exact' } }
+  );
+  if (!res.ok) {
+    console.error('[SECURITY] Upload quota DB check failed; failing closed:', res.status);
+    return {
+      allowed: false,
+      status: 503,
+      error: 'Upload quota verification temporarily unavailable. Please retry shortly.',
+    };
+  }
+  const rows = await res.json();
+  const list = Array.isArray(rows) ? rows : [];
+  if (list.length >= dailyLimit) {
+    return {
+      allowed: false,
+      status: 429,
+      error: isNewAccount
+        ? 'New accounts are limited to 5 uploads per 24 hours.'
+        : 'Upload limit exceeded. Maximum 30 uploads per 24 hours.',
+    };
+  }
+  if (!isNewAccount) {
+    const oneHourAgoMs = Date.now() - 3_600_000;
+    const recentHourCount = list.filter((r) => Date.parse(r?.created_at || '') >= oneHourAgoMs).length;
+    if (recentHourCount >= hourlyLimit) {
+      return {
+        allowed: false,
+        status: 429,
+        error: 'Upload limit exceeded. Maximum 10 uploads per hour.',
+      };
+    }
   }
   return { allowed: true };
 }
+
+export const checkUploadRateLimit = checkNewAccountUploadLimit;
 
 /**
  * Immediate inline policy + moderation_rules screen so valid uploads go live without
@@ -260,3 +321,149 @@ export async function handleContentReportApi(request, env, ctx) {
     201
   );
 }
+
+const BLOCK_TARGET_RE = /^[A-Za-z0-9._:@-]{1,160}$/;
+
+/**
+ * Listener-Side Creator / User Blocking API:
+ *  - GET    /api/v1/blocks
+ *  - POST   /api/v1/blocks                 { blocked_creator_id, display_name?, reason? }
+ *  - DELETE /api/v1/blocks/:targetId
+ */
+export async function handleUserBlocksApi(request, env, pathname) {
+  const auth = await requireAuth(request, env);
+  if (!auth.ok) return auth.response;
+  const userId = auth.user.id;
+  const useAeon = env?.DATABASE_PRIMARY === 'aeon';
+
+  if (pathname === '/api/v1/blocks' && request.method === 'GET') {
+    if (useAeon) {
+      try {
+        const { withAeonClient } = await import('../aeonClient.js');
+        const rows = await withAeonClient(env, async (client) => {
+          const r = await client.query(
+            `SELECT blocked_creator_id, blocked_display_name, reason, created_at
+             FROM public.user_blocks
+             WHERE blocker_user_id = $1
+             ORDER BY created_at DESC
+             LIMIT 500`,
+            [userId]
+          );
+          return r.rows || [];
+        });
+        return v1Json(request, { ok: true, data: { items: rows }, next_cursor: null, error: null });
+      } catch {
+        return v1Json(request, { ok: true, data: { items: [] }, next_cursor: null, error: null });
+      }
+    }
+
+    const res = await supabaseServiceFetch(
+      env,
+      `user_blocks?blocker_user_id=eq.${encodeURIComponent(userId)}&select=blocked_creator_id,blocked_display_name,reason,created_at&order=created_at.desc&limit=500`
+    ).catch(() => null);
+    const rows = res && res.ok ? await res.json().catch(() => []) : [];
+    return v1Json(request, {
+      ok: true,
+      data: { items: Array.isArray(rows) ? rows : [] },
+      next_cursor: null,
+      error: null,
+    });
+  }
+
+  if (pathname === '/api/v1/blocks' && request.method === 'POST') {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return v1Json(request, { ok: false, error: 'Invalid JSON request body' }, 400);
+    }
+    const targetId = String(body?.blocked_creator_id || body?.creator_id || body?.target_id || '').trim();
+    const displayName = body?.display_name ? String(body.display_name).trim().slice(0, 160) : null;
+    const reason = body?.reason ? String(body.reason).trim().slice(0, 400) : null;
+
+    if (!targetId || !BLOCK_TARGET_RE.test(targetId)) {
+      return v1Json(request, { ok: false, error: 'Valid blocked_creator_id is required' }, 400);
+    }
+    if (targetId === userId) {
+      return v1Json(request, { ok: false, error: 'You cannot block your own account' }, 400);
+    }
+
+    if (useAeon) {
+      try {
+        const { withAeonClient } = await import('../aeonClient.js');
+        await withAeonClient(env, async (client) => {
+          await client.query(
+            `INSERT INTO public.user_blocks (blocker_user_id, blocked_creator_id, blocked_display_name, reason)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (blocker_user_id, blocked_creator_id)
+             DO UPDATE SET
+               blocked_display_name = COALESCE(EXCLUDED.blocked_display_name, public.user_blocks.blocked_display_name),
+               reason = COALESCE(EXCLUDED.reason, public.user_blocks.reason)`,
+            [userId, targetId, displayName, reason]
+          );
+        });
+        return v1Json(
+          request,
+          { ok: true, data: { blocked_creator_id: targetId, blocked_display_name: displayName, blocked: true }, next_cursor: null, error: null },
+          201
+        );
+      } catch {
+        return v1Json(request, { ok: false, error: 'Unable to save block right now' }, 502);
+      }
+    }
+
+    const res = await supabaseServiceFetch(env, 'user_blocks?on_conflict=blocker_user_id,blocked_creator_id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({
+        blocker_user_id: userId,
+        blocked_creator_id: targetId,
+        blocked_display_name: displayName,
+        reason,
+      }),
+    }).catch(() => null);
+    if (!res || !res.ok) {
+      return v1Json(request, { ok: false, error: 'Unable to save block right now' }, 502);
+    }
+    return v1Json(
+      request,
+      { ok: true, data: { blocked_creator_id: targetId, blocked_display_name: displayName, blocked: true }, next_cursor: null, error: null },
+      201
+    );
+  }
+
+  if (pathname.startsWith('/api/v1/blocks/') && request.method === 'DELETE') {
+    const targetId = decodeURIComponent(pathname.slice('/api/v1/blocks/'.length)).trim();
+    if (!targetId || !BLOCK_TARGET_RE.test(targetId)) {
+      return v1Json(request, { ok: false, error: 'Valid targetId is required' }, 400);
+    }
+
+    if (useAeon) {
+      try {
+        const { withAeonClient } = await import('../aeonClient.js');
+        await withAeonClient(env, async (client) => {
+          await client.query(
+            'DELETE FROM public.user_blocks WHERE blocker_user_id = $1 AND blocked_creator_id = $2',
+            [userId, targetId]
+          );
+        });
+        return v1Json(request, { ok: true, data: { blocked_creator_id: targetId, blocked: false }, next_cursor: null, error: null });
+      } catch {
+        return v1Json(request, { ok: false, error: 'Unable to unblock creator right now' }, 502);
+      }
+    }
+
+    const res = await supabaseServiceFetch(
+      env,
+      `user_blocks?blocker_user_id=eq.${encodeURIComponent(userId)}&blocked_creator_id=eq.${encodeURIComponent(targetId)}`,
+      { method: 'DELETE', headers: { Prefer: 'return=minimal' } }
+    ).catch(() => null);
+    if (!res || !res.ok) {
+      return v1Json(request, { ok: false, error: 'Unable to unblock creator right now' }, 502);
+    }
+    return v1Json(request, { ok: true, data: { blocked_creator_id: targetId, blocked: false }, next_cursor: null, error: null });
+  }
+
+  return v1Json(request, { ok: false, error: 'Method not allowed' }, 405);
+}
+

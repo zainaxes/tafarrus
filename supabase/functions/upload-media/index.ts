@@ -205,13 +205,30 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: 'Invalid upload kind (expected audio, video, or book).' }, 400, cors);
     }
 
-    const rightsConfirmed = String(form.get('rightsConfirmed') || '') === 'true';
-    if (!rightsConfirmed) {
+    const rightsConfirmed = String(form.get('rightsConfirmed') ?? form.get('rights_confirmed') ?? '') === 'true';
+    const termsVersion = String(form.get('termsVersion') ?? form.get('terms_version') ?? '').trim().slice(0, 64);
+    if (!rightsConfirmed || !termsVersion) {
       return jsonResponse(
-        { error: 'You must confirm rights and Ahl-us-Sunnah guidelines before publishing.' },
+        {
+          error: 'TERMS_ACCEPTANCE_REQUIRED',
+          message: 'You must accept the Taffarus Terms of Use and confirm publishing rights before uploading.',
+        },
         400,
         cors
       );
+    }
+    const rawIp =
+      req.headers.get('cf-connecting-ip') ||
+      (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
+      '';
+    let ipHash: string | null = null;
+    if (rawIp) {
+      try {
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawIp));
+        ipHash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+      } catch {
+        ipHash = null;
+      }
     }
 
     const file = form.get('file');
@@ -429,6 +446,8 @@ Deno.serve(async (req: Request) => {
           poet_name: poetName,
           uploaded_by: userId,
           created_by: userId,
+          terms_accepted_version: termsVersion,
+          terms_accepted_at: new Date().toISOString(),
           ia_identifier: iaIdentifier,
           ia_filename: iaFilename,
           media_type: mediaType,
@@ -450,6 +469,19 @@ Deno.serve(async (req: Request) => {
           500,
           cors
         );
+      }
+
+      try {
+        await adminClient.from('ugc_terms_acceptances').insert({
+          user_id: userId,
+          target_type: isNativeVideoClip ? 'clip' : 'track',
+          target_id: insertedTrack.id,
+          terms_version: termsVersion,
+          rights_confirmed: true,
+          ip_hash: ipHash,
+        });
+      } catch {
+        // Best-effort if table pending migration
       }
 
       // HARD ZERO-AI / ZERO-USER-EDIT QURAN POLICY:
@@ -538,6 +570,8 @@ Deno.serve(async (req: Request) => {
         description,
         publisher,
         uploaded_by: userId,
+        terms_accepted_version: termsVersion,
+        terms_accepted_at: new Date().toISOString(),
         ia_identifier: iaIdentifier,
         ia_filename: iaFilename,
         status: 'live',
@@ -554,6 +588,19 @@ Deno.serve(async (req: Request) => {
         500,
         cors
       );
+    }
+
+    try {
+      await adminClient.from('ugc_terms_acceptances').insert({
+        user_id: userId,
+        target_type: 'book',
+        target_id: insertedBook.id,
+        terms_version: termsVersion,
+        rights_confirmed: true,
+        ip_hash: ipHash,
+      });
+    } catch {
+      // Best-effort if table pending migration
     }
 
     return jsonResponse(

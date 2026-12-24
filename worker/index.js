@@ -37,7 +37,7 @@ import {
   handleCreatorSyncDerive,
   handleCreatorUpload,
 } from './creatorUpload.js';
-import { handleLibraryV1Route } from './libraryRoutes.js';
+import { handleAccountDeletionRequest, handleLibraryV1Route } from './libraryRoutes.js';
 import { handleVaultRoute } from './vaultRoutes.js';
 import { handleNotificationRoute } from './notificationRoutes.js';
 import { handleDaroodRoute, runDailyDaroodRollup } from './daroodRoutes.js';
@@ -48,7 +48,7 @@ import {
   handleExperimentAssignments,
   runHourlyExperimentKillswitch,
 } from './experiments.js';
-import { handleMintStreamToken } from './streamGuard.js';
+import { handleMintStreamToken, verifyHotlinkAndStreamAccess } from './streamGuard.js';
 import { handleBillingV1Route } from './billingRoutes.js';
 import { withEdgeSwrCache } from './edgeCache.js';
 import { handlePhaseUpgradeRoutes } from './phaseUpgradeRoutes.js';
@@ -90,10 +90,10 @@ import {
   handleTelemetryStudioRoutes,
   runTelemetryMaintenanceCron,
 } from './routes/telemetryStudio.js';
-import { handleContentReportApi } from './routes/moderation.js';
+import { handleContentReportApi, handleUserBlocksApi } from './routes/moderation.js';
 import { handleTelegramWebhook } from './routes/telegramAdmin.js';
 import { handleVoiceSearchApi } from './routes/voiceSearch.js';
-import { handleCorsPreflight, withCors } from './cors.js';
+import { buildScopedCorsHeaders, handleCorsPreflight, withCors } from './cors.js';
 import { checkRateLimit } from './rateLimit.js';
 import { handleTadabburWorkerRequest, buildTadabburCorsHeaders } from '../src/worker/tadabbur/index.ts';
 import { handleIdentifyAudioApi } from './src/identify/route.ts';
@@ -205,7 +205,7 @@ export default {
         pathname.startsWith('/api/admin/') ||
         pathname.startsWith('/api/ops/')
       ) {
-        return handleV1Preflight(request);
+        return handleV1Preflight(request, env);
       }
       if (
         pathname.startsWith('/r2/') ||
@@ -214,15 +214,13 @@ export default {
       ) {
         return new Response(null, {
           status: 204,
-          headers: {
-            ...CORS_HEADERS,
-            'Access-Control-Allow-Origin': '*',
+          headers: buildScopedCorsHeaders(request, env, {
             'Cross-Origin-Resource-Policy': 'cross-origin',
             'Access-Control-Max-Age': '86400',
-          },
+          }),
         });
       }
-      return handleCorsPreflight(request);
+      return handleCorsPreflight(request, env);
     }
 
     let rateLimitHeaders = null;
@@ -234,13 +232,17 @@ export default {
         rl = checkRateLimit(request, { bucket: 'events_batch', maxRequests: 120, windowMs: 60_000 });
       } else if (pathname.startsWith('/api/lyrics/')) {
         rl = checkRateLimit(request, { bucket: 'lyrics', maxRequests: 60, windowMs: 60_000 });
+      } else if (pathname === '/api/v1/account-deletion-request') {
+        rl = checkRateLimit(request, { bucket: 'account_deletion_req', maxRequests: 5, windowMs: 600_000 });
+      } else if (pathname === '/api/v1/blocks' || pathname.startsWith('/api/v1/blocks/')) {
+        rl = checkRateLimit(request, { bucket: 'user_blocks', maxRequests: 60, windowMs: 60_000 });
       } else if (pathname.startsWith('/api/stream/') || pathname.startsWith('/api/v1/stream/')) {
         if (!request.headers.get('range')) {
           rl = checkRateLimit(request, { bucket: 'stream', maxRequests: 300, windowMs: 60_000 });
         }
       }
       if (rl && !rl.allowed) {
-        return withCors(request, rl.response);
+        return withCors(request, rl.response, env);
       }
       if (rl?.headers) {
         rateLimitHeaders = rl.headers;
@@ -261,7 +263,7 @@ export default {
             },
           });
         }
-        res = withCors(request, res);
+        res = withCors(request, res, env);
         if (rateLimitHeaders) {
           const h = new Headers(res.headers);
           Object.entries(rateLimitHeaders).forEach(([k, v]) => h.set(k, v));
@@ -280,7 +282,8 @@ export default {
               'Cache-Control': 'no-store',
               ...SECURITY_HEADERS,
             },
-          })
+          }),
+          env
         );
       }
       return new Response('Internal server error', { status: 500 });
@@ -824,6 +827,16 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         return handleAdminModerateTrack(request, env, trackId);
       }
 
+      // Batch 2: Listener-Side Creator / User Blocking
+      if (pathname === '/api/v1/blocks' || pathname.startsWith('/api/v1/blocks/')) {
+        return handleUserBlocksApi(request, env, pathname);
+      }
+
+      // Batch 2: Verified Web Account Deletion Request Intake (Public fallback)
+      if (pathname === '/api/v1/account-deletion-request') {
+        return handleAccountDeletionRequest(request, env);
+      }
+
       // Module 4: Authenticated User Library, Preferences, Playback State & Account Deletion
       if (pathname === '/api/v1/account' || pathname.startsWith('/api/v1/me/')) {
         return handleLibraryV1Route(request, env, pathname, url);
@@ -1267,13 +1280,12 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         ),
         {
           status: 200,
-          headers: {
+          headers: buildScopedCorsHeaders(request, env, {
             'Content-Type': 'application/json; charset=utf-8',
             'Cache-Control': 'public, max-age=60',
-            'Access-Control-Allow-Origin': '*',
             'Cross-Origin-Resource-Policy': 'cross-origin',
             ...SECURITY_HEADERS,
-          },
+          }),
         }
       );
 
@@ -1296,6 +1308,26 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       }
 
       const isImmutableClipAsset = key.startsWith('clips-bg/') || key.startsWith('portraits/');
+      const isPublicStaticAsset =
+        key === 'clips-bg/manifest.json' ||
+        key.startsWith('portraits/') ||
+        key.startsWith('covers/') ||
+        /\.(webp|jpg|jpeg|png|avif)$/i.test(key);
+      const access = await verifyHotlinkAndStreamAccess(request, env, {
+        trackId: null,
+        requireToken: false,
+        allowPublicAsset: isPublicStaticAsset,
+      });
+      if (!access.ok) {
+        return new Response(JSON.stringify({ ok: false, error: access.error || 'Forbidden' }), {
+          status: access.status || 403,
+          headers: buildScopedCorsHeaders(request, env, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+            ...SECURITY_HEADERS,
+          }),
+        });
+      }
       const ext = key.split('.').pop()?.toLowerCase() || '';
       const MIME_EXT_MAP = {
         mp4: 'video/mp4',
@@ -1341,10 +1373,8 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
         return jsonResponse({ error: 'Object not found' }, 404, 15);
       }
 
-      const headers = new Headers({
-        ...CORS_HEADERS,
+      const headers = buildScopedCorsHeaders(request, env, {
         ...SECURITY_HEADERS,
-        'Access-Control-Allow-Origin': '*',
         'Cross-Origin-Resource-Policy': 'cross-origin',
         'Accept-Ranges': 'bytes',
       });

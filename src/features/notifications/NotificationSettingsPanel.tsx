@@ -7,8 +7,8 @@
  *  3. Creators & Community (independent toggles, Quiet Hours 23:00-05:00, Daily Push Cap 1-5/day)
  */
 
-import React, { useMemo, useState, useSyncExternalStore } from 'react';
-import { Platform } from 'react-native';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { getPlatform, isTauriDesktop } from '../../platform/detect';
 import { notificationEngine } from './NotificationEngine';
 import {
   NOTIFICATION_CITY_PRESETS,
@@ -41,6 +41,21 @@ export const NotificationSettingsPanel: React.FC = () => {
   );
   const { prefs, permission } = snap;
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const [requestingPerm, setRequestingPerm] = useState(false);
+
+  const platform = getPlatform();
+  const platformLabel =
+    platform === 'android'
+      ? 'Android App'
+      : platform === 'ios' || platform === 'ipados'
+      ? 'iOS App'
+      : isTauriDesktop()
+      ? 'Desktop App'
+      : 'Web Browser';
+
+  useEffect(() => {
+    void notificationEngine.refreshOsPermission();
+  }, []);
 
   const nextPreview = useMemo(
     () => resolveNextPostJamaatReminder(new Date(), prefs),
@@ -63,10 +78,58 @@ export const NotificationSettingsPanel: React.FC = () => {
     );
   }, [prefs.tadabbur_tone]);
 
-  if (Platform.OS !== 'web') return null;
+  const permLabel =
+    permission === 'granted'
+      ? 'Allowed'
+      : permission === 'denied'
+      ? 'Blocked'
+      : permission === 'unsupported'
+      ? 'Unavailable'
+      : 'Not enabled';
 
   return (
     <div className="tnotif-settings" data-testid="notification-settings-panel">
+      {/* Permission Status & OS Bridge */}
+      <div className="tnotif-section-box" data-testid="notification-permission-banner">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 600 }}>
+              Notifications ({platformLabel})
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--tn-ink-muted)', marginTop: 2 }}>
+              Status: {permLabel}
+              {permission === 'denied'
+                ? ' — enable in system or browser settings to receive alerts.'
+                : permission === 'granted'
+                ? ' — reminders and updates can be delivered on this device.'
+                : permission === 'default'
+                ? ' — enable to receive quiet prayer-aware and creator alerts.'
+                : ' — alerts are not available on this device right now.'}
+            </div>
+          </div>
+          {permission === 'default' ? (
+            <button
+              type="button"
+              className="tnotif-chip"
+              data-active="true"
+              data-testid="notification-enable-btn"
+              disabled={requestingPerm}
+              onClick={async () => {
+                setRequestingPerm(true);
+                try {
+                  await notificationEngine.requestOsPermissionExplicitly();
+                } finally {
+                  setRequestingPerm(false);
+                }
+              }}
+              style={{ flexShrink: 0, opacity: requestingPerm ? 0.6 : 1 }}
+            >
+              {requestingPerm ? 'Requesting…' : 'Enable'}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
       {/* Section 1: Location & Prayer Timing */}
       <div className="tnotif-section-box">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>

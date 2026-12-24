@@ -51,7 +51,6 @@ export interface VectorIconProps {
 
 function renderShape(shape: SvgShape, idx: number, color: string) {
   const common: Record<string, unknown> = {
-    key: idx,
     fill: shape.fill === 'none' ? 'none' : shape.fill || color,
     stroke: shape.stroke === 'currentColor' ? color : shape.stroke,
     strokeWidth: shape.strokeWidth ? Number(shape.strokeWidth) : undefined,
@@ -63,12 +62,13 @@ function renderShape(shape: SvgShape, idx: number, color: string) {
 
   switch (shape.tag) {
     case 'path':
-      return <Path {...(common as any)} d={shape.d} />;
+      return <Path key={idx} {...(common as any)} d={shape.d} />;
     case 'circle':
-      return <Circle {...(common as any)} cx={shape.cx} cy={shape.cy} r={shape.r} />;
+      return <Circle key={idx} {...(common as any)} cx={shape.cx} cy={shape.cy} r={shape.r} />;
     case 'rect':
       return (
         <Rect
+          key={idx}
           {...(common as any)}
           x={shape.x}
           y={shape.y}
@@ -81,6 +81,7 @@ function renderShape(shape: SvgShape, idx: number, color: string) {
     case 'line':
       return (
         <Line
+          key={idx}
           {...(common as any)}
           x1={shape.x1}
           y1={shape.y1}
@@ -89,12 +90,13 @@ function renderShape(shape: SvgShape, idx: number, color: string) {
         />
       );
     case 'polyline':
-      return <Polyline {...(common as any)} points={shape.points} />;
+      return <Polyline key={idx} {...(common as any)} points={shape.points} />;
     case 'polygon':
-      return <Polygon {...(common as any)} points={shape.points} />;
+      return <Polygon key={idx} {...(common as any)} points={shape.points} />;
     case 'ellipse':
       return (
         <Ellipse
+          key={idx}
           {...(common as any)}
           cx={shape.cx}
           cy={shape.cy}

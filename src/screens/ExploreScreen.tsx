@@ -41,6 +41,7 @@ import {
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { SkeletonBlock } from '../components/ui/SkeletonBlock';
 import { SolarIcon } from '../components/icons/SolarIcons';
+import { FEATURE_FLAGS } from '../config/featureFlags';
 
 export type ExploreMode = 'home' | 'new-releases' | 'charts' | 'moods' | 'mood-detail';
 
@@ -1064,50 +1065,52 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </section>
           ) : null}
 
-          {/* Courses Waitlist Link (placed below available content per S02) */}
-          <section
-            aria-label="Courses waitlist"
-            data-testid="explore-courses-waitlist"
-            style={{
-              borderRadius: 12,
-              backgroundColor: LAWAIH_TOKENS.bgSurface,
-              border: 'none',
-              padding: '18px 20px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-            }}
-          >
-            <div>
-              <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 600 }}>
-                Courses
-              </h2>
-              <div style={{ marginTop: 4, color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
-                Structured classes are in preparation. Get an email when courses open.
-              </div>
-            </div>
-            <button
-              type="button"
-              className="taffarus-chip"
-              onClick={() => onNavigate('/courses')}
+          {/* Courses Waitlist Link (feature-flagged off in production) */}
+          {FEATURE_FLAGS.enableCourses ? (
+            <section
+              aria-label="Courses waitlist"
+              data-testid="explore-courses-waitlist"
               style={{
-                minHeight: 38,
-                padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 12,
+                backgroundColor: LAWAIH_TOKENS.bgSurface,
                 border: 'none',
-                backgroundColor: LAWAIH_TOKENS.bgElevated,
-                color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 13,
-                fontWeight: 500,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
+                padding: '18px 20px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
               }}
             >
-              Get email updates
-            </button>
-          </section>
+              <div>
+                <h2 style={{ margin: 0, color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: 600 }}>
+                  Courses
+                </h2>
+                <div style={{ marginTop: 4, color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
+                  Structured classes are in preparation. Get an email when courses open.
+                </div>
+              </div>
+              <button
+                type="button"
+                className="taffarus-chip"
+                onClick={() => onNavigate('/courses')}
+                style={{
+                  minHeight: 38,
+                  padding: '0 16px',
+                  borderRadius: 9999,
+                  border: 'none',
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
+                  color: LAWAIH_TOKENS.textPrimary,
+                  fontSize: 13,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Get email updates
+              </button>
+            </section>
+          ) : null}
         </div>
       </div>
     );

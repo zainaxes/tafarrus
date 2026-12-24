@@ -23,6 +23,7 @@ import { prefetchNextTrackAndLyrics } from './recommendationService';
 import { audioPhysics } from './audioPhysics';
 import { adaptiveStreamService } from './adaptiveStreamService';
 import { mediaSessionController } from './mediaSessionController';
+import { blockedCreatorsStore } from '../features/moderation/BlockedCreatorsStore';
 import {
   resetPlaybackProgress,
   setPlaybackProgress,
@@ -2293,7 +2294,31 @@ class MediaEngine {
     await this.playTrack(currentTrack, queue, positionMillis, nextMode);
   }
 
+  private blockHookRegistered = false;
+
+  private ensureBlockHook() {
+    if (this.blockHookRegistered) return;
+    this.blockHookRegistered = true;
+    blockedCreatorsStore.onBlocked(() => {
+      const cur = this.state.currentTrack;
+      const filteredQueue = blockedCreatorsStore.filterTracks(this.state.queue);
+      if (filteredQueue.length !== this.state.queue.length) {
+        this.emit({ queue: filteredQueue });
+      }
+      if (cur && blockedCreatorsStore.isTrackBlocked(cur)) {
+        const nextAllowed = filteredQueue.find((t) => t.id !== cur.id);
+        if (nextAllowed) {
+          void this.playTrack(nextAllowed, filteredQueue, 0);
+        } else {
+          this.pause().catch(() => {});
+          this.emit({ isPlaying: false });
+        }
+      }
+    });
+  }
+
   public async playNext() {
+    this.ensureBlockHook();
     const { queue, queueIndex, isShuffle, repeatMode, currentTrack } = this.state;
     if (queue.length === 0) return;
 
@@ -2306,9 +2331,10 @@ class MediaEngine {
       } else if (currentTrack && !currentTrack.is_live_stream) {
         // Zero Dead Ends: seamlessly refill infinite Autoplay queue
         const added = await this.refillAutoplayQueue(currentTrack);
-        if (added.length > 0) {
+        const allowedAdded = blockedCreatorsStore.filterTracks(added);
+        if (allowedAdded.length > 0) {
           const updatedQueue = this.state.queue;
-          const playIdx = Math.max(0, updatedQueue.findIndex((t) => t.id === added[0].id));
+          const playIdx = Math.max(0, updatedQueue.findIndex((t) => t.id === allowedAdded[0].id));
           await this.playTrack(updatedQueue[playIdx], updatedQueue, 0);
           return;
         }
@@ -2318,6 +2344,20 @@ class MediaEngine {
         this.emit({ isPlaying: false });
         return;
       }
+    }
+    // Skip any newly blocked creators in queue
+    let attempts = 0;
+    while (attempts < queue.length && blockedCreatorsStore.isTrackBlocked(queue[nextIdx])) {
+      nextIdx = (nextIdx + 1) % queue.length;
+      attempts += 1;
+      if (nextIdx === 0 && repeatMode !== 'all') {
+        this.emit({ isPlaying: false });
+        return;
+      }
+    }
+    if (blockedCreatorsStore.isTrackBlocked(queue[nextIdx])) {
+      this.emit({ isPlaying: false });
+      return;
     }
     await this.playTrack(queue[nextIdx], queue, 0);
   }

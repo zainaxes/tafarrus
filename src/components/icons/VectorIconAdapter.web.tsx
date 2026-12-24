@@ -235,7 +235,6 @@ export interface VectorIconProps {
 
 function renderWebShape(shape: SvgShape, idx: number, color: string) {
   const common: Record<string, unknown> = {
-    key: idx,
     fill: shape.fill === 'none' ? 'none' : shape.fill || color,
     stroke: shape.stroke === 'currentColor' ? color : shape.stroke,
     strokeWidth: shape.strokeWidth ? Number(shape.strokeWidth) : undefined,
@@ -247,12 +246,13 @@ function renderWebShape(shape: SvgShape, idx: number, color: string) {
 
   switch (shape.tag) {
     case 'path':
-      return <path {...(common as any)} d={shape.d} />;
+      return <path key={idx} {...(common as any)} d={shape.d} />;
     case 'circle':
-      return <circle {...(common as any)} cx={shape.cx} cy={shape.cy} r={shape.r} />;
+      return <circle key={idx} {...(common as any)} cx={shape.cx} cy={shape.cy} r={shape.r} />;
     case 'rect':
       return (
         <rect
+          key={idx}
           {...(common as any)}
           x={shape.x}
           y={shape.y}
@@ -263,14 +263,15 @@ function renderWebShape(shape: SvgShape, idx: number, color: string) {
         />
       );
     case 'line':
-      return <line {...(common as any)} x1={shape.x1} y1={shape.y1} x2={shape.x2} y2={shape.y2} />;
+      return <line key={idx} {...(common as any)} x1={shape.x1} y1={shape.y1} x2={shape.x2} y2={shape.y2} />;
     case 'polyline':
-      return <polyline {...(common as any)} points={shape.points} />;
+      return <polyline key={idx} {...(common as any)} points={shape.points} />;
     case 'polygon':
-      return <polygon {...(common as any)} points={shape.points} />;
+      return <polygon key={idx} {...(common as any)} points={shape.points} />;
     case 'ellipse':
       return (
         <ellipse
+          key={idx}
           {...(common as any)}
           cx={shape.cx}
           cy={shape.cy}

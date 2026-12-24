@@ -21,6 +21,7 @@ const LAWAIH_MARK_NATIVE = require('../../assets/images/lawaih-logo.png');
 
 import { shellLabel } from '../../modules/tadabbur/language/shellLabels';
 import type { TadabburLanguageCode } from '../../modules/tadabbur/language/tadabburLanguageRegistry';
+import { FEATURE_FLAGS } from '../../config/featureFlags';
 
 interface GlobalTopBarProps {
   language?: TadabburLanguageCode;
@@ -398,7 +399,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 <div style={{ fontSize: 13, fontWeight: 600 }}>Settings</div>
               </button>
 
-              {onOpenLawaihPlus ? (
+              {FEATURE_FLAGS.enableTaffarusPlus && onOpenLawaihPlus ? (
                 <button
                   type="button"
                   role="menuitem"
@@ -510,7 +511,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
                 <div style={{ fontSize: 13, fontWeight: 600 }}>Reflection recap</div>
               </button>
 
-              {onOpenLawaihPlus ? (
+              {FEATURE_FLAGS.enableTaffarusPlus && onOpenLawaihPlus ? (
                 <button
                   type="button"
                   role="menuitem"

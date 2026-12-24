@@ -13,10 +13,13 @@ import android.provider.Settings;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -26,12 +29,22 @@ import org.json.JSONObject;
  * Exposes:
  * - checkPermission()
  * - requestPermission() -> opens Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS
+ * - checkNotificationPermission() -> checks Android 13+ POST_NOTIFICATIONS state
+ * - requestNotificationPermission() -> prompts Android 13+ POST_NOTIFICATIONS dialog
  * - scheduleSilentWindows({ windows })
  * - cancelAllSilentWindows()
  * - schedulePrayerReminders({ reminders })
  * - cancelAllPrayerReminders()
  */
-@CapacitorPlugin(name = "LawaihSilent")
+@CapacitorPlugin(
+    name = "LawaihSilent",
+    permissions = {
+        @Permission(
+            alias = "notifications",
+            strings = { Manifest.permission.POST_NOTIFICATIONS }
+        )
+    }
+)
 public class LawaihSilentPlugin extends Plugin {
     private static final int SILENT_START_BASE_REQ = 71000;
     private static final int SILENT_END_BASE_REQ = 72000;
@@ -73,6 +86,63 @@ public class LawaihSilentPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Unable to open Do Not Disturb settings: " + e.getMessage());
         }
+    }
+
+    private String mapPermissionState(PermissionState ps) {
+        if (ps == PermissionState.GRANTED) return "granted";
+        if (ps == PermissionState.DENIED) return "denied";
+        return "default";
+    }
+
+    private JSObject buildNotificationPermissionPayload(String state) {
+        JSObject out = new JSObject();
+        out.put("state", state);
+        out.put("granted", "granted".equals(state));
+        return out;
+    }
+
+    @PluginMethod
+    public void checkNotificationPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            call.resolve(buildNotificationPermissionPayload("granted"));
+            return;
+        }
+        Context ctx = getContext();
+        if (ctx != null && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
+            == PackageManager.PERMISSION_GRANTED) {
+            call.resolve(buildNotificationPermissionPayload("granted"));
+            return;
+        }
+        String state = mapPermissionState(getPermissionState("notifications"));
+        call.resolve(buildNotificationPermissionPayload(state));
+    }
+
+    @PluginMethod
+    public void requestNotificationPermission(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            call.resolve(buildNotificationPermissionPayload("granted"));
+            return;
+        }
+        Context ctx = getContext();
+        if ((ctx != null && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED)
+            || getPermissionState("notifications") == PermissionState.GRANTED) {
+            call.resolve(buildNotificationPermissionPayload("granted"));
+            return;
+        }
+        requestPermissionForAlias("notifications", call, "notificationsPermissionCallback");
+    }
+
+    @PermissionCallback
+    private void notificationsPermissionCallback(PluginCall call) {
+        Context ctx = getContext();
+        if (ctx != null && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
+            == PackageManager.PERMISSION_GRANTED) {
+            call.resolve(buildNotificationPermissionPayload("granted"));
+            return;
+        }
+        String state = mapPermissionState(getPermissionState("notifications"));
+        call.resolve(buildNotificationPermissionPayload(state));
     }
 
     @PluginMethod

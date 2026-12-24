@@ -9,6 +9,7 @@ import {
 } from '../services/recommendationSdk';
 import { fetchPublicLikeCount, toggleTrackReaction } from '../services/reactionsAndAnalyticsService';
 import { useLawaih } from '../context/LawaihContext';
+import { blockedCreatorsStore } from '../features/moderation/BlockedCreatorsStore';
 import { Z_INDEX } from '../theme/zIndex';
 import { useSmartClipBuffering } from '../hooks/useSmartClipBuffering';
 import {
@@ -217,17 +218,21 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
       });
 
       if (isRefresh) {
-        const slides = expandItemsToVirtualSlides(batch, [], sessionSaltRef.current);
+        const slides = blockedCreatorsStore.filterClips(
+          expandItemsToVirtualSlides(batch, [], sessionSaltRef.current)
+        );
         setItems(slides);
         setActiveIdx(0);
       } else if (batch.length) {
         setItems((prev) => {
           const seenClipIds = new Set(prev.map((i) => i.clip_id));
           const recentSources = prev.slice(-5).map((i) => i.source_id);
-          const freshSlides = expandItemsToVirtualSlides(
-            batch,
-            recentSources,
-            sessionSaltRef.current
+          const freshSlides = blockedCreatorsStore.filterClips(
+            expandItemsToVirtualSlides(
+              batch,
+              recentSources,
+              sessionSaltRef.current
+            )
           ).filter((s) => !seenClipIds.has(s.clip_id));
           if (!freshSlides.length) return prev;
           return [...prev, ...freshSlides];
@@ -237,6 +242,12 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
       setLoading(false);
       prefetchingRef.current = false;
     }
+  }, []);
+
+  useEffect(() => {
+    return blockedCreatorsStore.subscribe(() => {
+      setItems((prev) => blockedCreatorsStore.filterClips(prev));
+    });
   }, []);
 
   useEffect(() => {

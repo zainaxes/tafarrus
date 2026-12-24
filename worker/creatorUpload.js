@@ -22,6 +22,8 @@ import {
   supabaseServiceFetch,
   v1Json,
 } from './authMiddleware.js';
+import { checkDistributedRateLimit, getClientIp } from './rateLimit.js';
+import { checkNewAccountUploadLimit } from './routes/moderation.js';
 import {
   UPLOAD_LIMITS,
   UploadValidationError,
@@ -309,6 +311,11 @@ export async function handleCreatorUpload(request, env) {
     return v1Json(request, { ok: false, error: 'Uploading is disabled for this account' }, 403);
   }
 
+  const rateCheck = await checkNewAccountUploadLimit(env, auth.user, auth.profile);
+  if (!rateCheck.allowed) {
+    return v1Json(request, { ok: false, error: rateCheck.error }, rateCheck.status || 429);
+  }
+
   const iaAccessKey = String(env?.IA_ACCESS_KEY || '').trim();
   const iaSecretKey = String(env?.IA_SECRET_KEY || '').trim();
   if (!iaAccessKey || !iaSecretKey) {
@@ -337,6 +344,8 @@ export async function handleCreatorUpload(request, env) {
   let uploadAsClip = false;
   let videoPosterUrl = null;
   let clientSha256 = '';
+  let rightsConfirmed = false;
+  let termsVersion = '';
 
   try {
     if (isMultipart) {
@@ -386,6 +395,8 @@ export async function handleCreatorUpload(request, env) {
       uploadAsClip = String(form.get('upload_as_clip') || form.get('uploadAsClip') || '').toLowerCase() === 'true';
       videoPosterUrl = form.get('video_poster_url') ? String(form.get('video_poster_url')).trim() : null;
       clientSha256 = String(form.get('sha256') || '').trim().toLowerCase();
+      rightsConfirmed = String(form.get('rightsConfirmed') ?? form.get('rights_confirmed') ?? '').toLowerCase() === 'true';
+      termsVersion = String(form.get('termsVersion') ?? form.get('terms_version') ?? '').trim().slice(0, 64);
     } else {
       if (!request.body) {
         return v1Json(request, { ok: false, error: 'Missing upload request body stream' }, 400);
@@ -412,11 +423,25 @@ export async function handleCreatorUpload(request, env) {
         ? String(request.headers.get('X-Lawaih-Poster-Url')).trim()
         : null;
       clientSha256 = String(request.headers.get('X-Lawaih-Sha256') || '').trim().toLowerCase();
+      rightsConfirmed = String(request.headers.get('X-Lawaih-Rights-Confirmed') || '').toLowerCase() === 'true';
+      termsVersion = String(request.headers.get('X-Lawaih-Terms-Version') || '').trim().slice(0, 64);
       declaredBytes = Number(request.headers.get('Content-Length') || 0);
       sourceStream = request.body;
     }
   } catch {
     return v1Json(request, { ok: false, error: 'Unable to parse upload payload' }, 400);
+  }
+
+  if (!rightsConfirmed || !termsVersion) {
+    return v1Json(
+      request,
+      {
+        ok: false,
+        error: 'TERMS_ACCEPTANCE_REQUIRED',
+        message: 'You must accept the Taffarus Terms of Use and confirm publishing rights before uploading.',
+      },
+      400
+    );
   }
 
   // Validate MIME allowlist
@@ -606,6 +631,8 @@ export async function handleCreatorUpload(request, env) {
         audio_sha256: sha256Hex,
         moderation_status: 'processing',
         uploader_user_id: auth.user.id,
+        terms_accepted_version: termsVersion,
+        terms_accepted_at: new Date().toISOString(),
       }
     : {
         title,
@@ -628,6 +655,8 @@ export async function handleCreatorUpload(request, env) {
         moderation_status: 'published',
         published_at: new Date().toISOString(),
         uploader_user_id: auth.user.id,
+        terms_accepted_version: termsVersion,
+        terms_accepted_at: new Date().toISOString(),
       };
 
   let insertedRow = null;
@@ -647,6 +676,32 @@ export async function handleCreatorUpload(request, env) {
     }
     const rows = await insertRes.json();
     insertedRow = Array.isArray(rows) ? rows[0] : rows;
+
+    const ip =
+      request.headers.get('cf-connecting-ip') ||
+      (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
+      '';
+    let ipHash = null;
+    if (ip) {
+      try {
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
+        ipHash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+      } catch {
+        ipHash = null;
+      }
+    }
+    await supabaseServiceFetch(env, 'ugc_terms_acceptances', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        user_id: auth.user.id,
+        target_type: isPdf ? 'book' : isNativeClip ? 'clip' : 'track',
+        target_id: insertedRow?.id || null,
+        terms_version: termsVersion,
+        rights_confirmed: true,
+        ip_hash: ipHash,
+      }),
+    }).catch(() => {});
   } catch {
     return v1Json(request, { ok: false, error: 'Catalog database write error' }, 502);
   }
@@ -809,6 +864,52 @@ export async function handleCreateReport(request, env) {
 
   const auth = await requireAuth(request, env);
   if (!auth.ok) return auth.response;
+
+  const clientIp = getClientIp(request);
+  const ipHashBuf = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(`report:${clientIp}`)
+  );
+  const ipHash = Array.from(new Uint8Array(ipHashBuf))
+    .slice(0, 12)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  const [userReportRl, ipReportRl] = await Promise.all([
+    checkDistributedRateLimit(env, `report_u:${auth.user.id}`, {
+      bucket: 'reports_v1_user',
+      maxRequests: 5,
+      windowMs: 86_400_000,
+    }),
+    checkDistributedRateLimit(env, `report_ip:${ipHash}`, {
+      bucket: 'reports_v1_ip',
+      maxRequests: 5,
+      windowMs: 86_400_000,
+    }),
+  ]);
+  if (!userReportRl.allowed || !ipReportRl.allowed) {
+    return v1Json(
+      request,
+      { ok: false, error: 'Report limit exceeded. Maximum 5 reports per 24 hours.' },
+      429
+    );
+  }
+
+  const sinceIso = new Date(Date.now() - 86_400_000).toISOString();
+  const countRes = await supabaseServiceFetch(
+    env,
+    `content_reports?reporter_user_id=eq.${encodeURIComponent(auth.user.id)}&created_at=gte.${encodeURIComponent(sinceIso)}&select=id&limit=6`
+  ).catch(() => null);
+  if (countRes && countRes.ok) {
+    const recentRows = await countRes.json().catch(() => []);
+    if (Array.isArray(recentRows) && recentRows.length >= 5) {
+      return v1Json(
+        request,
+        { ok: false, error: 'Report limit exceeded. Maximum 5 reports per 24 hours.' },
+        429
+      );
+    }
+  }
 
   let body;
   try {

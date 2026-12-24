@@ -19,7 +19,7 @@ const authenticatedRpc=new Set(('rpc_toggle_like rpc_toggle_dislike rpc_toggle_s
   'rpc_compare_tracks rpc_get_studio_content_analytics rpc_get_studio_audience_analytics '+
   'get_creator_diagnostics').split(' '));
 const member = new Set(['user_profiles','user_saved_tracks','user_playlists','playlist_tracks',
-  'user_playback_state','user_push_tokens','user_subscriptions','user_notifications','user_recap_snapshots']);
+  'user_playback_state','user_push_tokens','user_subscriptions','user_notifications','user_recap_snapshots','user_blocks']);
 const internal = new Set(('tracks reciters releases authors books badge_tiers chart_snapshots clips lamhat_clips '+
   'track_lyrics track_rewind_heatmaps track_metrics_daily track_metrics_minutely track_comments track_likes '+
   'track_saves track_shares track_geo_daily track_traffic_daily track_retention_buckets creator_profiles '+
@@ -30,7 +30,8 @@ const internal = new Set(('tracks reciters releases authors books badge_tiers ch
   'course_waitlist rec_model_configs admin_audit_logs blend_invites blend_playlists halqah_rooms public_playlists '+
   'scholar_patronage_txns scholar_payout_ledger explore_tags remote_rss_feeds live_streams import_jobs quran_verses '+
   'actor_seen_items blocked_media_hashes play_events search_events shelf_bandit_stats telemetry_events '+
-  'track_bandit_stats track_moment_heatmap trending_topics track_cooccurrence track_rec_metadata item_quality_metrics').split(' '));
+  'track_bandit_stats track_moment_heatmap trending_topics track_cooccurrence track_rec_metadata item_quality_metrics '+
+  'user_blocks ugc_terms_acceptances').split(' '));
 const reserved = new Set(['select','order','limit','offset','on_conflict']);
 const ops = new Map([['eq','='],['neq','IS DISTINCT FROM'],['gt','>'],['lt','<'],['gte','>='],['lte','<='],
   ['ilike','ILIKE'],['like','LIKE'],['cs','@>']]);

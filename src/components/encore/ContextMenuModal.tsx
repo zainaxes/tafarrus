@@ -14,6 +14,10 @@ import { LAWAIH_TOKENS } from '../../theme/tokens';
 import { StatsForNerdsModal } from '../StatsForNerdsModal';
 import { canDownloadTrack } from '../../utils/trackCapabilities';
 import { adhanAudioGuard } from '../../features/audio/AdhanAudioGuard';
+import {
+  resolveCreatorIdentity,
+  useBlockedCreators,
+} from '../../features/moderation/BlockedCreatorsStore';
 
 export interface ContextMenuModalProps {
   track: Track | null;
@@ -83,11 +87,14 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
   const [includeTimestamp, setIncludeTimestamp] = useState(false);
   const [sleepRemainingSec, setSleepRemainingSec] = useState<number | null>(null);
   const [autoPauseAdhan, setAutoPauseAdhan] = useState<boolean>(() => adhanAudioGuard.isEnabled());
+  const [confirmBlock, setConfirmBlock] = useState(false);
+  const { isCreatorBlocked, blockCreator, unblockCreator } = useBlockedCreators();
 
   useEffect(() => {
     setSleepExpanded(false);
     setAbExpanded(false);
     setIncludeTimestamp(false);
+    setConfirmBlock(false);
   }, [track?.id]);
 
   useEffect(() => {
@@ -753,6 +760,79 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
             setStatsTrack(target);
           }
         })}
+        {(() => {
+          const creator = resolveCreatorIdentity(track);
+          if (!creator) return null;
+          const alreadyBlocked = isCreatorBlocked(creator.id, creator.aliases);
+          if (alreadyBlocked) {
+            return renderRow('checkmark-circle-outline', `Unblock ${creator.displayName}`, () => {
+              void unblockCreator(creator.id);
+              showToast(`Unblocked ${creator.displayName}`);
+              onClose();
+            });
+          }
+          if (confirmBlock) {
+            return (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  padding: '8px 12px',
+                  borderRadius: 8,
+                  backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
+                  margin: '4px 4px',
+                }}
+              >
+                <span style={{ fontSize: 12, color: LAWAIH_TOKENS.stateDanger, fontWeight: 600 }}>
+                  Hide {creator.displayName}?
+                </span>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmBlock(false)}
+                    style={{
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: LAWAIH_TOKENS.textSecondary,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      padding: '4px 6px',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="confirm-block-creator-btn"
+                    onClick={() => {
+                      void blockCreator(creator);
+                      showToast(`Blocked ${creator.displayName}`);
+                      onClose();
+                    }}
+                    style={{
+                      border: 'none',
+                      borderRadius: 9999,
+                      backgroundColor: LAWAIH_TOKENS.stateDanger,
+                      color: '#FFFFFF',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      padding: '4px 10px',
+                    }}
+                  >
+                    Block
+                  </button>
+                </div>
+              </div>
+            );
+          }
+          return renderRow('ban-outline', `Block ${creator.displayName}`, () => {
+            setConfirmBlock(true);
+          });
+        })()}
         {renderRow('flag-outline', 'Report', () => {
           onClose();
           openReportModal(track);

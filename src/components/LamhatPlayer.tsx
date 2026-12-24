@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE, Z_INDEX, slugifyLabel } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
 import { vaultStore } from '../features/vault/VaultStore';
+import { blockedCreatorsStore } from '../features/moderation/BlockedCreatorsStore';
 import { audioPhysics } from '../services/audioPhysics';
 import { telemetryService } from '../services/telemetryService';
 import { fetchPublicLikeCount, toggleTrackReaction } from '../services/reactionsAndAnalyticsService';
@@ -445,7 +446,10 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
 
   // Mirror ClipFeedEngine snapshot into local slide list so purges & Part k+1 splices render instantaneously
   useEffect(() => {
-    setClips(engineSnap.queue as unknown as LamhatClip[]);
+    const applyFiltered = () => {
+      setClips(blockedCreatorsStore.filterClips(engineSnap.queue as unknown as LamhatClip[]));
+    };
+    applyFiltered();
     setLoading(engineSnap.isInitialLoading);
     setFeedError(engineSnap.error);
     if (engineSnap.queue.length > 0 && engineSnap.currentIndex < engineSnap.queue.length) {
@@ -454,6 +458,9 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         setActiveIndex(engineSnap.currentIndex);
       }
     }
+    return blockedCreatorsStore.subscribe(() => {
+      setClips((prev) => blockedCreatorsStore.filterClips(prev));
+    });
   }, [engineSnap]);
 
   // Initial engine load + tab/topic switching

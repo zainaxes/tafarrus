@@ -16,6 +16,8 @@ import {
   recordDriftOutcome,
   snoozeReminderAfterNextSalah,
 } from './TadabburCompanionEngine';
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { isCapacitorNative, isTauriDesktop } from '../../platform/detect';
 import type {
   CreatorBellMode,
   NotificationPermissionState,
@@ -24,6 +26,29 @@ import type {
   ServerNotificationItem,
   TadabburReadingContext,
 } from './types';
+
+interface LawaihSilentNotificationBridge {
+  checkNotificationPermission(): Promise<{ state?: string; granted?: boolean }>;
+  requestNotificationPermission(): Promise<{ state?: string; granted?: boolean }>;
+}
+
+const LawaihSilentNotif = registerPlugin<LawaihSilentNotificationBridge>('LawaihSilent');
+
+function normalizeBridgePermission(raw: { state?: string; granted?: boolean } | null | undefined): NotificationPermissionState {
+  if (!raw) return 'unsupported';
+  if (raw.granted || raw.state === 'granted') return 'granted';
+  if (raw.state === 'denied') return 'denied';
+  if (raw.state === 'default' || raw.state === 'prompt') return 'default';
+  return 'default';
+}
+
+function isAndroidCapacitor(): boolean {
+  try {
+    return isCapacitorNative() && Capacitor.getPlatform() === 'android';
+  } catch {
+    return false;
+  }
+}
 
 export const NOTIF_PREFS_LS_KEY = 'taffarus_notif_prefs_v1';
 export const NOTIF_CONTEXT_LS_KEY = 'taffarus_notif_tadabbur_ctx_v1';
@@ -88,12 +113,71 @@ function safeWriteLs(key: string, value: unknown): void {
 
 export function readCurrentOsPermission(): NotificationPermissionState {
   try {
+    if (isAndroidCapacitor() || isTauriDesktop()) {
+      // Exact native state is resolved asynchronously via refreshOsPermission()
+      return 'default';
+    }
     if (typeof window === 'undefined' || typeof Notification === 'undefined') {
       return 'unsupported';
     }
     if (Notification.permission === 'granted') return 'granted';
     if (Notification.permission === 'denied') return 'denied';
     return 'default';
+  } catch {
+    return 'unsupported';
+  }
+}
+
+export async function getPermissionState(): Promise<NotificationPermissionState> {
+  try {
+    if (isAndroidCapacitor()) {
+      const res = await LawaihSilentNotif.checkNotificationPermission();
+      return normalizeBridgePermission(res);
+    }
+    if (isTauriDesktop()) {
+      const tauriCore = await import('@tauri-apps/api/core').catch(() => null);
+      if (tauriCore) {
+        const granted = await tauriCore
+          .invoke<boolean | null>('plugin:notification|is_permission_granted')
+          .catch(() => null);
+        if (granted === true) return 'granted';
+        if (granted === false) return 'default';
+      }
+      return readCurrentOsPermission();
+    }
+    return readCurrentOsPermission();
+  } catch {
+    return 'unsupported';
+  }
+}
+
+export async function requestPermission(): Promise<NotificationPermissionState> {
+  try {
+    if (isAndroidCapacitor()) {
+      const res = await LawaihSilentNotif.requestNotificationPermission();
+      return normalizeBridgePermission(res);
+    }
+    if (isTauriDesktop()) {
+      const tauriCore = await import('@tauri-apps/api/core').catch(() => null);
+      if (tauriCore) {
+        const result = await tauriCore
+          .invoke<string>('plugin:notification|request_permission')
+          .catch(() => null);
+        if (result === 'granted') return 'granted';
+        if (result === 'denied') return 'denied';
+        if (result === 'default' || result === 'prompt') return 'default';
+      }
+      if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+        const webRes = await Notification.requestPermission();
+        return webRes === 'granted' ? 'granted' : webRes === 'denied' ? 'denied' : 'default';
+      }
+      return 'unsupported';
+    }
+    if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+      const result = await Notification.requestPermission();
+      return result === 'granted' ? 'granted' : result === 'denied' ? 'denied' : 'default';
+    }
+    return 'unsupported';
   } catch {
     return 'unsupported';
   }
@@ -240,6 +324,21 @@ export class GlobalNotificationEngine {
     if (!storedPrefs?.city) {
       void this.bootstrapLocationSilently();
     }
+
+    // Resolve true native OS permission asynchronously without prompting
+    if (isAndroidCapacitor() || isTauriDesktop()) {
+      void this.refreshOsPermission();
+    }
+  }
+
+  public async refreshOsPermission(): Promise<NotificationPermissionState> {
+    const state = await getPermissionState();
+    if (state !== this.permission) {
+      this.permission = state;
+      this.rescheduleRollingWindow();
+      this.emit();
+    }
+    return this.permission;
   }
 
   public async bootstrapLocationSilently(): Promise<void> {
@@ -416,17 +515,7 @@ export class GlobalNotificationEngine {
   public async requestOsPermissionExplicitly(): Promise<NotificationPermissionState> {
     this.permissionPromptOpen = false;
     this.pendingPermissionReason = null;
-    try {
-      if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
-        const result = await Notification.requestPermission();
-        this.permission =
-          result === 'granted' ? 'granted' : result === 'denied' ? 'denied' : 'default';
-      } else {
-        this.permission = 'unsupported';
-      }
-    } catch {
-      this.permission = 'unsupported';
-    }
+    this.permission = await requestPermission();
     this.rescheduleRollingWindow();
     this.emit();
     return this.permission;

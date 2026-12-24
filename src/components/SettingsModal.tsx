@@ -8,6 +8,7 @@ import {
   Share,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   useWindowDimensions,
   View,
@@ -34,7 +35,10 @@ import {
   UpdateSnapshot,
 } from '../platform/otaUpdater';
 import { isAppRunningInstalled } from '../hooks/usePWAInstall';
-import { LawaihPlatform } from '../platform/detect';
+import { LawaihPlatform, getApiOrigin } from '../platform/detect';
+import { creatorSupabase } from '../services/creatorService';
+import { purgeUserSessionState } from '../utils/sessionPurge';
+import { useBlockedCreators } from '../features/moderation/BlockedCreatorsStore';
 import {
   setAutoDownloadOnRepeatVisit,
   setShowHomeRecommendations,
@@ -100,10 +104,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [updateSnap, setUpdateSnap] = useState<UpdateSnapshot>(() => getUpdateSnapshot());
   const [refreshing, setRefreshing] = useState(false);
   const [applyingUpdate, setApplyingUpdate] = useState(false);
-  const [subView, setSubView] = useState<'main' | 'feed_preferences' | 'reading_language' | 'notifications'>('main');
+  const { blockedCreators, unblockCreator } = useBlockedCreators();
+  const [subView, setSubView] = useState<
+    'main' | 'feed_preferences' | 'reading_language' | 'notifications' | 'blocked_creators' | 'delete_account'
+  >('main');
   const [prefLanguages, setPrefLanguages] = useState<string[]>(() => onboarding.languages || ['Arabic', 'Urdu', 'English']);
   const [prefIntents, setPrefIntents] = useState<string[]>(() => onboarding.intents || ['Quran Tilawat', 'Bayans', 'Naats']);
   const [savingPrefs, setSavingPrefs] = useState(false);
+  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
 
   const showDevTools =
     process.env.NODE_ENV === 'development' ||
@@ -113,9 +125,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleClose = () => {
     setSubView('main');
+    setDeleteConfirmText('');
+    setDeleteAccountError(null);
     closeSettings();
     onAfterClose?.();
   };
+
+  useEffect(() => {
+    if (!settingsOpen && !asPage) return;
+    let active = true;
+    creatorSupabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        const sess = data?.session || null;
+        setSessionEmail(sess?.user?.email || null);
+        setSessionToken(sess?.access_token || null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setSessionEmail(null);
+        setSessionToken(null);
+      });
+    const { data: authSub } = creatorSupabase.auth.onAuthStateChange((_event, sess) => {
+      if (!active) return;
+      setSessionEmail(sess?.user?.email || null);
+      setSessionToken(sess?.access_token || null);
+    });
+    return () => {
+      active = false;
+      authSub?.subscription?.unsubscribe();
+    };
+  }, [settingsOpen, asPage]);
 
   useEffect(() => {
     if (!settingsOpen) return;
@@ -234,6 +275,54 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (onNavigate) onNavigate(path);
   };
 
+  const handleDeleteAccount = async () => {
+    if (deletingAccount) return;
+    if (deleteConfirmText.trim() !== 'DELETE') {
+      setDeleteAccountError('Type DELETE in all caps to confirm permanent deletion.');
+      return;
+    }
+    setDeletingAccount(true);
+    setDeleteAccountError(null);
+    try {
+      const { data } = await creatorSupabase.auth.getSession().catch(() => ({ data: { session: null } }));
+      const token = data?.session?.access_token || sessionToken;
+      if (!token) {
+        setDeleteAccountError('Your session has expired. Please sign in again to delete your account.');
+        return;
+      }
+      const apiBase = getApiOrigin() || '';
+      const res = await fetch(`${apiBase}/api/v1/account`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        const msg = body?.error || `Account deletion failed (${res.status}). Please try again or email contact@taffarus.com.`;
+        setDeleteAccountError(msg);
+        return;
+      }
+      await vaultStore.clearAllLocalForReset().catch(() => {});
+      await purgeUserSessionState({ reason: 'sign_out' }).catch(() => {});
+      await creatorSupabase.auth.signOut().catch(() => {});
+      setSessionEmail(null);
+      setSessionToken(null);
+      setDeleteConfirmText('');
+      setSubView('main');
+      showToast('Account permanently deleted');
+      closeSettings();
+      onAfterClose?.();
+      onNavigate?.('/');
+    } catch (e: any) {
+      setDeleteAccountError(
+        e?.message || 'Could not reach the server. Please check your connection and try again.'
+      );
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
   const settingsContent = (
     <View style={[styles.card, (isMobile || asPage) && styles.cardMobile, asPage && styles.cardPage]}>
       <View style={[styles.headerRow, (isMobile || asPage) && styles.headerRowMobile, asPage && styles.headerRowPage]}>
@@ -266,6 +355,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               ? 'Reading language'
               : subView === 'notifications'
               ? 'Notifications'
+              : subView === 'blocked_creators'
+              ? 'Blocked creators'
+              : subView === 'delete_account'
+              ? 'Delete account'
               : 'Settings'}
           </Text>
         </View>
@@ -423,6 +516,118 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </TouchableOpacity>
                   );
                 })}
+              </View>
+            ) : subView === 'blocked_creators' ? (
+              <View style={styles.list}>
+                <Text style={styles.subViewLead}>
+                  Blocked creators are hidden from your Home feed, Lamhat clips, search results, and playback queues on this device{sessionEmail ? ' and synced to your account' : ''}.
+                </Text>
+                {blockedCreators.length === 0 ? (
+                  <View style={styles.emptyBlockBox}>
+                    <Ionicons name="ban-outline" size={24} color={ENCORE.textSubdued} />
+                    <Text style={styles.emptyBlockTitle}>No blocked creators</Text>
+                    <Text style={styles.emptyBlockBody}>
+                      Use the menu on any track, clip, or reciter profile to block a creator.
+                    </Text>
+                  </View>
+                ) : (
+                  blockedCreators.map((entry) => (
+                    <View key={entry.id} style={styles.blockedRow} testID={`blocked-creator-row-${entry.id}`}>
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={styles.blockedName} numberOfLines={1}>
+                          {entry.displayName}
+                        </Text>
+                        <Text style={styles.blockedMeta} numberOfLines={1}>
+                          {entry.reason ? entry.reason : entry.id}
+                        </Text>
+                      </View>
+                      <TouchableOpacity
+                        testID={`unblock-creator-btn-${entry.id}`}
+                        style={styles.unblockBtn}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Unblock ${entry.displayName}`}
+                        onPress={async () => {
+                          await unblockCreator(entry.id);
+                          showToast(`Unblocked ${entry.displayName}`);
+                        }}
+                      >
+                        <Text style={styles.unblockBtnText}>Unblock</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ))
+                )}
+              </View>
+            ) : subView === 'delete_account' ? (
+              <View style={{ gap: 14 }}>
+                <View style={styles.dangerCallout}>
+                  <Text style={styles.dangerTitle}>Permanent action</Text>
+                  <Text style={styles.dangerBody}>
+                    Deleting <Text style={{ color: ENCORE.textPrimary, fontWeight: '600' }}>{sessionEmail || 'your account'}</Text> permanently removes:
+                  </Text>
+                  <Text style={styles.dangerBullet}>• Your sign-in identity and profile details</Text>
+                  <Text style={styles.dangerBullet}>• Synced vault bookmarks, likes, playlists, history, and notifications</Text>
+                  <Text style={styles.dangerBullet}>• Your blocked creators list</Text>
+                  <Text style={styles.dangerBullet}>• Any tracks, books, or avatars uploaded by this account</Text>
+                  <Text style={styles.dangerNote}>
+                    The shared public library catalog is never affected. Local data on this device will also be wiped immediately.
+                  </Text>
+                </View>
+
+                <View style={{ gap: 6 }}>
+                  <Text style={styles.sectionLabel}>Type DELETE to confirm</Text>
+                  <TextInput
+                    testID="settings-delete-confirm-input"
+                    value={deleteConfirmText}
+                    onChangeText={(val) => {
+                      setDeleteConfirmText(val);
+                      if (deleteAccountError) setDeleteAccountError(null);
+                    }}
+                    placeholder="DELETE"
+                    placeholderTextColor={ENCORE.textSubdued}
+                    autoCapitalize="characters"
+                    autoCorrect={false}
+                    editable={!deletingAccount}
+                    style={styles.dangerInput}
+                    accessibilityLabel="Type DELETE to confirm account deletion"
+                  />
+                </View>
+
+                {deleteAccountError ? (
+                  <Text style={styles.statusErrorText} accessibilityRole="alert">
+                    {deleteAccountError}
+                  </Text>
+                ) : null}
+
+                <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
+                  <TouchableOpacity
+                    style={[styles.updateSecondaryBtn, { flex: 1, minHeight: 44 }]}
+                    disabled={deletingAccount}
+                    onPress={() => {
+                      setDeleteConfirmText('');
+                      setDeleteAccountError(null);
+                      setSubView('main');
+                    }}
+                  >
+                    <Text style={styles.updateSecondaryBtnText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    testID="settings-delete-confirm-btn"
+                    style={[
+                      styles.dangerBtn,
+                      { flex: 1, minHeight: 44 },
+                      (deleteConfirmText.trim() !== 'DELETE' || deletingAccount) && { opacity: 0.45 },
+                    ]}
+                    disabled={deleteConfirmText.trim() !== 'DELETE' || deletingAccount}
+                    onPress={handleDeleteAccount}
+                    accessibilityRole="button"
+                    accessibilityLabel="Delete account permanently"
+                  >
+                    <Ionicons name="trash-outline" size={16} color="#FFFFFF" />
+                    <Text style={styles.dangerBtnText}>
+                      {deletingAccount ? 'Deleting…' : 'Delete account'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             ) : (
               <View style={styles.list}>
@@ -661,6 +866,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </TouchableOpacity>
 
                 <TouchableOpacity
+                  testID="settings-blocked-creators-row"
+                  style={styles.row}
+                  onPress={() => setSubView('blocked_creators')}
+                >
+                  <Ionicons name="ban-outline" size={19} color={ENCORE.textSecondary} />
+                  <Text style={styles.rowTitle}>Blocked creators</Text>
+                  {blockedCreators.length > 0 ? (
+                    <Text style={styles.rowMeta}>{blockedCreators.length}</Text>
+                  ) : null}
+                </TouchableOpacity>
+
+                <TouchableOpacity
                   style={styles.row}
                   onPress={() => {
                     closeSettings();
@@ -691,6 +908,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <Text style={styles.rowTitle}>{item.label}</Text>
                   </TouchableOpacity>
                 ))}
+
+                {sessionEmail ? (
+                  <View style={styles.dangerSection}>
+                    <Text style={[styles.sectionLabel, { color: ENCORE.stateDanger, marginTop: 4 }]}>
+                      Danger zone
+                    </Text>
+                    <TouchableOpacity
+                      testID="settings-delete-account-row"
+                      style={styles.row}
+                      onPress={() => {
+                        setDeleteConfirmText('');
+                        setDeleteAccountError(null);
+                        setSubView('delete_account');
+                      }}
+                    >
+                      <Ionicons name="trash-outline" size={19} color={ENCORE.stateDanger} />
+                      <Text style={[styles.rowTitle, { color: ENCORE.stateDanger, fontWeight: '500' }]}>
+                        Delete account
+                      </Text>
+                      <Ionicons name="chevron-forward" size={16} color={ENCORE.stateDanger} />
+                    </TouchableOpacity>
+                  </View>
+                ) : null}
 
                 {statusMsg ? (
                   <Text
@@ -968,5 +1208,123 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
     marginTop: 8,
+  },
+  subViewLead: {
+    color: ENCORE.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 14,
+  },
+  emptyBlockBox: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 32,
+    paddingHorizontal: 16,
+    backgroundColor: ENCORE.bgCharcoal,
+    borderRadius: 12,
+  },
+  emptyBlockTitle: {
+    color: ENCORE.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  emptyBlockBody: {
+    color: ENCORE.textSecondary,
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
+  blockedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: LAWAIH_TOKENS.borderSubtle,
+  },
+  blockedName: {
+    color: ENCORE.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  blockedMeta: {
+    color: ENCORE.textSecondary,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  unblockBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 9999,
+    backgroundColor: ENCORE.bgCharcoal,
+  },
+  unblockBtnText: {
+    color: ENCORE.textPrimary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  dangerSection: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(239, 68, 68, 0.28)',
+  },
+  dangerCallout: {
+    backgroundColor: 'rgba(239, 68, 68, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.32)',
+    borderRadius: 12,
+    padding: 14,
+    gap: 6,
+  },
+  dangerTitle: {
+    color: ENCORE.stateDanger,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  dangerBody: {
+    color: ENCORE.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  dangerBullet: {
+    color: ENCORE.textSecondary,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  dangerNote: {
+    color: ENCORE.textSubdued,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 4,
+  },
+  dangerInput: {
+    color: ENCORE.textPrimary,
+    backgroundColor: ENCORE.bgCharcoal,
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.4)',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 14,
+    fontWeight: '600',
+    letterSpacing: 0.8,
+  },
+  dangerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: ENCORE.stateDanger,
+    borderRadius: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+  },
+  dangerBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '600',
   },
 });

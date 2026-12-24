@@ -7,6 +7,7 @@ import { Z_INDEX, Z_LAYERS } from '../theme/zIndex';
 
 import { shellLabel } from '../modules/tadabbur/language/shellLabels';
 import type { TadabburLanguageCode } from '../modules/tadabbur/language/tadabburLanguageRegistry';
+import { FEATURE_FLAGS } from '../config/featureFlags';
 
 interface SidebarProps {
   language?: TadabburLanguageCode;
@@ -485,56 +486,58 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentPath, onNavigate, langu
                     </button>
                   );
                 })}
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="lawaih-flyout-item"
-                  onClick={() => {
-                    setFlyoutOpen(false);
-                    onNavigate('/courses');
-                  }}
-                  style={{
-                    width: '100%',
-                    height: 38,
-                    padding: '0 12px',
-                    borderRadius: 8,
-                    border: 'none',
-                    backgroundColor:
-                      currentPath === '/courses' ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
-                    color: LAWAIH_TOKENS.textPrimary,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    fontSize: 14,
-                    fontWeight: currentPath === '/courses' ? 600 : 500,
-                    cursor: 'pointer',
-                    textAlign: 'start',
-                  }}
-                >
-                  <SolarIcon
-                    name="academic"
-                    weight={currentPath === '/courses' ? 'BoldDuotone' : 'LineDuotone'}
-                    size={18}
-                    color={
-                      currentPath === '/courses'
-                        ? LAWAIH_TOKENS.textPrimary
-                        : LAWAIH_TOKENS.textSubdued
-                    }
-                  />
-                  <span style={{ flex: 1 }}>Courses</span>
-                  <span
+                {FEATURE_FLAGS.enableCourses ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="lawaih-flyout-item"
+                    onClick={() => {
+                      setFlyoutOpen(false);
+                      onNavigate('/courses');
+                    }}
                     style={{
-                      padding: '2px 8px',
-                      borderRadius: 9999,
-                      backgroundColor: LAWAIH_TOKENS.bgCharcoal,
-                      color: LAWAIH_TOKENS.textSecondary,
-                      fontSize: 11,
-                      fontWeight: 600,
+                      width: '100%',
+                      height: 38,
+                      padding: '0 12px',
+                      borderRadius: 8,
+                      border: 'none',
+                      backgroundColor:
+                        currentPath === '/courses' ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
+                      color: LAWAIH_TOKENS.textPrimary,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                      fontSize: 14,
+                      fontWeight: currentPath === '/courses' ? 600 : 500,
+                      cursor: 'pointer',
+                      textAlign: 'start',
                     }}
                   >
-                    Soon
-                  </span>
-                </button>
+                    <SolarIcon
+                      name="academic"
+                      weight={currentPath === '/courses' ? 'BoldDuotone' : 'LineDuotone'}
+                      size={18}
+                      color={
+                        currentPath === '/courses'
+                          ? LAWAIH_TOKENS.textPrimary
+                          : LAWAIH_TOKENS.textSubdued
+                      }
+                    />
+                    <span style={{ flex: 1 }}>Courses</span>
+                    <span
+                      style={{
+                        padding: '2px 8px',
+                        borderRadius: 9999,
+                        backgroundColor: LAWAIH_TOKENS.bgCharcoal,
+                        color: LAWAIH_TOKENS.textSecondary,
+                        fontSize: 11,
+                        fontWeight: 600,
+                      }}
+                    >
+                      Soon
+                    </span>
+                  </button>
+                ) : null}
               </div>
             </div>
           ) : null}

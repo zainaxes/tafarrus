@@ -13,6 +13,7 @@
  */
 
 import { UUID_RE, requireAuth, supabaseServiceFetch, v1Json } from '../authMiddleware.js';
+import { checkDistributedRateLimit, getClientIp } from '../rateLimit.js';
 import {
   checkBlockedMediaHash,
   checkNewAccountUploadLimit,
@@ -36,6 +37,52 @@ import {
 
 const MAX_AVATAR_BYTES = UPLOAD_LIMITS.avatar; // 2 MB
 const MAX_MULTIPART_PART_BYTES = 100 * 1024 * 1024; // 100 MB per multipart chunk
+export const DEFAULT_UGC_TERMS_VERSION = '2026-12-v1';
+
+async function hashClientIp(request) {
+  const ip =
+    request.headers.get('cf-connecting-ip') ||
+    (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() ||
+    '';
+  if (!ip) return null;
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip));
+    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return null;
+  }
+}
+
+function validateTermsAcceptance(body) {
+  const confirmedRaw = body?.rightsConfirmed ?? body?.rights_confirmed;
+  const confirmed = confirmedRaw === true || String(confirmedRaw || '').toLowerCase() === 'true';
+  const version = String(body?.termsVersion ?? body?.terms_version ?? '').trim().slice(0, 64);
+  if (!confirmed || !version) {
+    return {
+      ok: false,
+      error: 'TERMS_ACCEPTANCE_REQUIRED',
+      message: 'You must accept the Taffarus Terms of Use and confirm publishing rights before uploading.',
+    };
+  }
+  return { ok: true, termsVersion: version };
+}
+
+async function recordTermsAcceptance(env, request, { userId, uploadId = null, targetType = null, targetId = null, termsVersion }) {
+  const ipHash = await hashClientIp(request);
+  await supabaseServiceFetch(env, 'ugc_terms_acceptances', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      user_id: userId,
+      upload_id: uploadId || null,
+      target_type: targetType || null,
+      target_id: targetId || null,
+      terms_version: termsVersion,
+      rights_confirmed: true,
+      ip_hash: ipHash,
+    }),
+  }).catch(() => {});
+}
 
 function extractUploadIdFromKey(r2Key) {
   const m = /^uploads\/[^/]+\/([a-f0-9-]{36})\.[a-z0-9]+$/i.exec(String(r2Key || '').trim());
@@ -293,6 +340,15 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       return v1Json(request, { ok: false, error: 'Invalid JSON body' }, 400);
     }
 
+    const termsCheck = validateTermsAcceptance(body);
+    if (!termsCheck.ok) {
+      return v1Json(
+        request,
+        { ok: false, error: termsCheck.error, message: termsCheck.message },
+        400
+      );
+    }
+
     const mediaInfo = classifyUploadMedia(body?.mime_type, body?.filename, body?.kind);
     if (!mediaInfo) {
       return v1Json(
@@ -330,7 +386,7 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
 
     const rateCheck = await checkNewAccountUploadLimit(env, auth.user, profile);
     if (!rateCheck.allowed) {
-      return v1Json(request, { ok: false, error: rateCheck.error }, 429);
+      return v1Json(request, { ok: false, error: rateCheck.error }, rateCheck.status || 429);
     }
 
     // Instant < 50ms SHA-256 block check
@@ -362,6 +418,13 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       sizeBytes,
       multipartUploadId: null,
       createdAt: Date.now(),
+    });
+
+    await recordTermsAcceptance(env, request, {
+      userId: auth.user.id,
+      uploadId,
+      targetType: 'init',
+      termsVersion: termsCheck.termsVersion,
     });
 
     const presignCfg = resolveR2PresignConfig(env);
@@ -412,6 +475,15 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       return v1Json(request, { ok: false, error: 'Invalid JSON body' }, 400);
     }
 
+    const termsCheck = validateTermsAcceptance(body);
+    if (!termsCheck.ok) {
+      return v1Json(
+        request,
+        { ok: false, error: termsCheck.error, message: termsCheck.message },
+        400
+      );
+    }
+
     const mediaInfo = classifyUploadMedia(body?.mime_type, body?.filename, body?.kind);
     if (!mediaInfo) {
       return v1Json(request, { ok: false, error: 'Unsupported media format' }, 415);
@@ -428,6 +500,11 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     const profile = await ensureCreatorAndReciter(env, auth.user);
     if (profile?.is_banned || profile?.can_upload === false || auth.profile?.can_upload === false) {
       return v1Json(request, { ok: false, error: 'Account is suspended from uploading.' }, 403);
+    }
+
+    const rateCheck = await checkNewAccountUploadLimit(env, auth.user, profile);
+    if (!rateCheck.allowed) {
+      return v1Json(request, { ok: false, error: rateCheck.error }, rateCheck.status || 429);
     }
 
     const uploadId = crypto.randomUUID();
@@ -448,6 +525,13 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       sizeBytes,
       multipartUploadId: mp.uploadId,
       createdAt: Date.now(),
+    });
+
+    await recordTermsAcceptance(env, request, {
+      userId: auth.user.id,
+      uploadId,
+      targetType: 'multipart_init',
+      termsVersion: termsCheck.termsVersion,
     });
 
     return v1Json(request, {
@@ -602,6 +686,27 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
     }
 
+    const clientIp = getClientIp(request);
+    const [partUserRl, partIpRl] = await Promise.all([
+      checkDistributedRateLimit(env, `upload_part_u:${auth.user.id}`, {
+        bucket: 'upload_part_user',
+        maxRequests: 120,
+        windowMs: 600_000,
+      }),
+      checkDistributedRateLimit(env, `upload_part_ip:${clientIp}`, {
+        bucket: 'upload_part_ip',
+        maxRequests: 120,
+        windowMs: 600_000,
+      }),
+    ]);
+    if (!partUserRl.allowed || !partIpRl.allowed) {
+      return v1Json(
+        request,
+        { ok: false, error: 'Upload chunk rate limit exceeded. Maximum 120 parts per 10 minutes.' },
+        429
+      );
+    }
+
     const r2Key = String(url.searchParams.get('key') || '').trim();
     if (!r2Key.startsWith(`uploads/${auth.user.id}/`) || r2Key.includes('..')) {
       return v1Json(request, { ok: false, error: 'Forbidden upload key' }, 403);
@@ -672,6 +777,15 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       body = await request.json();
     } catch {
       return v1Json(request, { ok: false, error: 'Invalid JSON body' }, 400);
+    }
+
+    const termsCheck = validateTermsAcceptance(body);
+    if (!termsCheck.ok) {
+      return v1Json(
+        request,
+        { ok: false, error: termsCheck.error, message: termsCheck.message },
+        400
+      );
     }
 
     const r2Key = String(body?.r2_key || '').trim();
@@ -790,6 +904,8 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
         description: typeof body?.description === 'string' && body.description.trim() ? body.description.trim() : null,
         publisher: typeof body?.publisher === 'string' && body.publisher.trim() ? body.publisher.trim() : null,
         uploaded_by: auth.user.id,
+        terms_accepted_version: termsCheck.termsVersion,
+        terms_accepted_at: new Date().toISOString(),
         status: 'live',
         is_verified_sunni: true,
         is_quarantined: false,
@@ -808,6 +924,13 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       const createdBooks = await bookInsRes.json();
       const createdBook = Array.isArray(createdBooks) ? createdBooks[0] : null;
       if (uploadId) await deleteStagingMarker(env, uploadId);
+      await recordTermsAcceptance(env, request, {
+        userId: auth.user.id,
+        uploadId: uploadId || null,
+        targetType: 'book',
+        targetId: createdBook?.id || null,
+        termsVersion: termsCheck.termsVersion,
+      });
       return v1Json(
         request,
         { ok: true, data: { item: createdBook, book: createdBook, publicUrl: mediaPublicUrl } },
@@ -893,6 +1016,8 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
       storage_provider: 'r2',
       uploaded_by: auth.user.id,
       uploader_user_id: auth.user.id,
+      terms_accepted_version: termsCheck.termsVersion,
+      terms_accepted_at: new Date().toISOString(),
       status: isRejectedNow ? 'rejected' : 'live',
       is_verified_sunni: !isRejectedNow,
       moderation_status: inlineVerdict.moderation_status,
@@ -917,6 +1042,13 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
 
     if (createdTrack?.id) {
       const postCommitWork = Promise.allSettled([
+        recordTermsAcceptance(env, request, {
+          userId: auth.user.id,
+          uploadId: uploadId || null,
+          targetType: isNativeClip ? 'clip' : 'track',
+          targetId: createdTrack.id,
+          termsVersion: termsCheck.termsVersion,
+        }),
         dispatchAutoModeration(env, createdTrack.id),
         generateAndUpsertVirtualClipsForTrack(env, createdTrack),
       ]);

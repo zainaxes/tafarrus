@@ -16,6 +16,10 @@ import { SmartArtwork } from './SmartArtwork';
 import { formatDuration } from '../utils/formatDuration';
 import { LAWAIH_TOKENS } from '../theme/tokens';
 import { canDownloadTrack } from '../utils/trackCapabilities';
+import {
+  resolveCreatorIdentity,
+  useBlockedCreators,
+} from '../features/moderation/BlockedCreatorsStore';
 
 export { formatDuration };
 
@@ -48,6 +52,8 @@ export const TrackRow: React.FC<TrackRowProps> = ({
   } = useLawaih();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmBlock, setConfirmBlock] = useState(false);
+  const { isCreatorBlocked, blockCreator, unblockCreator } = useBlockedCreators();
 
   const isActive = playback.currentTrack?.id === track.id;
   const isDownloaded = downloads.some((d) => d.trackId === track.id);
@@ -252,9 +258,79 @@ export const TrackRow: React.FC<TrackRowProps> = ({
               </Text>
             </TouchableOpacity>
 
+            {(() => {
+              const creator = resolveCreatorIdentity(track);
+              if (!creator) return null;
+              const blocked = isCreatorBlocked(creator.id, creator.aliases);
+              if (blocked) {
+                return (
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => {
+                      void unblockCreator(creator.id);
+                      setConfirmBlock(false);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    <Ionicons
+                      name="checkmark-circle-outline"
+                      size={20}
+                      color={ENCORE.accentPrimary}
+                    />
+                    <Text style={styles.menuItemText}>
+                      Unblock {creator.displayName}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              }
+              if (confirmBlock) {
+                return (
+                  <View style={[styles.menuItem, { justifyContent: 'space-between', flexWrap: 'wrap' }]}>
+                    <Text style={[styles.menuItemText, { color: ENCORE.stateDanger, fontSize: 13 }]}>
+                      Block {creator.displayName}?
+                    </Text>
+                    <View style={{ flexDirection: 'row', gap: 12 }}>
+                      <TouchableOpacity onPress={() => setConfirmBlock(false)}>
+                        <Text style={{ color: ENCORE.textSecondary, fontSize: 13, fontWeight: '600' }}>
+                          Cancel
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => {
+                          void blockCreator(creator);
+                          setConfirmBlock(false);
+                          setMenuOpen(false);
+                        }}
+                      >
+                        <Text style={{ color: ENCORE.stateDanger, fontSize: 13, fontWeight: '700' }}>
+                          Block
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                );
+              }
+              return (
+                <TouchableOpacity
+                  style={styles.menuItem}
+                  onPress={() => setConfirmBlock(true)}
+                >
+                  <Ionicons
+                    name="ban-outline"
+                    size={20}
+                    color={ENCORE.stateDanger}
+                  />
+                  <Text style={[styles.menuItemText, { color: ENCORE.stateDanger }]}>
+                    Block {creator.displayName}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })()}
+
             <TouchableOpacity
               style={styles.menuItem}
               onPress={() => {
+                setConfirmBlock(false);
                 setMenuOpen(false);
                 openReportModal(track);
               }}

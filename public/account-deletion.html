@@ -51,20 +51,110 @@
 
     <main id="document" tabindex="-1">
       <h1>Account &amp; Data Deletion</h1>
-      <p class="updated">Updated <time datetime="2026-12-22">December 22, 2026</time></p>
+      <p class="updated">Updated <time datetime="2026-12-23">December 23, 2026</time></p>
       <p class="lead">
         You can browse and listen to Taffarus without an account. If you created an account (via
-        email or Google Sign-In) and want it permanently deleted, submit a request below or email
-        <a href="mailto:contact@taffarus.com">contact@taffarus.com</a>.
+        email or Google Sign-In) and want it permanently deleted, use instant in-app deletion below
+        or submit a verified web deletion request without needing to reinstall the app.
       </p>
 
       <section>
         <h2>What is deleted</h2>
         <ul>
-          <li>Your account credentials, email address, and profile details (Supabase Auth).</li>
-          <li>Synced bookmarks, liked items, playlists, follows, and listening history.</li>
-          <li>Creator profile records and unpublished drafts (published public archive items can also be requested for removal).</li>
+          <li>Your account credentials, email address, and profile details.</li>
+          <li>Synced vault bookmarks, liked items, playlists, follows, notifications, and listening history.</li>
+          <li>Your blocked creators list.</li>
+          <li>Creator profile records and any audio, books, drafts, or avatars uploaded by your account (the shared public library catalog is unaffected).</li>
         </ul>
+      </section>
+
+      <section>
+        <h2>Option 1: Instant self-service deletion</h2>
+        <p>
+          If you can sign in to your account, delete it immediately from inside Taffarus. Open
+          <strong>Settings &rarr; Delete account</strong> or <strong>Profile &rarr; Profile &amp; Password &rarr; Danger Zone</strong>,
+          type <code>DELETE</code>, and confirm. Local data stored on your device is wiped right away.
+        </p>
+        <p style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px;">
+          <a
+            href="/settings"
+            style="display: inline-block; padding: 10px 18px; border-radius: 8px; background: #348888; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none;"
+          >
+            Open Settings
+          </a>
+          <a
+            href="/profile?tab=profile"
+            style="display: inline-block; padding: 10px 18px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.4); color: inherit; font-size: 14px; font-weight: 600; text-decoration: none;"
+          >
+            Open Profile
+          </a>
+        </p>
+      </section>
+
+      <section>
+        <h2>Option 2: Web deletion request</h2>
+        <p>
+          If you no longer have access to the app or prefer to submit a request from the web,
+          enter the email address registered to your Taffarus account below. Verified requests are
+          typically processed within 24&ndash;48 hours and always within <strong>30 calendar days</strong>.
+        </p>
+        <form
+          id="account-deletion-form"
+          style="display: grid; gap: 14px; max-width: 520px; margin-top: 16px;"
+          novalidate
+        >
+          <label style="display: grid; gap: 6px; font-weight: 500;">
+            Account email address
+            <input
+              type="email"
+              name="email"
+              id="del-email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.4); font-size: 15px; background: transparent; color: inherit;"
+            />
+          </label>
+          <label style="display: grid; gap: 6px; font-weight: 500;">
+            Display name or creator handle (optional)
+            <input
+              type="text"
+              name="name"
+              id="del-name"
+              maxlength="120"
+              placeholder="Helps us locate your account faster"
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.4); font-size: 15px; background: transparent; color: inherit;"
+            />
+          </label>
+          <label style="display: grid; gap: 6px; font-weight: 500;">
+            Additional notes (optional)
+            <textarea
+              name="reason"
+              id="del-reason"
+              rows="3"
+              maxlength="600"
+              placeholder="Let us know if you also have creator drafts or uploads to remove."
+              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.4); font-size: 15px; background: transparent; color: inherit; font-family: inherit;"
+            ></textarea>
+          </label>
+          <button
+            type="submit"
+            id="del-submit"
+            style="justify-self: start; padding: 11px 20px; border-radius: 8px; border: none; background: #121212; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer;"
+          >
+            Submit deletion request
+          </button>
+          <p
+            id="del-status"
+            role="status"
+            aria-live="polite"
+            hidden
+            style="margin: 0; padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(52,136,136,0.45); font-size: 14px; line-height: 1.5;"
+          ></p>
+        </form>
+        <p style="margin-top: 14px; font-size: 14px;">
+          You can also email <a href="mailto:contact@taffarus.com?subject=Account%20Deletion%20Request">contact@taffarus.com</a> directly.
+        </p>
       </section>
 
       <section>
@@ -77,43 +167,80 @@
         </p>
       </section>
 
-      <section>
-        <h2>Request account deletion</h2>
-        <form
-          action="https://formsubmit.co/contact@taffarus.com"
-          method="POST"
-          style="display: grid; gap: 14px; max-width: 520px; margin-top: 16px;"
-        >
-          <input type="hidden" name="_subject" value="Taffarus Account Deletion Request" />
-          <input type="hidden" name="_captcha" value="false" />
-          <input type="hidden" name="_next" value="https://taffarus.com/contact" />
-          <label style="display: grid; gap: 6px; font-weight: 500;">
-            Account email address
-            <input
-              type="email"
-              name="email"
-              required
-              placeholder="you@example.com"
-              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.4); font-size: 15px; background: transparent; color: inherit;"
-            />
-          </label>
-          <label style="display: grid; gap: 6px; font-weight: 500;">
-            Additional notes (optional)
-            <textarea
-              name="message"
-              rows="3"
-              placeholder="Include your creator handle if you also want uploaded drafts removed."
-              style="padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.4); font-size: 15px; background: transparent; color: inherit; font-family: inherit;"
-            ></textarea>
-          </label>
-          <button
-            type="submit"
-            style="justify-self: start; padding: 11px 20px; border-radius: 8px; border: none; background: #121212; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer;"
-          >
-            Submit deletion request
-          </button>
-        </form>
-      </section>
+      <script>
+        (function () {
+          var form = document.getElementById('account-deletion-form');
+          var emailEl = document.getElementById('del-email');
+          var nameEl = document.getElementById('del-name');
+          var reasonEl = document.getElementById('del-reason');
+          var submitBtn = document.getElementById('del-submit');
+          var statusEl = document.getElementById('del-status');
+          if (!form || !emailEl || !submitBtn || !statusEl) return;
+
+          function showStatus(text, isError) {
+            statusEl.hidden = false;
+            statusEl.textContent = text;
+            statusEl.style.borderColor = isError
+              ? 'rgba(220, 38, 38, 0.5)'
+              : 'rgba(52, 136, 136, 0.5)';
+            statusEl.style.color = isError ? '#b91c1c' : 'inherit';
+          }
+
+          form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var email = String(emailEl.value || '').trim();
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              showStatus('Please enter a valid registered email address.', true);
+              emailEl.focus();
+              return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            showStatus('Sending your deletion request...', false);
+
+            fetch('/api/v1/account-deletion-request', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                email: email,
+                name: nameEl ? String(nameEl.value || '').trim() : '',
+                reason: reasonEl ? String(reasonEl.value || '').trim() : ''
+              })
+            })
+              .then(function (res) {
+                return res.json().catch(function () { return null; }).then(function (json) {
+                  if (!res.ok || !json || json.ok === false) {
+                    var msg = (json && json.error) || 'Could not submit request right now.';
+                    throw new Error(msg);
+                  }
+                  var reqId = json.data && json.data.request_id ? String(json.data.request_id) : '';
+                  var eta = (json.data && json.data.estimated_completion) || 'Within 30 calendar days';
+                  showStatus(
+                    'Deletion request received' +
+                      (reqId ? ' (Reference: ' + reqId + ')' : '') +
+                      '. Estimated completion: ' +
+                      eta +
+                      '.',
+                    false
+                  );
+                  form.reset();
+                });
+              })
+              .catch(function (err) {
+                var detail = err && err.message ? err.message : 'Network error.';
+                showStatus(
+                  detail + ' Please try again or email contact@taffarus.com with your account email.',
+                  true
+                );
+              })
+              .finally(function () {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit deletion request';
+              });
+          });
+        })();
+      </script>
 
       <footer>
         Taffarus (taffarus.com) · ZainAxes — Layyah, Punjab, Pakistan

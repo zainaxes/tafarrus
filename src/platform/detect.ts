@@ -64,7 +64,31 @@ export function isWeb(): boolean {
   return getPlatform() === 'web';
 }
 
-export const LIVE_API_ORIGIN = 'https://taffarus.com';
+function readConfiguredApiBaseUrl(): string {
+  try {
+    const metaEnv =
+      typeof import.meta !== 'undefined' ? (import.meta as unknown as { env?: Record<string, unknown> }).env : undefined;
+    const fromMeta = metaEnv?.VITE_API_BASE_URL ?? metaEnv?.EXPO_PUBLIC_API_BASE_URL;
+    if (typeof fromMeta === 'string' && fromMeta.trim()) {
+      return fromMeta.trim().replace(/\/+$/, '');
+    }
+  } catch {
+    // ignore import.meta unavailability under CJS/Metro
+  }
+  try {
+    if (typeof process !== 'undefined' && process.env) {
+      const fromProc = process.env.VITE_API_BASE_URL || process.env.EXPO_PUBLIC_API_BASE_URL;
+      if (typeof fromProc === 'string' && fromProc.trim()) {
+        return fromProc.trim().replace(/\/+$/, '');
+      }
+    }
+  } catch {
+    // ignore process unavailability
+  }
+  return 'https://taffarus.com';
+}
+
+export const LIVE_API_ORIGIN = readConfiguredApiBaseUrl();
 
 export function getApiOrigin(): string {
   if (typeof window === 'undefined') return LIVE_API_ORIGIN;
@@ -77,4 +101,3 @@ export function getApiOrigin(): string {
   }
   return '';
 }
-

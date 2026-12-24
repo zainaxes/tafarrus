@@ -17,6 +17,7 @@ import {
   slugifyLabel,
 } from '../constants/encoreTheme';
 import { useLawaih } from '../context/LawaihContext';
+import { useBlockedCreators } from '../features/moderation/BlockedCreatorsStore';
 import {
   fetchAuthorBooks,
   fetchExactReciterTrackCount,
@@ -80,6 +81,8 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
 
   const PAGE_SIZE = 60;
   const [tab, setTab] = useState<ScholarTab>('popular');
+  const [confirmBlockReciter, setConfirmBlockReciter] = useState(false);
+  const { isCreatorBlocked, blockCreator, unblockCreator } = useBlockedCreators();
   const [showAllTracks, setShowAllTracks] = useState(false);
   const [filterQuery, setFilterQuery] = useState('');
   const [remoteTracks, setRemoteTracks] = useState<Track[]>([]);
@@ -1000,6 +1003,101 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
           >
             <Ionicons name="share-outline" size={22} color="currentColor" />
           </button>
+
+          {(() => {
+            const aliases = [reciter.id, reciter.slug].filter(Boolean);
+            const blocked = isCreatorBlocked(reciter.id, aliases);
+            if (blocked) {
+              return (
+                <button
+                  type="button"
+                  data-testid="creator-unblock-btn"
+                  onClick={() => {
+                    void unblockCreator(reciter.id);
+                    showToast(`Unblocked ${reciter.name}`);
+                  }}
+                  style={{
+                    height: 36,
+                    padding: '0 14px',
+                    borderRadius: 9999,
+                    border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                    backgroundColor: 'transparent',
+                    color: LAWAIH_TOKENS.accentPrimary,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Unblock
+                </button>
+              );
+            }
+            if (confirmBlockReciter) {
+              return (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <button
+                    type="button"
+                    data-testid="creator-confirm-block-btn"
+                    onClick={() => {
+                      void blockCreator({ id: reciter.id, displayName: reciter.name, aliases });
+                      setConfirmBlockReciter(false);
+                      showToast(`Blocked ${reciter.name}`);
+                    }}
+                    style={{
+                      height: 32,
+                      padding: '0 12px',
+                      borderRadius: 9999,
+                      border: 'none',
+                      backgroundColor: LAWAIH_TOKENS.stateDanger,
+                      color: '#FFFFFF',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Confirm block
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmBlockReciter(false)}
+                    style={{
+                      height: 32,
+                      padding: '0 10px',
+                      borderRadius: 9999,
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: ENCORE.textSecondary,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              );
+            }
+            return (
+              <button
+                type="button"
+                data-testid="creator-block-btn"
+                title={`Block ${reciter.name}`}
+                aria-label={`Block ${reciter.name}`}
+                onClick={() => setConfirmBlockReciter(true)}
+                className="encore-icon-hover"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 8,
+                  cursor: 'pointer',
+                  color: ENCORE.textSecondary,
+                  display: 'flex',
+                }}
+              >
+                <Ionicons name="ban-outline" size={20} color="currentColor" />
+              </button>
+            );
+          })()}
         </div>
 
         {/* Dignified Monochrome Underline Tabs */}
@@ -1530,6 +1628,51 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               {isFollowing ? 'Following' : 'Follow'}
             </Text>
           </TouchableOpacity>
+          {(() => {
+            const aliases = [reciter.id, reciter.slug].filter(Boolean);
+            const blocked = isCreatorBlocked(reciter.id, aliases);
+            if (blocked) {
+              return (
+                <TouchableOpacity
+                  style={styles.nativeFollow}
+                  onPress={() => {
+                    void unblockCreator(reciter.id);
+                    showToast(`Unblocked ${reciter.name}`);
+                  }}
+                >
+                  <Text style={[styles.nativeFollowText, { color: LAWAIH_TOKENS.accentPrimary }]}>
+                    Unblock
+                  </Text>
+                </TouchableOpacity>
+              );
+            }
+            if (confirmBlockReciter) {
+              return (
+                <TouchableOpacity
+                  style={[styles.nativeFollow, { backgroundColor: LAWAIH_TOKENS.stateDanger, borderColor: LAWAIH_TOKENS.stateDanger }]}
+                  onPress={() => {
+                    void blockCreator({ id: reciter.id, displayName: reciter.name, aliases });
+                    setConfirmBlockReciter(false);
+                    showToast(`Blocked ${reciter.name}`);
+                  }}
+                >
+                  <Text style={[styles.nativeFollowText, { color: '#FFFFFF' }]}>
+                    Confirm block
+                  </Text>
+                </TouchableOpacity>
+              );
+            }
+            return (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`Block ${reciter.name}`}
+                style={styles.nativeFollow}
+                onPress={() => setConfirmBlockReciter(true)}
+              >
+                <Ionicons name="ban-outline" size={18} color={ENCORE.textSecondary} />
+              </TouchableOpacity>
+            );
+          })()}
         </View>
       </View>
       <View style={{ padding: 12 }}>

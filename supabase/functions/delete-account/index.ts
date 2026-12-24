@@ -123,16 +123,16 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // 1. Gather all tracks & books uploaded by this user
+    // 1. Gather all tracks & books uploaded by this user (both uploaded_by and uploader_user_id)
     const [{ data: tracks }, { data: books }] = await Promise.all([
       adminClient
         .from('tracks')
-        .select('id, ia_identifier, ia_filename')
-        .eq('uploaded_by', userId),
+        .select('id, ia_identifier, ia_filename, r2_hot_key')
+        .or(`uploaded_by.eq.${userId},uploader_user_id.eq.${userId}`),
       adminClient
         .from('books')
-        .select('id, ia_identifier, ia_filename')
-        .eq('uploaded_by', userId),
+        .select('id, ia_identifier, ia_filename, pdf_url')
+        .or(`uploaded_by.eq.${userId},uploader_user_id.eq.${userId}`),
     ]);
 
     const userTracks = tracks || [];
@@ -161,13 +161,84 @@ Deno.serve(async (req: Request) => {
       await adminClient.from('track_lyrics').delete().in('track_id', trackIds);
     }
 
-    // 4. Delete tracks & books rows uploaded by this user
+    // 4. Purge extended user-scoped data (vault, notifications, playback, social, blocks, playlists)
+    const safeDelete = async (fn: () => Promise<unknown>) => {
+      try {
+        await fn();
+      } catch {
+        // Optional table may not be provisioned yet
+      }
+    };
+    const { data: ownedPlaylists } = await adminClient
+      .from('user_playlists')
+      .select('id')
+      .eq('user_id', userId);
+    const playlistIds = (ownedPlaylists || []).map((p: { id: string }) => p.id).filter(Boolean);
+
+    await Promise.all([
+      safeDelete(() => adminClient.from('user_vault_collection_items').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('user_vault_items').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('user_vault_collections').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('user_notification_prefs').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('user_notifications').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('user_push_devices').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('user_push_tokens').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('user_playback_state').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('playback_sessions').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('user_saved_tracks').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('user_collection_items').delete().eq('user_id', userId)),
+      safeDelete(() =>
+        adminClient
+          .from('user_blocks')
+          .delete()
+          .or(`blocker_user_id.eq.${userId},blocked_creator_id.eq.${userId}`)
+      ),
+      safeDelete(() =>
+        adminClient
+          .from('creator_blocked_users')
+          .delete()
+          .or(`creator_id.eq.${userId},blocked_user_id.eq.${userId}`)
+      ),
+      safeDelete(() => adminClient.from('creator_follows').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('profile_follows').delete().eq('follower_id', userId)),
+      safeDelete(() => adminClient.from('track_likes').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('track_saves').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('track_comments').delete().eq('user_id', userId)),
+      safeDelete(() => adminClient.from('content_reports').delete().eq('reporter_user_id', userId)),
+      playlistIds.length > 0
+        ? safeDelete(() => adminClient.from('playlist_tracks').delete().in('playlist_id', playlistIds))
+        : Promise.resolve(),
+    ]);
+    await safeDelete(() => adminClient.from('user_playlists').delete().eq('user_id', userId));
+
+    // 5. Delete tracks & books rows uploaded by this user (strictly user-owned)
     if (userTracks.length > 0) {
-      await adminClient.from('tracks').delete().eq('uploaded_by', userId);
+      await adminClient
+        .from('tracks')
+        .delete()
+        .or(`uploaded_by.eq.${userId},uploader_user_id.eq.${userId}`);
     }
     if (userBooks.length > 0) {
-      await adminClient.from('books').delete().eq('uploaded_by', userId);
+      await adminClient
+        .from('books')
+        .delete()
+        .or(`uploaded_by.eq.${userId},uploader_user_id.eq.${userId}`);
     }
+
+    // Best-effort profile anonymization/removal on user_profiles as well
+    await safeDelete(() =>
+      adminClient
+        .from('user_profiles')
+        .update({
+          account_status: 'deleted',
+          is_banned: true,
+          can_upload: false,
+          deleted_at: new Date().toISOString(),
+          display_name: 'Deleted User',
+          email: null,
+        })
+        .eq('id', userId)
+    );
 
     // 5. Remove user's uploaded images from Supabase Storage buckets
     let deletedStorageObjects = 0;

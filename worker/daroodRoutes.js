@@ -8,6 +8,7 @@
  */
 
 import { hasAeonBinding, withAeonClient } from './aeonClient.js';
+import { buildScopedCorsHeaders } from './cors.js';
 import { checkRateLimit, getClientIp } from './rateLimit.js';
 
 export const DAROOD_GOAL = 1_000_000_000;
@@ -16,11 +17,17 @@ export const DAROOD_DAILY_IP_CAP = 99; // Up to 3 full 33-Darood contributions p
 export const DAROOD_CRON_EXPR = '0 19 * * *';
 
 const ISO2_RE = /^[A-Z]{2}$/;
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
+const DAILY_IP_LOCAL_COUNTS = new Map();
+const MAX_DAILY_IP_LOCAL_ENTRIES = 10_000;
+
+function getDaroodCorsHeaders(request, env) {
+  return Object.fromEntries(
+    buildScopedCorsHeaders(request, env, {
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Turnstile-Token',
+    }).entries()
+  );
+}
 
 export function getPktDateString(date = new Date()) {
   try {
@@ -92,14 +99,14 @@ export function computeDaroodLeaderboardRows(aggregatedRows, previousRows, snaps
     });
 }
 
-function jsonResponse(payload, status = 200, cacheControl = 'no-store') {
+function jsonResponse(payload, status = 200, cacheControl = 'no-store', corsHeaders = {}) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': cacheControl,
       'X-Content-Type-Options': 'nosniff',
-      ...CORS_HEADERS,
+      ...corsHeaders,
     },
   });
 }
@@ -116,20 +123,74 @@ async function hashIpShort(ip) {
   }
 }
 
-async function checkAndIncrementDailyIpBucket(env, ip, delta, pktDate) {
-  if (!env?.SEARCH_KV) return { allowed: true };
-  try {
-    const ipHash = await hashIpShort(ip);
-    const kvKey = `darood:ip:${pktDate}:${ipHash}`;
-    const raw = await env.SEARCH_KV.get(kvKey);
-    const current = raw ? Math.max(0, parseInt(raw, 10) || 0) : 0;
-    if (current + delta > DAROOD_DAILY_IP_CAP) {
-      return { allowed: false, current };
+function pruneDailyIpLocalCounts(pktDate) {
+  if (DAILY_IP_LOCAL_COUNTS.size < MAX_DAILY_IP_LOCAL_ENTRIES) return;
+  for (const key of DAILY_IP_LOCAL_COUNTS.keys()) {
+    if (!key.startsWith(`darood:ip:${pktDate}:`)) {
+      DAILY_IP_LOCAL_COUNTS.delete(key);
     }
-    await env.SEARCH_KV.put(kvKey, String(current + delta), { expirationTtl: 90_000 });
-    return { allowed: true, current: current + delta };
+    if (DAILY_IP_LOCAL_COUNTS.size < MAX_DAILY_IP_LOCAL_ENTRIES * 0.8) break;
+  }
+  if (DAILY_IP_LOCAL_COUNTS.size >= MAX_DAILY_IP_LOCAL_ENTRIES) {
+    const oldest = DAILY_IP_LOCAL_COUNTS.keys().next().value;
+    if (oldest) DAILY_IP_LOCAL_COUNTS.delete(oldest);
+  }
+}
+
+async function verifyOptionalTurnstile(env, token, ip) {
+  const secret = String(env?.TURNSTILE_SECRET_KEY || '').trim();
+  const cleanToken = String(token || '').trim();
+  if (!secret || !cleanToken) return { ok: true, checked: false };
+  try {
+    const form = new URLSearchParams({
+      secret,
+      response: cleanToken,
+      remoteip: ip || '',
+    });
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form.toString(),
+    });
+    if (!res.ok) return { ok: false, checked: true, reason: 'turnstile_unavailable' };
+    const data = await res.json();
+    return { ok: Boolean(data?.success), checked: true, reason: data?.success ? null : 'turnstile_failed' };
   } catch {
-    return { allowed: true };
+    return { ok: false, checked: true, reason: 'turnstile_error' };
+  }
+}
+
+async function checkAndIncrementDailyIpBucket(env, ip, delta, pktDate) {
+  const ipHash = await hashIpShort(ip);
+  const kvKey = `darood:ip:${pktDate}:${ipHash}`;
+  pruneDailyIpLocalCounts(pktDate);
+
+  const localCurrent = DAILY_IP_LOCAL_COUNTS.get(kvKey) || 0;
+  if (localCurrent + delta > DAROOD_DAILY_IP_CAP) {
+    return { allowed: false, status: 429, current: localCurrent };
+  }
+
+  if (!env?.SEARCH_KV) {
+    const nextLocal = localCurrent + delta;
+    DAILY_IP_LOCAL_COUNTS.set(kvKey, nextLocal);
+    return { allowed: true, status: 200, current: nextLocal };
+  }
+
+  try {
+    const raw = await env.SEARCH_KV.get(kvKey);
+    const kvCurrent = raw ? Math.max(0, parseInt(raw, 10) || 0) : 0;
+    const baseCurrent = Math.max(localCurrent, kvCurrent);
+    if (baseCurrent + delta > DAROOD_DAILY_IP_CAP) {
+      DAILY_IP_LOCAL_COUNTS.set(kvKey, baseCurrent);
+      return { allowed: false, status: 429, current: baseCurrent };
+    }
+    const nextValue = baseCurrent + delta;
+    DAILY_IP_LOCAL_COUNTS.set(kvKey, nextValue);
+    await env.SEARCH_KV.put(kvKey, String(nextValue), { expirationTtl: 90_000 });
+    return { allowed: true, status: 200, current: nextValue };
+  } catch (err) {
+    console.error('[SECURITY] Darood rate-limit KV error; failing closed:', err?.message || err);
+    return { allowed: false, status: 503, reason: 'rate_limit_unavailable' };
   }
 }
 
@@ -214,8 +275,9 @@ async function readDaroodSummaryFromDb(env) {
 }
 
 export async function handleDaroodRoute(request, env, ctx, pathname, url) {
+  const corsHeaders = getDaroodCorsHeaders(request, env);
   if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   // GET /api/community/stats — edge-cached summary for Android Community Counter widget
@@ -225,7 +287,11 @@ export async function handleDaroodRoute(request, env, ctx, pathname, url) {
     if (edgeCache) {
       try {
         const hit = await edgeCache.match(cacheKey);
-        if (hit) return hit;
+        if (hit) {
+          const outHeaders = new Headers(hit.headers);
+          Object.entries(corsHeaders).forEach(([k, v]) => outHeaders.set(k, v));
+          return new Response(hit.body, { status: hit.status, headers: outHeaders });
+        }
       } catch {
         // fall through
       }
@@ -242,7 +308,8 @@ export async function handleDaroodRoute(request, env, ctx, pathname, url) {
           updatedAt: new Date().toISOString(),
         },
         200,
-        'public, max-age=30, s-maxage=60'
+        'public, max-age=30, s-maxage=60',
+        corsHeaders
       );
       if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
         ctx.waitUntil(edgeCache.put(cacheKey, res.clone()).catch(() => {}));
@@ -257,7 +324,8 @@ export async function handleDaroodRoute(request, env, ctx, pathname, url) {
           updatedAt: new Date().toISOString(),
         },
         200,
-        'no-store'
+        'no-store',
+        corsHeaders
       );
     }
   }
@@ -269,7 +337,11 @@ export async function handleDaroodRoute(request, env, ctx, pathname, url) {
     if (edgeCache) {
       try {
         const hit = await edgeCache.match(cacheKey);
-        if (hit) return hit;
+        if (hit) {
+          const outHeaders = new Headers(hit.headers);
+          Object.entries(corsHeaders).forEach(([k, v]) => outHeaders.set(k, v));
+          return new Response(hit.body, { status: hit.status, headers: outHeaders });
+        }
       } catch {
         // fall through
       }
@@ -277,7 +349,7 @@ export async function handleDaroodRoute(request, env, ctx, pathname, url) {
 
     try {
       const summary = await readDaroodSummaryFromDb(env);
-      const res = jsonResponse(summary, 200, 'public, max-age=10, s-maxage=15');
+      const res = jsonResponse(summary, 200, 'public, max-age=10, s-maxage=15', corsHeaders);
       if (edgeCache && ctx && typeof ctx.waitUntil === 'function') {
         ctx.waitUntil(edgeCache.put(cacheKey, res.clone()).catch(() => {}));
       }
@@ -291,7 +363,8 @@ export async function handleDaroodRoute(request, env, ctx, pathname, url) {
           topCountries: [],
         },
         200,
-        'no-store'
+        'no-store',
+        corsHeaders
       );
     }
   }
@@ -300,39 +373,72 @@ export async function handleDaroodRoute(request, env, ctx, pathname, url) {
   if (pathname === '/api/darood' && request.method === 'POST') {
     const burst = checkRateLimit(request, {
       bucket: 'darood_post',
-      maxRequests: 20,
+      maxRequests: 30,
       windowMs: 60_000,
     });
-    if (!burst.allowed) return burst.response;
+    if (!burst.allowed) {
+      const h = new Headers(burst.response.headers);
+      Object.entries(corsHeaders).forEach(([k, v]) => h.set(k, v));
+      return new Response(burst.response.body, { status: 429, headers: h });
+    }
 
     let body = null;
     try {
       body = await request.json();
     } catch {
-      return jsonResponse({ ok: false, error: 'Invalid JSON body' }, 400);
+      return jsonResponse({ ok: false, error: 'Invalid JSON body' }, 400, 'no-store', corsHeaders);
     }
 
     const delta = body?.delta;
     if (!validateDaroodDelta(delta)) {
       return jsonResponse(
         { ok: false, error: 'delta must be an integer between 1 and 33' },
-        400
+        400,
+        'no-store',
+        corsHeaders
       );
     }
 
-    const pktDate = getPktDateString();
     const ip = getClientIp(request);
+    const turnstileToken =
+      body?.turnstileToken ||
+      body?.['cf-turnstile-response'] ||
+      request.headers.get('X-Turnstile-Token') ||
+      '';
+    if (turnstileToken) {
+      const ts = await verifyOptionalTurnstile(env, turnstileToken, ip);
+      if (!ts.ok) {
+        return jsonResponse(
+          { ok: false, error: 'Bot verification failed' },
+          403,
+          'no-store',
+          corsHeaders
+        );
+      }
+    }
+
+    const pktDate = getPktDateString();
     const dailyCap = await checkAndIncrementDailyIpBucket(env, ip, delta, pktDate);
     if (!dailyCap.allowed) {
+      if (dailyCap.status === 503) {
+        return jsonResponse(
+          { ok: false, error: 'Rate limit service temporarily unavailable' },
+          503,
+          'no-store',
+          corsHeaders
+        );
+      }
       return jsonResponse(
         { ok: false, error: 'Daily contribution limit reached for this network' },
-        429
+        429,
+        'no-store',
+        corsHeaders
       );
     }
 
     const countryCode = normalizeCountryCode(request.cf?.country);
     if (!hasAeonBinding(env)) {
-      return jsonResponse({ ok: false, error: 'Database unavailable' }, 503);
+      return jsonResponse({ ok: false, error: 'Database unavailable' }, 503, 'no-store', corsHeaders);
     }
 
     try {
@@ -349,16 +455,31 @@ export async function handleDaroodRoute(request, env, ctx, pathname, url) {
         );
         return Math.max(0, Number(sumRes.rows?.[0]?.total || 0));
       });
-      return jsonResponse({ ok: true, accepted: delta, globalTotal: result }, 200, 'no-store');
+      return jsonResponse(
+        { ok: true, accepted: delta, globalTotal: result },
+        200,
+        'no-store',
+        corsHeaders
+      );
     } catch (err) {
       if (isMissingTableError(err)) {
-        return jsonResponse({ ok: false, error: 'Darood tables not migrated yet' }, 503);
+        return jsonResponse(
+          { ok: false, error: 'Darood tables not migrated yet' },
+          503,
+          'no-store',
+          corsHeaders
+        );
       }
-      return jsonResponse({ ok: false, error: 'Failed to record Darood contribution' }, 500);
+      return jsonResponse(
+        { ok: false, error: 'Failed to record Darood contribution' },
+        500,
+        'no-store',
+        corsHeaders
+      );
     }
   }
 
-  return jsonResponse({ ok: false, error: 'Not found' }, 404);
+  return jsonResponse({ ok: false, error: 'Not found' }, 404, 'no-store', corsHeaders);
 }
 
 /**

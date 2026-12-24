@@ -1,4 +1,5 @@
 import { databaseFetch, primary } from './aeonRest.js';
+import { isAllowedOrigin } from './cors.js';
 import { evaluateAccountAccess, parseJwtClaims, roleSatisfies } from './opsPolicy.js';
 /**
  * Taffarus Phase 0 — Server-Side Supabase JWT Auth Middleware & /api/v1 Envelope Helpers
@@ -6,7 +7,7 @@ import { evaluateAccountAccess, parseJwtClaims, roleSatisfies } from './opsPolic
  * Security invariants:
  *  - Verifies every Bearer JWT directly with Supabase Auth (`/auth/v1/user`)
  *  - Loads authoritative `user_profiles` row (role, ban/suspension, session_revoked_at)
- *  - Restricts CORS on authenticated endpoints to explicit Taffarus / dev origins (no wildcard `*`)
+ *  - Restricts CORS on authenticated endpoints to explicit Taffarus / native origins (no wildcard `*`)
  *  - Uniform `/api/v1/*` JSON envelope: `{ ok, data, next_cursor, error }`
  */
 
@@ -15,67 +16,43 @@ const DEFAULT_SUPABASE_URL = 'https://nnfziizfwyicqfddckyk.supabase.co';
 export const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const ALLOWED_AUTH_ORIGINS = new Set([
-  'https://taffarus.com',
-  'https://www.taffarus.com',
-  'https://creator.taffarus.com',
-  'https://creators.taffarus.com',
-  'https://taffarus.info-zainaxes.workers.dev',
-  'https://tafarrus.com',
-  'https://www.tafarrus.com',
-  'https://creator.tafarrus.com',
-  'https://creators.tafarrus.com',
-  'http://localhost',
-  'https://localhost',
-  'http://localhost:3000',
-  'http://localhost:8081',
-  'http://127.0.0.1:3000',
-  'capacitor://localhost',
-  'ionic://localhost',
-  'tauri://localhost',
-]);
-
-export function resolveAuthCorsOrigin(request) {
+export function resolveAuthCorsOrigin(request, env = null) {
   const origin = request?.headers?.get?.('Origin') || '';
   if (!origin) return 'https://taffarus.com';
-  if (ALLOWED_AUTH_ORIGINS.has(origin)) return origin;
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/i.test(origin)) return origin;
-  if (/^https:\/\/[a-z0-9-]+\.(taffarus|tafarrus)\.com$/i.test(origin)) return origin;
-  if (/^https:\/\/[a-z0-9-]+\.taffarus(-creators)?\.pages\.dev$/i.test(origin)) return origin;
-  if (/^https:\/\/ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9.-]+\.run\.app$/i.test(origin)) return origin;
+  if (isAllowedOrigin(origin, env)) return origin;
   return 'https://taffarus.com';
 }
 
-export function buildAuthHeaders(request, extra = {}) {
+export function buildAuthHeaders(request, extra = {}, env = null) {
   return {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Access-Control-Allow-Origin': resolveAuthCorsOrigin(request),
+    'Access-Control-Allow-Origin': resolveAuthCorsOrigin(request, env),
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Client-Platform, X-App-Version, Range, X-Lawaih-User, X-Lawaih-Actor, Idempotency-Key, X-Ops-Step-Up',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Client-Platform, X-App-Version, Range, X-Lawaih-User, X-Lawaih-Actor, X-Lawaih-Stream-Token, Idempotency-Key, X-Ops-Step-Up',
     'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges, Content-Type',
     'Vary': 'Origin',
     ...extra,
   };
 }
 
-export function v1Json(request, { ok = true, data = null, next_cursor = null, error = null }, status = 200) {
+export function v1Json(request, { ok = true, data = null, next_cursor = null, error = null }, status = 200, env = null) {
   return new Response(
     JSON.stringify({ ok, data, next_cursor, error }),
     {
       status,
-      headers: buildAuthHeaders(request),
+      headers: buildAuthHeaders(request, {}, env),
     }
   );
 }
 
-export function handleV1Preflight(request) {
+export function handleV1Preflight(request, env = null) {
   return new Response(null, {
     status: 204,
-    headers: buildAuthHeaders(request, { 'Access-Control-Max-Age': '86400' }),
+    headers: buildAuthHeaders(request, { 'Access-Control-Max-Age': '86400' }, env),
   });
 }
 

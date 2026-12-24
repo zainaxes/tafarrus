@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ENCORE, Z_INDEX } from '../constants/encoreTheme';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import { FEATURE_FLAGS } from '../config/featureFlags';
 
 interface LawaihPlusModalProps {
   visible: boolean;
@@ -29,7 +30,7 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [visible, onClose]);
 
-  if (!visible || Platform.OS !== 'web') return null;
+  if (!FEATURE_FLAGS.enableTaffarusPlus || !visible || Platform.OS !== 'web') return null;
 
   return (
     <div

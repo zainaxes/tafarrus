@@ -228,6 +228,14 @@ const TopicHubScreen = lazyWithRetry(() =>
   import('../modules/tadabbur/topics/TopicHubScreen').then((m) => ({ default: m.TopicHubScreen }))
 );
 import { isTadabburEnabled } from '../modules/tadabbur/bridge';
+import { FEATURE_FLAGS } from '../config/featureFlags';
+
+const CoursesDisabledRedirect: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => {
+  React.useEffect(() => {
+    onNavigate('/explore');
+  }, [onNavigate]);
+  return null;
+};
 import { App as CapApp } from '@capacitor/app';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { SplashScreen } from '@capacitor/splash-screen';
@@ -1801,7 +1809,11 @@ const AppShellInner: React.FC = () => {
       case 'profile':
         return <ProfilePage onNavigate={router.navigate} />;
       case 'courses':
-        return <CoursesComingSoonPage onNavigate={router.navigate} />;
+        return FEATURE_FLAGS.enableCourses ? (
+          <CoursesComingSoonPage onNavigate={router.navigate} />
+        ) : (
+          <CoursesDisabledRedirect onNavigate={router.navigate} />
+        );
       case 'upload':
         return <UploadPage onNavigate={router.navigate} />;
       case 'creator_guidelines':
@@ -2215,7 +2227,7 @@ const AppShellInner: React.FC = () => {
               onSearchChange={handleSearchChange}
               onOpenBrowse={() => router.navigate('/search')}
               onOpenSettings={() => router.navigate('/settings')}
-              onOpenLawaihPlus={() => setPlusModalOpen(true)}
+              onOpenLawaihPlus={FEATURE_FLAGS.enableTaffarusPlus ? () => setPlusModalOpen(true) : undefined}
               onNavigate={router.navigate}
               onInstallApp={handleInstallApp}
               isInstalled={pwa.isInstalled}
@@ -3090,7 +3102,7 @@ const AppShellInner: React.FC = () => {
               onClose={() => setDriveModeOpen(false)}
             />
           ) : null}
-          {plusModalOpen ? (
+          {FEATURE_FLAGS.enableTaffarusPlus && plusModalOpen ? (
             <LawaihPlusModal
               visible={plusModalOpen}
               onClose={() => setPlusModalOpen(false)}

@@ -30,6 +30,321 @@ import {
   supabaseServiceFetch,
   v1Json,
 } from './authMiddleware.js';
+import { withAeonClient } from './aeonClient.js';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function extractOwnedR2KeyFromUrl(rawUrl, uid) {
+  const s = String(rawUrl || '').trim();
+  if (!s || !uid) return null;
+  const prefixes = [`uploads/${uid}/`, `avatars/${uid}/`];
+  for (const prefix of prefixes) {
+    const idx = s.indexOf(prefix);
+    if (idx >= 0) {
+      const candidate = s.slice(idx).split(/[?#]/)[0];
+      if (!candidate.includes('..')) return candidate;
+    }
+  }
+  return null;
+}
+
+/**
+ * Deletes ONLY R2 objects strictly owned by `uid` (`uploads/${uid}/`, `avatars/${uid}/`,
+ * and validated explicit keys returned from that user's own uploaded tracks/books).
+ * Never touches shared catalog objects.
+ */
+export async function collectAndDeleteUserR2Objects(env, uid, extraKeys = []) {
+  if (!uid || !UUID_RE.test(String(uid))) return { deleted: 0, errors: 0 };
+  const ownedPrefixes = [`uploads/${uid}/`, `avatars/${uid}/`];
+  const keysToDelete = new Set();
+
+  for (const rawKey of extraKeys) {
+    const clean = String(rawKey || '').trim().replace(/^\/+/, '');
+    if (
+      clean &&
+      !clean.includes('..') &&
+      ownedPrefixes.some((p) => clean.startsWith(p))
+    ) {
+      keysToDelete.add(clean);
+    }
+  }
+
+  let deleted = 0;
+  let errors = 0;
+  const buckets = [env?.LAWAIH_R2, env?.MAIN_R2].filter(Boolean);
+
+  for (const bucket of buckets) {
+    for (const prefix of ownedPrefixes) {
+      if (typeof bucket.list !== 'function') continue;
+      let cursor = undefined;
+      for (let page = 0; page < 20; page++) {
+        try {
+          const listed = await bucket.list({ prefix, limit: 500, cursor });
+          const objs = Array.isArray(listed?.objects) ? listed.objects : [];
+          for (const obj of objs) {
+            if (obj?.key && ownedPrefixes.some((p) => obj.key.startsWith(p))) {
+              keysToDelete.add(obj.key);
+            }
+          }
+          if (!listed?.truncated || !listed?.cursor) break;
+          cursor = listed.cursor;
+        } catch {
+          errors += 1;
+          break;
+        }
+      }
+    }
+  }
+
+  const allKeys = Array.from(keysToDelete);
+  for (let i = 0; i < allKeys.length; i += 25) {
+    const batch = allKeys.slice(i, i + 25);
+    await Promise.allSettled(
+      batch.map(async (key) => {
+        for (const bucket of buckets) {
+          if (typeof bucket.delete !== 'function') continue;
+          try {
+            await bucket.delete(key);
+            deleted += 1;
+          } catch {
+            errors += 1;
+          }
+        }
+      })
+    );
+  }
+
+  return { deleted, errors, scanned_keys: allKeys.length };
+}
+
+/**
+ * Purges all user-scoped rows in YugabyteDB Aeon idempotently (safe if an optional table
+ * does not exist yet — individual queries never poison an outer transaction).
+ */
+export async function purgeUserAeonRows(env, uid) {
+  const nowIso = new Date().toISOString();
+  const collectedR2Keys = [];
+  const summary = await withAeonClient(env, async (client) => {
+    const out = { engine: 'aeon', deleted_at: nowIso };
+    const safeExec = async (label, sql, params) => {
+      try {
+        const r = await client.query(sql, params);
+        out[label] = r.rowCount ?? 0;
+        return r;
+      } catch {
+        out[label] = 0;
+        return null;
+      }
+    };
+
+    // Gather user-owned tracks/books R2 keys before deleting metadata rows
+    let ownedTrackIds = [];
+    try {
+      const tRes = await client.query(
+        'SELECT id, r2_hot_key, cover_url, video_poster_url FROM public.tracks WHERE uploaded_by = $1 OR uploader_user_id = $1',
+        [uid]
+      );
+      for (const row of tRes.rows || []) {
+        if (row.id) ownedTrackIds.push(row.id);
+        for (const candidate of [row.r2_hot_key, row.cover_url, row.video_poster_url]) {
+          const k = extractOwnedR2KeyFromUrl(candidate, uid);
+          if (k) collectedR2Keys.push(k);
+        }
+      }
+    } catch {
+      // Fallback if uploader_user_id column absent on older schema
+      try {
+        const tRes = await client.query(
+          'SELECT id, r2_hot_key, cover_url FROM public.tracks WHERE uploaded_by = $1',
+          [uid]
+        );
+        for (const row of tRes.rows || []) {
+          if (row.id) ownedTrackIds.push(row.id);
+          for (const candidate of [row.r2_hot_key, row.cover_url]) {
+            const k = extractOwnedR2KeyFromUrl(candidate, uid);
+            if (k) collectedR2Keys.push(k);
+          }
+        }
+      } catch {}
+    }
+
+    try {
+      const bRes = await client.query(
+        'SELECT id, pdf_url, cover_url FROM public.books WHERE uploaded_by = $1 OR uploader_user_id = $1',
+        [uid]
+      );
+      for (const row of bRes.rows || []) {
+        for (const candidate of [row.pdf_url, row.cover_url]) {
+          const k = extractOwnedR2KeyFromUrl(candidate, uid);
+          if (k) collectedR2Keys.push(k);
+        }
+      }
+    } catch {}
+
+    // Vault, notifications, playback, library
+    await safeExec('vault_collection_items', 'DELETE FROM public.user_vault_collection_items WHERE user_id = $1', [uid]);
+    await safeExec('vault_items', 'DELETE FROM public.user_vault_items WHERE user_id = $1', [uid]);
+    await safeExec('vault_collections', 'DELETE FROM public.user_vault_collections WHERE user_id = $1', [uid]);
+    await safeExec('notification_prefs', 'DELETE FROM public.user_notification_prefs WHERE user_id = $1', [uid]);
+    await safeExec('notifications', 'DELETE FROM public.user_notifications WHERE user_id = $1', [uid]);
+    await safeExec('push_devices', 'DELETE FROM public.user_push_devices WHERE user_id = $1', [uid]);
+    await safeExec('push_tokens', 'DELETE FROM public.user_push_tokens WHERE user_id = $1', [uid]);
+    await safeExec('playback_state', 'DELETE FROM public.user_playback_state WHERE user_id = $1', [uid]);
+    await safeExec('playback_sessions', 'DELETE FROM public.playback_sessions WHERE user_id = $1', [uid]);
+    await safeExec('saved_tracks', 'DELETE FROM public.user_saved_tracks WHERE user_id = $1', [uid]);
+    await safeExec(
+      'playlist_tracks',
+      'DELETE FROM public.playlist_tracks WHERE playlist_id IN (SELECT id FROM public.user_playlists WHERE user_id = $1)',
+      [uid]
+    );
+    await safeExec('playlists', 'DELETE FROM public.user_playlists WHERE user_id = $1', [uid]);
+    await safeExec('collection_items', 'DELETE FROM public.user_collection_items WHERE user_id = $1', [uid]);
+
+    // Blocks, follows, social, reports
+    await safeExec('user_blocks', 'DELETE FROM public.user_blocks WHERE blocker_user_id = $1 OR blocked_creator_id = $2', [uid, String(uid)]);
+    await safeExec('creator_blocked_users', 'DELETE FROM public.creator_blocked_users WHERE creator_id = $1 OR blocked_user_id = $1', [uid]);
+    await safeExec('creator_follows', 'DELETE FROM public.creator_follows WHERE user_id = $1', [uid]);
+    await safeExec('profile_follows', 'DELETE FROM public.profile_follows WHERE follower_id = $1', [uid]);
+    await safeExec('track_likes', 'DELETE FROM public.track_likes WHERE user_id = $1', [uid]);
+    await safeExec('track_saves', 'DELETE FROM public.track_saves WHERE user_id = $1', [uid]);
+    await safeExec('track_comments', 'DELETE FROM public.track_comments WHERE user_id = $1', [uid]);
+    await safeExec('track_lyrics_by_user', 'DELETE FROM public.track_lyrics WHERE created_by = $1', [uid]);
+    if (ownedTrackIds.length > 0) {
+      await safeExec('track_lyrics_owned_tracks', 'DELETE FROM public.track_lyrics WHERE track_id = ANY($1::uuid[])', [ownedTrackIds]);
+    }
+    await safeExec('content_reports', 'DELETE FROM public.content_reports WHERE reporter_user_id = $1', [uid]);
+
+    // Strictly delete ONLY user-uploaded tracks and books (never shared catalog)
+    await safeExec('uploaded_tracks', 'DELETE FROM public.tracks WHERE uploaded_by = $1 OR uploader_user_id = $1', [uid]);
+    await safeExec('uploaded_books', 'DELETE FROM public.books WHERE uploaded_by = $1 OR uploader_user_id = $1', [uid]);
+
+    // Anonymize / soft-delete user & creator profiles
+    await safeExec(
+      'user_profiles',
+      `UPDATE public.user_profiles
+       SET account_status = 'deleted', is_banned = TRUE, can_upload = FALSE,
+           session_revoked_at = NOW(), deleted_at = NOW(),
+           display_name = 'Deleted User', email = NULL
+       WHERE id = $1`,
+      [uid]
+    );
+    await safeExec(
+      'creator_profiles',
+      `UPDATE public.creator_profiles
+       SET account_status = 'deleted', is_banned = TRUE, can_upload = FALSE,
+           session_revoked_at = NOW(), deleted_at = NOW(),
+           display_name = 'Deleted User', email = NULL
+       WHERE id = $1`,
+      [uid]
+    );
+    return out;
+  });
+
+  return { summary, collectedR2Keys };
+}
+
+/**
+ * POST /api/v1/account-deletion-request — Public verified fallback deletion request intake.
+ * Logs into ops_jobs / ops_moderation_queue so web deletion requests are durably tracked.
+ */
+export async function handleAccountDeletionRequest(request, env) {
+  if (request.method !== 'POST') {
+    return v1Json(request, { ok: false, error: 'Method not allowed' }, 405);
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return v1Json(request, { ok: false, error: 'Invalid JSON request body' }, 400);
+  }
+
+  const email = String(body?.email || '').trim().toLowerCase();
+  const reason = String(body?.reason || '').trim().slice(0, 600);
+  const displayName = String(body?.name || '').trim().slice(0, 120);
+
+  if (!EMAIL_RE.test(email) || email.length > 160) {
+    return v1Json(request, { ok: false, error: 'Please enter a valid registered email address.' }, 400);
+  }
+
+  const requestId = crypto.randomUUID();
+  const nowIso = new Date().toISOString();
+
+  let persisted = false;
+  if (env?.DATABASE_PRIMARY === 'aeon') {
+    try {
+      const { enqueueOpsJob } = await import('./opsPolicy.js');
+      await enqueueOpsJob(env, {
+        jobType: 'account_deletion_request',
+        payload: {
+          request_id: requestId,
+          email,
+          display_name: displayName || null,
+          reason: reason || null,
+          requested_at: nowIso,
+          source: 'public_web_form',
+        },
+        priority: 85,
+        idempotencyKey: `acct_del_req:${email}:${nowIso.slice(0, 10)}`,
+        createdBy: 'public_web_form',
+      });
+      persisted = true;
+    } catch {
+      persisted = false;
+    }
+
+    try {
+      await withAeonClient(env, async (client) => {
+        await client.query(
+          `INSERT INTO public.ops_moderation_queue
+             (target_type, target_id, target_title, source, reason, details, priority, status, metadata)
+           VALUES ('user', $1, $2, 'user_report', 'account_deletion_request', $3, 85, 'pending', $4::jsonb)
+           ON CONFLICT (target_type, target_id) WHERE status IN ('pending', 'claimed', 'escalated')
+           DO UPDATE SET updated_at = NOW(), details = EXCLUDED.details`,
+          [
+            email,
+            displayName || email,
+            reason || 'User requested permanent account deletion via web portal.',
+            JSON.stringify({ request_id: requestId, email, requested_at: nowIso }),
+          ]
+        );
+      });
+      persisted = true;
+    } catch {
+      // Queue insert is best-effort if ops_jobs already succeeded
+    }
+  } else {
+    try {
+      const res = await supabaseServiceFetch(env, 'content_reports', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          reason: 'other',
+          details: `[ACCOUNT_DELETION_REQUEST:${requestId}] email=${email} name=${displayName || '-'} note=${reason || '-'}`,
+          status: 'open',
+        }),
+      });
+      persisted = res.ok;
+    } catch {
+      persisted = false;
+    }
+  }
+
+  return v1Json(
+    request,
+    {
+      ok: true,
+      data: {
+        request_id: requestId,
+        email,
+        status: persisted ? 'queued' : 'received',
+        estimated_completion: 'Within 7 business days (typically 24-48 hours)',
+      },
+      next_cursor: null,
+      error: null,
+    },
+    202
+  );
+}
 
 const AUDIO_QUALITY_VALUES = new Set(['auto', 'low', 'high']);
 const AYAH_KEY_RE = /^\d{1,3}:\d{1,3}$/;
@@ -182,50 +497,19 @@ export async function handleLibraryV1Route(request, env, pathname, url) {
     if (!auth.ok) return auth.response;
 
     let cascadeSummary = null;
+    const uid = auth.user.id;
+    const nowIso = new Date().toISOString();
+
     if (env.DATABASE_PRIMARY === 'aeon') {
-      const { withAeonClient } = await import('./aeonRest.js');
       const { enqueueOpsJob, writeOpsAuditLog } = await import('./opsPolicy.js');
-      const uid = auth.user.id;
-      const nowIso = new Date().toISOString();
       try {
-        cascadeSummary = await withAeonClient(env, async (client) => {
-          const summary = { engine: 'aeon', deleted_at: nowIso };
-          const safeExec = async (label, sql, params) => {
-            try {
-              const r = await client.query(sql, params);
-              summary[label] = r.rowCount ?? 0;
-            } catch {
-              summary[label] = 0;
-            }
-          };
-          await safeExec('playback_state', 'DELETE FROM public.user_playback_state WHERE user_id = $1', [uid]);
-          await safeExec('saved_tracks', 'DELETE FROM public.user_saved_tracks WHERE user_id = $1', [uid]);
-          await safeExec('notifications', 'DELETE FROM public.user_notifications WHERE user_id = $1', [uid]);
-          await safeExec('push_devices', 'DELETE FROM public.user_push_devices WHERE user_id = $1', [uid]);
-          await safeExec(
-            'user_profiles',
-            `UPDATE public.user_profiles
-             SET account_status = 'deleted', is_banned = TRUE, can_upload = FALSE,
-                 session_revoked_at = NOW(), deleted_at = NOW(),
-                 display_name = 'Deleted User', email = NULL
-             WHERE id = $1`,
-            [uid]
-          );
-          await safeExec(
-            'creator_profiles',
-            `UPDATE public.creator_profiles
-             SET account_status = 'deleted', is_banned = TRUE, can_upload = FALSE,
-                 session_revoked_at = NOW(), deleted_at = NOW(),
-                 display_name = 'Deleted User', email = NULL
-             WHERE id = $1`,
-            [uid]
-          );
-          return summary;
-        });
+        const { summary, collectedR2Keys } = await purgeUserAeonRows(env, uid);
+        const r2Summary = await collectAndDeleteUserR2Objects(env, uid, collectedR2Keys);
+        cascadeSummary = { ...summary, r2: r2Summary };
 
         await enqueueOpsJob(env, {
           jobType: 'account_asset_purge',
-          payload: { user_id: uid, requested_at: nowIso },
+          payload: { user_id: uid, requested_at: nowIso, extra_r2_keys: collectedR2Keys.slice(0, 100) },
           priority: 90,
           idempotencyKey: `account_purge:${uid}`,
           createdBy: uid,
@@ -241,20 +525,75 @@ export async function handleLibraryV1Route(request, env, pathname, url) {
           beforeState: { account_status: auth.profile?.account_status || 'active' },
           afterState: { account_status: 'deleted', deleted_at: nowIso },
           reason: 'User initiated permanent account deletion via /api/v1/account',
-        });
+        }).catch(() => {});
       } catch {
         return v1Json(request, { ok: false, error: 'Unable to execute Aeon account deletion cascade' }, 502);
       }
     } else {
       try {
+        const encUid = encodeURIComponent(uid);
+        const extraR2Keys = [];
+
+        // Gather user-owned R2 keys from Supabase tracks/books before deleting
+        for (const q of [
+          `tracks?or=(uploaded_by.eq.${encUid},uploader_user_id.eq.${encUid})&select=id,r2_hot_key,cover_url,video_poster_url`,
+          `books?or=(uploaded_by.eq.${encUid},uploader_user_id.eq.${encUid})&select=id,pdf_url,cover_url`,
+        ]) {
+          const r = await supabaseServiceFetch(env, q).catch(() => null);
+          if (r && r.ok) {
+            const rows = await r.json().catch(() => []);
+            for (const row of Array.isArray(rows) ? rows : []) {
+              for (const val of [row.r2_hot_key, row.pdf_url, row.cover_url, row.video_poster_url]) {
+                const k = extractOwnedR2KeyFromUrl(val, uid);
+                if (k) extraR2Keys.push(k);
+              }
+            }
+          }
+        }
+
+        const r2Summary = await collectAndDeleteUserR2Objects(env, uid, extraR2Keys);
+
+        // Best-effort purge of extended user tables (vault, notifications, blocks, uploads)
+        const delPaths = [
+          `user_vault_collection_items?user_id=eq.${encUid}`,
+          `user_vault_items?user_id=eq.${encUid}`,
+          `user_vault_collections?user_id=eq.${encUid}`,
+          `user_notification_prefs?user_id=eq.${encUid}`,
+          `user_notifications?user_id=eq.${encUid}`,
+          `user_push_devices?user_id=eq.${encUid}`,
+          `user_push_tokens?user_id=eq.${encUid}`,
+          `user_playback_state?user_id=eq.${encUid}`,
+          `playback_sessions?user_id=eq.${encUid}`,
+          `user_saved_tracks?user_id=eq.${encUid}`,
+          `user_collection_items?user_id=eq.${encUid}`,
+          `user_blocks?or=(blocker_user_id.eq.${encUid},blocked_creator_id.eq.${encUid})`,
+          `creator_blocked_users?or=(creator_id.eq.${encUid},blocked_user_id.eq.${encUid})`,
+          `creator_follows?user_id=eq.${encUid}`,
+          `profile_follows?follower_id=eq.${encUid}`,
+          `track_likes?user_id=eq.${encUid}`,
+          `track_saves?user_id=eq.${encUid}`,
+          `track_comments?user_id=eq.${encUid}`,
+          `track_lyrics?created_by=eq.${encUid}`,
+          `content_reports?reporter_user_id=eq.${encUid}`,
+          `tracks?or=(uploaded_by.eq.${encUid},uploader_user_id.eq.${encUid})`,
+          `books?or=(uploaded_by.eq.${encUid},uploader_user_id.eq.${encUid})`,
+        ];
+        await Promise.allSettled(
+          delPaths.map((p) =>
+            supabaseServiceFetch(env, p, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+          )
+        );
+
         const rpcRes = await supabaseServiceFetch(env, 'rpc/delete_user_account_cascade', {
           method: 'POST',
-          body: JSON.stringify({ target_user_id: auth.user.id }),
+          body: JSON.stringify({ target_user_id: uid }),
         });
         if (!rpcRes.ok) {
-          return v1Json(request, { ok: false, error: 'Account data deletion failed' }, 500);
+          cascadeSummary = { engine: 'supabase_rest_fallback', r2: r2Summary, deleted_at: nowIso };
+        } else {
+          const rpcData = await rpcRes.json().catch(() => ({}));
+          cascadeSummary = { ...(rpcData && typeof rpcData === 'object' ? rpcData : { rpc: rpcData }), r2: r2Summary };
         }
-        cascadeSummary = await rpcRes.json();
       } catch {
         return v1Json(request, { ok: false, error: 'Unable to execute account deletion cascade' }, 502);
       }

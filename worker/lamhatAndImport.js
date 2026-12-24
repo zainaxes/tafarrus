@@ -784,15 +784,55 @@ export async function handleLamhatFeedApi(request, env, ctx) {
     .filter((id) => UUID_RE.test(id))
     .slice(-100);
 
-  // 0. Primary Ranked Zero-AI PostgreSQL RPC Path (YugabyteDB Aeon)
-  if (hasAeonBinding(env)) {
-    let authUserUuid = null;
-    if (extractBearerToken(request)) {
-      const auth = await requireAuth(request, env).catch(() => null);
-      if (auth?.ok && auth.user?.id && UUID_RE.test(auth.user.id)) {
-        authUserUuid = auth.user.id;
+  // Resolve authenticated user once so both Aeon RPC and fallback paths exclude blocked creators
+  let authUserUuid = null;
+  let blockedCreatorIds = new Set();
+  if (extractBearerToken(request)) {
+    const auth = await requireAuth(request, env).catch(() => null);
+    if (auth?.ok && auth.user?.id && UUID_RE.test(auth.user.id)) {
+      authUserUuid = auth.user.id;
+      if (hasAeonBinding(env)) {
+        try {
+          const bRows = await withAeonClient(
+            env,
+            async (client) => {
+              const r = await client.query(
+                'SELECT blocked_creator_id FROM public.user_blocks WHERE blocker_user_id = $1 LIMIT 500',
+                [authUserUuid]
+              );
+              return r.rows || [];
+            },
+            { statementTimeoutMs: 4000 }
+          );
+          for (const row of bRows) {
+            if (row?.blocked_creator_id) {
+              blockedCreatorIds.add(String(row.blocked_creator_id).trim().toLowerCase());
+            }
+          }
+        } catch {
+          // user_blocks table may not exist on older snapshots
+        }
+      } else {
+        const bRes = await sbFetch(
+          env,
+          `user_blocks?blocker_user_id=eq.${encodeURIComponent(authUserUuid)}&select=blocked_creator_id&limit=500`
+        ).catch(() => ({ ok: false, data: [] }));
+        for (const row of Array.isArray(bRes?.data) ? bRes.data : []) {
+          if (row?.blocked_creator_id) {
+            blockedCreatorIds.add(String(row.blocked_creator_id).trim().toLowerCase());
+          }
+        }
       }
     }
+  }
+  const isClipBlocked = (c) => {
+    if (!c || blockedCreatorIds.size === 0) return false;
+    const keys = [c.reciter_id, c.reciter_slug, c.uploader_user_id, c.creator_id];
+    return keys.some((k) => k && blockedCreatorIds.has(String(k).trim().toLowerCase()));
+  };
+
+  // 0. Primary Ranked Zero-AI PostgreSQL RPC Path (YugabyteDB Aeon)
+  if (hasAeonBinding(env)) {
     try {
       const rankedRows = await withAeonClient(
         env,
@@ -817,7 +857,7 @@ export async function handleLamhatFeedApi(request, env, ctx) {
       );
 
       if (tab === 'following' || rankedRows.length > 0) {
-        let mapped = rankedRows.map((row) => mapRankedRpcRowToClip(row));
+        let mapped = rankedRows.map((row) => mapRankedRpcRowToClip(row)).filter((c) => !isClipBlocked(c));
         // Support guest/local followed scholars when auth-scoped RPC returns empty.
         if (tab === 'following' && mapped.length === 0 && followedCreatorUuids.length > 0) {
           const inList = followedCreatorUuids.join(',');
@@ -829,7 +869,8 @@ export async function handleLamhatFeedApi(request, env, ctx) {
           mapped = fRows
             .filter((t) => t && t.id && !excludeIds.has(t.id) && (t.audio_320k_url || t.audio_64k_url || t.video_url))
             .slice(0, limit)
-            .map((t, idx) => ({ ...trackRowToLamhatClip(t, idx), is_following: true }));
+            .map((t, idx) => ({ ...trackRowToLamhatClip(t, idx), is_following: true }))
+            .filter((c) => !isClipBlocked(c));
         }
         if (seedTrackId) {
           const sIdx = mapped.findIndex((c) => c.track_id === seedTrackId);
@@ -1211,6 +1252,10 @@ export async function handleLamhatFeedApi(request, env, ctx) {
     else await logTask;
   }
 
+  const visibleClips = blockedCreatorIds.size > 0
+    ? ordered.filter((c) => !isClipBlocked(c))
+    : ordered;
+
   return p2Json({
     ok: true,
     cursor,
@@ -1219,9 +1264,9 @@ export async function handleLamhatFeedApi(request, env, ctx) {
     next_cursor_rk: nextCursorRk,
     session_seed: sessionSeed,
     has_more: true,
-    count: ordered.length,
-    clips: ordered,
-    items: ordered,
+    count: visibleClips.length,
+    clips: visibleClips,
+    items: visibleClips,
   });
 }
 

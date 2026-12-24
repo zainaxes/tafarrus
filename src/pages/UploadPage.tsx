@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { creatorSupabase } from '../services/creatorService';
+import { UGC_TERMS_VERSION, creatorSupabase } from '../services/creatorService';
 import { invalidateCatalogCache } from '../services/catalogService';
 import { useOptionalLawaih } from '../context/LawaihContext';
 import { signInWithGooglePlatform } from '../platform/authAdapter';
@@ -117,6 +117,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
   const [rejectedBookHint, setRejectedBookHint] = useState(false);
   const [progress, setProgress] = useState<number>(0);
   const [uploading, setUploading] = useState(false);
+  const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [committedTrack, setCommittedTrack] = useState<{
     id: string;
@@ -221,6 +222,10 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
 
   const runUpload = async () => {
     if (!session || !file) return;
+    if (!rightsConfirmed) {
+      setErrorMsg('You must confirm publishing rights and accept the Terms of Use before uploading.');
+      return;
+    }
     setErrorMsg(null);
     setRejectedBookHint(false);
     setUploading(true);
@@ -251,6 +256,8 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
           size_bytes: file.size,
           filename: file.name,
           sha256,
+          rightsConfirmed: true,
+          termsVersion: UGC_TERMS_VERSION,
         }),
       });
       const initJson = await initRes.json().catch(() => null);
@@ -312,6 +319,8 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
           duration_sec: durationSec,
           media_type,
           sha256,
+          rightsConfirmed: true,
+          termsVersion: UGC_TERMS_VERSION,
         }),
       });
       const commitJson = await commitRes.json().catch(() => null);
@@ -704,6 +713,64 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
               </div>
             ) : null}
 
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 10,
+                fontSize: 13,
+                lineHeight: 1.5,
+                color: LAWAIH_TOKENS.textSecondary,
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="checkbox"
+                data-testid="upload-terms-checkbox"
+                checked={rightsConfirmed}
+                onChange={(e) => {
+                  setRightsConfirmed(e.target.checked);
+                  if (e.target.checked && errorMsg?.includes('Terms of Use')) {
+                    setErrorMsg(null);
+                  }
+                }}
+                style={{
+                  marginTop: 3,
+                  width: 16,
+                  height: 16,
+                  accentColor: LAWAIH_TOKENS.accentPrimary,
+                  flexShrink: 0,
+                  cursor: 'pointer',
+                }}
+              />
+              <span>
+                I confirm that I own or have permission to upload this content, it contains{' '}
+                <strong style={{ color: LAWAIH_TOKENS.textPrimary }}>no musical instruments or unlawful material</strong>, and I agree to the Taffarus{' '}
+                <a
+                  href="/terms"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/terms');
+                  }}
+                  style={{ color: LAWAIH_TOKENS.accentPrimary, textDecoration: 'underline' }}
+                >
+                  Terms of Use
+                </a>{' '}
+                and{' '}
+                <a
+                  href="/dmca"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/dmca');
+                  }}
+                  style={{ color: LAWAIH_TOKENS.accentPrimary, textDecoration: 'underline' }}
+                >
+                  Copyright/DMCA Policy
+                </a>
+                .
+              </span>
+            </label>
+
             <div style={{ fontSize: 12, color: LAWAIH_TOKENS.textSecondary }}>
               Submissions enter automated &amp; editorial moderation review before appearing publicly.
             </div>
@@ -711,7 +778,7 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
             <button
               type="submit"
               data-testid="upload-submit-button"
-              disabled={!file || !title.trim() || uploading}
+              disabled={!file || !title.trim() || !rightsConfirmed || uploading}
               style={{
                 height: 44,
                 borderRadius: 9999,
@@ -720,8 +787,8 @@ export const UploadPage: React.FC<UploadPageProps> = ({ onNavigate }) => {
                 color: LAWAIH_TOKENS.accentOnPrimary,
                 fontSize: 14,
                 fontWeight: 600,
-                cursor: !file || !title.trim() || uploading ? 'not-allowed' : 'pointer',
-                opacity: !file || !title.trim() || uploading ? 0.5 : 1,
+                cursor: !file || !title.trim() || !rightsConfirmed || uploading ? 'not-allowed' : 'pointer',
+                opacity: !file || !title.trim() || !rightsConfirmed || uploading ? 0.5 : 1,
               }}
             >
               {uploading ? 'Uploading…' : 'Submit for review'}

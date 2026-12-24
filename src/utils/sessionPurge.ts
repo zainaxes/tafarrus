@@ -51,6 +51,7 @@ export const USER_SCOPED_IDB_DATABASES: readonly string[] = [
   'tafarrus_offline_books',
   'tafarrus_offline_queue',
   'taffarus_user_data',
+  'taffarus_vault_v1',
 ];
 
 const SHARED_READONLY_IDB_DATABASES = new Set<string>([

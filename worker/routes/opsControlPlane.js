@@ -11,7 +11,7 @@
  */
 
 import { UUID_RE, buildAuthHeaders, getSupabaseConfig, v1Json } from '../authMiddleware.js';
-import { withAeonClient } from '../aeonRest.js';
+import { withAeonClient } from '../aeonClient.js';
 import {
   checkIdempotencyKey,
   decodeKeysetCursor,
@@ -212,11 +212,14 @@ export async function drainOpsJobs(env, maxJobs = 20) {
         }
       } else if (job.job_type === 'account_asset_purge') {
         await executeRevokeUserSessions(env, payload.user_id);
-        if (env?.LAWAIH_R2?.list && payload.user_id) {
-          const listed = await env.LAWAIH_R2.list({ prefix: `uploads/${payload.user_id}/`, limit: 500 });
-          for (const obj of listed?.objects || []) {
-            await env.LAWAIH_R2.delete(obj.key).catch(() => {});
-          }
+        if (payload.user_id && UUID_RE.test(String(payload.user_id))) {
+          const { collectAndDeleteUserR2Objects, purgeUserAeonRows } = await import('../libraryRoutes.js');
+          await collectAndDeleteUserR2Objects(
+            env,
+            String(payload.user_id),
+            Array.isArray(payload.extra_r2_keys) ? payload.extra_r2_keys : []
+          ).catch(() => {});
+          await purgeUserAeonRows(env, String(payload.user_id)).catch(() => {});
         }
       } else if (job.job_type === 'refresh_counters') {
         await withAeonClient(env, async (client) => {

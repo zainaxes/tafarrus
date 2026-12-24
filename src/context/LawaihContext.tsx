@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { blockedCreatorsStore } from '../features/moderation/BlockedCreatorsStore';
 import * as Linking from 'expo-linking';
 import {
   Book,
@@ -499,10 +500,15 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
       seenHomeTrackIdsRef.current = [];
     });
 
-    const onSessionUser = async (uid: string | null) => {
+    const onSessionUser = async (uid: string | null, accessToken?: string | null) => {
       const prevUid = signedInUserIdRef.current;
       signedInUserIdRef.current = uid;
       await handleAuthSessionTransition(uid);
+      if (uid) {
+        void blockedCreatorsStore.syncWithSession(accessToken ?? null);
+      } else {
+        blockedCreatorsStore.setAccessToken(null);
+      }
       if (uid && uid !== prevUid) {
         await replayPendingAuthIntent();
       }
@@ -511,12 +517,12 @@ export const LawaihProvider: React.FC<{ children: React.ReactNode }> = ({
     creatorSupabase.auth
       .getSession()
       .then(({ data }) => {
-        void onSessionUser(data.session?.user?.id ?? null);
+        void onSessionUser(data.session?.user?.id ?? null, data.session?.access_token ?? null);
       })
       .catch(() => {});
 
     const { data: authSub } = creatorSupabase.auth.onAuthStateChange((_event, nextSession) => {
-      void onSessionUser(nextSession?.user?.id ?? null);
+      void onSessionUser(nextSession?.user?.id ?? null, nextSession?.access_token ?? null);
     });
 
     return () => {

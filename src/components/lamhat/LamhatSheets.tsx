@@ -22,6 +22,10 @@ import {
   buildSocialLinksFallback,
   saveTranslationLangPref,
 } from './lamhatHelpers';
+import {
+  resolveCreatorIdentity,
+  useBlockedCreators,
+} from '../../features/moderation/BlockedCreatorsStore';
 
 // Clips overlays always stay matte dark regardless of the global app theme.
 const CLIPS_SHEET_COLORS = {
@@ -41,6 +45,110 @@ const CLIPS_SHEET_COLORS = {
   shadowMd: '0 8px 24px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.34)',
   shadowLg: '0 18px 44px rgba(0, 0, 0, 0.68), 0 4px 12px rgba(0, 0, 0, 0.45)',
 } as const;
+
+const LamhatBlockMenuItem: React.FC<{
+  clip: LamhatClip;
+  onDone: () => void;
+  showToast: (msg: string) => void;
+}> = ({ clip, onDone, showToast }) => {
+  const [confirming, setConfirming] = React.useState(false);
+  const { isCreatorBlocked, blockCreator, unblockCreator } = useBlockedCreators();
+  const creator = resolveCreatorIdentity(clip);
+  if (!creator) return null;
+  const blocked = isCreatorBlocked(creator.id, creator.aliases);
+
+  if (confirming && !blocked) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          padding: '10px 14px',
+          borderRadius: 10,
+          backgroundColor: 'rgba(248, 113, 113, 0.14)',
+        }}
+      >
+        <span style={{ color: CLIPS_SHEET_COLORS.danger, fontSize: 13, fontWeight: 600 }}>
+          Block {creator.displayName}?
+        </span>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            type="button"
+            onClick={() => setConfirming(false)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: CLIPS_SHEET_COLORS.muted,
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            data-testid="clips-confirm-block-btn"
+            onClick={() => {
+              void blockCreator(creator);
+              showToast(`Blocked ${creator.displayName}`);
+              setConfirming(false);
+              onDone();
+            }}
+            style={{
+              background: CLIPS_SHEET_COLORS.danger,
+              border: 'none',
+              borderRadius: 9999,
+              color: '#0A0B0C',
+              fontSize: 12,
+              fontWeight: 700,
+              padding: '4px 10px',
+              cursor: 'pointer',
+            }}
+          >
+            Block
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      data-testid="clips-block-creator-btn"
+      onClick={() => {
+        if (blocked) {
+          void unblockCreator(creator.id);
+          showToast(`Unblocked ${creator.displayName}`);
+          onDone();
+        } else {
+          setConfirming(true);
+        }
+      }}
+      style={{
+        width: '100%',
+        textAlign: 'left',
+        padding: '12px 14px',
+        borderRadius: 10,
+        border: 'none',
+        backgroundColor: 'transparent',
+        color: blocked ? CLIPS_SHEET_COLORS.accent : CLIPS_SHEET_COLORS.danger,
+        fontSize: 15,
+        fontWeight: 500,
+        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+      }}
+    >
+      <span>{blocked ? `Unblock ${creator.displayName}` : `Block ${creator.displayName}`}</span>
+    </button>
+  );
+};
 
 export interface LamhatExportStatusPillProps {
   activeExportJob: ExportJob | null;
@@ -854,6 +962,11 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
             onClick={(e) => e.stopPropagation()}
             style={popoverStyle}
           >
+            <LamhatBlockMenuItem
+              clip={moreMenuClip}
+              onDone={() => setMoreMenuClip(null)}
+              showToast={showToast}
+            />
             {[
               {
                 key: 'report',

@@ -18,7 +18,7 @@ import {
   getSupabaseConfig,
   v1Json,
 } from './authMiddleware.js';
-import { withAeonClient } from './aeonRest.js';
+import { withAeonClient } from './aeonClient.js';
 import { getClientIp } from './rateLimit.js';
 
 export const ROLE_CAPABILITIES = Object.freeze({

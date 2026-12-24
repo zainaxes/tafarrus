@@ -16,6 +16,10 @@ import { useLawaih } from '../context/LawaihContext';
 import { submitContentReport } from '../services/catalogService';
 import { submitStructuredReport } from '../services/exploreAndPlaylistService';
 import { LAWAIH_TOKENS } from '../theme/tokens';
+import {
+  resolveCreatorIdentity,
+  useBlockedCreators,
+} from '../features/moderation/BlockedCreatorsStore';
 
 const REASONS = [
   'Contains musical instruments',
@@ -32,6 +36,13 @@ export const ReportModal: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [alsoBlockCreator, setAlsoBlockCreator] = useState(false);
+  const [blockedFromModal, setBlockedFromModal] = useState(false);
+  const { isCreatorBlocked, blockCreator } = useBlockedCreators();
+  const creatorTarget = resolveCreatorIdentity(reportModalTrack);
+  const creatorAlreadyBlocked = creatorTarget
+    ? isCreatorBlocked(creatorTarget.id, creatorTarget.aliases)
+    : false;
 
   useEffect(() => {
     if (!reportModalOpen || Platform.OS !== 'web') return;
@@ -75,6 +86,10 @@ export const ReportModal: React.FC = () => {
           reporterEmail: email.trim(),
         }),
       ]);
+      if (alsoBlockCreator && creatorTarget && !creatorAlreadyBlocked) {
+        await blockCreator({ ...creatorTarget, reason });
+        setBlockedFromModal(true);
+      }
       setSubmitted(true);
       setDetails('');
     } catch (e: any) {
@@ -87,6 +102,8 @@ export const ReportModal: React.FC = () => {
   const handleClose = () => {
     setSubmitted(false);
     setErrorMsg(null);
+    setAlsoBlockCreator(false);
+    setBlockedFromModal(false);
     closeReportModal();
   };
 
@@ -128,6 +145,26 @@ export const ReportModal: React.FC = () => {
               <Text style={styles.successText}>
                 A community member will contact you soon.
               </Text>
+              {creatorTarget && !creatorAlreadyBlocked && !blockedFromModal ? (
+                <TouchableOpacity
+                  style={[
+                    styles.doneBtn,
+                    { backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 1, borderColor: ENCORE.stateDanger },
+                  ]}
+                  onPress={async () => {
+                    await blockCreator({ ...creatorTarget, reason });
+                    setBlockedFromModal(true);
+                  }}
+                >
+                  <Text style={[styles.doneBtnText, { color: ENCORE.stateDanger }]}>
+                    Block {creatorTarget.displayName}
+                  </Text>
+                </TouchableOpacity>
+              ) : blockedFromModal && creatorTarget ? (
+                <Text style={{ color: ENCORE.stateSuccess, fontSize: 13, fontWeight: '600' }}>
+                  {creatorTarget.displayName} is now blocked from your feeds.
+                </Text>
+              ) : null}
               <TouchableOpacity style={styles.doneBtn} onPress={handleClose}>
                 <Text style={styles.doneBtnText}>Close</Text>
               </TouchableOpacity>
@@ -176,6 +213,24 @@ export const ReportModal: React.FC = () => {
                 value={email}
                 onChangeText={setEmail}
               />
+
+              {creatorTarget && !creatorAlreadyBlocked ? (
+                <TouchableOpacity
+                  style={styles.reasonRow}
+                  onPress={() => setAlsoBlockCreator((v) => !v)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: alsoBlockCreator }}
+                >
+                  <Ionicons
+                    name={alsoBlockCreator ? 'checkbox' : 'square-outline'}
+                    size={18}
+                    color={alsoBlockCreator ? ENCORE.stateDanger : ENCORE.textSubdued}
+                  />
+                  <Text style={styles.reasonText}>
+                    Also block {creatorTarget.displayName}
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
 
               {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
 

@@ -494,6 +494,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
         reciterId: uploadTab === 'audio' && attributionMode === 'scholar' ? selectedReciterId : undefined,
         authorId: uploadTab === 'book' && attributionMode === 'scholar' ? selectedAuthorId : undefined,
         rightsConfirmed: true,
+        termsVersion: '2026-12-v1',
         coverUrl: coverUrl || undefined,
         videoPosterUrl: isVideoFile && coverUrl ? coverUrl : undefined,
         collection: collection.trim() || undefined,
@@ -2316,7 +2317,26 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{ marginTop: 3, width: 16, height: 16, accentColor: studioPalette.accent }}
                 />
                 <span>
-                  I hold rights to publish this work, and it contains <strong style={{ color: studioPalette.textPrimary }}>no musical instruments</strong>.
+                  I confirm that I own or have permission to upload this content, it contains{' '}
+                  <strong style={{ color: studioPalette.textPrimary }}>no musical instruments or unlawful material</strong>, and I agree to the Taffarus{' '}
+                  <a
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: studioPalette.accent, textDecoration: 'underline' }}
+                  >
+                    Terms of Use
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="/dmca"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: studioPalette.accent, textDecoration: 'underline' }}
+                  >
+                    Copyright/DMCA Policy
+                  </a>
+                  .
                 </span>
               </label>
 

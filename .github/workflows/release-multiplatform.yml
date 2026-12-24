@@ -152,8 +152,10 @@ jobs:
 
       - name: Install dependencies & build web dist
         env:
-          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
           EXPO_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.EXPO_PUBLIC_TURNSTILE_SITE_KEY }}
           EXPO_PUBLIC_SITE_ORIGIN: https://taffarus.com
           EXPO_PUBLIC_MEDIA_ORIGIN: https://taffarusmain.taffarus.com
@@ -161,6 +163,8 @@ jobs:
           VITE_R2_PUBLIC_BASE_URL: https://tadabburstorage.taffarus.com
           VITE_QURAN_R2_BASE_URL: https://tadabburstorage.taffarus.com
           VITE_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_ENABLE_TAFFARUS_PLUS: "false"
+          VITE_ENABLE_COURSES: "false"
         run: |
           bun install --frozen-lockfile
           npm run build
@@ -268,8 +272,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
           EXPO_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.EXPO_PUBLIC_TURNSTILE_SITE_KEY }}
           EXPO_PUBLIC_SITE_ORIGIN: https://taffarus.com
           EXPO_PUBLIC_MEDIA_ORIGIN: https://taffarusmain.taffarus.com
@@ -277,6 +283,8 @@ jobs:
           VITE_R2_PUBLIC_BASE_URL: https://tadabburstorage.taffarus.com
           VITE_QURAN_R2_BASE_URL: https://tadabburstorage.taffarus.com
           VITE_TADABBUR_R2_BASE_URL: https://tadabburstorage.taffarus.com
+          VITE_ENABLE_TAFFARUS_PLUS: "false"
+          VITE_ENABLE_COURSES: "false"
         with:
           tauriScript: npx tauri
           tagName: ${{ needs.prepare.outputs.tag }}

@@ -49,6 +49,7 @@ binding = "AI"
 
 [vars]
 # NOTE: Do NOT hardcode `account_id` in wrangler.toml — supply `CLOUDFLARE_ACCOUNT_ID` via env/CI.
+ENVIRONMENT = "production"
 SITE_ORIGIN = "https://taffarus.com"
 CREATOR_ORIGIN = "https://creator.taffarus.com"
 MEDIA_ORIGIN = "https://taffarusmain.taffarus.com"
@@ -57,7 +58,7 @@ WORKER_ORIGIN = "https://taffarus.info-zainaxes.workers.dev"
 ENABLE_TYPO_DOMAIN_REDIRECT = "1"
 DATABASE_PRIMARY = "aeon"
 MAINTENANCE_MODE = "0"
-TADABBUR_ALLOWED_ORIGINS = "https://taffarus.com,https://www.taffarus.com,https://creator.taffarus.com,https://creators.taffarus.com,https://taffarusmain.taffarus.com,https://tadabburstorage.taffarus.com,https://cdn.taffarus.com,https://taffarus.info-zainaxes.workers.dev,http://localhost:3000,http://localhost:8081,capacitor://localhost,ionic://localhost,tauri://localhost"
+TADABBUR_ALLOWED_ORIGINS = "https://taffarus.com,https://www.taffarus.com,https://creator.taffarus.com,https://creators.taffarus.com,https://taffarusmain.taffarus.com,https://tadabburstorage.taffarus.com,https://cdn.taffarus.com,https://taffarus.info-zainaxes.workers.dev,capacitor://localhost,ionic://localhost,tauri://localhost,http://tauri.localhost,https://tauri.localhost,https://localhost"
 R2_PUBLIC_BASE_URL = "https://tadabburstorage.taffarus.com"
 R2_PUBLIC_URL = "https://cdn.taffarus.com"
 
@@ -112,3 +113,84 @@ enabled = false
 # - R2_SECRET_ACCESS_KEY         # Optional direct-to-R2 SigV4 presigned PUT uploads
 # - R2_BUCKET_NAME               # Optional override (defaults to lawaih-updates)
 
+# =============================================================================
+# Staging Environment (`wrangler deploy --env staging`)
+# Strictly isolated from production routes, databases, KV, R2, and crons.
+# Replace placeholder resource IDs/names before provisioning staging resources.
+# =============================================================================
+[env.staging]
+name = "taffarus-worker-staging"
+workers_dev = true
+
+[env.staging.assets]
+directory = "./dist"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[[env.staging.r2_buckets]]
+binding = "LAWAIH_R2"
+bucket_name = "taffarus-updates-staging"
+
+[[env.staging.r2_buckets]]
+binding = "BOOKS_R2"
+bucket_name = "tadabbur-storage-staging"
+
+[[env.staging.r2_buckets]]
+binding = "MAIN_R2"
+bucket_name = "taffarus-staging"
+
+[[env.staging.d1_databases]]
+binding = "TADABBUR_DB"
+database_name = "taffarus-tadabbur-db-staging"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[env.staging.hyperdrive]]
+binding = "AEON_DB"
+id = "00000000000000000000000000000000"
+
+[[env.staging.kv_namespaces]]
+binding = "SEARCH_KV"
+id = "00000000000000000000000000000000"
+
+[[env.staging.vectorize]]
+binding = "MASAIL_VEC"
+index_name = "tadabbur-masail-vec-staging"
+
+[[env.staging.vectorize]]
+binding = "HADITH_VEC"
+index_name = "tadabbur-hadith-vec-staging"
+
+[env.staging.ai]
+binding = "AI"
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+SITE_ORIGIN = "https://taffarus-worker-staging.workers.dev"
+CREATOR_ORIGIN = "https://taffarus-worker-staging.workers.dev"
+MEDIA_ORIGIN = "https://staging-media.taffarus.com"
+ASSETS_ORIGIN = "https://staging-cdn.taffarus.com"
+WORKER_ORIGIN = "https://taffarus-worker-staging.workers.dev"
+ENABLE_TYPO_DOMAIN_REDIRECT = "0"
+DATABASE_PRIMARY = "aeon"
+MAINTENANCE_MODE = "0"
+TADABBUR_ALLOWED_ORIGINS = "https://taffarus-worker-staging.workers.dev,http://localhost:3000,http://localhost:8081,capacitor://localhost,ionic://localhost,tauri://localhost,http://tauri.localhost,https://tauri.localhost,https://localhost"
+R2_PUBLIC_BASE_URL = "https://staging-tadabbur.taffarus.com"
+R2_PUBLIC_URL = "https://staging-cdn.taffarus.com"
+
+[[env.staging.durable_objects.bindings]]
+name = "HALQAH_ROOMS"
+class_name = "HalqahRoomDO"
+
+[[env.staging.durable_objects.bindings]]
+name = "USER_CONNECT_DO"
+class_name = "UserConnectDO"
+
+[env.staging.triggers]
+crons = []
+
+[env.staging.observability.logs]
+enabled = true
+invocation_logs = true
