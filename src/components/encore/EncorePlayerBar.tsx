@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
+  Animated,
+  Easing,
   Platform,
   StyleSheet,
   Text,
@@ -334,6 +337,73 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
       ? Math.round(scrubPreviewRatio * durationMillis)
       : positionMillis;
 
+  // Native mobile mini-player slide-up entrance & play button spring scale
+  const nativeMiniVisible = !isDesktop && Platform.OS !== 'web' && Boolean(track) && !keyboardOpen && !hideMobileMini;
+  const nativeMiniSlideY = useRef(new Animated.Value(28)).current;
+  const nativeMiniOpacity = useRef(new Animated.Value(0)).current;
+  const nativePlayScale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (!nativeMiniVisible) {
+      nativeMiniSlideY.setValue(28);
+      nativeMiniOpacity.setValue(0);
+      return;
+    }
+    let cancelled = false;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((reduce) => {
+        if (cancelled) return;
+        if (reduce) {
+          nativeMiniSlideY.setValue(0);
+          nativeMiniOpacity.setValue(1);
+          return;
+        }
+        nativeMiniSlideY.setValue(28);
+        nativeMiniOpacity.setValue(0);
+        Animated.parallel([
+          Animated.timing(nativeMiniSlideY, {
+            toValue: 0,
+            duration: TAFFARUS_MOTION.duration.surfaceIn,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+          Animated.timing(nativeMiniOpacity, {
+            toValue: 1,
+            duration: TAFFARUS_MOTION.duration.surfaceIn,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: true,
+          }),
+        ]).start();
+      })
+      .catch(() => {
+        if (!cancelled) {
+          nativeMiniSlideY.setValue(0);
+          nativeMiniOpacity.setValue(1);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [nativeMiniVisible, nativeMiniOpacity, nativeMiniSlideY]);
+
+  const handleNativePlayPressIn = () => {
+    Animated.spring(nativePlayScale, {
+      toValue: 0.91,
+      useNativeDriver: true,
+      speed: 40,
+      bounciness: 0,
+    }).start();
+  };
+
+  const handleNativePlayPressOut = () => {
+    Animated.spring(nativePlayScale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 28,
+      bounciness: 6,
+    }).start();
+  };
+
   // Mobile Native / Compact Web Mini-Player (< 768px)
   if (!isDesktop) {
     if (keyboardOpen || hideMobileMini || !track) return null;
@@ -343,6 +413,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
           <div
             role="region"
             aria-label="Mini audio player"
+            className="taffarus-player-mini-enter"
             style={{
               position: 'fixed',
               left: 10,
@@ -442,6 +513,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               type="button"
               onClick={togglePlayPause}
               aria-label={playback.isPlaying ? 'Pause' : 'Play'}
+              className="taffarus-player-play-btn"
               style={{
                 width: 36,
                 height: 36,
@@ -470,6 +542,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 setPlayerMenuCoords({ x: rect.right, y: rect.top });
               }}
               aria-label="More track options"
+              className="taffarus-player-icon-btn"
               style={{
                 width: 30,
                 height: 30,
@@ -493,6 +566,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               onClick={() => void dismissPlayer()}
               aria-label="Close player"
               title="Close player"
+              className="taffarus-player-icon-btn"
               style={{
                 width: 30,
                 height: 30,
@@ -531,51 +605,63 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
 
     // Native mobile mini-player fallback
     return (
-      <TouchableOpacity
-        activeOpacity={0.9}
-        onPress={onOpenFullPlayer}
-        style={nativeStyles.miniBar}
+      <Animated.View
+        style={{
+          opacity: nativeMiniOpacity,
+          transform: [{ translateY: nativeMiniSlideY }],
+        }}
       >
-        <View style={nativeStyles.miniProgressTrack}>
-          <View
-            style={[
-              nativeStyles.miniProgressFill,
-              { width: `${Math.round(progressRatio * 100)}%` },
-            ]}
-          />
-        </View>
-        <SmartArtwork
-          uri={track.cover_url || track.reciter?.avatar_url}
-          title={track.title}
-          subtitle={track.reciter?.name}
-          categoryHint={catSlug}
-          size={40}
-          borderRadius={6}
-        />
-        <View style={nativeStyles.miniMeta}>
-          <Text
-            style={[nativeStyles.miniTitle, isRtlText(track.title) && { textAlign: 'right' }]}
-            numberOfLines={1}
-          >
-            {formatMinimalTitle(track.title, track.reciter?.name, 38)}
-          </Text>
-          <Text style={nativeStyles.miniSub} numberOfLines={1}>
-            {formatMinimalProfileName(track.reciter?.name || 'Taffarus', 24)}
-          </Text>
-        </View>
         <TouchableOpacity
-          onPress={togglePlayPause}
-          style={nativeStyles.miniPlayBtn}
-          accessibilityLabel={playback.isPlaying ? 'Pause' : 'Play'}
-          accessibilityRole="button"
+          activeOpacity={0.92}
+          onPress={onOpenFullPlayer}
+          style={nativeStyles.miniBar}
         >
-          {isBuffering ? (
-            <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
-          ) : (
-            <Ionicons name={playback.isPlaying ? 'pause' : 'play'} size={18} color={LAWAIH_TOKENS.bgVoid} />
-          )}
+          <View style={nativeStyles.miniProgressTrack}>
+            <View
+              style={[
+                nativeStyles.miniProgressFill,
+                { width: `${Math.round(progressRatio * 100)}%` },
+              ]}
+            />
+          </View>
+          <SmartArtwork
+            uri={track.cover_url || track.reciter?.avatar_url}
+            title={track.title}
+            subtitle={track.reciter?.name}
+            categoryHint={catSlug}
+            size={40}
+            borderRadius={6}
+          />
+          <View style={nativeStyles.miniMeta}>
+            <Text
+              style={[nativeStyles.miniTitle, isRtlText(track.title) && { textAlign: 'right' }]}
+              numberOfLines={1}
+            >
+              {formatMinimalTitle(track.title, track.reciter?.name, 38)}
+            </Text>
+            <Text style={nativeStyles.miniSub} numberOfLines={1}>
+              {formatMinimalProfileName(track.reciter?.name || 'Taffarus', 24)}
+            </Text>
+          </View>
+          <Animated.View style={{ transform: [{ scale: nativePlayScale }] }}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={togglePlayPause}
+              onPressIn={handleNativePlayPressIn}
+              onPressOut={handleNativePlayPressOut}
+              style={nativeStyles.miniPlayBtn}
+              accessibilityLabel={playback.isPlaying ? 'Pause' : 'Play'}
+              accessibilityRole="button"
+            >
+              {isBuffering ? (
+                <ActivityIndicator size="small" color={LAWAIH_TOKENS.bgVoid} />
+              ) : (
+                <Ionicons name={playback.isPlaying ? 'pause' : 'play'} size={18} color={LAWAIH_TOKENS.bgVoid} />
+              )}
+            </TouchableOpacity>
+          </Animated.View>
         </TouchableOpacity>
-      </TouchableOpacity>
+      </Animated.View>
     );
   }
 
@@ -660,6 +746,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
         role="menu"
         aria-label="Sleep timer presets"
         data-lawaih-speed-popover="1"
+        className="taffarus-player-popover-enter"
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
         style={portalStyle}
@@ -759,6 +846,11 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
         role="menu"
         aria-label="Select playback speed"
         data-lawaih-speed-popover="1"
+        className={
+          Platform.OS === 'web' && speedAnchorRect
+            ? 'taffarus-player-popover-enter'
+            : 'taffarus-player-popover-centered-enter'
+        }
         onPointerDown={(e) => e.stopPropagation()}
         style={portalStyle}
       >
@@ -812,6 +904,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
     <>
       <footer
         aria-label="Audio Player Bar"
+        className="taffarus-player-bar-enter"
         style={{
           position: 'relative',
           height: 76,
@@ -839,9 +932,20 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
           }}
         >
           {track ? (
-            <>
+            <div
+              key={track.id}
+              className="taffarus-player-track-enter"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                width: '100%',
+                minWidth: 0,
+              }}
+            >
               <button
                 type="button"
+                className="taffarus-player-artwork-btn"
                 onClick={() => onToggleRightPanel('now-playing')}
                 title={rightPanelOpen ? 'Close Now Playing' : 'Open Now Playing'}
                 style={{
@@ -922,7 +1026,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   </button>
                 </div>
               </div>
-            </>
+            </div>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div
@@ -1013,6 +1117,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   onClick={togglePlayPause}
                   disabled={!track}
                   aria-label={playback.isPlaying ? 'Pause' : 'Play'}
+                  className="taffarus-player-play-btn"
                   style={{
                     width: 36,
                     height: 36,
@@ -1149,6 +1254,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   onClick={togglePlayPause}
                   disabled={!track}
                   aria-label={playback.isPlaying ? 'Pause' : 'Play'}
+                  className="taffarus-player-play-btn"
                   style={{
                     width: 36,
                     height: 36,
@@ -1740,6 +1846,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               <div
                 role="menu"
                 aria-label="Global player utilities"
+                className="taffarus-player-popover-enter"
                 style={{
                   position: 'absolute',
                   bottom: 42,

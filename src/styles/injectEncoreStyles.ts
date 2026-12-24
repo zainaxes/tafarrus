@@ -350,12 +350,43 @@ ${renderPaletteVars('light')}
       color: var(--taffarus-text-secondary);
       background: transparent;
       border: none;
-      transition: color 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.2, 0, 0, 1);
+      transition: color 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
     }
     @media (hover: hover) and (pointer: fine) {
-      .taffarus-player-icon-btn:hover:not(:disabled) {
+      .taffarus-player-icon-btn:hover:not(:disabled):not([aria-disabled="true"]) {
         color: var(--taffarus-text-primary);
+        transform: scale(1.08);
       }
+    }
+    .taffarus-player-icon-btn:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: scale(0.92);
+      transition-duration: 80ms;
+    }
+    .taffarus-player-play-btn {
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+      will-change: transform;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .taffarus-player-play-btn:hover:not(:disabled):not([aria-disabled="true"]) {
+        transform: scale(1.06);
+      }
+    }
+    .taffarus-player-play-btn:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: scale(0.93);
+      transition-duration: 80ms;
+    }
+    .taffarus-player-artwork-btn {
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+      will-change: transform;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .taffarus-player-artwork-btn:hover {
+        transform: scale(1.04);
+      }
+    }
+    .taffarus-player-artwork-btn:active {
+      transform: scale(0.96);
+      transition-duration: 80ms;
     }
     .taffarus-chip {
       transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1), color 140ms cubic-bezier(0.2, 0, 0, 1);
@@ -586,6 +617,68 @@ ${renderPaletteVars('light')}
         transform: translate3d(0, 0, 0);
       }
     }
+    @keyframes taffarusPlayerSlideUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    @keyframes taffarusPlayerTrackEnter {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    @keyframes taffarusPlayerPopoverEnter {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    @keyframes taffarusPlayerPopoverCenteredEnter {
+      from {
+        opacity: 0;
+        transform: translate3d(-50%, 8px, 0) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(-50%, 0, 0) scale(1);
+      }
+    }
+    .taffarus-player-bar-enter {
+      animation: taffarusPlayerSlideUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    .taffarus-player-mini-enter {
+      animation: taffarusPlayerSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    .taffarus-player-track-enter {
+      animation: taffarusPlayerTrackEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    .taffarus-player-popover-enter {
+      transform-origin: bottom center;
+      animation: taffarusPlayerPopoverEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    .taffarus-player-popover-centered-enter {
+      transform-origin: bottom center;
+      animation: taffarusPlayerPopoverCenteredEnter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
     .taffarus-screen-enter {
       animation: taffarusScreenEnter 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
       will-change: transform, opacity;
@@ -649,9 +742,25 @@ ${renderPaletteVars('light')}
     }
     @media (prefers-reduced-motion: reduce) {
       .taffarus-screen-enter,
+      .taffarus-player-bar-enter,
+      .taffarus-player-mini-enter,
+      .taffarus-player-track-enter,
+      .taffarus-player-popover-enter,
+      .taffarus-player-popover-centered-enter,
+      .taffarus-player-icon-btn,
+      .taffarus-player-play-btn,
+      .taffarus-player-artwork-btn,
       .taffarus-nav-icon-btn {
         animation: none !important;
         transition: none !important;
+      }
+      .taffarus-player-icon-btn:hover,
+      .taffarus-player-icon-btn:active,
+      .taffarus-player-play-btn:hover,
+      .taffarus-player-play-btn:active,
+      .taffarus-player-artwork-btn:hover,
+      .taffarus-player-artwork-btn:active {
+        transform: none !important;
       }
       .encore-card,
       .encore-row,
