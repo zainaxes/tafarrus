@@ -144,6 +144,43 @@ const ROUTE_META: Record<string, { title: string; desc: string }> = {
   },
 };
 
+interface OpsPreviewState {
+  token: string;
+  cid: string;
+  actor: string;
+  exp: number;
+}
+
+const OPS_PREVIEW_STORAGE_KEY = 'taffarus_ops_preview_token';
+
+function parseOpsPreviewToken(rawToken: string | null): OpsPreviewState | null {
+  if (!rawToken) return null;
+  const parts = rawToken.split('.');
+  if (parts.length !== 2) return null;
+  try {
+    const b64 = parts[0].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+    const parsed = JSON.parse(atob(padded)) as Partial<OpsPreviewState> & {
+      mode?: string;
+    };
+    if (
+      parsed.mode !== 'read_only' ||
+      typeof parsed.cid !== 'string' ||
+      typeof parsed.actor !== 'string' ||
+      typeof parsed.exp !== 'number' ||
+      parsed.exp <= Date.now()
+    ) {
+      return null;
+    }
+    return { token: rawToken, cid: parsed.cid, actor: parsed.actor, exp: parsed.exp };
+  } catch {
+    return null;
+  }
+}
+
+const BLOCKED_PREVIEW_ACTION_RE =
+  /\b(upload|publish|submit|save|update|delete|remove|create|edit|replace|reply|block|unblock|pin|unpin|heart|approve|reject|ban|unban|revoke|change avatar|change banner|crop)\b/i;
+
 export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
   subPath,
   onNavigateAppPath,
@@ -151,6 +188,76 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const normalizedSub =
     !subPath || subPath === '/' ? '/' : subPath.replace(/\/+$/, '');
+
+  const [opsPreview, setOpsPreview] = useState<OpsPreviewState | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const urlToken = new URLSearchParams(window.location.search).get('ops_preview');
+    if (urlToken) {
+      const parsed = parseOpsPreviewToken(urlToken);
+      if (parsed) {
+        try {
+          window.sessionStorage.setItem(OPS_PREVIEW_STORAGE_KEY, urlToken);
+        } catch {
+          // ignore storage quota errors
+        }
+        return parsed;
+      }
+      return null;
+    }
+    try {
+      return parseOpsPreviewToken(window.sessionStorage.getItem(OPS_PREVIEW_STORAGE_KEY));
+    } catch {
+      return null;
+    }
+  });
+  const [opsPreviewNotice, setOpsPreviewNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !opsPreview) return;
+    const remaining = opsPreview.exp - Date.now();
+    if (remaining <= 0) {
+      setOpsPreview(null);
+      try {
+        window.sessionStorage.removeItem(OPS_PREVIEW_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setOpsPreview(null);
+      try {
+        window.sessionStorage.removeItem(OPS_PREVIEW_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+    }, remaining);
+    return () => window.clearTimeout(timer);
+  }, [opsPreview]);
+
+  const showPreviewBlocked = useCallback((reason: string) => {
+    setOpsPreviewNotice(reason);
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => setOpsPreviewNotice((cur) => (cur === reason ? null : cur)), 3200);
+    }
+  }, []);
+
+  const exitOpsPreview = useCallback(() => {
+    setOpsPreview(null);
+    setOpsPreviewNotice(null);
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.removeItem(OPS_PREVIEW_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('ops_preview')) {
+        url.searchParams.delete('ops_preview');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    }
+  }, []);
 
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
@@ -707,6 +814,35 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
   return (
     <div
       ref={scrollRef}
+      onSubmitCapture={(e) => {
+        if (!opsPreview) return;
+        e.preventDefault();
+        e.stopPropagation();
+        showPreviewBlocked('Read-only Ops preview: form submissions are disabled.');
+      }}
+      onChangeCapture={(e) => {
+        if (!opsPreview) return;
+        const target = e.target as HTMLInputElement | null;
+        if (target?.tagName === 'INPUT' && target.type === 'file') {
+          target.value = '';
+          e.preventDefault();
+          e.stopPropagation();
+          showPreviewBlocked('Read-only Ops preview: file uploads are disabled.');
+        }
+      }}
+      onClickCapture={(e) => {
+        if (!opsPreview) return;
+        const target = e.target as HTMLElement | null;
+        if (!target || target.closest('[data-ops-preview-allow="true"]')) return;
+        const btn = target.closest('button, [role="button"]') as HTMLElement | null;
+        if (!btn) return;
+        const label = `${btn.getAttribute('aria-label') || ''} ${btn.textContent || ''}`.trim();
+        if (btn.getAttribute('type') === 'submit' || BLOCKED_PREVIEW_ACTION_RE.test(label)) {
+          e.preventDefault();
+          e.stopPropagation();
+          showPreviewBlocked('Read-only Ops preview: write actions are disabled.');
+        }
+      }}
       style={{
         width: '100%',
         height: '100dvh',
@@ -716,6 +852,49 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
         fontFamily: ENCORE.fontSans,
       }}
     >
+      {opsPreview ? (
+        <div
+          data-ops-preview-allow="true"
+          style={{
+            position: 'sticky',
+            top: 0,
+            zIndex: 9999,
+            backgroundColor: '#e8e8e6',
+            color: '#121212',
+            padding: '10px 16px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            fontSize: 12.5,
+            fontWeight: 600,
+          }}
+        >
+          <span>
+            Read-only Ops Preview · {opsPreview.actor} · Creator {opsPreview.cid} · Expires{' '}
+            {new Date(opsPreview.exp).toLocaleTimeString()}
+            {opsPreviewNotice ? ` — ${opsPreviewNotice}` : ''}
+          </span>
+          <button
+            type="button"
+            data-ops-preview-allow="true"
+            onClick={exitOpsPreview}
+            style={{
+              backgroundColor: '#121212',
+              color: '#e8e8e6',
+              border: 0,
+              borderRadius: 4,
+              padding: '5px 10px',
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            Exit preview
+          </button>
+        </div>
+      ) : null}
       <React.Suspense fallback={suspenseFallback}>{renderContent()}</React.Suspense>
     </div>
   );

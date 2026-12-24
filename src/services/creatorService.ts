@@ -495,7 +495,10 @@ export function extractVideoMetadata(
   });
 }
 
+export const UGC_TERMS_VERSION = '2026-12-v1';
+
 export interface UploadMediaPayload {
+  termsVersion?: string;
   kind: 'audio' | 'video' | 'book';
   file: File;
   title: string;

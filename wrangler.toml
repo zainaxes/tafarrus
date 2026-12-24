@@ -36,6 +36,10 @@ id = "bcdb8aa27d01495cb45592f14ca33bb8"
 binding = "SEARCH_KV"
 id = "d73ab8e68ec8401192a7c00a48764f97"
 
+[[kv_namespaces]]
+binding = "OPS_KV"
+id = "6f8571c2998241a4a0a5b4b7fc0ef999"
+
 [[vectorize]]
 binding = "MASAIL_VEC"
 index_name = "tadabbur-masail-vec"

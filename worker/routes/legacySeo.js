@@ -365,12 +365,25 @@ async function resolveRouteSeo(pathname, env, searchParams = null) {
     };
   }
 
-  if (cleanPath === '/settings') {
+  if (cleanPath === '/settings' || cleanPath === '/settings/notices') {
     return {
       ...defaultMeta,
       status: 200,
-      title: 'Settings · Taffarus',
-      description: 'Manage Taffarus playback preferences, audio quality, account sync, and offline storage.',
+      title: cleanPath === '/settings/notices' ? 'Account Notices · Taffarus' : 'Settings · Taffarus',
+      description:
+        cleanPath === '/settings/notices'
+          ? 'Review moderation records, status notices, and appeal links for your Taffarus account.'
+          : 'Manage Taffarus playback preferences, audio quality, account sync, and offline storage.',
+      noindex: true,
+    };
+  }
+
+  if (cleanPath.startsWith('/appeal/')) {
+    return {
+      ...defaultMeta,
+      status: 200,
+      title: 'Moderation Appeal · Taffarus',
+      description: 'Review and submit an appeal for a Taffarus moderation action.',
       noindex: true,
     };
   }
@@ -696,6 +709,7 @@ const WORKER_KNOWN_NON_SSR_EXACT = new Set([
   '/offline',
   '/search',
   '/settings',
+  '/settings/notices',
   '/import',
   '/halqah',
   '/blend',
@@ -734,6 +748,7 @@ const WORKER_KNOWN_NON_SSR_PREFIXES = [
   '/tadabbur/',
   '/masail/',
   '/books/',
+  '/appeal/',
 ];
 
 const WORKER_NOINDEX_EXACT = new Set([
@@ -742,6 +757,7 @@ const WORKER_NOINDEX_EXACT = new Set([
   '/offline',
   '/search',
   '/settings',
+  '/settings/notices',
   '/import',
   '/halqah',
   '/blend',
@@ -756,6 +772,7 @@ const WORKER_NOINDEX_EXACT = new Set([
 
 const WORKER_NOINDEX_PREFIXES = [
   '/t/',
+  '/appeal/',
   '/halqah/',
   '/blend/',
   '/recap/',

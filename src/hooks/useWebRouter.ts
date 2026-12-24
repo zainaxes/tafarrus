@@ -51,6 +51,8 @@ export type ParsedRoute =
   | { name: 'download' }
   | { name: 'import' }
   | { name: 'settings' }
+  | { name: 'settings_notices' }
+  | { name: 'appeal'; actionId: string }
   | { name: 'creators'; subPath: string }
   | { name: 'tadabbur'; subPath: string; routeBase?: string }
   | { name: 'topics' }
@@ -328,6 +330,11 @@ export function parseAppPath(rawPath: string): ParsedRoute {
   }
   if (normalized === '/offline') return { name: 'offline' };
   if (normalized === '/settings') return { name: 'settings' };
+  if (normalized === '/settings/notices') return { name: 'settings_notices' };
+  if (normalized.startsWith('/appeal/')) {
+    const actionId = decodeURIComponent(normalized.slice('/appeal/'.length)).split('/')[0].trim();
+    if (actionId) return { name: 'appeal', actionId };
+  }
   if (normalized === '/salah' || normalized === '/tools' || normalized === '/tools/salah') {
     return { name: 'tool', tool: 'salah' };
   }

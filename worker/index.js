@@ -102,6 +102,7 @@ import { onRequestGet as handleCheckUpdate, onRequestHead as handleCheckUpdateHe
 import { onRequest as handleSbProxy } from '../functions/api/sb/[[path]].js';
 import { onRequest as handleAdminProxy } from '../functions/api/admin/[[path]].js';
 import { buildTypoRedirectResponse } from '../shared/domains.js';
+import { getSeoRuleResponse } from './middleware/opsEdgeGuard.js';
 export { HalqahRoomDO } from './halqahRoomDO.js';
 export { UserConnectDO } from './userConnectDO.js';
 import {
@@ -380,6 +381,11 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
     if (!pathname.startsWith('/api/') && (request.method === 'GET' || request.method === 'HEAD')) {
       const typoRedirect = buildTypoRedirectResponse(request, env);
       if (typoRedirect) return typoRedirect;
+
+      if (request.method === 'GET' && env?.OPS_KV) {
+        const seoRule = await getSeoRuleResponse(env, url.pathname);
+        if (seoRule instanceof Response) return seoRule;
+      }
     }
 
     // Redirect www.taffarus.com -> taffarus.com and legacy creators.taffarus.com -> creator.taffarus.com
@@ -787,7 +793,7 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
       // Module 2: Internet Archive IAS3 Creator Upload & Derive Sync
       if (pathname === '/api/v1/creator/upload') {
-        return handleCreatorUpload(request, env);
+        return handleCreatorUpload(request, env, ctx);
       }
       const syncDeriveMatch = pathname.match(
         /^\/api\/v1\/creator\/uploads\/([^/]+)\/sync-derive$/

@@ -6,11 +6,14 @@ import { func } from './src/constants';
 import { LawaihProvider } from './src/context/LawaihContext';
 import { AppShell } from './src/components/AppShell';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+import { initOpsEdgeBridge } from './src/lib/opsBridge';
 
 export default function App() {
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
+    // Non-blocking edge control plane bootstrap (state, hotfixes, badges, discovery)
+    initOpsEdgeBridge().catch(() => undefined);
     async function prepare() {
       try {
         await SplashScreen.preventAutoHideAsync();

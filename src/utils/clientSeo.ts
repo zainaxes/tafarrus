@@ -22,6 +22,8 @@ const VALID_CATEGORY_HUBS = new Set([
 const NOINDEX_ROUTE_NAMES = new Set([
   'notfound',
   'settings',
+  'settings_notices',
+  'appeal',
   'import',
   'search',
   'library',
