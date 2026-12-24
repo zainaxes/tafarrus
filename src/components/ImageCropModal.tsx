@@ -242,14 +242,14 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
           width: '100%',
           maxWidth: shape === 'circle' ? 400 : 600,
           backgroundColor: LAWAIH_TOKENS.bgBase,
-          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-          borderRadius: 16,
+          border: 'none',
+          borderRadius: 4,
           padding: 20,
           display: 'flex',
           flexDirection: 'column',
           gap: 16,
           boxSizing: 'border-box',
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          boxShadow: 'none',
           overscrollBehavior: 'contain',
         }}
       >
@@ -264,9 +264,9 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             style={{
               width: 34,
               height: 34,
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
-              backgroundColor: LAWAIH_TOKENS.bgSurface,
+              backgroundColor: 'transparent',
               color: LAWAIH_TOKENS.textPrimary,
               display: 'inline-flex',
               alignItems: 'center',
@@ -285,7 +285,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             justifyContent: 'center',
             alignItems: 'center',
             backgroundColor: '#0B0B0B',
-            borderRadius: 12,
+            borderRadius: 4,
             padding: 16,
             overflow: 'hidden',
           }}
@@ -362,13 +362,13 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             }}
             style={{
               height: 32,
-              padding: '0 12px',
-              borderRadius: 8,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              padding: '0 4px',
+              borderRadius: 0,
+              border: 'none',
               backgroundColor: 'transparent',
               color: LAWAIH_TOKENS.textSecondary,
               fontSize: 12,
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -388,20 +388,20 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
         </div>
 
         {/* Actions */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 16 }}>
           <button
             type="button"
             onClick={onCancel}
             disabled={exporting}
             style={{
               height: 40,
-              padding: '0 16px',
-              borderRadius: 9999,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              padding: '0 4px',
+              borderRadius: 0,
+              border: 'none',
               backgroundColor: 'transparent',
-              color: LAWAIH_TOKENS.textPrimary,
+              color: LAWAIH_TOKENS.textSecondary,
               fontSize: 14,
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: exporting ? 'not-allowed' : 'pointer',
               opacity: exporting ? 0.5 : 1,
             }}
@@ -415,7 +415,7 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             style={{
               height: 40,
               padding: '0 20px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
               color: LAWAIH_TOKENS.accentOnPrimary,

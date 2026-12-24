@@ -292,9 +292,9 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
   const pillSurfaceStyle: React.CSSProperties = {
     backgroundColor: 'var(--paper-surface-elevated)',
     color: 'var(--paper-ink)',
-    border: '1px solid var(--paper-border-secondary)',
-    borderRadius: 999,
-    boxShadow: '0 8px 28px rgba(0, 0, 0, 0.18)',
+    border: 'none',
+    borderRadius: 2,
+    boxShadow: 'none',
   };
 
   return (
@@ -402,8 +402,8 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
           right: 'max(16px, env(safe-area-inset-right))',
           width: 36,
           height: 36,
-          borderRadius: 9999,
-          border: '1px solid var(--paper-border-secondary)',
+          borderRadius: 2,
+          border: 'none',
           backgroundColor: 'var(--paper-surface-elevated)',
           color: 'var(--paper-ink)',
           opacity: 0.55,
@@ -413,7 +413,7 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
           cursor: 'pointer',
           zIndex: 9998,
           transition: 'opacity 140ms ease',
-          boxShadow: '0 4px 14px rgba(0,0,0,0.22)',
+          boxShadow: 'none',
         }}
       >
         <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>×</span>
@@ -553,10 +553,10 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
               style={{
                 width: 'min(300px, calc(100vw - 24px))',
                 backgroundColor: 'var(--paper-surface-elevated)',
-                border: '1px solid var(--paper-border-primary)',
-                borderRadius: 12,
+                border: 'none',
+                borderRadius: 4,
                 padding: 14,
-                boxShadow: '0 14px 36px rgba(0, 0, 0, 0.28)',
+                boxShadow: 'none',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
@@ -612,7 +612,7 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
                         aria-pressed={selected}
                         style={{
                           height: 36,
-                          borderRadius: 8,
+                          borderRadius: 4,
                           border: selected
                             ? '2px solid var(--paper-accent)'
                             : '1px solid var(--paper-border-secondary)',
@@ -631,7 +631,7 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
               </div>
 
               {extraSettingsSlot ? (
-                <div style={{ borderTop: '1px solid var(--paper-highlight)', paddingTop: 10 }}>
+                <div style={{ borderTop: 'none', paddingTop: 10 }}>
                   {extraSettingsSlot}
                 </div>
               ) : null}
@@ -735,7 +735,7 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
               ...hudIconBtnStyle,
               backgroundColor: audioToggle.playing ? 'var(--paper-accent)' : 'transparent',
               color: audioToggle.playing ? 'var(--paper-on-accent)' : 'var(--paper-ink)',
-              border: '1px solid var(--paper-border-secondary)',
+              border: 'none',
               fontSize: 12,
             }}
           >
@@ -778,7 +778,7 @@ export const FullScreenReaderShell: React.FC<FullScreenReaderShellProps> = ({
 const hudIconBtnStyle: React.CSSProperties = {
   width: 32,
   height: 32,
-  borderRadius: 999,
+  borderRadius: 2,
   border: 'none',
   backgroundColor: 'transparent',
   color: 'var(--paper-ink)',
@@ -795,8 +795,8 @@ const hudSmallPillBtn: React.CSSProperties = {
   height: 30,
   minWidth: 38,
   paddingInline: 10,
-  borderRadius: 6,
-  border: '1px solid var(--paper-border-secondary)',
+  borderRadius: 4,
+  border: 'none',
   backgroundColor: 'var(--paper-bg)',
   color: 'var(--paper-ink)',
   fontSize: 12,

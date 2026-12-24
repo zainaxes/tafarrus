@@ -252,7 +252,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
           inset: 0,
           zIndex: Z_INDEX.MODAL_CONTENT,
           backgroundColor: ENCORE.bgOverlay,
-          backdropFilter: 'blur(12px)',
+          backdropFilter: 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -270,12 +270,12 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
             width: '100%',
             maxWidth: 420,
             height: 'min(86vh, 720px)',
-            borderRadius: 16,
+            borderRadius: 4,
             overflow: 'hidden',
             overscrollBehavior: 'contain',
             backgroundColor: ENCORE.bgBase,
-            border: `1px solid ${ENCORE.borderSubtle}`,
-            boxShadow: ENCORE.shadowLg,
+            border: 'none',
+            boxShadow: 'none',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -330,9 +330,9 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                     textTransform: 'uppercase',
                     color: ENCORE.textPrimary,
                     backgroundColor: ENCORE.bgSurface,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    border: 'none',
                     padding: '4px 12px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                   }}
                 >
                   {clip.categoryLabel}
@@ -358,7 +358,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 style={{
                   width: 32,
                   height: 32,
-                  borderRadius: '50%',
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -401,10 +401,10 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
               }}
               style={{
                 position: 'relative',
-                borderRadius: 12,
+                borderRadius: 4,
                 overflow: 'hidden',
                 cursor: 'pointer',
-                boxShadow: ENCORE.shadowMd,
+                boxShadow: 'none',
               }}
             >
               <SmartArtwork
@@ -428,12 +428,12 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   style={{
                     width: 52,
                     height: 52,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     backgroundColor: ENCORE.accentPrimary,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    boxShadow: ENCORE.shadowMd,
+                    boxShadow: 'none',
                   }}
                 >
                   <Ionicons
@@ -519,8 +519,8 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                   fontWeight: 600,
                   color: ENCORE.stateSuccess,
                   backgroundColor: ENCORE.stateSuccessSurface,
-                  border: `1px solid ${ENCORE.stateSuccess}`,
-                  borderRadius: 9999,
+                  border: 'none',
+                  borderRadius: 2,
                   padding: '4px 12px',
                 }}
               >
@@ -535,7 +535,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
               position: 'relative',
               zIndex: 2,
               padding: '12px 16px 16px',
-              borderTop: `1px solid ${ENCORE.borderSubtle}`,
+              borderTop: 'none',
               backgroundColor: ENCORE.bgSurface,
               display: 'flex',
               flexDirection: 'column',
@@ -556,8 +556,8 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 style={{
                   flex: 1,
                   height: 38,
-                  borderRadius: 9999,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: ENCORE.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
@@ -579,7 +579,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 style={{
                   flex: 1,
                   height: 38,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: isLiked
                     ? `1px solid ${ENCORE.borderStrong}`
                     : `1px solid ${ENCORE.borderSubtle}`,
@@ -609,8 +609,8 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 style={{
                   width: 38,
                   height: 38,
-                  borderRadius: '50%',
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: ENCORE.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   display: 'flex',
@@ -629,8 +629,8 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
                 style={{
                   width: 38,
                   height: 38,
-                  borderRadius: '50%',
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: ENCORE.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
                   display: 'flex',
@@ -649,7 +649,7 @@ export const ReflectionClipsModal: React.FC<ReflectionClipsModalProps> = ({
               style={{
                 width: '100%',
                 height: 44,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
@@ -741,7 +741,7 @@ const styles = StyleSheet.create({
   nativeCloseBtn: {
     width: 34,
     height: 34,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     alignItems: 'center',
     justifyContent: 'center',
@@ -776,7 +776,7 @@ const styles = StyleSheet.create({
   nativeSecBtn: {
     flex: 1,
     height: 40,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.bgSurface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -788,7 +788,7 @@ const styles = StyleSheet.create({
   },
   nativePrimaryBtn: {
     height: 46,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: ENCORE.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',

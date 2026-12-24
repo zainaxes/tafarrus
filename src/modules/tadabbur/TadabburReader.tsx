@@ -531,7 +531,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
       {/* Quiet minimal reader header */}
       <View
         style={{
-          borderBottomWidth: 1,
+          borderBottomWidth: 0,
           borderBottomColor: palette.border,
           backgroundColor: palette.elevated,
           paddingHorizontal: 16,
@@ -566,8 +566,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 minWidth: READER_LAYOUT.minTouchTarget,
                 justifyContent: 'center',
                 alignItems: 'center',
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: palette.border,
               }}
             >
@@ -585,8 +585,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 minHeight: READER_LAYOUT.minTouchTarget,
                 justifyContent: 'center',
                 paddingHorizontal: 8,
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: overlay === 'surah_picker' ? palette.accent : palette.border,
                 backgroundColor: overlay === 'surah_picker' ? palette.selection : palette.surface,
               }}
@@ -616,8 +616,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 minHeight: READER_LAYOUT.minTouchTarget,
                 paddingHorizontal: 12,
                 justifyContent: 'center',
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: surfaceTab === 'hadith' ? palette.accent : palette.border,
                 backgroundColor: surfaceTab === 'hadith' ? palette.selection : palette.surface,
               }}
@@ -635,8 +635,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 minHeight: READER_LAYOUT.minTouchTarget,
                 paddingHorizontal: 12,
                 justifyContent: 'center',
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: palette.border,
                 backgroundColor: palette.surface,
               }}
@@ -654,8 +654,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 minHeight: READER_LAYOUT.minTouchTarget,
                 paddingHorizontal: 12,
                 justifyContent: 'center',
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: overlay === 'saved' ? palette.accent : palette.border,
                 backgroundColor: overlay === 'saved' ? palette.selection : palette.surface,
               }}
@@ -671,8 +671,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 minHeight: READER_LAYOUT.minTouchTarget,
                 paddingHorizontal: 12,
                 justifyContent: 'center',
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: overlay === 'offline' ? palette.accent : palette.border,
                 backgroundColor: overlay === 'offline' ? palette.selection : palette.surface,
               }}
@@ -688,8 +688,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 minHeight: READER_LAYOUT.minTouchTarget,
                 paddingHorizontal: 12,
                 justifyContent: 'center',
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: overlay === 'settings' ? palette.accent : palette.border,
                 backgroundColor: overlay === 'settings' ? palette.selection : palette.surface,
               }}
@@ -706,8 +706,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 minHeight: READER_LAYOUT.minTouchTarget,
                 paddingHorizontal: 12,
                 justifyContent: 'center',
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: guideEnabled ? palette.accent : palette.border,
                 backgroundColor: guideEnabled ? palette.selection : palette.surface,
                 opacity: guideEnabled ? 1 : 0.45,
@@ -739,9 +739,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               accessibilityRole="alert"
               style={{
                 padding: 12,
-                borderRadius: 6,
+                borderRadius: 4,
                 backgroundColor: palette.elevated,
-                borderWidth: 1,
+                borderWidth: 0,
                 borderColor: palette.accent,
                 flexDirection: 'row',
                 justifyContent: 'space-between',
@@ -765,9 +765,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
             <View
               style={{
                 backgroundColor: palette.elevated,
-                borderWidth: 1,
+                borderWidth: 0,
                 borderColor: palette.border,
-                borderRadius: 8,
+                borderRadius: 4,
                 padding: 24,
                 alignItems: 'center',
               }}
@@ -780,9 +780,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
             <View
               style={{
                 backgroundColor: palette.dangerBg,
-                borderWidth: 1,
+                borderWidth: 0,
                 borderColor: palette.dangerBorder,
-                borderRadius: 8,
+                borderRadius: 4,
                 padding: 20,
                 gap: 12,
               }}
@@ -800,9 +800,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               <View
                 style={{
                   backgroundColor: palette.elevated,
-                  borderWidth: 1,
+                  borderWidth: 0,
                   borderColor: palette.border,
-                  borderRadius: 8,
+                  borderRadius: 4,
                   padding: 16,
                   gap: 8,
                 }}
@@ -857,9 +857,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 <View
                   style={{
                     backgroundColor: palette.selection,
-                    borderWidth: 1,
+                    borderWidth: 0,
                     borderColor: palette.accent,
-                    borderRadius: 8,
+                    borderRadius: 4,
                     padding: 12,
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -891,9 +891,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                       key={ayah.key}
                       style={{
                         backgroundColor: palette.dangerBg,
-                        borderWidth: 1,
+                        borderWidth: 0,
                         borderColor: palette.dangerBorder,
-                        borderRadius: 8,
+                        borderRadius: 4,
                         padding: 16,
                       }}
                     >
@@ -909,7 +909,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     key={ayah.key}
                     style={{
                       backgroundColor: isSelectedAyah || isThisPlaying ? palette.elevated : 'transparent',
-                      borderBottomWidth: 1,
+                      borderBottomWidth: 0,
                       borderBottomColor: palette.border,
                       paddingVertical: 16,
                       paddingHorizontal: 12,
@@ -927,9 +927,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                           minHeight: 44,
                           paddingHorizontal: 12,
                           justifyContent: 'center',
-                          borderRadius: 6,
+                          borderRadius: 4,
                           backgroundColor: isSelectedAyah ? palette.selection : palette.elevated,
-                          borderWidth: 1,
+                          borderWidth: 0,
                           borderColor: isSelectedAyah ? palette.accent : palette.border,
                         }}
                       >
@@ -949,8 +949,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                             minHeight: 44,
                             paddingHorizontal: 12,
                             justifyContent: 'center',
-                            borderRadius: 6,
-                            borderWidth: 1,
+                            borderRadius: 4,
+                            borderWidth: 0,
                             borderColor: isThisPlaying ? palette.accent : palette.border,
                             backgroundColor: isThisPlaying ? palette.selection : 'transparent',
                           }}
@@ -968,8 +968,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                             minHeight: 44,
                             paddingHorizontal: 12,
                             justifyContent: 'center',
-                            borderRadius: 6,
-                            borderWidth: 1,
+                            borderRadius: 4,
+                            borderWidth: 0,
                             borderColor: palette.border,
                           }}
                         >
@@ -986,8 +986,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                             minHeight: 44,
                             paddingHorizontal: 12,
                             justifyContent: 'center',
-                            borderRadius: 6,
-                            borderWidth: 1,
+                            borderRadius: 4,
+                            borderWidth: 0,
                             borderColor: palette.border,
                           }}
                         >
@@ -1020,7 +1020,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                               minHeight: 44,
                               paddingHorizontal: 8,
                               paddingVertical: 4,
-                              borderRadius: 6,
+                              borderRadius: 4,
                               backgroundColor: isWordActive ? palette.selection : 'transparent',
                               borderWidth: isWordActive ? 1 : 0,
                               borderColor: palette.accent,
@@ -1100,8 +1100,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     minHeight: 44,
                     paddingHorizontal: 16,
                     justifyContent: 'center',
-                    borderRadius: 6,
-                    borderWidth: 1,
+                    borderRadius: 4,
+                    borderWidth: 0,
                     borderColor: palette.border,
                     opacity: activeSurah <= 1 ? 0.4 : 1,
                   }}
@@ -1116,8 +1116,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     minHeight: 44,
                     paddingHorizontal: 16,
                     justifyContent: 'center',
-                    borderRadius: 6,
-                    borderWidth: 1,
+                    borderRadius: 4,
+                    borderWidth: 0,
                     borderColor: palette.accent,
                     backgroundColor: palette.selection,
                   }}
@@ -1133,8 +1133,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     minHeight: 44,
                     paddingHorizontal: 16,
                     justifyContent: 'center',
-                    borderRadius: 6,
-                    borderWidth: 1,
+                    borderRadius: 4,
+                    borderWidth: 0,
                     borderColor: palette.border,
                     opacity: activeSurah >= 114 ? 0.4 : 1,
                   }}
@@ -1149,7 +1149,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
 
       {/* Surah 1-114 Picker overlay */}
       {overlay === 'surah_picker' ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: palette.accent, backgroundColor: palette.elevated, padding: 16, maxHeight: '65%' }}>
+        <View style={{ borderTopWidth: 0, borderTopColor: palette.accent, backgroundColor: palette.elevated, padding: 16, maxHeight: '65%' }}>
           <View style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center', gap: 12, flex: 1 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
@@ -1171,8 +1171,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   flex: 1,
                   minHeight: 44,
                   paddingHorizontal: 12,
-                  borderRadius: 6,
-                  borderWidth: 1,
+                  borderRadius: 4,
+                  borderWidth: 0,
                   borderColor: palette.border,
                   backgroundColor: palette.surface,
                   color: palette.text,
@@ -1186,8 +1186,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   minHeight: 44,
                   paddingHorizontal: 12,
                   justifyContent: 'center',
-                  borderRadius: 6,
-                  borderWidth: 1,
+                  borderRadius: 4,
+                  borderWidth: 0,
                   borderColor: juz30Only ? palette.accent : palette.border,
                   backgroundColor: juz30Only ? palette.selection : palette.surface,
                 }}
@@ -1209,8 +1209,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                         minHeight: 48,
                         paddingHorizontal: 12,
                         paddingVertical: 8,
-                        borderRadius: 6,
-                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderWidth: 0,
                         borderColor: isCurrent ? palette.accent : palette.border,
                         backgroundColor: isCurrent ? palette.selection : palette.surface,
                         flexDirection: 'row',
@@ -1244,7 +1244,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
         <View
           accessibilityRole="none"
           style={{
-            borderTopWidth: 1,
+            borderTopWidth: 0,
             borderTopColor: palette.accent,
             backgroundColor: palette.elevated,
             maxHeight: '58%',
@@ -1265,9 +1265,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                       minHeight: 44,
                       paddingHorizontal: 12,
                       justifyContent: 'center',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       backgroundColor: palette.selection,
-                      borderWidth: 1,
+                      borderWidth: 0,
                       borderColor: palette.accent,
                     }}
                   >
@@ -1283,9 +1283,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     minHeight: 44,
                     paddingHorizontal: 12,
                     justifyContent: 'center',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     backgroundColor: palette.selection,
-                    borderWidth: 1,
+                    borderWidth: 0,
                     borderColor: palette.accent,
                   }}
                 >
@@ -1296,14 +1296,14 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => setOverlay('report')}
-                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.muted, fontSize: 13 }}>Report</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => setOverlay('none')}
-                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.text, fontSize: 13 }}>Close</Text>
                 </Pressable>
@@ -1321,9 +1321,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     minHeight: 44,
                     paddingHorizontal: 12,
                     justifyContent: 'center',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     backgroundColor: studyTab === tab ? palette.selection : palette.surface,
-                    borderWidth: 1,
+                    borderWidth: 0,
                     borderColor: studyTab === tab ? palette.accent : palette.border,
                   }}
                 >
@@ -1434,7 +1434,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                           style={{
                             gap: 8,
                             paddingBottom: 12,
-                            borderBottomWidth: 1,
+                            borderBottomWidth: 0,
                             borderBottomColor: palette.border,
                           }}
                         >
@@ -1491,8 +1491,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     style={{
                       minHeight: 72,
                       padding: 12,
-                      borderRadius: 6,
-                      borderWidth: 1,
+                      borderRadius: 4,
+                      borderWidth: 0,
                       borderColor: palette.border,
                       backgroundColor: palette.surface,
                       color: palette.text,
@@ -1507,9 +1507,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                       alignSelf: 'flex-start',
                       paddingHorizontal: 16,
                       justifyContent: 'center',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       backgroundColor: palette.selection,
-                      borderWidth: 1,
+                      borderWidth: 0,
                       borderColor: palette.accent,
                     }}
                   >
@@ -1524,7 +1524,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
 
       {/* Settings, Reciter & Waqf Legend overlay */}
       {overlay === 'settings' ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: palette.border, backgroundColor: palette.elevated, padding: 16, maxHeight: '60%' }}>
+        <View style={{ borderTopWidth: 0, borderTopColor: palette.border, backgroundColor: palette.elevated, padding: 16, maxHeight: '60%' }}>
           <ScrollView style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center' }}>
             <View style={{ gap: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1538,7 +1538,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => void updatePref({ theme: prefs.theme === 'dark' ? 'paper' : 'dark' })}
-                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.text, fontSize: 13 }}>
                     Theme: {prefs.theme === 'dark' ? 'Dark' : 'Paper (Sepia)'}
@@ -1547,7 +1547,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => void updatePref({ script: prefs.script === 'uthmani' ? 'indopak' : 'uthmani' })}
-                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.text, fontSize: 13 }}>
                     Script: {prefs.script === 'uthmani' ? 'Uthmani' : 'IndoPak'}
@@ -1556,28 +1556,28 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => void updatePref({ arabic_font_size: clampArabicSize(prefs.arabic_font_size - 4) })}
-                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.text, fontSize: 13 }}>Arabic − ({prefs.arabic_font_size}px)</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => void updatePref({ arabic_font_size: clampArabicSize(prefs.arabic_font_size + 4) })}
-                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.text, fontSize: 13 }}>Arabic +</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => void updatePref({ urdu_font_size: clampUrduSize(prefs.urdu_font_size - 2) })}
-                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.text, fontSize: 13 }}>Urdu − ({prefs.urdu_font_size}px)</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => void updatePref({ urdu_font_size: clampUrduSize(prefs.urdu_font_size + 2) })}
-                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                  style={{ minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
                 >
                   <Text style={{ color: palette.text, fontSize: 13 }}>Urdu +</Text>
                 </Pressable>
@@ -1595,8 +1595,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                         minHeight: 44,
                         paddingHorizontal: 12,
                         justifyContent: 'center',
-                        borderRadius: 6,
-                        borderWidth: 1,
+                        borderRadius: 4,
+                        borderWidth: 0,
                         borderColor: reciterId === r.id ? palette.accent : palette.border,
                         backgroundColor: reciterId === r.id ? palette.selection : palette.surface,
                       }}
@@ -1622,7 +1622,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
 
       {/* Saved Notes & Bookmarks overlay */}
       {overlay === 'saved' ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: palette.border, backgroundColor: palette.elevated, padding: 16, maxHeight: '55%' }}>
+        <View style={{ borderTopWidth: 0, borderTopColor: palette.border, backgroundColor: palette.elevated, padding: 16, maxHeight: '55%' }}>
           <ScrollView style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center' }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
@@ -1649,7 +1649,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                         bridge.openReference({ type: 'ayah', surahId: s, ayahNumber: a || 1 });
                       }
                     }}
-                    style={{ padding: 12, borderRadius: 6, borderWidth: 1, borderColor: palette.accent, backgroundColor: palette.surface }}
+                    style={{ padding: 12, borderRadius: 4, borderWidth: 0, borderColor: palette.accent, backgroundColor: palette.surface }}
                   >
                     <Text style={{ color: palette.accent, fontSize: 13, fontWeight: '600' }}>
                       Bookmark · Ayah {b.ayah_key}
@@ -1657,7 +1657,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   </Pressable>
                 ))}
                 {notes.map((n) => (
-                  <View key={n.id} style={{ padding: 12, borderRadius: 6, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }}>
+                  <View key={n.id} style={{ padding: 12, borderRadius: 4, borderWidth: 0, borderColor: palette.border, backgroundColor: palette.surface }}>
                     <Text style={{ color: palette.accent, fontSize: 12 }}>{n.ayah_key} · v{n.version}</Text>
                     <Text style={{ color: palette.text, fontSize: 14, marginTop: 4 }}>{n.body}</Text>
                   </View>
@@ -1670,7 +1670,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
 
       {/* Offline Pack & Edition Manager overlay */}
       {overlay === 'offline' ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: palette.border, backgroundColor: palette.elevated, padding: 16, maxHeight: '60%' }}>
+        <View style={{ borderTopWidth: 0, borderTopColor: palette.border, backgroundColor: palette.elevated, padding: 16, maxHeight: '60%' }}>
           <ScrollView style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center' }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
@@ -1691,9 +1691,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   minHeight: 44,
                   paddingHorizontal: 16,
                   justifyContent: 'center',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   backgroundColor: palette.selection,
-                  borderWidth: 1,
+                  borderWidth: 0,
                   borderColor: palette.accent,
                   opacity: offlineBusyLabel ? 0.6 : 1,
                 }}
@@ -1711,9 +1711,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                   minHeight: 44,
                   paddingHorizontal: 16,
                   justifyContent: 'center',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   backgroundColor: palette.surface,
-                  borderWidth: 1,
+                  borderWidth: 0,
                   borderColor: palette.border,
                   opacity: offlineBusyLabel ? 0.6 : 1,
                 }}
@@ -1749,8 +1749,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     key={p.pack_id}
                     style={{
                       padding: 12,
-                      borderRadius: 6,
-                      borderWidth: 1,
+                      borderRadius: 4,
+                      borderWidth: 0,
                       borderColor: p.quarantined ? palette.dangerBorder : palette.border,
                       backgroundColor: palette.surface,
                       flexDirection: 'row',
@@ -1797,7 +1797,7 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
 
       {/* Mistake Report modal */}
       {overlay === 'report' && selectedAyah ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: palette.accent, backgroundColor: palette.elevated, padding: 16 }}>
+        <View style={{ borderTopWidth: 0, borderTopColor: palette.accent, backgroundColor: palette.elevated, padding: 16 }}>
           <View style={{ maxWidth: READER_LAYOUT.maxColumnWidth, width: '100%', alignSelf: 'center', gap: 12 }}>
             <Text style={{ color: palette.text, fontSize: 16, fontWeight: '600' }}>
               Report Correction · {selectedAyah.key} (rev {selectedAyah.revision_id})
@@ -1812,9 +1812,9 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
                     minHeight: 44,
                     paddingHorizontal: 12,
                     justifyContent: 'center',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     backgroundColor: reportCategory === cat ? palette.selection : palette.surface,
-                    borderWidth: 1,
+                    borderWidth: 0,
                     borderColor: reportCategory === cat ? palette.accent : palette.border,
                   }}
                 >
@@ -1831,8 +1831,8 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               style={{
                 minHeight: 56,
                 padding: 12,
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: palette.border,
                 backgroundColor: palette.surface,
                 color: palette.text,
@@ -1842,14 +1842,14 @@ export const TadabburReader: React.FC<TadabburReaderProps> = ({
               <Pressable
                 accessibilityRole="button"
                 onPress={() => void handleSubmitReport()}
-                style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 6, backgroundColor: palette.selection, borderWidth: 1, borderColor: palette.accent }}
+                style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 4, backgroundColor: palette.selection, borderWidth: 0, borderColor: palette.accent }}
               >
                 <Text style={{ color: palette.text, fontSize: 13, fontWeight: '600' }}>Submit Report</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setOverlay('none')}
-                style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+                style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
               >
                 <Text style={{ color: palette.muted, fontSize: 13 }}>Cancel</Text>
               </Pressable>

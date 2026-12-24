@@ -126,12 +126,12 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
         style={{
           width: 'min(560px, 92vw)',
           backgroundColor: palette.surface1,
-          border: `1px solid ${palette.borderStrong}`,
-          borderRadius: 12,
+          border: 'none',
+          borderRadius: 4,
           overflow: 'hidden',
         }}
       >
-        <div style={{ padding: '12px 16px', borderBottom: `1px solid ${palette.border}`, display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ padding: '12px 16px', borderBottom: 'none', display: 'flex', alignItems: 'center', gap: 10 }}>
           <SolarIcon name="search" weight="LineDuotone" size={16} color={palette.textMuted} />
           <input
             ref={inputRef}
@@ -193,7 +193,7 @@ export const StudioCommandPalette: React.FC<StudioCommandPaletteProps> = ({
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '9px 10px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: selected ? palette.hover : 'transparent',
                     color: palette.textPrimary,

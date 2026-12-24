@@ -310,7 +310,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           justifyContent: 'center',
           gap: 14,
           borderRadius: embeddedInProfile ? 12 : 0,
-          border: embeddedInProfile ? `1px solid ${palette.border}` : 'none',
+          border: 'none',
         }}
       >
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>Taffarus Studio</h2>
@@ -323,7 +323,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           style={{
             height: 38,
             padding: '0 18px',
-            borderRadius: 6,
+            borderRadius: 4,
             border: 'none',
             backgroundColor: palette.accent,
             color: palette.accentOn,
@@ -381,7 +381,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           width: railWidth,
           flexShrink: 0,
           backgroundColor: palette.sidebar,
-          borderRight: `1px solid ${palette.border}`,
+          borderRight: 'none',
           display: 'flex',
           flexDirection: 'column',
           padding: 12,
@@ -403,7 +403,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
             style={{
               width: 30,
               height: 30,
-              borderRadius: 8,
+              borderRadius: 4,
               border: 'none',
               backgroundColor: 'transparent',
               color: palette.textSecondary,
@@ -425,14 +425,14 @@ export const StudioApp: React.FC<StudioAppProps> = ({
             gap: 10,
             padding: railCollapsed ? '6px 0 12px' : '6px 6px 14px',
             justifyContent: railCollapsed ? 'center' : 'flex-start',
-            borderBottom: `1px solid ${palette.border}`,
+            borderBottom: 'none',
           }}
         >
           <img
             src={creatorAvatar || '/logo-mark.png'}
             alt={creatorName}
             referrerPolicy="no-referrer"
-            style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+            style={{ width: 32, height: 32, borderRadius: 2, objectFit: 'cover', flexShrink: 0 }}
           />
           {!railCollapsed ? (
             <div style={{ minWidth: 0 }}>
@@ -462,7 +462,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
                 style={{
                   height: 38,
                   padding: railCollapsed ? '0' : '0 10px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: active ? palette.hover : 'transparent',
                   color: active ? palette.textPrimary : palette.textSecondary,
@@ -494,7 +494,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           onClick={() => onNavigate('/upload')}
           style={{
             height: 38,
-            borderRadius: 9999,
+            borderRadius: 2,
             border: 'none',
             backgroundColor: palette.accent,
             color: palette.accentOn,
@@ -519,7 +519,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           style={{
             height: 54,
             padding: '0 24px',
-            borderBottom: `1px solid ${palette.border}`,
+            borderBottom: 'none',
             backgroundColor: palette.canvas,
             display: 'flex',
             alignItems: 'center',
@@ -540,7 +540,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
             style={{
               height: 34,
               padding: '0 10px',
-              borderRadius: 8,
+              borderRadius: 4,
               border: 'none',
               backgroundColor: 'transparent',
               color: palette.textSecondary,
@@ -575,8 +575,8 @@ export const StudioApp: React.FC<StudioAppProps> = ({
               style={{
                 height: 34,
                 padding: '0 10px',
-                borderRadius: 8,
-                border: `1px solid ${palette.border}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: palette.surface1,
                 color: palette.textPrimary,
                 fontSize: 12.5,
@@ -599,7 +599,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
               style={{
                 height: 34,
                 padding: '0 10px',
-                borderRadius: 8,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: palette.textSecondary,
@@ -624,7 +624,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
               style={{
                 height: 34,
                 padding: '0 10px',
-                borderRadius: 8,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: palette.textSecondary,
@@ -654,7 +654,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: 8,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: palette.textSecondary,
@@ -675,7 +675,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
                 style={{
                   height: 34,
                   padding: '0 10px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: palette.textPrimary,
@@ -748,7 +748,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
               }}
             >
               <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}>Studio settings</h2>
-              <div style={{ fontSize: 13, color: palette.textSecondary, paddingBottom: 14, borderBottom: `1px solid ${palette.border}` }}>
+              <div style={{ fontSize: 13, color: palette.textSecondary, paddingBottom: 14, borderBottom: 'none' }}>
                 Account: {session.user.email} {creatorHandle ? `(${creatorHandle})` : ''}
               </div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -758,7 +758,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
                   style={{
                     height: 36,
                     padding: '0 18px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: palette.accent,
                     color: palette.accentOn,
@@ -775,8 +775,8 @@ export const StudioApp: React.FC<StudioAppProps> = ({
                   style={{
                     height: 36,
                     padding: '0 16px',
-                    borderRadius: 9999,
-                    border: `1px solid ${palette.borderStrong}`,
+                    borderRadius: 2,
+                    border: 'none',
                     backgroundColor: 'transparent',
                     color: palette.textPrimary,
                     fontSize: 13,
@@ -801,7 +801,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
           aria-label="Mobile Studio navigation"
           style={{
             display: 'none',
-            borderTop: `1px solid ${palette.border}`,
+            borderTop: 'none',
             backgroundColor: palette.sidebar,
             height: 58,
             alignItems: 'center',
@@ -870,8 +870,8 @@ export const StudioApp: React.FC<StudioAppProps> = ({
               width: '100%',
               maxWidth: 480,
               backgroundColor: palette.surface1,
-              border: `1px solid ${palette.borderStrong}`,
-              borderRadius: 8,
+              border: 'none',
+              borderRadius: 4,
               overflow: 'hidden',
             }}
           >
@@ -903,7 +903,7 @@ export const StudioApp: React.FC<StudioAppProps> = ({
                 height: 44,
                 padding: '0 14px',
                 border: 'none',
-                borderBottom: `1px solid ${palette.border}`,
+                borderBottom: 'none',
                 backgroundColor: palette.surface1,
                 color: palette.textPrimary,
                 fontSize: 13,

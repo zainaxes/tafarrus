@@ -147,10 +147,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           width: '100%',
           maxWidth: 420,
           backgroundColor: ENCORE.bgBase,
-          borderRadius: 16,
-          border: `1px solid ${ENCORE.borderSubtle}`,
+          borderRadius: 4,
+          border: 'none',
           padding: 24,
-          boxShadow: ENCORE.shadowLg,
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           gap: 16,
@@ -177,7 +177,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             style={{
               width: 32,
               height: 32,
-              borderRadius: '50%',
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.bgSurface,
               color: ENCORE.textPrimary,
@@ -197,8 +197,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           disabled={googleLoading}
           style={{
             height: 42,
-            borderRadius: 9999,
-            border: `1px solid ${ENCORE.borderSubtle}`,
+            borderRadius: 2,
+            border: 'none',
             backgroundColor: ENCORE.bgElevated,
             color: ENCORE.textPrimary,
             fontSize: 14,
@@ -226,9 +226,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             role="alert"
             style={{
               padding: '12px',
-              borderRadius: 8,
+              borderRadius: 4,
               backgroundColor: ENCORE.stateDangerSurface,
-              border: `1px solid ${ENCORE.stateDanger}`,
+              border: 'none',
               color: ENCORE.stateDanger,
               fontSize: 13,
               lineHeight: 1.4,
@@ -244,9 +244,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             aria-live="polite"
             style={{
               padding: '12px',
-              borderRadius: 8,
+              borderRadius: 4,
               backgroundColor: ENCORE.bgSurface,
-              border: `1px solid ${ENCORE.borderStrong}`,
+              border: 'none',
               color: ENCORE.textPrimary,
               fontSize: 13,
               lineHeight: 1.4,
@@ -277,8 +277,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 autoFocus
                 style={{
                   height: 40,
-                  borderRadius: 8,
-                  border: `1px solid ${emailError ? ENCORE.stateDanger : ENCORE.borderSubtle}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: ENCORE.textPrimary,
                   padding: '0 12px',
@@ -296,7 +296,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               disabled={loading}
               style={{
                 height: 42,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 color: LAWAIH_TOKENS.accentOnPrimary,
@@ -331,8 +331,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 autoFocus
                 style={{
                   height: 40,
-                  borderRadius: 8,
-                  border: `1px solid ${otpError ? ENCORE.stateDanger : ENCORE.borderSubtle}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: ENCORE.textPrimary,
                   padding: '0 12px',
@@ -351,7 +351,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               disabled={loading}
               style={{
                 height: 42,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 color: LAWAIH_TOKENS.accentOnPrimary,

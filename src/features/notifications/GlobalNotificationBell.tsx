@@ -115,7 +115,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
           position: 'relative',
           width: 34,
           height: 34,
-          borderRadius: 999,
+          borderRadius: 2,
           border: 'none',
           background: 'transparent',
           color: 'var(--taffarus-text-secondary, #8E9696)',
@@ -136,7 +136,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
               right: 6,
               width: 7,
               height: 7,
-              borderRadius: 999,
+              borderRadius: 2,
               backgroundColor: 'var(--taffarus-accent-primary, #121212)',
             }}
           />
@@ -306,7 +306,7 @@ export const GlobalNotificationBell: React.FC<GlobalNotificationBellProps> = ({
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              borderRadius: 6,
+                              borderRadius: 4,
                             }}
                           >
                             <Clock size={13} />

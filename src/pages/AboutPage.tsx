@@ -66,9 +66,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <View
           style={{
             backgroundColor: LAWAIH_TOKENS.bgCanvas,
-            borderRadius: 12,
+            borderRadius: 4,
             padding: 16,
-            borderWidth: 1,
+            borderWidth: 0,
             borderColor: LAWAIH_TOKENS.borderSubtle,
             gap: 12,
           }}
@@ -92,7 +92,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             onPress={() => (hub.external ? Linking.openURL(hub.path) : onNavigate(hub.path))}
             style={{
               backgroundColor: LAWAIH_TOKENS.bgSurface,
-              borderRadius: 12,
+              borderRadius: 4,
               padding: 16,
             }}
           >
@@ -104,9 +104,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <View
           style={{
             backgroundColor: LAWAIH_TOKENS.bgCanvas,
-            borderRadius: 12,
+            borderRadius: 4,
             padding: 16,
-            borderWidth: 1,
+            borderWidth: 0,
             borderColor: LAWAIH_TOKENS.borderSubtle,
             gap: 8,
           }}
@@ -151,7 +151,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
     >
       <style>{`
         .about-taffarus :is(section, footer) {
-          border-top: 1px solid ${LAWAIH_TOKENS.borderSubtle}; margin-top: 32px; padding-top: 28px;
+          border-top: none; margin-top: 32px; padding-top: 28px;
         }
         .about-taffarus :is(h1, h2) { letter-spacing: -.028em; font-weight: 600; margin: 0; line-height: 1.25; }
         .about-taffarus h1 { font-size: clamp(32px, 5vw, 44px); }

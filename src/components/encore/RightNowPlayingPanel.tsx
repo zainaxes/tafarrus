@@ -201,12 +201,12 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
         width: isOverlay ? 320 : 360,
         maxWidth: 'calc(100vw - 24px)',
         height: isOverlay ? '100%' : undefined,
-        backgroundColor: ENCORE.bgBase,
-        borderRadius: ENCORE.radiusPanel,
-        border: isOverlay ? `1px solid ${ENCORE.borderSubtle}` : undefined,
-        boxShadow: isOverlay ? ENCORE.shadowLg : undefined,
+        backgroundColor: isOverlay ? ENCORE.bgElevated : ENCORE.bgSidebar || ENCORE.bgBase,
+        borderRadius: 0,
+        border: 'none',
+        boxShadow:'none',
         overscrollBehavior: isOverlay ? 'contain' : undefined,
-        padding: '16px 16px 24px',
+        padding: '16px 20px 24px',
         overflowY: 'auto',
         flexShrink: 0,
         display: 'flex',
@@ -270,7 +270,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
           style={{
             width: 28,
             height: 28,
-            borderRadius: '50%',
+            borderRadius: 2,
             border: 'none',
             background: 'transparent',
             display: 'flex',
@@ -291,12 +291,11 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
             role="tablist"
             aria-label="Queue and recently played"
             style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 4,
-              padding: 4,
-              borderRadius: 8,
-              backgroundColor: LAWAIH_TOKENS.bgEditorial,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 20,
+              padding: '4px 0',
+              backgroundColor: 'transparent',
               border: 'none',
             }}
           >
@@ -306,13 +305,14 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               aria-selected={queueTab === 'queue'}
               onClick={() => setQueueTab('queue')}
               style={{
-                height: 30,
-                borderRadius: 6,
+                height: 28,
+                padding: 0,
+                borderRadius: 0,
                 border: 'none',
-                backgroundColor: queueTab === 'queue' ? ENCORE.bgElevated : 'transparent',
+                backgroundColor: 'transparent',
                 color: queueTab === 'queue' ? ENCORE.textPrimary : ENCORE.textSecondary,
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: queueTab === 'queue' ? 600 : 400,
                 cursor: 'pointer',
               }}
             >
@@ -324,13 +324,14 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               aria-selected={queueTab === 'recent'}
               onClick={() => setQueueTab('recent')}
               style={{
-                height: 30,
-                borderRadius: 6,
+                height: 28,
+                padding: 0,
+                borderRadius: 0,
                 border: 'none',
-                backgroundColor: queueTab === 'recent' ? ENCORE.bgElevated : 'transparent',
+                backgroundColor: 'transparent',
                 color: queueTab === 'recent' ? ENCORE.textPrimary : ENCORE.textSecondary,
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: queueTab === 'recent' ? 600 : 400,
                 cursor: 'pointer',
               }}
             >
@@ -376,7 +377,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                           alignItems: 'center',
                           gap: 12,
                           padding: 8,
-                          borderRadius: 6,
+                          borderRadius: 4,
                           cursor: 'pointer',
                           backgroundColor: isCurrent ? ENCORE.bgSurfaceHover : undefined,
                         }}
@@ -459,9 +460,9 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     gap: 12,
-                    padding: 8,
-                    borderRadius: 6,
-                    backgroundColor: ENCORE.bgElevated,
+                    padding: '6px 0',
+                    borderRadius: 0,
+                    backgroundColor: 'transparent',
                   }}
                 >
                   <SmartArtwork
@@ -627,7 +628,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                             alignItems: 'center',
                             gap: 8,
                             padding: 8,
-                            borderRadius: 6,
+                            borderRadius: 4,
                             cursor: 'pointer',
                             borderTop: isDragOver
                               ? `2px solid ${ENCORE.accentPrimary}`
@@ -781,7 +782,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
               seedId={track.id}
               scholarAvatarUri={track.reciter?.avatar_url}
               size={288}
-              borderRadius={8}
+              borderRadius={4}
             />
           </div>
 
@@ -902,7 +903,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 marginLeft: 'auto',
                 background: 'transparent',
                 border: 'none',
-                borderRadius: 6,
+                borderRadius: 4,
                 padding: '3px 8px',
                 color: commentsOpen ? ENCORE.textPrimary : ENCORE.textSecondary,
                 fontSize: 11,
@@ -938,10 +939,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
           {surahNum ? (
             <div
               style={{
-                backgroundColor: ENCORE.bgElevated,
-                borderRadius: 8,
-                padding: 16,
-                marginTop: 16,
+                backgroundColor: 'transparent',
+                borderRadius: 0,
+                padding: '16px 0 0',
+                marginTop: 24,
               }}
             >
               <div
@@ -955,18 +956,18 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                 <span style={{ color: ENCORE.textPrimary, fontSize: 14, fontWeight: 600 }}>
                   Synced Mushaf
                 </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <button
                     type="button"
                     onClick={() => setMushafLang((m) => (m === 'ur' ? 'en' : 'ur'))}
                     style={{
-                      backgroundColor: ENCORE.bgSurface,
+                      backgroundColor: 'transparent',
                       border: 'none',
                       color: ENCORE.textPrimary,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: 600,
-                      borderRadius: 9999,
-                      padding: '2px 8px',
+                      borderRadius: 0,
+                      padding: 0,
                       cursor: 'pointer',
                     }}
                   >
@@ -1119,10 +1120,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
           {track.reciter ? (
             <div
               style={{
-                backgroundColor: ENCORE.bgElevated,
-                borderRadius: 8,
-                padding: 16,
-                marginTop: 16,
+                backgroundColor: 'transparent',
+                borderRadius: 0,
+                padding: '16px 0 0',
+                marginTop: 24,
               }}
             >
               <div
@@ -1159,7 +1160,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                     seedId={track.reciter.id}
                     variant="scholar"
                     size={48}
-                    borderRadius={24}
+                    borderRadius={4}
                   />
                   <div style={{ minWidth: 0 }}>
                     <div
@@ -1206,13 +1207,13 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   onClick={() => toggleFollowScholar(track.reciter!.id)}
                   style={{
                     height: 30,
-                    padding: '0 16px',
-                    borderRadius: 9999,
+                    padding: '0 4px',
+                    borderRadius: 0,
                     border: 'none',
-                    backgroundColor: isFollowing ? ENCORE.bgSurface : ENCORE.bgElevated,
-                    color: ENCORE.textPrimary,
-                    fontSize: 12,
-                    fontWeight: 600,
+                    backgroundColor: 'transparent',
+                    color: isFollowing ? ENCORE.textSecondary : ENCORE.textPrimary,
+                    fontSize: 13,
+                    fontWeight: isFollowing ? 400 : 600,
                     cursor: 'pointer',
                     flexShrink: 0,
                   }}
@@ -1238,10 +1239,10 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
           {/* Next in Queue Card */}
           <div
             style={{
-              backgroundColor: ENCORE.bgElevated,
-              borderRadius: 8,
-              padding: 12,
-              marginTop: 12,
+              backgroundColor: 'transparent',
+              borderRadius: 0,
+              padding: '16px 0 0',
+              marginTop: 24,
             }}
           >
             <div
@@ -1283,7 +1284,7 @@ export const RightNowPlayingPanel: React.FC<RightNowPlayingPanelProps> = ({
                   alignItems: 'center',
                   gap: 12,
                   padding: 8,
-                  borderRadius: 6,
+                  borderRadius: 4,
                   cursor: 'pointer',
                 }}
               >

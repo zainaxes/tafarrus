@@ -213,8 +213,8 @@ export const NotificationSettingsPanel: React.FC = () => {
                     width: '100%',
                     height: 28,
                     padding: '0 6px',
-                    borderRadius: 6,
-                    border: '1px solid var(--tn-border)',
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: 'var(--tn-canvas)',
                     color: 'var(--tn-ink)',
                     fontSize: 12,
@@ -274,7 +274,7 @@ export const NotificationSettingsPanel: React.FC = () => {
         <div
           style={{
             padding: '10px 0 12px',
-            borderBottom: '1px solid var(--tn-border)',
+            borderBottom: 'none',
           }}
         >
           <div dir="auto" style={{ fontSize: 12.5, fontWeight: 600 }}>{livePhrasePreview.title}</div>
@@ -361,14 +361,14 @@ export const NotificationSettingsPanel: React.FC = () => {
               type="time"
               value={prefs.quiet_hours_start}
               onChange={(e) => notificationEngine.updatePrefs({ quiet_hours_start: e.target.value })}
-              style={{ height: 26, borderRadius: 6, border: '1px solid var(--tn-border)', backgroundColor: 'var(--tn-canvas)', color: 'var(--tn-ink)', fontSize: 12 }}
+              style={{ height: 26, borderRadius: 4, border: 'none', backgroundColor: 'var(--tn-canvas)', color: 'var(--tn-ink)', fontSize: 12 }}
             />
             <span>–</span>
             <input
               type="time"
               value={prefs.quiet_hours_end}
               onChange={(e) => notificationEngine.updatePrefs({ quiet_hours_end: e.target.value })}
-              style={{ height: 26, borderRadius: 6, border: '1px solid var(--tn-border)', backgroundColor: 'var(--tn-canvas)', color: 'var(--tn-ink)', fontSize: 12 }}
+              style={{ height: 26, borderRadius: 4, border: 'none', backgroundColor: 'var(--tn-canvas)', color: 'var(--tn-ink)', fontSize: 12 }}
             />
           </div>
         </div>

@@ -315,8 +315,8 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
                   style={{
                     width: '100%',
                     height: 42,
-                    borderRadius: 10,
-                    border: '1px solid rgba(255,255,255,0.12)',
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: '#141416',
                     color: '#E5E5E7',
                     padding: '0 12px',

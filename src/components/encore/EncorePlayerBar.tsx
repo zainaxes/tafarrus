@@ -416,18 +416,18 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             className="taffarus-player-mini-enter"
             style={{
               position: 'fixed',
-              left: 10,
-              right: 10,
-              bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))',
+              left: 0,
+              right: 0,
+              bottom: 'calc(64px + env(safe-area-inset-bottom, 0px))',
               height: 58,
-              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              backgroundColor: LAWAIH_TOKENS.bgSidebar,
               border: 'none',
-              borderRadius: 12,
-              boxShadow: '0 4px 18px rgba(0, 0, 0, 0.14)',
+              borderRadius: 0,
+              boxShadow:'none',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              padding: '0 8px 0 10px',
+              padding: '0 12px',
               zIndex: Z_INDEX.PLAYER_BAR,
               overflow: 'hidden',
             }}
@@ -472,14 +472,14 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 textAlign: 'start',
               }}
             >
-              <div style={{ width: 40, height: 40, borderRadius: 6, overflow: 'hidden', flexShrink: 0 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 4, overflow: 'hidden', flexShrink: 0 }}>
                 <SmartArtwork
                   uri={track.cover_url || track.reciter?.avatar_url}
                   title={track.title}
                   subtitle={track.reciter?.name}
                   categoryHint={catSlug}
                   size={40}
-                  borderRadius={6}
+                  borderRadius={4}
                 />
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
@@ -517,7 +517,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.textPrimary,
                 color: LAWAIH_TOKENS.bgVoid,
@@ -546,7 +546,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               style={{
                 width: 30,
                 height: 30,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 background: 'transparent',
                 color: LAWAIH_TOKENS.textSubdued,
@@ -570,7 +570,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               style={{
                 width: 30,
                 height: 30,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 background: 'transparent',
                 color: LAWAIH_TOKENS.textSubdued,
@@ -715,14 +715,14 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               Math.max(12, sleepAnchorRect.left + sleepAnchorRect.width / 2 - 78)
             ),
             minWidth: 156,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 12,
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            border: 'none',
+            borderRadius: 4,
             padding: 8,
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
-            boxShadow: LAWAIH_TOKENS.shadowLg,
+            boxShadow:'none',
             zIndex: Z_INDEX.POPOVER_MENU + 10,
           }
         : {
@@ -730,14 +730,14 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             bottom: 42,
             right: 0,
             minWidth: 156,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 12,
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            border: 'none',
+            borderRadius: 4,
             padding: 8,
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
-            boxShadow: LAWAIH_TOKENS.shadowLg,
+            boxShadow:'none',
             zIndex: Z_INDEX.POPOVER_MENU + 10,
           };
 
@@ -781,7 +781,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '7px 10px',
-                borderRadius: 8,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: isSelected ? LAWAIH_TOKENS.bgElevated : 'transparent',
                 color: isSelected ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSecondary,
@@ -814,14 +814,14 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               Math.max(12, speedAnchorRect.left + speedAnchorRect.width / 2 - 56)
             ),
             minWidth: 112,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 12,
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            border: 'none',
+            borderRadius: 4,
             padding: 8,
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
-            boxShadow: LAWAIH_TOKENS.shadowLg,
+            boxShadow:'none',
             zIndex: Z_INDEX.POPOVER_MENU + 10,
           }
         : {
@@ -830,14 +830,14 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             left: '50%',
             transform: 'translateX(-50%)',
             minWidth: 112,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 12,
+            backgroundColor: LAWAIH_TOKENS.bgElevated,
+            border: 'none',
+            borderRadius: 4,
             padding: 8,
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
-            boxShadow: LAWAIH_TOKENS.shadowLg,
+            boxShadow:'none',
             zIndex: Z_INDEX.POPOVER_MENU + 10,
           };
 
@@ -868,7 +868,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 justifyContent: 'space-between',
                 gap: 8,
                 padding: '8px 12px',
-                borderRadius: 6,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: active ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
                 color: LAWAIH_TOKENS.textPrimary,
@@ -951,11 +951,11 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 style={{
                   width: 52,
                   height: 52,
-                  borderRadius: 8,
+                  borderRadius: 4,
                   overflow: 'hidden',
                   border: 'none',
                   padding: 0,
-                  background: LAWAIH_TOKENS.bgSurface,
+                  background: LAWAIH_TOKENS.bgSidebar,
                   cursor: 'pointer',
                   flexShrink: 0,
                 }}
@@ -966,7 +966,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   subtitle={creatorName}
                   categoryHint={catSlug}
                   size={52}
-                  borderRadius={8}
+                  borderRadius={4}
                 />
               </button>
 
@@ -1033,8 +1033,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 style={{
                   width: 52,
                   height: 52,
-                  borderRadius: 8,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  borderRadius: 4,
+                  backgroundColor: LAWAIH_TOKENS.bgSidebar,
                   border: 'none',
                   display: 'flex',
                   alignItems: 'center',
@@ -1078,7 +1078,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     width: 32,
                     height: 32,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1099,7 +1099,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     ...TABULAR_NUMS_STYLE,
                     height: 32,
                     padding: '0 6px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 3,
@@ -1121,7 +1121,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     width: 36,
                     height: 36,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: track ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.bgCharcoal,
                     color: track ? LAWAIH_TOKENS.bgVoid : LAWAIH_TOKENS.textSubdued,
@@ -1156,7 +1156,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     ...TABULAR_NUMS_STYLE,
                     height: 32,
                     padding: '0 6px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 3,
@@ -1179,7 +1179,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     width: 32,
                     height: 32,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1208,7 +1208,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     position: 'relative',
                     width: 32,
                     height: 32,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     color:
                       canUseTrackControl && playback.isShuffle
                         ? LAWAIH_TOKENS.textPrimary
@@ -1238,7 +1238,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     width: 32,
                     height: 32,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1258,7 +1258,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     width: 36,
                     height: 36,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: track ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.bgCharcoal,
                     color: track ? LAWAIH_TOKENS.bgVoid : LAWAIH_TOKENS.textSubdued,
@@ -1293,7 +1293,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     width: 32,
                     height: 32,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1319,7 +1319,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     position: 'relative',
                     width: 32,
                     height: 32,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     color:
                       canUseTrackControl && playback.repeatMode !== 'off'
                         ? LAWAIH_TOKENS.textPrimary
@@ -1408,15 +1408,15 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     bottom: 16,
                     left: `clamp(24px, ${Math.round((scrubPreviewRatio ?? hoverRatio ?? 0) * 1000) / 10}%, calc(100% - 24px))`,
                     transform: 'translateX(-50%)',
-                    backgroundColor: LAWAIH_TOKENS.bgFlyout,
+                    backgroundColor: LAWAIH_TOKENS.bgElevated,
                     color: LAWAIH_TOKENS.textPrimary,
                     border: 'none',
-                    borderRadius: 6,
-                    padding: '2px 8px',
+                    borderRadius: 2,
+                    padding: '2px 6px',
                     fontSize: 11,
                     fontWeight: 600,
                     pointerEvents: 'none',
-                    boxShadow: LAWAIH_TOKENS.shadowSm,
+                    boxShadow:'none',
                   }}
                 >
                   {formatPosition(Math.floor(((scrubPreviewRatio ?? hoverRatio ?? 0) * durationMillis) / 1000))}
@@ -1427,9 +1427,9 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 style={{
                   position: 'relative',
                   width: '100%',
-                  height: 4,
-                  borderRadius: 9999,
-                  backgroundColor: LAWAIH_TOKENS.borderHover,
+                  height: 2,
+                  borderRadius: 0,
+                  backgroundColor: 'rgba(128, 128, 128, 0.28)',
                 }}
               >
                 {abStartPct !== null && abEndPct !== null && abEndPct > abStartPct ? (
@@ -1440,8 +1440,8 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                       bottom: 0,
                       left: `${abStartPct}%`,
                       width: `${abEndPct - abStartPct}%`,
-                      backgroundColor: LAWAIH_TOKENS.accentRing,
-                      borderRadius: 9999,
+                      backgroundColor: LAWAIH_TOKENS.textSecondary,
+                      borderRadius: 0,
                     }}
                   />
                 ) : null}
@@ -1449,11 +1449,11 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     position: 'absolute',
                     inset: 0,
-                    borderRadius: 9999,
+                    borderRadius: 0,
                     width: '100%',
                     transform: `scaleX(${isLive ? 1 : Math.max(0, Math.min(1, progressRatio))})`,
                     transformOrigin: effectiveRtl ? 'right center' : 'left center',
-                    backgroundColor: ENCORE.accentPrimary,
+                    backgroundColor: LAWAIH_TOKENS.textPrimary,
                     willChange: 'transform',
                     transition: `background-color ${TAFFARUS_MOTION.duration.micro}ms ${TAFFARUS_MOTION.css.tactile}`,
                   }}
@@ -1469,13 +1469,13 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                           ? 1 - Math.max(0, Math.min(1, progressRatio))
                           : Math.max(0, Math.min(1, progressRatio))) *
                           scrubberTrackWidth -
-                        6
-                      ).toFixed(2)}px, -50%, 0) scale(${scrubPreviewRatio !== null ? 1.35 : 1})`,
-                      width: 12,
-                      height: 12,
-                      borderRadius: '50%',
-                      backgroundColor: '#E5E5E7',
-                      boxShadow: LAWAIH_TOKENS.shadowSm,
+                        5
+                      ).toFixed(2)}px, -50%, 0) scale(${scrubPreviewRatio !== null ? 1.3 : 1})`,
+                      width: 10,
+                      height: 10,
+                      borderRadius: 2,
+                      backgroundColor: LAWAIH_TOKENS.textPrimary,
+                      boxShadow:'none',
                       willChange: 'transform',
                       transition: `transform ${TAFFARUS_MOTION.duration.pressIn}ms ${TAFFARUS_MOTION.css.tactile}`,
                     }}
@@ -1527,7 +1527,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             style={{
               width: 30,
               height: 30,
-              borderRadius: '50%',
+              borderRadius: 2,
               color: isLiked ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
               opacity: track ? 1 : 0.4,
               display: 'flex',
@@ -1562,7 +1562,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             style={{
               width: 30,
               height: 30,
-              borderRadius: '50%',
+              borderRadius: 2,
               color: isSavedToVault ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
               opacity: track ? 1 : 0.4,
               display: 'flex',
@@ -1604,7 +1604,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
             style={{
               width: 30,
               height: 30,
-              borderRadius: '50%',
+              borderRadius: 2,
               backgroundColor: lyricsOpen ? LAWAIH_TOKENS.bgElevated : 'transparent',
               color: lyricsOpen ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
               opacity: track ? 1 : 0.4,
@@ -1656,7 +1656,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 height: 28,
                 minWidth: 28,
                 padding: sleepCountdownLabel ? '0 8px' : '0 4px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: hasActiveSleep ? LAWAIH_TOKENS.bgElevated : 'transparent',
                 color: hasActiveSleep ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
@@ -1715,7 +1715,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 textAlign: 'center',
                 height: 28,
                 padding: '0 6px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor:
                   canUseTrackControl && playback.playbackRate !== 1
@@ -1760,7 +1760,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   style={{
                     width: 28,
                     height: 28,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1812,7 +1812,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                 position: 'relative',
                 width: 30,
                 height: 30,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor:
                   playerMenuCoords || openBarPopover === 'idle-more'
@@ -1835,7 +1835,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                     right: 5,
                     width: 6,
                     height: 6,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     backgroundColor: LAWAIH_TOKENS.accentPrimaryHover,
                   }}
                 />
@@ -1852,14 +1852,14 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                   bottom: 42,
                   right: 0,
                   minWidth: 210,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                  borderRadius: 12,
+                  backgroundColor: LAWAIH_TOKENS.bgElevated,
+                  border: 'none',
+                  borderRadius: 4,
                   padding: 8,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 2,
-                  boxShadow: LAWAIH_TOKENS.shadowLg,
+                  boxShadow:'none',
                   zIndex: Z_INDEX.POPOVER_MENU,
                 }}
               >
@@ -1917,7 +1917,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
                       alignItems: 'center',
                       gap: 8,
                       padding: '8px 12px',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: item.active ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
                       color: item.active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.textPrimary,
@@ -1949,7 +1949,7 @@ export const EncorePlayerBar: React.FC<EncorePlayerBarProps> = ({
               style={{
                 width: 30,
                 height: 30,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 background: 'transparent',
                 color: LAWAIH_TOKENS.textSubdued,
@@ -1990,12 +1990,12 @@ const nativeStyles = StyleSheet.create({
   miniBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: LAWAIH_TOKENS.bgElevated,
-    marginHorizontal: 8,
-    marginBottom: 8,
+    backgroundColor: LAWAIH_TOKENS.bgSidebar,
+    marginHorizontal: 0,
+    marginBottom: 0,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 0,
     borderWidth: 0,
     gap: 8,
     overflow: 'hidden',
@@ -2029,7 +2029,7 @@ const nativeStyles = StyleSheet.create({
   miniPlayBtn: {
     width: 36,
     height: 36,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.textPrimary,
     alignItems: 'center',
     justifyContent: 'center',

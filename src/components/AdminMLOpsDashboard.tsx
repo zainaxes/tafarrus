@@ -201,8 +201,8 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
             style={{
               height: 36,
               padding: '0 16px',
-              borderRadius: 9999,
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: ENCORE.bgSurface,
               color: ENCORE.textPrimary,
               fontSize: 13,
@@ -220,7 +220,7 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
             style={{
               height: 36,
               padding: '0 16px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.accentPrimary,
               color: ENCORE.accentOnPrimary,
@@ -236,11 +236,11 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
       </div>
 
       {loading ? (
-        <div style={{ padding: 24, backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, color: ENCORE.textSecondary }}>
+        <div style={{ padding: 24, backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 4, color: ENCORE.textSecondary }}>
           Loading MLOps overview…
         </div>
       ) : error ? (
-        <div style={{ padding: 24, backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ padding: 24, backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 4, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ color: ENCORE.stateDanger, fontSize: 14, fontWeight: 600 }}>{error}</div>
           <div>
             <button
@@ -249,7 +249,7 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
               style={{
                 height: 36,
                 padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
@@ -265,7 +265,7 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Model Config Versions */}
-          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, padding: 20 }}>
+          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 4, padding: 20 }}>
             <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 600 }}>
               Ranking weight versions
             </h2>
@@ -275,9 +275,9 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                   key={cfg.version}
                   style={{
                     padding: '12px 16px',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     backgroundColor: cfg.is_active ? ENCORE.bgSurfaceHover : LAWAIH_TOKENS.bgElevated,
-                    border: `1px solid ${cfg.is_active ? ENCORE.borderStrong : ENCORE.borderSubtle}`,
+                    border: 'none',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -307,8 +307,8 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                       style={{
                         height: 30,
                         padding: '0 12px',
-                        borderRadius: 9999,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        borderRadius: 2,
+                        border: 'none',
                         backgroundColor: ENCORE.bgSurface,
                         color: ENCORE.textPrimary,
                         fontSize: 12,
@@ -326,7 +326,7 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
           </section>
 
           {/* Live A/B Experiments */}
-          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, padding: 20 }}>
+          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 4, padding: 20 }}>
             <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 600 }}>
               A/B experiments &amp; auto-killswitch
             </h2>
@@ -341,7 +341,7 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                     key={exp.key}
                     style={{
                       padding: '12px 16px',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       backgroundColor: LAWAIH_TOKENS.bgElevated,
                       display: 'flex',
                       alignItems: 'center',
@@ -366,8 +366,8 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                         style={{
                           height: 30,
                           padding: '0 12px',
-                          borderRadius: 9999,
-                          border: `1px solid ${ENCORE.stateDanger}`,
+                          borderRadius: 2,
+                          border: 'none',
                           backgroundColor: ENCORE.stateDangerSurface,
                           color: ENCORE.stateDanger,
                           fontSize: 12,
@@ -386,7 +386,7 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
           </section>
 
           {/* System Alerts */}
-          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 8, padding: 20 }}>
+          <section style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 4, padding: 20 }}>
             <h2 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 600 }}>
               System alerts
             </h2>
@@ -401,7 +401,7 @@ export const AdminMLOpsDashboard: React.FC<AdminMLOpsDashboardProps> = ({ onNavi
                     key={al.id}
                     style={{
                       padding: '12px',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       backgroundColor: LAWAIH_TOKENS.bgElevated,
                       fontSize: 13,
                       display: 'flex',

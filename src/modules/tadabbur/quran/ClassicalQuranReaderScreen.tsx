@@ -714,7 +714,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             display: showTranslation ? 'block' : 'inline',
             padding: showTranslation ? '6px 0' : 0,
             marginBottom: showTranslation ? 6 : 2,
-            borderRadius: 6,
+            borderRadius: 4,
             backgroundColor: isRecitingThisAyah ? 'var(--paper-highlight)' : 'transparent',
             borderBottom: 'none',
             transition: 'background-color 180ms ease',
@@ -850,7 +850,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               style={{
                 marginTop: 4,
                 paddingTop: 4,
-                borderTop: '0.5px solid var(--paper-highlight)',
+                borderTop: 'none',
                 fontSize: 'var(--reader-translation-size, 15px)',
                 lineHeight: (translationMeta?.lang ?? language) === 'ur' ? 2.65 : 1.85,
                 fontFamily: (translationMeta?.lang ?? language) === 'ur' ? '"Noto Nastaliq Urdu", serif' : undefined,
@@ -1180,7 +1180,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             style={{
               width: 6,
               height: 6,
-              borderRadius: '50%',
+              borderRadius: 2,
               backgroundColor: 'var(--paper-accent)',
               flexShrink: 0,
             }}
@@ -1213,7 +1213,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           height: 32,
           maxWidth: '100%',
           paddingInline: 8,
-          borderRadius: 6,
+          borderRadius: 4,
           border: surahDropdownOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
@@ -1254,10 +1254,10 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             width: '100%',
             maxHeight: '100%',
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: LAWAIH_TOKENS.shadowMd,
+            border: 'none',
+            boxShadow: 'none',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
@@ -1267,7 +1267,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           <div
             style={{
               padding: 8,
-              borderBottom: '1px solid var(--paper-highlight)',
+              borderBottom: 'none',
               flexShrink: 0,
             }}
           >
@@ -1283,8 +1283,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                 width: '100%',
                 height: 32,
                 paddingInline: 8,
-                borderRadius: 6,
-                border: '1px solid var(--paper-border-secondary)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'var(--paper-surface)',
                 color: 'var(--paper-ink)',
                 fontSize: 13,
@@ -1307,7 +1307,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   style={{
                     width: '100%',
                     padding: '7px 8px',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: active ? 'var(--paper-highlight)' : 'transparent',
                     color: active ? 'var(--paper-accent)' : 'var(--paper-ink)',
@@ -1354,7 +1354,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
         width: '100%',
         paddingInline: 'clamp(8px, 2vw, 18px)',
         backgroundColor: 'var(--paper-surface)',
-        borderTop: '1px solid var(--paper-border-secondary)',
+        borderTop: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -1373,7 +1373,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             width: 30,
             height: 30,
-            borderRadius: 6,
+            borderRadius: 4,
             border: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink)',
@@ -1393,8 +1393,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             height: 30,
             minWidth: 34,
             paddingInline: 8,
-            borderRadius: 6,
-            border: '1px solid var(--paper-accent)',
+            borderRadius: 4,
+            border: 'none',
             backgroundColor: 'var(--paper-highlight)',
             color: 'var(--paper-accent)',
             cursor: 'pointer',
@@ -1418,7 +1418,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             width: 30,
             height: 30,
-            borderRadius: 6,
+            borderRadius: 4,
             border: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink)',
@@ -1473,8 +1473,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             height: 28,
             paddingInline: 6,
-            borderRadius: 6,
-            border: '1px solid var(--paper-border-secondary)',
+            borderRadius: 4,
+            border: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink)',
             fontSize: 11,
@@ -1497,7 +1497,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
             height: 28,
             minWidth: 28,
             paddingInline: 5,
-            borderRadius: 6,
+            borderRadius: 4,
             border: recitation.state.repeatAyah
               ? '1px solid var(--paper-accent)'
               : '1px solid var(--paper-border-secondary)',
@@ -1523,7 +1523,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
           style={{
             width: 28,
             height: 28,
-            borderRadius: 6,
+            borderRadius: 4,
             border: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink-muted)',
@@ -1730,8 +1730,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
       style={{
         width: 32,
         height: 32,
-        borderRadius: 6,
-        border: '1px solid var(--paper-border-secondary)',
+        borderRadius: 4,
+        border: 'none',
         backgroundColor: 'transparent',
         color: 'var(--paper-ink)',
         display: 'inline-flex',
@@ -1843,8 +1843,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               style={{
                 height: 36,
                 paddingInline: 14,
-                borderRadius: 6,
-                border: '1px solid var(--paper-border-secondary)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'var(--paper-surface)',
                 color: 'var(--paper-ink)',
                 fontSize: 13,
@@ -1866,8 +1866,8 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
               style={{
                 height: 36,
                 paddingInline: 14,
-                borderRadius: 6,
-                border: '1px solid var(--paper-accent)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'var(--paper-highlight)',
                 color: 'var(--paper-accent)',
                 fontSize: 13,
@@ -1950,7 +1950,7 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
                   }}
                   style={{
                     padding: '8px 10px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     cursor: 'pointer',
                     backgroundColor: isActive ? 'var(--paper-highlight)' : 'transparent',
                     border: 'none',

@@ -133,21 +133,21 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
           maxWidth: isMobile ? '100%' : 760,
           maxHeight: isMobile ? '85vh' : '80vh',
           backgroundColor: sheetBg,
-          border: `1px solid ${border}`,
+          border: 'none',
           borderRadius: isMobile ? '16px 16px 0 0' : 12,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
           overscrollBehavior: 'contain',
           paddingBottom: isMobile ? 'env(safe-area-inset-bottom, 0px)' : 0,
-          boxShadow: ENCORE.shadowLg,
+          boxShadow: 'none',
         }}
       >
         {/* Header */}
         <div
           style={{
             padding: 16,
-            borderBottom: `1px solid ${border}`,
+            borderBottom: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -181,8 +181,8 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                 style={{
                   height: 34,
                   padding: '0 12px',
-                  borderRadius: 6,
-                  border: `1px solid ${border}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'transparent',
                   color: textSecondary,
                   fontSize: 13,
@@ -203,8 +203,8 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: 8,
-                border: `1px solid ${border}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: cardBg,
                 color: textPrimary,
                 fontSize: 18,
@@ -269,8 +269,8 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                     style={{
                       minHeight: 48,
                       padding: '8px 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${isSelected ? accent : border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: isSelected ? ENCORE.bgSurfaceHover : cardBg,
                       color: locked ? textMuted : textPrimary,
                       opacity: locked ? 0.5 : 1,
@@ -308,7 +308,7 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                             fontWeight: 600,
                             padding: '2px 8px',
                             borderRadius: 4,
-                            border: `1px solid ${border}`,
+                            border: 'none',
                             color: textMuted,
                             flexShrink: 0,
                           }}
@@ -391,8 +391,8 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                     style={{
                       minHeight: 54,
                       padding: 12,
-                      borderRadius: 8,
-                      border: `1px solid ${isSelected ? accent : border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: isSelected ? ENCORE.bgSurfaceHover : cardBg,
                       color: textPrimary,
                       cursor: 'pointer',
@@ -467,8 +467,8 @@ export const HadithFilterDrawer: React.FC<HadithFilterDrawerProps> = ({
                     style={{
                       minHeight: 50,
                       padding: '8px 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${isSelected ? accent : border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: isSelected ? ENCORE.bgSurfaceHover : cardBg,
                       color: textPrimary,
                       cursor: 'pointer',

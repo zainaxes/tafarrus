@@ -360,15 +360,15 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
         return (
           <div style={{ minHeight: '100%', backgroundColor: ENCORE.bgBase, padding: isDesktop ? 24 : 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 28 }}>
-              <div className="encore-skeleton" style={{ width: isDesktop ? 160 : 96, height: isDesktop ? 160 : 96, borderRadius: '50%' }} />
+              <div className="encore-skeleton" style={{ width: isDesktop ? 160 : 96, height: isDesktop ? 160 : 96, borderRadius: 4 }} />
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div className="encore-skeleton" style={{ width: 160, height: 14, borderRadius: 4 }} />
-                <div className="encore-skeleton" style={{ width: '55%', height: 36, borderRadius: 6 }} />
+                <div className="encore-skeleton" style={{ width: 160, height: 14, borderRadius: 2 }} />
+                <div className="encore-skeleton" style={{ width: '55%', height: 36, borderRadius: 2 }} />
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="encore-skeleton" style={{ height: 56, borderRadius: 4 }} />
+                <div key={i} className="encore-skeleton" style={{ height: 56, borderRadius: 2 }} />
               ))}
             </div>
           </div>
@@ -428,14 +428,14 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               <span
                 style={{
                   display: 'inline-block',
-                  backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
+                  backgroundColor: 'transparent',
                   color: LAWAIH_TOKENS.stateDanger,
                   fontSize: 11,
                   fontWeight: 600,
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  padding: '4px 10px',
-                  borderRadius: 9999,
+                  padding: 0,
+                  borderRadius: 0,
                   marginBottom: 12,
                 }}
               >
@@ -453,9 +453,9 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               {bannedNotice.ban_reason ? (
                 <div
                   style={{
-                    backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
-                    borderRadius: 8,
-                    padding: '10px 14px',
+                    backgroundColor: 'transparent',
+                    borderRadius: 0,
+                    padding: '6px 0',
                     fontSize: 13,
                     color: LAWAIH_TOKENS.stateDanger,
                     marginBottom: 20,
@@ -468,10 +468,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               {banReportSubmitted ? (
                 <div
                   style={{
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    backgroundColor: 'transparent',
                     color: ENCORE.accentGreen,
-                    borderRadius: 12,
-                    padding: '14px 16px',
+                    borderRadius: 0,
+                    padding: '8px 0',
                     fontSize: 14,
                     fontWeight: 600,
                     marginBottom: 16,
@@ -491,10 +491,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                     placeholder="Reason"
                     style={{
                       height: 38,
-                      padding: '0 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                      backgroundColor: LAWAIH_TOKENS.bgBase,
+                      padding: 0,
+                      borderRadius: 0,
+                      border: 'none',
+                      backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
                     }}
@@ -505,10 +505,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                     placeholder="Provide details for our team..."
                     rows={3}
                     style={{
-                      padding: '10px 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                      backgroundColor: LAWAIH_TOKENS.bgBase,
+                      padding: '6px 0',
+                      borderRadius: 0,
+                      border: 'none',
+                      backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
                       resize: 'vertical',
@@ -521,10 +521,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                     placeholder="Your contact details (optional)"
                     style={{
                       height: 38,
-                      padding: '0 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                      backgroundColor: LAWAIH_TOKENS.bgBase,
+                      padding: 0,
+                      borderRadius: 0,
+                      border: 'none',
+                      backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
                     }}
@@ -532,14 +532,14 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                   {banReportError ? (
                     <div style={{ color: LAWAIH_TOKENS.stateDanger, fontSize: 13 }}>{banReportError}</div>
                   ) : null}
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ display: 'flex', gap: 16 }}>
                     <button
                       type="submit"
                       disabled={banReportSubmitting}
                       style={{
                         height: 38,
                         padding: '0 18px',
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         border: 'none',
                         backgroundColor: LAWAIH_TOKENS.accentPrimary,
                         color: LAWAIH_TOKENS.bgVoid,
@@ -555,13 +555,13 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                       onClick={() => setBanReportOpen(false)}
                       style={{
                         height: 38,
-                        padding: '0 16px',
-                        borderRadius: 9999,
+                        padding: '0 4px',
+                        borderRadius: 0,
                         border: 'none',
-                        backgroundColor: LAWAIH_TOKENS.bgSurface,
-                        color: LAWAIH_TOKENS.textPrimary,
+                        backgroundColor: 'transparent',
+                        color: LAWAIH_TOKENS.textSecondary,
                         fontSize: 13,
-                        fontWeight: 600,
+                        fontWeight: 500,
                         cursor: 'pointer',
                       }}
                     >
@@ -570,14 +570,14 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                   </div>
                 </form>
               ) : (
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
                   <button
                     type="button"
                     onClick={() => setBanReportOpen(true)}
                     style={{
                       height: 38,
                       padding: '0 18px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: LAWAIH_TOKENS.accentPrimary,
                       color: LAWAIH_TOKENS.bgVoid,
@@ -593,13 +593,13 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                     onClick={() => onNavigate('/')}
                     style={{
                       height: 38,
-                      padding: '0 18px',
-                      borderRadius: 9999,
+                      padding: '0 4px',
+                      borderRadius: 0,
                       border: 'none',
-                      backgroundColor: LAWAIH_TOKENS.bgSurface,
-                      color: LAWAIH_TOKENS.textPrimary,
+                      backgroundColor: 'transparent',
+                      color: LAWAIH_TOKENS.textSecondary,
                       fontSize: 13,
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: 'pointer',
                     }}
                   >
@@ -636,7 +636,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             style={{
               height: 36,
               padding: '0 18px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.textPrimary,
               color: ENCORE.bgBlack,
@@ -679,7 +679,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                 <a key={book.id} href={`/book/${encodeURIComponent(book.id)}`}
                   style={{ color: 'inherit', textDecoration: 'none', minWidth: 0 }}>
                   {book.cover_url && <img loading="lazy" src={book.cover_url} alt=""
-                    style={{ width: '100%', aspectRatio: '3/4', objectFit: 'cover', borderRadius: 6 }} />}
+                    style={{ width: '100%', aspectRatio: '3/4', objectFit: 'cover', borderRadius: 4 }} />}
                   <div dir="auto" style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{normalizeBookTitle(book.title)}</div>
                   <div style={{ color: ENCORE.textSecondary }}>{book.language}</div>
                 </a>
@@ -780,12 +780,8 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             style={{
               width: isDesktop ? 192 : 120,
               height: isDesktop ? 192 : 120,
-              borderRadius: '50%',
-              boxShadow:
-                reciter.is_green_tick === true
-                  ? `0 0 0 3px ${SOCIAL_MONO.verifiedGreen}`
-                  : LAWAIH_TOKENS.shadowMd,
-              border: reciter.is_green_tick === true ? `2px solid ${ENCORE.bgBase}` : 'none',
+              borderRadius: 4,
+              border: 'none',
               boxSizing: 'border-box',
               flexShrink: 0,
               overflow: 'hidden',
@@ -798,7 +794,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
               variant="scholar"
               title={reciter.name}
               size={isDesktop ? 192 : 120}
-              borderRadius={isDesktop ? 96 : 60}
+              borderRadius={4}
               isPortrait
             />
           </div>
@@ -905,9 +901,9 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             onClick={handlePlayAll}
             className={tracks.length > 0 ? 'encore-play-white' : undefined}
             style={{
-              width: 56,
-              height: 56,
-              borderRadius: '50%',
+              width: 44,
+              height: 44,
+              borderRadius: 2,
               backgroundColor: ENCORE.accentGreen,
               border: 'none',
               display: 'flex',
@@ -919,9 +915,9 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
           >
             <Ionicons
               name={isPlayingReciter ? 'pause' : 'play'}
-              size={24}
+              size={22}
               color={LAWAIH_TOKENS.bgVoid}
-              style={isPlayingReciter ? undefined : { marginLeft: 4 }}
+              style={isPlayingReciter ? undefined : { marginLeft: 3 }}
             />
           </button>
 
@@ -933,21 +929,21 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             onClick={handleShuffleAll}
             style={{
               height: 36,
-              padding: '0 18px',
-              borderRadius: 9999,
+              padding: '0 4px',
+              borderRadius: 0,
               border: 'none',
-              backgroundColor: LAWAIH_TOKENS.bgElevated,
-              color: ENCORE.textPrimary,
+              backgroundColor: 'transparent',
+              color: ENCORE.textSecondary,
               fontSize: 13,
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: tracks.length === 0 ? 'not-allowed' : 'pointer',
               opacity: tracks.length === 0 ? 0.4 : 1,
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 8,
+              gap: 6,
             }}
           >
-            <Ionicons aria-hidden={true} name="shuffle" size={16} color={ENCORE.textPrimary} />
+            <Ionicons aria-hidden={true} name="shuffle" size={16} color="currentColor" />
             <span>Shuffle</span>
           </button>
 
@@ -957,11 +953,11 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             onClick={() => toggleFollowScholar(reciter.id)}
             style={{
               height: 36,
-              padding: '0 18px',
-              borderRadius: 9999,
+              padding: isFollowing ? '0 4px' : '0 18px',
+              borderRadius: isFollowing ? 0 : 2,
               border: 'none',
-              backgroundColor: isFollowing ? LAWAIH_TOKENS.bgElevated : LAWAIH_TOKENS.accentPrimary,
-              color: isFollowing ? ENCORE.textPrimary : LAWAIH_TOKENS.accentOnPrimary,
+              backgroundColor: isFollowing ? 'transparent' : LAWAIH_TOKENS.accentPrimary,
+              color: isFollowing ? ENCORE.textSecondary : LAWAIH_TOKENS.accentOnPrimary,
               fontSize: 13,
               fontWeight: 600,
               cursor: 'pointer',
@@ -1018,11 +1014,11 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                   }}
                   style={{
                     height: 36,
-                    padding: '0 14px',
-                    borderRadius: 9999,
-                    border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                    padding: '0 4px',
+                    borderRadius: 0,
+                    border: 'none',
                     backgroundColor: 'transparent',
-                    color: LAWAIH_TOKENS.accentPrimary,
+                    color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -1034,7 +1030,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
             }
             if (confirmBlockReciter) {
               return (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <button
                     type="button"
                     data-testid="creator-confirm-block-btn"
@@ -1046,12 +1042,12 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                     style={{
                       height: 32,
                       padding: '0 12px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: LAWAIH_TOKENS.stateDanger,
                       color: '#FFFFFF',
                       fontSize: 12,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
@@ -1062,13 +1058,13 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                     onClick={() => setConfirmBlockReciter(false)}
                     style={{
                       height: 32,
-                      padding: '0 10px',
-                      borderRadius: 9999,
+                      padding: '0 4px',
+                      borderRadius: 0,
                       border: 'none',
                       backgroundColor: 'transparent',
                       color: ENCORE.textSecondary,
                       fontSize: 12,
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: 'pointer',
                     }}
                   >
@@ -1189,9 +1185,9 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                     <div
                       style={{
                         height: 34,
-                        borderRadius: 9999,
-                        backgroundColor: ENCORE.bgElevated,
-                        padding: '0 12px',
+                        borderRadius: 0,
+                        backgroundColor: 'transparent',
+                        padding: 0,
                         display: 'flex',
                         alignItems: 'center',
                         gap: 8,
@@ -1263,11 +1259,11 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                         onClick={() => setFilterQuery('')}
                         style={{
                           height: 32,
-                          padding: '0 14px',
-                          borderRadius: 9999,
+                          padding: '0 4px',
+                          borderRadius: 0,
                           border: 'none',
-                          backgroundColor: ENCORE.accentGreen,
-                          color: LAWAIH_TOKENS.accentOnPrimary,
+                          backgroundColor: 'transparent',
+                          color: ENCORE.textPrimary,
                           fontSize: 13,
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -1329,10 +1325,10 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                           onClick={handleLoadMoreTracks}
                           style={{
                             height: 34,
-                            padding: '0 16px',
-                            borderRadius: 9999,
+                            padding: '0 4px',
+                            borderRadius: 0,
                             border: 'none',
-                            backgroundColor: ENCORE.bgElevated,
+                            backgroundColor: 'transparent',
                             color: ENCORE.textPrimary,
                             fontSize: 13,
                             fontWeight: 600,
@@ -1413,12 +1409,12 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
                 </div>
               ) : null}
 
-              {/* About Card */}
+              {/* About Section */}
               <div
                 style={{
-                  backgroundColor: ENCORE.bgCardSolid,
-                  borderRadius: 8,
-                  padding: 24,
+                  backgroundColor: 'transparent',
+                  borderRadius: 0,
+                  padding: '8px 0',
                   maxWidth: 720,
                 }}
               >
@@ -1572,9 +1568,9 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
           ) : (
             <div
               style={{
-                backgroundColor: ENCORE.bgCardSolid,
-                borderRadius: 8,
-                padding: 24,
+                backgroundColor: 'transparent',
+                borderRadius: 0,
+                padding: '8px 0',
                 maxWidth: 720,
               }}
             >
@@ -1607,7 +1603,7 @@ export const ReciterScreen: React.FC<ReciterScreenProps> = ({
           title={reciter.name}
           variant="scholar"
           size={112}
-          borderRadius={56}
+          borderRadius={4}
           isPortrait
         />
         <Text style={styles.nativeName}>{reciter.name}</Text>
@@ -1711,18 +1707,18 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   nativePlay: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 2,
     backgroundColor: ENCORE.accentGreen,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nativeFollow: {
     borderWidth: 0,
-    backgroundColor: ENCORE.bgElevated,
-    borderRadius: 9999,
-    paddingHorizontal: 16,
+    backgroundColor: 'transparent',
+    borderRadius: 2,
+    paddingHorizontal: 12,
     paddingVertical: 8,
   },
   nativeFollowText: {

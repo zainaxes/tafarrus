@@ -70,6 +70,14 @@ export const DEFAULT_QARI_CONFIGS: readonly QariConfig[] = [
     style: 'Murattal',
     bitrateKbps: 192,
   },
+  {
+    qariSlug: 'mishary-alafasy',
+    displayNameEn: 'Mishary Rashid Alafasy',
+    displayNameUr: 'شیخ مشاری راشد العفاسی',
+    displayNameAr: 'مشاري راشد العفاسي',
+    style: 'Murattal',
+    bitrateKbps: 128,
+  },
 ] as const;
 
 export interface RawQulAyahSegmentInput {

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AyahSegment } from '../types/catalog';
 import { supabase } from './supabaseClient';
+import { detectQuranSurahNumber } from './lyricsQuranPolicy';
 
 const CACHE_PREFIX = 'lawaih_surah_kanz_v3_';
 
@@ -13,30 +14,6 @@ export interface VerifiedQuranVerse {
   englishKanz: string;
 }
 
-const SURAH_NAMES_MAP: Array<[number, string[]]> = [
-  [1, ['fatihah', 'fatiha']],
-  [2, ['baqarah', 'baqara']],
-  [3, ['imran']],
-  [12, ['yusuf']],
-  [18, ['kahf']],
-  [19, ['maryam']],
-  [36, ['ya-sin', 'yasin', 'yaseen']],
-  [55, ['rahman']],
-  [56, ['waqiah', 'waqia']],
-  [67, ['mulk']],
-  [73, ['muzzammil', 'muzammil']],
-  [78, ['naba']],
-  [87, ['ala', "a'la"]],
-  [93, ['duha']],
-  [94, ['sharh', 'inshirah']],
-  [97, ['qadr']],
-  [108, ['kawthar', 'kausar']],
-  [109, ['kafirun']],
-  [112, ['ikhlas']],
-  [113, ['falaq']],
-  [114, ['nas', 'naas']],
-];
-
 function stripLeadingBismillah(text: string, sNum: number, ayahNum: number): string {
   if (ayahNum !== 1 || sNum === 1 || sNum === 9 || !text) return text;
   const cleaned = text
@@ -46,16 +23,7 @@ function stripLeadingBismillah(text: string, sNum: number, ayahNum: number): str
 }
 
 export function detectSurahNumberFromTitle(title: string): number | null {
-  const lower = title.toLowerCase();
-  const numMatch = lower.match(/\b(\d{1,3})\b/);
-  if (numMatch) {
-    const n = Number(numMatch[1]);
-    if (n >= 1 && n <= 114) return n;
-  }
-  for (const [num, keys] of SURAH_NAMES_MAP) {
-    if (keys.some((k) => lower.includes(k))) return num;
-  }
-  return null;
+  return detectQuranSurahNumber({ title });
 }
 
 /**

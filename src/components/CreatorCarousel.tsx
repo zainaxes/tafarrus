@@ -96,7 +96,7 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
                 style={{
                   width: avatarSize,
                   height: avatarSize,
-                  borderRadius: '50%',
+                  borderRadius: 2,
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                 }}
               />
@@ -141,7 +141,7 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
                   background: 'transparent',
                   border: 'none',
                   padding: '8px 4px',
-                  borderRadius: 12,
+                  borderRadius: 4,
                   cursor: 'pointer',
                   display: 'flex',
                   flexDirection: 'column',
@@ -154,10 +154,10 @@ export const CreatorCarousel: React.FC<CreatorCarouselProps> = ({
                   style={{
                     width: avatarSize,
                     height: avatarSize,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     overflow: 'hidden',
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    border: 'none',
                   }}
                 >
                   <SmartArtwork

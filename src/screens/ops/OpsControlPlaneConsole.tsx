@@ -629,7 +629,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
         style={{
           height: 56,
           padding: isCompact ? '0 14px' : '0 24px',
-          borderBottom: `1px solid ${SURFACE.border}`,
+          borderBottom: 'none',
           backgroundColor: SURFACE.panel,
           display: 'flex',
           alignItems: 'center',
@@ -697,8 +697,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               style={{
                 background: 'transparent',
                 color: SURFACE.text,
-                border: `1px solid ${SURFACE.borderStrong}`,
-                borderRadius: 6,
+                border: 'none',
+                borderRadius: 4,
                 padding: '6px 12px',
                 fontSize: 12,
                 fontWeight: 500,
@@ -716,7 +716,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               backgroundColor: SURFACE.teal,
               color: '#FFFFFF',
               border: 'none',
-              borderRadius: 6,
+              borderRadius: 4,
               padding: '7px 14px',
               fontSize: 12,
               fontWeight: 600,
@@ -744,7 +744,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
             isCompact
               ? {
                   width: '100%',
-                  borderBottom: `1px solid ${SURFACE.border}`,
+                  borderBottom: 'none',
                   backgroundColor: SURFACE.panel,
                   padding: '10px 14px',
                   boxSizing: 'border-box',
@@ -752,7 +752,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               : {
                   width: 240,
                   flex: '0 0 240px',
-                  borderRight: `1px solid ${SURFACE.border}`,
+                  borderRight: 'none',
                   backgroundColor: SURFACE.panel,
                   padding: 16,
                   display: 'flex',
@@ -787,8 +787,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                   style={{
                     textAlign: 'left',
                     padding: isCompact ? '7px 11px' : '9px 12px',
-                    borderRadius: 6,
-                    border: isCompact && active ? `1px solid ${SURFACE.teal}` : 'none',
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: active ? 'rgba(52,136,136,0.16)' : 'transparent',
                     color: active ? '#FFFFFF' : SURFACE.muted,
                     fontWeight: active ? 600 : 500,
@@ -823,7 +823,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               style={{
                 marginTop: 'auto',
                 paddingTop: 16,
-                borderTop: `1px solid ${SURFACE.border}`,
+                borderTop: 'none',
                 fontSize: 12,
                 color: SURFACE.muted,
                 display: 'flex',
@@ -880,8 +880,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               style={{
                 marginBottom: 16,
                 padding: '10px 14px',
-                borderRadius: 6,
-                border: `1px solid ${banner.kind === 'err' ? SURFACE.red : SURFACE.teal}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: SURFACE.panel,
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -947,8 +947,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     key={kpi.label}
                     style={{
                       backgroundColor: SURFACE.panel,
-                      border: `1px solid ${SURFACE.border}`,
-                      borderRadius: 8,
+                      border: 'none',
+                      borderRadius: 4,
                       padding: 16,
                     }}
                   >
@@ -970,8 +970,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               <section
                 style={{
                   backgroundColor: SURFACE.panel,
-                  border: `1px solid ${SURFACE.border}`,
-                  borderRadius: 8,
+                  border: 'none',
+                  borderRadius: 4,
                   padding: 16,
                 }}
               >
@@ -1006,7 +1006,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                 ) : (
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                     <thead>
-                      <tr style={{ borderBottom: `1px solid ${SURFACE.border}`, textAlign: 'left', color: SURFACE.muted }}>
+                      <tr style={{ borderBottom: 'none', textAlign: 'left', color: SURFACE.muted }}>
                         <th style={{ padding: '8px 10px', fontWeight: 500 }}>Action</th>
                         <th style={{ padding: '8px 10px', fontWeight: 500 }}>Actor</th>
                         <th style={{ padding: '8px 10px', fontWeight: 500 }}>Target</th>
@@ -1016,7 +1016,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     </thead>
                     <tbody>
                       {auditLogs.slice(0, 6).map((row) => (
-                        <tr key={row.id} style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
+                        <tr key={row.id} style={{ borderBottom: 'none' }}>
                           <td style={{ padding: '10px', fontFamily: 'monospace', fontSize: 12 }}>{row.action}</td>
                           <td style={{ padding: '10px', color: SURFACE.muted }}>{row.actor_email || row.actor_id}</td>
                           <td style={{ padding: '10px', color: SURFACE.muted }}>
@@ -1066,8 +1066,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     style={{
                       backgroundColor: SURFACE.elevated,
                       color: SURFACE.text,
-                      border: `1px solid ${SURFACE.borderStrong}`,
-                      borderRadius: 6,
+                      border: 'none',
+                      borderRadius: 4,
                       padding: '7px 10px',
                       fontSize: 13,
                       minWidth: 220,
@@ -1080,8 +1080,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     style={{
                       backgroundColor: SURFACE.elevated,
                       color: SURFACE.text,
-                      border: `1px solid ${SURFACE.borderStrong}`,
-                      borderRadius: 6,
+                      border: 'none',
+                      borderRadius: 4,
                       padding: '7px 10px',
                       fontSize: 13,
                     }}
@@ -1096,14 +1096,14 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               <div
                 style={{
                   backgroundColor: SURFACE.panel,
-                  border: `1px solid ${SURFACE.border}`,
-                  borderRadius: 8,
+                  border: 'none',
+                  borderRadius: 4,
                   overflowX: 'auto',
                 }}
               >
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: `1px solid ${SURFACE.border}`, textAlign: 'left', color: SURFACE.muted }}>
+                    <tr style={{ borderBottom: 'none', textAlign: 'left', color: SURFACE.muted }}>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>User</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Role</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Status</th>
@@ -1122,7 +1122,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                       visibleUsers.map((u) => {
                         const isSusp = u.is_banned || u.account_status !== 'active';
                         return (
-                          <tr key={u.id} style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
+                          <tr key={u.id} style={{ borderBottom: 'none' }}>
                             <td style={{ padding: '10px 12px' }}>
                               <div style={{ fontWeight: 500 }}>{u.display_name}</div>
                               <div style={{ fontSize: 12, color: SURFACE.muted, fontFamily: 'monospace' }}>
@@ -1138,7 +1138,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                                 style={{
                                   backgroundColor: SURFACE.elevated,
                                   color: SURFACE.text,
-                                  border: `1px solid ${SURFACE.border}`,
+                                  border: 'none',
                                   borderRadius: 4,
                                   padding: '4px 8px',
                                   fontSize: 12,
@@ -1182,7 +1182,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                                   style={{
                                     background: 'transparent',
                                     color: SURFACE.text,
-                                    border: `1px solid ${SURFACE.borderStrong}`,
+                                    border: 'none',
                                     borderRadius: 5,
                                     padding: '5px 9px',
                                     fontSize: 12,
@@ -1198,7 +1198,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                                   style={{
                                     background: 'transparent',
                                     color: SURFACE.amber,
-                                    border: `1px solid ${SURFACE.borderStrong}`,
+                                    border: 'none',
                                     borderRadius: 5,
                                     padding: '5px 9px',
                                     fontSize: 12,
@@ -1266,8 +1266,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     style={{
                       background: SURFACE.panel,
                       color: SURFACE.text,
-                      border: `1px solid ${SURFACE.borderStrong}`,
-                      borderRadius: 6,
+                      border: 'none',
+                      borderRadius: 4,
                       padding: '8px 14px',
                       fontSize: 12,
                       cursor: 'pointer',
@@ -1283,8 +1283,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                   aria-label="User action timeline"
                   style={{
                     backgroundColor: SURFACE.panel,
-                    border: `1px solid ${SURFACE.borderStrong}`,
-                    borderRadius: 8,
+                    border: 'none',
+                    borderRadius: 4,
                     padding: 16,
                   }}
                 >
@@ -1313,7 +1313,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                             display: 'flex',
                             justifyContent: 'space-between',
                             padding: '8px 0',
-                            borderBottom: `1px solid ${SURFACE.border}`,
+                            borderBottom: 'none',
                             fontSize: 12,
                           }}
                         >
@@ -1351,7 +1351,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     backgroundColor: SURFACE.teal,
                     color: '#FFFFFF',
                     border: 'none',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     padding: '8px 14px',
                     fontSize: 13,
                     fontWeight: 600,
@@ -1365,14 +1365,14 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               <div
                 style={{
                   backgroundColor: SURFACE.panel,
-                  border: `1px solid ${SURFACE.border}`,
-                  borderRadius: 8,
+                  border: 'none',
+                  borderRadius: 4,
                   overflowX: 'auto',
                 }}
               >
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: `1px solid ${SURFACE.border}`, textAlign: 'left', color: SURFACE.muted }}>
+                    <tr style={{ borderBottom: 'none', textAlign: 'left', color: SURFACE.muted }}>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Item</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Source & Reason</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500, textAlign: 'right' }}>Reports</th>
@@ -1389,7 +1389,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                       </tr>
                     ) : (
                       moderation.map((m) => (
-                        <tr key={m.id} style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
+                        <tr key={m.id} style={{ borderBottom: 'none' }}>
                           <td style={{ padding: '10px 12px' }}>
                             <div style={{ fontWeight: 500 }}>{m.target_title || m.target_id}</div>
                             <div style={{ fontSize: 12, color: SURFACE.muted }}>
@@ -1417,7 +1417,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                                 style={{
                                   background: 'transparent',
                                   color: SURFACE.green,
-                                  border: `1px solid ${SURFACE.borderStrong}`,
+                                  border: 'none',
                                   borderRadius: 5,
                                   padding: '5px 10px',
                                   fontSize: 12,
@@ -1472,8 +1472,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     style={{
                       backgroundColor: SURFACE.elevated,
                       color: SURFACE.text,
-                      border: `1px solid ${SURFACE.borderStrong}`,
-                      borderRadius: 6,
+                      border: 'none',
+                      borderRadius: 4,
                       padding: '7px 10px',
                       fontSize: 13,
                     }}
@@ -1483,7 +1483,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     <option value="clip">Lamhat Clips</option>
                     <option value="social_post">Social Posts</option>
                   </select>
-                  <div style={{ display: 'inline-flex', backgroundColor: SURFACE.elevated, padding: 3, borderRadius: 6 }}>
+                  <div style={{ display: 'inline-flex', backgroundColor: SURFACE.elevated, padding: 3, borderRadius: 4 }}>
                     {(['active', 'deleted'] as const).map((mode) => (
                       <button
                         key={mode}
@@ -1510,14 +1510,14 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               <div
                 style={{
                   backgroundColor: SURFACE.panel,
-                  border: `1px solid ${SURFACE.border}`,
-                  borderRadius: 8,
+                  border: 'none',
+                  borderRadius: 4,
                   overflowX: 'auto',
                 }}
               >
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: `1px solid ${SURFACE.border}`, textAlign: 'left', color: SURFACE.muted }}>
+                    <tr style={{ borderBottom: 'none', textAlign: 'left', color: SURFACE.muted }}>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Title</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Status</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500, textAlign: 'right' }}>Created</th>
@@ -1533,7 +1533,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                       </tr>
                     ) : (
                       visibleContent.map((item) => (
-                        <tr key={item.id} style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
+                        <tr key={item.id} style={{ borderBottom: 'none' }}>
                           <td style={{ padding: '10px 12px' }}>
                             <div style={{ fontWeight: 500 }}>{item.title}</div>
                             <div style={{ fontSize: 12, color: SURFACE.muted, fontFamily: 'monospace' }}>
@@ -1620,7 +1620,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     backgroundColor: SURFACE.teal,
                     color: '#FFFFFF',
                     border: 'none',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     padding: '8px 16px',
                     fontSize: 13,
                     fontWeight: 600,
@@ -1634,8 +1634,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               <div
                 style={{
                   backgroundColor: SURFACE.panel,
-                  border: `1px solid ${SURFACE.border}`,
-                  borderRadius: 8,
+                  border: 'none',
+                  borderRadius: 4,
                   padding: 18,
                   display: 'flex',
                   flexDirection: 'column',
@@ -1659,7 +1659,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                       justifyContent: 'space-between',
                       alignItems: 'center',
                       paddingBottom: 12,
-                      borderBottom: `1px solid ${SURFACE.border}`,
+                      borderBottom: 'none',
                       cursor: 'pointer',
                     }}
                   >
@@ -1696,8 +1696,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     style={{
                       backgroundColor: SURFACE.elevated,
                       color: SURFACE.text,
-                      border: `1px solid ${SURFACE.borderStrong}`,
-                      borderRadius: 6,
+                      border: 'none',
+                      borderRadius: 4,
                       padding: '8px 10px',
                       fontSize: 13,
                     }}
@@ -1731,8 +1731,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                         style={{
                           backgroundColor: SURFACE.elevated,
                           color: SURFACE.text,
-                          border: `1px solid ${SURFACE.borderStrong}`,
-                          borderRadius: 6,
+                          border: 'none',
+                          borderRadius: 4,
                           padding: '8px 10px',
                           fontSize: 13,
                           fontFamily: 'monospace',
@@ -1764,8 +1764,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                   style={{
                     backgroundColor: SURFACE.elevated,
                     color: SURFACE.text,
-                    border: `1px solid ${SURFACE.borderStrong}`,
-                    borderRadius: 6,
+                    border: 'none',
+                    borderRadius: 4,
                     padding: '7px 10px',
                     fontSize: 13,
                     minWidth: 240,
@@ -1776,14 +1776,14 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               <div
                 style={{
                   backgroundColor: SURFACE.panel,
-                  border: `1px solid ${SURFACE.border}`,
-                  borderRadius: 8,
+                  border: 'none',
+                  borderRadius: 4,
                   overflowX: 'auto',
                 }}
               >
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: `1px solid ${SURFACE.border}`, textAlign: 'left', color: SURFACE.muted }}>
+                    <tr style={{ borderBottom: 'none', textAlign: 'left', color: SURFACE.muted }}>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Action</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Actor</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Reason</th>
@@ -1803,7 +1803,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                         const expanded = expandedAuditId === row.id;
                         return (
                           <React.Fragment key={row.id}>
-                            <tr style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
+                            <tr style={{ borderBottom: 'none' }}>
                               <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontSize: 12 }}>
                                 {row.action}
                                 <div style={{ color: SURFACE.muted, fontSize: 11 }}>
@@ -1825,7 +1825,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                                   style={{
                                     background: 'transparent',
                                     color: SURFACE.teal,
-                                    border: `1px solid ${SURFACE.borderStrong}`,
+                                    border: 'none',
                                     borderRadius: 4,
                                     padding: '4px 8px',
                                     fontSize: 12,
@@ -1840,7 +1840,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                               </td>
                             </tr>
                             {expanded && (
-                              <tr style={{ backgroundColor: SURFACE.elevated, borderBottom: `1px solid ${SURFACE.border}` }}>
+                              <tr style={{ backgroundColor: SURFACE.elevated, borderBottom: 'none' }}>
                                 <td colSpan={5} style={{ padding: '12px 16px' }}>
                                   {(row.diff_fields || []).length === 0 ? (
                                     <span style={{ fontSize: 12, color: SURFACE.muted }}>No field changes captured.</span>
@@ -1887,8 +1887,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                     style={{
                       backgroundColor: SURFACE.elevated,
                       color: SURFACE.text,
-                      border: `1px solid ${SURFACE.borderStrong}`,
-                      borderRadius: 6,
+                      border: 'none',
+                      borderRadius: 4,
                       padding: '7px 10px',
                       fontSize: 13,
                     }}
@@ -1906,7 +1906,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                       backgroundColor: SURFACE.teal,
                       color: '#FFFFFF',
                       border: 'none',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       padding: '8px 14px',
                       fontSize: 13,
                       fontWeight: 600,
@@ -1921,14 +1921,14 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               <div
                 style={{
                   backgroundColor: SURFACE.panel,
-                  border: `1px solid ${SURFACE.border}`,
-                  borderRadius: 8,
+                  border: 'none',
+                  borderRadius: 4,
                   overflowX: 'auto',
                 }}
               >
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                   <thead>
-                    <tr style={{ borderBottom: `1px solid ${SURFACE.border}`, textAlign: 'left', color: SURFACE.muted }}>
+                    <tr style={{ borderBottom: 'none', textAlign: 'left', color: SURFACE.muted }}>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Job Type</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500 }}>Status</th>
                       <th style={{ padding: '10px 12px', fontWeight: 500, textAlign: 'right' }}>Attempts</th>
@@ -1945,7 +1945,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                       </tr>
                     ) : (
                       visibleJobs.map((j) => (
-                        <tr key={j.id} style={{ borderBottom: `1px solid ${SURFACE.border}` }}>
+                        <tr key={j.id} style={{ borderBottom: 'none' }}>
                           <td style={{ padding: '10px 12px', fontFamily: 'monospace', fontSize: 12 }}>
                             {j.job_type}
                             <div style={{ color: SURFACE.muted, fontSize: 11 }}>{j.id.slice(0, 8)}</div>
@@ -1979,7 +1979,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                                 style={{
                                   background: 'transparent',
                                   color: SURFACE.text,
-                                  border: `1px solid ${SURFACE.borderStrong}`,
+                                  border: 'none',
                                   borderRadius: 5,
                                   padding: '5px 10px',
                                   fontSize: 12,
@@ -2024,8 +2024,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
               width: '100%',
               maxWidth: 480,
               backgroundColor: SURFACE.panel,
-              border: `1px solid ${SURFACE.borderStrong}`,
-              borderRadius: 10,
+              border: 'none',
+              borderRadius: 4,
               padding: 20,
               display: 'flex',
               flexDirection: 'column',
@@ -2052,8 +2052,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                 style={{
                   backgroundColor: SURFACE.elevated,
                   color: SURFACE.text,
-                  border: `1px solid ${SURFACE.borderStrong}`,
-                  borderRadius: 6,
+                  border: 'none',
+                  borderRadius: 4,
                   padding: '8px 10px',
                   fontSize: 13,
                   resize: 'vertical',
@@ -2087,8 +2087,8 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                 style={{
                   background: 'transparent',
                   color: SURFACE.muted,
-                  border: `1px solid ${SURFACE.borderStrong}`,
-                  borderRadius: 6,
+                  border: 'none',
+                  borderRadius: 4,
                   padding: '8px 14px',
                   fontSize: 13,
                   cursor: 'pointer',
@@ -2103,7 +2103,7 @@ export const OpsControlPlaneConsole: React.FC<OpsControlPlaneConsoleProps> = ({
                   backgroundColor: modal.requireStepUp ? SURFACE.red : SURFACE.teal,
                   color: '#FFFFFF',
                   border: 'none',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   padding: '8px 16px',
                   fontSize: 13,
                   fontWeight: 600,

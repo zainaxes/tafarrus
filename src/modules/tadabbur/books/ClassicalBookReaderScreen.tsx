@@ -349,7 +349,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
           height: 34,
           maxWidth: '100%',
           paddingInline: 12,
-          borderRadius: 6,
+          borderRadius: 4,
           border: tocMenuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
@@ -389,10 +389,10 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
             maxHeight: 360,
             overflowY: 'auto',
             padding: 8,
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: LAWAIH_TOKENS.shadowMd,
+            border: 'none',
+            boxShadow: 'none',
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -425,7 +425,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
                   style={{
                     width: '100%',
                     padding: '8px 8px',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor:
                       t.page === currentPage ? 'var(--paper-highlight)' : 'transparent',
@@ -465,7 +465,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
                     style={{
                       width: '100%',
                       padding: '8px 8px',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor:
                         p === currentPage ? 'var(--paper-highlight)' : 'transparent',
@@ -510,8 +510,8 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
         style={{
           width: 32,
           height: 32,
-          borderRadius: 9999,
-          border: '1px solid var(--paper-border-secondary)',
+          borderRadius: 2,
+          border: 'none',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
           display: 'inline-flex',
@@ -537,8 +537,8 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
         style={{
           width: 32,
           height: 32,
-          borderRadius: 9999,
-          border: '1px solid var(--paper-border-secondary)',
+          borderRadius: 2,
+          border: 'none',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
           display: 'inline-flex',
@@ -629,8 +629,8 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
               right: 'max(16px, env(safe-area-inset-right))',
               width: 36,
               height: 36,
-              borderRadius: 9999,
-              border: '1px solid var(--paper-border-secondary)',
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: 'var(--paper-surface-elevated)',
               color: 'var(--paper-ink)',
               opacity: 0.55,

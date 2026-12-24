@@ -150,11 +150,11 @@ export const ClassicalContextPopover: React.FC<ClassicalContextPopoverProps> = (
         maxWidth: `min(${maxWidth}px, calc(100vw - 24px))`,
         minWidth: 200,
         padding: 12,
-        borderRadius: 8,
+        borderRadius: 4,
         backgroundColor: 'var(--paper-surface-elevated)',
         color: 'var(--paper-ink)',
-        border: '1px solid var(--paper-accent)',
-        boxShadow: ENCORE.shadowMd,
+        border: 'none',
+        boxShadow: 'none',
         zIndex: 95,
         boxSizing: 'border-box',
         overscrollBehavior: 'contain',
@@ -168,8 +168,8 @@ export const ClassicalContextPopover: React.FC<ClassicalContextPopoverProps> = (
         style={{
           position: 'absolute',
           inset: 3,
-          borderRadius: 6,
-          border: '0.5px solid var(--paper-border-secondary)',
+          borderRadius: 4,
+          border: 'none',
           opacity: 0.45,
           pointerEvents: 'none',
         }}
@@ -185,7 +185,7 @@ export const ClassicalContextPopover: React.FC<ClassicalContextPopoverProps> = (
           gap: 8,
           paddingBottom: 8,
           marginBottom: 8,
-          borderBottom: '1px solid var(--paper-highlight)',
+          borderBottom: 'none',
         }}
       >
         <div

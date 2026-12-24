@@ -66,7 +66,7 @@ const LamhatBlockMenuItem: React.FC<{
           justifyContent: 'space-between',
           gap: 8,
           padding: '10px 14px',
-          borderRadius: 10,
+          borderRadius: 4,
           backgroundColor: 'rgba(248, 113, 113, 0.14)',
         }}
       >
@@ -100,7 +100,7 @@ const LamhatBlockMenuItem: React.FC<{
             style={{
               background: CLIPS_SHEET_COLORS.danger,
               border: 'none',
-              borderRadius: 9999,
+              borderRadius: 2,
               color: '#0A0B0C',
               fontSize: 12,
               fontWeight: 700,
@@ -133,7 +133,7 @@ const LamhatBlockMenuItem: React.FC<{
         width: '100%',
         textAlign: 'left',
         padding: '12px 14px',
-        borderRadius: 10,
+        borderRadius: 4,
         border: 'none',
         backgroundColor: 'transparent',
         color: blocked ? CLIPS_SHEET_COLORS.accent : CLIPS_SHEET_COLORS.danger,
@@ -175,7 +175,7 @@ export const LamhatExportStatusPill: React.FC<LamhatExportStatusPillProps> = ({
             transform: 'translateX(-50%)',
             zIndex: Z_INDEX.TOAST,
             padding: '8px 16px',
-            borderRadius: 14,
+            borderRadius: 4,
             backgroundColor: CLIPS_SHEET_COLORS.bg,
             border:
               activeExportJob.status === 'error'
@@ -189,7 +189,7 @@ export const LamhatExportStatusPill: React.FC<LamhatExportStatusPillProps> = ({
             gap: 6,
             maxWidth: 'calc(100vw - 24px)',
             minWidth: isDesktop ? 220 : 200,
-            boxShadow: CLIPS_SHEET_COLORS.shadowMd,
+            boxShadow: 'none',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
@@ -222,7 +222,7 @@ export const LamhatExportStatusPill: React.FC<LamhatExportStatusPillProps> = ({
                     style={{
                       background: CLIPS_SHEET_COLORS.primaryBg,
                       border: 'none',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       padding: '4px 12px',
                       color: CLIPS_SHEET_COLORS.primaryText,
                       fontSize: 12,
@@ -241,8 +241,8 @@ export const LamhatExportStatusPill: React.FC<LamhatExportStatusPillProps> = ({
                     }}
                     style={{
                       background: CLIPS_SHEET_COLORS.surface,
-                      border: `1px solid ${CLIPS_SHEET_COLORS.border}`,
-                      borderRadius: 9999,
+                      border: 'none',
+                      borderRadius: 2,
                       padding: '4px 12px',
                       color: CLIPS_SHEET_COLORS.text,
                       fontSize: 12,
@@ -282,8 +282,8 @@ export const LamhatExportStatusPill: React.FC<LamhatExportStatusPillProps> = ({
                 onClick={() => dismissExportJob(activeExportJob.clipId)}
                 style={{
                   background: CLIPS_SHEET_COLORS.surface,
-                  border: `1px solid ${CLIPS_SHEET_COLORS.border}`,
-                  borderRadius: 9999,
+                  border: 'none',
+                  borderRadius: 2,
                   padding: '4px 12px',
                   color: CLIPS_SHEET_COLORS.text,
                   fontSize: 12,
@@ -304,8 +304,8 @@ export const LamhatExportStatusPill: React.FC<LamhatExportStatusPillProps> = ({
                 onClick={() => cancelExportJob(activeExportJob.clipId)}
                 style={{
                   background: CLIPS_SHEET_COLORS.surface,
-                  border: `1px solid ${CLIPS_SHEET_COLORS.border}`,
-                  borderRadius: 9999,
+                  border: 'none',
+                  borderRadius: 2,
                   padding: '4px 12px',
                   color: CLIPS_SHEET_COLORS.text,
                   fontSize: 12,
@@ -323,7 +323,7 @@ export const LamhatExportStatusPill: React.FC<LamhatExportStatusPillProps> = ({
               style={{
                 width: '100%',
                 height: 3,
-                borderRadius: 9999,
+                borderRadius: 2,
                 backgroundColor: CLIPS_SHEET_COLORS.border,
                 overflow: 'hidden',
               }}
@@ -442,7 +442,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
               maxWidth: isDesktop ? 340 : '100%',
               borderRadius: isDesktop ? 14 : '14px 14px 0 0',
               backgroundColor: '#141416',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
+              border: 'none',
               padding: 16,
               paddingBottom: isDesktop ? 16 : 'calc(18px + env(safe-area-inset-bottom, 0px))',
               display: 'flex',
@@ -463,8 +463,8 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                     style={{
                       height: 26,
                       padding: '0 8px',
-                      borderRadius: 6,
-                      border: '1px solid rgba(52, 136, 136, 0.5)',
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: '#1C1D20',
                       color: '#E5E5E7',
                       fontSize: 12,
@@ -500,7 +500,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                     style={{
                       height: 40,
                       padding: '0 12px',
-                      borderRadius: 8,
+                      borderRadius: 4,
                       border: selected
                         ? '1px solid #348888'
                         : '1px solid rgba(255, 255, 255, 0.08)',
@@ -522,7 +522,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                         style={{
                           width: 6,
                           height: 6,
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           backgroundColor: '#348888',
                         }}
                       />
@@ -561,8 +561,8 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
               maxHeight: isDesktop ? '76dvh' : '82dvh',
               borderRadius: isDesktop ? 14 : '14px 14px 0 0',
               backgroundColor: CLIPS_SHEET_COLORS.bg,
-              border: `1px solid ${CLIPS_SHEET_COLORS.border}`,
-              boxShadow: CLIPS_SHEET_COLORS.shadowLg,
+              border: 'none',
+              boxShadow: 'none',
               padding: 16,
               paddingBottom: isDesktop ? 16 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
               display: 'flex',
@@ -602,7 +602,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                     style={{
                       height: 32,
                       padding: '0 12px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: selected
                         ? `1px solid ${CLIPS_SHEET_COLORS.accent}`
                         : `1px solid ${CLIPS_SHEET_COLORS.border}`,
@@ -647,7 +647,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                       }}
                       style={{
                         padding: '8px 12px',
-                        borderRadius: 8,
+                        borderRadius: 4,
                         border: selected
                           ? `1px solid ${CLIPS_SHEET_COLORS.accent}`
                           : `1px solid ${CLIPS_SHEET_COLORS.border}`,
@@ -696,7 +696,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
               borderRadius: isDesktop ? 14 : '16px 16px 0 0',
               backgroundColor: CLIPS_SHEET_COLORS.bg,
               border: 'none',
-              boxShadow: CLIPS_SHEET_COLORS.shadowLg,
+              boxShadow: 'none',
               padding: 16,
               paddingBottom: isDesktop ? 16 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
               display: 'flex',
@@ -747,7 +747,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                           }}
                           style={{
                             height: 40,
-                            borderRadius: 8,
+                            borderRadius: 4,
                             border: 'none',
                             backgroundColor: CLIPS_SHEET_COLORS.primaryBg,
                             color: CLIPS_SHEET_COLORS.primaryText,
@@ -778,8 +778,8 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                         }}
                         style={{
                           height: 40,
-                          borderRadius: 8,
-                          border: canFileShare ? `1px solid ${CLIPS_SHEET_COLORS.border}` : 'none',
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: canFileShare
                             ? CLIPS_SHEET_COLORS.surface
                             : CLIPS_SHEET_COLORS.primaryBg,
@@ -818,7 +818,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                       }}
                       style={{
                         height: 40,
-                        borderRadius: 8,
+                        borderRadius: 4,
                         backgroundColor: CLIPS_SHEET_COLORS.primaryBg,
                         color: CLIPS_SHEET_COLORS.primaryText,
                         fontSize: 14,
@@ -855,7 +855,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                       style={{
                         height: 38,
                         padding: '0 16px',
-                        borderRadius: 8,
+                        borderRadius: 4,
                         backgroundColor: CLIPS_SHEET_COLORS.surface,
                         color: CLIPS_SHEET_COLORS.text,
                         fontSize: 14,
@@ -882,8 +882,8 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                     style={{
                       height: 38,
                       padding: '0 16px',
-                      borderRadius: 8,
-                      border: `1px solid ${CLIPS_SHEET_COLORS.border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: 'transparent',
                       color: CLIPS_SHEET_COLORS.text,
                       fontSize: 14,
@@ -922,7 +922,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                   vh - 420
                 ),
                 width: popoverW,
-                borderRadius: 16,
+                borderRadius: 4,
                 padding: '8px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -988,7 +988,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                       fontSize: 12,
                       fontWeight: 600,
                       padding: '2px 8px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       backgroundColor: autoScrollEnabled
                         ? 'rgba(52, 136, 136, 0.16)'
                         : 'rgba(142, 150, 150, 0.16)',
@@ -1088,7 +1088,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                 style={{
                   minHeight: 42,
                   padding: '0 14px',
-                  borderRadius: 10,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: 'danger' in item && item.danger ? '#EF4444' : 'inherit',
@@ -1138,7 +1138,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
               borderRadius: isDesktop ? 14 : '16px 16px 0 0',
               backgroundColor: CLIPS_SHEET_COLORS.bg,
               border: 'none',
-              boxShadow: CLIPS_SHEET_COLORS.shadowLg,
+              boxShadow: 'none',
               padding: 16,
               paddingBottom: isDesktop ? 16 : 'calc(16px + env(safe-area-inset-bottom, 0px))',
               display: 'flex',
@@ -1176,7 +1176,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
               }}
               style={{
                 height: 40,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: CLIPS_SHEET_COLORS.surface,
                 color: CLIPS_SHEET_COLORS.text,
@@ -1209,7 +1209,7 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                   }}
                   style={{
                     padding: '12px 12px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: CLIPS_SHEET_COLORS.elevated,
                     color: CLIPS_SHEET_COLORS.text,

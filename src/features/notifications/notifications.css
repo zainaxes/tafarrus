@@ -1,25 +1,23 @@
-/* Taffarus Global Notification Centre — Flat Open Monochrome Editorial List */
+/* Taffarus Global Notification Centre — Zero-box, zero-line solid portal surface */
 .tnotif-popover {
-  --tn-bg: var(--taffarus-bg-elevated, #141416);
-  --tn-canvas: var(--taffarus-bg-canvas, #0A0B0C);
-  --tn-elevated: var(--taffarus-bg-surface, #1C1D20);
-  --tn-hover: var(--taffarus-bg-surface-hover, #242528);
-  --tn-border: rgba(255, 255, 255, 0.10);
-  --tn-border-strong: rgba(255, 255, 255, 0.18);
-  --tn-ink: var(--taffarus-text-primary, #FFFFFF);
-  --tn-ink-muted: var(--taffarus-text-secondary, #B3B3B3);
-  --tn-accent: var(--taffarus-accent-primary, #FFFFFF);
+  --tn-bg: #141414;
+  --tn-canvas: #0A0A0A;
+  --tn-elevated: rgba(255, 255, 255, 0.04);
+  --tn-hover: rgba(255, 255, 255, 0.04);
+  --tn-ink: #FAFAFA;
+  --tn-ink-muted: #999999;
+  --tn-accent: #FAFAFA;
 
   position: fixed;
-  top: 60px;
+  top: 56px;
   right: 12px;
   width: 392px;
   max-width: calc(100vw - 24px);
   max-height: min(620px, calc(100dvh - 80px));
   background-color: var(--tn-bg);
-  border: 1px solid var(--tn-border);
-  border-radius: 12px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+  border: none;
+  border-radius: 4px;
+  box-shadow: none;
   color: var(--tn-ink);
   display: flex;
   flex-direction: column;
@@ -30,15 +28,13 @@
 
 :root[data-theme="light"] .tnotif-popover,
 :root[data-theme="light"] .tnotif-settings {
-  --tn-bg: var(--taffarus-bg-elevated, #FFFFFF);
-  --tn-canvas: var(--taffarus-bg-canvas, #F5F5F5);
-  --tn-elevated: var(--taffarus-bg-surface, #EBEBEB);
-  --tn-hover: var(--taffarus-bg-surface-hover, #E0E0E0);
-  --tn-border: rgba(0, 0, 0, 0.10);
-  --tn-border-strong: rgba(0, 0, 0, 0.22);
-  --tn-ink: var(--taffarus-text-primary, #121212);
-  --tn-ink-muted: var(--taffarus-text-subdued, #525252);
-  --tn-accent: var(--taffarus-accent-primary, #121212);
+  --tn-bg: #F2F2F2;
+  --tn-canvas: #FAFAFA;
+  --tn-elevated: rgba(0, 0, 0, 0.03);
+  --tn-hover: rgba(0, 0, 0, 0.03);
+  --tn-ink: #111111;
+  --tn-ink-muted: #666666;
+  --tn-accent: #111111;
 }
 
 @media (max-width: 767px) {
@@ -56,15 +52,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 18px 10px;
+  padding: 20px 24px 12px;
   gap: 8px;
 }
 
 .tnotif-tabs {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 0 18px;
+  gap: 24px;
+  padding: 0 24px;
   border-bottom: none;
 }
 
@@ -72,35 +68,29 @@
   position: relative;
   background: none;
   border: none;
-  padding: 8px 0 11px;
-  color: var(--tn-ink-muted);
+  padding: 8px 0;
+  color: #777777;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
+}
+
+.tnotif-tab:hover {
+  color: var(--tn-ink);
 }
 
 .tnotif-tab[data-active="true"] {
   color: var(--tn-ink);
-  font-weight: 600;
-}
-
-.tnotif-tab[data-active="true"]::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background-color: var(--tn-accent);
+  font-weight: 500;
 }
 
 .tnotif-scroll {
   flex: 1;
   overflow-y: auto;
-  padding: 4px 0 12px;
+  padding: 8px 0 16px;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 4px;
   scrollbar-width: thin;
   scrollbar-color: rgba(128, 128, 128, 0.25) transparent;
 }
@@ -110,33 +100,28 @@
 }
 
 .tnotif-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(128, 128, 128, 0.28);
-  border-radius: 999px;
+  background-color: rgba(128, 128, 128, 0.25);
+  border-radius: 0;
 }
 
 .tnotif-item {
   width: 100%;
   text-align: start;
-  padding: 14px 18px;
+  padding: 14px 24px;
   border: none;
-  border-bottom: none;
   border-radius: 0;
   background-color: transparent;
   color: var(--tn-ink);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   cursor: pointer;
   transition: background-color 120ms ease;
   box-sizing: border-box;
 }
 
-.tnotif-item:last-child {
-  border-bottom: none;
-}
-
 .tnotif-item:hover {
-  background-color: var(--tn-elevated);
+  background-color: var(--tn-hover);
 }
 
 .tnotif-item-ur {
@@ -146,9 +131,9 @@
 }
 
 .tnotif-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
+  width: 5px;
+  height: 5px;
+  border-radius: 0;
   background-color: var(--tn-accent);
   flex-shrink: 0;
 }
@@ -159,15 +144,14 @@
   padding: 0;
   color: var(--tn-ink);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-color: var(--tn-border-strong);
+  text-decoration: none;
 }
 
 .tnotif-link-btn:hover {
-  text-decoration-color: var(--tn-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .tnotif-btn {
@@ -176,47 +160,41 @@
   border-radius: 0;
   border: none;
   background-color: transparent;
-  color: var(--tn-ink);
+  color: var(--tn-ink-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   text-decoration: none;
-  opacity: 0.85;
 }
 
 .tnotif-btn:hover {
-  opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  color: var(--tn-ink);
 }
 
-/* Settings Panel — Open hairline rows, zero boxes */
+/* Settings Panel — Zero boxes, zero lines */
 .tnotif-settings {
-  --tn-bg: var(--taffarus-bg-elevated, #141416);
-  --tn-canvas: var(--taffarus-bg-canvas, #0A0B0C);
-  --tn-elevated: var(--taffarus-bg-surface, #1C1D20);
-  --tn-hover: var(--taffarus-bg-surface-hover, #242528);
-  --tn-border: rgba(255, 255, 255, 0.10);
-  --tn-border-strong: rgba(255, 255, 255, 0.18);
-  --tn-ink: var(--taffarus-text-primary, #FFFFFF);
-  --tn-ink-muted: var(--taffarus-text-secondary, #B3B3B3);
-  --tn-accent: var(--taffarus-accent-primary, #FFFFFF);
+  --tn-bg: #141414;
+  --tn-canvas: #0A0A0A;
+  --tn-elevated: rgba(255, 255, 255, 0.04);
+  --tn-hover: rgba(255, 255, 255, 0.04);
+  --tn-ink: #FAFAFA;
+  --tn-ink-muted: #999999;
+  --tn-accent: #FAFAFA;
 
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   color: var(--tn-ink);
 }
 
 .tnotif-section-box {
   background-color: transparent;
   border: none;
-  border-bottom: none;
   border-radius: 0;
-  padding: 0 0 8px;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -228,23 +206,28 @@
   justify-content: space-between;
   gap: 12px;
   font-size: 13.5px;
-  padding: 4px 0;
+  padding: 6px 0;
 }
 
 .tnotif-chip {
   height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
+  padding: 0 4px;
+  border-radius: 2px;
   border: none;
-  background-color: var(--tn-elevated);
-  color: var(--tn-ink-muted);
+  background-color: transparent;
+  color: #777777;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
 
+.tnotif-chip:hover {
+  color: var(--tn-ink);
+}
+
 .tnotif-chip[data-active="true"] {
-  background-color: var(--tn-accent);
-  color: var(--taffarus-accent-on-primary, #000000);
+  background-color: transparent;
+  color: var(--tn-ink);
+  font-weight: 600;
 }

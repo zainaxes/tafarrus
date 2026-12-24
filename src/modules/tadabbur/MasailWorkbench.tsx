@@ -85,7 +85,7 @@ export const MasailWorkbench: React.FC<MasailWorkbenchProps> = ({
       style={{ flex: 1, backgroundColor: ENCORE.bgCanvas }}
       contentContainerStyle={{ padding: 20, maxWidth: 1040, width: '100%', alignSelf: 'center', gap: 16 }}
     >
-      <View style={{ borderBottomWidth: 1, borderBottomColor: ENCORE.borderSubtle, paddingBottom: 12 }}>
+      <View style={{ borderBottomWidth: 0, borderBottomColor: ENCORE.borderSubtle, paddingBottom: 12 }}>
         <Text style={{ color: ENCORE.textPrimary, fontSize: 20, fontWeight: '600' }}>
           Masail scholarly review workbench
         </Text>
@@ -95,7 +95,7 @@ export const MasailWorkbench: React.FC<MasailWorkbenchProps> = ({
       </View>
 
       {message ? (
-        <View accessibilityRole="alert" style={{ padding: 12, borderRadius: RADIUS.sm, backgroundColor: ENCORE.bgSurface, borderWidth: 1, borderColor: ENCORE.borderStrong }}>
+        <View accessibilityRole="alert" style={{ padding: 12, borderRadius: RADIUS.sm, backgroundColor: ENCORE.bgSurface, borderWidth: 0, borderColor: ENCORE.borderStrong }}>
           <Text style={{ color: ENCORE.textPrimary, fontSize: 13 }}>{message}</Text>
         </View>
       ) : null}
@@ -112,7 +112,7 @@ export const MasailWorkbench: React.FC<MasailWorkbenchProps> = ({
               justifyContent: 'center',
               borderRadius: RADIUS.sm,
               backgroundColor: selected?.id === r.id ? ENCORE.accentPrimary : ENCORE.bgElevated,
-              borderWidth: 1,
+              borderWidth: 0,
               borderColor: selected?.id === r.id ? ENCORE.accentPrimary : ENCORE.borderSubtle,
             }}
           >
@@ -124,7 +124,7 @@ export const MasailWorkbench: React.FC<MasailWorkbenchProps> = ({
       </View>
 
       {selected ? (
-        <View style={{ backgroundColor: ENCORE.bgElevated, borderWidth: 1, borderColor: ENCORE.borderSubtle, borderRadius: RADIUS.md, padding: 16, gap: 12 }}>
+        <View style={{ backgroundColor: ENCORE.bgElevated, borderWidth: 0, borderColor: ENCORE.borderSubtle, borderRadius: RADIUS.md, padding: 16, gap: 12 }}>
           <Text style={{ color: ENCORE.textPrimary, fontSize: 16, fontWeight: '600' }}>
             /masail/{selected.slug} ({selected.topic_category}) · {selected.status}
           </Text>
@@ -157,7 +157,7 @@ export const MasailWorkbench: React.FC<MasailWorkbenchProps> = ({
             onChangeText={setReason}
             placeholder="Reason for marking disputed or withdrawing…"
             placeholderTextColor={ENCORE.textSubdued}
-            style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: RADIUS.sm, borderWidth: 1, borderColor: ENCORE.borderHover, backgroundColor: ENCORE.bgCanvas, color: ENCORE.textPrimary }}
+            style={{ minHeight: 44, paddingHorizontal: 12, borderRadius: RADIUS.sm, borderWidth: 0, borderColor: ENCORE.borderHover, backgroundColor: ENCORE.bgCanvas, color: ENCORE.textPrimary }}
           />
 
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -175,7 +175,7 @@ export const MasailWorkbench: React.FC<MasailWorkbenchProps> = ({
                 justifyContent: 'center',
                 borderRadius: RADIUS.sm,
                 backgroundColor: canApproveAsMufti ? ENCORE.accentPrimary : ENCORE.bgSurface,
-                borderWidth: 1,
+                borderWidth: 0,
                 borderColor: canApproveAsMufti ? ENCORE.accentPrimary : ENCORE.borderSubtle,
                 opacity: canApproveAsMufti ? 1 : 0.45,
               }}
@@ -192,7 +192,7 @@ export const MasailWorkbench: React.FC<MasailWorkbenchProps> = ({
                   setMessage(res.ok ? `Marked disputed (held unpublished).` : `Error: ${res.code}`)
                 )
               }
-              style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: RADIUS.sm, backgroundColor: ENCORE.stateDangerSurface, borderWidth: 1, borderColor: ENCORE.stateDanger }}
+              style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: RADIUS.sm, backgroundColor: ENCORE.stateDangerSurface, borderWidth: 0, borderColor: ENCORE.stateDanger }}
             >
               <Text style={{ color: ENCORE.stateDanger, fontSize: 13 }}>Mark disputed (hold)</Text>
             </Pressable>
@@ -204,7 +204,7 @@ export const MasailWorkbench: React.FC<MasailWorkbenchProps> = ({
                   setMessage(res.ok ? `Withdrawn from public & offline surfaces.` : `Error: ${res.code}`)
                 )
               }
-              style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: RADIUS.sm, backgroundColor: ENCORE.stateDangerSurface, borderWidth: 1, borderColor: ENCORE.stateDanger }}
+              style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: RADIUS.sm, backgroundColor: ENCORE.stateDangerSurface, borderWidth: 0, borderColor: ENCORE.stateDanger }}
             >
               <Text style={{ color: ENCORE.stateDanger, fontSize: 13 }}>Withdraw ruling</Text>
             </Pressable>

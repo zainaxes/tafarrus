@@ -117,6 +117,6 @@ const styles = StyleSheet.create({
   pill: {
     top: 0,
     bottom: 0,
-    borderRadius: 8,
+    borderRadius: 4,
   },
 });

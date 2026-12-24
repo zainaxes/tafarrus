@@ -85,7 +85,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
           display: 'flex',
           flexWrap: 'wrap',
           gap: 16,
-          borderBottom: `1px solid ${palette.border}`,
+          borderBottom: 'none',
         }}
       >
         {FORMAT_TABS.map((t) => {
@@ -101,7 +101,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
                 height: 36,
                 padding: '0 2px',
                 border: 'none',
-                borderBottom: active ? `2px solid ${palette.accent}` : '2px solid transparent',
+                borderBottom: 'none',
                 marginBottom: -1,
                 backgroundColor: 'transparent',
                 color: active ? palette.textPrimary : palette.textSecondary,
@@ -121,7 +121,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
         <div
           role="alert"
           style={{
-            borderBottom: `1px solid ${palette.borderStrong}`,
+            borderBottom: 'none',
             padding: '8px 0 12px',
             color: palette.negative,
             fontSize: 13,
@@ -137,8 +137,8 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
             style={{
               height: 30,
               padding: '0 14px',
-              borderRadius: 9999,
-              border: `1px solid ${palette.borderStrong}`,
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: 'transparent',
               color: palette.textPrimary,
               fontSize: 12,
@@ -193,7 +193,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
       </section>
 
       {/* Traffic Sources + Search Terms */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 36, paddingTop: 24, borderTop: `1px solid ${palette.border}`, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 36, paddingTop: 24, borderTop: 'none', alignItems: 'start' }}>
         <section aria-label="Traffic sources">
           <div style={{ marginBottom: 10, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             How listeners find your content
@@ -201,7 +201,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
               <thead>
-                <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+                <tr style={{ borderBottom: 'none', color: palette.textMuted }}>
                   <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Source</th>
                   <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Views</th>
                   <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Share</th>
@@ -218,7 +218,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
                   </tr>
                 ) : (
                   data!.traffic_sources.map((src) => (
-                    <tr key={src.source} style={{ borderBottom: `1px solid ${palette.border}` }}>
+                    <tr key={src.source} style={{ borderBottom: 'none' }}>
                       <td style={{ padding: '10px 12px 10px 0', color: palette.textPrimary }}>
                         <div>{SOURCE_LABELS[src.source] || src.source}</div>
                         <div style={{ height: 3, width: 120, backgroundColor: palette.surface2, borderRadius: 2, marginTop: 4 }}>
@@ -244,7 +244,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+              <tr style={{ borderBottom: 'none', color: palette.textMuted }}>
                 <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Query</th>
                 <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Views</th>
                 <th style={{ textAlign: 'right', padding: '10px 0 10px 12px', fontWeight: 500 }}>Watch time</th>
@@ -259,7 +259,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
                 </tr>
               ) : (
                 data!.search_terms.map((row) => (
-                  <tr key={row.query} style={{ borderBottom: `1px solid ${palette.border}` }}>
+                  <tr key={row.query} style={{ borderBottom: 'none' }}>
                     <td dir="auto" style={{ padding: '10px 12px 10px 0', color: row.query === 'Other' ? palette.textMuted : palette.textPrimary, ...getTitleTypographyStyle(row.query) }}>
                       {row.query}
                     </td>
@@ -274,7 +274,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
       </div>
 
       {/* External Sources, Suggested Up-Next Tracks, Top Playlists */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 32, paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 32, paddingTop: 24, borderTop: 'none' }}>
         <section>
           <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>Top external sources</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
@@ -282,7 +282,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
               <span style={{ color: palette.textMuted }}>No external referrers yet</span>
             ) : (
               data!.external_sources.map((e) => (
-                <div key={e.source_name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                <div key={e.source_name} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                   <span style={{ color: palette.textPrimary }}>{e.source_name}</span>
                   <span style={{ color: palette.textSecondary }}>{formatStudioInt(e.views)}</span>
                 </div>
@@ -298,7 +298,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
               <span style={{ color: palette.textMuted }}>No Up Next referrals yet</span>
             ) : (
               data!.suggested_tracks.map((s) => (
-                <div key={s.source_track_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                <div key={s.source_track_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                   <span dir="auto" style={{ color: palette.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...getTitleTypographyStyle(s.source_title) }}>
                     {s.source_title}
                   </span>
@@ -316,7 +316,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
               <span style={{ color: palette.textMuted }}>No playlist streams yet</span>
             ) : (
               data!.playlist_sources.map((p) => (
-                <div key={p.playlist_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                <div key={p.playlist_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                   <span dir="auto" style={{ color: palette.textPrimary, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', ...getTitleTypographyStyle(p.playlist_name) }}>
                     {p.playlist_name}
                   </span>
@@ -329,7 +329,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
       </div>
 
       {/* Clips / Short-Form Analytics */}
-      <section aria-label="Clips performance" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+      <section aria-label="Clips performance" style={{ paddingTop: 24, borderTop: 'none' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
           <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Clips / Short-form performance
@@ -363,14 +363,14 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
       </section>
 
       {/* Thumbnail A/B Test Results */}
-      <section aria-label="Thumbnail A/B experiments" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+      <section aria-label="Thumbnail A/B experiments" style={{ paddingTop: 24, borderTop: 'none' }}>
         <div style={{ marginBottom: 10, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
           Thumbnail A/B tests
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+              <tr style={{ borderBottom: 'none', color: palette.textMuted }}>
                 <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Variant</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Impressions</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>CTR</th>
@@ -390,7 +390,7 @@ export const ContentAnalyticsPage: React.FC<ContentAnalyticsPageProps> = ({
                     key={`${th.track_id || ''}-${th.variant_id}`}
                     className="studio-table-row"
                     onClick={() => th.track_id && onOpenTrackAnalytics?.(th.track_id)}
-                    style={{ borderBottom: `1px solid ${palette.border}`, cursor: th.track_id ? 'pointer' : 'default' }}
+                    style={{ borderBottom: 'none', cursor: th.track_id ? 'pointer' : 'default' }}
                   >
                     <td style={{ padding: '10px 12px 10px 0', color: palette.textPrimary }}>
                       <span style={{ fontWeight: 600 }}>{th.label}</span>

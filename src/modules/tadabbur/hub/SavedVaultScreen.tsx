@@ -340,8 +340,8 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           gap: 8px;
           height: 36px;
           padding: 0 12px 0 8px;
-          border-radius: 8px;
-          border: 1px solid var(--vault-border);
+          border-radius: 4px;
+          border: none;
           background: transparent;
           color: var(--vault-text-secondary);
           font-size: 13px;
@@ -377,18 +377,18 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           width: 100%;
           height: 40px;
           padding: 0 16px;
-          border-radius: 12px;
-          border: 1px solid var(--vault-border);
+          border-radius: 4px;
+          border: none;
           background-color: var(--vault-surface);
           color: var(--vault-text-primary);
           font-size: 14px;
           box-sizing: border-box;
-          transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
+          transition: background-color 140ms cubic-bezier(0.2, 0, 0, 1);
         }
         .tadabbur-vault-search:focus-visible {
           outline: none;
           border-color: var(--vault-accent);
-          box-shadow: 0 0 0 2px ${LAWAIH_TOKENS.accentRing};
+          box-shadow: none;
         }
         .tadabbur-vault-stop-card {
           display: flex;
@@ -396,8 +396,8 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           justify-content: space-between;
           gap: 16px;
           padding: 16px 16px;
-          border-radius: 12px;
-          border: 1px solid var(--vault-gold-border);
+          border-radius: 4px;
+          border: none;
           background-color: var(--vault-gold-bg);
         }
         .tadabbur-vault-list {
@@ -410,8 +410,8 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           flex-direction: column;
           gap: 12px;
           padding: 16px 20px;
-          border-radius: 12px;
-          border: 1px solid var(--vault-border);
+          border-radius: 4px;
+          border: none;
           background-color: var(--vault-surface);
           transition: border-color 180ms cubic-bezier(0.2, 0, 0, 1);
         }
@@ -437,8 +437,8 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
         .tadabbur-vault-action-btn {
           height: 36px;
           padding: 0 12px;
-          border-radius: 8px;
-          border: 1px solid var(--vault-border);
+          border-radius: 4px;
+          border: none;
           background: transparent;
           color: var(--vault-text-primary);
           font-size: 13px;
@@ -454,7 +454,7 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
         .tadabbur-vault-remove-btn {
           height: 36px;
           padding: 0 12px;
-          border-radius: 8px;
+          border-radius: 4px;
           border: none;
           background: transparent;
           color: var(--vault-text-muted);
@@ -480,8 +480,8 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           margin-top: 8px;
           height: 40px;
           padding: 0 16px;
-          border-radius: 8px;
-          border: 1px solid var(--vault-border-hover);
+          border-radius: 4px;
+          border: none;
           background-color: var(--vault-surface);
           color: var(--vault-heading);
           font-size: 13px;
@@ -503,12 +503,12 @@ export const SavedVaultScreen: React.FC<SavedVaultScreenProps> = ({
           align-items: center;
           gap: 16px;
           padding: 12px 16px;
-          border-radius: 12px;
+          border-radius: 4px;
           background-color: var(--vault-toast-bg);
-          border: 1px solid var(--vault-border-hover);
+          border: none;
           color: var(--vault-toast-text);
           font-size: 13px;
-          box-shadow: ${ENCORE.shadowLg};
+          box-shadow: none;
           max-width: calc(100vw - 32px);
         }
         .tadabbur-vault-undo-btn {

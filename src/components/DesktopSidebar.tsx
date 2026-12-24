@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingHorizontal: 16,
     paddingBottom: 16,
-    borderRightWidth: 1,
+    borderRightWidth: 0,
     borderRightColor: LAWAIH_TOKENS.borderSubtle,
   },
   brandRow: {
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   logoFrame: {
     width: 42,
     height: 42,
-    borderRadius: 8,
+    borderRadius: 4,
     backgroundColor: LAWAIH_TOKENS.bgSurface,
     padding: 4,
     alignItems: 'center',
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: 4,
   },
   navItemActive: {
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
@@ -303,7 +303,7 @@ const styles = StyleSheet.create({
   catItem: {
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 6,
+    borderRadius: 4,
   },
   catText: {
     color: LAWAIH_TOKENS.textSubdued,
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: LAWAIH_TOKENS.accentPrimary,
     paddingVertical: 8,
-    borderRadius: 9999,
+    borderRadius: 2,
     marginTop: 12,
   },
   downloadAppText: {
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     backgroundColor: LAWAIH_TOKENS.bgSurface,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: 4,
     marginTop: 12,
   },
   statusDot: {

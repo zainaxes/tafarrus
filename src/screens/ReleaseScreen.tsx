@@ -94,7 +94,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
             style={{
               height: 38,
               padding: '0 20px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
               color: LAWAIH_TOKENS.accentOnPrimary,
@@ -154,7 +154,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
             style={{
               width: isDesktop ? 196 : 148,
               height: isDesktop ? 196 : 148,
-              borderRadius: 12,
+              borderRadius: 4,
               overflow: 'hidden',
               flexShrink: 0,
             }}
@@ -262,7 +262,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 style={{
                   height: 40,
                   padding: '0 20px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
                   color: LAWAIH_TOKENS.accentOnPrimary,
@@ -286,7 +286,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 style={{
                   height: 40,
                   padding: '0 18px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -316,7 +316,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 style={{
                   height: 40,
                   padding: '0 18px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: isCollectionItemSaved('saved_album', 'release', release.id)
                     ? LAWAIH_TOKENS.bgCharcoal
@@ -367,7 +367,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                 style={{
                   height: 40,
                   padding: '0 18px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -426,7 +426,7 @@ export const ReleaseScreen: React.FC<ReleaseScreenProps> = ({
                   marginTop: 6,
                   minHeight: 38,
                   padding: '0 18px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,

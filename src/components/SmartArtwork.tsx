@@ -241,7 +241,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
           overflow: 'hidden',
           flexShrink: 0,
           background: `linear-gradient(145deg, ${pal.cover[0]} 0%, ${pal.cover[1]} 100%)`,
-          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+          border: 'none',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -258,7 +258,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
             left: 0,
             width: isTiny ? 5 : 10,
             backgroundColor: pal.spine,
-            borderRight: '1px solid rgba(255,255,255,0.12)',
+            borderRight: 'none',
           }}
         />
         {!isTiny ? (
@@ -270,7 +270,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
               right: 7,
               bottom: 7,
               left: 14,
-              border: `1px solid ${pal.foil}40`,
+              border: 'none',
               borderRadius: Math.max(2, borderRadius - 2),
               pointerEvents: 'none',
             }}
@@ -379,7 +379,7 @@ export const SmartArtwork: React.FC<SmartArtworkProps> = ({
             <div
               dir="auto"
               style={{
-                borderTop: `1px solid ${pal.foil}44`,
+                borderTop: 'none',
                 paddingTop: 8,
                 color: 'rgba(255,255,255,0.78)',
                 fontSize: 11,
@@ -663,7 +663,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: LAWAIH_TOKENS.borderSubtle,
+    borderWidth: 0,
   },
 });

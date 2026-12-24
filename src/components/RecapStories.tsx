@@ -239,7 +239,7 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
                 style={{
                   height: 32,
                   padding: '0 16px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
                   color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
@@ -262,7 +262,7 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
           style={{
             width: 34,
             height: 34,
-            borderRadius: 9999,
+            borderRadius: 2,
             border: 'none',
             backgroundColor: soundEnabled ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
             color: soundEnabled ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textSecondary,
@@ -279,14 +279,14 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
       <div
         style={{
           backgroundColor: activeSlide.bg,
-          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-          borderRadius: 16,
+          border: 'none',
+          borderRadius: 4,
           padding: 24,
           minHeight: 490,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          boxShadow: 'none',
           transition: 'background-color 180ms cubic-bezier(0.2, 0, 0, 1)',
         }}
       >
@@ -300,7 +300,7 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
               style={{
                 flex: 1,
                 height: 3,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 padding: 0,
                 backgroundColor: idx <= slideIdx ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderHover,
@@ -339,7 +339,7 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
               style={{
                 height: 40,
                 padding: '0 20px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 color: LAWAIH_TOKENS.accentOnPrimary,
@@ -415,7 +415,7 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
                             width: 14,
                             height: 10,
                             borderRadius: 2,
-                            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                            border: 'none',
                             background: row.background,
                             display: 'inline-block',
                           }}
@@ -427,9 +427,9 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
                     <div
                       style={{
                         height: 8,
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        border: 'none',
                         overflow: 'hidden',
                       }}
                     >
@@ -461,7 +461,7 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
                   style={{
                     height: 40,
                     padding: '0 20px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.accentPrimary,
                     color: LAWAIH_TOKENS.accentOnPrimary,
@@ -483,8 +483,8 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
                   style={{
                     height: 40,
                     padding: '0 16px',
-                    borderRadius: 9999,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    borderRadius: 2,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 14,
@@ -508,8 +508,8 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
               style={{
                 height: 36,
                 padding: '0 16px',
-                borderRadius: 9999,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                borderRadius: 2,
+                border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                 color: LAWAIH_TOKENS.textPrimary,
                 opacity: slideIdx === 0 ? 0.45 : 1,
@@ -528,7 +528,7 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
               style={{
                 height: 36,
                 padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: LAWAIH_TOKENS.textSecondary,
@@ -547,7 +547,7 @@ export const RecapStories: React.FC<RecapStoriesProps> = ({ initialPeriod, onNav
               style={{
                 height: 36,
                 padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 color: LAWAIH_TOKENS.accentOnPrimary,

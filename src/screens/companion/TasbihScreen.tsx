@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     gap: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
     borderBottomColor: ENCORE.borderSubtle,
   },
   iconBtn: {
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   zikrStripWrap: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
     borderBottomColor: ENCORE.borderSubtle,
   },
   zikrRow: {
@@ -637,7 +637,7 @@ const styles = StyleSheet.create({
   zikrTabWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderBottomWidth: 2,
+    borderBottomWidth: 0,
     borderBottomColor: 'transparent',
   },
   zikrTabActive: {
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
     borderBottomColor: ENCORE.borderSubtle,
   },
   customInput: {
@@ -680,7 +680,7 @@ const styles = StyleSheet.create({
     minWidth: 160,
     height: 38,
     color: ENCORE.textPrimary,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0,
     borderBottomColor: ENCORE.borderStrong,
     paddingHorizontal: 4,
     fontSize: 14,
@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
   saveCustomBtn: {
     paddingHorizontal: 16,
     paddingVertical: 9,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: ENCORE.accentPrimary,
   },
   saveCustomText: {
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   bottomBar: {
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 0,
     borderTopColor: ENCORE.borderSubtle,
     paddingHorizontal: 20,
     paddingTop: 14,
@@ -789,7 +789,7 @@ const styles = StyleSheet.create({
   targetChip: {
     paddingVertical: 6,
     paddingHorizontal: 4,
-    borderBottomWidth: 2,
+    borderBottomWidth: 0,
     borderBottomColor: 'transparent',
   },
   targetChipActive: {

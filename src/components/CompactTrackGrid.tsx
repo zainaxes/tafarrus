@@ -108,7 +108,7 @@ const TrackedCompactRow: React.FC<TrackedCompactRowProps> = React.memo(function 
       style={{
         height: 64,
         padding: '8px 8px',
-        borderRadius: 8,
+        borderRadius: 2,
         display: 'flex',
         alignItems: 'center',
         gap: 12,
@@ -116,7 +116,7 @@ const TrackedCompactRow: React.FC<TrackedCompactRowProps> = React.memo(function 
         minWidth: 0,
         boxSizing: 'border-box',
         scrollSnapAlign: idx % 4 === 0 ? 'start' : undefined,
-        backgroundColor: isActive ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
+        backgroundColor: 'transparent',
       }}
     >
       {showRank && idx < 12 ? (
@@ -141,9 +141,9 @@ const TrackedCompactRow: React.FC<TrackedCompactRowProps> = React.memo(function 
           position: 'relative',
           width: 48,
           height: 48,
-          borderRadius: 6,
+          borderRadius: 4,
           overflow: 'hidden',
-          backgroundColor: LAWAIH_TOKENS.bgSurface,
+          backgroundColor: 'transparent',
           flexShrink: 0,
         }}
       >
@@ -153,7 +153,7 @@ const TrackedCompactRow: React.FC<TrackedCompactRowProps> = React.memo(function 
           title={track.title}
           categoryHint={track.category_slug || categoryHint || 'quran'}
           size={48}
-          borderRadius={6}
+          borderRadius={4}
         />
         <div
           className="lawaih-row-play-overlay"
@@ -177,7 +177,7 @@ const TrackedCompactRow: React.FC<TrackedCompactRowProps> = React.memo(function 
               style={{
                 width: 28,
                 height: 28,
-                borderRadius: '50%',
+                borderRadius: 2,
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 display: 'flex',
                 alignItems: 'center',
@@ -236,7 +236,7 @@ const TrackedCompactRow: React.FC<TrackedCompactRowProps> = React.memo(function 
         style={{
           width: 32,
           height: 32,
-          borderRadius: '50%',
+          borderRadius: 2,
           border: 'none',
           backgroundColor: 'transparent',
           color: LAWAIH_TOKENS.textSubdued,
@@ -359,10 +359,10 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
               onClick={() => onPlayTrack(tracks[0], tracks)}
               style={{
                 height: 34,
-                padding: '0 14px',
-                borderRadius: 9999,
+                padding: '0 4px',
+                borderRadius: 0,
                 border: 'none',
-                backgroundColor: LAWAIH_TOKENS.bgElevated,
+                backgroundColor: 'transparent',
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
                 fontWeight: 500,
@@ -377,7 +377,7 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
             </button>
 
             {canScrollHoriz ? (
-              <div data-testid="compact-track-grid-arrows" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div data-testid="compact-track-grid-arrows" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <button
                   type="button"
                   className="taffarus-chip"
@@ -386,10 +386,10 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                   style={{
                     width: 32,
                     height: 32,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     border: 'none',
-                    backgroundColor: LAWAIH_TOKENS.bgElevated,
-                    color: LAWAIH_TOKENS.textPrimary,
+                    backgroundColor: 'transparent',
+                    color: LAWAIH_TOKENS.textSecondary,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -406,10 +406,10 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                   style={{
                     width: 32,
                     height: 32,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     border: 'none',
-                    backgroundColor: LAWAIH_TOKENS.bgElevated,
-                    color: LAWAIH_TOKENS.textPrimary,
+                    backgroundColor: 'transparent',
+                    color: LAWAIH_TOKENS.textSecondary,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -442,9 +442,9 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
               key={idx}
               style={{
                 height: 64,
-                padding: '8px 12px',
-                borderRadius: 8,
-                backgroundColor: LAWAIH_TOKENS.bgCanvas,
+                padding: '8px 0',
+                borderRadius: 0,
+                backgroundColor: 'transparent',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 12,
@@ -456,19 +456,19 @@ export const CompactTrackGrid: React.FC<CompactTrackGridProps> = ({
                 style={{
                   width: 48,
                   height: 48,
-                  borderRadius: 6,
-                  backgroundColor: LAWAIH_TOKENS.bgSurface,
+                  borderRadius: 4,
+                  backgroundColor: LAWAIH_TOKENS.bgSidebar,
                   flexShrink: 0,
                 }}
               />
               <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div
                   className="encore-skeleton"
-                  style={{ height: 13, width: '78%', borderRadius: 4, backgroundColor: LAWAIH_TOKENS.bgSurface }}
+                  style={{ height: 13, width: '78%', borderRadius: 2, backgroundColor: LAWAIH_TOKENS.bgSidebar }}
                 />
                 <div
                   className="encore-skeleton"
-                  style={{ height: 11, width: '52%', borderRadius: 4, backgroundColor: LAWAIH_TOKENS.bgSurface }}
+                  style={{ height: 11, width: '52%', borderRadius: 2, backgroundColor: LAWAIH_TOKENS.bgSidebar }}
                 />
               </div>
             </div>

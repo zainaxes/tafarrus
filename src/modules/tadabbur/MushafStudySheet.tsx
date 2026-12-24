@@ -151,8 +151,8 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
         padding: 4,
         borderRadius: RADIUS.md,
         backgroundColor: palette.floatingBg,
-        border: `1px solid ${palette.floatingBorder}`,
-        boxShadow: ENCORE.shadowMd,
+        border: 'none',
+        boxShadow: 'none',
         whiteSpace: 'nowrap',
         maxWidth: 'calc(100% - 20px)',
         overflowX: 'auto',
@@ -209,7 +209,7 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
               height: 30,
               padding: '0 12px',
               border: 'none',
-              borderLeft: `1px solid ${palette.border}`,
+              borderLeft: 'none',
               background: 'transparent',
               color: palette.floatingText,
               fontSize: 12,
@@ -234,7 +234,7 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
             height: 30,
             padding: '0 12px',
             border: 'none',
-            borderLeft: `1px solid ${palette.border}`,
+            borderLeft: 'none',
             background: 'transparent',
             color: isMarkedAsStop ? palette.accentText : palette.floatingText,
             fontSize: 12,
@@ -265,7 +265,7 @@ export const MushafSelectionBar: React.FC<MushafSelectionBarProps> = ({
             height: 30,
             padding: '0 12px',
             border: 'none',
-            borderLeft: `1px solid ${palette.border}`,
+            borderLeft: 'none',
             background: 'transparent',
             color: isSavedAyah ? palette.accentText : palette.floatingText,
             fontSize: 12,
@@ -492,8 +492,8 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
         inset: 0,
         zIndex: 80,
         backgroundColor: palette.modalBackdrop,
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -509,19 +509,19 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
           width: 'min(620px, 100%)',
           maxHeight: '82vh',
           backgroundColor: palette.surface,
-          border: `1px solid ${palette.borderStrong}`,
+          border: 'none',
           borderRadius: RADIUS.lg,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: ENCORE.shadowLg,
+          boxShadow: 'none',
         }}
       >
         {/* Header with Scope-Gated Tabs */}
         <div
           style={{
             padding: '12px 20px',
-            borderBottom: `1px solid ${palette.border}`,
+            borderBottom: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -633,7 +633,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
               color: palette.text,
               textAlign: 'right',
               paddingBottom: 16,
-              borderBottom: `1px solid ${palette.border}`,
+              borderBottom: 'none',
             }}
           >
             {selectedArabicText}
@@ -669,7 +669,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                   style={{
                     ...getScriptTextStyle(compareReadingLang, { secondary: true }),
                     paddingTop: 8,
-                    borderTop: `1px dashed ${palette.border}`,
+                    borderTop: 'none',
                     color: palette.textSecondary,
                   }}
                 >
@@ -710,7 +710,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                       style={{
                         ...getScriptTextStyle(compareReadingLang, { secondary: true }),
                         paddingTop: 8,
-                        borderTop: `1px dashed ${palette.border}`,
+                        borderTop: 'none',
                         color: palette.textSecondary,
                       }}
                     >
@@ -735,7 +735,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                   flexWrap: 'wrap',
                   gap: 8,
                   paddingTop: 12,
-                  borderTop: `1px solid ${palette.border}`,
+                  borderTop: 'none',
                 }}
               >
                 {phraseData.wordChips.map((chip) => {
@@ -748,7 +748,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         padding: '8px 12px',
                         borderRadius: RADIUS.md,
                         backgroundColor: palette.surfaceSubtle,
-                        border: `1px solid ${palette.border}`,
+                        border: 'none',
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
@@ -797,7 +797,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                     key={ayah.key}
                     style={{
                       paddingTop: idx > 0 ? 16 : 0,
-                      borderTop: idx > 0 ? `1px solid ${palette.border}` : 'none',
+                      borderTop: 'none',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 12,
@@ -833,7 +833,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                           flexDirection: 'column',
                           gap: 4,
                           paddingTop: 12,
-                          borderTop: `1px solid ${palette.border}`,
+                          borderTop: 'none',
                         }}
                       >
                         <div style={{ fontSize: 11, color: palette.textMuted, letterSpacing: '0.03em' }}>
@@ -897,7 +897,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                     padding: 12,
                     borderRadius: RADIUS.md,
                     backgroundColor: palette.surfaceSubtle,
-                    border: `1px solid ${palette.borderStrong}`,
+                    border: 'none',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 8,
@@ -915,7 +915,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                         style={{
                           padding: 10,
                           borderRadius: RADIUS.sm,
-                          border: `1px solid ${palette.border}`,
+                          border: 'none',
                           backgroundColor: palette.surface,
                           display: 'flex',
                           flexDirection: 'column',
@@ -967,7 +967,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                             height: 26,
                             padding: '0 8px',
                             borderRadius: RADIUS.sm,
-                            border: `1px solid ${active ? palette.accent : palette.border}`,
+                            border: 'none',
                             backgroundColor: active ? palette.accentSoft : palette.surface,
                             color: active ? palette.accentText : palette.textSecondary,
                             fontSize: 11,
@@ -1001,7 +1001,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                           height: 26,
                           padding: '0 8px',
                           borderRadius: RADIUS.sm,
-                          border: `1px solid ${active ? palette.accent : palette.border}`,
+                          border: 'none',
                           backgroundColor: active ? palette.accentSoft : palette.surfaceSubtle,
                           color: active ? palette.accentText : palette.textSecondary,
                           fontSize: 11,
@@ -1024,7 +1024,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                     key={ayah.key}
                     style={{
                       paddingTop: aIdx > 0 ? 16 : 0,
-                      borderTop: aIdx > 0 ? `1px solid ${palette.border}` : 'none',
+                      borderTop: 'none',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 16,
@@ -1072,7 +1072,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                           flexDirection: 'column',
                           gap: 12,
                           paddingTop: r2TafsirText ? 12 : 0,
-                          borderTop: r2TafsirText ? `1px solid ${palette.border}` : 'none',
+                          borderTop: 'none',
                         }}
                       >
                         <div style={{ fontSize: 12, color: palette.accentText, fontWeight: 600 }}>
@@ -1124,7 +1124,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                           height: 26,
                           padding: '0 8px',
                           borderRadius: RADIUS.sm,
-                          border: `1px solid ${active ? palette.accent : palette.border}`,
+                          border: 'none',
                           backgroundColor: active ? palette.accentSoft : palette.surfaceSubtle,
                           color: active ? palette.accentText : palette.textSecondary,
                           fontSize: 11,
@@ -1161,7 +1161,7 @@ export const MushafStudyModal: React.FC<MushafStudyModalProps> = ({
                           padding: 16,
                           borderRadius: RADIUS.md,
                           backgroundColor: palette.surfaceSubtle,
-                          border: `1px solid ${palette.border}`,
+                          border: 'none',
                           fontSize: 14,
                           lineHeight: 1.7,
                           color: palette.textSecondary,

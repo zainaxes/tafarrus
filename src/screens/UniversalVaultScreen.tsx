@@ -312,7 +312,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
           {isSignedIn ? 'Synced to your account' : 'Stored on this device'}
         </Text>
         {items.length === 0 ? (
-          <View style={{ padding: 24, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: '#141416' }}>
+          <View style={{ padding: 24, borderRadius: 4, borderWidth: 0, borderColor: 'rgba(255,255,255,0.08)', backgroundColor: '#141416' }}>
             <Text style={{ color: '#8E9696', textAlign: 'center' }}>Nothing saved here yet</Text>
           </View>
         ) : (
@@ -322,9 +322,9 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               onPress={() => handleOpenItem(item)}
               style={{
                 padding: 12,
-                borderRadius: 10,
+                borderRadius: 4,
                 backgroundColor: '#141416',
-                borderWidth: 1,
+                borderWidth: 0,
                 borderColor: 'rgba(255,255,255,0.08)',
               }}
             >
@@ -368,7 +368,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                 style={{
                   width: 44,
                   height: 44,
-                  borderRadius: 6,
+                  borderRadius: 4,
                   backgroundColor: 'var(--tv-surface)',
                   overflow: 'hidden',
                   display: 'flex',
@@ -1024,7 +1024,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                       className="tvault-track-row"
                       onClick={() => void playTrack(dl.track, filteredOfflineDownloads.map((d) => d.track))}
                     >
-                      <div style={{ width: 44, height: 44, borderRadius: 6, backgroundColor: 'var(--tv-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--tv-ink-muted)' }}>
+                      <div style={{ width: 44, height: 44, borderRadius: 4, backgroundColor: 'var(--tv-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--tv-ink-muted)' }}>
                         <SolarIcon name="music" size={18} aria-hidden />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
@@ -1053,7 +1053,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                       className="tvault-track-row"
                       onClick={() => onNavigate(`/book/${encodeURIComponent(b.bookId)}`)}
                     >
-                      <div style={{ width: 44, height: 44, borderRadius: 6, backgroundColor: 'var(--tv-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--tv-ink-muted)' }}>
+                      <div style={{ width: 44, height: 44, borderRadius: 4, backgroundColor: 'var(--tv-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: 'var(--tv-ink-muted)' }}>
                         <SolarIcon name="book" size={18} aria-hidden />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
@@ -1092,7 +1092,7 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
                         }
                       }}
                     >
-                      <div style={{ width: 44, height: 44, borderRadius: 6, backgroundColor: 'var(--tv-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#348888' }}>
+                      <div style={{ width: 44, height: 44, borderRadius: 4, backgroundColor: 'var(--tv-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#348888' }}>
                         <SolarIcon name="book" size={18} aria-hidden />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
@@ -1252,8 +1252,8 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               style={{
                 height: 36,
                 padding: '0 12px',
-                borderRadius: 8,
-                border: '1px solid var(--tv-border)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'var(--tv-bg)',
               }}
             />
@@ -1267,8 +1267,8 @@ export const UniversalVaultScreen: React.FC<UniversalVaultScreenProps> = ({
               style={{
                 height: 36,
                 padding: '0 12px',
-                borderRadius: 8,
-                border: '1px solid var(--tv-border)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'var(--tv-bg)',
               }}
             />

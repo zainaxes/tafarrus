@@ -451,7 +451,7 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
           style={{
             height: 32,
             padding: '0 12px',
-            borderRadius: 9999,
+            borderRadius: 2,
             border: 'none',
             backgroundColor: 'var(--hs-surface)',
             color: 'var(--hs-text)',
@@ -472,7 +472,7 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
           style={{
             height: 32,
             padding: '0 12px',
-            borderRadius: 9999,
+            borderRadius: 2,
             border: 'none',
             backgroundColor: 'var(--hs-accent)',
             color: 'var(--hs-on-accent)',
@@ -516,7 +516,7 @@ export const BoycottBrandSearchView: React.FC<BoycottBrandSearchViewProps> = ({
           dir="ltr"
           style={{
             borderBottom: 'none',
-            borderRadius: 9999,
+            borderRadius: 2,
             backgroundColor: 'var(--hs-surface)',
           }}
         />

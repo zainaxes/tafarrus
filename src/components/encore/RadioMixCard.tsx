@@ -91,8 +91,8 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
         style={{
           width: cardWidth,
           flexShrink: 0,
-          padding: 12,
-          borderRadius: 12,
+          padding: 0,
+          borderRadius: 4,
           backgroundColor: 'transparent',
           border: 'none',
           transition: 'background-color 180ms cubic-bezier(0.2, 0, 0, 1)',
@@ -108,7 +108,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
             position: 'relative',
             width: artSize,
             height: artSize,
-            borderRadius: 10,
+            borderRadius: 4,
             background: ambientGradient,
             border: 'none',
             marginBottom: 10,
@@ -118,7 +118,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
             justifyContent: 'space-between',
             padding: 10,
             boxSizing: 'border-box',
-            boxShadow: ENCORE.shadowMd,
+            boxShadow:'none',
           }}
         >
           {/* Top Row: LIVE / Radio icon + 24/7 or RADIO pill badge (borderless) */}
@@ -140,7 +140,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                     backgroundColor: 'rgba(0,0,0,0.52)',
                     border: 'none',
                     color: '#FFFFFF',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     padding: '3px 8px',
                     fontSize: 11,
                     fontWeight: 600,
@@ -152,7 +152,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                     style={{
                       width: 5,
                       height: 5,
-                      borderRadius: '50%',
+                      borderRadius: 2,
                       backgroundColor: '#34D399',
                     }}
                   />
@@ -166,7 +166,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                     backgroundColor: 'rgba(0,0,0,0.42)',
                     border: 'none',
                     color: 'rgba(255,255,255,0.86)',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     padding: '3px 8px',
                     fontSize: 11,
                     fontWeight: 600,
@@ -188,7 +188,7 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                 backgroundColor: 'rgba(0,0,0,0.42)',
                 border: 'none',
                 color: 'rgba(255,255,255,0.88)',
-                borderRadius: 6,
+                borderRadius: 4,
                 padding: '3px 8px',
                 fontSize: 11,
                 fontWeight: 600,
@@ -221,9 +221,9 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
                 position: 'relative',
                 width: centerSize,
                 height: centerSize,
-                borderRadius: '50%',
+                borderRadius: 4,
                 border: 'none',
-                boxShadow: '0 8px 20px rgba(0,0,0,0.45)',
+                boxShadow:'none',
                 overflow: 'hidden',
                 backgroundColor: 'rgba(0,0,0,0.28)',
                 zIndex: 2,
@@ -255,14 +255,14 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
               bottom: 8,
               width: 40,
               height: 40,
-              borderRadius: '50%',
+              borderRadius: 2,
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
               border: 'none',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              boxShadow: ENCORE.shadowLg,
+              boxShadow:'none',
               padding: 0,
               zIndex: Z_LAYERS.cardOverlay,
             }}
@@ -355,14 +355,13 @@ export const RadioMixCard: React.FC<RadioMixCardProps> = ({
 
 const styles = StyleSheet.create({
   nativeCard: {
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: LAWAIH_TOKENS.bgSurface,
-    borderWidth: 1,
-    borderColor: LAWAIH_TOKENS.borderSubtle,
+    padding: 0,
+    borderRadius: 4,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
   },
   nativeCover: {
-    borderRadius: 6,
+    borderRadius: 4,
     padding: 8,
     backgroundColor: LAWAIH_TOKENS.bgCanvas,
     justifyContent: 'space-between',
@@ -382,7 +381,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nativeCenterCircle: {
-    borderWidth: 2,
+    borderWidth: 0,
     borderColor: LAWAIH_TOKENS.bgCanvas,
     overflow: 'hidden',
   },

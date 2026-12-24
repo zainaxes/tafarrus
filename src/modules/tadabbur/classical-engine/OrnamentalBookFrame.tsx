@@ -377,7 +377,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
               minWidth: 28,
               height: 28,
               paddingInline: 8,
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: 'transparent',
               color: 'var(--paper-ink-muted)',
@@ -638,7 +638,7 @@ export const OrnamentalBookFrame: React.FC<OrnamentalBookFrameProps> = ({
                 style={{
                   width: 28,
                   height: 2,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   backgroundColor: 'var(--paper-border-primary)',
                   opacity: 0.75,
                 }}

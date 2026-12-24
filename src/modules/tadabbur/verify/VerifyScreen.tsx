@@ -113,8 +113,8 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
       <View
         style={{
           backgroundColor: LAWAIH_TOKENS.bgElevated,
-          borderRadius: 12,
-          borderWidth: 1,
+          borderRadius: 4,
+          borderWidth: 0,
           borderColor: LAWAIH_TOKENS.borderSubtle,
           padding: 16,
           gap: 12,
@@ -136,8 +136,8 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
             textAlignVertical: 'top',
             padding: 8,
             backgroundColor: LAWAIH_TOKENS.bgSurface,
-            borderRadius: 8,
-            borderWidth: 1,
+            borderRadius: 4,
+            borderWidth: 0,
             borderColor: LAWAIH_TOKENS.borderSubtle,
           }}
         />
@@ -150,7 +150,7 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
             style={{
               minHeight: 44,
               paddingHorizontal: 20,
-              borderRadius: 8,
+              borderRadius: 4,
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
               justifyContent: 'center',
               alignItems: 'center',
@@ -219,7 +219,7 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
       </View>
 
       {errorMsg ? (
-        <View style={{ padding: 12, borderRadius: 8, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 1, borderColor: LAWAIH_TOKENS.stateDanger }}>
+        <View style={{ padding: 12, borderRadius: 4, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 0, borderColor: LAWAIH_TOKENS.stateDanger }}>
           <Text style={{ color: LAWAIH_TOKENS.stateDanger, fontSize: 14 }}>{errorMsg}</Text>
         </View>
       ) : null}
@@ -229,8 +229,8 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
         <View
           style={{
             backgroundColor: LAWAIH_TOKENS.bgElevated,
-            borderRadius: 12,
-            borderWidth: 1,
+            borderRadius: 4,
+            borderWidth: 0,
             borderColor: LAWAIH_TOKENS.borderSubtle,
             padding: 16,
             gap: 16,
@@ -241,9 +241,9 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
               style={{
                 paddingHorizontal: 12,
                 paddingVertical: 4,
-                borderRadius: 9999,
+                borderRadius: 2,
                 backgroundColor: badgeStyle.bg,
-                borderWidth: 1,
+                borderWidth: 0,
                 borderColor: badgeStyle.border,
               }}
             >
@@ -258,7 +258,7 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
                 style={{
                   minHeight: 40,
                   paddingHorizontal: 16,
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
                   justifyContent: 'center',
                 }}
@@ -277,8 +277,8 @@ export const VerifyScreen: React.FC<VerifyScreenProps> = ({ onNavigate }) => {
               key={`${m.entity_type}:${m.canonical_id}`}
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
-                borderRadius: 12,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: LAWAIH_TOKENS.borderSubtle,
                 padding: 16,
                 gap: 12,

@@ -163,7 +163,7 @@ export const MasailCard: React.FC<MasailCardProps> = ({
       data-testid={`masail-card-${entry.id}`}
       style={{
         backgroundColor: cardBg,
-        border: `1px solid ${border}`,
+        border: 'none',
         borderRadius: RADIUS.lg,
         padding: '16px 20px',
         display: 'flex',
@@ -209,7 +209,7 @@ export const MasailCard: React.FC<MasailCardProps> = ({
               fontWeight: 600,
               color: toneStyle.color,
               backgroundColor: toneStyle.bg,
-              border: `1px solid ${toneStyle.border}`,
+              border: 'none',
               padding: '2px 8px',
               borderRadius: RADIUS.sm,
               whiteSpace: 'nowrap',
@@ -229,7 +229,7 @@ export const MasailCard: React.FC<MasailCardProps> = ({
             minHeight: 34,
             padding: '0 12px',
             borderRadius: RADIUS.md,
-            border: `1px solid ${isSaved ? accent : border}`,
+            border: 'none',
             backgroundColor: isSaved ? subtleBg : 'transparent',
             color: isSaved ? textPrimary : textSecondary,
             fontSize: 13,
@@ -339,7 +339,7 @@ export const MasailCard: React.FC<MasailCardProps> = ({
             padding: '12px 16px',
             borderRadius: RADIUS.md,
             backgroundColor: subtleBg,
-            border: `1px solid ${border}`,
+            border: 'none',
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
@@ -417,7 +417,7 @@ export const MasailCard: React.FC<MasailCardProps> = ({
               padding: 16,
               borderRadius: RADIUS.md,
               backgroundColor: subtleBg,
-              border: `1px solid ${border}`,
+              border: 'none',
               color: textPrimary,
               fontSize:
                 verbatimScript === 'arabic'
@@ -445,7 +445,7 @@ export const MasailCard: React.FC<MasailCardProps> = ({
       <div
         style={{
           paddingTop: 12,
-          borderTop: `1px solid ${border}`,
+          borderTop: 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -461,7 +461,7 @@ export const MasailCard: React.FC<MasailCardProps> = ({
             minHeight: 36,
             padding: '8px 12px',
             borderRadius: RADIUS.md,
-            border: `1px solid ${border}`,
+            border: 'none',
             backgroundColor: subtleBg,
             color: textPrimary,
             fontSize: 13,

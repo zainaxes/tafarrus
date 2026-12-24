@@ -265,8 +265,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               width: 'min(86vw, 340px)',
               height: 'min(86vw, 340px)',
               margin: '4px auto',
-              borderRadius: 8,
-              boxShadow: LAWAIH_TOKENS.shadowMd,
+              borderRadius: 4,
+              boxShadow: 'none',
               overflow: 'hidden',
             }}
           >
@@ -465,7 +465,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               style={{
                 width: 64,
                 height: 64,
-                borderRadius: '50%',
+                borderRadius: 2,
                 backgroundColor: ENCORE.textPrimary,
                 border: 'none',
                 display: 'flex',
@@ -538,8 +538,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
               alignItems: 'center',
               justifyContent: 'space-around',
               padding: '8px 0',
-              borderTop: `1px solid ${LAWAIH_TOKENS.borderHover}`,
-              borderBottom: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+              borderTop: 'none',
+              borderBottom: 'none',
               gap: 4,
             }}
           >
@@ -658,7 +658,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
             <div
               style={{
                 backgroundColor: ENCORE.bgCardSolid,
-                borderRadius: 12,
+                borderRadius: 4,
                 padding: 16,
               }}
             >
@@ -699,7 +699,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                       alignItems: 'center',
                       gap: 12,
                       padding: 8,
-                      borderRadius: 6,
+                      borderRadius: 4,
                       backgroundColor: ENCORE.bgElevated,
                       cursor: 'pointer',
                     }}
@@ -771,7 +771,7 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
             <div
               style={{
                 backgroundColor: ENCORE.bgCardSolid,
-                borderRadius: 12,
+                borderRadius: 4,
                 padding: 20,
               }}
             >
@@ -824,8 +824,8 @@ export const NowPlayingModal: React.FC<NowPlayingModalProps> = ({
                   style={{
                     height: 32,
                     padding: '0 14px',
-                    borderRadius: 9999,
-                    border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                    borderRadius: 2,
+                    border: 'none',
                     background: 'transparent',
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 12,
@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
   nativePlayCircle: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: 4,
     backgroundColor: '#FFF',
     alignItems: 'center',
     justifyContent: 'center',

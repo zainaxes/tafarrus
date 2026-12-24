@@ -236,9 +236,9 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              backgroundColor: ENCORE.bgElevated,
-              borderRadius: 9999,
-              padding: '0 16px',
+              backgroundColor: 'transparent',
+              borderRadius: 0,
+              padding: 0,
               height: 40,
               flex: isDesktop ? '1 1 280px' : '1 1 100%',
               minWidth: isDesktop ? 280 : '100%',
@@ -285,7 +285,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
           {(
             [
               { id: 'all', label: hasDirectoryFailure && directoryReciters.length === 0 ? 'All' : `All (${roleCounts.all})` },
@@ -302,14 +302,14 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                 onClick={() => setFilter(pill.id)}
                 style={{
                   height: 32,
-                  padding: '0 16px',
-                  borderRadius: 9999,
+                  padding: 0,
+                  borderRadius: 0,
                   border: 'none',
                   cursor: 'pointer',
                   fontSize: 13,
-                  fontWeight: 600,
-                  backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgChip,
-                  color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
+                  fontWeight: active ? 600 : 400,
+                  backgroundColor: 'transparent',
+                  color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
@@ -324,13 +324,13 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               onClick={handleClearFilters}
               style={{
                 height: 32,
-                padding: '0 14px',
-                borderRadius: 9999,
+                padding: 0,
+                borderRadius: 0,
                 border: 'none',
-                backgroundColor: ENCORE.bgChip,
-                color: ENCORE.textPrimary,
+                backgroundColor: 'transparent',
+                color: ENCORE.textSecondary,
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: 500,
                 cursor: 'pointer',
               }}
             >
@@ -362,12 +362,12 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               onClick={() => void refreshCatalog()}
               style={{
                 minHeight: 36,
-                padding: '0 14px',
-                borderRadius: 9999,
+                padding: '0 4px',
+                borderRadius: 0,
                 border: 'none',
-                backgroundColor: LAWAIH_TOKENS.bgElevated,
+                backgroundColor: 'transparent',
                 color: LAWAIH_TOKENS.textPrimary,
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: 600,
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
@@ -410,7 +410,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                   marginTop: 4,
                   height: 36,
                   padding: '0 16px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
@@ -429,7 +429,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                   marginTop: 4,
                   height: 36,
                   padding: '0 16px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
@@ -450,7 +450,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                 gridTemplateColumns: isDesktop
                   ? 'repeat(auto-fill, minmax(172px, 1fr))'
                   : 'repeat(2, minmax(0, 1fr))',
-                gap: isDesktop ? 16 : 12,
+                gap: isDesktop ? 32 : 24,
               }}
             >
               {paginatedScholars.map((rec) => {
@@ -463,41 +463,28 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                     onClick={() => onNavigate(`/scholar/${encodeURIComponent(rec.slug)}`)}
                     className="encore-card-hover"
                     style={{
-                      backgroundColor: ENCORE.bgCardSolid,
+                      backgroundColor: 'transparent',
                       border: 'none',
-                      borderRadius: 8,
-                      padding: 16,
+                      borderRadius: 4,
+                      padding: 0,
                       cursor: 'pointer',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
                       textAlign: 'center',
-                      gap: 12,
+                      gap: 10,
                     }}
                   >
-                    <div
-                      style={
-                        rec.is_green_tick === true
-                          ? {
-                              borderRadius: '50%',
-                              padding: 2,
-                              boxShadow: `0 0 0 2px ${SOCIAL_MONO.verifiedGreen}`,
-                              display: 'inline-flex',
-                            }
-                          : undefined
-                      }
-                    >
-                      <SmartArtwork
-                        uri={getCanonicalScholarAvatar(rec)}
-                        seedId={rec.id}
-                        categoryHint={rec.slug}
-                        title={rec.name}
-                        variant="scholar"
-                        size={avatarSize}
-                        borderRadius={avatarSize / 2}
-                        isPortrait
-                      />
-                    </div>
+                    <SmartArtwork
+                      uri={getCanonicalScholarAvatar(rec)}
+                      seedId={rec.id}
+                      categoryHint={rec.slug}
+                      title={rec.name}
+                      variant="scholar"
+                      size={avatarSize}
+                      borderRadius={4}
+                      isPortrait
+                    />
                     <div style={{ width: '100%' }}>
                       <div
                         title={rec.name}
@@ -557,13 +544,13 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                   onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
                   style={{
                     height: 40,
-                    padding: '0 24px',
-                    borderRadius: 9999,
+                    padding: '0 8px',
+                    borderRadius: 0,
                     border: 'none',
-                    backgroundColor: ENCORE.bgElevated,
+                    backgroundColor: 'transparent',
                     color: ENCORE.textPrimary,
                     fontSize: 14,
-                    fontWeight: 600,
+                    fontWeight: 500,
                     cursor: 'pointer',
                     fontVariantNumeric: 'tabular-nums',
                   }}
@@ -602,7 +589,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               backgroundColor: ENCORE.accentPrimary,
               paddingHorizontal: 16,
               paddingVertical: 8,
-              borderRadius: 9999,
+              borderRadius: 2,
             }}
           >
             <Text style={{ color: ENCORE.accentOnPrimary, fontWeight: '600', fontSize: 13 }}>Clear filter</Text>
@@ -626,7 +613,7 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
                     title={rec.name}
                     variant="scholar"
                     size={96}
-                    borderRadius={48}
+                    borderRadius={4}
                     isPortrait
                   />
                   <Text style={styles.nativeName} numberOfLines={1}>
@@ -645,10 +632,10 @@ export const ScholarsScreen: React.FC<ScholarsScreenProps> = ({ onNavigate }) =>
               style={{
                 alignSelf: 'center',
                 marginTop: 16,
-                paddingHorizontal: 20,
-                paddingVertical: 12,
-                borderRadius: 9999,
-                backgroundColor: ENCORE.bgElevated,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                borderRadius: 0,
+                backgroundColor: 'transparent',
               }}
             >
               <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontWeight: '600', fontSize: 13 }}>
@@ -678,23 +665,23 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   nativeInput: {
-    backgroundColor: ENCORE.bgElevated,
+    backgroundColor: 'transparent',
     color: ENCORE.textPrimary,
-    borderRadius: 9999,
-    paddingHorizontal: 16,
+    borderRadius: 0,
+    paddingHorizontal: 0,
     height: 40,
     marginBottom: 16,
   },
   nativeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 24,
   },
   nativeCard: {
-    width: '47%',
-    backgroundColor: ENCORE.bgCardSolid,
-    borderRadius: 8,
-    padding: 12,
+    width: '45%',
+    backgroundColor: 'transparent',
+    borderRadius: 4,
+    padding: 0,
     alignItems: 'center',
   },
   nativeName: {

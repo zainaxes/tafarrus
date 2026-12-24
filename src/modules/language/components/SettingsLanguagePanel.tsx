@@ -71,8 +71,8 @@ export const SettingsLanguagePanel: React.FC<SettingsLanguagePanelProps> = ({
       className={className}
       style={{
         backgroundColor: LAWAIH_TOKENS.bgElevated,
-        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-        borderRadius: 12,
+        border: 'none',
+        borderRadius: 4,
         padding: '20px 16px',
         color: LAWAIH_TOKENS.textPrimary,
         display: 'flex',

@@ -72,7 +72,7 @@ export const ContentLanguageOverridePill: React.FC<ContentLanguageOverridePillPr
         gap: 4,
         padding: 4,
         minHeight: 32,
-        borderRadius: 8,
+        borderRadius: 4,
         backgroundColor: LAWAIH_TOKENS.bgSurface,
         border: isOverridden
           ? `1px solid ${LAWAIH_TOKENS.borderStrong}`
@@ -100,7 +100,7 @@ export const ContentLanguageOverridePill: React.FC<ContentLanguageOverridePillPr
             style={{
               minHeight: 32,
               padding: isUrdu ? '2px 12px' : '4px 12px',
-              borderRadius: 6,
+              borderRadius: 4,
               border: 'none',
               backgroundColor: isActive
                 ? isOverridden
@@ -150,7 +150,7 @@ export const ContentLanguageOverridePill: React.FC<ContentLanguageOverridePillPr
             minHeight: 32,
             minWidth: 28,
             padding: '2px 8px',
-            borderRadius: 6,
+            borderRadius: 4,
             border: 'none',
             borderInlineStart: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
             backgroundColor: 'transparent',

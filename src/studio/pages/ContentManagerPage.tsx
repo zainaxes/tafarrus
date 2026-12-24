@@ -209,8 +209,8 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
   const selectStyle: React.CSSProperties = {
     height: 34,
     padding: '0 10px',
-    borderRadius: 6,
-    border: `1px solid ${palette.border}`,
+    borderRadius: 4,
+    border: 'none',
     backgroundColor: palette.surface2,
     color: palette.textPrimary,
     fontSize: 12,
@@ -254,8 +254,8 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
               height: 36,
               width: '100%',
               padding: '0 12px 0 34px',
-              borderRadius: 8,
-              border: `1px solid ${palette.border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: palette.surface1,
               color: palette.textPrimary,
               fontSize: 13,
@@ -268,7 +268,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
             aria-label="Filter media type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as any)}
-            style={{ ...selectStyle, height: 36, borderRadius: 8, backgroundColor: palette.surface1 }}
+            style={{ ...selectStyle, height: 36, borderRadius: 4, backgroundColor: palette.surface1 }}
           >
             <option value="all">Type: All</option>
             <option value="audio">Audio</option>
@@ -279,7 +279,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
             aria-label="Filter status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            style={{ ...selectStyle, height: 36, borderRadius: 8, backgroundColor: palette.surface1 }}
+            style={{ ...selectStyle, height: 36, borderRadius: 4, backgroundColor: palette.surface1 }}
           >
             <option value="all">Status: All</option>
             <option value="published">Live</option>
@@ -291,7 +291,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
             aria-label="Sort tracks"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            style={{ ...selectStyle, height: 36, borderRadius: 8, backgroundColor: palette.surface1 }}
+            style={{ ...selectStyle, height: 36, borderRadius: 4, backgroundColor: palette.surface1 }}
           >
             <option value="newest">Sort: Newest</option>
             <option value="views">Views</option>
@@ -307,7 +307,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           role="status"
           style={{
             padding: '8px 0 12px',
-            borderBottom: `1px solid ${palette.borderStrong}`,
+            borderBottom: 'none',
             color: palette.textPrimary,
             fontSize: 13,
             display: 'inline-flex',
@@ -325,7 +325,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           role="alert"
           style={{
             padding: '10px 0 12px',
-            borderBottom: `1px solid ${palette.borderStrong}`,
+            borderBottom: 'none',
             color: palette.negative,
             fontSize: 13,
             display: 'flex',
@@ -337,7 +337,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           <button
             type="button"
             onClick={() => void loadFirstPage()}
-            style={{ ...selectStyle, height: 30, borderRadius: 9999, backgroundColor: 'transparent' }}
+            style={{ ...selectStyle, height: 30, borderRadius: 2, backgroundColor: 'transparent' }}
           >
             Retry
           </button>
@@ -356,7 +356,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
             justifyContent: 'space-between',
             gap: 10,
             padding: '10px 14px',
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: palette.surface2,
           }}
         >
@@ -374,7 +374,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
             <button
               type="button"
               onClick={() => setDeleteTargets(items.filter((i) => selectedIds.has(i.id)))}
-              style={{ ...selectStyle, backgroundColor: palette.accent, color: palette.accentOn, borderColor: palette.accent, borderRadius: 9999, padding: '0 14px', fontWeight: 600 }}
+              style={{ ...selectStyle, backgroundColor: palette.accent, color: palette.accentOn, borderColor: palette.accent, borderRadius: 2, padding: '0 14px', fontWeight: 600 }}
             >
               Delete selected
             </button>
@@ -393,7 +393,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           }}
         >
           <thead>
-            <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted, fontSize: 12 }}>
+            <tr style={{ borderBottom: 'none', color: palette.textMuted, fontSize: 12 }}>
               <th style={{ width: 38, padding: '12px 8px 12px 0', textAlign: 'left' }}>
                 <input
                   type="checkbox"
@@ -415,7 +415,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
           <tbody>
             {loading ? (
               [0, 1, 2, 3, 4].map((idx) => (
-                <tr key={idx} style={{ borderBottom: `1px solid ${palette.border}` }}>
+                <tr key={idx} style={{ borderBottom: 'none' }}>
                   <td colSpan={9} style={{ padding: '12px 0' }}>
                     <div className="taffarus-shimmer" style={{ height: 22, borderRadius: 4 }} />
                   </td>
@@ -433,7 +433,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
                   key={item.id}
                   className="studio-table-row"
                   style={{
-                    borderBottom: `1px solid ${palette.border}`,
+                    borderBottom: 'none',
                     backgroundColor: selectedIds.has(item.id) ? palette.surface2 : 'transparent',
                     transition: `background-color ${STUDIO_MOTION}`,
                   }}
@@ -453,14 +453,14 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
                           src={item.cover_url}
                           alt=""
                           referrerPolicy="no-referrer"
-                          style={{ width: 42, height: 42, borderRadius: 6, objectFit: 'cover', flexShrink: 0 }}
+                          style={{ width: 42, height: 42, borderRadius: 4, objectFit: 'cover', flexShrink: 0 }}
                         />
                       ) : (
                         <div
                           style={{
                             width: 42,
                             height: 42,
-                            borderRadius: 6,
+                            borderRadius: 4,
                             backgroundColor: palette.surface2,
                             display: 'flex',
                             alignItems: 'center',
@@ -564,7 +564,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
               type="button"
               disabled={loadingMore}
               onClick={() => void loadNextPage()}
-              style={{ ...selectStyle, padding: '0 20px', borderRadius: 9999, backgroundColor: 'transparent' }}
+              style={{ ...selectStyle, padding: '0 20px', borderRadius: 2, backgroundColor: 'transparent' }}
             >
               {loadingMore ? 'Loading...' : 'Load more'}
             </button>
@@ -594,7 +594,7 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
               width: 'min(420px, 100vw)',
               height: '100%',
               backgroundColor: palette.surface1,
-              borderLeft: `1px solid ${palette.borderStrong}`,
+              borderLeft: 'none',
               padding: 20,
               display: 'flex',
               flexDirection: 'column',
@@ -694,8 +694,8 @@ export const ContentManagerPage: React.FC<ContentManagerPageProps> = ({
               width: '100%',
               maxWidth: 440,
               backgroundColor: palette.surface1,
-              border: `1px solid ${palette.borderStrong}`,
-              borderRadius: 8,
+              border: 'none',
+              borderRadius: 4,
               padding: 20,
               display: 'flex',
               flexDirection: 'column',

@@ -295,7 +295,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                     style={{
                       width: '100%',
                       padding: 16,
-                      borderRadius: 12,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: 'var(--paper-surface)',
                       color: 'var(--paper-ink)',
@@ -373,7 +373,7 @@ export const ClassicalFiqhIndexScreen: React.FC<ClassicalFiqhIndexScreenProps> =
                           color: 'var(--paper-ink-muted)',
                           backgroundColor: 'var(--paper-highlight)',
                           padding: '3px 9px',
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           fontVariantNumeric: 'tabular-nums',
                           flexShrink: 0,
                           whiteSpace: 'nowrap',

@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     backgroundColor: ENCORE.textPrimary,
-    borderRadius: 6,
+    borderRadius: 4,
     paddingHorizontal: 20,
     paddingVertical: 10,
   },

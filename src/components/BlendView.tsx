@@ -209,10 +209,10 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
         <div
           style={{
             backgroundColor: LAWAIH_TOKENS.bgEditorial,
-            borderRadius: 16,
+            borderRadius: 4,
             padding: 32,
-            border: `1px solid ${ENCORE.borderSubtle}`,
-            boxShadow: ENCORE.shadowSm,
+            border: 'none',
+            boxShadow: 'none',
           }}
         >
           <div style={{ fontSize: 12, fontWeight: 600, color: ENCORE.textSecondary, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 }}>
@@ -239,8 +239,8 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
               style={{
                 height: 44,
                 padding: '0 16px',
-                borderRadius: 8,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgBase,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 14,
@@ -254,7 +254,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
               style={{
                 height: 44,
                 padding: '0 24px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
@@ -276,9 +276,9 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
               style={{
                 marginTop: 24,
                 padding: 16,
-                borderRadius: 12,
+                borderRadius: 4,
                 backgroundColor: LAWAIH_TOKENS.bgBase,
-                border: `1px solid ${ENCORE.borderStrong}`,
+                border: 'none',
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
@@ -301,7 +301,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                 style={{
                   height: 36,
                   padding: '0 16px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
@@ -324,10 +324,10 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
         <div
           style={{
             backgroundColor: LAWAIH_TOKENS.bgEditorial,
-            borderRadius: 16,
+            borderRadius: 4,
             padding: 28,
-            border: `1px solid ${ENCORE.borderSubtle}`,
-            boxShadow: ENCORE.shadowSm,
+            border: 'none',
+            boxShadow: 'none',
           }}
         >
           <h1 style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 32, fontWeight: 700, margin: '0 0 12px' }}>
@@ -378,8 +378,8 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                       style={{
                         height: 36,
                         padding: '0 16px',
-                        borderRadius: 9999,
-                        border: `1px solid ${selected ? ENCORE.accentPrimary : ENCORE.borderSubtle}`,
+                        borderRadius: 2,
+                        border: 'none',
                         backgroundColor: selected ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgBase,
                         color: selected ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                         fontSize: 13,
@@ -406,8 +406,8 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
               style={{
                 height: 44,
                 padding: '0 16px',
-                borderRadius: 8,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgBase,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 14,
@@ -421,7 +421,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
               style={{
                 height: 44,
                 padding: '0 24px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
@@ -441,10 +441,10 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
           <div
             style={{
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              borderRadius: 16,
+              borderRadius: 4,
               padding: 28,
-              border: `1px solid ${ENCORE.borderSubtle}`,
-              boxShadow: ENCORE.shadowSm,
+              border: 'none',
+              boxShadow: 'none',
               marginBottom: 24,
               display: 'flex',
               flexWrap: 'wrap',
@@ -465,7 +465,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                     gap: 8,
                     backgroundColor: LAWAIH_TOKENS.bgSurfaceHover,
                     padding: '4px 12px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 13,
                     fontWeight: 600,
@@ -488,7 +488,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   style={{
                     height: 42,
                     padding: '0 24px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: ENCORE.accentPrimary,
                     color: ENCORE.accentOnPrimary,
@@ -511,8 +511,8 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   style={{
                     height: 42,
                     padding: '0 16px',
-                    borderRadius: 9999,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    borderRadius: 2,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgBase,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 14,
@@ -537,8 +537,8 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   style={{
                     height: 42,
                     padding: '0 16px',
-                    borderRadius: 9999,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    borderRadius: 2,
+                    border: 'none',
                     backgroundColor: 'transparent',
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 14,
@@ -556,8 +556,8 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
               style={{
                 width: 152,
                 height: 152,
-                borderRadius: '50%',
-                border: `4px solid ${ENCORE.accentPrimary}`,
+                borderRadius: 2,
+                border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgBase,
                 display: 'flex',
                 flexDirection: 'column',
@@ -592,7 +592,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                     alignItems: 'center',
                     gap: 12,
                     padding: '12px 16px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: ENCORE.bgCardSolid,
                     color: LAWAIH_TOKENS.textPrimary,
@@ -619,14 +619,14 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
                   <span
                     style={{
                       padding: '4px 12px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       fontSize: 12,
                       fontWeight: 600,
                       backgroundColor:
                         entry.contributor === 'A'
                           ? ENCORE.bgSurface
                           : ENCORE.bgBase,
-                      border: `1px solid ${entry.contributor === 'A' ? ENCORE.borderStrong : ENCORE.borderSubtle}`,
+                      border: 'none',
                       color: entry.contributor === 'A' ? ENCORE.textPrimary : ENCORE.textSecondary,
                     }}
                   >
@@ -649,7 +649,7 @@ export const BlendView: React.FC<BlendViewProps> = ({ inviteToken, onNavigate })
           <button
             type="button"
             onClick={() => failure === 'offline' ? setAttempt(n => n + 1) : onNavigate('/blend')}
-            style={{ minHeight: 44, border: 0, borderRadius: 24, padding: '0 20px', fontSize: 15,
+            style={{ minHeight: 44, border: 0, borderRadius: 4, padding: '0 20px', fontSize: 15,
               background: ENCORE.accentPrimary, color: ENCORE.accentOnPrimary, fontWeight: 600 }}
           >
             {failure === 'offline' ? 'Try again' : 'Create a Blend'}

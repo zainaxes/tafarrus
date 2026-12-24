@@ -63,9 +63,9 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate: _onNavigate })
       <style>{`
         .taffarus-app-footer {
           background: transparent;
-          border-top: 1px solid ${LAWAIH_TOKENS.borderSubtle};
-          margin-top: 24px;
-          padding: 32px 24px 40px;
+          border-top: none;
+          margin-top: 48px;
+          padding: 48px 24px 40px;
           box-sizing: border-box;
         }
         .taffarus-footer-grid {
@@ -106,14 +106,14 @@ export const AppFooter: React.FC<AppFooterProps> = ({ onNavigate: _onNavigate })
           text-underline-offset: 0.2em;
         }
         .taffarus-footer-link:focus-visible {
-          outline: 2px solid ${LAWAIH_TOKENS.textPrimary};
-          outline-offset: 2px;
-          border-radius: 4px;
+          outline: 1px solid currentColor;
+          outline-offset: 4px;
+          border-radius: 2px;
         }
         .taffarus-footer-bottom {
-          margin-top: 28px;
+          margin-top: 32px;
           padding-top: 16px;
-          border-top: 1px solid ${LAWAIH_TOKENS.borderSubtle};
+          border-top: none;
           display: flex;
           flex-wrap: wrap;
           align-items: center;

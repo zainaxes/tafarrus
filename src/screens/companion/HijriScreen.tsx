@@ -34,9 +34,9 @@ const HijriMonochromeCover: React.FC<{ uri?: string | null; alt: string }> = ({ 
         style={{
           width: 40,
           height: 40,
-          borderRadius: 6,
+          borderRadius: 4,
           backgroundColor: ENCORE.bgSurface,
-          border: `1px solid ${ENCORE.borderSubtle}`,
+          border: 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -62,10 +62,10 @@ const HijriMonochromeCover: React.FC<{ uri?: string | null; alt: string }> = ({ 
       style={{
         width: 40,
         height: 40,
-        borderRadius: 6,
+        borderRadius: 4,
         overflow: 'hidden',
         backgroundColor: ENCORE.bgSurface,
-        border: `1px solid ${ENCORE.borderSubtle}`,
+        border: 'none',
         flexShrink: 0,
       }}
     >
@@ -339,7 +339,7 @@ export const HijriScreen: React.FC<HijriScreenProps> = ({
                       width: '100%',
                       minHeight: 54,
                       padding: '6px 8px',
-                      borderRadius: 8,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: 'transparent',
                       display: 'flex',
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     gap: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
     borderBottomColor: ENCORE.borderSubtle,
     ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
   },
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   adjustTriggerActive: {
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 0,
     borderBottomColor: ENCORE.accentPrimary,
   },
   adjustText: {
@@ -495,7 +495,7 @@ const styles = StyleSheet.create({
   offsetPopover: {
     marginHorizontal: 20,
     paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
     borderBottomColor: ENCORE.borderSubtle,
     flexDirection: 'row',
     alignItems: 'center',
@@ -516,7 +516,7 @@ const styles = StyleSheet.create({
   stepBtn: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 9999,
+    borderRadius: 2,
   },
   stepBtnActive: {
     backgroundColor: ENCORE.accentPrimary,
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     marginHorizontal: 20,
     paddingBottom: 18,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 0,
     borderBottomColor: ENCORE.borderSubtle,
     marginBottom: 20,
     ...(Platform.OS === 'web' ? ({ direction: 'ltr' } as any) : {}),
@@ -591,11 +591,11 @@ const styles = StyleSheet.create({
     maxHeight: 62,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 9999,
+    borderRadius: 2,
     gap: 3,
   },
   dayToday: {
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: ENCORE.borderStrong,
   },
   daySelected: {
@@ -610,7 +610,7 @@ const styles = StyleSheet.create({
   goldDot: {
     width: 4,
     height: 4,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: ENCORE.textSubdued,
   },
   dotSpacer: {

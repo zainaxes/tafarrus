@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   },
   section: {
     backgroundColor: '#181818',
-    borderRadius: 6,
+    borderRadius: 4,
     padding: 20,
     gap: 10,
   },

@@ -612,7 +612,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.65))',
+                filter: 'none',
               }}
             >
               <Ionicons name="arrow-back" size={22} color={LAWAIH_TOKENS.textPrimary} />
@@ -647,7 +647,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.65))',
+              filter: 'none',
             }}
           >
             <Ionicons name="add-outline" size={26} color={LAWAIH_TOKENS.textPrimary} />
@@ -871,8 +871,8 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
                           minHeight: 40,
                           padding: '6px 14px',
                           background: 'transparent',
-                          border: '1.5px solid rgba(255, 255, 255, 0.72)',
-                          borderRadius: 6,
+                          border: 'none',
+                          borderRadius: 4,
                           color: '#FFFFFF',
                           fontSize: 13,
                           fontWeight: 600,
@@ -1013,7 +1013,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: 2,
-                      filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.72))',
+                      filter: 'none',
                     }}
                   >
                     <Ionicons
@@ -1042,7 +1042,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.72))',
+                      filter: 'none',
                     }}
                   >
                     <Ionicons
@@ -1066,7 +1066,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.72))',
+                      filter: 'none',
                     }}
                   >
                     <Ionicons name="share-social-outline" size={23} color="#FFFFFF" />
@@ -1086,7 +1086,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.72))',
+                      filter: 'none',
                     }}
                   >
                     <Ionicons
@@ -1151,8 +1151,8 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
             onClick={(e) => e.stopPropagation()}
             style={{
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
-              borderRadius: 12,
+              border: 'none',
+              borderRadius: 4,
               padding: 20,
               width: 'min(360px, 90vw)',
               display: 'flex',
@@ -1171,7 +1171,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
               }}
               style={{
                 padding: 12,
-                borderRadius: 8,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 color: LAWAIH_TOKENS.accentOnPrimary,
@@ -1187,7 +1187,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
               rel="noreferrer"
               style={{
                 padding: 12,
-                borderRadius: 8,
+                borderRadius: 4,
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 color: LAWAIH_TOKENS.textPrimary,
                 textAlign: 'center',
@@ -1203,7 +1203,7 @@ export const LamhatScreen: React.FC<LamhatScreenProps> = ({
               rel="noreferrer"
               style={{
                 padding: 12,
-                borderRadius: 8,
+                borderRadius: 4,
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 color: LAWAIH_TOKENS.textPrimary,
                 textAlign: 'center',

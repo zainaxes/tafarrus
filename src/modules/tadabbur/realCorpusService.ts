@@ -41,6 +41,7 @@ import {
   type ResolvedTafsirOption,
   type TadabburPackManifest,
 } from './manifestPackLoader';
+import { getSurahNameMetadata } from './quran/data/surahNamesTable';
 
 export interface SurahMeta {
   surah: number;
@@ -383,16 +384,22 @@ export function parseQuranComSegments(rawSegments: unknown): ReciterWordSegment[
     let startMs = 0;
     let endMs = 0;
 
+    const toNum = (v: unknown): number => {
+      if (typeof v === 'number') return v;
+      if (typeof v === 'string' && v.trim() !== '') return Number(v);
+      return Number.NaN;
+    };
+
     if (row.length >= 4) {
       // Format from /recitations/{id}/by_chapter & /by_ayah: [idx0, wordPosition1Based, startMs, endMs]
-      wordPos = Number(row[1]);
-      startMs = Number(row[2]);
-      endMs = Number(row[3]);
+      wordPos = toNum(row[1]);
+      startMs = toNum(row[2]);
+      endMs = toNum(row[3]);
     } else if (row.length === 3) {
       // Format from /chapter_recitations: [wordPosition1Based, startMs, endMs]
-      wordPos = Number(row[0]);
-      startMs = Number(row[1]);
-      endMs = Number(row[2]);
+      wordPos = toNum(row[0]);
+      startMs = toNum(row[1]);
+      endMs = toNum(row[2]);
     } else {
       continue;
     }
@@ -402,6 +409,7 @@ export function parseQuranComSegments(rawSegments: unknown): ReciterWordSegment[
       wordPos >= 1 &&
       Number.isFinite(startMs) &&
       Number.isFinite(endMs) &&
+      startMs >= 0 &&
       endMs > startMs
     ) {
       const existing = byPos.get(wordPos);
@@ -556,7 +564,8 @@ export async function loadSurahWordTimings(
     return preverified;
   }
 
-  const totalPages = Math.max(1, Math.ceil((ayahCount || 50) / 50));
+  const resolvedAyahCount = ayahCount || getSurahNameMetadata(surah).ayahCount || 50;
+  const totalPages = Math.max(1, Math.ceil(resolvedAyahCount / 50));
 
   try {
     const pages = await Promise.all(

@@ -105,7 +105,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
         style={{
           height: 64,
           padding: '4px 8px',
-          borderRadius: 6,
+          borderRadius: 4,
           display: 'flex',
           alignItems: 'center',
           cursor: 'pointer',
@@ -129,7 +129,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
               position: 'relative',
               width: 48,
               height: 48,
-              borderRadius: 6,
+              borderRadius: 4,
               overflow: 'hidden',
               flexShrink: 0,
               backgroundColor: LAWAIH_TOKENS.bgSurface,
@@ -240,7 +240,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
           style={{
             width: 44,
             height: 44,
-            borderRadius: '50%',
+            borderRadius: 2,
             border: 'none',
             background: 'transparent',
             color: LAWAIH_TOKENS.textSubdued,
@@ -296,7 +296,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                 style={{
                   height: 36,
                   padding: '0 16px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   border: 'none',
                   color: LAWAIH_TOKENS.textPrimary,
@@ -321,7 +321,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                     style={{
                       width: 36,
                       height: 36,
-                      borderRadius: '50%',
+                      borderRadius: 2,
                       backgroundColor: LAWAIH_TOKENS.bgElevated,
                       border: 'none',
                       color: LAWAIH_TOKENS.textPrimary,
@@ -343,7 +343,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
                     style={{
                       width: 36,
                       height: 36,
-                      borderRadius: '50%',
+                      borderRadius: 2,
                       backgroundColor: LAWAIH_TOKENS.bgElevated,
                       border: 'none',
                       color: LAWAIH_TOKENS.textPrimary,
@@ -375,7 +375,7 @@ export const TrendingNowShelf: React.FC<TrendingNowShelfProps> = ({
               <div
                 key={idx}
                 className="encore-skeleton"
-                style={{ height: 64, borderRadius: 6 }}
+                style={{ height: 64, borderRadius: 4 }}
               />
             ))}
           </div>

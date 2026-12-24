@@ -1,16 +1,14 @@
-/* Taffarus Saved Library — Minimal Borderless Monochrome Dark & Light Mode */
+/* Taffarus Saved Library — Zero-box, zero-line, zero-shadow monochrome connected layout */
 .tvault-root {
-  --tv-bg: #0A0B0C;
-  --tv-surface: #141416;
-  --tv-elevated: #1C1D20;
-  --tv-hover: #242528;
-  --tv-border: rgba(255, 255, 255, 0.08);
-  --tv-border-strong: rgba(255, 255, 255, 0.16);
-  --tv-ink: #E5E5E7;
-  --tv-ink-muted: #8E9696;
-  --tv-teal: #348888;
-  --tv-overlay: rgba(0, 0, 0, 0.72);
-  --tv-scrollbar: rgba(255, 255, 255, 0.12);
+  --tv-bg: #0A0A0A;
+  --tv-surface: transparent;
+  --tv-elevated: #141414;
+  --tv-hover: rgba(255, 255, 255, 0.04);
+  --tv-ink: #FAFAFA;
+  --tv-ink-muted: #999999;
+  --tv-teal: #FAFAFA;
+  --tv-overlay: rgba(0, 0, 0, 0.4);
+  --tv-scrollbar: rgba(255, 255, 255, 0.2);
 
   min-height: 100%;
   width: 100%;
@@ -18,36 +16,34 @@
   color: var(--tv-ink);
   font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
   box-sizing: border-box;
-  padding: 24px 24px 128px;
+  padding: 24px 0 128px;
 }
 
 :root[data-theme="light"] .tvault-root,
 :root[data-theme="light"] .tvault-modal-backdrop {
-  --tv-bg: #F5F5F5;
-  --tv-surface: #FFFFFF;
-  --tv-elevated: #EAEAEA;
-  --tv-hover: #E2E2E2;
-  --tv-border: rgba(0, 0, 0, 0.09);
-  --tv-border-strong: rgba(0, 0, 0, 0.18);
-  --tv-ink: #121212;
-  --tv-ink-muted: #5C5C5C;
-  --tv-teal: #256B6B;
-  --tv-overlay: rgba(0, 0, 0, 0.45);
-  --tv-scrollbar: rgba(0, 0, 0, 0.16);
+  --tv-bg: #FAFAFA;
+  --tv-surface: transparent;
+  --tv-elevated: #F2F2F2;
+  --tv-hover: rgba(0, 0, 0, 0.03);
+  --tv-ink: #111111;
+  --tv-ink-muted: #666666;
+  --tv-teal: #111111;
+  --tv-overlay: rgba(0, 0, 0, 0.4);
+  --tv-scrollbar: rgba(0, 0, 0, 0.2);
 }
 
 @media (max-width: 767px) {
   .tvault-root {
-    padding: 16px 14px 144px;
+    padding: 16px 0 144px;
   }
 }
 
 .tvault-inner {
   max-width: 1200px;
-  margin: 0 auto;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 32px;
 }
 
 /* Header */
@@ -55,14 +51,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
 .tvault-title-col {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -84,7 +80,7 @@
 .tvault-status-line {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   font-size: 12px;
   color: var(--tv-ink-muted);
   line-height: 1.4;
@@ -97,7 +93,7 @@
   padding: 0;
   margin: 0;
   font: inherit;
-  color: var(--tv-teal);
+  color: var(--tv-ink);
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
@@ -114,24 +110,24 @@
 .tvault-pill:focus-visible,
 .tvault-card:focus-visible,
 .tvault-search-input:focus-visible {
-  outline: 1.5px solid var(--tv-teal);
-  outline-offset: 2px;
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
 }
 
 .tvault-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 16px;
   flex-shrink: 0;
 }
 
 .tvault-btn {
   height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
+  padding: 0 4px;
+  border-radius: 2px;
   border: none;
-  background-color: var(--tv-elevated);
-  color: var(--tv-ink);
+  background-color: transparent;
+  color: var(--tv-ink-muted);
   font-size: 13px;
   font-weight: 500;
   display: inline-flex;
@@ -139,27 +135,30 @@
   gap: 6px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 120ms ease;
+  transition: color 120ms ease, background-color 120ms ease;
 }
 
 .tvault-btn:hover {
+  color: var(--tv-ink);
   background-color: var(--tv-hover);
 }
 
 .tvault-btn-primary {
+  padding: 0 14px;
   background-color: var(--tv-ink);
   color: var(--tv-bg);
 }
 
 .tvault-btn-primary:hover {
   opacity: 0.9;
+  color: var(--tv-bg);
   background-color: var(--tv-ink);
 }
 
 .tvault-icon-btn {
   width: 36px;
   height: 36px;
-  border-radius: 999px;
+  border-radius: 2px;
   border: none;
   background-color: transparent;
   color: var(--tv-ink-muted);
@@ -171,19 +170,19 @@
 }
 
 .tvault-icon-btn:hover {
-  background-color: var(--tv-elevated);
+  background-color: var(--tv-hover);
   color: var(--tv-ink);
 }
 
-/* Inline search — borderless pill */
+/* Inline frameless search */
 .tvault-search-wrap {
   display: flex;
   align-items: center;
   gap: 8px;
-  background-color: var(--tv-surface);
+  background-color: transparent;
   border: none;
-  border-radius: 999px;
-  padding: 0 12px;
+  border-radius: 0;
+  padding: 0;
   height: 36px;
   width: 210px;
   max-width: 100%;
@@ -203,11 +202,11 @@
   color: var(--tv-ink-muted);
 }
 
-/* Tabs — clean borderless underline indicator */
+/* Ink-only tabs */
 .tvault-tabs {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 24px;
   border: none;
   overflow-x: auto;
   overflow-y: hidden;
@@ -225,10 +224,10 @@
   position: relative;
   background: transparent;
   border: none;
-  padding: 6px 0 8px;
-  color: var(--tv-ink-muted);
+  padding: 6px 0;
+  color: #777777;
   font-size: 13.5px;
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
@@ -244,18 +243,7 @@
 
 .tvault-tab[data-active="true"] {
   color: var(--tv-ink);
-  font-weight: 600;
-}
-
-.tvault-tab[data-active="true"]::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background-color: var(--tv-ink);
-  border-radius: 1px;
+  font-weight: 500;
 }
 
 .tvault-count {
@@ -265,11 +253,11 @@
   font-weight: 400;
 }
 
-/* Sub-filter pills — borderless */
+/* Sub-filter ink items */
 .tvault-pills {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 20px;
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -280,36 +268,35 @@
 }
 
 .tvault-pill {
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 9999px;
+  height: 28px;
+  padding: 0;
+  border-radius: 0;
   border: none;
   background-color: transparent;
-  color: var(--tv-ink-muted);
+  color: #777777;
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 400;
   white-space: nowrap;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: color 120ms ease;
 }
 
 .tvault-pill:hover {
   color: var(--tv-ink);
-  background-color: var(--tv-surface);
 }
 
 .tvault-pill[data-active="true"] {
-  background-color: var(--tv-elevated);
+  background-color: transparent;
   color: var(--tv-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Sections */
 .tvault-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 16px;
 }
 
 .tvault-section-header {
@@ -322,18 +309,18 @@
 .tvault-section-title {
   margin: 0;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--tv-ink);
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-/* Track rows — borderless flat list */
+/* Track rows — flat open list */
 .tvault-track-list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   border: none;
   background: transparent;
 }
@@ -341,9 +328,9 @@
 .tvault-track-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 6px;
-  border-radius: 8px;
+  gap: 16px;
+  padding: 8px 4px;
+  border-radius: 2px;
   border: none;
   cursor: pointer;
   position: relative;
@@ -351,29 +338,29 @@
 }
 
 .tvault-track-row:hover {
-  background-color: var(--tv-surface);
+  background-color: var(--tv-hover);
 }
 
-/* 9:16 Clips grid — borderless */
+/* 9:16 Clips grid — crisp 4px media frames */
 .tvault-clips-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
+  gap: 24px 32px;
 }
 
 @media (max-width: 767px) {
   .tvault-clips-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 12px;
   }
 }
 
 .tvault-clip-card {
   position: relative;
   aspect-ratio: 9 / 16;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
-  background-color: var(--tv-surface);
+  background-color: var(--tv-elevated);
   border: none;
   cursor: pointer;
   padding: 0;
@@ -390,7 +377,7 @@
 .tvault-clip-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 48%, rgba(10, 11, 12, 0.84) 100%);
+  background: linear-gradient(180deg, transparent 48%, rgba(10, 10, 10, 0.84) 100%);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -398,34 +385,34 @@
   gap: 2px;
 }
 
-/* Tadabbur Editorial Cards — borderless soft surfaces */
+/* Tadabbur Editorial items — open, zero box */
 .tvault-tadabbur-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  gap: 28px 40px;
 }
 
 @media (max-width: 767px) {
   .tvault-tadabbur-grid {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 24px;
   }
 }
 
 .tvault-editorial-card {
-  background-color: var(--tv-surface);
+  background-color: transparent;
   border: none;
-  border-radius: 12px;
-  padding: 14px 16px;
+  border-radius: 2px;
+  padding: 6px 4px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   cursor: pointer;
   transition: background-color 120ms ease;
 }
 
 .tvault-editorial-card:hover {
-  background-color: var(--tv-elevated);
+  background-color: var(--tv-hover);
 }
 
 .tvault-excerpt-rtl {
@@ -450,7 +437,7 @@
 
 .tvault-ref-badge {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--tv-ink-muted);
   background: transparent;
   border: none;
@@ -462,17 +449,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Books grid — pure cover + title, zero outer box */
+/* Books grid — crisp 4px media frame */
 .tvault-books-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-  gap: 18px 14px;
+  gap: 28px 32px;
 }
 
 @media (max-width: 767px) {
   .tvault-books-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 12px;
+    gap: 20px 16px;
   }
 }
 
@@ -493,8 +480,8 @@
 .tvault-book-cover {
   position: relative;
   aspect-ratio: 3 / 4;
-  border-radius: 10px;
-  background-color: var(--tv-surface);
+  border-radius: 4px;
+  background-color: var(--tv-elevated);
   border: none;
   overflow: hidden;
   display: flex;
@@ -504,26 +491,26 @@
   transition: opacity 120ms ease;
 }
 
-/* Posters 4:5 grid — pure image, zero borders */
+/* Posters 4:5 grid */
 .tvault-posters-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 12px;
+  gap: 24px 32px;
 }
 
 @media (max-width: 767px) {
   .tvault-posters-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 16px;
   }
 }
 
 .tvault-poster-card {
   position: relative;
   aspect-ratio: 4 / 5;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
-  background-color: var(--tv-surface);
+  background-color: var(--tv-elevated);
   border: none;
   cursor: pointer;
 }
@@ -535,17 +522,17 @@
   display: block;
 }
 
-/* Collections 2x2 collage grid — borderless */
+/* Collections 2x2 collage grid */
 .tvault-collections-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  gap: 18px 14px;
+  gap: 28px 32px;
 }
 
 @media (max-width: 767px) {
   .tvault-collections-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 12px;
+    gap: 20px 16px;
   }
 }
 
@@ -569,9 +556,9 @@
   grid-template-rows: 1fr 1fr;
   gap: 2px;
   aspect-ratio: 1 / 1;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
-  background-color: var(--tv-surface);
+  background-color: var(--tv-elevated);
   border: none;
   transition: opacity 120ms ease;
 }
@@ -592,9 +579,9 @@
   display: block;
 }
 
-/* Empty state — borderless */
+/* Empty state */
 .tvault-empty {
-  padding: 56px 16px;
+  padding: 56px 0;
   border: none;
   background: transparent;
   display: flex;
@@ -607,32 +594,32 @@
   text-align: center;
 }
 
-/* Popover menu */
+/* Popover menu — solid opaque portal */
 .tvault-menu {
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
   min-width: 176px;
   background-color: var(--tv-elevated);
-  border: 1px solid var(--tv-border);
-  border-radius: 10px;
-  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  padding: 6px;
   z-index: 60;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  box-shadow: none;
 }
 
 .tvault-menu-btn {
   width: 100%;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: 2px;
   padding: 8px 10px;
   color: var(--tv-ink);
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 400;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -659,7 +646,7 @@
   }
   .tvault-scroll-area::-webkit-scrollbar-thumb {
     background: transparent;
-    border-radius: 999px;
+    border-radius: 0;
   }
   .tvault-scroll-area:hover::-webkit-scrollbar-thumb {
     background: var(--tv-scrollbar);
@@ -675,11 +662,11 @@
   }
 }
 
-/* Modal */
+/* Modal — opaque solid portal with solid scrim, zero blur */
 .tvault-modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: var(--tv-overlay);
+  background-color: rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -690,33 +677,32 @@
 .tvault-modal-card {
   width: 100%;
   max-width: 460px;
-  background-color: var(--tv-surface);
-  border: 1px solid var(--tv-border);
-  border-radius: 12px;
-  padding: 20px;
+  background-color: var(--tv-elevated);
+  border: none;
+  border-radius: 4px;
+  padding: 24px;
   color: var(--tv-ink);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  gap: 20px;
+  box-shadow: none;
 }
 
 .tvault-dropzone {
-  border: 1px dashed var(--tv-border-strong);
-  background-color: var(--tv-bg);
-  border-radius: 10px;
-  padding: 22px 16px;
+  border: none;
+  background-color: var(--tv-hover);
+  border-radius: 4px;
+  padding: 24px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   text-align: center;
   cursor: pointer;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition: background-color 120ms ease;
 }
 
 .tvault-dropzone[data-dragging="true"] {
-  border-color: var(--tv-teal);
   background-color: var(--tv-elevated);
 }
 
@@ -724,13 +710,13 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 10px 4px;
+  border-radius: 2px;
   border: none;
-  background-color: var(--tv-bg);
+  background-color: transparent;
   cursor: pointer;
 }
 
 .tvault-radio-row[data-selected="true"] {
-  background-color: var(--tv-elevated);
+  background-color: var(--tv-hover);
 }

@@ -165,7 +165,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
       <style>{`
         .hadith-search-box:focus-within {
           border-color: ${ENCORE.borderFocus} !important;
-          box-shadow: 0 0 0 2px ${LAWAIH_TOKENS.accentRing};
+          box-shadow: none;
         }
       `}</style>
       {/* Top Sticky Header */}
@@ -174,7 +174,7 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
           height: 52,
           flexShrink: 0,
           padding: '0 clamp(16px, 3vw, 32px)',
-          borderBottom: `1px solid ${border}`,
+          borderBottom: 'none',
           backgroundColor: canvasBg,
           display: 'flex',
           alignItems: 'center',
@@ -228,8 +228,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
             style={{
               height: 32,
               padding: '0 12px',
-              borderRadius: 8,
-              border: `1px solid ${border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'transparent',
               color: textSecondary,
               fontSize: 13,
@@ -250,8 +250,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
             style={{
               height: 32,
               padding: '0 12px',
-              borderRadius: 8,
-              border: `1px solid ${border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: surfaceBg,
               color: textSecondary,
               fontSize: 13,
@@ -293,8 +293,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
               data-testid="hadith-degraded-banner"
               style={{
                 padding: '12px 16px',
-                borderRadius: 12,
-                border: `1px solid ${ENCORE.stateWarning}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: ENCORE.stateWarningSurface,
                 color: ENCORE.stateWarning,
                 display: 'flex',
@@ -316,8 +316,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                 style={{
                   height: 32,
                   padding: '0 12px',
-                  borderRadius: 8,
-                  border: `1px solid ${ENCORE.stateWarning}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'transparent',
                   color: 'inherit',
                   fontSize: 12,
@@ -357,8 +357,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     style={{
                       height: 32,
                       padding: '0 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${active ? accent : border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: active ? accent : surfaceBg,
                       color: active ? ENCORE.accentOnPrimary : textSecondary,
                       fontSize: 12,
@@ -414,9 +414,9 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                   alignItems: 'center',
                   gap: 8,
                   padding: '0 12px',
-                  borderRadius: 12,
+                  borderRadius: 4,
                   backgroundColor: surfaceBg,
-                  border: `1px solid ${border}`,
+                  border: 'none',
                   boxSizing: 'border-box',
                 }}
               >
@@ -484,8 +484,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       style={{
                         fontSize: 11,
                         padding: '2px 8px',
-                        borderRadius: 6,
-                        border: `1px solid ${border}`,
+                        borderRadius: 4,
+                        border: 'none',
                         color: textMuted,
                         fontFamily: 'inherit',
                       }}
@@ -504,8 +504,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                 style={{
                   height: 44,
                   padding: '0 16px',
-                  borderRadius: 12,
-                  border: `1px solid ${search.activeFilterCount > 0 ? accent : border}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: search.activeFilterCount > 0 ? accent : surfaceBg,
                   color: search.activeFilterCount > 0 ? ENCORE.accentOnPrimary : textPrimary,
                   fontSize: 13,
@@ -562,8 +562,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     style={{
                       minHeight: 36,
                       padding: '4px 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: surfaceBg,
                       color: textPrimary,
                       fontSize: 13,
@@ -592,8 +592,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                     style={{
                       minHeight: 36,
                       padding: '4px 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: surfaceBg,
                       color: textPrimary,
                       fontSize: 13,
@@ -709,8 +709,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       style={{
                         minHeight: 82,
                         padding: 12,
-                        borderRadius: 12,
-                        border: `1px solid ${border}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: surfaceBg,
                         color: textPrimary,
                         cursor: 'pointer',
@@ -823,8 +823,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       style={{
                         minHeight: 78,
                         padding: 12,
-                        borderRadius: 12,
-                        border: `1px solid ${border}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: surfaceBg,
                         color: textPrimary,
                         cursor: 'pointer',
@@ -912,8 +912,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                           position: 'relative',
                           minHeight: 148,
                           padding: 16,
-                          borderRadius: 12,
-                          border: `1px solid ${border}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: surfaceBg,
                           color: textPrimary,
                           cursor: locked ? 'not-allowed' : 'pointer',
@@ -935,10 +935,10 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                             style={{
                               width: 68,
                               height: 102,
-                              borderRadius: 6,
+                              borderRadius: 4,
                               objectFit: 'cover',
                               flexShrink: 0,
-                              boxShadow: ENCORE.shadowMd,
+                              boxShadow: 'none',
                             }}
                           />
                         ) : null}
@@ -983,8 +983,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                                 fontSize: 11,
                                 fontWeight: 600,
                                 padding: '2px 8px',
-                                borderRadius: 6,
-                                border: `1px solid ${border}`,
+                                borderRadius: 4,
+                                border: 'none',
                                 backgroundColor: ENCORE.bgSurface,
                                 color: textMuted,
                                 whiteSpace: 'nowrap',
@@ -1101,10 +1101,10 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       fontSize: 12,
                       fontWeight: 600,
                       padding: '2px 8px',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       color: ENCORE.stateSuccess,
                       backgroundColor: ENCORE.stateSuccessSurface,
-                      border: `1px solid ${ENCORE.stateSuccess}`,
+                      border: 'none',
                     }}
                   >
                     Exact Hadith citation matched
@@ -1119,9 +1119,9 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       key={idx}
                       style={{
                         height: 170,
-                        borderRadius: 12,
+                        borderRadius: 4,
                         backgroundColor: surfaceBg,
-                        border: `1px solid ${border}`,
+                        border: 'none',
                         opacity: 0.65,
                       }}
                     />
@@ -1132,9 +1132,9 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                   data-testid="hadith-empty-state"
                   style={{
                     padding: '32px 20px',
-                    borderRadius: 12,
+                    borderRadius: 4,
                     backgroundColor: surfaceBg,
-                    border: `1px solid ${border}`,
+                    border: 'none',
                     textAlign: 'center',
                     display: 'flex',
                     flexDirection: 'column',
@@ -1165,8 +1165,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       style={{
                         minHeight: 40,
                         padding: '0 16px',
-                        borderRadius: 8,
-                        border: `1px solid ${border}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: 'transparent',
                         color: textPrimary,
                         fontSize: 13,
@@ -1182,8 +1182,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                       style={{
                         minHeight: 40,
                         padding: '0 16px',
-                        borderRadius: 8,
-                        border: `1px solid ${accent}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: accent,
                         color: ENCORE.accentOnPrimary,
                         fontSize: 13,
@@ -1222,8 +1222,8 @@ export const HadithSanctuaryScreen: React.FC<HadithSanctuaryScreenProps> = ({
                         style={{
                           minHeight: 40,
                           padding: '0 20px',
-                          borderRadius: 8,
-                          border: `1px solid ${border}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: surfaceBg,
                           color: textPrimary,
                           fontSize: 14,

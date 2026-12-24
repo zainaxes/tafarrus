@@ -78,7 +78,7 @@ export const TadabburMasailSpace: React.FC<TadabburMasailSpaceProps> = ({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: 16,
-            borderBottom: `1px solid ${palette.borderSubtle}`,
+            borderBottom: 'none',
             paddingBottom: 16,
           }}
         >
@@ -95,7 +95,7 @@ export const TadabburMasailSpace: React.FC<TadabburMasailSpaceProps> = ({
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    borderBottom: active ? `2px solid ${palette.accentPrimary}` : '2px solid transparent',
+                    borderBottom: 'none',
                     padding: '8px 0',
                     marginBottom: -17,
                     color: active ? palette.textPrimary : palette.textSubdued,
@@ -124,8 +124,8 @@ export const TadabburMasailSpace: React.FC<TadabburMasailSpaceProps> = ({
                 width: 'min(230px, 55vw)',
                 height: 34,
                 padding: '0 12px',
-                borderRadius: 6,
-                border: `1px solid ${palette.borderSubtle}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: palette.bgSurface,
                 color: palette.textPrimary,
                 fontSize: 13,
@@ -135,8 +135,8 @@ export const TadabburMasailSpace: React.FC<TadabburMasailSpaceProps> = ({
             <div
               style={{
                 display: 'inline-flex',
-                borderRadius: 6,
-                border: `1px solid ${palette.borderSubtle}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: palette.bgSurface,
                 padding: 2,
               }}
@@ -180,7 +180,7 @@ export const TadabburMasailSpace: React.FC<TadabburMasailSpaceProps> = ({
                 key={item.id}
                 style={{
                   padding: '24px 0',
-                  borderBottom: `1px solid ${palette.borderSubtle}`,
+                  borderBottom: 'none',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 12,

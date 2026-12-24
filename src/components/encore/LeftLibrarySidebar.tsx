@@ -131,8 +131,8 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
       aria-label="Your Library"
       style={{
         width: collapsed ? 72 : 280,
-        backgroundColor: ENCORE.bgBase,
-        borderRadius: ENCORE.radiusPanel,
+        backgroundColor: ENCORE.bgSidebar || ENCORE.bgBase,
+        borderRadius: 0,
         display: 'flex',
         flexDirection: 'column',
         flexShrink: 0,
@@ -187,9 +187,9 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
               style={{
                 width: 32,
                 height: 32,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
-                background: isCreateMenuOpen ? ENCORE.bgElevated : 'transparent',
+                background: 'transparent',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -209,11 +209,11 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   top: 38,
                   right: 0,
                   width: 232,
-                  backgroundColor: ENCORE.bgCharcoal,
-                  borderRadius: ENCORE.radiusCard,
+                  backgroundColor: ENCORE.bgElevated,
+                  borderRadius: 4,
                   padding: 4,
-                  boxShadow: ENCORE.shadowLg,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  boxShadow:'none',
+                  border: 'none',
                   zIndex: Z_INDEX.POPOVER_MENU,
                 }}
               >
@@ -331,13 +331,13 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   onClick={() => setFilter(active ? 'all' : chip.key)}
                   style={{
                     height: 28,
-                    padding: '0 12px',
-                    borderRadius: ENCORE.radiusPill,
+                    padding: '0 4px',
+                    borderRadius: 0,
                     border: 'none',
-                    backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgChip,
-                    color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
-                    fontSize: 12,
-                    fontWeight: 500,
+                    backgroundColor: 'transparent',
+                    color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
+                    fontSize: 13,
+                    fontWeight: active ? 600 : 400,
                     fontVariantNumeric: 'tabular-nums',
                     whiteSpace: 'nowrap',
                     flexShrink: 0,
@@ -389,9 +389,9 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                backgroundColor: ENCORE.bgElevated,
-                borderRadius: 4,
-                padding: '4px 8px',
+                backgroundColor: 'transparent',
+                borderRadius: 0,
+                padding: '4px 0',
               }}
             >
               <Ionicons
@@ -527,7 +527,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   width: 48,
                   height: 48,
                   borderRadius: 4,
-                  background: ENCORE.bgElevated,
+                  background: 'transparent',
                   border: 'none',
                   display: 'flex',
                   alignItems: 'center',
@@ -552,13 +552,12 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                     aria-label="New clips from followed scholars"
                     style={{
                       position: 'absolute',
-                      top: 5,
-                      right: 5,
-                      width: 7,
-                      height: 7,
-                      borderRadius: '50%',
+                      top: 6,
+                      right: 6,
+                      width: 6,
+                      height: 6,
+                      borderRadius: 2,
                       backgroundColor: ENCORE.accentPrimary,
-                      boxShadow: '0 0 0 2px var(--taffarus-bg-canvas)',
                     }}
                   />
                 ) : null}
@@ -581,7 +580,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   width: 48,
                   height: 48,
                   borderRadius: 4,
-                  background: ENCORE.bgElevated,
+                  background: 'transparent',
                   border: 'none',
                   display: 'flex',
                   alignItems: 'center',
@@ -609,7 +608,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   width: 48,
                   height: 48,
                   borderRadius: 4,
-                  backgroundColor: LAWAIH_TOKENS.bgCharcoal,
+                  backgroundColor: 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -636,7 +635,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   width: 48,
                   height: 48,
                   borderRadius: 4,
-                  backgroundColor: LAWAIH_TOKENS.bgCharcoal,
+                  backgroundColor: 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -693,7 +692,7 @@ export const LeftLibrarySidebar: React.FC<LeftLibrarySidebarProps> = ({
                   variant="scholar"
                   title={rec.name}
                   size={48}
-                  borderRadius={24}
+                  borderRadius={4}
                   isPortrait
                 />
               }
@@ -891,14 +890,14 @@ const SidebarRow: React.FC<{
     style={{
       height: compact ? 50 : 64,
       padding: 8,
-      borderRadius: ENCORE.radiusCard,
+      borderRadius: 2,
       border: 'none',
       width: '100%',
       display: 'flex',
       alignItems: 'center',
       justifyContent: collapsed ? 'center' : 'flex-start',
       gap: 12,
-      backgroundColor: active ? ENCORE.bgChip : 'transparent',
+      backgroundColor: 'transparent',
       cursor: 'pointer',
       textAlign: 'start',
       transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1)',

@@ -470,6 +470,7 @@ const SURAH_ALIASES: Record<string, number> = {
 };
 
 const QURAN_COM_AUDIO_BY_RECITER_ID: Record<number, string> = {
+  1: 'https://download.quranicaudio.com/qdc/abdul_baset/mujawwad',
   2: 'https://download.quranicaudio.com/qdc/abdul_baset/murattal',
   3: 'https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal',
   4: 'https://download.quranicaudio.com/qdc/abu_bakr_shatri/murattal',
@@ -478,6 +479,7 @@ const QURAN_COM_AUDIO_BY_RECITER_ID: Record<number, string> = {
   7: 'https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal',
   9: 'https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal',
   10: 'https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal',
+  12: 'https://download.quranicaudio.com/qdc/khalil_al_husary/muallim',
 };
 
 /**
@@ -1030,10 +1032,13 @@ async function fetchVerifiedQuranLyrics(track: Track): Promise<LyricsPayload | n
       const segByPos = new Map<number, { startMs: number; endMs: number; word: string }>();
       for (const seg of qTs.segments) {
         if (!Array.isArray(seg) || seg.length < 3) continue;
-        const pos = Number(seg[0]);
-        const ws = Math.round(Number(seg[1]));
-        const we = Math.round(Number(seg[2]));
-        if (!wordByPos.has(pos) || !Number.isFinite(ws) || !Number.isFinite(we)) continue;
+        const posRaw = seg.length >= 4 ? seg[1] : seg[0];
+        const wsRaw = seg.length >= 4 ? seg[2] : seg[1];
+        const weRaw = seg.length >= 4 ? seg[3] : seg[2];
+        const pos = typeof posRaw === 'string' && posRaw.trim() === '' ? Number.NaN : Number(posRaw);
+        const ws = Math.round(typeof wsRaw === 'string' && wsRaw.trim() === '' ? Number.NaN : Number(wsRaw));
+        const we = Math.round(typeof weRaw === 'string' && weRaw.trim() === '' ? Number.NaN : Number(weRaw));
+        if (!wordByPos.has(pos) || !Number.isFinite(ws) || !Number.isFinite(we) || ws < 0 || we <= ws) continue;
         const prev = segByPos.get(pos);
         if (prev) {
           prev.startMs = Math.min(prev.startMs, ws);
@@ -1137,6 +1142,13 @@ async function fetchEdgeV2Lyrics(
     if (categorySlug) qs.set('category', categorySlug);
     if (isQuran) qs.set('is_quran', '1');
     if (surahNum && surahNum >= 1 && surahNum <= 114) qs.set('surah', String(surahNum));
+    if (
+      typeof track.quran_com_reciter_id === 'number' &&
+      Number.isInteger(track.quran_com_reciter_id) &&
+      track.quran_com_reciter_id > 0
+    ) {
+      qs.set('quran_com_reciter_id', String(track.quran_com_reciter_id));
+    }
     const dur = durationSec > 1000 ? Math.round(durationSec / 1000) : Math.round(durationSec || track.duration_sec || 0);
     if (dur > 0) qs.set('duration', String(dur));
     const audioCandidate = track.audio_64k_url || track.audio_320k_url;

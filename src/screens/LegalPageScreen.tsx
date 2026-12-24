@@ -353,7 +353,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           .legal-document :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
           .legal-document nav {
             display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;
-            border-bottom: 1px solid ${ENCORE.borderSubtle}; margin-bottom: 32px; padding-block: 4px;
+            border-bottom: none; margin-bottom: 32px; padding-block: 4px;
           }
           .legal-document nav a {
             display: inline-flex; align-items: center; min-height: 44px; color: ${ENCORE.textSecondary};
@@ -429,7 +429,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
             <section
               key={sec.heading}
               style={{
-                borderTop: `1px solid ${ENCORE.borderSubtle}`,
+                borderTop: 'none',
                 paddingTop: 28,
               }}
             >
@@ -468,7 +468,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
             style={{
               marginTop: 28,
               paddingTop: 24,
-              borderTop: `1px solid ${ENCORE.borderSubtle}`,
+              borderTop: 'none',
             }}
           >
             <h2
@@ -488,9 +488,9 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                 role="status"
                 style={{
                   padding: '16px 20px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: ENCORE.bgElevated,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  border: 'none',
                 }}
               >
                 <div
@@ -513,8 +513,8 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                     marginTop: 12,
                     minHeight: 44,
                     padding: '0 16px',
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: 'transparent',
                     color: ENCORE.textPrimary,
                     fontSize: 13,
@@ -555,8 +555,8 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                       style={{
                         minHeight: 44,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.textSubdued}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: ENCORE.bgElevated,
                         color: ENCORE.textPrimary,
                         fontSize: 16,
@@ -577,8 +577,8 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                       style={{
                         minHeight: 44,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.textSubdued}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: ENCORE.bgElevated,
                         color: ENCORE.textPrimary,
                         fontSize: 16,
@@ -598,8 +598,8 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                     style={{
                       minHeight: 44,
                       padding: '0 12px',
-                      borderRadius: 6,
-                      border: `1px solid ${ENCORE.textSubdued}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
                       fontSize: 16,
@@ -617,8 +617,8 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                     onChange={(e) => setContactMessage(e.target.value)}
                     style={{
                       padding: '12px 12px',
-                      borderRadius: 6,
-                      border: `1px solid ${ENCORE.textSubdued}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
                       fontSize: 16,
@@ -640,7 +640,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                     style={{
                       minHeight: 44,
                       padding: '0 20px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: ENCORE.accentPrimary,
                       color: ENCORE.accentOnPrimary,
@@ -663,7 +663,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
           style={{
             marginTop: 32,
             paddingTop: 20,
-            borderTop: `1px solid ${ENCORE.borderSubtle}`,
+            borderTop: 'none',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
@@ -724,7 +724,7 @@ export const LegalPageScreen: React.FC<LegalPageScreenProps> = ({
                 marginLeft: 'auto',
                 minHeight: 44,
                 padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
@@ -927,7 +927,7 @@ const nativeStyles = StyleSheet.create({
   tabBtn: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 6,
+    borderRadius: 4,
     backgroundColor: ENCORE.bgElevated,
   },
   tabBtnActive: {
@@ -961,7 +961,7 @@ const nativeStyles = StyleSheet.create({
     marginBottom: 20,
   },
   section: {
-    borderTopWidth: 1,
+    borderTopWidth: 0,
     borderTopColor: ENCORE.borderSubtle,
     paddingTop: 16,
     marginBottom: 16,
@@ -979,7 +979,7 @@ const nativeStyles = StyleSheet.create({
     marginTop: 4,
   },
   linksBox: {
-    borderTopWidth: 1,
+    borderTopWidth: 0,
     borderTopColor: ENCORE.borderSubtle,
     paddingTop: 16,
     gap: 12,
@@ -997,7 +997,7 @@ const nativeStyles = StyleSheet.create({
   reportBtn: {
     marginTop: 8,
     backgroundColor: ENCORE.accentPrimary,
-    borderRadius: 9999,
+    borderRadius: 2,
     paddingVertical: 12,
     alignItems: 'center',
   },
@@ -1013,22 +1013,22 @@ const nativeStyles = StyleSheet.create({
   input: {
     backgroundColor: ENCORE.bgElevated,
     color: LAWAIH_TOKENS.textPrimary,
-    borderRadius: 6,
+    borderRadius: 4,
     paddingHorizontal: 12,
     height: 42,
     fontSize: 14,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: ENCORE.borderSubtle,
   },
   textarea: {
     backgroundColor: ENCORE.bgElevated,
     color: LAWAIH_TOKENS.textPrimary,
-    borderRadius: 6,
+    borderRadius: 4,
     padding: 12,
     minHeight: 92,
     textAlignVertical: 'top',
     fontSize: 14,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: ENCORE.borderSubtle,
   },
   errorText: {
@@ -1037,9 +1037,9 @@ const nativeStyles = StyleSheet.create({
   },
   sentBox: {
     backgroundColor: ENCORE.bgElevated,
-    borderRadius: 8,
+    borderRadius: 4,
     padding: 16,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: ENCORE.borderSubtle,
   },
   sentTitle: {
@@ -1053,8 +1053,8 @@ const nativeStyles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: 4,
+    borderWidth: 0,
     borderColor: ENCORE.borderHover,
   },
   secondaryBtnText: {

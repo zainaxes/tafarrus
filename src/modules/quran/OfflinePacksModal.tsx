@@ -154,8 +154,8 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
         inset: 0,
         zIndex: 92,
         backgroundColor: palette.modalBackdrop,
-        backdropFilter: 'blur(18px)',
-        WebkitBackdropFilter: 'blur(18px)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -172,18 +172,18 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
           width: 'min(660px, 100%)',
           maxHeight: '84vh',
           backgroundColor: palette.surface,
-          border: `1px solid ${palette.borderStrong}`,
-          borderRadius: 12,
+          border: 'none',
+          borderRadius: 4,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          boxShadow: 'none',
         }}
       >
         <div
           style={{
             padding: '16px 16px',
-            borderBottom: `1px solid ${palette.border}`,
+            borderBottom: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -215,7 +215,7 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
         <div
           style={{
             padding: '12px 16px',
-            borderBottom: `1px solid ${palette.border}`,
+            borderBottom: 'none',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
@@ -242,8 +242,8 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                   style={{
                     height: 28,
                     padding: '0 12px',
-                    borderRadius: 6,
-                    border: `1px solid ${active ? palette.accent : palette.border}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: active ? palette.accentSoft : palette.surface,
                     color: active ? palette.accentText : palette.textSecondary,
                     fontSize: 12,
@@ -302,8 +302,8 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                   data-testid={`offline-pack-row-${row.edition.id}`}
                   style={{
                     padding: '12px 16px',
-                    borderRadius: 8,
-                    border: `1px solid ${isReady ? palette.accent : palette.border}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: palette.surfaceSubtle,
                     display: 'flex',
                     flexDirection: 'column',
@@ -350,8 +350,8 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                             style={{
                               height: 28,
                               padding: '0 12px',
-                              borderRadius: 6,
-                              border: `1px solid ${palette.border}`,
+                              borderRadius: 4,
+                              border: 'none',
                               backgroundColor: palette.surface,
                               color: palette.textSecondary,
                               fontSize: 12,
@@ -383,8 +383,8 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                             style={{
                               height: 28,
                               padding: '0 12px',
-                              borderRadius: 6,
-                              border: `1px solid ${palette.border}`,
+                              borderRadius: 4,
+                              border: 'none',
                               backgroundColor: palette.surface,
                               color: palette.textSecondary,
                               fontSize: 12,
@@ -415,8 +415,8 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                             style={{
                               height: 28,
                               padding: '0 12px',
-                              borderRadius: 6,
-                              border: `1px solid ${palette.accent}`,
+                              borderRadius: 4,
+                              border: 'none',
                               backgroundColor: palette.accentSoft,
                               color: palette.accentText,
                               fontSize: 12,
@@ -436,7 +436,7 @@ export const OfflinePacksModal: React.FC<OfflinePacksModalProps> = ({
                       style={{
                         width: '100%',
                         height: 4,
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         backgroundColor: palette.border,
                         overflow: 'hidden',
                       }}

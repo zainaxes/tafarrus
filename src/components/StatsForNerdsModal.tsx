@@ -146,9 +146,9 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
           width: '100%',
           maxWidth: 460,
           backgroundColor: LAWAIH_TOKENS.bgFlyout,
-          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-          borderRadius: 12,
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          border: 'none',
+          borderRadius: 4,
+          boxShadow: 'none',
           overflow: 'hidden',
         }}
       >
@@ -158,7 +158,7 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '12px 16px',
-            borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+            borderBottom: 'none',
             backgroundColor: LAWAIH_TOKENS.bgSurface,
           }}
         >
@@ -172,7 +172,7 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
             style={{
               width: 30,
               height: 30,
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.bgSurfaceHover,
               color: LAWAIH_TOKENS.textPrimary,
@@ -196,7 +196,7 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
                 justifyContent: 'space-between',
                 gap: 12,
                 paddingBottom: 8,
-                borderBottom: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                borderBottom: 'none',
               }}
             >
               <span style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, fontWeight: 600, flexShrink: 0 }}>
@@ -238,8 +238,8 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
             style={{
               height: 34,
               padding: '0 16px',
-              borderRadius: 9999,
-              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: LAWAIH_TOKENS.bgSurface,
               color: LAWAIH_TOKENS.textPrimary,
               fontSize: 12,
@@ -255,7 +255,7 @@ export const StatsForNerdsModal: React.FC<StatsForNerdsModalProps> = ({
             style={{
               height: 34,
               padding: '0 16px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
               color: LAWAIH_TOKENS.accentOnPrimary,

@@ -411,7 +411,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           style={{
                             paddingHorizontal: 16,
                             paddingVertical: 8,
-                            borderRadius: 9999,
+                            borderRadius: 2,
                             backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
                             borderWidth: 0,
                           }}
@@ -443,7 +443,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           style={{
                             paddingHorizontal: 16,
                             paddingVertical: 8,
-                            borderRadius: 9999,
+                            borderRadius: 2,
                             backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
                             borderWidth: 0,
                           }}
@@ -1139,7 +1139,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: ENCORE.accentPrimary,
-    borderRadius: 8,
+    borderRadius: 4,
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
@@ -1155,7 +1155,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: ENCORE.bgCharcoal,
     borderWidth: 0,
-    borderRadius: 8,
+    borderRadius: 4,
     paddingVertical: 8,
     paddingHorizontal: 16,
   },
@@ -1166,14 +1166,14 @@ const styles = StyleSheet.create({
   },
   importBox: {
     backgroundColor: ENCORE.bgCharcoal,
-    borderRadius: 8,
+    borderRadius: 4,
     padding: 12,
     marginBottom: 12,
   },
   importInput: {
     color: ENCORE.textPrimary,
     backgroundColor: ENCORE.bgBase,
-    borderRadius: 8,
+    borderRadius: 4,
     padding: 12,
     minHeight: 84,
     textAlignVertical: 'top',
@@ -1181,7 +1181,7 @@ const styles = StyleSheet.create({
   },
   restoreBtn: {
     backgroundColor: ENCORE.accentPrimary,
-    borderRadius: 9999,
+    borderRadius: 2,
     paddingVertical: 8,
     alignItems: 'center',
     marginTop: 12,
@@ -1222,7 +1222,7 @@ const styles = StyleSheet.create({
     paddingVertical: 32,
     paddingHorizontal: 16,
     backgroundColor: ENCORE.bgCharcoal,
-    borderRadius: 12,
+    borderRadius: 4,
   },
   emptyBlockTitle: {
     color: ENCORE.textPrimary,
@@ -1241,7 +1241,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
     paddingHorizontal: 4,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0,
     borderBottomColor: LAWAIH_TOKENS.borderSubtle,
   },
   blockedName: {
@@ -1257,7 +1257,7 @@ const styles = StyleSheet.create({
   unblockBtn: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: ENCORE.bgCharcoal,
   },
   unblockBtnText: {
@@ -1268,14 +1268,14 @@ const styles = StyleSheet.create({
   dangerSection: {
     marginTop: 14,
     paddingTop: 12,
-    borderTopWidth: 1,
+    borderTopWidth: 0,
     borderTopColor: 'rgba(239, 68, 68, 0.28)',
   },
   dangerCallout: {
     backgroundColor: 'rgba(239, 68, 68, 0.08)',
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: 'rgba(239, 68, 68, 0.32)',
-    borderRadius: 12,
+    borderRadius: 4,
     padding: 14,
     gap: 6,
   },
@@ -1303,9 +1303,9 @@ const styles = StyleSheet.create({
   dangerInput: {
     color: ENCORE.textPrimary,
     backgroundColor: ENCORE.bgCharcoal,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: 'rgba(239, 68, 68, 0.4)',
-    borderRadius: 10,
+    borderRadius: 4,
     paddingHorizontal: 14,
     paddingVertical: 11,
     fontSize: 14,
@@ -1318,7 +1318,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     backgroundColor: ENCORE.stateDanger,
-    borderRadius: 8,
+    borderRadius: 4,
     paddingVertical: 10,
     paddingHorizontal: 16,
   },

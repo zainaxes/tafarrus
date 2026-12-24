@@ -2005,7 +2005,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
       {/* Subtle return orientation tint (220ms outExpo enter, 160ms tactile exit, zero pulse loop) */}
       <style>{`
         .tadabbur-return-highlight {
-          border-radius: 6px;
+          border-radius: 4px;
           background-color: rgba(52, 136, 136, 0.18);
           outline: 1px solid rgba(52, 136, 136, 0.35);
           outline-offset: 2px;
@@ -2094,9 +2094,9 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             boxSizing: 'border-box',
             gap: 2,
             padding: 4,
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: palette.surface,
-            border: `1px solid ${palette.border}`,
+            border: 'none',
           }}
         >
           <button
@@ -2117,7 +2117,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               height: 30,
               padding: '0 12px',
               border: 'none',
-              borderRadius: 6,
+              borderRadius: 4,
               backgroundColor: translationOn ? palette.surfaceSubtle : 'transparent',
               color: translationOn ? palette.text : palette.textSecondary,
               fontSize: 12,
@@ -2206,7 +2206,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 height: 26,
                 padding: '0 8px',
                 border: 'none',
-                borderLeft: `1px solid ${palette.border}`,
+                borderLeft: 'none',
                 borderRadius: 4,
                 background: 'transparent',
                 color: ENCORE.textPrimary,
@@ -2232,7 +2232,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 height: 26,
                 padding: '0 8px',
                 border: 'none',
-                borderLeft: `1px solid ${palette.border}`,
+                borderLeft: 'none',
                 borderRadius: 4,
                 background: 'transparent',
                 color: palette.textSecondary,
@@ -2256,7 +2256,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               height: 30,
               padding: '0 12px',
               border: 'none',
-              borderRadius: 6,
+              borderRadius: 4,
               backgroundColor: isContinuousPlaying ? palette.surfaceSubtle : 'transparent',
               color: isContinuousPlaying ? palette.text : palette.textSecondary,
               fontSize: 12,
@@ -2278,7 +2278,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                   : hasSavedCursorOnPage
                     ? 'transparent'
                     : palette.borderStrong,
-                border: hasSavedCursorOnPage ? `1.5px solid ${ENCORE.accentPrimary}` : 'none',
+                border: 'none',
                 boxSizing: 'border-box',
               }}
             />
@@ -2626,7 +2626,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                               height: 6,
                               borderRadius: RADIUS.pill,
                               backgroundColor: ENCORE.accentPrimary,
-                              boxShadow: ENCORE.shadowSm,
+                              boxShadow: 'none',
                               pointerEvents: 'none',
                             }}
                           />
@@ -2652,7 +2652,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                       data-ayah-return-highlight={isAyahPulsing ? 'true' : 'false'}
                       style={{
                         paddingBottom: 20,
-                        borderBottom: `1px solid ${palette.border}`,
+                        borderBottom: 'none',
                       }}
                     >
                       <div
@@ -2792,7 +2792,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                                 height: 6,
                                 borderRadius: RADIUS.pill,
                                 backgroundColor: ENCORE.accentPrimary,
-                                boxShadow: ENCORE.shadowSm,
+                                boxShadow: 'none',
                                 pointerEvents: 'none',
                               }}
                             />
@@ -2838,7 +2838,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                                 style={{
                                   marginTop: 8,
                                   paddingTop: 8,
-                                  borderTop: `1px dashed ${palette.border}`,
+                                  borderTop: 'none',
                                   ...getScriptTextStyle(secondaryEditionMeta.lang, { secondary: true }),
                                   color: palette.textMuted,
                                 }}
@@ -2919,11 +2919,11 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               width: 16,
               height: 16,
               borderRadius: '0 9999px 9999px 9999px',
-              border: `2px solid ${palette.bg}`,
+              border: 'none',
               backgroundColor: ENCORE.accentPrimary,
               cursor: 'ew-resize',
               padding: 0,
-              boxShadow: ENCORE.shadowSm,
+              boxShadow: 'none',
               touchAction: 'none',
             }}
           />
@@ -2952,12 +2952,12 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               zIndex: 44,
               width: 16,
               height: 16,
-              borderRadius: '9999px 0 9999px 9999px',
-              border: `2px solid ${palette.bg}`,
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: ENCORE.accentPrimary,
               cursor: 'ew-resize',
               padding: 0,
-              boxShadow: ENCORE.shadowSm,
+              boxShadow: 'none',
               touchAction: 'none',
             }}
           />
@@ -2986,8 +2986,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
           }}
           style={{
             background: 'transparent',
-            border: `1px solid ${palette.border}`,
-            borderRadius: 6,
+            border: 'none',
+            borderRadius: 4,
             padding: '8px 12px',
             fontSize: 12,
             color:
@@ -3028,8 +3028,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
           }}
           style={{
             background: 'transparent',
-            border: `1px solid ${palette.border}`,
-            borderRadius: 6,
+            border: 'none',
+            borderRadius: 4,
             padding: '8px 12px',
             fontSize: 12,
             color:
@@ -3080,13 +3080,13 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             transform: 'translateX(-50%)',
             zIndex: 62,
             padding: '8px 16px',
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: palette.floatingBg,
-            border: `1px solid ${palette.floatingBorder}`,
+            border: 'none',
             color: palette.floatingText,
             fontSize: 13,
             fontWeight: 500,
-            boxShadow: ENCORE.shadowMd,
+            boxShadow: 'none',
             whiteSpace: 'nowrap',
             maxWidth: 'calc(100% - 32px)',
             overflow: 'hidden',
@@ -3114,8 +3114,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             padding: '12px 16px',
             borderRadius: RADIUS.lg,
             backgroundColor: palette.surface,
-            border: `1px solid ${palette.borderStrong}`,
-            boxShadow: ENCORE.shadowLg,
+            border: 'none',
+            boxShadow: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -3141,8 +3141,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               style={{
                 height: 30,
                 padding: '0 12px',
-                borderRadius: 6,
-                border: `1px solid ${palette.border}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'transparent',
                 color: palette.textSecondary,
                 fontSize: 12,
@@ -3159,8 +3159,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               style={{
                 height: 30,
                 padding: '0 12px',
-                borderRadius: 6,
-                border: `1px solid ${ENCORE.accentPrimary}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
                 fontSize: 12,
@@ -3187,15 +3187,15 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             width: 'min(340px, calc(100vw - 48px))',
             maxHeight: '68vh',
             backgroundColor: palette.surface,
-            border: `1px solid ${palette.borderStrong}`,
+            border: 'none',
             borderRadius: RADIUS.lg,
-            boxShadow: ENCORE.shadowLg,
+            boxShadow: 'none',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
           }}
         >
-          <div style={{ padding: 12, borderBottom: `1px solid ${palette.border}` }}>
+          <div style={{ padding: 12, borderBottom: 'none' }}>
             <input
               type="search"
               name="surah-search"
@@ -3211,8 +3211,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                 boxSizing: 'border-box',
                 height: 34,
                 padding: '0 12px',
-                borderRadius: 6,
-                border: `1px solid ${palette.border}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: palette.bg,
                 color: palette.text,
                 fontSize: 13,
@@ -3253,7 +3253,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                     width: '100%',
                     padding: '12px 16px',
                     border: 'none',
-                    borderBottom: `1px solid ${palette.border}`,
+                    borderBottom: 'none',
                     backgroundColor: active ? palette.surfaceSubtle : 'transparent',
                     color: palette.text,
                     display: 'flex',
@@ -3308,9 +3308,9 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             width: 'min(290px, calc(100vw - 48px))',
             maxHeight: '50vh',
             backgroundColor: palette.surface,
-            border: `1px solid ${palette.borderStrong}`,
+            border: 'none',
             borderRadius: RADIUS.lg,
-            boxShadow: ENCORE.shadowLg,
+            boxShadow: 'none',
             display: 'flex',
             flexDirection: 'column',
             overflowY: 'auto',
@@ -3340,7 +3340,7 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
                   width: '100%',
                   padding: '12px 16px',
                   border: 'none',
-                  borderBottom: `1px solid ${palette.border}`,
+                  borderBottom: 'none',
                   backgroundColor: active ? palette.surfaceSubtle : 'transparent',
                   color: palette.text,
                   display: 'flex',
@@ -3453,8 +3453,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
             padding: '12px 16px',
             borderRadius: RADIUS.lg,
             backgroundColor: palette.surface,
-            border: `1px solid ${palette.borderStrong}`,
-            boxShadow: ENCORE.shadowLg,
+            border: 'none',
+            boxShadow: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -3476,8 +3476,8 @@ export const TadabburQuranReader: React.FC<TadabburQuranReaderProps> = ({
               flexShrink: 0,
               height: 30,
               padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${palette.borderStrong}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'transparent',
               color: palette.text,
               fontSize: 12,

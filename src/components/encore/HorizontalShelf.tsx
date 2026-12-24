@@ -138,15 +138,15 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   zIndex: Z_LAYERS.cardOverlay,
                   width: 36,
                   height: 36,
-                  borderRadius: '50%',
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  boxShadow: ENCORE.shadowMd,
+                  boxShadow: 'none',
                 }}
               >
                 <Ionicons name="chevron-back" size={20} color={ENCORE.textPrimary} aria-hidden={true} />
@@ -200,15 +200,15 @@ export const HorizontalShelf: React.FC<HorizontalShelfProps> = ({
                   zIndex: Z_LAYERS.cardOverlay,
                   width: 36,
                   height: 36,
-                  borderRadius: '50%',
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: ENCORE.textPrimary,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: 'pointer',
-                  boxShadow: ENCORE.shadowMd,
+                  boxShadow: 'none',
                 }}
               >
                 <Ionicons name="chevron-forward" size={20} color={ENCORE.textPrimary} aria-hidden={true} />

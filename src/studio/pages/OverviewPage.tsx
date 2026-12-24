@@ -195,7 +195,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           <div
             role="alert"
             style={{
-              borderBottom: `1px solid ${palette.borderStrong}`,
+              borderBottom: 'none',
               padding: '10px 0 14px',
               display: 'flex',
               alignItems: 'center',
@@ -215,8 +215,8 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               style={{
                 height: 32,
                 padding: '0 14px',
-                borderRadius: 9999,
-                border: `1px solid ${palette.borderStrong}`,
+                borderRadius: 2,
+                border: 'none',
                 backgroundColor: 'transparent',
                 color: palette.textPrimary,
                 fontSize: 12,
@@ -236,7 +236,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             aria-label="Primary metrics"
             className="studio-kpi-grid"
             style={{
-              borderBottom: `1px solid ${palette.border}`,
+              borderBottom: 'none',
               gap: 0,
             }}
           >
@@ -253,7 +253,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                   style={{
                     padding: '4px 16px 16px 0',
                     border: 'none',
-                    borderBottom: selected ? `2px solid ${palette.accent}` : '2px solid transparent',
+                    borderBottom: 'none',
                     backgroundColor: 'transparent',
                     color: palette.textPrimary,
                     textAlign: 'left',
@@ -341,7 +341,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             className="studio-secondary-grid"
             style={{
               paddingTop: 18,
-              borderTop: `1px solid ${palette.border}`,
+              borderTop: 'none',
               gap: 16,
             }}
           >
@@ -381,7 +381,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             aria-label="Performance by format"
             style={{
               paddingTop: 24,
-              borderTop: `1px solid ${palette.border}`,
+              borderTop: 'none',
             }}
           >
             <div style={{ fontSize: 14, fontWeight: 600, color: palette.textPrimary, marginBottom: 14 }}>
@@ -398,7 +398,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                     textAlign: 'left',
                     padding: '10px 10px',
                     margin: '0 -10px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: 'transparent',
                     color: palette.textPrimary,
@@ -430,7 +430,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           aria-label="Top tracks"
           style={{
             paddingTop: 24,
-            borderTop: `1px solid ${palette.border}`,
+            borderTop: 'none',
           }}
         >
           <div
@@ -459,7 +459,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               }}
             >
               <thead>
-                <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted, fontSize: 12 }}>
+                <tr style={{ borderBottom: 'none', color: palette.textMuted, fontSize: 12 }}>
                   <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Content</th>
                   <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Views</th>
                   <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Watch time</th>
@@ -472,7 +472,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
               <tbody>
                 {loading ? (
                   [0, 1, 2, 3].map((row) => (
-                    <tr key={row} style={{ borderBottom: `1px solid ${palette.border}` }}>
+                    <tr key={row} style={{ borderBottom: 'none' }}>
                       <td colSpan={7} style={{ padding: '12px 0' }}>
                         <div className="taffarus-shimmer" style={{ height: 18, borderRadius: 4 }} />
                       </td>
@@ -491,7 +491,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                       className="studio-table-row"
                       onClick={() => onOpenTrackAnalytics(track.id)}
                       style={{
-                        borderBottom: `1px solid ${palette.border}`,
+                        borderBottom: 'none',
                         cursor: 'pointer',
                         transition: `background-color ${STUDIO_MOTION}`,
                       }}
@@ -506,7 +506,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                               style={{
                                 width: 38,
                                 height: 38,
-                                borderRadius: 6,
+                                borderRadius: 4,
                                 objectFit: 'cover',
                                 flexShrink: 0,
                                 backgroundColor: palette.surface2,
@@ -517,7 +517,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                               style={{
                                 width: 38,
                                 height: 38,
-                                borderRadius: 6,
+                                borderRadius: 4,
                                 backgroundColor: palette.surface2,
                                 display: 'flex',
                                 alignItems: 'center',

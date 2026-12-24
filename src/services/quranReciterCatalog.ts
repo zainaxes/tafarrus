@@ -23,33 +23,40 @@ const SURAH_NAMES: string[] = [
   'Al-Kafirun', 'An-Nasr', 'Al-Masad', 'Al-Ikhlas', 'Al-Falaq', 'An-Nas',
 ];
 
-const QARI_CDN_BY_SLUG: Record<string, { baseUrl: string; quranComReciterId?: number }> = {
+const QARI_CDN_BY_SLUG: Record<string, { baseUrl: string; quranComReciterId?: number; padSurahNumber?: boolean }> = {
   'abdur-rahman-as-sudais': {
     baseUrl: 'https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal',
     quranComReciterId: 3,
+    padSurahNumber: false,
   },
   'abdul-aziz-al-ahmad': {
     baseUrl: 'https://download.quranicaudio.com/quran/abdulazeez_al-ahmad',
+    padSurahNumber: true,
   },
   'abdul-basit-abdul-samad': {
     baseUrl: 'https://download.quranicaudio.com/qdc/abdul_baset/murattal',
     quranComReciterId: 2,
+    padSurahNumber: false,
   },
   'mahmoud-khalil-al-husary': {
     baseUrl: 'https://download.quranicaudio.com/qdc/khalil_al_husary/murattal',
     quranComReciterId: 6,
+    padSurahNumber: false,
   },
   'muhammad-siddiq-al-minshawi': {
     baseUrl: 'https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal',
     quranComReciterId: 9,
+    padSurahNumber: false,
   },
   'saud-ash-shuraim': {
     baseUrl: 'https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal',
     quranComReciterId: 10,
+    padSurahNumber: true,
   },
   'mishary-rashid-alafasy': {
     baseUrl: 'https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal',
     quranComReciterId: 7,
+    padSurahNumber: false,
   },
 };
 
@@ -62,7 +69,8 @@ export function buildQariMushafTracks(reciter: Reciter): Track[] {
   return SURAH_NAMES.map((surahName, idx) => {
     const num = idx + 1;
     const padded = String(num).padStart(3, '0');
-    const url = `${cfg.baseUrl}/${padded}.mp3`;
+    const fileNum = cfg.padSurahNumber ? padded : String(num);
+    const url = `${cfg.baseUrl}/${fileNum}.mp3`;
     return {
       id: `qari-${slug}-surah-${padded}`,
       title: `Surah ${surahName}`,

@@ -244,21 +244,21 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               title="Import playlists or favorite reciters from Spotify or YouTube"
               style={{
                 height: 36,
-                padding: '0 16px',
-                borderRadius: 9999,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                backgroundColor: ENCORE.bgElevated,
-                color: ENCORE.textPrimary,
+                padding: '0 8px',
+                borderRadius: 2,
+                border: 'none',
+                backgroundColor: 'transparent',
+                color: ENCORE.textSecondary,
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: 500,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 8,
+                gap: 6,
                 whiteSpace: 'nowrap',
               }}
             >
-              <Ionicons name="swap-horizontal" size={14} color={ENCORE.textSecondary} aria-hidden={true} />
+              <Ionicons name="swap-horizontal" size={14} color="currentColor" aria-hidden={true} />
               <span>Import</span>
             </button>
 
@@ -268,16 +268,16 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               style={{
                 height: 36,
                 padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
                 fontSize: 13,
-                fontWeight: 600,
+                fontWeight: 500,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 8,
+                gap: 6,
                 whiteSpace: 'nowrap',
               }}
             >
@@ -293,9 +293,9 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: 9999,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                backgroundColor: moreMenuOpen ? LAWAIH_TOKENS.bgCharcoal : ENCORE.bgElevated,
+                borderRadius: 2,
+                border: 'none',
+                backgroundColor: 'transparent',
                 color: ENCORE.textPrimary,
                 cursor: 'pointer',
                 display: 'inline-flex',
@@ -310,7 +310,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               <>
                 <div
                   onClick={() => setMoreMenuOpen(false)}
-                  style={{ position: 'fixed', inset: 0, zIndex: Z_INDEX.DRAWER_BACKDROP }}
+                  style={{ position: 'fixed', inset: 0, zIndex: Z_INDEX.DRAWER_BACKDROP, backgroundColor: 'rgba(0,0,0,0.4)' }}
                 />
                 <div
                   role="menu"
@@ -319,10 +319,10 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                     top: 44,
                     right: 0,
                     minWidth: 210,
-                    backgroundColor: ENCORE.bgCharcoal,
-                    borderRadius: ENCORE.radiusCard,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
-                    boxShadow: ENCORE.shadowLg,
+                    backgroundColor: ENCORE.bgElevated,
+                    borderRadius: 4,
+                    border: 'none',
+                    boxShadow:'none',
                     padding: 4,
                     zIndex: Z_INDEX.POPOVER_MENU,
                     display: 'flex',
@@ -377,7 +377,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         alignItems: 'center',
                         gap: 12,
                         padding: '8px 12px',
-                        borderRadius: 6,
+                        borderRadius: 4,
                         border: 'none',
                         background: 'transparent',
                         color: ENCORE.textPrimary,
@@ -397,10 +397,10 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
           </div>
         </div>
 
-        {/* Filter Chips */}
+        {/* Filter Tabs (ink-only) */}
         <div
           className="encore-no-scrollbar"
-          style={{ display: 'flex', gap: 8, overflowX: 'auto' }}
+          style={{ display: 'flex', gap: 24, overflowX: 'auto' }}
         >
           {(
             [
@@ -422,13 +422,13 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 onClick={() => setFilter(chip.key)}
                 style={{
                   height: 32,
-                  padding: '0 16px',
-                  borderRadius: 9999,
+                  padding: 0,
+                  borderRadius: 0,
                   border: 'none',
-                  backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgChip,
-                  color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
+                  backgroundColor: 'transparent',
+                  color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
                   fontSize: 13,
-                  fontWeight: 500,
+                  fontWeight: active ? 500 : 400,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
@@ -460,7 +460,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 gridTemplateColumns: isDesktop
                   ? 'repeat(auto-fill, minmax(184px, 1fr))'
                   : 'repeat(2, minmax(0, 1fr))',
-                gap: 12,
+                gap: 32,
               }}
             >
               {playlists.map((pl) => {
@@ -481,20 +481,20 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       }
                     }}
                     style={{
-                      padding: 12,
-                      borderRadius: 6,
-                      backgroundColor: ENCORE.bgCardSolid,
+                      padding: 0,
+                      borderRadius: 4,
+                      backgroundColor: 'transparent',
                       cursor: 'pointer',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: 12,
+                      gap: 8,
                     }}
                   >
                     <CoverMosaic
                       tracks={plTracks}
                       title={pl.name}
                       size={isDesktop ? 160 : 124}
-                      borderRadius={6}
+                      borderRadius={4}
                     />
                     <div>
                       <div
@@ -554,13 +554,13 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                   onClick={() => playTrack(likedTracks[0], likedTracks)}
                   style={{
                     height: 32,
-                    padding: '0 16px',
-                    borderRadius: 9999,
+                    padding: '0 14px',
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: ENCORE.accentPrimary,
                     color: ENCORE.accentOnPrimary,
                     fontSize: 13,
-                    fontWeight: 600,
+                    fontWeight: 500,
                     cursor: 'pointer',
                   }}
                 >
@@ -571,9 +571,9 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
             {likedTracks.length === 0 ? (
               <div
                 style={{
-                  padding: 24,
-                  borderRadius: 8,
-                  backgroundColor: ENCORE.bgCardSolid,
+                  padding: '8px 0',
+                  borderRadius: 0,
+                  backgroundColor: 'transparent',
                   color: ENCORE.textSecondary,
                   fontSize: 14,
                 }}
@@ -675,9 +675,9 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                       aria-valuemax={100}
                       style={{
                         width: '100%',
-                        height: 6,
-                        borderRadius: 9999,
-                        backgroundColor: ENCORE.bgCharcoal,
+                        height: 2,
+                        borderRadius: 0,
+                        backgroundColor: 'rgba(128,128,128,0.22)',
                         overflow: 'hidden',
                       }}
                     >
@@ -685,8 +685,8 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                         style={{
                           width: `${pct}%`,
                           height: '100%',
-                          borderRadius: 9999,
-                          backgroundColor: ENCORE.accentPrimary,
+                          borderRadius: 0,
+                          backgroundColor: ENCORE.textPrimary,
                           transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
                         }}
                       />
@@ -715,9 +715,9 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
             {visibleDownloads.length === 0 && offlineBooks.length === 0 ? (
               <div
                 style={{
-                  padding: 24,
-                  borderRadius: 8,
-                  backgroundColor: ENCORE.bgCardSolid,
+                  padding: '8px 0',
+                  borderRadius: 0,
+                  backgroundColor: 'transparent',
                   color: ENCORE.textSecondary,
                   fontSize: 14,
                 }}
@@ -725,7 +725,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 No offline audio or PDF books saved yet. Tap the download icon on any track or book for offline access.
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {visibleDownloads.map((dl) => (
                   <div
                     key={dl.trackId}
@@ -733,9 +733,9 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                     onClick={() => playTrack(dl.track, visibleDownloads.map((d) => d.track))}
                     style={{
                       height: 60,
-                      padding: '0 12px',
-                      borderRadius: 6,
-                      backgroundColor: ENCORE.bgCardSolid,
+                      padding: '0 8px',
+                      borderRadius: 2,
+                      backgroundColor: 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 12,
@@ -822,9 +822,9 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                     onClick={() => onNavigate(`/book/${encodeURIComponent(ob.bookId)}`)}
                     style={{
                       height: 60,
-                      padding: '0 12px',
-                      borderRadius: 6,
-                      backgroundColor: ENCORE.bgCardSolid,
+                      padding: '0 8px',
+                      borderRadius: 2,
+                      backgroundColor: 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 12,
@@ -927,7 +927,7 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
               gridTemplateColumns: isDesktop
                 ? 'repeat(3, minmax(0, 1fr))'
                 : 'repeat(1, minmax(0, 1fr))',
-              gap: 12,
+              gap: 32,
             }}
           >
             {(
@@ -955,15 +955,15 @@ export const LibraryScreen: React.FC<LibraryScreenProps> = ({
                 onClick={() => onNavigate(tool.path)}
                 className="encore-card"
                 style={{
-                  padding: 16,
-                  borderRadius: 8,
+                  padding: '6px 0',
+                  borderRadius: 2,
                   border: 'none',
-                  backgroundColor: ENCORE.bgCardSolid,
+                  backgroundColor: 'transparent',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'flex-start',
                   justifyContent: 'center',
-                  gap: 2,
+                  gap: 4,
                   cursor: 'pointer',
                   textAlign: 'start',
                 }}

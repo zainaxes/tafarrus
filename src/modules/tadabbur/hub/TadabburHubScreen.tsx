@@ -522,7 +522,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           gap: 8px;
           height: 36px;
           padding: 0 16px;
-          border-radius: 9999px;
+          border-radius: 2px;
           border: none;
           background-color: var(--hub-surface);
           color: var(--hub-text-primary);
@@ -576,7 +576,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           justify-content: space-between;
           gap: 12px;
           padding: 16px 18px;
-          border-radius: 12px;
+          border-radius: 4px;
           background-color: var(--hub-surface-elevated);
           border: none;
           color: var(--hub-text-primary);
@@ -648,7 +648,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           padding: 0;
           margin: 0;
           border: none;
-          border-radius: 8px;
+          border-radius: 4px;
           background: transparent;
           cursor: pointer;
           text-align: center;
@@ -660,9 +660,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
             transform: translateY(-2px);
           }
           .tadabbur-book-btn:hover .tadabbur-book-volume {
-            box-shadow:
-              0 18px 30px -8px rgba(0, 0, 0, 0.58),
-              0 6px 12px -2px rgba(0, 0, 0, 0.36);
+            box-shadow: none;
           }
         }
         .tadabbur-book-btn:focus-visible,
@@ -677,10 +675,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           display: block;
           width: 100%;
           aspect-ratio: 2 / 3;
-          box-shadow:
-            0 14px 26px -8px rgba(0, 0, 0, 0.52),
-            0 4px 10px -2px rgba(0, 0, 0, 0.34);
-          transition: box-shadow 140ms cubic-bezier(0.2, 0, 0, 1);
+          box-shadow: none;
           overflow: hidden;
         }
         .tadabbur-book-pages {
@@ -705,9 +700,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           flex-direction: column;
           justify-content: flex-end;
           overflow: hidden;
-          box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.14),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.38);
+          box-shadow: none;
         }
         .tadabbur-book-grain {
           position: absolute;
@@ -802,7 +795,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 0 28px;
-          border-top: 1px solid var(--hub-border);
+          border-top: none;
           box-sizing: border-box;
         }
         .tadabbur-utility-tile {
@@ -813,7 +806,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
           padding: 18px 0;
           background: transparent;
           border: none;
-          border-bottom: 1px solid var(--hub-border);
+          border-bottom: none;
           border-radius: 0;
           color: var(--hub-text-primary);
           cursor: pointer;
@@ -1009,7 +1002,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
               gap: 10,
               height: 46,
               padding: '0 14px',
-              borderRadius: 999,
+              borderRadius: 2,
               backgroundColor: t.surface,
             }}
           >
@@ -1067,7 +1060,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
               style={{
                 height: 32,
                 padding: '0 14px',
-                borderRadius: 999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: t.textPrimary,
                 color: t.canvas,
@@ -1106,7 +1099,7 @@ export const TadabburHubScreen: React.FC<TadabburHubScreenProps> = ({
                     alignItems: 'flex-start',
                     gap: 3,
                     padding: '12px 14px',
-                    borderRadius: 10,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: t.surface,
                     color: t.textPrimary,

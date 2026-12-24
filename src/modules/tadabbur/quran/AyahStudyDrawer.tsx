@@ -117,8 +117,8 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
         style={{
           backgroundColor: 'var(--paper-surface-elevated)',
           color: 'var(--paper-ink)',
-          border: '1px solid var(--paper-border-secondary)',
-          boxShadow: '0 16px 48px rgba(0, 0, 0, 0.32)',
+          border: 'none',
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           boxSizing: 'border-box',
@@ -155,7 +155,7 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
             justifyContent: 'space-between',
             gap: 10,
             padding: '12px 16px',
-            borderBottom: '1px solid var(--paper-highlight)',
+            borderBottom: 'none',
             flexShrink: 0,
           }}
         >
@@ -174,8 +174,8 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
             style={{
               width: 32,
               height: 32,
-              borderRadius: 999,
-              border: '1px solid var(--paper-border-secondary)',
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: 'transparent',
               color: 'var(--paper-ink)',
               fontSize: 16,
@@ -212,9 +212,9 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
               lineHeight: 2.05,
               textAlign: 'right',
               padding: '10px 12px',
-              borderRadius: 8,
+              borderRadius: 4,
               backgroundColor: 'var(--paper-surface)',
-              border: '1px solid var(--paper-highlight)',
+              border: 'none',
               color: 'var(--paper-ink)',
             }}
           >
@@ -232,7 +232,7 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
               gridTemplateColumns: '1fr 1fr',
               gap: 6,
               padding: 4,
-              borderRadius: 8,
+              borderRadius: 4,
               backgroundColor: 'var(--paper-surface)',
             }}
           >
@@ -243,7 +243,7 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
               onClick={() => setActiveTab('translation')}
               style={{
                 height: 34,
-                borderRadius: 6,
+                borderRadius: 4,
                 border: activeTab === 'translation' ? '1px solid var(--paper-accent)' : '1px solid transparent',
                 backgroundColor: activeTab === 'translation' ? 'var(--paper-surface-elevated)' : 'transparent',
                 color: 'var(--paper-ink)',
@@ -262,7 +262,7 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
               onClick={() => setActiveTab('tafseer')}
               style={{
                 height: 34,
-                borderRadius: 6,
+                borderRadius: 4,
                 border: activeTab === 'tafseer' ? '1px solid var(--paper-accent)' : '1px solid transparent',
                 backgroundColor: activeTab === 'tafseer' ? 'var(--paper-surface-elevated)' : 'transparent',
                 color: 'var(--paper-ink)',
@@ -346,8 +346,8 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
                 alignSelf: 'flex-start',
                 height: 30,
                 paddingInline: 12,
-                borderRadius: 6,
-                border: '1px solid var(--paper-border-secondary)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'transparent',
                 color: 'var(--paper-ink-muted)',
                 fontSize: 12,
@@ -366,7 +366,7 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
             alignItems: 'center',
             gap: 8,
             padding: '10px 16px calc(12px + env(safe-area-inset-bottom, 0px))',
-            borderTop: '1px solid var(--paper-highlight)',
+            borderTop: 'none',
             flexShrink: 0,
             backgroundColor: 'var(--paper-surface)',
           }}
@@ -380,8 +380,8 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
             style={{
               flex: 1,
               height: 36,
-              borderRadius: 6,
-              border: '1px solid var(--paper-accent)',
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'var(--paper-highlight)',
               color: 'var(--paper-accent)',
               fontSize: 12,
@@ -397,8 +397,8 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
             style={{
               height: 36,
               paddingInline: 14,
-              borderRadius: 6,
-              border: '1px solid var(--paper-border-secondary)',
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: isBookmarked ? 'var(--paper-highlight)' : 'transparent',
               color: 'var(--paper-ink)',
               fontSize: 12,
@@ -414,8 +414,8 @@ export const AyahStudyDrawer: React.FC<AyahStudyDrawerProps> = ({
             style={{
               height: 36,
               paddingInline: 14,
-              borderRadius: 6,
-              border: '1px solid var(--paper-border-secondary)',
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'transparent',
               color: 'var(--paper-ink)',
               fontSize: 12,
@@ -435,8 +435,8 @@ const selectStyle: React.CSSProperties = {
   width: '100%',
   height: 34,
   paddingInline: 10,
-  borderRadius: 6,
-  border: '1px solid var(--paper-border-secondary)',
+  borderRadius: 4,
+  border: 'none',
   backgroundColor: 'var(--paper-bg)',
   color: 'var(--paper-ink)',
   fontSize: 12,

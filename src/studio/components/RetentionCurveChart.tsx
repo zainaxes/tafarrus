@@ -202,8 +202,8 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
                 flexWrap: 'wrap',
                 gap: 4,
                 backgroundColor: palette.surface2,
-                border: `1px solid ${palette.border}`,
-                borderRadius: 6,
+                border: 'none',
+                borderRadius: 4,
                 padding: 2,
               }}
             >
@@ -248,7 +248,7 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
                 <span
                   style={{
                     width: 12,
-                    borderTop: `1.5px dashed ${palette.textSecondary}`,
+                    borderTop: 'none',
                     display: 'inline-block',
                   }}
                 />
@@ -374,8 +374,8 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
                 top: 8,
                 right: 14,
                 backgroundColor: palette.surface2,
-                border: `1px solid ${palette.borderStrong}`,
-                borderRadius: 6,
+                border: 'none',
+                borderRadius: 4,
                 padding: '8px 10px',
                 fontSize: 12,
                 pointerEvents: 'none',
@@ -411,7 +411,7 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
               gap: 16,
-              borderTop: `1px solid ${palette.border}`,
+              borderTop: 'none',
               paddingTop: 14,
             }}
           >
@@ -423,7 +423,7 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
                 textAlign: 'left',
                 padding: '6px 8px',
                 margin: '0 -8px',
-                borderRadius: 6,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: palette.textPrimary,
@@ -447,7 +447,7 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
                 textAlign: 'left',
                 padding: '6px 8px',
                 margin: '0 -8px',
-                borderRadius: 6,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: palette.textPrimary,
@@ -473,7 +473,7 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
                 textAlign: 'left',
                 padding: '6px 8px',
                 margin: '0 -8px',
-                borderRadius: 6,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: palette.textPrimary,
@@ -499,7 +499,7 @@ export const RetentionCurveChart: React.FC<RetentionCurveChartProps> = React.mem
                 textAlign: 'left',
                 padding: '6px 8px',
                 margin: '0 -8px',
-                borderRadius: 6,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: palette.textPrimary,

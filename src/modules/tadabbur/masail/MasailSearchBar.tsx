@@ -83,7 +83,7 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
           padding: '0 12px',
           borderRadius: RADIUS.md,
           backgroundColor: surface,
-          border: `1px solid ${border}`,
+          border: 'none',
           boxSizing: 'border-box',
         }}
       >
@@ -162,7 +162,7 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
               color: muted,
               padding: '2px 8px',
               borderRadius: RADIUS.xs,
-              border: `1px solid ${border}`,
+              border: 'none',
               fontFamily: 'inherit',
               flexShrink: 0,
               whiteSpace: 'nowrap',
@@ -186,7 +186,7 @@ export const MasailSearchBar: React.FC<MasailSearchBarProps> = ({
           height: 44,
           padding: '0 16px',
           borderRadius: RADIUS.md,
-          border: `1px solid ${activeFilterCount > 0 ? accent : border}`,
+          border: 'none',
           backgroundColor: activeFilterCount > 0 ? palette.bgSurface : surface,
           color: text,
           fontSize: 14,

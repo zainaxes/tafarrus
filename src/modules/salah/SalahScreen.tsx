@@ -61,7 +61,7 @@ const ToggleSwitch: React.FC<{
     style={{
       width: 38,
       height: 22,
-      borderRadius: 9999,
+      borderRadius: 2,
       border: 'none',
       padding: 2,
       backgroundColor: checked ? ENCORE.accentPrimary : ENCORE.bgElevated,
@@ -77,7 +77,7 @@ const ToggleSwitch: React.FC<{
       style={{
         width: 16,
         height: 16,
-        borderRadius: '50%',
+        borderRadius: 2,
         backgroundColor: checked ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
       }}
     />
@@ -528,7 +528,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               style={{
                 height: 32,
                 padding: '0 14px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: activeView === 'times' ? ENCORE.accentPrimary : ENCORE.bgElevated,
                 color: activeView === 'times' ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
@@ -546,7 +546,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
               style={{
                 height: 32,
                 padding: '0 14px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: activeView === 'qibla' ? ENCORE.accentPrimary : ENCORE.bgElevated,
                 color: activeView === 'qibla' ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
@@ -626,7 +626,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
             style={{
               height: 30,
               padding: '0 12px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.bgElevated,
               color: ENCORE.textPrimary,
@@ -1011,7 +1011,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                       gap: 12,
                       minHeight: 56,
                       padding: '8px 12px',
-                      borderRadius: 10,
+                      borderRadius: 4,
                       backgroundColor: isNextOrCurrent ? ENCORE.bgElevated : 'transparent',
                     }}
                   >
@@ -1021,7 +1021,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                         style={{
                           width: 6,
                           height: 6,
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           backgroundColor: isNextOrCurrent ? ENCORE.accentPrimary : 'transparent',
                           flexShrink: 0,
                         }}
@@ -1211,7 +1211,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                           gap: 12,
                           minHeight: 54,
                           padding: '8px 12px',
-                          borderRadius: 10,
+                          borderRadius: 4,
                         }}
                       >
                         <div style={{ minWidth: 0 }}>
@@ -1247,7 +1247,7 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                                 height: 30,
                                 padding: '0 6px',
                                 border: 'none',
-                                borderBottom: `1px solid ${ENCORE.borderStrong}`,
+                                borderBottom: 'none',
                                 backgroundColor: 'transparent',
                                 color: ENCORE.textPrimary,
                                 fontSize: 13.5,

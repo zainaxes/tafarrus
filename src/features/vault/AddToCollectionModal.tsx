@@ -106,8 +106,8 @@ export const AddToCollectionModal: React.FC<AddToCollectionModalProps> = ({
             style={{
               height: 34,
               padding: '0 10px',
-              borderRadius: 8,
-              border: '1px solid var(--tv-border)',
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'var(--tv-bg)',
             }}
           />
@@ -144,8 +144,8 @@ export const AddToCollectionModal: React.FC<AddToCollectionModalProps> = ({
                     justifyContent: 'space-between',
                     gap: 10,
                     padding: '9px 12px',
-                    borderRadius: 8,
-                    border: `1px solid ${checked ? 'var(--tv-teal)' : 'var(--tv-border)'}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: checked ? 'var(--tv-elevated)' : 'var(--tv-bg)',
                     color: 'var(--tv-ink)',
                     fontSize: 13,

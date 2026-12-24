@@ -108,7 +108,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
         style={{
           height: 56,
           padding: compact ? '0 8px' : '0 16px',
-          borderRadius: ENCORE.radiusThumbSm,
+          borderRadius: 2,
           display: 'grid',
           gridTemplateColumns:
             typeof index === 'number'
@@ -119,7 +119,7 @@ export const EncoreTrackRow: React.FC<EncoreTrackRowProps> = ({
           alignItems: 'center',
           columnGap: 12,
           cursor: 'pointer',
-          backgroundColor: isActive ? ENCORE.bgSurfaceHover : 'transparent',
+          backgroundColor: 'transparent',
           transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
           minWidth: 0,
         }}

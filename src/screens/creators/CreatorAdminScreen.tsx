@@ -344,7 +344,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
           height: 68,
           padding: isDesktop ? '0 32px' : '0 16px',
           backgroundColor: ENCORE.bgVoid,
-          borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+          borderBottom: 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -368,8 +368,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
             style={{
               height: 36,
               padding: '0 16px',
-              borderRadius: 9999,
-              border: `1px solid ${ENCORE.borderStrong}`,
+              borderRadius: 2,
+              border: 'none',
               background: 'transparent',
               color: LAWAIH_TOKENS.textPrimary,
               fontSize: 13,
@@ -402,8 +402,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
               key={k.label}
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 8,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                borderRadius: 4,
+                border: 'none',
                 padding: 16,
               }}
             >
@@ -424,7 +424,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
             style={{
               height: 40,
               padding: '0 20px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: tab === 'accounts' ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
               color: tab === 'accounts' ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
@@ -443,7 +443,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
             style={{
               height: 40,
               padding: '0 20px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: tab === 'uploads' ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
               color: tab === 'uploads' ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
@@ -464,9 +464,9 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
             style={{
               marginBottom: 16,
               padding: '12px 16px',
-              borderRadius: 8,
+              borderRadius: 4,
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              border: `1px solid ${ENCORE.borderHover}`,
+              border: 'none',
               fontSize: 14,
             }}
           >
@@ -490,7 +490,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                     style={{
                       height: 34,
                       padding: '0 16px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: accountFilter === f ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
                       color: accountFilter === f ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
@@ -516,8 +516,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                   height: 38,
                   width: isDesktop ? 280 : '100%',
                   padding: '0 16px',
-                  borderRadius: 9999,
-                  border: `1px solid ${ENCORE.borderStrong}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 14,
@@ -535,7 +535,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                     key={c.id}
                     style={{
                       backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                      borderRadius: 8,
+                      borderRadius: 4,
                       border: c.is_banned
                         ? `1px solid ${ENCORE.stateDanger}`
                         : `1px solid ${ENCORE.borderSubtle}`,
@@ -552,7 +552,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                         style={{
                           width: 44,
                           height: 44,
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                           overflow: 'hidden',
                           display: 'flex',
@@ -613,8 +613,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                             width: 54,
                             height: 32,
                             padding: '0 8px',
-                            borderRadius: 6,
-                            border: `1px solid ${ENCORE.borderStrong}`,
+                            borderRadius: 4,
+                            border: 'none',
                             backgroundColor: LAWAIH_TOKENS.bgBase,
                             color: LAWAIH_TOKENS.textPrimary,
                             fontSize: 12,
@@ -629,7 +629,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           style={{
                             height: 32,
                             padding: '0 12px',
-                            borderRadius: 6,
+                            borderRadius: 4,
                             border: 'none',
                             backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                             color: LAWAIH_TOKENS.textPrimary,
@@ -651,7 +651,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                         style={{
                           height: 34,
                           padding: '0 16px',
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           border: c.is_verified ? 'none' : `1px solid ${ENCORE.borderStrong}`,
                           backgroundColor: c.is_verified ? ENCORE.accentPrimary : 'transparent',
                           color: c.is_verified ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
@@ -671,8 +671,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                         style={{
                           height: 34,
                           padding: '0 16px',
-                          borderRadius: 9999,
-                          border: `1px solid ${ENCORE.borderStrong}`,
+                          borderRadius: 2,
+                          border: 'none',
                           background: 'transparent',
                           color: LAWAIH_TOKENS.textPrimary,
                           fontSize: 12,
@@ -693,7 +693,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           style={{
                             height: 34,
                             padding: '0 16px',
-                            borderRadius: 9999,
+                            borderRadius: 2,
                             border: c.is_banned ? 'none' : `1px solid ${ENCORE.stateDanger}`,
                             backgroundColor: c.is_banned ? ENCORE.stateDanger : 'transparent',
                             color: c.is_banned ? ENCORE.textInverse : ENCORE.stateDanger,
@@ -723,8 +723,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                 style={{
                   height: 38,
                   padding: '0 12px',
-                  borderRadius: 8,
-                  border: `1px solid ${ENCORE.borderStrong}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
@@ -742,8 +742,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                 style={{
                   height: 38,
                   padding: '0 12px',
-                  borderRadius: 8,
-                  border: `1px solid ${ENCORE.borderStrong}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
@@ -761,8 +761,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                 style={{
                   height: 38,
                   padding: '0 12px',
-                  borderRadius: 8,
-                  border: `1px solid ${ENCORE.borderStrong}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
@@ -787,8 +787,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                     key={key}
                     style={{
                       backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                      borderRadius: 8,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 4,
+                      border: 'none',
                       padding: 16,
                       display: 'flex',
                       flexDirection: 'column',
@@ -815,8 +815,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                             style={{
                               height: 34,
                               padding: '0 16px',
-                              borderRadius: 9999,
-                              border: `1px solid ${ENCORE.borderStrong}`,
+                              borderRadius: 2,
+                              border: 'none',
                               color: LAWAIH_TOKENS.textPrimary,
                               fontSize: 12,
                               fontWeight: 600,
@@ -835,7 +835,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           style={{
                             height: 34,
                             padding: '0 16px',
-                            borderRadius: 9999,
+                            borderRadius: 2,
                             border: 'none',
                             backgroundColor:
                               item.status === 'pending_ia_delete' ? ENCORE.stateWarning : ENCORE.stateDanger,
@@ -878,9 +878,9 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                 <div
                   style={{
                     padding: 20,
-                    borderRadius: 8,
+                    borderRadius: 4,
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    border: 'none',
                     color: ENCORE.textSecondary,
                     fontSize: 14,
                   }}
@@ -900,8 +900,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                         key={draft.id}
                         style={{
                           backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                          borderRadius: 8,
-                          border: `1px solid ${ENCORE.borderSubtle}`,
+                          borderRadius: 4,
+                          border: 'none',
                           padding: 16,
                           display: 'flex',
                           flexDirection: 'column',
@@ -926,7 +926,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                               style={{
                                 height: 34,
                                 padding: '0 16px',
-                                borderRadius: 9999,
+                                borderRadius: 2,
                                 border: 'none',
                                 backgroundColor: ENCORE.accentPrimary,
                                 color: ENCORE.accentOnPrimary,
@@ -945,7 +945,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                               style={{
                                 height: 34,
                                 padding: '0 16px',
-                                borderRadius: 9999,
+                                borderRadius: 2,
                                 border: 'none',
                                 backgroundColor: ENCORE.stateDanger,
                                 color: ENCORE.textInverse,
@@ -965,7 +965,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           style={{
                             margin: 0,
                             padding: 12,
-                            borderRadius: 8,
+                            borderRadius: 4,
                             backgroundColor: LAWAIH_TOKENS.bgBase,
                             color: LAWAIH_TOKENS.textPrimary,
                             whiteSpace: 'pre-wrap',
@@ -1010,7 +1010,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
               maxWidth: 520,
               height: '100%',
               backgroundColor: LAWAIH_TOKENS.bgBase,
-              borderLeft: `1px solid ${ENCORE.borderSubtle}`,
+              borderLeft: 'none',
               padding: 24,
               overflowY: 'auto',
               overscrollBehavior: 'contain',
@@ -1040,7 +1040,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                 style={{
                   width: 44,
                   height: 44,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -1061,7 +1061,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                 onClick={() => setConfirmRemoveAllOpen(true)}
                 style={{
                   height: 40,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.stateDanger,
                   color: ENCORE.textInverse,
@@ -1091,8 +1091,8 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                       key={key}
                       style={{
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                        borderRadius: 8,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        borderRadius: 4,
+                        border: 'none',
                         padding: 16,
                         display: 'flex',
                         flexDirection: 'column',
@@ -1113,7 +1113,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           style={{
                             height: 30,
                             padding: '0 12px',
-                            borderRadius: 9999,
+                            borderRadius: 2,
                             border: 'none',
                             backgroundColor: ENCORE.stateDanger,
                             color: ENCORE.textInverse,

@@ -116,8 +116,8 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                   paddingHorizontal: 12,
                   paddingVertical: 8,
                   justifyContent: 'center',
-                  borderRadius: 6,
-                  borderWidth: 1,
+                  borderRadius: 4,
+                  borderWidth: 0,
                   borderColor: active ? palette.accent : palette.border,
                   backgroundColor: active ? palette.selection : palette.elevated,
                 }}
@@ -135,9 +135,9 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
       <View
         style={{
           padding: 12,
-          borderRadius: 8,
+          borderRadius: 4,
           backgroundColor: palette.elevated,
-          borderWidth: 1,
+          borderWidth: 0,
           borderColor: palette.border,
           gap: 4,
         }}
@@ -166,8 +166,8 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
           style={{
             minHeight: 44,
             paddingHorizontal: 12,
-            borderRadius: 6,
-            borderWidth: 1,
+            borderRadius: 4,
+            borderWidth: 0,
             borderColor: palette.border,
             backgroundColor: palette.elevated,
             color: palette.text,
@@ -187,8 +187,8 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                 minHeight: 40,
                 paddingHorizontal: 12,
                 justifyContent: 'center',
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: selectedChapterId === null ? palette.accent : palette.border,
                 backgroundColor: selectedChapterId === null ? palette.selection : palette.elevated,
               }}
@@ -209,8 +209,8 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                     minHeight: 40,
                     paddingHorizontal: 12,
                     justifyContent: 'center',
-                    borderRadius: 6,
-                    borderWidth: 1,
+                    borderRadius: 4,
+                    borderWidth: 0,
                     borderColor: active ? palette.accent : palette.border,
                     backgroundColor: active ? palette.selection : palette.elevated,
                   }}
@@ -233,9 +233,9 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
         <View
           style={{
             padding: 16,
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: palette.dangerBg,
-            borderWidth: 1,
+            borderWidth: 0,
             borderColor: palette.dangerBorder,
           }}
         >
@@ -254,9 +254,9 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                 key={`${selectedSlug}_${h.id}`}
                 style={{
                   padding: 16,
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: palette.elevated,
-                  borderWidth: 1,
+                  borderWidth: 0,
                   borderColor: palette.border,
                   gap: 12,
                 }}
@@ -286,7 +286,7 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                 </Text>
 
                 {h.englishNarrator || h.englishText ? (
-                  <View style={{ gap: 4, borderTopWidth: 1, borderTopColor: palette.border, paddingTop: 12 }}>
+                  <View style={{ gap: 4, borderTopWidth: 0, borderTopColor: palette.border, paddingTop: 12 }}>
                     {h.englishNarrator ? (
                       <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>
                         {h.englishNarrator}
@@ -312,8 +312,8 @@ export const HadithBrowser: React.FC<HadithBrowserProps> = ({
                 alignSelf: 'center',
                 paddingHorizontal: 20,
                 justifyContent: 'center',
-                borderRadius: 6,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: palette.accent,
                 backgroundColor: palette.selection,
               }}

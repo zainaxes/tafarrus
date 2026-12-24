@@ -778,7 +778,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             width: 236,
             flexShrink: 0,
             backgroundColor: sidebarBg,
-            borderRight: `1px solid ${studioPalette.border}`,
+            borderRight: 'none',
             display: 'flex',
             flexDirection: 'column',
             padding: '20px 12px 16px',
@@ -827,7 +827,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     height: 40,
                     padding: '0 12px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: active ? studioPalette.hover : 'transparent',
                     color: active ? studioPalette.textPrimary : studioPalette.textSecondary,
@@ -853,7 +853,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             })}
 
             {profile.role === 'admin' ? (
-              <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${studioPalette.border}` }}>
+              <div style={{ marginTop: 14, paddingTop: 14, borderTop: 'none' }}>
                 <button
                   type="button"
                   className="studio-nav-item"
@@ -862,7 +862,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     width: '100%',
                     height: 40,
                     padding: '0 12px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: 'transparent',
                     color: studioPalette.textSecondary,
@@ -886,7 +886,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
           <div
             style={{
               padding: '14px 8px 4px',
-              borderTop: `1px solid ${studioPalette.border}`,
+              borderTop: 'none',
               display: 'flex',
               flexDirection: 'column',
               gap: 12,
@@ -897,7 +897,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   width: 34,
                   height: 34,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   backgroundColor: studioPalette.surface2,
                   overflow: 'hidden',
                   display: 'flex',
@@ -943,7 +943,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   height: 32,
                   padding: '0 8px',
                   marginLeft: -8,
-                  borderRadius: 7,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
@@ -966,7 +966,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   height: 32,
                   padding: '0 8px',
                   marginRight: -8,
-                  borderRadius: 7,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
@@ -991,7 +991,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             height: 56,
             padding: '0 16px',
             backgroundColor: sidebarBg,
-            borderBottom: `1px solid ${studioPalette.border}`,
+            borderBottom: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -1012,7 +1012,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: 8,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: studioPalette.textSecondary,
@@ -1032,7 +1032,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   width: 36,
                   height: 36,
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: studioPalette.textPrimary,
@@ -1052,7 +1052,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: 8,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: studioPalette.textSecondary,
@@ -1080,7 +1080,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               minHeight: 56,
               padding: isDesktop ? '0 36px' : '10px 16px',
               backgroundColor: topbarBg,
-              borderBottom: `1px solid ${studioPalette.border}`,
+              borderBottom: 'none',
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
@@ -1108,8 +1108,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   height: 32,
                   padding: '0 10px',
-                  borderRadius: 8,
-                  border: `1px solid ${studioPalette.border}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: studioPalette.surface1,
                   color: studioPalette.textPrimary,
                   fontSize: 12.5,
@@ -1133,8 +1133,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 30,
                       padding: '0 8px',
-                      borderRadius: 7,
-                      border: `1px solid ${studioPalette.border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: studioPalette.surface1,
                       color: studioPalette.textPrimary,
                       fontSize: 12,
@@ -1149,8 +1149,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 30,
                       padding: '0 8px',
-                      borderRadius: 7,
-                      border: `1px solid ${studioPalette.border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: studioPalette.surface1,
                       color: studioPalette.textPrimary,
                       fontSize: 12,
@@ -1169,7 +1169,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   height: 34,
                   padding: '0 10px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
@@ -1199,7 +1199,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   height: 34,
                   padding: '0 10px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
@@ -1229,7 +1229,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   height: 34,
                   padding: '0 10px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
@@ -1257,7 +1257,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   width: 34,
                   height: 34,
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: 'transparent',
                   color: studioPalette.textSecondary,
@@ -1296,7 +1296,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 key={alert.id}
                 role="alert"
                 style={{
-                  borderBottom: `1px solid ${studioPalette.borderStrong}`,
+                  borderBottom: 'none',
                   padding: '10px 0 14px',
                   display: 'flex',
                   alignItems: 'center',
@@ -1326,8 +1326,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     height: 30,
                     padding: '0 14px',
-                    borderRadius: 9999,
-                    border: `1px solid ${studioPalette.borderStrong}`,
+                    borderRadius: 2,
+                    border: 'none',
                     backgroundColor: 'transparent',
                     color: studioPalette.textPrimary,
                     fontSize: 12,
@@ -1373,7 +1373,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     height: 38,
                     padding: '0 20px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: studioPalette.accent,
                     color: studioPalette.accentOn,
@@ -1394,7 +1394,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     height: 38,
                     padding: '0 14px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: 'transparent',
                     color: studioPalette.textPrimary,
@@ -1437,7 +1437,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 gridTemplateColumns: isDesktop ? 'repeat(4, 1fr)' : 'repeat(2, 1fr)',
                 gap: 24,
                 paddingTop: 28,
-                borderTop: `1px solid ${studioPalette.border}`,
+                borderTop: 'none',
               }}
             >
               {[
@@ -1465,7 +1465,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             </div>
 
             {/* Recent Releases (open hairline rows, zero boxes) */}
-            <section style={{ paddingTop: 28, borderTop: `1px solid ${studioPalette.border}` }}>
+            <section style={{ paddingTop: 28, borderTop: 'none' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
                 <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, letterSpacing: '-0.015em', color: studioPalette.textPrimary }}>Recent uploads</h2>
                 <button
@@ -1503,7 +1503,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 38,
                       padding: '0 22px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: studioPalette.accent,
                       color: studioPalette.accentOn,
@@ -1527,7 +1527,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         justifyContent: 'space-between',
                         gap: 16,
                         padding: '13px 0',
-                        borderBottom: `1px solid ${studioPalette.border}`,
+                        borderBottom: 'none',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
@@ -1599,7 +1599,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 44,
                       padding: '0 24px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: active ? 'none' : `1px solid ${ENCORE.borderStrong}`,
                       backgroundColor: active ? ENCORE.accentPrimary : 'transparent',
                       color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
@@ -1620,9 +1620,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   marginBottom: 16,
                   padding: '12px 16px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: ENCORE.stateDangerSurface,
-                  border: `1px solid ${ENCORE.stateDanger}`,
+                  border: 'none',
                   color: ENCORE.stateDanger,
                   fontSize: 14,
                 }}
@@ -1638,9 +1638,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   marginBottom: 24,
                   padding: 16,
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: ENCORE.stateSuccessSurface,
-                  border: `1px solid ${ENCORE.stateSuccess}`,
+                  border: 'none',
                 }}
               >
                 <div style={{ fontSize: 16, fontWeight: 600, color: ENCORE.stateSuccess, marginBottom: 8 }}>
@@ -1655,7 +1655,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 36,
                       padding: '0 16px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       backgroundColor: ENCORE.accentPrimary,
                       color: ENCORE.accentOnPrimary,
                       fontSize: 13,
@@ -1673,8 +1673,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 36,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 2,
+                      border: 'none',
                       background: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
@@ -1711,8 +1711,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     justifyContent: 'center',
                     gap: 8,
                     padding: '32px 16px',
-                    borderRadius: 10,
-                    border: file ? `1.5px solid ${studioPalette.accent}` : `1.5px dashed ${studioPalette.borderStrong}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: studioPalette.surface1,
                     cursor: 'pointer',
                     textAlign: 'center',
@@ -1759,7 +1759,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       marginTop: 14,
                       paddingTop: 14,
-                      borderTop: `1px solid ${studioPalette.border}`,
+                      borderTop: 'none',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 10,
@@ -1821,8 +1821,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       width: '100%',
                       height: 44,
                       padding: '0 12px',
-                      borderRadius: 6,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 14,
@@ -1845,8 +1845,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       width: '100%',
                       height: 44,
                       padding: '0 12px',
-                      borderRadius: 6,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 14,
@@ -1871,8 +1871,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         width: '100%',
                         height: 44,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -1893,8 +1893,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         width: '100%',
                         height: 44,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -1921,8 +1921,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       width: '100%',
                       height: 44,
                       padding: '0 12px',
-                      borderRadius: 6,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 14,
@@ -1941,7 +1941,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               <div
                 style={{
                   paddingTop: 20,
-                  borderTop: `1px solid ${studioPalette.border}`,
+                  borderTop: 'none',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 12,
@@ -1956,7 +1956,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 38,
                       padding: '0 16px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: attributionMode === 'self' ? 'none' : `1px solid ${studioPalette.borderStrong}`,
                       backgroundColor: attributionMode === 'self' ? studioPalette.accent : 'transparent',
                       color: attributionMode === 'self' ? studioPalette.accentOn : studioPalette.textPrimary,
@@ -1974,7 +1974,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 38,
                       padding: '0 16px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: attributionMode === 'scholar' ? 'none' : `1px solid ${studioPalette.borderStrong}`,
                       backgroundColor: attributionMode === 'scholar' ? studioPalette.accent : 'transparent',
                       color: attributionMode === 'scholar' ? studioPalette.accentOn : studioPalette.textPrimary,
@@ -1999,8 +1999,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       style={{
                         height: 40,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -2017,8 +2017,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       style={{
                         height: 42,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -2058,8 +2058,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       width: '100%',
                       height: 44,
                       padding: '0 12px',
-                      borderRadius: 6,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 14,
@@ -2080,7 +2080,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 <div
                   style={{
                     paddingTop: 20,
-                    borderTop: `1px solid ${studioPalette.border}`,
+                    borderTop: 'none',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 12,
@@ -2100,8 +2100,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       style={{
                         height: 42,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -2114,8 +2114,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       style={{
                         height: 42,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -2136,8 +2136,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       width: '100%',
                       padding: 12,
-                      borderRadius: 6,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: LAWAIH_TOKENS.bgEditorial,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 16,
@@ -2169,8 +2169,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         width: '100%',
                         height: 44,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -2194,8 +2194,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           width: '100%',
                           height: 44,
                           padding: '0 12px',
-                          borderRadius: 6,
-                          border: `1px solid ${ENCORE.borderStrong}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: LAWAIH_TOKENS.bgBase,
                           color: LAWAIH_TOKENS.textPrimary,
                           fontSize: 14,
@@ -2219,8 +2219,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           width: '100%',
                           height: 44,
                           padding: '0 12px',
-                          borderRadius: 6,
-                          border: `1px solid ${ENCORE.borderStrong}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: LAWAIH_TOKENS.bgBase,
                           color: LAWAIH_TOKENS.textPrimary,
                           fontSize: 14,
@@ -2241,8 +2241,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       style={{
                         height: 44,
                         padding: '0 16px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -2264,7 +2264,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       <img
                         src={coverUrl}
                         alt="Cover preview"
-                        style={{ width: 44, height: 44, borderRadius: 6, objectFit: 'cover' }}
+                        style={{ width: 44, height: 44, borderRadius: 4, objectFit: 'cover' }}
                       />
                     ) : null}
                   </div>
@@ -2286,8 +2286,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     width: '100%',
                     padding: 12,
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderStrong}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgBase,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 14,
@@ -2303,7 +2303,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   alignItems: 'flex-start',
                   gap: 12,
                   paddingTop: 20,
-                  borderTop: `1px solid ${studioPalette.border}`,
+                  borderTop: 'none',
                   cursor: 'pointer',
                   fontSize: 14,
                   lineHeight: 1.55,
@@ -2347,7 +2347,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     <span>Uploading…</span>
                     <span style={{ fontWeight: 600 }}>{uploadProgress}%</span>
                   </div>
-                  <div style={{ height: 6, borderRadius: 9999, backgroundColor: LAWAIH_TOKENS.bgCharcoal, overflow: 'hidden' }}>
+                  <div style={{ height: 6, borderRadius: 2, backgroundColor: LAWAIH_TOKENS.bgCharcoal, overflow: 'hidden' }}>
                     <div
                       style={{
                         width: `${uploadProgress}%`,
@@ -2367,7 +2367,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     height: 50,
                     padding: '0 32px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: ENCORE.accentPrimary,
                     color: ENCORE.accentOnPrimary,
@@ -2399,7 +2399,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     display: 'inline-flex',
                     backgroundColor: studioPalette.surface2,
-                    borderRadius: 8,
+                    borderRadius: 4,
                     padding: 3,
                     gap: 2,
                   }}
@@ -2421,14 +2421,14 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         style={{
                           height: 28,
                           padding: '0 12px',
-                          borderRadius: 6,
+                          borderRadius: 4,
                           border: 'none',
                           backgroundColor: active ? studioPalette.surface1 : 'transparent',
                           color: active ? studioPalette.textPrimary : studioPalette.textSecondary,
                           fontSize: 12.5,
                           fontWeight: active ? 600 : 500,
                           cursor: 'pointer',
-                          boxShadow: active ? (studioTheme === 'light' ? '0 1px 2px rgba(0,0,0,0.08)' : 'none') : 'none',
+                          boxShadow: 'none',
                         }}
                       >
                         {mode.label}
@@ -2443,7 +2443,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   height: 36,
                   padding: '0 16px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: studioPalette.accent,
                   color: studioPalette.accentOn,
@@ -2477,9 +2477,9 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 aria-live="polite"
                 style={{
                   padding: '12px 16px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                  border: `1px solid ${ENCORE.borderHover}`,
+                  border: 'none',
                   fontSize: 14,
                   color: LAWAIH_TOKENS.textPrimary,
                 }}
@@ -2509,7 +2509,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       style={{
                         height: 36,
                         padding: '0 16px',
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         border: 'none',
                         backgroundColor: active ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
                         color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
@@ -2536,8 +2536,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   height: 38,
                   width: isDesktop ? 260 : '100%',
                   padding: '0 16px',
-                  borderRadius: 9999,
-                  border: `1px solid ${ENCORE.borderStrong}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 14,
@@ -2551,7 +2551,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               <div
                 style={{
                   padding: '44px 0',
-                  borderTop: `1px solid ${studioPalette.border}`,
+                  borderTop: 'none',
                   textAlign: 'center',
                   color: studioPalette.textSecondary,
                 }}
@@ -2559,7 +2559,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 No matching uploads found.
               </div>
             ) : (
-              <div style={{ borderTop: `1px solid ${studioPalette.border}` }}>
+              <div style={{ borderTop: 'none' }}>
                 {combinedItems.map((item) => {
                   const key = `${item.kind}:${item.id}`;
                   const isDeleting = deletingKey === key;
@@ -2569,7 +2569,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       key={key}
                       className="studio-table-row"
                       style={{
-                        borderBottom: `1px solid ${studioPalette.border}`,
+                        borderBottom: 'none',
                         padding: '16px 0',
                         display: 'flex',
                         flexWrap: 'wrap',
@@ -2618,8 +2618,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           style={{
                             height: 34,
                             padding: '0 16px',
-                            borderRadius: 9999,
-                            border: `1px solid ${ENCORE.borderStrong}`,
+                            borderRadius: 2,
+                            border: 'none',
                             color: LAWAIH_TOKENS.textPrimary,
                             fontSize: 12,
                             fontWeight: 600,
@@ -2645,8 +2645,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           style={{
                             height: 34,
                             padding: '0 16px',
-                            borderRadius: 9999,
-                            border: `1px solid ${ENCORE.borderStrong}`,
+                            borderRadius: 2,
+                            border: 'none',
                             background: 'transparent',
                             color: LAWAIH_TOKENS.textPrimary,
                             fontSize: 12,
@@ -2665,7 +2665,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                               style={{
                                 height: 34,
                                 padding: '0 16px',
-                                borderRadius: 9999,
+                                borderRadius: 2,
                                 border: 'none',
                                 backgroundColor: ENCORE.stateDanger,
                                 color: ENCORE.textInverse,
@@ -2687,7 +2687,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                               style={{
                                 height: 34,
                                 padding: '0 12px',
-                                borderRadius: 9999,
+                                borderRadius: 2,
                                 border: 'none',
                                 backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                                 color: LAWAIH_TOKENS.textPrimary,
@@ -2711,8 +2711,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                             style={{
                               height: 34,
                               padding: '0 16px',
-                              borderRadius: 9999,
-                              border: `1px solid ${ENCORE.stateDanger}`,
+                              borderRadius: 2,
+                              border: 'none',
                               background: 'transparent',
                               color: ENCORE.stateDanger,
                               fontSize: 12,
@@ -2753,8 +2753,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     maxWidth: 480,
                     backgroundColor: ENCORE.bgElevated,
                     borderRadius: ENCORE.radiusPanel,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
-                    boxShadow: ENCORE.shadowLg,
+                    border: 'none',
+                    boxShadow: 'none',
                     padding: 24,
                     display: 'flex',
                     flexDirection: 'column',
@@ -2775,8 +2775,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         width: '100%',
                         height: 42,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         color: LAWAIH_TOKENS.textPrimary,
                         boxSizing: 'border-box',
@@ -2797,8 +2797,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                         width: '100%',
                         height: 42,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         color: LAWAIH_TOKENS.textPrimary,
                         boxSizing: 'border-box',
@@ -2816,8 +2816,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           width: '100%',
                           height: 42,
                           padding: '0 12px',
-                          borderRadius: 6,
-                          border: `1px solid ${ENCORE.borderStrong}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: LAWAIH_TOKENS.bgBase,
                           color: LAWAIH_TOKENS.textPrimary,
                         }}
@@ -2842,8 +2842,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                           width: '100%',
                           height: 42,
                           padding: '0 12px',
-                          borderRadius: 6,
-                          border: `1px solid ${ENCORE.borderStrong}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: LAWAIH_TOKENS.bgBase,
                           color: LAWAIH_TOKENS.textPrimary,
                           boxSizing: 'border-box',
@@ -2858,8 +2858,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       style={{
                         height: 40,
                         padding: '0 16px',
-                        borderRadius: 9999,
-                        border: `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 2,
+                        border: 'none',
                         background: 'transparent',
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -2875,7 +2875,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       style={{
                         height: 40,
                         padding: '0 24px',
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         border: 'none',
                         backgroundColor: ENCORE.accentPrimary,
                         color: ENCORE.accentOnPrimary,
@@ -2917,7 +2917,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 12,
-                    borderBottom: `1px solid ${studioPalette.border}`,
+                    borderBottom: 'none',
                     flexWrap: 'wrap',
                   }}
                 >
@@ -2942,7 +2942,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                             height: 40,
                             padding: '0 14px',
                             border: 'none',
-                            borderBottom: active ? `2px solid ${studioPalette.accent}` : '2px solid transparent',
+                            borderBottom: 'none',
                             backgroundColor: 'transparent',
                             color: active ? studioPalette.textPrimary : studioPalette.textSecondary,
                             fontSize: 13,
@@ -2964,8 +2964,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                       height: 30,
                       padding: '0 12px',
                       marginBottom: 6,
-                      borderRadius: 6,
-                      border: `1px solid ${analyticsTab === 'advanced' ? studioPalette.accent : studioPalette.borderStrong}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: analyticsTab === 'advanced' ? studioPalette.surface2 : 'transparent',
                       color: analyticsTab === 'advanced' ? studioPalette.textPrimary : studioPalette.textSecondary,
                       fontSize: 12,
@@ -3078,7 +3078,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               style={{
                 marginBottom: 28,
                 paddingBottom: 20,
-                borderBottom: `1px solid ${studioPalette.border}`,
+                borderBottom: 'none',
                 display: 'flex',
                 flexWrap: 'wrap',
                 alignItems: 'center',
@@ -3105,8 +3105,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     height: 36,
                     padding: '0 16px',
-                    borderRadius: 9999,
-                    border: `1px solid ${studioPalette.borderStrong}`,
+                    borderRadius: 2,
+                    border: 'none',
                     background: 'transparent',
                     color: studioPalette.textPrimary,
                     fontSize: 13,
@@ -3125,7 +3125,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     height: 36,
                     padding: '0 16px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     backgroundColor: studioPalette.accent,
                     color: studioPalette.accentOn,
                     fontSize: 13,
@@ -3149,7 +3149,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                 style={{
                   marginBottom: 20,
                   paddingBottom: 12,
-                  borderBottom: `1px solid ${studioPalette.borderStrong}`,
+                  borderBottom: 'none',
                   fontSize: 13.5,
                   color: studioPalette.textPrimary,
                 }}
@@ -3171,7 +3171,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     width: 80,
                     height: 80,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     backgroundColor: studioPalette.surface2,
                     overflow: 'hidden',
                     display: 'flex',
@@ -3191,8 +3191,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 36,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 2,
+                      border: 'none',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
                       fontWeight: 600,
@@ -3213,8 +3213,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     style={{
                       height: 36,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 2,
+                      border: 'none',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
                       fontWeight: 600,
@@ -3235,7 +3235,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
               </div>
 
               {editBanner ? (
-                <div style={{ height: 90, borderRadius: 8, overflow: 'hidden', backgroundColor: LAWAIH_TOKENS.bgBase }}>
+                <div style={{ height: 90, borderRadius: 4, overflow: 'hidden', backgroundColor: LAWAIH_TOKENS.bgBase }}>
                   <img src={editBanner} alt="Banner" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
               ) : null}
@@ -3258,8 +3258,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     width: '100%',
                     height: 44,
                     padding: '0 12px',
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderStrong}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgBase,
                     color: LAWAIH_TOKENS.textPrimary,
                     boxSizing: 'border-box',
@@ -3279,8 +3279,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                     width: '100%',
                     height: 44,
                     padding: '0 12px',
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderStrong}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgBase,
                     color: LAWAIH_TOKENS.textPrimary,
                   }}
@@ -3307,8 +3307,8 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     width: '100%',
                     padding: 12,
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderStrong}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgBase,
                     color: LAWAIH_TOKENS.textPrimary,
                     lineHeight: 1.65,
@@ -3324,7 +3324,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
                   style={{
                     height: 46,
                     padding: '0 28px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: ENCORE.accentPrimary,
                     color: ENCORE.accentOnPrimary,
@@ -3354,7 +3354,7 @@ export const CreatorStudioScreen: React.FC<CreatorStudioScreenProps> = ({
             right: 0,
             height: 62,
             backgroundColor: studioPalette.sidebar,
-            borderTop: `1px solid ${studioPalette.border}`,
+            borderTop: 'none',
             display: 'grid',
             gridTemplateColumns: 'repeat(5, 1fr)',
             zIndex: Z_INDEX.PLAYER_BAR,

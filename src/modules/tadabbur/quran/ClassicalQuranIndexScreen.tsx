@@ -265,7 +265,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                 justifyContent: 'space-between',
                 gap: 12,
                 padding: '12px 16px',
-                borderRadius: 12,
+                borderRadius: 4,
                 backgroundColor: 'var(--paper-surface)',
                 border: 'none',
                 color: 'var(--paper-ink)',
@@ -382,7 +382,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                     onClick={() => onOpenSurah(startSurah, 1)}
                     style={{
                       padding: '14px 16px',
-                      borderRadius: 12,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: 'var(--taffarus-bg-editorial, var(--paper-surface))',
                       color: 'var(--taffarus-text-primary, var(--paper-ink))',
@@ -396,7 +396,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <span style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: 'var(--taffarus-bg-charcoal, #252525)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ width: 34, height: 34, borderRadius: 4, backgroundColor: 'var(--taffarus-bg-charcoal, #252525)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                         {formatNumber(juzNum)}
                       </span>
                       <div>
@@ -429,8 +429,8 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       onClick={() => onOpenSurah(s, a)}
                       style={{
                         padding: '14px 16px',
-                        borderRadius: 12,
-                        border: '1px solid rgba(255,255,255,0.08)',
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: 'var(--paper-surface)',
                         color: 'var(--paper-ink)',
                         cursor: 'pointer',
@@ -501,7 +501,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       style={{
                         gridColumn: '1 / -1',
                         padding: '14px 16px',
-                        borderRadius: 12,
+                        borderRadius: 4,
                         border: 'none',
                         backgroundColor: 'var(--taffarus-bg-elevated, var(--paper-highlight))',
                         color: 'var(--taffarus-text-primary, var(--paper-ink))',
@@ -558,7 +558,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                       style={{
                         gridColumn: '1 / -1',
                         padding: '14px 16px',
-                        borderRadius: 12,
+                        borderRadius: 4,
                         border: 'none',
                         backgroundColor: 'var(--taffarus-bg-editorial, var(--paper-surface))',
                         color: 'var(--taffarus-text-primary, var(--paper-ink))',
@@ -626,7 +626,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                     onClick={() => onOpenSurah(meta.surah)}
                     style={{
                       padding: '14px 16px',
-                      borderRadius: 12,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: 'var(--taffarus-bg-editorial, var(--paper-surface))',
                       color: 'var(--taffarus-text-primary, var(--paper-ink))',
@@ -654,7 +654,7 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                         style={{
                           width: 34,
                           height: 34,
-                          borderRadius: 10,
+                          borderRadius: 4,
                           border: 'none',
                           backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
                           color: 'var(--taffarus-text-primary, var(--paper-ink))',

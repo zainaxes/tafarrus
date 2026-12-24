@@ -309,7 +309,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                       display: 'inline-block',
                       width: 156,
                       height: 14,
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       verticalAlign: 'middle',
                     }}
                   />
@@ -327,9 +327,9 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
             <div
               style={{
                 height: 38,
-                borderRadius: 9999,
-                backgroundColor: ENCORE.bgElevated,
-                padding: '0 14px',
+                borderRadius: 0,
+                backgroundColor: 'transparent',
+                padding: 0,
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
@@ -371,12 +371,12 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
             </div>
           </div>
 
-          {/* Subject Pills */}
+          {/* Subject Tabs */}
           <div
             className="encore-no-scrollbar"
             style={{
               display: 'flex',
-              gap: 8,
+              gap: 24,
               overflowX: 'auto',
               marginTop: 20,
             }}
@@ -393,13 +393,13 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                   }}
                   style={{
                     height: 32,
-                    padding: '0 14px',
-                    borderRadius: 9999,
+                    padding: 0,
+                    borderRadius: 0,
                     border: 'none',
-                    backgroundColor: active ? ENCORE.textPrimary : ENCORE.bgChip,
-                    color: active ? ENCORE.bgBlack : ENCORE.textPrimary,
+                    backgroundColor: 'transparent',
+                    color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
                     fontSize: 13,
-                    fontWeight: 500,
+                    fontWeight: active ? 600 : 400,
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
                     flexShrink: 0,
@@ -411,15 +411,15 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
             })}
           </div>
 
-          {/* Language Pills */}
+          {/* Language Tabs */}
           {languages.length > 2 ? (
             <div
               className="encore-no-scrollbar"
               style={{
                 display: 'flex',
-                gap: 8,
+                gap: 20,
                 overflowX: 'auto',
-                marginTop: 12,
+                marginTop: 10,
               }}
             >
               {languages.map((lang) => {
@@ -431,13 +431,13 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                     onClick={() => setLanguage(lang)}
                     style={{
                       height: 26,
-                      padding: '0 11px',
-                      borderRadius: 9999,
-                      border: `1px solid ${active ? ENCORE.textPrimary : ENCORE.borderSubtle}`,
-                      backgroundColor: active ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
+                      padding: 0,
+                      borderRadius: 0,
+                      border: 'none',
+                      backgroundColor: 'transparent',
                       color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
                       fontSize: 12,
-                      fontWeight: 600,
+                      fontWeight: active ? 600 : 400,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
                       flexShrink: 0,
@@ -486,10 +486,10 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                     style={{
                       width: isDesktop ? 260 : 228,
                       flexShrink: 0,
-                      padding: 12,
-                      borderRadius: 6,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
-                      backgroundColor: ENCORE.bgCardSolid,
+                      padding: 0,
+                      borderRadius: 4,
+                      border: 'none',
+                      backgroundColor: 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 12,
@@ -537,9 +537,9 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                       <div
                         style={{
                           marginTop: 8,
-                          height: 3,
-                          borderRadius: 9999,
-                          backgroundColor: LAWAIH_TOKENS.bgSurface,
+                          height: 2,
+                          borderRadius: 0,
+                          backgroundColor: 'rgba(128,128,128,0.22)',
                           overflow: 'hidden',
                         }}
                       >
@@ -547,7 +547,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                           style={{
                             width: `${pct}%`,
                             height: '100%',
-                            backgroundColor: ENCORE.accentGreen,
+                            backgroundColor: ENCORE.textPrimary,
                           }}
                         />
                       </div>
@@ -579,7 +579,7 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                 <div
                   key={i}
                   className="encore-skeleton"
-                  style={{ height: 260, borderRadius: 6 }}
+                  style={{ height: 260, borderRadius: 4 }}
                 />
               ))}
             </div>
@@ -649,13 +649,13 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
                     onClick={handleLoadMore}
                     style={{
                       height: 40,
-                      padding: '0 24px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
-                      backgroundColor: ENCORE.bgElevated,
+                      padding: '0 8px',
+                      borderRadius: 0,
+                      border: 'none',
+                      backgroundColor: 'transparent',
                       color: ENCORE.textPrimary,
                       fontSize: 14,
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: isLoadingMore ? 'wait' : 'pointer',
                       opacity: isLoadingMore ? 0.65 : 1,
                     }}
@@ -702,10 +702,10 @@ const BooksScreenNative: React.FC<BooksScreenProps> = ({
         <TouchableOpacity
           style={{
             alignSelf: 'center',
-            paddingHorizontal: 24,
-            paddingVertical: 12,
-            borderRadius: 9999,
-            backgroundColor: ENCORE.bgElevated,
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            borderRadius: 0,
+            backgroundColor: 'transparent',
           }}
           onPress={handleLoadMore}
           disabled={isLoadingMore}
@@ -730,16 +730,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   nativeSearch: {
-    height: 44,
-    borderRadius: 6,
-    backgroundColor: ENCORE.bgElevated,
+    height: 40,
+    borderRadius: 0,
+    backgroundColor: 'transparent',
     color: LAWAIH_TOKENS.textPrimary,
-    paddingHorizontal: 12,
+    paddingHorizontal: 0,
     fontSize: 16,
   },
   nativeGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 24,
   },
 });

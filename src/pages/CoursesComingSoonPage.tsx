@@ -128,8 +128,8 @@ export const CoursesComingSoonPage: React.FC<CoursesComingSoonPageProps> = ({ on
           data-testid="courses-sample-syllabus"
           style={{
             backgroundColor: LAWAIH_TOKENS.bgElevated,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 16,
+            border: 'none',
+            borderRadius: 4,
             padding: 20,
             display: 'flex',
             flexDirection: 'column',
@@ -157,7 +157,7 @@ export const CoursesComingSoonPage: React.FC<CoursesComingSoonPageProps> = ({ on
               <li
                 key={item.step}
                 style={{
-                  borderTop: idx > 0 ? `1px solid ${LAWAIH_TOKENS.borderSubtle}` : 'none',
+                  borderTop: 'none',
                   padding: '14px 0',
                   display: 'flex',
                   flexDirection: 'column',
@@ -181,8 +181,8 @@ export const CoursesComingSoonPage: React.FC<CoursesComingSoonPageProps> = ({ on
           data-testid="courses-waitlist-form"
           style={{
             backgroundColor: LAWAIH_TOKENS.bgElevated,
-            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-            borderRadius: 16,
+            border: 'none',
+            borderRadius: 4,
             padding: 24,
             display: 'flex',
             flexDirection: 'column',
@@ -215,8 +215,8 @@ export const CoursesComingSoonPage: React.FC<CoursesComingSoonPageProps> = ({ on
                 flex: 1,
                 minWidth: 220,
                 height: 44,
-                borderRadius: 9999,
-                border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                borderRadius: 2,
+                border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 color: LAWAIH_TOKENS.textPrimary,
                 padding: '0 16px',
@@ -229,7 +229,7 @@ export const CoursesComingSoonPage: React.FC<CoursesComingSoonPageProps> = ({ on
               style={{
                 height: 44,
                 padding: '0 24px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 color: LAWAIH_TOKENS.accentOnPrimary,
@@ -273,8 +273,8 @@ export const CoursesComingSoonPage: React.FC<CoursesComingSoonPageProps> = ({ on
             style={{
               height: 40,
               padding: '0 16px',
-              borderRadius: 9999,
-              border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: LAWAIH_TOKENS.bgElevated,
               color: LAWAIH_TOKENS.textPrimary,
               fontSize: 13,

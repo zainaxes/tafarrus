@@ -371,7 +371,7 @@ export const ClassicalEngineTestHarness: React.FC<
           style={{
             paddingInline: 4,
             paddingBottom: 12,
-            borderBottom: '1px solid var(--paper-highlight)',
+            borderBottom: 'none',
             boxSizing: 'border-box',
           }}
         >
@@ -506,8 +506,8 @@ export const ClassicalEngineTestHarness: React.FC<
         style={{
           height: 32,
           paddingInline: 8,
-          borderRadius: 6,
-          border: '1px solid var(--paper-border-secondary)',
+          borderRadius: 4,
+          border: 'none',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
           fontSize: 12,
@@ -537,7 +537,7 @@ export const ClassicalEngineTestHarness: React.FC<
               style={{
                 height: 30,
                 paddingInline: 12,
-                borderRadius: 6,
+                borderRadius: 4,
                 border: active
                   ? '1px solid var(--paper-accent)'
                   : '1px solid var(--paper-border-secondary)',
@@ -567,7 +567,7 @@ export const ClassicalEngineTestHarness: React.FC<
               style={{
                 height: 28,
                 paddingInline: 8,
-                borderRadius: 6,
+                borderRadius: 4,
                 border: active
                   ? '1px solid var(--paper-accent)'
                   : '1px solid var(--paper-border-secondary)',
@@ -623,8 +623,8 @@ export const ClassicalEngineTestHarness: React.FC<
               height: 32,
               maxWidth: '100%',
               paddingInline: 8,
-              borderRadius: 6,
-              border: '1px solid var(--paper-border-secondary)',
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'var(--paper-surface)',
               color: 'var(--paper-ink)',
               fontSize: 12,
@@ -676,7 +676,7 @@ export const ClassicalEngineTestHarness: React.FC<
             data-testid={`hashiya-note-${item.anchorId}`}
             style={{
               paddingBottom: 12,
-              borderBottom: '1px solid var(--paper-highlight)',
+              borderBottom: 'none',
             }}
           >
             <div
@@ -765,8 +765,8 @@ export const ClassicalEngineTestHarness: React.FC<
                     style={{
                       height: 32,
                       paddingInline: 12,
-                      borderRadius: 6,
-                      border: '1px solid var(--paper-accent)',
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: 'transparent',
                       color: 'var(--paper-accent)',
                       fontSize: 13,
@@ -805,7 +805,7 @@ export const ClassicalEngineTestHarness: React.FC<
                       width: '100%',
                       paddingInline: 8,
                       border: 'none',
-                      borderBottom: '1px solid var(--paper-highlight)',
+                      borderBottom: 'none',
                       backgroundColor: 'transparent',
                       color: 'var(--paper-ink)',
                       display: 'flex',
@@ -830,8 +830,8 @@ export const ClassicalEngineTestHarness: React.FC<
                         style={{
                           minWidth: 28,
                           height: 28,
-                          borderRadius: 6,
-                          border: '1px solid var(--paper-border-secondary)',
+                          borderRadius: 4,
+                          border: 'none',
                           display: 'inline-flex',
                           alignItems: 'center',
                           justifyContent: 'center',

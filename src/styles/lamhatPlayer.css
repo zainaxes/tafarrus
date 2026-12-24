@@ -67,10 +67,10 @@ body.clips-active-lock::-webkit-scrollbar {
   height: 100%;
   width: auto;
   max-width: min(520px, calc(100% - 140px));
-  border-radius: 14px;
+  border-radius: 4px;
   border: none;
-  background-color: #0A0B0C;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22);
+  background-color: #0A0A0A;
+  box-shadow: none;
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
@@ -82,10 +82,10 @@ body.clips-active-lock::-webkit-scrollbar {
   height: 100%;
   width: auto;
   max-width: calc(100% - 32px);
-  border-radius: 14px;
+  border-radius: 4px;
   border: none;
-  background-color: #0A0B0C;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22);
+  background-color: #0A0A0A;
+  box-shadow: none;
   overflow: hidden;
   position: relative;
   flex-shrink: 0;
@@ -123,11 +123,11 @@ body.clips-active-lock::-webkit-scrollbar {
 }
 
 .clips-more-popover {
-  border-radius: 16px;
-  background-color: #1C1D20;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
-  color: #E5E5E7;
+  border-radius: 4px;
+  background-color: #141414;
+  border: none;
+  box-shadow: none;
+  color: #FAFAFA;
 }
 
 .clips-more-popover-item {
@@ -136,27 +136,27 @@ body.clips-active-lock::-webkit-scrollbar {
 
 @media (hover: hover) and (pointer: fine) {
   .clips-more-popover-item:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: rgba(255, 255, 255, 0.04);
   }
 }
 
 [data-theme="light"] .clips-more-popover {
-  background-color: #FFFFFF;
-  border: 1px solid rgba(10, 11, 12, 0.08);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.08);
-  color: #121212;
+  background-color: #F2F2F2;
+  border: none;
+  box-shadow: none;
+  color: #111111;
 }
 
 @media (hover: hover) and (pointer: fine) {
   [data-theme="light"] .clips-more-popover-item:hover {
-    background-color: rgba(10, 11, 12, 0.05);
+    background-color: rgba(0, 0, 0, 0.03);
   }
 }
 
 [data-theme="light"] .clips-desktop-stage,
 [data-theme="light"] .clips-desktop-stage-compact {
   border: none;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16);
+  box-shadow: none;
 }
 
 @keyframes clipsStallIndeterminate {
@@ -254,7 +254,7 @@ body.clips-active-lock::-webkit-scrollbar {
 .taffarus-buffer-dot {
   width: 7px;
   height: 7px;
-  border-radius: 9999px;
+  border-radius: 2px;
   background-color: var(--taffarus-accent-primary, #FFFFFF);
   flex-shrink: 0;
 }

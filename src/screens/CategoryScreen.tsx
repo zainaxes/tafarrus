@@ -404,9 +404,9 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
           >
             <div
               style={{
-                borderRadius: 8,
+                borderRadius: 4,
                 overflow: 'hidden',
-                boxShadow: LAWAIH_TOKENS.shadowMd,
+                boxShadow: 'none',
                 flexShrink: 0,
               }}
             >
@@ -473,7 +473,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                 style={{
                   width: 56,
                   height: 56,
-                  borderRadius: '50%',
+                  borderRadius: 2,
                   backgroundColor: ENCORE.accentPrimary,
                   border: 'none',
                   display: 'flex',
@@ -507,7 +507,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                           display: 'inline-block',
                           width: 112,
                           height: 14,
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           verticalAlign: 'middle',
                         }}
                       />
@@ -521,7 +521,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                         display: 'inline-block',
                         width: 132,
                         height: 14,
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         verticalAlign: 'middle',
                       }}
                     />
@@ -544,8 +544,8 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                   style={{
                     minHeight: 38,
                     padding: '0 14px',
-                    borderRadius: 9999,
-                    border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                    borderRadius: 2,
+                    border: 'none',
                     backgroundColor: 'transparent',
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 13,
@@ -577,9 +577,9 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                       alignItems: 'center',
                       gap: 8,
                       height: 36,
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       backgroundColor: ENCORE.bgElevated,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      border: 'none',
                       padding: '0 12px',
                     }}
                   >
@@ -615,9 +615,9 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                 <div
                   style={{
                     height: 36,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     backgroundColor: ENCORE.bgElevated,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    border: 'none',
                     padding: '0 12px',
                     display: 'flex',
                     alignItems: 'center',
@@ -689,9 +689,9 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '12px 16px',
-                    borderRadius: 12,
+                    borderRadius: 4,
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
-                    border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                    border: 'none',
                   }}
                 >
                   <div style={{ minWidth: 0, flex: '1 1 220px' }}>
@@ -723,8 +723,8 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                       style={{
                         minHeight: 36,
                         padding: '0 14px',
-                        borderRadius: 9999,
-                        border: `1px solid ${LAWAIH_TOKENS.borderHover}`,
+                        borderRadius: 2,
+                        border: 'none',
                         backgroundColor: 'transparent',
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 12,
@@ -752,7 +752,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                       key={`radio-skel-${idx}`}
                       style={{
                         padding: 12,
-                        borderRadius: 8,
+                        borderRadius: 4,
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                         display: 'flex',
                         flexDirection: 'column',
@@ -873,7 +873,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                   style={{
                     height: 36,
                     padding: '0 16px',
-                    borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+                    borderBottom: 'none',
                     marginBottom: 8,
                     display: 'grid',
                     gridTemplateColumns: '32px minmax(0, 1.8fr) minmax(0, 1fr) 128px',
@@ -916,8 +916,8 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
                     style={{
                       height: 40,
                       padding: '0 24px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
                       fontSize: 14,
@@ -971,7 +971,7 @@ export const CategoryScreen: React.FC<CategoryScreenProps> = ({
               marginTop: 16,
               paddingHorizontal: 24,
               paddingVertical: 12,
-              borderRadius: 9999,
+              borderRadius: 2,
               backgroundColor: ENCORE.bgElevated,
             }}
             onPress={handleLoadMore}
@@ -1011,7 +1011,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 4,
     backgroundColor: ENCORE.accentGreen,
     alignItems: 'center',
     justifyContent: 'center',

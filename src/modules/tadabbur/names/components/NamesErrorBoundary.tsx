@@ -183,8 +183,8 @@ const NAMES_BOUNDARY_STYLES = `
   max-width: 440px;
   margin: 32px auto;
   padding: 24px 20px;
-  border-radius: 12px;
-  border: 1px solid ${LAWAIH_TOKENS.borderSubtle};
+  border-radius: 4px;
+  border: none;
   background: ${LAWAIH_TOKENS.bgElevated};
   color: ${LAWAIH_TOKENS.textPrimary};
   display: flex;
@@ -217,8 +217,8 @@ const NAMES_BOUNDARY_STYLES = `
   min-height: 44px;
   padding: 0 16px;
   margin-top: 4px;
-  border-radius: 8px;
-  border: 1px solid ${LAWAIH_TOKENS.borderStrong};
+  border-radius: 4px;
+  border: none;
   background: ${LAWAIH_TOKENS.bgSurface};
   color: ${LAWAIH_TOKENS.textPrimary};
   font-size: 13px;

@@ -90,7 +90,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
         <div
           role="alert"
           style={{
-            borderBottom: `1px solid ${palette.borderStrong}`,
+            borderBottom: 'none',
             padding: '8px 0 12px',
             color: palette.negative,
             fontSize: 13,
@@ -106,8 +106,8 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
             style={{
               height: 30,
               padding: '0 14px',
-              borderRadius: 9999,
-              border: `1px solid ${palette.borderStrong}`,
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: 'transparent',
               color: palette.textPrimary,
               fontSize: 12,
@@ -129,7 +129,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
       />
 
       {/* 28d Loyalty Segments + Followers Watch Time Split (open layout, zero nested boxes) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 36, paddingTop: 28, borderTop: `1px solid ${palette.border}` }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 36, paddingTop: 28, borderTop: 'none' }}>
         <section aria-label="Audience loyalty segments">
           <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary, marginBottom: 12, display: 'inline-flex', alignItems: 'center' }}>
             Audience loyalty segments
@@ -183,7 +183,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
       </div>
 
       {/* Regions & Cities + 7x24 Active Hours Heatmap */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 36, alignItems: 'start', paddingTop: 28, borderTop: `1px solid ${palette.border}` }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 36, alignItems: 'start', paddingTop: 28, borderTop: 'none' }}>
         <GeoBreakdownTable
           palette={palette}
           countries={data?.countries ?? []}
@@ -197,7 +197,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
       </div>
 
       {/* Notification Bell Health + Follower Growth Attribution */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 36, paddingTop: 28, borderTop: `1px solid ${palette.border}` }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 36, paddingTop: 28, borderTop: 'none' }}>
         <section>
           <h3 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Notification bell health
@@ -243,7 +243,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
               <span style={{ color: palette.textMuted }}>No follower attribution events in this range</span>
             ) : (
               data!.follower_growth_sources!.map((fg) => (
-                <div key={fg.source} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                <div key={fg.source} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                   <span style={{ color: palette.textPrimary, textTransform: 'capitalize' }}>
                     {fg.source.replace(/_/g, ' ')}
                   </span>
@@ -260,7 +260,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
       </div>
 
       {/* Playback Modes, App Surfaces, Devices */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 32, paddingTop: 28, borderTop: `1px solid ${palette.border}` }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 32, paddingTop: 28, borderTop: 'none' }}>
         <section>
           <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
             Playback modes
@@ -270,7 +270,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
               <span style={{ color: palette.textMuted }}>No playback mode telemetry yet</span>
             ) : (
               data!.playback_modes!.map((m) => (
-                <div key={m.playback_mode} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                <div key={m.playback_mode} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                   <span style={{ color: palette.textPrimary }}>{MODE_NAMES[m.playback_mode] || m.playback_mode}</span>
                   <span style={{ color: palette.textSecondary }}>
                     {formatStudioInt(m.views)} ({m.share_pct.toFixed(1)}%) · {formatStudioHours(m.watch_seconds)} hrs
@@ -290,7 +290,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
               <span style={{ color: palette.textMuted }}>No surface telemetry yet</span>
             ) : (
               data!.surfaces.map((s) => (
-                <div key={s.app_surface} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                <div key={s.app_surface} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                   <span style={{ color: palette.textPrimary }}>{SURFACE_NAMES[s.app_surface] || s.app_surface}</span>
                   <span style={{ color: palette.textSecondary }}>
                     {formatStudioInt(s.views)} ({s.share_pct.toFixed(1)}%) · {formatStudioDuration(s.avg_duration_sec)}
@@ -310,7 +310,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
               <span style={{ color: palette.textMuted }}>No device telemetry yet</span>
             ) : (
               data!.devices.map((d) => (
-                <div key={d.device_type} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                <div key={d.device_type} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                   <span style={{ color: palette.textPrimary }}>{DEVICE_NAMES[d.device_type] || d.device_type}</span>
                   <span style={{ color: palette.textSecondary }}>
                     {formatStudioInt(d.views)} ({d.share_pct.toFixed(1)}%)
@@ -323,7 +323,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
       </div>
 
       {/* Dual Language Split: Content Language vs App UI Language */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 36, paddingTop: 28, borderTop: `1px solid ${palette.border}` }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 36, paddingTop: 28, borderTop: 'none' }}>
         <section>
           <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>
             Content language
@@ -333,7 +333,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
               <span style={{ color: palette.textMuted }}>No content language data</span>
             ) : (
               data!.content_languages.map((l) => (
-                <div key={l.language} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                <div key={l.language} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 8, borderBottom: 'none' }}>
                   <span style={{ color: palette.textPrimary }}>{l.language.toUpperCase()}</span>
                   <span style={{ color: palette.textSecondary }}>
                     {formatStudioInt(l.views)} ({l.share_pct.toFixed(1)}%)
@@ -353,7 +353,7 @@ export const AudiencePage: React.FC<AudiencePageProps> = ({
               <span style={{ color: palette.textMuted }}>No app language data</span>
             ) : (
               data!.app_languages.map((l) => (
-                <div key={l.language} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                <div key={l.language} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 8, borderBottom: 'none' }}>
                   <span style={{ color: palette.textPrimary }}>{l.language.toUpperCase()}</span>
                   <span style={{ color: palette.textSecondary }}>
                     {formatStudioInt(l.views)} ({l.share_pct.toFixed(1)}%)

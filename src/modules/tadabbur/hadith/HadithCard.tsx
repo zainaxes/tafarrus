@@ -143,9 +143,9 @@ export const HadithCard: React.FC<HadithCardProps> = ({
       data-testid={`hadith-card-${entry.id}`}
       className={highlightPulse ? 'tadabbur-return-highlight' : undefined}
       style={{
-        borderRadius: 12,
+        borderRadius: 4,
         backgroundColor: cardBg,
-        border: `1px solid ${border}`,
+        border: 'none',
         padding: compact ? 16 : '16px clamp(14px, 2.5vw, 20px)',
         display: 'flex',
         flexDirection: 'column',
@@ -171,8 +171,8 @@ export const HadithCard: React.FC<HadithCardProps> = ({
             style={{
               minHeight: 28,
               padding: '4px 12px',
-              borderRadius: 6,
-              border: `1px solid ${border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: subtleBg,
               color: textPrimary,
               fontSize: 13,
@@ -192,10 +192,10 @@ export const HadithCard: React.FC<HadithCardProps> = ({
                 fontSize: 12,
                 fontWeight: 600,
                 padding: '4px 8px',
-                borderRadius: 6,
+                borderRadius: 4,
                 color: ENCORE.stateSuccess,
                 backgroundColor: ENCORE.stateSuccessSurface,
-                border: `1px solid ${border}`,
+                border: 'none',
                 whiteSpace: 'nowrap',
               }}
             >
@@ -211,8 +211,8 @@ export const HadithCard: React.FC<HadithCardProps> = ({
               aria-label="Hadith script view"
               style={{
                 display: 'inline-flex',
-                borderRadius: 6,
-                border: `1px solid ${border}`,
+                borderRadius: 4,
+                border: 'none',
                 overflow: 'hidden',
                 backgroundColor: subtleBg,
               }}
@@ -260,8 +260,8 @@ export const HadithCard: React.FC<HadithCardProps> = ({
             style={{
               minHeight: 30,
               padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${isSaved ? accent : border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: isSaved ? ENCORE.bgSurfaceHover : 'transparent',
               color: isSaved ? textPrimary : textSecondary,
               fontSize: 12,
@@ -331,7 +331,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
 
       {/* Zero-JS Collapsible Arabic Isnad (when split) */}
       {entry.isnad_ar && !compact && (
-        <details style={{ borderTop: `1px solid ${border}`, paddingTop: 8 }}>
+        <details style={{ borderTop: 'none', paddingTop: 8 }}>
           <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 600, color: textPrimary, userSelect: 'none' }}>
             Arabic isnad (narrator chain)
           </summary>
@@ -394,7 +394,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
       <div
         style={{
           paddingTop: 12,
-          borderTop: `1px solid ${border}`,
+          borderTop: 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -456,7 +456,7 @@ export const HadithCard: React.FC<HadithCardProps> = ({
                 style={{
                   minHeight: 40,
                   padding: '0 12px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
@@ -474,8 +474,8 @@ export const HadithCard: React.FC<HadithCardProps> = ({
                 style={{
                   minHeight: 40,
                   padding: '0 12px',
-                  borderRadius: 8,
-                  border: `1px solid ${border}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: subtleBg,
                   color: textPrimary,
                   fontSize: 12,

@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     marginHorizontal: 8,
     marginBottom: 4,
-    borderRadius: 8,
+    borderRadius: 4,
     overflow: 'hidden',
     elevation: 6,
   },
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
   desktopBar: {
     height: 84,
     backgroundColor: LAWAIH_TOKENS.bgVoid,
-    borderTopWidth: 1,
+    borderTopWidth: 0,
     borderTopColor: LAWAIH_TOKENS.borderSubtle,
     flexDirection: 'row',
     alignItems: 'center',
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
   playCircle: {
     width: 34,
     height: 34,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: ENCORE.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 9999,
+    borderRadius: 2,
   },
   speedPillText: {
     color: ENCORE.textPrimary,
@@ -464,8 +464,8 @@ const styles = StyleSheet.create({
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 9999,
-    borderWidth: 1,
+    borderRadius: 2,
+    borderWidth: 0,
     borderColor: ENCORE.borderStrong,
   },
   modePillActive: {

@@ -241,7 +241,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
                       marginTop: 6,
                       height: 38,
                       padding: '0 22px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: '#FFFFFF',
                       color: '#7F0A0A',
@@ -273,7 +273,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
               style={{
                 height: 40,
                 padding: '0 18px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: 'rgba(255,255,255,0.18)',
                 color: '#FFFFFF',
@@ -290,7 +290,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
               style={{
                 height: 40,
                 padding: '0 20px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: 'rgba(0,0,0,0.32)',
                 color: '#FFFFFF',
@@ -553,7 +553,7 @@ export const DualResultSheet: React.FC<DualResultSheetProps> = ({
         style={{
           marginTop: 12,
           paddingTop: 12,
-          borderTop: '1px solid rgba(128,128,128,0.2)',
+          borderTop: 'none',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',

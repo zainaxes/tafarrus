@@ -321,8 +321,8 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
           height: 36,
           maxWidth: '100%',
           paddingInline: 12,
-          borderRadius: 8,
-          border: '1px solid var(--paper-border-secondary)',
+          borderRadius: 4,
+          border: 'none',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
           fontSize: 13,
@@ -360,10 +360,10 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
             overflowY: 'auto',
             overscrollBehavior: 'contain',
             padding: 6,
-            borderRadius: 10,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: ENCORE.shadowMd,
+            border: 'none',
+            boxShadow: 'none',
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -387,7 +387,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                 style={{
                   width: '100%',
                   padding: '8px 10px',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: selected ? 'var(--paper-highlight)' : 'transparent',
                   color: selected ? 'var(--paper-accent)' : 'var(--paper-ink)',
@@ -533,7 +533,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                 data-testid={`fiqh-ruling-block-${masla.id}`}
                 style={{
                   padding: '20px clamp(16px, 2.5vw, 24px)',
-                  borderRadius: 14,
+                  borderRadius: 4,
                   backgroundColor: 'var(--paper-surface)',
                   border: isFocused
                     ? '1px solid var(--paper-accent)'
@@ -582,7 +582,7 @@ export const ClassicalFiqhReaderScreen: React.FC<ClassicalFiqhReaderScreenProps>
                         color: 'var(--paper-accent)',
                         backgroundColor: 'var(--paper-highlight)',
                         padding: '4px 10px',
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         whiteSpace: 'nowrap',
                         flexShrink: 0,
                         fontFamily: UI_CHROME_FONT,

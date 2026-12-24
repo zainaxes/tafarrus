@@ -29,13 +29,13 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
         <section
           aria-busy="true"
           style={{
-            borderTop: `1px solid ${palette.border}`,
+            borderTop: 'none',
             paddingTop: 24,
             minHeight: 160,
           }}
         >
           <div className="taffarus-shimmer" style={{ height: 18, width: '60%', borderRadius: 4, marginBottom: 14 }} />
-          <div className="taffarus-shimmer" style={{ height: 48, borderRadius: 6 }} />
+          <div className="taffarus-shimmer" style={{ height: 48, borderRadius: 4 }} />
         </section>
       );
     }
@@ -45,7 +45,7 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
         <section
           aria-label="Latest upload performance"
           style={{
-            borderTop: `1px solid ${palette.border}`,
+            borderTop: 'none',
             paddingTop: 24,
           }}
         >
@@ -94,7 +94,7 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
       <section
         aria-label="Latest upload benchmark"
         style={{
-          borderTop: `1px solid ${palette.border}`,
+          borderTop: 'none',
           paddingTop: 24,
           display: 'flex',
           flexDirection: 'column',
@@ -126,7 +126,7 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
             gap: 12,
             padding: '8px 8px',
             margin: '0 -8px',
-            borderRadius: 8,
+            borderRadius: 4,
             border: 'none',
             backgroundColor: 'transparent',
             color: palette.textPrimary,
@@ -139,7 +139,7 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
             style={{
               width: 44,
               height: 44,
-              borderRadius: 6,
+              borderRadius: 4,
               backgroundColor: palette.surface2,
               overflow: 'hidden',
               flexShrink: 0,
@@ -197,7 +197,7 @@ export const LatestBenchmarkCard: React.FC<LatestBenchmarkCardProps> = React.mem
                   justifyContent: 'space-between',
                   gap: 8,
                   paddingTop: 10,
-                  borderTop: `1px solid ${palette.border}`,
+                  borderTop: 'none',
                 }}
               >
                 <div>

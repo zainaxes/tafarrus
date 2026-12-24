@@ -72,8 +72,8 @@ export const HadithPlaceholderShell: React.FC<HadithPlaceholderShellProps> = ({
                 gap: 8,
                 height: 36,
                 padding: '0 12px 0 8px',
-                borderRadius: 8,
-                border: `1px solid ${border}`,
+                borderRadius: 4,
+                border: 'none',
                 background: 'transparent',
                 color: secondary,
                 fontSize: 13,
@@ -97,8 +97,8 @@ export const HadithPlaceholderShell: React.FC<HadithPlaceholderShellProps> = ({
             style={{
               height: 36,
               padding: '0 12px',
-              borderRadius: 8,
-              border: `1px solid ${border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: surface,
               color: secondary,
               fontSize: 13,
@@ -115,8 +115,8 @@ export const HadithPlaceholderShell: React.FC<HadithPlaceholderShellProps> = ({
         <section
           style={{
             padding: '32px 24px',
-            borderRadius: 12,
-            border: `1px solid ${border}`,
+            borderRadius: 4,
+            border: 'none',
             backgroundColor: surface,
             display: 'flex',
             flexDirection: 'column',

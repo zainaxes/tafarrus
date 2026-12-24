@@ -811,7 +811,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
           justifyContent: 'space-between',
           gap: 12,
           paddingBottom: 16,
-          borderBottom: `1px solid ${SOCIAL_MONO.border}`,
+          borderBottom: 'none',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -822,7 +822,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
             style={{
               fontSize: 11,
               color: SOCIAL_MONO.textMuted,
-              border: `1px solid ${SOCIAL_MONO.border}`,
+              border: 'none',
               padding: '2px 7px',
               borderRadius: 4,
             }}
@@ -841,8 +841,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
               height: 36,
               padding: '0 10px',
               backgroundColor: SOCIAL_MONO.surface,
-              border: `1px solid ${SOCIAL_MONO.border}`,
-              borderRadius: 6,
+              border: 'none',
+              borderRadius: 4,
             }}
           >
             <Ionicons name="search" size={14} color={SOCIAL_MONO.textSubtle} />
@@ -875,8 +875,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                 right: 0,
                 zIndex: 60,
                 backgroundColor: SOCIAL_MONO.surface,
-                border: `1px solid ${SOCIAL_MONO.borderStrong}`,
-                borderRadius: 6,
+                border: 'none',
+                borderRadius: 4,
                 maxHeight: 380,
                 overflowY: 'auto',
                 padding: 8,
@@ -980,8 +980,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
           style={{
             marginTop: 12,
             padding: '8px 12px',
-            borderRadius: 6,
-            border: `1px solid ${toast.kind === 'err' ? SOCIAL_MONO.danger : SOCIAL_MONO.verifiedGreen}`,
+            borderRadius: 4,
+            border: 'none',
             backgroundColor: SOCIAL_MONO.surface,
             color: toast.kind === 'err' ? '#FCA5A5' : '#86EFAC',
             fontSize: 12,
@@ -1015,8 +1015,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
             key={m.label}
             style={{
               backgroundColor: SOCIAL_MONO.surface,
-              border: `1px solid ${SOCIAL_MONO.border}`,
-              borderRadius: 6,
+              border: 'none',
+              borderRadius: 4,
               padding: '10px 12px',
             }}
           >
@@ -1036,7 +1036,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
           flexWrap: 'wrap',
           gap: 6,
           marginTop: 18,
-          borderBottom: `1px solid ${SOCIAL_MONO.border}`,
+          borderBottom: 'none',
           paddingBottom: 10,
         }}
       >
@@ -1058,8 +1058,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
               style={{
                 height: 34,
                 padding: '0 14px',
-                borderRadius: 6,
-                border: `1px solid ${active ? SOCIAL_MONO.text : SOCIAL_MONO.border}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: active ? SOCIAL_MONO.text : SOCIAL_MONO.surface,
                 color: active ? SOCIAL_MONO.bg : SOCIAL_MONO.textMuted,
                 fontSize: 12,
@@ -1080,8 +1080,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
           <section
             style={{
               backgroundColor: SOCIAL_MONO.surface,
-              border: `1px solid ${SOCIAL_MONO.border}`,
-              borderRadius: 8,
+              border: 'none',
+              borderRadius: 4,
               padding: 16,
             }}
           >
@@ -1119,8 +1119,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                   onClick={() => singleInputRef.current?.click()}
                   style={{
                     minHeight: 190,
-                    border: `1px dashed ${SOCIAL_MONO.borderStrong}`,
-                    borderRadius: 6,
+                    border: 'none',
+                    borderRadius: 4,
                     backgroundColor: SOCIAL_MONO.bg,
                     display: 'flex',
                     flexDirection: 'column',
@@ -1243,8 +1243,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                   }}
                   onClick={() => bulkInputRef.current?.click()}
                   style={{
-                    border: `1px dashed ${SOCIAL_MONO.borderStrong}`,
-                    borderRadius: 6,
+                    border: 'none',
+                    borderRadius: 4,
                     backgroundColor: SOCIAL_MONO.bg,
                     padding: '20px 16px',
                     textAlign: 'center',
@@ -1266,7 +1266,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
 
                 {bulkItems.length > 0 ? (
                   <>
-                    <div style={{ width: '100%', height: 6, backgroundColor: SOCIAL_MONO.bg, borderRadius: 3, overflow: 'hidden', border: `1px solid ${SOCIAL_MONO.border}` }}>
+                    <div style={{ width: '100%', height: 6, backgroundColor: SOCIAL_MONO.bg, borderRadius: 3, overflow: 'hidden', border: 'none' }}>
                       <div style={{ width: `${bulkPct}%`, height: '100%', backgroundColor: SOCIAL_MONO.verifiedGreen, transition: 'width 180ms ease' }} />
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1279,8 +1279,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                             gap: 10,
                             alignItems: 'center',
                             padding: 8,
-                            border: `1px solid ${SOCIAL_MONO.border}`,
-                            borderRadius: 6,
+                            border: 'none',
+                            borderRadius: 4,
                             backgroundColor: SOCIAL_MONO.bg,
                           }}
                         >
@@ -1343,8 +1343,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
           <section
             style={{
               backgroundColor: SOCIAL_MONO.surface,
-              border: `1px solid ${SOCIAL_MONO.border}`,
-              borderRadius: 8,
+              border: 'none',
+              borderRadius: 4,
               padding: 16,
             }}
           >
@@ -1375,12 +1375,12 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                   {posts.map((p) => {
                     const isEditing = editingPostId === p.id;
                     return (
-                      <tr key={p.id} style={{ borderTop: `1px solid ${SOCIAL_MONO.border}` }}>
+                      <tr key={p.id} style={{ borderTop: 'none' }}>
                         <td style={tdStyle}>
                           <img
                             src={resolveMediaUrl(p.image_url)}
                             alt={p.title}
-                            style={{ width: 42, height: 52, objectFit: 'contain', backgroundColor: '#050505', border: `1px solid ${SOCIAL_MONO.border}` }}
+                            style={{ width: 42, height: 52, objectFit: 'contain', backgroundColor: '#050505', border: 'none' }}
                           />
                         </td>
                         <td style={tdStyle}>
@@ -1485,8 +1485,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
               alignItems: 'end',
               padding: 16,
               backgroundColor: SOCIAL_MONO.surface,
-              border: `1px solid ${SOCIAL_MONO.border}`,
-              borderRadius: 8,
+              border: 'none',
+              borderRadius: 4,
             }}
           >
             <label style={labelStyle}>
@@ -1508,7 +1508,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
             <button type="submit" style={{ ...primaryBtnStyle, height: 36 }}>Add Category</button>
           </form>
 
-          <section style={{ backgroundColor: SOCIAL_MONO.surface, border: `1px solid ${SOCIAL_MONO.border}`, borderRadius: 8, overflowX: 'auto' }}>
+          <section style={{ backgroundColor: SOCIAL_MONO.surface, border: 'none', borderRadius: 4, overflowX: 'auto' }}>
             <table style={tableStyle}>
               <thead>
                 <tr>
@@ -1524,7 +1524,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                 {categories.map((c, idx) => {
                   const editing = editingCatId === c.id;
                   return (
-                    <tr key={c.id} style={{ borderTop: `1px solid ${SOCIAL_MONO.border}` }}>
+                    <tr key={c.id} style={{ borderTop: 'none' }}>
                       <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
                         <div style={{ display: 'flex', gap: 4 }}>
                           <button type="button" disabled={idx === 0} onClick={() => reorderCategory(idx, -1)} style={miniBtn}>↑</button>
@@ -1627,7 +1627,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
             </select>
           </div>
 
-          <section style={{ backgroundColor: SOCIAL_MONO.surface, border: `1px solid ${SOCIAL_MONO.border}`, borderRadius: 8, overflowX: 'auto' }}>
+          <section style={{ backgroundColor: SOCIAL_MONO.surface, border: 'none', borderRadius: 4, overflowX: 'auto' }}>
             <table style={tableStyle}>
               <thead>
                 <tr>
@@ -1646,7 +1646,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                   const hasGreen = Boolean(u.is_green_tick);
                   const hasBlue = Boolean(u.is_verified);
                   return (
-                    <tr key={`${src}-${u.id}`} style={{ borderTop: `1px solid ${SOCIAL_MONO.border}` }}>
+                    <tr key={`${src}-${u.id}`} style={{ borderTop: 'none' }}>
                       <td style={tdStyle}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                           <OfficialAvatar
@@ -1716,7 +1716,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                             ...miniBtn,
                             backgroundColor: hasBlue ? SOCIAL_MONO.officialBlue : 'transparent',
                             color: hasBlue ? '#FFFFFF' : SOCIAL_MONO.textMuted,
-                            border: `1px solid ${hasBlue ? SOCIAL_MONO.officialBlue : SOCIAL_MONO.borderStrong}`,
+                            border: 'none',
                           }}
                         >
                           {hasBlue ? 'Blue Tick On' : 'Grant Blue'}
@@ -1730,7 +1730,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                             ...miniBtn,
                             backgroundColor: hasGreen ? SOCIAL_MONO.verifiedGreen : 'transparent',
                             color: hasGreen ? '#0A0A0A' : SOCIAL_MONO.textMuted,
-                            border: `1px solid ${hasGreen ? SOCIAL_MONO.verifiedGreen : SOCIAL_MONO.borderStrong}`,
+                            border: 'none',
                           }}
                         >
                           {hasGreen ? 'Green Tick On' : 'Grant Green'}
@@ -1777,7 +1777,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
             />
           </div>
 
-          <section style={{ backgroundColor: SOCIAL_MONO.surface, border: `1px solid ${SOCIAL_MONO.border}`, borderRadius: 8, overflowX: 'auto' }}>
+          <section style={{ backgroundColor: SOCIAL_MONO.surface, border: 'none', borderRadius: 4, overflowX: 'auto' }}>
             <table style={tableStyle}>
               <thead>
                 <tr>
@@ -1790,7 +1790,7 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
               </thead>
               <tbody>
                 {contentItems.map((item) => (
-                  <tr key={`${item.content_type}-${item.id}`} style={{ borderTop: `1px solid ${SOCIAL_MONO.border}` }}>
+                  <tr key={`${item.content_type}-${item.id}`} style={{ borderTop: 'none' }}>
                     <td style={tdStyle}>
                       <span style={chipStyle('#A3A3A3')}>{item.content_type}</span>
                     </td>
@@ -1833,8 +1833,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
           style={{
             marginTop: 18,
             backgroundColor: SOCIAL_MONO.surface,
-            border: `1px solid ${SOCIAL_MONO.border}`,
-            borderRadius: 8,
+            border: 'none',
+            borderRadius: 4,
             padding: 20,
             maxWidth: 680,
             display: 'flex',
@@ -1914,8 +1914,8 @@ const inputStyle: React.CSSProperties = {
   height: 36,
   padding: '0 10px',
   backgroundColor: SOCIAL_MONO.bg,
-  border: `1px solid ${SOCIAL_MONO.border}`,
-  borderRadius: 6,
+  border: 'none',
+  borderRadius: 4,
   color: SOCIAL_MONO.text,
   fontSize: 13,
   boxSizing: 'border-box',
@@ -1933,8 +1933,8 @@ const labelStyle: React.CSSProperties = {
 const primaryBtnStyle: React.CSSProperties = {
   height: 32,
   padding: '0 14px',
-  borderRadius: 6,
-  border: `1px solid ${SOCIAL_MONO.text}`,
+  borderRadius: 4,
+  border: 'none',
   backgroundColor: SOCIAL_MONO.text,
   color: SOCIAL_MONO.bg,
   fontSize: 12,
@@ -1945,8 +1945,8 @@ const primaryBtnStyle: React.CSSProperties = {
 const secondaryBtnStyle: React.CSSProperties = {
   height: 32,
   padding: '0 12px',
-  borderRadius: 6,
-  border: `1px solid ${SOCIAL_MONO.border}`,
+  borderRadius: 4,
+  border: 'none',
   backgroundColor: SOCIAL_MONO.bg,
   color: SOCIAL_MONO.text,
   fontSize: 12,
@@ -1958,7 +1958,7 @@ const miniBtn: React.CSSProperties = {
   height: 26,
   padding: '0 8px',
   borderRadius: 4,
-  border: `1px solid ${SOCIAL_MONO.border}`,
+  border: 'none',
   backgroundColor: SOCIAL_MONO.bg,
   color: SOCIAL_MONO.textMuted,
   fontSize: 11,
@@ -2007,8 +2007,8 @@ const toggleRowStyle: React.CSSProperties = {
   justifyContent: 'space-between',
   gap: 16,
   padding: '12px 14px',
-  borderRadius: 6,
-  border: `1px solid ${SOCIAL_MONO.border}`,
+  borderRadius: 4,
+  border: 'none',
   backgroundColor: SOCIAL_MONO.bg,
   cursor: 'pointer',
 };
@@ -2018,7 +2018,7 @@ function chipStyle(color: string): React.CSSProperties {
     fontSize: 10,
     padding: '2px 6px',
     borderRadius: 4,
-    border: `1px solid ${color}55`,
+    border: 'none',
     color,
     textTransform: 'uppercase',
     letterSpacing: '0.03em',

@@ -106,8 +106,8 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
         inset: 0,
         zIndex: 90,
         backgroundColor: palette.modalBackdrop,
-        backdropFilter: 'blur(18px)',
-        WebkitBackdropFilter: 'blur(18px)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -124,18 +124,18 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
           width: 'min(640px, 100%)',
           maxHeight: '84vh',
           backgroundColor: palette.surface,
-          border: `1px solid ${palette.borderStrong}`,
-          borderRadius: 12,
+          border: 'none',
+          borderRadius: 4,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          boxShadow: 'none',
         }}
       >
         <div
           style={{
             padding: '16px 16px',
-            borderBottom: `1px solid ${palette.border}`,
+            borderBottom: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -172,7 +172,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
         <div
           style={{
             padding: '12px 16px',
-            borderBottom: `1px solid ${palette.border}`,
+            borderBottom: 'none',
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
@@ -187,8 +187,8 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
               alignItems: 'center',
               gap: 4,
               padding: 4,
-              borderRadius: 8,
-              border: `1px solid ${palette.border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: palette.surface,
             }}
           >
@@ -201,7 +201,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                 height: 28,
                 padding: '0 12px',
                 border: 'none',
-                borderRadius: 6,
+                borderRadius: 4,
                 backgroundColor: slot === 'primary' ? palette.accentSoft : 'transparent',
                 color: slot === 'primary' ? palette.accentText : palette.textSecondary,
                 fontSize: 12,
@@ -220,7 +220,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                 height: 28,
                 padding: '0 12px',
                 border: 'none',
-                borderRadius: 6,
+                borderRadius: 4,
                 backgroundColor: slot === 'secondary' ? palette.accentSoft : 'transparent',
                 color: slot === 'secondary' ? palette.accentText : palette.textSecondary,
                 fontSize: 12,
@@ -241,8 +241,8 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                 style={{
                   height: 28,
                   padding: '0 8px',
-                  borderRadius: 6,
-                  border: `1px solid ${palette.border}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: palette.surface,
                   color: palette.textSecondary,
                   fontSize: 12,
@@ -264,8 +264,8 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                 style={{
                   height: 28,
                   padding: '0 12px',
-                  borderRadius: 6,
-                  border: `1px solid ${palette.accent}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: palette.accentSoft,
                   color: palette.accentText,
                   fontSize: 12,
@@ -279,7 +279,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
           </div>
         </div>
 
-        <div style={{ padding: '12px 16px', borderBottom: `1px solid ${palette.border}` }}>
+        <div style={{ padding: '12px 16px', borderBottom: 'none' }}>
           <input
             type="search"
             data-testid="translation-picker-search"
@@ -291,8 +291,8 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
               width: '100%',
               height: 36,
               padding: '0 12px',
-              borderRadius: 8,
-              border: `1px solid ${palette.border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: palette.surfaceSubtle,
               color: palette.text,
               fontSize: 13,
@@ -353,8 +353,8 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                         data-testid={`translation-404-${group.code}`}
                         style={{
                           padding: 12,
-                          borderRadius: 8,
-                          border: `1px solid ${palette.borderStrong}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: palette.surfaceSubtle,
                           display: 'flex',
                           flexDirection: 'column',
@@ -381,8 +381,8 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                             }}
                             style={{
                               padding: '8px 10px',
-                              borderRadius: 6,
-                              border: `1px solid ${palette.accent}`,
+                              borderRadius: 4,
+                              border: 'none',
                               backgroundColor: palette.accentSoft,
                               color: palette.accentText,
                               fontSize: 12,
@@ -411,8 +411,8 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                             width: '100%',
                             textAlign: 'left',
                             padding: '12px 12px',
-                            borderRadius: 8,
-                            border: `1px solid ${isSelected ? palette.accent : palette.border}`,
+                            borderRadius: 4,
+                            border: 'none',
                             backgroundColor: isSelected ? palette.accentSoft : palette.surfaceSubtle,
                             cursor: 'pointer',
                             display: 'flex',
@@ -444,7 +444,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                                     borderRadius: 4,
                                     backgroundColor: palette.accentSoft,
                                     color: palette.accentText,
-                                    border: `1px solid ${palette.accent}`,
+                                    border: 'none',
                                   }}
                                 >
                                   Primary
@@ -459,7 +459,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                                     borderRadius: 4,
                                     backgroundColor: palette.surface,
                                     color: palette.textSecondary,
-                                    border: `1px solid ${palette.borderStrong}`,
+                                    border: 'none',
                                   }}
                                 >
                                   Compare
@@ -474,7 +474,7 @@ export const TranslationPickerModal: React.FC<TranslationPickerModalProps> = ({
                                     borderRadius: 4,
                                     backgroundColor: palette.surface,
                                     color: palette.accentText,
-                                    border: `1px solid ${palette.border}`,
+                                    border: 'none',
                                   }}
                                 >
                                   Offline ready

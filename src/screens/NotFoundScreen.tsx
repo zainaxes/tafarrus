@@ -90,8 +90,8 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             alignItems: 'center',
             gap: 8,
             backgroundColor: ENCORE.bgElevated,
-            border: `1px solid ${ENCORE.textSubdued}`,
-            borderRadius: 9999,
+            border: 'none',
+            borderRadius: 2,
             padding: '4px 4px 4px 16px',
           }}
         >
@@ -119,7 +119,7 @@ export const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             style={{
               height: 44,
               padding: '0 16px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.accentPrimary,
               color: ENCORE.accentOnPrimary,
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   nativeBtn: {
     marginTop: 8,
     backgroundColor: ENCORE.accentPrimary,
-    borderRadius: 9999,
+    borderRadius: 2,
     paddingHorizontal: 20,
     paddingVertical: 12,
   },

@@ -36,7 +36,7 @@ export const CircularBrandLogo: React.FC<CircularBrandLogoProps> = ({
       style={{
         width: size,
         height: size,
-        borderRadius: '50%',
+        borderRadius: 2,
         overflow: 'hidden',
         flexShrink: 0,
         display: 'inline-flex',

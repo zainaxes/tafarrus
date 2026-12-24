@@ -746,7 +746,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
           padding: 0;
           border: none;
           background: transparent;
-          border-radius: 999px;
+          border-radius: 2px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -798,7 +798,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
             height: 38,
             padding: '0 14px',
             backgroundColor: LAWAIH_TOKENS.bgSurface,
-            borderRadius: 999,
+            borderRadius: 2,
             boxSizing: 'border-box',
           }}
         >
@@ -853,7 +853,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
                   flexShrink: 0,
                   height: 34,
                   padding: '0 14px',
-                  borderRadius: 999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
                   color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textSecondary,
@@ -880,7 +880,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
                 flexShrink: 0,
                 height: 28,
                 padding: '0 12px',
-                borderRadius: 999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: selectedCategory === 'all' ? LAWAIH_TOKENS.bgCharcoal : 'transparent',
                 color: selectedCategory === 'all' ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
@@ -903,7 +903,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
                     flexShrink: 0,
                     height: 28,
                     padding: '0 12px',
-                    borderRadius: 999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: active ? LAWAIH_TOKENS.bgCharcoal : 'transparent',
                     color: active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSubdued,
@@ -931,7 +931,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
             style={{
               height: 36,
               padding: '0 18px',
-              borderRadius: 999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
               color: LAWAIH_TOKENS.accentOnPrimary,
@@ -947,8 +947,8 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
         <div className="sc-grid">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ aspectRatio: '3 / 4', borderRadius: 10, backgroundColor: LAWAIH_TOKENS.bgSurface }} />
-              <div style={{ height: 12, width: '62%', borderRadius: 6, backgroundColor: LAWAIH_TOKENS.bgSurface }} />
+              <div style={{ aspectRatio: '3 / 4', borderRadius: 4, backgroundColor: LAWAIH_TOKENS.bgSurface }} />
+              <div style={{ height: 12, width: '62%', borderRadius: 4, backgroundColor: LAWAIH_TOKENS.bgSurface }} />
             </div>
           ))}
         </div>
@@ -975,7 +975,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
                   aspectRatio: '3 / 4',
                   padding: 0,
                   border: 'none',
-                  borderRadius: 10,
+                  borderRadius: 4,
                   overflow: 'hidden',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   cursor: 'pointer',
@@ -1023,7 +1023,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
                 style={{
                   minHeight: 42,
                   padding: '0 24px',
-                  borderRadius: 999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -1052,7 +1052,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
             inset: 0,
             zIndex: 9998,
             backgroundColor: 'rgba(0, 0, 0, 0.88)',
-            backdropFilter: 'blur(8px)',
+            backdropFilter: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1069,7 +1069,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
               display: 'flex',
               flexDirection: 'column',
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              borderRadius: 16,
+              borderRadius: 4,
               padding: 14,
               boxSizing: 'border-box',
               maxHeight: '94vh',
@@ -1114,7 +1114,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
               style={{
                 position: 'relative',
                 width: '100%',
-                borderRadius: 10,
+                borderRadius: 4,
                 overflow: 'hidden',
                 backgroundColor: '#000000',
                 display: 'flex',
@@ -1150,7 +1150,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
                       transform: 'translateY(-50%)',
                       width: 34,
                       height: 34,
-                      borderRadius: 999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: 'rgba(0,0,0,0.52)',
                       color: '#FFFFFF',
@@ -1175,7 +1175,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
                       transform: 'translateY(-50%)',
                       width: 34,
                       height: 34,
-                      borderRadius: 999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: 'rgba(0,0,0,0.52)',
                       color: '#FFFFFF',
@@ -1208,7 +1208,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
             inset: 0,
             zIndex: 10000,
             backgroundColor: 'rgba(0, 0, 0, 0.56)',
-            backdropFilter: 'blur(6px)',
+            backdropFilter: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1221,9 +1221,9 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
               width: '100%',
               maxWidth: 320,
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              borderRadius: 16,
+              borderRadius: 4,
               padding: 10,
-              boxShadow: LAWAIH_TOKENS.shadowLg,
+              boxShadow: 'none',
               display: 'flex',
               flexDirection: 'column',
               gap: 2,
@@ -1260,7 +1260,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
                   height: 42,
                   padding: '0 12px',
                   border: 'none',
-                  borderRadius: 10,
+                  borderRadius: 4,
                   backgroundColor: 'transparent',
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13.5,
@@ -1288,7 +1288,7 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
                 padding: '0 12px',
                 marginTop: 4,
                 border: 'none',
-                borderRadius: 10,
+                borderRadius: 4,
                 backgroundColor: 'transparent',
                 color: LAWAIH_TOKENS.textSecondary,
                 fontSize: 13,
@@ -1320,12 +1320,12 @@ export const SocialCornerScreen: React.FC<SocialCornerScreenProps> = () => {
             transform: 'translateX(-50%)',
             zIndex: 10001,
             padding: '8px 16px',
-            borderRadius: 999,
+            borderRadius: 2,
             backgroundColor: LAWAIH_TOKENS.accentPrimary,
             color: LAWAIH_TOKENS.accentOnPrimary,
             fontSize: 12.5,
             fontWeight: 500,
-            boxShadow: LAWAIH_TOKENS.shadowMd,
+            boxShadow: 'none',
             pointerEvents: 'none',
             whiteSpace: 'nowrap',
           }}

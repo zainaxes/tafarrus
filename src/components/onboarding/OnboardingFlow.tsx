@@ -78,10 +78,10 @@ const OnboardingScholarAvatar: React.FC<{
         position: 'relative',
         width: '100%',
         height: '100%',
-        borderRadius: 9999,
+        borderRadius: 2,
         overflow: 'hidden',
         backgroundColor: LAWAIH_TOKENS.bgElevated,
-        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+        border: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -839,9 +839,9 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
               right: 16,
               zIndex: Z_LOCAL.CHROME,
               background: 'rgba(0, 0, 0, 0.56)',
-              backdropFilter: 'blur(8px)',
-              border: '1px solid rgba(255, 255, 255, 0.18)',
-              borderRadius: 9999,
+              backdropFilter: 'none',
+              border: 'none',
+              borderRadius: 2,
               color: '#FFFFFF',
               fontSize: 13,
               fontWeight: 600,
@@ -898,7 +898,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                         style={{
                           width: '100%',
                           aspectRatio: '1 / 1',
-                          borderRadius: 12,
+                          borderRadius: 4,
                           overflow: 'hidden',
                           backgroundColor: LAWAIH_TOKENS.bgEditorial,
                           flexShrink: 0,
@@ -969,7 +969,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  filter: 'drop-shadow(0 6px 18px rgba(0,0,0,0.35))',
+                  filter: 'none',
                 }}
               >
                 <LawaihMarkSvg size={44} />
@@ -1009,7 +1009,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
               style={{
                 width: '100%',
                 height: 52,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 color: LAWAIH_TOKENS.accentOnPrimary,
@@ -1066,7 +1066,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                 style={{
                   width: 34,
                   height: 34,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -1117,7 +1117,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                 alignItems: 'center',
                 height: 44,
                 backgroundColor: LAWAIH_TOKENS.bgCharcoal,
-                borderRadius: 9999,
+                borderRadius: 2,
                 padding: '0 16px',
                 gap: 8,
                 marginTop: 16,
@@ -1169,8 +1169,8 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                 style={{
                   width: '100%',
                   height: 40,
-                  borderRadius: 8,
-                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 13,
@@ -1233,12 +1233,12 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                       style={{
                         width: '100%',
                         aspectRatio: '1 / 1',
-                        borderRadius: 9999,
+                        borderRadius: 2,
                       }}
                     />
                     <div
                       className="encore-skeleton"
-                      style={{ width: '70%', height: 12, borderRadius: 6 }}
+                      style={{ width: '70%', height: 12, borderRadius: 4 }}
                     />
                   </div>
                 ))}
@@ -1291,7 +1291,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                             aspectRatio: '1 / 1',
                             flexShrink: 0,
                             flexGrow: 0,
-                            borderRadius: 9999,
+                            borderRadius: 2,
                             padding: 4,
                             border: isSelected
                               ? `2px solid ${LAWAIH_TOKENS.accentPrimary}`
@@ -1311,13 +1311,13 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                                 right: 2,
                                 width: 24,
                                 height: 24,
-                                borderRadius: 9999,
+                                borderRadius: 2,
                                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                                 color: LAWAIH_TOKENS.accentOnPrimary,
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                boxShadow: LAWAIH_TOKENS.shadowSm,
+                                boxShadow: 'none',
                               }}
                             >
                               <Ionicons name="checkmark" size={15} color="currentColor" aria-hidden={true} />
@@ -1376,7 +1376,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                   minWidth: 200,
                   height: 48,
                   padding: '0 28px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
                   color: LAWAIH_TOKENS.accentOnPrimary,
@@ -1384,7 +1384,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                   fontWeight: 600,
                   opacity: canContinue ? 1 : 0.45,
                   cursor: canContinue ? 'pointer' : 'not-allowed',
-                  boxShadow: canContinue ? LAWAIH_TOKENS.shadowMd : 'none',
+                  boxShadow: 'none',
                 }}
               >
                 {canContinue
@@ -1431,7 +1431,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                 style={{
                   width: 34,
                   height: 34,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -1521,7 +1521,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                       style={{
                         height: 36,
                         padding: '0 16px',
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         border: active
                           ? `1.5px solid ${LAWAIH_TOKENS.accentPrimary}`
                           : `1.5px solid ${LAWAIH_TOKENS.borderSubtle}`,
@@ -1592,7 +1592,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                     style={{
                       position: 'relative',
                       height: 92,
-                      borderRadius: 8,
+                      borderRadius: 4,
                       padding: 16,
                       backgroundColor: bgColor,
                       border: isSelected
@@ -1654,12 +1654,12 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                           right: 10,
                           width: 24,
                           height: 24,
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           backgroundColor: LAWAIH_TOKENS.accentPrimary,
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          boxShadow: LAWAIH_TOKENS.shadowSm,
+                          boxShadow: 'none',
                         }}
                       >
                         <Ionicons name="checkmark" size={15} color={LAWAIH_TOKENS.accentOnPrimary} aria-hidden={true} />
@@ -1691,7 +1691,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
               style={{
                 width: '100%',
                 height: 52,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 color: LAWAIH_TOKENS.accentOnPrimary,
@@ -1767,7 +1767,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
             style={{
               width: 34,
               height: 34,
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: 'rgba(0, 0, 0, 0.45)',
               color: '#FFFFFF',
@@ -1822,11 +1822,11 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                       position: 'absolute',
                       width: 132,
                       height: 176,
-                      borderRadius: 12,
+                      borderRadius: 4,
                       overflow: 'hidden',
                       backgroundColor: CARD_PALETTE[cIdx % CARD_PALETTE.length],
-                      border: '1px solid rgba(255, 255, 255, 0.16)',
-                      boxShadow: LAWAIH_TOKENS.shadowLg,
+                      border: 'none',
+                      boxShadow: 'none',
                       zIndex: card.zIndex,
                       animationDelay: card.delay,
                       '--fan-x': card.x,
@@ -1911,12 +1911,12 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
                 key={`pill-${c.id}`}
                 style={{
                   backgroundColor: 'rgba(255,255,255,0.1)',
-                  border: '1px solid rgba(255,255,255,0.16)',
+                  border: 'none',
                   color: '#FFFFFF',
                   fontSize: 12,
                   fontWeight: 600,
                   padding: '4px 12px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   maxWidth: 160,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -1976,7 +1976,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
             style={{
               width: '100%',
               height: 52,
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: '#FFFFFF',
               color: '#111111',
@@ -2004,7 +2004,7 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
         inset: 0,
         zIndex: Z_INDEX.MODAL_CONTENT,
         backgroundColor: isDesktop ? LAWAIH_TOKENS.bgOverlay : ENCORE.bgBase,
-        backdropFilter: isDesktop ? 'blur(10px)' : undefined,
+        backdropFilter: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2020,8 +2020,8 @@ export const OnboardingFlow: React.FC<Props> = ({ onNavigate }) => {
           borderRadius: isDesktop ? 16 : 0,
           overflow: 'hidden',
           backgroundColor: LAWAIH_TOKENS.bgBase,
-          boxShadow: isDesktop ? LAWAIH_TOKENS.shadowLg : 'none',
-          border: isDesktop ? `1px solid ${ENCORE.borderSubtle}` : 'none',
+          boxShadow: 'none',
+          border: 'none',
         }}
       >
         {exitingStep ? renderStepContent(exitingStep, true) : null}
@@ -2046,10 +2046,10 @@ const nativeStyles = StyleSheet.create({
     right: 16,
     zIndex: Z_LOCAL.CHROME,
     backgroundColor: 'rgba(0,0,0,0.56)',
-    borderRadius: 9999,
+    borderRadius: 2,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: 'rgba(255,255,255,0.18)',
   },
   skipText: {
@@ -2078,7 +2078,7 @@ const nativeStyles = StyleSheet.create({
   collageTile: {
     width: '31%',
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: 4,
     backgroundColor: LAWAIH_TOKENS.bgEditorial,
   },
   screen1Footer: {
@@ -2108,7 +2108,7 @@ const nativeStyles = StyleSheet.create({
   greenCta: {
     width: '100%',
     height: 52,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2117,7 +2117,7 @@ const nativeStyles = StyleSheet.create({
     minWidth: 200,
     height: 48,
     paddingHorizontal: 28,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2142,7 +2142,7 @@ const nativeStyles = StyleSheet.create({
   backBtn: {
     width: 34,
     height: 34,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2163,7 +2163,7 @@ const nativeStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: 44,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
     paddingHorizontal: 16,
     gap: 8,
@@ -2185,7 +2185,7 @@ const nativeStyles = StyleSheet.create({
     gap: 8,
   },
   avatarRing: {
-    borderWidth: 2,
+    borderWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -2196,7 +2196,7 @@ const nativeStyles = StyleSheet.create({
     right: 2,
     width: 24,
     height: 24,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2227,9 +2227,9 @@ const nativeStyles = StyleSheet.create({
   langCard: {
     width: '48%',
     height: 92,
-    borderRadius: 8,
+    borderRadius: 4,
     padding: 16,
-    borderWidth: 2,
+    borderWidth: 0,
     position: 'relative',
   },
   langLabel: {
@@ -2244,7 +2244,7 @@ const nativeStyles = StyleSheet.create({
     right: 10,
     width: 24,
     height: 24,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -2268,9 +2268,9 @@ const nativeStyles = StyleSheet.create({
   fanCard: {
     width: 118,
     height: 158,
-    borderRadius: 12,
+    borderRadius: 4,
     overflow: 'hidden',
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: 'rgba(255,255,255,0.2)',
     backgroundColor: LAWAIH_TOKENS.bgEditorial,
   },

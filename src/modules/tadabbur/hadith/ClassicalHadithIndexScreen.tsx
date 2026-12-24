@@ -394,7 +394,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                     alignItems: 'center',
                     gap: 10,
                     padding: '10px 16px',
-                    borderRadius: 12,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: selected
                       ? 'var(--paper-accent)'
@@ -489,7 +489,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                     display: 'inline-block',
                     width: 84,
                     height: 14,
-                    borderRadius: 6,
+                    borderRadius: 4,
                     backgroundColor: 'var(--paper-surface)',
                   }}
                 />
@@ -530,7 +530,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                   style={{
                     height: 32,
                     paddingInline: 14,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor:
                       searchScope === 'active_book'
@@ -556,7 +556,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                   style={{
                     height: 32,
                     paddingInline: 14,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor:
                       searchScope === 'all_books'
@@ -659,7 +659,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                       onClick={() => onOpenHadith(entry.book_slug, entry.hadith_number)}
                       style={{
                         padding: '14px 16px',
-                        borderRadius: 12,
+                        borderRadius: 4,
                         border: 'none',
                         backgroundColor: 'var(--paper-surface)',
                         color: 'var(--paper-ink)',
@@ -754,7 +754,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                     onClick={() => onOpenChapter(chapter.book_slug, chapter.id)}
                     style={{
                       padding: '14px 16px',
-                      borderRadius: 12,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: 'var(--paper-surface)',
                       color: 'var(--paper-ink)',
@@ -782,7 +782,7 @@ export const ClassicalHadithIndexScreen: React.FC<ClassicalHadithIndexScreenProp
                         style={{
                           width: 32,
                           height: 32,
-                          borderRadius: 10,
+                          borderRadius: 4,
                           border: 'none',
                           backgroundColor: 'var(--paper-surface-elevated)',
                           color: 'var(--paper-ink)',

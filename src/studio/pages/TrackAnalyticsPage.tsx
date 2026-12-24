@@ -135,8 +135,8 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
         role="alert"
         style={{
           backgroundColor: palette.surface1,
-          border: `1px solid ${palette.borderStrong}`,
-          borderRadius: 8,
+          border: 'none',
+          borderRadius: 4,
           padding: 28,
           display: 'flex',
           flexDirection: 'column',
@@ -155,8 +155,8 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
             alignSelf: 'flex-start',
             height: 34,
             padding: '0 14px',
-            borderRadius: 6,
-            border: `1px solid ${palette.borderStrong}`,
+            borderRadius: 4,
+            border: 'none',
             backgroundColor: palette.surface2,
             color: palette.textPrimary,
             fontSize: 12,
@@ -180,7 +180,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
       <div
         style={{
           paddingBottom: 18,
-          borderBottom: `1px solid ${palette.border}`,
+          borderBottom: 'none',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
@@ -198,7 +198,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
               height: 34,
               padding: '0 10px',
               marginLeft: -10,
-              borderRadius: 8,
+              borderRadius: 4,
               border: 'none',
               backgroundColor: 'transparent',
               color: palette.textSecondary,
@@ -219,7 +219,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
               src={track.cover_url}
               alt=""
               referrerPolicy="no-referrer"
-              style={{ width: 44, height: 44, borderRadius: 6, objectFit: 'cover', flexShrink: 0 }}
+              style={{ width: 44, height: 44, borderRadius: 4, objectFit: 'cover', flexShrink: 0 }}
             />
           ) : null}
           <div style={{ minWidth: 0 }}>
@@ -253,8 +253,8 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
           style={{
             height: 34,
             padding: '0 10px',
-            borderRadius: 8,
-            border: `1px solid ${palette.border}`,
+            borderRadius: 4,
+            border: 'none',
             backgroundColor: palette.surface1,
             color: palette.textPrimary,
             fontSize: 12.5,
@@ -277,7 +277,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
         style={{
           display: 'flex',
           gap: 18,
-          borderBottom: `1px solid ${palette.border}`,
+          borderBottom: 'none',
         }}
       >
         {(
@@ -300,7 +300,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                 height: 38,
                 padding: '0 2px',
                 border: 'none',
-                borderBottom: active ? `2px solid ${palette.accent}` : '2px solid transparent',
+                borderBottom: 'none',
                 marginBottom: -1,
                 backgroundColor: 'transparent',
                 color: active ? palette.textPrimary : palette.textSecondary,
@@ -320,7 +320,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
         <div
           role="alert"
           style={{
-            borderBottom: `1px solid ${palette.borderStrong}`,
+            borderBottom: 'none',
             padding: '10px 0 14px',
             color: palette.negative,
             fontSize: 13,
@@ -339,7 +339,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
       {tab === 'overview' ? (
         <div className="studio-overview-grid">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20, minWidth: 0 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12, borderBottom: `1px solid ${palette.border}` }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12, borderBottom: 'none' }}>
               {(
                 [
                   {
@@ -373,7 +373,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                   style={{
                     padding: '4px 12px 14px 0',
                     border: 'none',
-                    borderBottom: overviewMetric === m.key ? `2px solid ${palette.accent}` : '2px solid transparent',
+                    borderBottom: 'none',
                     marginBottom: -1,
                     backgroundColor: 'transparent',
                     textAlign: 'left',
@@ -397,7 +397,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 16, borderTop: `1px solid ${palette.border}`, paddingTop: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 16, borderTop: 'none', paddingTop: 16 }}>
               {[
                 { label: 'Avg. % viewed', val: `${(kpis?.avg_percent_viewed ?? 0).toFixed(1)}%` },
                 { label: 'Completion rate', val: `${(kpis?.completion_rate_pct ?? 0).toFixed(1)}%` },
@@ -452,14 +452,14 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
             </div>
           </section>
 
-          <section style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+          <section style={{ paddingTop: 24, borderTop: 'none' }}>
             <h3 style={{ margin: '0 0 10px', fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
               Traffic sources
             </h3>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
                 <thead>
-                  <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted, fontSize: 12 }}>
+                  <tr style={{ borderBottom: 'none', color: palette.textMuted, fontSize: 12 }}>
                     <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Source</th>
                     <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Views</th>
                     <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Share</th>
@@ -476,7 +476,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                     </tr>
                   ) : (
                     data!.traffic_sources.map((src) => (
-                      <tr key={src.source} style={{ borderBottom: `1px solid ${palette.border}` }}>
+                      <tr key={src.source} style={{ borderBottom: 'none' }}>
                         <td style={{ padding: '11px 12px 11px 0', color: palette.textPrimary }}>
                           <div>{SOURCE_LABELS[src.source] || src.source}</div>
                           <div style={{ height: 3, width: '100%', maxWidth: 180, backgroundColor: palette.surface2, marginTop: 5, borderRadius: 2 }}>
@@ -495,7 +495,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
             </div>
           </section>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 32, paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 32, paddingTop: 24, borderTop: 'none' }}>
             <section>
               <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>Search terms (&lt;5 as Other)</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
@@ -503,7 +503,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                   <span style={{ color: palette.textMuted }}>No search queries yet</span>
                 ) : (
                   data!.search_terms!.map((s) => (
-                    <div key={s.query} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                    <div key={s.query} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                       <span dir="auto" style={{ color: palette.textPrimary }}>{s.query}</span>
                       <span style={{ color: palette.textSecondary }}>{formatStudioInt(s.views)}</span>
                     </div>
@@ -516,13 +516,13 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
               <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>External &amp; playlists</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
                 {(data?.external_sources ?? []).map((e) => (
-                  <div key={`ext-${e.source_name}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                  <div key={`ext-${e.source_name}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                     <span style={{ color: palette.textPrimary }}>{e.source_name}</span>
                     <span style={{ color: palette.textSecondary }}>{formatStudioInt(e.views)}</span>
                   </div>
                 ))}
                 {(data?.playlist_sources ?? []).map((p) => (
-                  <div key={`pl-${p.playlist_id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                  <div key={`pl-${p.playlist_id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                     <span dir="auto" style={{ color: palette.textPrimary }}>{p.playlist_name}</span>
                     <span style={{ color: palette.textSecondary }}>{formatStudioInt(p.views)}</span>
                   </div>
@@ -538,7 +538,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                 <h3 style={{ margin: '0 0 12px', fontSize: 14, fontWeight: 600, color: palette.textPrimary }}>Thumbnail A/B test</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
                   {data!.thumbnail_experiments!.map((th) => (
-                    <div key={th.variant_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: `1px solid ${palette.border}` }}>
+                    <div key={th.variant_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, paddingBottom: 8, borderBottom: 'none' }}>
                       <span style={{ color: palette.textPrimary, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                         {th.label}
                         {th.is_winner ? <SolarIcon name="check-circle" weight="BoldDuotone" size={14} color={palette.accent} /> : null}
@@ -586,7 +586,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
           </div>
 
           {/* 0-99 Retention Curve + Relative Benchmark + Segmented Overlay + Key Moments + Synced Scrubber */}
-          <section style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+          <section style={{ paddingTop: 24, borderTop: 'none' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, gap: 12, flexWrap: 'wrap' }}>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
                 Key moments for audience retention
@@ -608,8 +608,8 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                     style={{
                       height: 32,
                       padding: '0 14px',
-                      borderRadius: 9999,
-                      border: `1px solid ${palette.borderStrong}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: 'transparent',
                       color: palette.textPrimary,
                       fontSize: 12.5,
@@ -651,7 +651,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
           </section>
 
           {/* Shares by Channel */}
-          <section style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+          <section style={{ paddingTop: 24, borderTop: 'none' }}>
             <h3 style={{ margin: '0 0 10px', fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
               Shares by channel
             </h3>
@@ -663,7 +663,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                   </tr>
                 ) : (
                   data!.shares_by_channel.map((row) => (
-                    <tr key={row.channel} style={{ borderBottom: `1px solid ${palette.border}` }}>
+                    <tr key={row.channel} style={{ borderBottom: 'none' }}>
                       <td style={{ padding: '10px 12px 10px 0', color: palette.textPrimary }}>{CHANNEL_LABELS[row.channel] || row.channel}</td>
                       <td style={{ padding: '10px 12px', textAlign: 'right', color: palette.textPrimary }}>{formatStudioInt(row.count)}</td>
                       <td style={{ padding: '10px 0 10px 12px', textAlign: 'right', color: palette.textSecondary }}>{row.share_pct.toFixed(1)}%</td>
@@ -685,7 +685,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
             </h3>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
               <thead>
-                <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted, fontSize: 12 }}>
+                <tr style={{ borderBottom: 'none', color: palette.textMuted, fontSize: 12 }}>
                   <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Region</th>
                   <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Views</th>
                   <th style={{ textAlign: 'right', padding: '10px 0 10px 12px', fontWeight: 500 }}>Share</th>
@@ -697,7 +697,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                 ) : (
                   data!.countries.map((c) => (
                     <React.Fragment key={c.country_code}>
-                      <tr style={{ borderBottom: `1px solid ${palette.border}` }}>
+                      <tr style={{ borderBottom: 'none' }}>
                         <td style={{ padding: '10px 12px 10px 0', color: palette.textPrimary, fontWeight: 500 }}>
                           {c.country_code} · {c.country_name}
                         </td>
@@ -705,7 +705,7 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
                         <td style={{ textAlign: 'right', padding: '10px 0 10px 12px', color: palette.textSecondary }}>{c.share_pct.toFixed(1)}%</td>
                       </tr>
                       {c.cities.slice(0, 3).map((city) => (
-                        <tr key={`${c.country_code}-${city.city}`} style={{ borderBottom: `1px solid ${palette.border}` }}>
+                        <tr key={`${c.country_code}-${city.city}`} style={{ borderBottom: 'none' }}>
                           <td style={{ padding: '6px 12px 6px 20px', color: palette.textSecondary, fontSize: 12 }}>{city.city}</td>
                           <td style={{ textAlign: 'right', padding: '6px 12px', color: palette.textSecondary, fontSize: 12 }}>{formatStudioInt(city.views)}</td>
                           <td style={{ textAlign: 'right', padding: '6px 0 6px 12px', color: palette.textMuted, fontSize: 12 }}>{formatStudioHours(city.watch_seconds)} hrs</td>
@@ -743,19 +743,19 @@ export const TrackAnalyticsPage: React.FC<TrackAnalyticsPageProps> = ({
               })()}
             </section>
 
-            <section style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+            <section style={{ paddingTop: 24, borderTop: 'none' }}>
               <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary, marginBottom: 12 }}>
                 Surfaces &amp; languages
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
                 {(data?.surfaces ?? []).map((s) => (
-                  <div key={s.app_surface} style={{ display: 'flex', justifyContent: 'space-between', color: palette.textSecondary, paddingBottom: 6, borderBottom: `1px solid ${palette.border}` }}>
+                  <div key={s.app_surface} style={{ display: 'flex', justifyContent: 'space-between', color: palette.textSecondary, paddingBottom: 6, borderBottom: 'none' }}>
                     <span>{s.app_surface}</span>
                     <span>{formatStudioInt(s.views)} ({s.share_pct.toFixed(1)}%)</span>
                   </div>
                 ))}
                 {(data?.content_languages ?? []).map((l) => (
-                  <div key={l.language} style={{ display: 'flex', justifyContent: 'space-between', color: palette.textSecondary, paddingBottom: 6, borderBottom: `1px solid ${palette.border}` }}>
+                  <div key={l.language} style={{ display: 'flex', justifyContent: 'space-between', color: palette.textSecondary, paddingBottom: 6, borderBottom: 'none' }}>
                     <span>Lang: {l.language.toUpperCase()}</span>
                     <span>{formatStudioInt(l.views)} ({l.share_pct.toFixed(1)}%)</span>
                   </div>

@@ -149,9 +149,9 @@ export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: ENCORE.bgSurface,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: ENCORE.borderSubtle,
-    borderRadius: 12,
+    borderRadius: 4,
     padding: 16,
     marginTop: 24,
   },
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     backgroundColor: ENCORE.accentPrimary,
     paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 9999,
+    borderRadius: 2,
   },
   langText: {
     color: ENCORE.accentOnPrimary,
@@ -188,12 +188,12 @@ const styles = StyleSheet.create({
   ayahRow: {
     paddingVertical: 12,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: 4,
     marginBottom: 8,
   },
   ayahRowActive: {
     backgroundColor: ENCORE.bgSurfaceHover,
-    borderLeftWidth: 3,
+    borderLeftWidth: 0,
     borderLeftColor: ENCORE.accentPrimary,
   },
   ayahTop: {

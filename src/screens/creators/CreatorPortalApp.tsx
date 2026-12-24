@@ -556,8 +556,8 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                 width: '100%',
                 maxWidth: 520,
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 12,
-                border: `1px solid ${ENCORE.stateDanger}`,
+                borderRadius: 4,
+                border: 'none',
                 padding: 28,
               }}
             >
@@ -572,7 +572,7 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                 <div
                   style={{
                     backgroundColor: ENCORE.stateDangerSurface,
-                    borderRadius: 8,
+                    borderRadius: 4,
                     padding: '12px 16px',
                     marginBottom: 16,
                     fontSize: 13,
@@ -590,7 +590,7 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                       key={al.id}
                       style={{
                         backgroundColor: LAWAIH_TOKENS.bgBase,
-                        borderRadius: 8,
+                        borderRadius: 4,
                         padding: '12px 12px',
                         fontSize: 12,
                         color: ENCORE.textSecondary,
@@ -612,7 +612,7 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                   style={{
                     backgroundColor: ENCORE.stateSuccessSurface,
                     color: ENCORE.stateSuccess,
-                    borderRadius: 8,
+                    borderRadius: 4,
                     padding: '12px 16px',
                     fontSize: 14,
                     fontWeight: 600,
@@ -641,8 +641,8 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                     style={{
                       height: 38,
                       padding: '0 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
@@ -656,8 +656,8 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                     rows={3}
                     style={{
                       padding: '12px 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
@@ -672,7 +672,7 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                     disabled={appealSending}
                     style={{
                       height: 40,
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: ENCORE.accentPrimary,
                       color: ENCORE.accentOnPrimary,
@@ -696,8 +696,8 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
                 style={{
                   height: 38,
                   padding: '0 20px',
-                  borderRadius: 9999,
-                  border: `1px solid ${ENCORE.borderStrong}`,
+                  borderRadius: 2,
+                  border: 'none',
                   background: 'transparent',
                   color: ENCORE.textSecondary,
                   fontSize: 13,

@@ -100,8 +100,8 @@ const styles = StyleSheet.create({
     gap: 6,
     minHeight: 40,
     minWidth: 40,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 4,
+    borderWidth: 0,
   },
   buttonSm: {
     paddingHorizontal: 10,
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   buttonActive: {
     backgroundColor: '#262626',
     borderColor: '#FFFFFF',
-    borderWidth: 2,
+    borderWidth: 0,
   },
   buttonPressed: {
     backgroundColor: '#333333',

@@ -256,7 +256,7 @@ export function useQuranRecitation(
         key &&
         timing.reciter === cur.reciterId &&
         timing.track.verse_key === key &&
-        audio.getAttribute('src') === timing.track.audio_url
+        loadedTrackKeyRef.current === cur.reciterId + ':' + key
           ? timing.track.segments.find(
               (segment) => segment.start_ms <= currentMs && currentMs < segment.end_ms
             )
@@ -534,7 +534,7 @@ export function useQuranRecitation(
       if (!active || !track) return;
       timingRef.current = { reciter: state.reciterId, track };
       const audio = audioRef.current;
-      if (audio && Number.isFinite(audio.currentTime) && audio.getAttribute('src') === track.audio_url) {
+      if (audio && Number.isFinite(audio.currentTime) && loadedTrackKeyRef.current === state.reciterId + ':' + key) {
         const currentMs = Math.round(audio.currentTime * 1000);
         const seg = track.segments.find(
           (segment) => segment.start_ms <= currentMs && currentMs < segment.end_ms

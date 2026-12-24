@@ -137,7 +137,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
           height: isMobile ? '85vh' : '80vh',
           maxHeight: isMobile ? '85vh' : '80vh',
           backgroundColor: sheetBg,
-          border: `1px solid ${border}`,
+          border: 'none',
           borderRadius: isMobile ? `${RADIUS.xl}px ${RADIUS.xl}px 0 0` : RADIUS.lg,
           display: 'flex',
           flexDirection: 'column',
@@ -150,7 +150,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
         <div
           style={{
             padding: '16px 20px',
-            borderBottom: `1px solid ${border}`,
+            borderBottom: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -204,7 +204,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                   height: 34,
                   padding: '0 12px',
                   borderRadius: RADIUS.sm,
-                  border: `1px solid ${border}`,
+                  border: 'none',
                   backgroundColor: 'transparent',
                   color: textSecondary,
                   fontSize: 13,
@@ -226,7 +226,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                 width: 36,
                 height: 36,
                 borderRadius: RADIUS.md,
-                border: `1px solid ${border}`,
+                border: 'none',
                 backgroundColor: cardBg,
                 color: textPrimary,
                 fontSize: 18,
@@ -246,7 +246,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
         <div
           style={{
             padding: '12px 20px',
-            borderBottom: `1px solid ${border}`,
+            borderBottom: 'none',
             flexShrink: 0,
           }}
         >
@@ -259,7 +259,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
               padding: '0 12px',
               borderRadius: RADIUS.md,
               backgroundColor: cardBg,
-              border: `1px solid ${border}`,
+              border: 'none',
             }}
           >
             <svg
@@ -360,7 +360,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                     data-expanded={isExpanded ? 'true' : 'false'}
                     style={{
                       backgroundColor: cardBg,
-                      border: `1px solid ${isActiveParent ? accent : border}`,
+                      border: 'none',
                       borderRadius: RADIUS.lg,
                       overflow: 'hidden',
                       gridColumn: isExpanded && !isMobile ? '1 / -1' : undefined,
@@ -458,7 +458,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                         data-testid={`masail-cat-panel-${cat.slug}`}
                         style={{
                           padding: '12px 16px 16px',
-                          borderTop: `1px solid ${border}`,
+                          borderTop: 'none',
                           backgroundColor: subSurface,
                           display: 'flex',
                           flexWrap: 'wrap',
@@ -476,9 +476,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                             minHeight: 36,
                             padding: '8px 12px',
                             borderRadius: RADIUS.md,
-                            border: `1px solid ${
-                              isActiveParent && !selectedSubcategorySlug ? accent : border
-                            }`,
+                            border: 'none',
                             backgroundColor:
                               isActiveParent && !selectedSubcategorySlug
                                 ? accent
@@ -510,7 +508,7 @@ export const MasailFilterDrawer: React.FC<MasailFilterDrawerProps> = ({
                                 minHeight: 36,
                                 padding: '8px 12px',
                                 borderRadius: RADIUS.md,
-                                border: `1px solid ${isSelectedSub ? accent : border}`,
+                                border: 'none',
                                 backgroundColor: isSelectedSub ? accent : cardBg,
                                 color: isSelectedSub ? palette.accentOnPrimary : textSecondary,
                                 fontSize: 13,

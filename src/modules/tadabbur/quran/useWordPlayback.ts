@@ -9,7 +9,7 @@ export function useWordPlayback(surah: number) {
   const [player] = useState(() => new ScopedWordAudioPlayer());
   const [notice, setNotice] = useState('');
   const [spokenId, setSpokenId] = useState('');
-  const reciter = useRef('');
+  const reciter = useRef('Alafasy_128kbps');
   useEffect(() => () => player.dispose(), [player, surah]);
   const play = useCallback(async (ayah: AyahRecord, word: WordToken) => {
     player.stop();
@@ -17,7 +17,7 @@ export function useWordPlayback(surah: number) {
     setSpokenId('');
     const cancel = () => { player.stop(); setSpokenId(''); };
     const ownsFocus = claimAudioFocus(player, cancel);
-    const track = await loadAyahWordTimings(reciter.current, ayah.surah, ayah.ayah);
+    const track = await loadAyahWordTimings(reciter.current || 'Alafasy_128kbps', ayah.surah, ayah.ayah);
     if (!ownsFocus()) return;
     const window = track && exactWordWindow(track, ayah, word);
     if (!track || !window) {

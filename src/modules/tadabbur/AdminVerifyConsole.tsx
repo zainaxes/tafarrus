@@ -149,7 +149,7 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
       style={{ flex: 1, backgroundColor: LAWAIH_TOKENS.bgCanvas }}
       contentContainerStyle={{ padding: 20, maxWidth: 1080, width: '100%', alignSelf: 'center', gap: 20 }}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: LAWAIH_TOKENS.borderSubtle, paddingBottom: 16 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 0, borderBottomColor: LAWAIH_TOKENS.borderSubtle, paddingBottom: 16 }}>
         <View>
           <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 20, fontWeight: '600' }}>
             Tadabbur verification console
@@ -163,7 +163,7 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Close verification console"
             onPress={onClose}
-            style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 16, justifyContent: 'center', borderWidth: 1, borderColor: LAWAIH_TOKENS.borderStrong, borderRadius: 6 }}
+            style={{ minHeight: 44, minWidth: 44, paddingHorizontal: 16, justifyContent: 'center', borderWidth: 0, borderColor: LAWAIH_TOKENS.borderStrong, borderRadius: 4 }}
           >
             <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14 }}>Close</Text>
           </Pressable>
@@ -173,7 +173,7 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
       {feedback ? (
         <View
           accessibilityRole="alert"
-          style={{ padding: 12, borderRadius: 6, backgroundColor: LAWAIH_TOKENS.bgCharcoal, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderStrong }}
+          style={{ padding: 12, borderRadius: 4, backgroundColor: LAWAIH_TOKENS.bgCharcoal, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderStrong }}
         >
           <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14 }}>{feedback}</Text>
         </View>
@@ -195,9 +195,9 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
                   minHeight: 44,
                   paddingHorizontal: 12,
                   paddingVertical: 8,
-                  borderRadius: 6,
+                  borderRadius: 4,
                   backgroundColor: active ? LAWAIH_TOKENS.bgCharcoal : LAWAIH_TOKENS.bgElevated,
-                  borderWidth: 1,
+                  borderWidth: 0,
                   borderColor: active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderSubtle,
                 }}
               >
@@ -215,7 +215,7 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
 
       {/* Side-by-side reference vs candidate + visible diff */}
       {selected ? (
-        <View style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 8, padding: 16, gap: 16 }}>
+        <View style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 4, padding: 16, gap: 16 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
             <View>
               <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: '600' }}>
@@ -232,18 +232,18 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
           </View>
 
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-            <View style={{ flex: 1, minWidth: 260, backgroundColor: LAWAIH_TOKENS.bgCanvas, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 6, padding: 12 }}>
+            <View style={{ flex: 1, minWidth: 260, backgroundColor: LAWAIH_TOKENS.bgCanvas, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 4, padding: 12 }}>
               <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, marginBottom: 8 }}>Approved reference</Text>
               <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, lineHeight: 24 }}>{selected.reference_text}</Text>
             </View>
-            <View style={{ flex: 1, minWidth: 260, backgroundColor: LAWAIH_TOKENS.bgCanvas, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 6, padding: 12 }}>
+            <View style={{ flex: 1, minWidth: 260, backgroundColor: LAWAIH_TOKENS.bgCanvas, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 4, padding: 12 }}>
               <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, marginBottom: 8 }}>Candidate revision</Text>
               <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, lineHeight: 24 }}>{selected.candidate_text}</Text>
             </View>
           </View>
 
           {selected.diff_lines.length > 0 ? (
-            <View style={{ backgroundColor: LAWAIH_TOKENS.bgSurface, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 6, padding: 12, gap: 8 }}>
+            <View style={{ backgroundColor: LAWAIH_TOKENS.bgSurface, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 4, padding: 12, gap: 8 }}>
               <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, fontWeight: '600' }}>
                 Differences ({selected.diff_lines.length} {selected.diff_lines.length === 1 ? 'line' : 'lines'})
               </Text>
@@ -269,9 +269,9 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
                     minHeight: 44,
                     justifyContent: 'center',
                     paddingHorizontal: 12,
-                    borderRadius: 6,
+                    borderRadius: 4,
                     backgroundColor: reasonCode === code ? LAWAIH_TOKENS.bgCharcoal : LAWAIH_TOKENS.bgCanvas,
-                    borderWidth: 1,
+                    borderWidth: 0,
                     borderColor: reasonCode === code ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderSubtle,
                   }}
                 >
@@ -289,9 +289,9 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
               style={{
                 minHeight: 44,
                 paddingHorizontal: 12,
-                borderRadius: 6,
+                borderRadius: 4,
                 backgroundColor: LAWAIH_TOKENS.bgCanvas,
-                borderWidth: 1,
+                borderWidth: 0,
                 borderColor: LAWAIH_TOKENS.borderStrong,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 14,
@@ -307,9 +307,9 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
                   minHeight: 44,
                   paddingHorizontal: 16,
                   justifyContent: 'center',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   backgroundColor: !canReview || isSelfSubmitted ? LAWAIH_TOKENS.bgSurface : LAWAIH_TOKENS.accentPrimary,
-                  borderWidth: 1,
+                  borderWidth: 0,
                   borderColor: !canReview || isSelfSubmitted ? LAWAIH_TOKENS.borderStrong : LAWAIH_TOKENS.accentPrimary,
                   opacity: busy || !canReview || isSelfSubmitted ? 0.45 : 1,
                 }}
@@ -327,9 +327,9 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
                   minHeight: 44,
                   paddingHorizontal: 16,
                   justifyContent: 'center',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
-                  borderWidth: 1,
+                  borderWidth: 0,
                   borderColor: LAWAIH_TOKENS.stateDanger,
                   opacity: busy || !canReview ? 0.45 : 1,
                 }}
@@ -345,9 +345,9 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
                   minHeight: 44,
                   paddingHorizontal: 16,
                   justifyContent: 'center',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   backgroundColor: canPublish ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
-                  borderWidth: 1,
+                  borderWidth: 0,
                   borderColor: canPublish ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderStrong,
                   opacity: busy || !canPublish ? 0.45 : 1,
                 }}
@@ -363,9 +363,9 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
                   minHeight: 44,
                   paddingHorizontal: 16,
                   justifyContent: 'center',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
-                  borderWidth: 1,
+                  borderWidth: 0,
                   borderColor: LAWAIH_TOKENS.stateDanger,
                   opacity: busy || !canPublish ? 0.45 : 1,
                 }}
@@ -378,7 +378,7 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
       ) : null}
 
       {/* Seven-row Surah 1 checklist */}
-      <View style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 8, padding: 16, gap: 12 }}>
+      <View style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 4, padding: 16, gap: 12 }}>
         <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: '600' }}>
           Surah 1 checklist (1:1–1:7)
         </Text>
@@ -388,7 +388,7 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
         {checklistRows.map((row) => (
           <View
             key={row.anchor}
-            style={{ borderTopWidth: 1, borderTopColor: LAWAIH_TOKENS.borderSubtle, paddingTop: 8, gap: 4 }}
+            style={{ borderTopWidth: 0, borderTopColor: LAWAIH_TOKENS.borderSubtle, paddingTop: 8, gap: 4 }}
           >
             <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13, fontWeight: '600' }}>
               {row.anchor} {row.counted_bismillah ? '(counted Bismillah, appears once)' : ''}
@@ -404,12 +404,12 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
 
       {/* SEO & Hadith Family Review Queue */}
       {(seoEdges.length > 0 || seoTopics.length > 0) && (
-        <View style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 8, padding: 16, gap: 12 }}>
+        <View style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderSubtle, borderRadius: 4, padding: 16, gap: 12 }}>
           <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: '600' }}>
             SEO and Hadith review queue
           </Text>
           {seoEdges.map((edge) => (
-            <View key={`${edge.hadith_a_id}-${edge.hadith_b_id}`} style={{ borderTopWidth: 1, borderTopColor: LAWAIH_TOKENS.borderSubtle, paddingTop: 12, gap: 8 }}>
+            <View key={`${edge.hadith_a_id}-${edge.hadith_b_id}`} style={{ borderTopWidth: 0, borderTopColor: LAWAIH_TOKENS.borderSubtle, paddingTop: 12, gap: 8 }}>
               <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13, fontWeight: '600' }}>
                 {edge.hadith_a_id} ↔ {edge.hadith_b_id} (Jaccard: {edge.jaccard_score})
               </Text>
@@ -420,14 +420,14 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => void onReviewHadithEdge({ hadith_a_id: edge.hadith_a_id, hadith_b_id: edge.hadith_b_id, decision: 'approved' })}
-                    style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, backgroundColor: LAWAIH_TOKENS.accentPrimary }}
+                    style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, backgroundColor: LAWAIH_TOKENS.accentPrimary }}
                   >
                     <Text style={{ color: LAWAIH_TOKENS.accentOnPrimary, fontSize: 13, fontWeight: '600' }}>Approve merge</Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => void onReviewHadithEdge({ hadith_a_id: edge.hadith_a_id, hadith_b_id: edge.hadith_b_id, decision: 'rejected_split' })}
-                    style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 1, borderColor: LAWAIH_TOKENS.stateDanger }}
+                    style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 0, borderColor: LAWAIH_TOKENS.stateDanger }}
                   >
                     <Text style={{ color: LAWAIH_TOKENS.stateDanger, fontSize: 13, fontWeight: '600' }}>Split family</Text>
                   </Pressable>
@@ -436,7 +436,7 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
             </View>
           ))}
           {seoTopics.map((topic) => (
-            <View key={topic.slug} style={{ borderTopWidth: 1, borderTopColor: LAWAIH_TOKENS.borderSubtle, paddingTop: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+            <View key={topic.slug} style={{ borderTopWidth: 0, borderTopColor: LAWAIH_TOKENS.borderSubtle, paddingTop: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
               <View>
                 <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }}>{topic.title_en}</Text>
                 <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12 }}>
@@ -453,7 +453,7 @@ export const AdminVerifyConsole: React.FC<AdminVerifyConsoleProps> = ({
                       is_indexable: !Boolean(topic.is_indexable),
                     })
                   }
-                  style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, backgroundColor: LAWAIH_TOKENS.accentPrimary }}
+                  style={{ minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, backgroundColor: LAWAIH_TOKENS.accentPrimary }}
                 >
                   <Text style={{ color: LAWAIH_TOKENS.accentOnPrimary, fontSize: 13, fontWeight: '600' }}>
                     {topic.is_indexable ? 'Hold (noindex)' : 'Approve & index'}

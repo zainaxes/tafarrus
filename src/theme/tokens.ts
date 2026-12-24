@@ -4,108 +4,108 @@ export type TaffarusThemeMode = 'light' | 'dark';
 
 export const THEME_PALETTES = {
   light: {
-    // Strictly Monochrome Light Surface Ladder (Pure Grayscale, R=G=B)
-    bgVoid: '#F5F5F5',
-    bgSidebar: '#EBEBEB',
-    bgBase: '#F5F5F5',
-    bgCanvas: '#F5F5F5',
-    bgFlyout: '#FFFFFF',
-    bgSurface: '#EBEBEB',
-    bgSurfaceHover: '#E0E0E0',
-    bgEditorial: '#EBEBEB',
-    bgElevated: '#FFFFFF',
-    bgCharcoal: '#E0E0E0',
-    bgOverlay: 'rgba(0, 0, 0, 0.56)',
-    bgInverse: '#121212',
-    textInverse: '#FFFFFF',
+    // Zero-Box Monochrome Light Canvas (#FAFAFA) & Flush Tonal Plane (#F3F3F3)
+    bgVoid: '#FAFAFA',
+    bgSidebar: '#F3F3F3',
+    bgBase: '#FAFAFA',
+    bgCanvas: '#FAFAFA',
+    bgFlyout: '#FAFAFA',
+    bgSurface: '#FAFAFA',
+    bgSurfaceHover: 'rgba(0, 0, 0, 0.03)',
+    bgEditorial: '#FAFAFA',
+    bgElevated: '#F2F2F2',
+    bgCharcoal: '#F3F3F3',
+    bgOverlay: 'rgba(0, 0, 0, 0.4)',
+    bgInverse: '#111111',
+    textInverse: '#FAFAFA',
 
-    // Monochrome Actions & Functional States (WCAG 2.1 AA/AAA)
-    accentPrimary: '#121212',
-    accentPrimaryHover: '#262626',
+    // Monochrome Actions & Functional States
+    accentPrimary: '#111111',
+    accentPrimaryHover: '#222222',
     accentPrimaryActive: '#000000',
-    accentOnPrimary: '#FFFFFF',
-    accentRing: 'rgba(0, 0, 0, 0.55)',
-    accentWarm: '#404040',
-    accentLive: '#000000',
-    accentVerified: '#121212',
+    accentOnPrimary: '#FAFAFA',
+    accentRing: '#111111',
+    accentWarm: '#666666',
+    accentLive: '#111111',
+    accentVerified: '#111111',
 
-    // Monochrome Semantic States (paired with icons, border styles & explicit text labels)
-    stateDanger: '#000000',
-    stateDangerSurface: '#E0E0E0',
-    stateSuccess: '#121212',
-    stateSuccessSurface: '#EBEBEB',
-    stateWarning: '#262626',
-    stateWarningSurface: '#F0F0F0',
+    // Monochrome Semantic States (typographic / zero-border)
+    stateDanger: '#111111',
+    stateDangerSurface: '#F3F3F3',
+    stateSuccess: '#111111',
+    stateSuccessSurface: '#F3F3F3',
+    stateWarning: '#111111',
+    stateWarningSurface: '#F3F3F3',
 
-    // High-Contrast Ink Hierarchy (WCAG AAA >= 7:1 on canvas/elevated, AA+ everywhere)
-    textPrimary: '#121212',
-    textHeading: '#000000',
-    textEmphasis: '#000000',
-    textSecondary: '#404040',
-    textSubdued: '#525252',
+    // Pure Monochrome Ink Hierarchy
+    textPrimary: '#111111',
+    textHeading: '#111111',
+    textEmphasis: '#111111',
+    textSecondary: '#666666',
+    textSubdued: '#999999',
 
-    // High-Contrast Borders & Focus (WCAG 1.4.11 >= 3:1 UI component contrast)
-    borderSubtle: 'rgba(0, 0, 0, 0.46)',
-    borderHover: 'rgba(0, 0, 0, 0.65)',
-    borderStrong: '#262626',
-    borderFocus: '#000000',
+    // Zero-Line Structural Tokens (focus preserved)
+    borderSubtle: 'transparent',
+    borderHover: 'transparent',
+    borderStrong: 'transparent',
+    borderFocus: '#111111',
 
-    // Neutral Elevation Shadows
-    shadowSm: '0 1px 2px rgba(0, 0, 0, 0.08)',
-    shadowMd: '0 4px 12px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06)',
-    shadowLg: '0 16px 40px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08)',
+    // Zero-Shadow Elevation Tokens
+    shadowSm: 'none',
+    shadowMd: 'none',
+    shadowLg: 'none',
   },
   dark: {
-    // Spotify/YTM Obsidian Floating Island Dark Surface Ladder
-    bgVoid: '#000000',
-    bgSidebar: '#121212',
-    bgBase: '#121212',
-    bgCanvas: '#121212',
-    bgFlyout: '#1F1F1F',
-    bgSurface: '#1A1A1A',
-    bgSurfaceHover: '#2A2A2A',
-    bgEditorial: '#181818',
-    bgElevated: '#1F1F1F',
-    bgCharcoal: '#282828',
-    bgOverlay: 'rgba(0, 0, 0, 0.78)',
-    bgInverse: '#FFFFFF',
-    textInverse: '#000000',
+    // Zero-Box Monochrome Dark Canvas (#0A0A0A) & Flush Tonal Plane (#111111)
+    bgVoid: '#0A0A0A',
+    bgSidebar: '#111111',
+    bgBase: '#0A0A0A',
+    bgCanvas: '#0A0A0A',
+    bgFlyout: '#141414',
+    bgSurface: '#0A0A0A',
+    bgSurfaceHover: 'rgba(255, 255, 255, 0.04)',
+    bgEditorial: '#0A0A0A',
+    bgElevated: '#141414',
+    bgCharcoal: '#141414',
+    bgOverlay: 'rgba(0, 0, 0, 0.4)',
+    bgInverse: '#FAFAFA',
+    textInverse: '#0A0A0A',
 
-    // High-Contrast Monochrome Actions & Functional States
-    accentPrimary: '#FFFFFF',
+    // Monochrome Actions & Functional States
+    accentPrimary: '#FAFAFA',
     accentPrimaryHover: '#E5E5E5',
     accentPrimaryActive: '#FFFFFF',
-    accentOnPrimary: '#000000',
-    accentRing: 'rgba(255, 255, 255, 0.35)',
-    accentWarm: '#B3B3B3',
-    accentLive: '#FFFFFF',
-    accentVerified: '#FFFFFF',
+    accentOnPrimary: '#0A0A0A',
+    accentRing: '#FAFAFA',
+    accentWarm: '#999999',
+    accentLive: '#FAFAFA',
+    accentVerified: '#FAFAFA',
 
-    // Semantic States
-    stateDanger: '#FFFFFF',
-    stateDangerSurface: '#2A2A2A',
-    stateSuccess: '#FFFFFF',
-    stateSuccessSurface: '#1F1F1F',
-    stateWarning: '#E5E5E5',
-    stateWarningSurface: '#282828',
+    // Monochrome Semantic States (typographic / zero-border)
+    stateDanger: '#FAFAFA',
+    stateDangerSurface: '#141414',
+    stateSuccess: '#FAFAFA',
+    stateSuccessSurface: '#141414',
+    stateWarning: '#FAFAFA',
+    stateWarningSurface: '#141414',
 
-    // High-Contrast Ink Hierarchy
-    textPrimary: '#FFFFFF',
-    textHeading: '#FFFFFF',
-    textEmphasis: '#FFFFFF',
-    textSecondary: '#B3B3B3',
-    textSubdued: '#B3B3B3',
+    // Pure Monochrome Ink Hierarchy
+    textPrimary: '#FAFAFA',
+    textHeading: '#FAFAFA',
+    textEmphasis: '#FAFAFA',
+    textSecondary: '#999999',
+    textSubdued: '#555555',
 
-    // Ultra-Subtle Hairlines (reserved for focus/inputs only — no wireframe borders)
-    borderSubtle: 'rgba(255, 255, 255, 0.08)',
-    borderHover: 'rgba(255, 255, 255, 0.18)',
-    borderStrong: 'rgba(255, 255, 255, 0.28)',
-    borderFocus: 'rgba(255, 255, 255, 0.45)',
+    // Zero-Line Structural Tokens (focus preserved)
+    borderSubtle: 'transparent',
+    borderHover: 'transparent',
+    borderStrong: 'transparent',
+    borderFocus: '#FAFAFA',
 
-    // Elevation Shadows
-    shadowSm: '0 2px 6px rgba(0, 0, 0, 0.38)',
-    shadowMd: '0 8px 24px rgba(0, 0, 0, 0.52), 0 2px 6px rgba(0, 0, 0, 0.34)',
-    shadowLg: '0 18px 44px rgba(0, 0, 0, 0.68), 0 4px 12px rgba(0, 0, 0, 0.45)',
+    // Zero-Shadow Elevation Tokens
+    shadowSm: 'none',
+    shadowMd: 'none',
+    shadowLg: 'none',
   },
 } as const;
 
@@ -202,12 +202,12 @@ export const SPACE = {
 } as const;
 
 export const RADIUS = {
-  xs: 4,
-  sm: 6,
-  md: 8,
-  lg: 12,
-  xl: 16,
-  pill: 9999,
+  xs: 2,
+  sm: 2,
+  md: 4,
+  lg: 4,
+  xl: 4,
+  pill: 4,
 } as const;
 
 export const MOTION = {

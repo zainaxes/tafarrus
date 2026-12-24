@@ -26,29 +26,69 @@ const EDGE_SURAH_NAMES = [
 ];
 
 const EDGE_SURAH_ALIASES = {
-  fatihah: 1, fateha: 1, yaseen: 36, rehman: 55, waqia: 56, mulk: 67, kahaf: 18,
-  muzammil: 73, mudassir: 74, dahr: 76, inshirah: 94, alamnashrah: 94, kausar: 108, lahab: 111,
+  fatihah: 1, faatiha: 1, fateha: 1, baqara: 2, aaliimraan: 3, alimran: 3, aliimran: 3,
+  nisaa: 4, maaida: 5, maidah: 5, anaam: 6, araaf: 7, anfaal: 8, tawba: 9, taubah: 9, tauba: 9,
+  rad: 13, israa: 17, kahaf: 18, mariam: 19, taahaa: 20, anbiyaa: 21, muminoon: 23, noor: 24,
+  furqaan: 25, shuaraa: 26, ankaboot: 29, room: 30, sajda: 32, ahzaab: 33, faatir: 35,
+  yaseen: 36, saaffaat: 37, saad: 38, dukhaan: 44, jaathiya: 45, hujuraat: 49, qaaf: 50,
+  dhaariyat: 51, toor: 52, rahmaan: 55, rehman: 55, waaqia: 56, waqia: 56, mujadila: 58,
+  mujaadila: 58, mumtahana: 60, jumua: 62, munaafiqoon: 63, taghaabun: 64, talaaq: 65,
+  mulk: 67, haaqqa: 69, maaarij: 70, maarij: 70, nooh: 71, muzammil: 73, mudassir: 74,
+  qiyaama: 75, insaan: 76, dahr: 76, mursalaat: 77, naaziaat: 79, infitaar: 82, inshiqaaq: 84,
+  burooj: 85, taariq: 86, alaa: 87, ghaashiya: 88, lail: 92, dhuhaa: 93, inshirah: 94,
+  alamnashrah: 94, bayyina: 98, zalzala: 99, aadiyaat: 100, qaaria: 101, takaathur: 102,
+  humaza: 104, feel: 105, quraish: 106, maaun: 107, kausar: 108, kaafiroon: 109, lahab: 111,
+  ikhlaas: 112, naas: 114,
 };
+
+const EDGE_SURAH_CANDIDATES = (() => {
+  const list = [];
+  for (let i = 0; i < EDGE_SURAH_NAMES.length; i += 1) {
+    list.push([EDGE_SURAH_NAMES[i], i + 1]);
+  }
+  for (const [alias, num] of Object.entries(EDGE_SURAH_ALIASES)) {
+    list.push([alias, num]);
+  }
+  list.sort((a, b) => b[0].length - a[0].length);
+  return list;
+})();
 
 function edgeDetectSurah(title = '') {
   const clean = String(title || '').trim();
   if (!clean) return null;
-  const numMatch = clean.match(/(?:surah|sura|chapter|\b)\s*0?(\d{1,3})\b/i);
-  if (numMatch) {
-    const n = parseInt(numMatch[1], 10);
+  const explicitNum = clean.match(/(?:surah|sura|surat|chapter)\s*#?\s*0*(\d{1,3})\b/i);
+  if (explicitNum) {
+    const n = parseInt(explicitNum[1], 10);
+    if (n >= 1 && n <= 114) return n;
+  }
+  const leadingNum = clean.match(/^\s*0*(\d{1,3})\s*[-–:.]/);
+  if (leadingNum) {
+    const n = parseInt(leadingNum[1], 10);
     if (n >= 1 && n <= 114) return n;
   }
   const norm = clean
     .toLowerCase()
-    .replace(/['`’\-_]/g, '')
-    .replace(/\b(surah|sura|surat|al|ar|as|ash|at|az|ad|an)\b/g, ' ')
+    .replace(/['`’]/g, '')
+    .replace(/[\-_]/g, ' ')
+    .replace(/\b(surah|sura|surat|chapter|al|ar|as|ash|at|az|ad|an|adh)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  for (const [alias, num] of Object.entries(EDGE_SURAH_ALIASES)) {
-    if (norm.includes(alias)) return num;
+  const compact = norm.replace(/\s+/g, '');
+  // Exact match (or space-normalized token match) first — zero substring collisions
+  for (const [name, num] of EDGE_SURAH_CANDIDATES) {
+    if (norm === name || compact === name) return num;
   }
-  for (let i = 0; i < EDGE_SURAH_NAMES.length; i += 1) {
-    if (norm.includes(EDGE_SURAH_NAMES[i])) return i + 1;
+  // Word-bounded match longest-first (also supports hyphenated forms like "ta ha" -> "taha", "ya sin" -> "yasin")
+  const tokens = norm.split(' ').filter(Boolean);
+  for (const [name, num] of EDGE_SURAH_CANDIDATES) {
+    if (tokens.includes(name)) return num;
+    if (name.length >= 4 && compact === name) return num;
+  }
+  for (let t = 0; t + 1 < tokens.length; t += 1) {
+    const pair = tokens[t] + tokens[t + 1];
+    for (const [name, num] of EDGE_SURAH_CANDIDATES) {
+      if (pair === name) return num;
+    }
   }
   return null;
 }

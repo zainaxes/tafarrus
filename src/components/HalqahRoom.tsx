@@ -508,9 +508,9 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         <div
           style={{
             backgroundColor: ENCORE.bgSurface,
-            borderRadius: 16,
+            borderRadius: 4,
             padding: 24,
-            border: `1px solid ${ENCORE.borderSubtle}`,
+            border: 'none',
             marginBottom: 24,
           }}
         >
@@ -538,8 +538,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               style={{
                 height: 42,
                 padding: '0 12px',
-                borderRadius: 8,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 14,
@@ -555,8 +555,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               style={{
                 height: 42,
                 padding: '0 16px',
-                borderRadius: 8,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 13,
@@ -574,7 +574,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               style={{
                 height: 42,
                 padding: '0 20px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
@@ -600,9 +600,9 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         <div
           style={{
             backgroundColor: ENCORE.bgCardSolid,
-            borderRadius: 12,
+            borderRadius: 4,
             padding: 16,
-            border: `1px solid ${ENCORE.borderSubtle}`,
+            border: 'none',
             marginBottom: 24,
             display: 'flex',
             flexWrap: 'wrap',
@@ -629,8 +629,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               minWidth: 200,
               height: 38,
               padding: '0 12px',
-              borderRadius: 8,
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: LAWAIH_TOKENS.bgBase,
               color: LAWAIH_TOKENS.textPrimary,
               fontSize: 14,
@@ -652,7 +652,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             style={{
               height: 38,
               padding: '0 16px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.accentPrimary,
               color: ENCORE.accentOnPrimary,
@@ -685,9 +685,9 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               style={{
                 textAlign: 'start',
                 padding: 16,
-                borderRadius: 12,
+                borderRadius: 4,
                 backgroundColor: ENCORE.bgCardSolid,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                border: 'none',
                 cursor: creatingTemplate !== null ? 'not-allowed' : 'pointer',
                 opacity: creatingTemplate !== null ? 0.5 : 1,
                 display: 'flex',
@@ -746,10 +746,10 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               insetInlineStart: `${r.offsetPct}%`,
               width: 42,
               height: 42,
-              borderRadius: '50%',
+              borderRadius: 2,
               backgroundColor: ENCORE.bgElevated,
-              border: `1px solid ${ENCORE.borderSubtle}`,
-              boxShadow: ENCORE.shadowMd,
+              border: 'none',
+              boxShadow: 'none',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -779,7 +779,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             style={{
               width: 36,
               height: 36,
-              borderRadius: '50%',
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.bgElevated,
               color: LAWAIH_TOKENS.textPrimary,
@@ -798,7 +798,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                 style={{
                   width: 8,
                   height: 8,
-                  borderRadius: '50%',
+                  borderRadius: 2,
                   backgroundColor: connectionStatus === 'connected' ? ENCORE.stateSuccess : ENCORE.stateWarning,
                 }}
               />
@@ -829,7 +829,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             style={{
               height: 38,
               padding: '0 16px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.accentPrimary,
               color: ENCORE.accentOnPrimary,
@@ -849,8 +849,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             style={{
               height: 38,
               padding: '0 16px',
-              borderRadius: 9999,
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: showMushaf ? ENCORE.accentPrimary : ENCORE.bgElevated,
               color: showMushaf ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
               fontSize: 13,
@@ -868,8 +868,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         <div
           style={{
             backgroundColor: ENCORE.bgSurface,
-            border: `1px solid ${ENCORE.borderHover}`,
-            borderRadius: 12,
+            border: 'none',
+            borderRadius: 4,
             padding: '12px 16px',
             marginBottom: 16,
             display: 'flex',
@@ -889,7 +889,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
             style={{
               height: 34,
               padding: '0 16px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.accentPrimary,
               color: ENCORE.accentOnPrimary,
@@ -908,8 +908,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         <div
           style={{
             backgroundColor: ENCORE.bgSurface,
-            border: `1px solid ${ENCORE.borderHover}`,
-            borderRadius: 12,
+            border: 'none',
+            borderRadius: 4,
             padding: '12px 16px',
             marginBottom: 16,
             display: 'flex',
@@ -932,7 +932,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               style={{
                 height: 32,
                 padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
@@ -949,7 +949,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               style={{
                 height: 32,
                 padding: '0 12px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 background: 'transparent',
                 color: ENCORE.textSecondary,
@@ -967,9 +967,9 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
       <div
         style={{
           backgroundColor: ENCORE.bgSurface,
-          borderRadius: 16,
+          borderRadius: 4,
           padding: 24,
-          border: `1px solid ${ENCORE.borderSubtle}`,
+          border: 'none',
           marginBottom: 20,
         }}
       >
@@ -1003,7 +1003,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                 }}
                 style={{
                   height: 6,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   backgroundColor: ENCORE.bgCharcoal,
                   cursor: isHost ? 'pointer' : 'default',
                   overflow: 'hidden',
@@ -1043,7 +1043,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     style={{
                       height: 42,
                       padding: '0 20px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: ENCORE.accentPrimary,
                       color: ENCORE.accentOnPrimary,
@@ -1068,8 +1068,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     style={{
                       height: 42,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: ENCORE.bgElevated,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
@@ -1090,8 +1090,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     style={{
                       height: 42,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: 'transparent',
                       color: ENCORE.textSecondary,
                       fontSize: 13,
@@ -1116,8 +1116,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     style={{
                       width: 38,
                       height: 38,
-                      borderRadius: '50%',
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: ENCORE.bgElevated,
                       color: ENCORE.textPrimary,
                       cursor: 'pointer',
@@ -1140,9 +1140,9 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         <div
           style={{
             backgroundColor: ENCORE.bgCardSolid,
-            borderRadius: 12,
+            borderRadius: 4,
             padding: 16,
-            border: `1px solid ${ENCORE.borderSubtle}`,
+            border: 'none',
             marginBottom: 20,
           }}
         >
@@ -1165,9 +1165,9 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
       <div
         style={{
           backgroundColor: ENCORE.bgCardSolid,
-          borderRadius: 12,
+          borderRadius: 4,
           padding: 16,
-          border: `1px solid ${ENCORE.borderSubtle}`,
+          border: 'none',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
@@ -1195,7 +1195,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
               style={{
                 height: 36,
                 padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.bgElevated,
                 color: LAWAIH_TOKENS.textPrimary,
@@ -1210,7 +1210,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
         </div>
 
         {queuePickerOpen ? (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 8, backgroundColor: LAWAIH_TOKENS.bgBase }}>
+          <div style={{ marginBottom: 16, padding: 12, borderRadius: 4, backgroundColor: LAWAIH_TOKENS.bgBase }}>
             <input
               type="text"
               aria-label="Search Surahs, Bayans, or Naats"
@@ -1222,8 +1222,8 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                 width: '100%',
                 height: 38,
                 padding: '0 12px',
-                borderRadius: 8,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 14,
@@ -1243,7 +1243,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '8px 12px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
                     color: LAWAIH_TOKENS.textPrimary,
@@ -1280,7 +1280,7 @@ export const HalqahRoom: React.FC<HalqahRoomProps> = ({ roomCode, onNavigate }) 
                   alignItems: 'center',
                   gap: 12,
                   padding: '8px 12px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: LAWAIH_TOKENS.bgEditorial,
                 }}
               >

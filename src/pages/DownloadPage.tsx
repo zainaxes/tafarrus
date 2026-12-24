@@ -118,7 +118,7 @@ export function DownloadPage({ onNavigate }: { onNavigate: (path: string) => voi
         .downloads a, .downloads button { font: inherit; font-size: 15px; font-weight: 500; display: inline-flex;
           align-items: center; min-height: 44px; color: inherit; text-underline-offset: .2em; }
         .downloads button { background: none; padding: 0; border: 0; text-decoration: underline; cursor: pointer; }
-        .downloads :is(.primary,.action) { padding: 8px 20px; border: 0; border-radius: 9999px;
+        .downloads :is(.primary,.action) { padding: 8px 20px; border: 0; border-radius: 2px;
           text-decoration: none; font-weight: 600; background: ${colors.bgElevated}; color: ${colors.textPrimary}; }
         .downloads .primary { background: ${colors.textPrimary}; color: ${colors.textInverse}; }
         .downloads :is(button,a):hover { opacity: 0.86; }

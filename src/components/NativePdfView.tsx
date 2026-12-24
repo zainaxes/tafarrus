@@ -763,9 +763,9 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             alignItems: 'center',
             gap: 4,
             padding: '4px 10px',
-            borderRadius: 9999,
+            borderRadius: 2,
             backgroundColor: theme === 'dark' ? '#1A1A1A' : panelBg,
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+            boxShadow: 'none',
           }}
         >
           <button
@@ -778,7 +778,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             style={{
               height: 30,
               padding: '0 10px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: drawerMode === 'outline' ? activeBg : 'transparent',
               color: drawerMode === 'outline' ? activeFg : fg,
@@ -809,7 +809,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             style={{
               height: 30,
               padding: '0 10px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: drawerMode === 'thumbs' ? activeBg : 'transparent',
               color: drawerMode === 'thumbs' ? activeFg : fg,
@@ -840,7 +840,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             style={{
               height: 30,
               padding: '0 10px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: drawerMode === 'search' ? activeBg : 'transparent',
               color: drawerMode === 'search' ? activeFg : fg,
@@ -872,7 +872,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             style={{
               height: 30,
               padding: '0 10px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: 'transparent',
               color: fg,
@@ -897,7 +897,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
             style={{
               height: 30,
               padding: '0 10px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: spreadMode === 'spread' ? activeBg : 'transparent',
               color: spreadMode === 'spread' ? activeFg : fg,
@@ -927,7 +927,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               style={{
                 height: 30,
                 padding: '0 10px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: 'transparent',
                 color: fg,
@@ -950,7 +950,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               style={{
                 height: 30,
                 padding: '0 10px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 color: fg,
                 fontSize: 12,
                 fontWeight: 600,
@@ -987,7 +987,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               maxWidth: '82vw',
               backgroundColor: theme === 'dark' ? '#181818' : panelBg,
               border: 'none',
-              borderRadius: 12,
+              borderRadius: 4,
               padding: 12,
               overflowY: 'auto',
               flexShrink: 0,
@@ -1086,7 +1086,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       onClick={() => onPageChanged(p, numPages)}
                       style={{
                         height: 36,
-                        borderRadius: 8,
+                        borderRadius: 4,
                         border: 'none',
                         backgroundColor: active ? activeBg : 'rgba(255,255,255,0.06)',
                         color: active ? activeFg : fg,
@@ -1125,7 +1125,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       flex: 1,
                       minWidth: 0,
                       height: 34,
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: readerPal.bgElevated,
                       color: fg,
@@ -1140,7 +1140,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                     style={{
                       height: 34,
                       padding: '0 12px',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: activeBg,
                       color: activeFg,
@@ -1175,7 +1175,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                         style={{
                           textAlign: 'left',
                           padding: 10,
-                          borderRadius: 8,
+                          borderRadius: 4,
                           border: 'none',
                           backgroundColor: 'rgba(255,255,255,0.05)',
                           color: fg,
@@ -1235,7 +1235,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   style={{
                     width: '100%',
                     height: 6,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     backgroundColor: borderCol,
                     overflow: 'hidden',
                   }}
@@ -1244,7 +1244,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                     style={{
                       width: `${loadProgressPct ?? 12}%`,
                       height: '100%',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       backgroundColor: activeBg,
                       transition: 'width 180ms cubic-bezier(0.2, 0, 0, 1)',
                     }}
@@ -1253,7 +1253,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
               </div>
               <div
                 className="encore-skeleton"
-                style={{ width: '100%', height: 420, borderRadius: 6 }}
+                style={{ width: '100%', height: 420, borderRadius: 4 }}
               />
               <div style={{ color: muted, fontSize: 13, fontWeight: 600, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
                 {loadingStatus}
@@ -1266,8 +1266,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                     style={{
                       height: 34,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${borderCol}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: panelBg,
                       color: fg,
                       fontSize: 13,
@@ -1293,8 +1293,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                       style={{
                         height: 34,
                         padding: '0 16px',
-                        borderRadius: 9999,
-                        border: `1px solid ${activeBg}`,
+                        borderRadius: 2,
+                        border: 'none',
                         backgroundColor: 'transparent',
                         color: fg,
                         fontSize: 13,
@@ -1312,7 +1312,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                     style={{
                       height: 34,
                       padding: '0 16px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       backgroundColor: activeBg,
                       color: activeFg,
                       fontSize: 13,
@@ -1333,7 +1333,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                 maxWidth: 520,
                 marginTop: 40,
                 padding: 24,
-                borderRadius: 12,
+                borderRadius: 4,
                 backgroundColor: theme === 'dark' ? '#1A1A1A' : panelBg,
                 border: 'none',
                 display: 'flex',
@@ -1361,7 +1361,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   style={{
                     height: 36,
                     padding: '0 16px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: activeBg,
                     color: activeFg,
@@ -1379,8 +1379,8 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   style={{
                     height: 36,
                     padding: '0 16px',
-                    borderRadius: 9999,
-                    border: `1px solid ${borderCol}`,
+                    borderRadius: 2,
+                    border: 'none',
                     backgroundColor: 'transparent',
                     color: fg,
                     fontSize: 13,
@@ -1398,7 +1398,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   style={{
                     height: 36,
                     padding: '0 16px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     color: fg,
                     fontSize: 13,
                     fontWeight: 600,
@@ -1431,7 +1431,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                   display: 'block',
                   maxWidth: zoom <= 1.05 ? '100%' : undefined,
                   borderRadius: 4,
-                  boxShadow: LAWAIH_TOKENS.shadowMd,
+                  boxShadow: 'none',
                   backgroundColor: '#FFFFFF',
                   filter:
                     theme === 'dark'
@@ -1451,7 +1451,7 @@ export const NativePdfView: React.FC<NativePdfViewProps> = ({
                     display: 'block',
                     maxWidth: zoom <= 1.05 ? '50%' : undefined,
                     borderRadius: 4,
-                    boxShadow: LAWAIH_TOKENS.shadowMd,
+                    boxShadow: 'none',
                     backgroundColor: '#FFFFFF',
                     filter:
                       theme === 'dark'

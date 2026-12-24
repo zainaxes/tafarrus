@@ -77,7 +77,7 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
             gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
             gap: 20,
             paddingBottom: 14,
-            borderBottom: `1px solid ${palette.border}`,
+            borderBottom: 'none',
           }}
         >
           {[
@@ -110,7 +110,7 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
 
         <div style={{ position: 'relative' }}>
           {loading ? (
-            <div style={{ height, backgroundColor: palette.surface2, borderRadius: 6 }} />
+            <div style={{ height, backgroundColor: palette.surface2, borderRadius: 4 }} />
           ) : daily.length === 0 ? (
             <div style={{ height, display: 'flex', alignItems: 'center', justifyContent: 'center', color: palette.textMuted, fontSize: 13 }}>
               No daily viewer loyalty data in this period
@@ -168,8 +168,8 @@ export const ReturningAudienceChart: React.FC<ReturningAudienceChartProps> = Rea
                     top: 16,
                     right: 20,
                     backgroundColor: palette.surface2,
-                    border: `1px solid ${palette.borderStrong}`,
-                    borderRadius: 6,
+                    border: 'none',
+                    borderRadius: 4,
                     padding: '8px 10px',
                     fontSize: 12,
                     fontVariantNumeric: 'tabular-nums',

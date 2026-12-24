@@ -288,7 +288,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 style={{
                   height: 30,
                   paddingInline: 12,
-                  borderRadius: 6,
+                  borderRadius: 4,
                   border: active
                     ? '1px solid var(--paper-accent)'
                     : '1px solid var(--paper-border-secondary)',
@@ -321,7 +321,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
             style={{
               height: 28,
               paddingInline: 12,
-              borderRadius: 6,
+              borderRadius: 4,
               border:
                 filters.origin === 'all'
                   ? '1px solid var(--paper-accent)'
@@ -349,7 +349,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 style={{
                   height: 28,
                   paddingInline: 12,
-                  borderRadius: 6,
+                  borderRadius: 4,
                   border: active
                     ? '1px solid var(--paper-accent)'
                     : '1px solid var(--paper-border-secondary)',
@@ -589,10 +589,10 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   data-testid="names-index-open-filtered-grid"
                   onClick={() => onOpenCategory(filters.category, filters)}
                   style={{
-                    border: '1px solid var(--paper-border-secondary)',
+                    border: 'none',
                     backgroundColor: 'var(--paper-surface)',
                     color: 'var(--paper-ink)',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     padding: '6px 14px',
                     fontSize: 12,
                     fontWeight: 600,
@@ -633,7 +633,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   style={{
                     height: 34,
                     paddingInline: 16,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: active
                       ? '1px solid var(--paper-accent)'
                       : '1px solid var(--paper-border-secondary)',
@@ -671,8 +671,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
               style={{
                 width: 28,
                 height: 32,
-                borderRadius: 8,
-                border: '1px solid var(--paper-border-secondary)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'var(--paper-surface)',
                 color: 'var(--paper-ink-muted)',
                 cursor: 'pointer',
@@ -711,7 +711,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   flexShrink: 0,
                   height: 32,
                   paddingInline: 12,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border:
                     filters.startingLetter === ''
                       ? '1px solid var(--paper-accent)'
@@ -747,7 +747,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                       minWidth: 32,
                       height: 32,
                       paddingInline: 8,
-                      borderRadius: 8,
+                      borderRadius: 4,
                       border: active
                         ? '1px solid var(--paper-accent)'
                         : '1px solid var(--paper-border-secondary)',
@@ -778,8 +778,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
               style={{
                 width: 28,
                 height: 32,
-                borderRadius: 8,
-                border: '1px solid var(--paper-border-secondary)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'var(--paper-surface)',
                 color: 'var(--paper-ink-muted)',
                 cursor: 'pointer',
@@ -813,10 +813,10 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                   type="button"
                   onClick={handleResetFilters}
                   style={{
-                    border: '1px solid var(--paper-border-secondary)',
+                    border: 'none',
                     backgroundColor: 'var(--paper-surface)',
                     color: 'var(--paper-ink)',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     padding: '6px 14px',
                     fontSize: 12,
                     fontWeight: 600,
@@ -851,7 +851,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                       style={{
                         width: '100%',
                         padding: 16,
-                        borderRadius: 12,
+                        borderRadius: 4,
                         border: 'none',
                         backgroundColor: 'var(--paper-surface)',
                         color: 'var(--paper-ink)',
@@ -886,7 +886,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                           color: 'var(--paper-ink-muted)',
                           backgroundColor: 'var(--paper-highlight)',
                           padding: '3px 10px',
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           fontVariantNumeric: 'tabular-nums',
                           flexShrink: 0,
                           fontFamily: UI_CHROME_FONT,
@@ -938,7 +938,7 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                     style={{
                       width: '100%',
                       padding: 16,
-                      borderRadius: 12,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: 'var(--paper-surface)',
                       color: 'var(--paper-ink)',
@@ -1073,8 +1073,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 style={{
                   height: 28,
                   paddingInline: 10,
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-border-secondary)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'var(--paper-surface)',
                   color: 'var(--paper-ink)',
                   fontSize: 12,
@@ -1095,8 +1095,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 style={{
                   height: 28,
                   paddingInline: 10,
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-border-secondary)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'var(--paper-surface)',
                   color: 'var(--paper-ink)',
                   fontSize: 12,
@@ -1123,8 +1123,8 @@ export const ClassicalNamesIndexScreen: React.FC<ClassicalNamesIndexScreenProps>
                 style={{
                   height: 28,
                   paddingInline: 10,
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-accent)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'var(--paper-highlight)',
                   color: 'var(--paper-accent)',
                   fontSize: 12,

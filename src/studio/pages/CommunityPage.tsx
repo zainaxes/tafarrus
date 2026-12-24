@@ -241,7 +241,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
       <div
         role="tablist"
         aria-label="Community inbox tabs"
-        style={{ display: 'flex', gap: 4, borderBottom: `1px solid ${palette.border}`, flexWrap: 'wrap' }}
+        style={{ display: 'flex', gap: 4, borderBottom: 'none', flexWrap: 'wrap' }}
       >
         {(
           [
@@ -263,7 +263,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                 height: 38,
                 padding: '0 14px',
                 border: 'none',
-                borderBottom: active ? `2px solid ${palette.accent}` : '2px solid transparent',
+                borderBottom: 'none',
                 backgroundColor: 'transparent',
                 color: active ? palette.textPrimary : palette.textSecondary,
                 fontSize: 13,
@@ -279,7 +279,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
       </div>
 
       {error ? (
-        <div role="alert" style={{ padding: '10px 0 12px', borderBottom: `1px solid ${palette.borderStrong}`, color: palette.negative, fontSize: 13 }}>
+        <div role="alert" style={{ padding: '10px 0 12px', borderBottom: 'none', color: palette.negative, fontSize: 13 }}>
           {error}
         </div>
       ) : null}
@@ -298,7 +298,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                 key={u.blocked_user_id}
                 style={{
                   padding: '14px 0',
-                  borderBottom: `1px solid ${palette.border}`,
+                  borderBottom: 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -317,8 +317,8 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                   style={{
                     height: 32,
                     padding: '0 14px',
-                    borderRadius: 9999,
-                    border: `1px solid ${palette.borderStrong}`,
+                    borderRadius: 2,
+                    border: 'none',
                     backgroundColor: 'transparent',
                     color: palette.textPrimary,
                     fontSize: 12,
@@ -348,7 +348,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                   key={c.id}
                   style={{
                     padding: '16px 0',
-                    borderBottom: `1px solid ${palette.border}`,
+                    borderBottom: 'none',
                     display: 'grid',
                     gridTemplateColumns: '1fr auto',
                     gap: 16,
@@ -459,8 +459,8 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                             flex: 1,
                             height: 36,
                             padding: '0 12px',
-                            borderRadius: 8,
-                            border: `1px solid ${palette.borderStrong}`,
+                            borderRadius: 4,
+                            border: 'none',
                             backgroundColor: palette.surface1,
                             color: palette.textPrimary,
                             fontSize: 13,
@@ -473,7 +473,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                           style={{
                             height: 36,
                             padding: '0 18px',
-                            borderRadius: 9999,
+                            borderRadius: 2,
                             border: 'none',
                             backgroundColor: palette.accent,
                             color: palette.accentOn,
@@ -500,7 +500,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                       maxWidth: 196,
                       background: 'transparent',
                       border: 'none',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       padding: 6,
                       cursor: 'pointer',
                       textAlign: 'left',

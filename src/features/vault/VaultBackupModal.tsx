@@ -175,9 +175,9 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
             justifyContent: 'space-between',
             gap: 12,
             padding: '12px 14px',
-            borderRadius: 10,
+            borderRadius: 4,
             backgroundColor: 'var(--tv-bg)',
-            border: '1px solid var(--tv-border)',
+            border: 'none',
           }}
         >
           <div style={{ minWidth: 0 }}>
@@ -253,8 +253,8 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
               flexDirection: 'column',
               gap: 12,
               padding: 14,
-              borderRadius: 10,
-              border: '1px solid var(--tv-border)',
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'var(--tv-bg)',
             }}
             data-testid="vault-import-preview"
@@ -285,9 +285,9 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
                 color: 'var(--tv-ink)',
                 fontVariantNumeric: 'tabular-nums',
                 padding: '8px 10px',
-                borderRadius: 7,
+                borderRadius: 4,
                 backgroundColor: 'var(--tv-surface)',
-                border: '1px solid var(--tv-border)',
+                border: 'none',
               }}
             >
               {formatBackupSummaryLine(preview.summary)}
@@ -372,8 +372,8 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
               fontSize: 12.5,
               color: 'var(--tv-ink)',
               padding: '8px 12px',
-              borderRadius: 8,
-              border: '1px solid var(--tv-border-strong)',
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'var(--tv-elevated)',
             }}
           >

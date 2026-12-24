@@ -316,7 +316,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
           height: 36,
           maxWidth: '100%',
           paddingInline: 12,
-          borderRadius: 6,
+          borderRadius: 4,
           border: subjectMenuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
@@ -349,10 +349,10 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
             ...(isRtl ? { right: 0 } : { left: 0 }),
             width: 210,
             padding: 8,
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: LAWAIH_TOKENS.shadowMd,
+            border: 'none',
+            boxShadow: 'none',
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -375,7 +375,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                 style={{
                   width: '100%',
                   padding: '8px 12px',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   border: selected
                     ? '1px solid var(--paper-accent)'
                     : '1px solid transparent',
@@ -503,7 +503,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                       paddingBlock: 6,
                       display: 'inline-flex',
                       alignItems: 'center',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: active
                         ? 'var(--paper-accent)'
@@ -547,7 +547,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                       paddingInline: 12,
                       display: 'inline-flex',
                       alignItems: 'center',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: active
                         ? '1px solid var(--paper-accent)'
                         : '1px solid var(--paper-border-secondary)',
@@ -617,7 +617,7 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                     style={{
                       width: '100%',
                       padding: 10,
-                      borderRadius: 12,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: 'transparent',
                       color: 'var(--taffarus-text-primary, var(--paper-ink))',
@@ -635,9 +635,9 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                       style={{
                         width: '100%',
                         aspectRatio: '2 / 3',
-                        borderRadius: 8,
+                        borderRadius: 4,
                         overflow: 'hidden',
-                        boxShadow: '0 10px 24px rgba(0,0,0,0.42)',
+                        boxShadow: 'none',
                         backgroundColor: 'var(--paper-surface)',
                       }}
                     >
@@ -724,9 +724,9 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
               width: '100%',
               maxWidth: 420,
               maxHeight: '76vh',
-              borderRadius: 12,
+              borderRadius: 4,
               backgroundColor: 'var(--paper-surface)',
-              border: '1px solid var(--paper-border)',
+              border: 'none',
               color: 'var(--paper-ink)',
               padding: 16,
               display: 'flex',
@@ -752,8 +752,8 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                 style={{
                   minWidth: 32,
                   height: 32,
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-border)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'transparent',
                   color: 'var(--paper-ink)',
                   cursor: 'pointer',
@@ -780,8 +780,8 @@ export const ClassicalBooksIndexScreen: React.FC<ClassicalBooksIndexScreenProps>
                       width: '100%',
                       minHeight: 44,
                       padding: '10px 12px',
-                      borderRadius: 8,
-                      border: '1px solid var(--paper-border)',
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: 'transparent',
                       color: 'var(--paper-ink)',
                       textAlign: 'start',

@@ -74,9 +74,9 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 10,
     minHeight: 28,
-    borderRadius: 6,
+    borderRadius: 4,
     backgroundColor: '#141414',
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: 'rgba(255,255,255,0.08)',
   },
   dot: {
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     backgroundColor: '#FFFFFF',
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: '#000000',
   },
   count: {

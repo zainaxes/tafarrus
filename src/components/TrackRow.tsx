@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 8,
+    borderRadius: 4,
   },
   rowActive: {
     backgroundColor: ENCORE.bgSurface,
@@ -423,12 +423,12 @@ const styles = StyleSheet.create({
   },
   menuCard: {
     backgroundColor: LAWAIH_TOKENS.bgFlyout,
-    borderRadius: 12,
+    borderRadius: 4,
     padding: 16,
     maxWidth: 400,
     width: '100%',
     alignSelf: 'center',
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: ENCORE.borderSubtle,
   },
   menuTitle: {

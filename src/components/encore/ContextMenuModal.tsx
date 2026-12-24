@@ -215,7 +215,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
         alignItems: 'center',
         gap: 12,
         padding: '8px 12px',
-        borderRadius: 6,
+        borderRadius: 4,
         border: 'none',
         backgroundColor: 'transparent',
         color: options?.accent ? LAWAIH_TOKENS.accentPrimaryHover : LAWAIH_TOKENS.textPrimary,
@@ -256,7 +256,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
             color: LAWAIH_TOKENS.accentPrimaryHover,
             backgroundColor: LAWAIH_TOKENS.bgSurface,
             padding: '2px 8px',
-            borderRadius: 9999,
+            borderRadius: 2,
           }}
         >
           {options.rightBadge}
@@ -301,7 +301,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           backgroundColor: LAWAIH_TOKENS.bgFlyout,
           border: 'none',
           borderRadius: isDesktop ? 14 : '16px 16px 0 0',
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          boxShadow: 'none',
           padding: isDesktop ? 8 : '12px 12px 24px',
         }}
       >
@@ -473,8 +473,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       }}
                       style={{
                         padding: '4px 12px',
-                        borderRadius: 9999,
-                        border: `1px solid ${isSelected ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 2,
+                        border: 'none',
                         backgroundColor: isSelected ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
                         color: isSelected ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textSecondary,
                         fontSize: 12,
@@ -522,8 +522,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       style={{
                         flex: 1,
                         padding: '4px 8px',
-                        borderRadius: 6,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: playback.abLoop.aMillis !== null ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
                         color: playback.abLoop.aMillis !== null ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                         fontSize: 12,
@@ -542,8 +542,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       style={{
                         flex: 1,
                         padding: '4px 8px',
-                        borderRadius: 6,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: playback.abLoop.bMillis !== null ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgSurface,
                         color: playback.abLoop.bMillis !== null ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
                         fontSize: 12,
@@ -561,8 +561,8 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                       }}
                       style={{
                         padding: '4px 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                         color: LAWAIH_TOKENS.textSubdued,
                         fontSize: 12,
@@ -780,7 +780,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                   justifyContent: 'space-between',
                   gap: 8,
                   padding: '8px 12px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
                   margin: '4px 4px',
                 }}
@@ -814,7 +814,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
                     }}
                     style={{
                       border: 'none',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       backgroundColor: LAWAIH_TOKENS.stateDanger,
                       color: '#FFFFFF',
                       fontSize: 12,

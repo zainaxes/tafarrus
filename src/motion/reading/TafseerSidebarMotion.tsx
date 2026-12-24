@@ -215,8 +215,8 @@ export const TafseerSidebarMotion: React.FC<TafseerSidebarMotionProps> = ({
         style={[
           styles.dockedColumn,
           {
-            borderLeftWidth: effectiveRtl ? 0 : StyleSheet.hairlineWidth,
-            borderRightWidth: effectiveRtl ? StyleSheet.hairlineWidth : 0,
+            borderLeftWidth: 0,
+            borderRightWidth: 0,
           },
           Platform.OS === 'web'
             ? ({
@@ -258,8 +258,8 @@ export const TafseerSidebarMotion: React.FC<TafseerSidebarMotionProps> = ({
               width: drawerWidth,
               right: effectiveRtl ? undefined : 0,
               left: effectiveRtl ? 0 : undefined,
-              borderLeftWidth: effectiveRtl ? 0 : StyleSheet.hairlineWidth,
-              borderRightWidth: effectiveRtl ? StyleSheet.hairlineWidth : 0,
+              borderLeftWidth: 0,
+              borderRightWidth: 0,
             },
             Platform.OS === 'web'
               ? ({

@@ -87,7 +87,7 @@ export const EngagementAnalyticsPage: React.FC<EngagementAnalyticsPageProps> = (
       </div>
 
       {/* Private Like vs. Dislike Ratio Bar */}
-      <section aria-label="Private like vs dislike ratio" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+      <section aria-label="Private like vs dislike ratio" style={{ paddingTop: 24, borderTop: 'none' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, gap: 8, flexWrap: 'wrap' }}>
           <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Likes vs. dislikes (Creator private)
@@ -103,14 +103,14 @@ export const EngagementAnalyticsPage: React.FC<EngagementAnalyticsPageProps> = (
       </section>
 
       {/* Per-Track Engagement & Follower Conversion Table */}
-      <section aria-label="Track engagement breakdown" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+      <section aria-label="Track engagement breakdown" style={{ paddingTop: 24, borderTop: 'none' }}>
         <div style={{ marginBottom: 10, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
           Engagement &amp; conversion by track
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+              <tr style={{ borderBottom: 'none', color: palette.textMuted }}>
                 <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Track</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Likes</th>
                 <th style={{ textAlign: 'right', padding: '10px 10px', fontWeight: 500 }}>Like % (Private)</th>
@@ -135,7 +135,7 @@ export const EngagementAnalyticsPage: React.FC<EngagementAnalyticsPageProps> = (
                     className="studio-table-row"
                     onClick={() => onOpenTrackAnalytics(tr.id)}
                     style={{
-                      borderBottom: `1px solid ${palette.border}`,
+                      borderBottom: 'none',
                       cursor: 'pointer',
                       transition: `background-color ${STUDIO_MOTION}`,
                     }}

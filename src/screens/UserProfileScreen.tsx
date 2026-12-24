@@ -137,7 +137,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
             style={{
               height: 44,
               padding: '0 16px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
               color: LAWAIH_TOKENS.accentOnPrimary,
@@ -166,7 +166,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                 style={{
                   width: 84,
                   height: 84,
-                  borderRadius: '50%',
+                  borderRadius: 2,
                   backgroundColor: LAWAIH_TOKENS.bgSurfaceHover,
                   display: 'flex',
                   alignItems: 'center',
@@ -241,7 +241,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                 style={{
                   height: 38,
                   padding: '0 18px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -259,7 +259,7 @@ export const UserProfileScreen: React.FC<UserProfileScreenProps> = ({
                 style={{
                   height: 38,
                   padding: '0 20px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: profile.is_following
                     ? LAWAIH_TOKENS.bgElevated

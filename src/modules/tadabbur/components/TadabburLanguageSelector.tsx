@@ -153,7 +153,7 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
         .tadabbur-lang-gate-panel {
           width: 100%;
           max-width: 780px;
-          border-radius: 12px;
+          border-radius: 4px;
           padding: clamp(22px, 3.6vw, 36px) clamp(18px, 3.2vw, 32px);
           box-sizing: border-box;
           display: flex;
@@ -175,7 +175,7 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
           gap: 4px;
           min-height: 70px;
           padding: 12px;
-          border-radius: 8px;
+          border-radius: 4px;
           cursor: pointer;
           text-align: center;
           transition: background-color 180ms cubic-bezier(0.2, 0, 0, 1), border-color 180ms cubic-bezier(0.2, 0, 0, 1), transform 180ms cubic-bezier(0.2, 0, 0, 1);
@@ -206,8 +206,8 @@ export const TadabburLanguageGate: React.FC<TadabburLanguageGateProps> = ({
         className="tadabbur-lang-gate-panel"
         style={{
           backgroundColor: panelBg,
-          border: `1px solid ${borderCol}`,
-          boxShadow: ENCORE.shadowLg,
+          border: 'none',
+          boxShadow: 'none',
         }}
       >
         <div
@@ -362,13 +362,13 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
           maxWidth: 520,
           maxHeight: '84vh',
           backgroundColor: surfaceBg,
-          border: `1px solid ${borderCol}`,
-          borderRadius: 12,
+          border: 'none',
+          borderRadius: 4,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
           overscrollBehavior: 'contain',
-          boxShadow: ENCORE.shadowLg,
+          boxShadow: 'none',
         }}
       >
         <div
@@ -377,7 +377,7 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: 16,
-            borderBottom: `1px solid ${subtleBorder}`,
+            borderBottom: 'none',
             gap: 12,
           }}
         >
@@ -392,8 +392,8 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
             style={{
               height: 30,
               padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${subtleBorder}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'transparent',
               color: textMuted,
               fontSize: 12,
@@ -433,9 +433,9 @@ export const TadabburLanguageModal: React.FC<TadabburLanguageModalProps> = ({
                   justifyContent: 'space-between',
                   gap: 8,
                   padding: 12,
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: active ? ENCORE.bgSurfaceHover : itemBg,
-                  border: active ? `1px solid ${ENCORE.accentPrimary}` : `1px solid ${subtleBorder}`,
+                  border: 'none',
                   cursor: 'pointer',
                   textAlign: 'start',
                 }}
@@ -481,8 +481,8 @@ export const TadabburProfileLanguageCard: React.FC = () => {
       aria-label="Reading Language Preferences"
       style={{
         backgroundColor: ENCORE.bgSurface,
-        border: `1px solid ${ENCORE.borderSubtle}`,
-        borderRadius: 16,
+        border: 'none',
+        borderRadius: 4,
         padding: 20,
         display: 'flex',
         flexDirection: 'column',
@@ -510,9 +510,9 @@ export const TadabburProfileLanguageCard: React.FC = () => {
           data-testid="profile-reading-language-current"
           style={{
             padding: '4px 12px',
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: ENCORE.bgSurfaceHover,
-            border: `1px solid ${ENCORE.borderStrong}`,
+            border: 'none',
             color: ENCORE.textPrimary,
             fontSize: 13,
             fontWeight: 600,
@@ -543,7 +543,7 @@ export const TadabburProfileLanguageCard: React.FC = () => {
                 justifyContent: 'space-between',
                 gap: 8,
                 padding: '8px 12px',
-                borderRadius: 8,
+                borderRadius: 4,
                 backgroundColor: active ? ENCORE.bgSurfaceHover : ENCORE.bgElevated,
                 border: active
                   ? `1px solid ${ENCORE.accentPrimary}`

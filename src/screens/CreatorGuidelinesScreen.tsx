@@ -84,9 +84,9 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             key={sec.title}
             style={{
               backgroundColor: LAWAIH_TOKENS.bgSurface,
-              borderRadius: 12,
+              borderRadius: 4,
               padding: 16,
-              borderWidth: 1,
+              borderWidth: 0,
               borderColor: LAWAIH_TOKENS.borderSubtle,
               gap: 8,
             }}
@@ -107,7 +107,7 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             style={{
               paddingHorizontal: 20,
               paddingVertical: 12,
-              borderRadius: 9999,
+              borderRadius: 2,
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
             }}
           >
@@ -120,8 +120,8 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             style={{
               paddingHorizontal: 20,
               paddingVertical: 12,
-              borderRadius: 9999,
-              borderWidth: 1,
+              borderRadius: 2,
+              borderWidth: 0,
               borderColor: LAWAIH_TOKENS.borderSubtle,
             }}
           >
@@ -206,8 +206,8 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
               key={sec.title}
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                borderRadius: 12,
+                border: 'none',
+                borderRadius: 4,
                 padding: isDesktop ? '24px 24px' : '16px 16px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -260,7 +260,7 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             style={{
               height: 42,
               padding: '0 24px',
-              borderRadius: 9999,
+              borderRadius: 2,
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
               color: LAWAIH_TOKENS.accentOnPrimary,
               fontSize: 14,
@@ -281,8 +281,8 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             style={{
               height: 42,
               padding: '0 20px',
-              borderRadius: 9999,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: 'transparent',
               color: LAWAIH_TOKENS.textPrimary,
               fontSize: 14,
@@ -299,8 +299,8 @@ export const CreatorGuidelinesScreen: React.FC<CreatorGuidelinesScreenProps> = (
             style={{
               height: 42,
               padding: '0 20px',
-              borderRadius: 9999,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: 'transparent',
               color: LAWAIH_TOKENS.textPrimary,
               fontSize: 14,

@@ -75,8 +75,8 @@ export const SaveToPlaylistModal: React.FC = () => {
         position: 'fixed',
         inset: 0,
         backgroundColor: LAWAIH_TOKENS.bgOverlay,
-        backdropFilter: 'blur(4px)',
-        WebkitBackdropFilter: 'blur(4px)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         display: 'flex',
         alignItems: isDesktop ? 'center' : 'flex-end',
         justifyContent: 'center',
@@ -93,7 +93,7 @@ export const SaveToPlaylistModal: React.FC = () => {
           backgroundColor: LAWAIH_TOKENS.bgFlyout,
           border: 'none',
           borderRadius: isDesktop ? 16 : '16px 16px 0 0',
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -125,7 +125,7 @@ export const SaveToPlaylistModal: React.FC = () => {
             style={{
               width: 30,
               height: 30,
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               background: 'transparent',
               color: LAWAIH_TOKENS.textSubdued,
@@ -222,7 +222,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                     alignItems: 'center',
                     gap: 12,
                     padding: '12px 12px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     border: 'none',
                     background: 'transparent',
                     color: LAWAIH_TOKENS.textPrimary,
@@ -242,7 +242,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                       width: 20,
                       height: 20,
                       borderRadius: 4,
-                      border: `1.5px solid ${isIncluded ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.textSubdued}`,
+                      border: 'none',
                       backgroundColor: isIncluded ? LAWAIH_TOKENS.accentPrimary : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
@@ -306,7 +306,7 @@ export const SaveToPlaylistModal: React.FC = () => {
               style={{
                 width: '100%',
                 height: 44,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.textPrimary,
                 color: LAWAIH_TOKENS.bgVoid,
@@ -337,7 +337,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                   width: '100%',
                   height: 38,
                   padding: '0 12px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -354,7 +354,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                       onClick={() => setVisibility(vis)}
                       style={{
                         padding: '5px 12px',
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         border: 'none',
                         backgroundColor: visibility === vis ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.bgElevated,
                         color: visibility === vis ? LAWAIH_TOKENS.bgVoid : LAWAIH_TOKENS.textSubdued,
@@ -374,7 +374,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                     onClick={() => setCreatingNew(false)}
                     style={{
                       padding: '8px 12px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textSubdued,
@@ -390,7 +390,7 @@ export const SaveToPlaylistModal: React.FC = () => {
                     disabled={!newTitle.trim() || submitting}
                     style={{
                       padding: '8px 16px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: newTitle.trim() ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
                       color: newTitle.trim() ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textSubdued,

@@ -156,7 +156,7 @@ export class QuranR2ErrorBoundary extends React.Component<
             style={{
               minHeight: 40,
               padding: '0 20px',
-              borderRadius: 6,
+              borderRadius: 4,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.textPrimary,
               color: LAWAIH_TOKENS.bgBase,

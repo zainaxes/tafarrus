@@ -49,7 +49,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
   const artWidth = shape === 'portrait' ? (compact ? 128 : 152) : cardWidth - 24;
   const artHeight = shape === 'portrait' ? (compact ? 192 : 228) : artWidth;
   const artRadius =
-    shape === 'circle' ? artWidth / 2 : shape === 'portrait' ? 4 : 6;
+    shape === 'circle' ? 4 : shape === 'portrait' ? 4 : 4;
   const resolvedVariant: ArtworkVariant =
     variant ||
     (shape === 'circle'
@@ -91,8 +91,8 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
         style={{
           width: cardWidth,
           flexShrink: 0,
-          padding: 12,
-          borderRadius: 12,
+          padding: 0,
+          borderRadius: 4,
           backgroundColor: 'transparent',
           border: 'none',
           transition: `background-color ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}`,
@@ -147,7 +147,7 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
                 style={{
                   width: 6,
                   height: 6,
-                  borderRadius: '50%',
+                  borderRadius: 2,
                   backgroundColor: ENCORE.accentLive,
                 }}
               />
@@ -179,14 +179,14 @@ export const EncoreCard: React.FC<EncoreCardProps> = ({
                 bottom: 12,
                 width: 40,
                 height: 40,
-                borderRadius: '50%',
+                borderRadius: 2,
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 border: 'none',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                boxShadow: ENCORE.shadowMd,
+                boxShadow:'none',
                 padding: 0,
                 zIndex: Z_LAYERS.cardOverlay,
               }}
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
     bottom: 8,
     width: 44,
     height: 44,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: ENCORE.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',

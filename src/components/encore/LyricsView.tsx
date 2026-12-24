@@ -733,7 +733,7 @@ const MemoLyricLine: React.FC<MemoLyricLineProps> = React.memo(
           overflow: 'visible',
           cursor: 'pointer',
           userSelect: 'text',
-          borderRadius: 8,
+          borderRadius: 4,
           paddingLeft: shareMode ? 16 : 0,
           paddingRight: shareMode ? 16 : 0,
           backgroundColor: shareMode && isSelected ? 'rgba(0, 0, 0, 0.36)' : 'transparent',
@@ -1310,9 +1310,9 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 height: 40,
                 minWidth: 40,
                 minHeight: 40,
-                borderRadius: 9999,
+                borderRadius: 2,
                 backgroundColor: 'rgba(0,0,0,0.38)',
-                border: '1px solid rgba(255,255,255,0.10)',
+                border: 'none',
                 color: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
@@ -1407,8 +1407,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 style={{
                   height: compactMobileFullscreen ? 36 : 32,
                   padding: '0 12px',
-                  borderRadius: 9999,
-                  border: '1px solid rgba(255,255,255,0.12)',
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor:
                     effectiveLang !== 'original' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.42)',
                   color: '#FFFFFF',
@@ -1453,10 +1453,10 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                     maxHeight: 390,
                     overflowY: 'auto',
                     backgroundColor: '#141416',
-                    border: '1px solid rgba(255,255,255,0.12)',
-                    borderRadius: 12,
+                    border: 'none',
+                    borderRadius: 4,
                     padding: '8px 6px',
-                    boxShadow: '0 18px 48px rgba(0,0,0,0.65)',
+                    boxShadow: 'none',
                     zIndex: Z_LOCAL.CHROME_TOP + 15,
                   }}
                 >
@@ -1487,7 +1487,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                             width: '100%',
                             minHeight: 38,
                             padding: '8px 10px',
-                            borderRadius: 8,
+                            borderRadius: 4,
                             border: 'none',
                             backgroundColor: isPicked ? 'rgba(255,255,255,0.12)' : 'transparent',
                             color: '#F4F4F5',
@@ -1575,7 +1575,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               style={{
                 height: 32,
                 padding: '0 12px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: 'rgba(0,0,0,0.42)',
                 color: '#FFFFFF',
@@ -1608,7 +1608,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               style={{
                 height: 32,
                 padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: shareMode ? '#FFFFFF' : 'rgba(0,0,0,0.42)',
                 color: shareMode ? '#111111' : '#FFFFFF',
@@ -1638,7 +1638,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               style={{
                 width: 32,
                 height: 32,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: 'rgba(0,0,0,0.42)',
                 color: '#FFFFFF',
@@ -1712,7 +1712,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                   style={{
                     height: 32,
                     width: `${w}%`,
-                    borderRadius: 6,
+                    borderRadius: 4,
                     backgroundColor: 'rgba(255,255,255,0.16)',
                   }}
                 />
@@ -1797,7 +1797,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             style={{
               height: 36,
               padding: '0 16px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: 'rgba(19, 19, 19, 0.92)',
               color: '#FFFFFF',
@@ -1808,7 +1808,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               alignItems: 'center',
               gap: 8,
               whiteSpace: 'nowrap',
-              boxShadow: ENCORE.shadowMd,
+              boxShadow: 'none',
             }}
           >
             <Ionicons name="sync-outline" size={15} color="#FFFFFF" />
@@ -1832,9 +1832,9 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             justifyContent: 'center',
             gap: 8,
             backgroundColor: 'rgba(0,0,0,0.88)',
-            border: '1px solid rgba(255,255,255,0.14)',
+            border: 'none',
             padding: '8px 16px',
-            borderRadius: 9999,
+            borderRadius: 2,
             maxWidth: '94%',
           }}
         >
@@ -1854,7 +1854,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             style={{
               height: 30,
               padding: '0 12px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: 'rgba(255,255,255,0.12)',
               color: '#FFFFFF',
@@ -1877,7 +1877,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             style={{
               height: 30,
               padding: '0 12px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: 'rgba(255,255,255,0.14)',
               color: '#FFFFFF',
@@ -1895,7 +1895,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
             style={{
               height: 34,
               padding: '0 16px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: '#FFFFFF',
               color: '#111111',
@@ -1974,7 +1974,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               style={{
                 width: 48,
                 height: 48,
-                borderRadius: '50%',
+                borderRadius: 2,
                 backgroundColor: '#FFFFFF',
                 border: 'none',
                 display: 'flex',
@@ -2036,10 +2036,10 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
               maxHeight: '64dvh',
               overflowY: 'auto',
               backgroundColor: '#141416',
-              border: '1px solid rgba(255,255,255,0.12)',
-              borderRadius: 16,
+              border: 'none',
+              borderRadius: 4,
               padding: '12px 10px 14px',
-              boxShadow: '0 24px 64px rgba(0,0,0,0.75)',
+              boxShadow: 'none',
               display: 'flex',
               flexDirection: 'column',
               gap: 6,
@@ -2051,7 +2051,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 padding: '2px 8px 8px',
-                borderBottom: '1px solid rgba(255,255,255,0.08)',
+                borderBottom: 'none',
               }}
             >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -2069,8 +2069,8 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                 style={{
                   width: 34,
                   height: 34,
-                  borderRadius: 9999,
-                  border: '1px solid rgba(255,255,255,0.10)',
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: '#1C1D20',
                   color: '#E5E5E7',
                   display: 'flex',
@@ -2098,7 +2098,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
                       width: '100%',
                       minHeight: 44,
                       padding: '8px 10px',
-                      borderRadius: 10,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: isPicked ? 'rgba(52,136,136,0.18)' : 'transparent',
                       color: '#F4F4F5',
@@ -2180,7 +2180,7 @@ export const MobileLyricsPreviewCard: React.FC<{
         }
       }}
       style={{
-        borderRadius: 12,
+        borderRadius: 4,
         padding: 16,
         height: 280,
         backgroundColor: bgColor,
@@ -2211,7 +2211,7 @@ export const MobileLyricsPreviewCard: React.FC<{
           style={{
             height: 28,
             padding: '0 12px',
-            borderRadius: 9999,
+            borderRadius: 2,
             border: 'none',
             backgroundColor: 'rgba(0,0,0,0.35)',
             color: '#FFFFFF',

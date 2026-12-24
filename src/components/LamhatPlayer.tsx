@@ -2169,7 +2169,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               height: '100%',
               width: 'auto',
               maxWidth: isWideDesktop ? 'min(520px, calc(100% - 140px))' : 'calc(100% - 32px)',
-              borderRadius: 14,
+              borderRadius: 4,
               overflow: 'hidden',
               position: 'relative',
               flexShrink: 0,
@@ -2298,7 +2298,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                   justifyContent: 'center',
                   cursor: 'pointer',
                   pointerEvents: cleanView ? 'none' : 'auto',
-                  filter: 'drop-shadow(0 1px 4px rgba(0, 0, 0, 0.72))',
+                  filter: 'none',
                 }}
               >
                 <Ionicons name="arrow-back" size={20} color="#E5E5E7" aria-hidden={true} />
@@ -2383,7 +2383,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 justifyContent: 'center',
                 cursor: 'pointer',
                 pointerEvents: cleanView ? 'none' : 'auto',
-                filter: 'drop-shadow(0 1px 4px rgba(0, 0, 0, 0.72))',
+                filter: 'none',
               }}
             >
               <Ionicons
@@ -2402,7 +2402,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     right: 6,
                     width: 6,
                     height: 6,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     backgroundColor: 'var(--taffarus-accent-primary, #FFFFFF)',
                   }}
                 />
@@ -2434,7 +2434,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             style={{
               width: 40,
               height: 40,
-              borderRadius: 9999,
+              borderRadius: 2,
               backgroundColor: LAWAIH_TOKENS.bgElevated,
               border: 'none',
               color: LAWAIH_TOKENS.textPrimary,
@@ -2455,7 +2455,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
             style={{
               width: 40,
               height: 40,
-              borderRadius: 9999,
+              borderRadius: 2,
               backgroundColor: LAWAIH_TOKENS.bgElevated,
               border: 'none',
               color: LAWAIH_TOKENS.textPrimary,
@@ -2496,7 +2496,7 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                     height: '100%',
                     width: 'auto',
                     maxWidth: 'calc(100% - 32px)',
-                    borderRadius: 14,
+                    borderRadius: 4,
                   }
                 : {
                     width: '100%',
@@ -2512,8 +2512,8 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               backgroundColor: '#141416',
             }}
           >
-            <div style={{ width: '58%', height: 16, borderRadius: 6, backgroundColor: '#1C1D20' }} />
-            <div style={{ width: '36%', height: 12, borderRadius: 6, backgroundColor: '#242528' }} />
+            <div style={{ width: '58%', height: 16, borderRadius: 4, backgroundColor: '#1C1D20' }} />
+            <div style={{ width: '36%', height: 12, borderRadius: 4, backgroundColor: '#242528' }} />
           </div>
         </div>
       ) : clips.length === 0 ? (
@@ -2559,8 +2559,8 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
                 style={{
                   minHeight: 38,
                   padding: '0 18px',
-                  borderRadius: 9999,
-                  border: '1px solid #348888',
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: '#141416',
                   color: '#E5E5E7',
                   fontSize: 13,
@@ -2582,8 +2582,8 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
               style={{
                 minHeight: 38,
                 padding: '0 18px',
-                borderRadius: 9999,
-                border: '1px solid rgba(255, 255, 255, 0.14)',
+                borderRadius: 2,
+                border: 'none',
                 backgroundColor: '#1C1D20',
                 color: '#E5E5E7',
                 fontSize: 13,
@@ -2803,7 +2803,7 @@ const nativeStyles = StyleSheet.create({
   },
   card: {
     backgroundColor: LAWAIH_TOKENS.bgSurface,
-    borderRadius: 16,
+    borderRadius: 4,
     padding: 20,
     gap: 12,
     marginBottom: 40,
@@ -2820,7 +2820,7 @@ const nativeStyles = StyleSheet.create({
   fullBtn: {
     marginTop: 8,
     height: 46,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: LAWAIH_TOKENS.accentPrimary,
     flexDirection: 'row',
     alignItems: 'center',

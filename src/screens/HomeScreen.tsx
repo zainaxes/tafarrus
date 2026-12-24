@@ -284,7 +284,7 @@ const HomeResumeRow: React.FC<{
               height: 30,
               padding: 0,
               border: 'none',
-              borderRadius: 9999,
+              borderRadius: 2,
               background: 'transparent',
               color: LAWAIH_TOKENS.textSubdued,
               display: 'inline-flex',
@@ -303,19 +303,19 @@ const HomeResumeRow: React.FC<{
         style={{
           position: 'relative',
           overflow: 'hidden',
-          borderRadius: 12,
+          borderRadius: 0,
           maxWidth: 672,
-          backgroundColor: LAWAIH_TOKENS.bgSurface,
+          backgroundColor: 'transparent',
           border: 'none',
-          padding: isDesktop ? '16px 18px 18px' : '14px 14px 16px',
+          padding: '4px 0 12px',
           display: 'flex',
           flexWrap: isDesktop ? 'nowrap' : 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 12,
+          gap: 16,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: isDesktop ? '1 1 220px' : '1 1 100%' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0, flex: isDesktop ? '1 1 220px' : '1 1 100%' }}>
           <SmartArtwork
             uri={track.cover_url}
             scholarAvatarUri={track.reciter?.avatar_url}
@@ -325,7 +325,7 @@ const HomeResumeRow: React.FC<{
             subtitle={track.reciter?.name}
             categoryHint={track.category?.slug || track.category_slug}
             size={56}
-            borderRadius={8}
+            borderRadius={4}
           />
           <div style={{ minWidth: 0, flex: 1 }}>
             <button
@@ -364,7 +364,7 @@ const HomeResumeRow: React.FC<{
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
           {showReadSurah ? (
             <button
               type="button"
@@ -372,11 +372,11 @@ const HomeResumeRow: React.FC<{
               onClick={() => onNavigate(readTarget.path)}
               style={{
                 minHeight: 38,
-                padding: '0 16px',
-                borderRadius: 9999,
-                backgroundColor: LAWAIH_TOKENS.bgElevated,
+                padding: '0 8px',
+                borderRadius: 2,
+                backgroundColor: 'transparent',
                 border: 'none',
-                color: LAWAIH_TOKENS.textPrimary,
+                color: LAWAIH_TOKENS.textSecondary,
                 fontSize: 13,
                 fontWeight: 500,
                 whiteSpace: 'nowrap',
@@ -392,14 +392,14 @@ const HomeResumeRow: React.FC<{
             aria-label={`${action} ${track.title}`}
             onClick={onToggleResume}
             style={{
-              minHeight: 44,
-              padding: '0 18px',
-              borderRadius: 9999,
+              minHeight: 38,
+              padding: '0 16px',
+              borderRadius: 2,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.textPrimary,
               color: LAWAIH_TOKENS.bgVoid,
               fontSize: 13,
-              fontWeight: 600,
+              fontWeight: 500,
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
@@ -425,8 +425,8 @@ const HomeResumeRow: React.FC<{
               left: 0,
               right: 0,
               bottom: 0,
-              height: 3,
-              backgroundColor: LAWAIH_TOKENS.borderSubtle,
+              height: 2,
+              backgroundColor: 'rgba(128,128,128,0.22)',
             }}
           >
             <div
@@ -1120,17 +1120,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               zIndex: Z_INDEX.TOAST,
               pointerEvents: 'none',
               padding: '8px 14px',
-              borderRadius: 9999,
-              backgroundColor: LAWAIH_TOKENS.bgSurface,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              boxShadow: ENCORE.shadowMd,
+              borderRadius: 4,
+              backgroundColor: LAWAIH_TOKENS.bgElevated,
+              border: 'none',
+              boxShadow:'none',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 8,
               color: ENCORE.textPrimary,
               fontSize: 13,
-              fontWeight: 600,
+              fontWeight: 500,
               transition: pullDistance === 0 ? 'transform 150ms ease-out, opacity 150ms ease-out' : undefined,
             }}
           >
@@ -1179,7 +1179,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             flexWrap: 'nowrap',
             alignItems: 'center',
             justifyContent: width >= 460 ? 'center' : 'flex-start',
-            gap: 8,
+            gap: 24,
             overflowX: 'auto',
           }}
         >
@@ -1201,20 +1201,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   }
                 }}
                 style={{
-                  minHeight: 40,
-                  padding: '8px 14px',
-                  borderRadius: 9999,
+                  minHeight: 36,
+                  padding: '6px 0',
+                  borderRadius: 0,
                   border: 'none',
-                  boxShadow: 'none',
+                  boxShadow:'none',
                   textDecoration: 'none',
-                  backgroundColor: active ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgElevated,
-                  color: active ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
+                  backgroundColor: 'transparent',
+                  color: active ? LAWAIH_TOKENS.textPrimary : LAWAIH_TOKENS.textSecondary,
                   fontSize: 13,
-                  fontWeight: active ? 600 : 500,
+                  fontWeight: active ? 500 : 400,
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
                   cursor: 'pointer',
-                  transition: 'background-color 150ms ease, color 150ms ease',
+                  transition: 'color 150ms ease',
                 }}
               >
                 {chip.key === 'naats' && width < 480 ? 'Naats' : chip.label}
@@ -1253,9 +1253,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 12,
-                    padding: '10px 14px',
-                    borderRadius: 12,
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    padding: '6px 0',
+                    borderRadius: 0,
+                    backgroundColor: 'transparent',
                     border: 'none',
                   }}
                 >
@@ -1271,13 +1271,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     disabled={refreshing}
                     style={{
                       minHeight: 36,
-                      padding: '0 14px',
-                      borderRadius: 9999,
+                      padding: '0 8px',
+                      borderRadius: 2,
                       border: 'none',
-                      backgroundColor: LAWAIH_TOKENS.bgElevated,
+                      backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
-                      fontSize: 12,
-                      fontWeight: 600,
+                      fontSize: 13,
+                      fontWeight: 500,
                       whiteSpace: 'nowrap',
                       cursor: refreshing ? 'wait' : 'pointer',
                     }}
@@ -1334,7 +1334,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         style={{
                           width: isDesktop ? 184 : 152,
                           height: isDesktop ? 236 : 204,
-                          borderRadius: 8,
+                          borderRadius: 4,
                           flexShrink: 0,
                         }}
                       />
@@ -1355,13 +1355,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   aria-label="Catalog unavailable"
                   data-testid="home-empty-state"
                   style={{
-                    borderRadius: 12,
-                    backgroundColor: LAWAIH_TOKENS.bgSurface,
+                    borderRadius: 0,
+                    backgroundColor: 'transparent',
                     border: 'none',
-                    padding: isDesktop ? '20px 22px' : '16px 16px',
+                    padding: '8px 0',
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: 12,
+                    gap: 16,
                   }}
                 >
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -1389,20 +1389,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         : 'Could not reach the catalog. Retry or open Quran and Tadabbur below.'}
                     </p>
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
                     <button
                       type="button"
                       data-testid="home-empty-retry"
                       onClick={() => void refreshCatalog()}
                       style={{
-                        minHeight: 44,
-                        padding: '0 18px',
-                        borderRadius: 9999,
+                        minHeight: 38,
+                        padding: '0 16px',
+                        borderRadius: 2,
                         border: 'none',
                         backgroundColor: LAWAIH_TOKENS.textPrimary,
                         color: LAWAIH_TOKENS.bgVoid,
                         fontSize: 13,
-                        fontWeight: 600,
+                        fontWeight: 500,
                         cursor: 'pointer',
                       }}
                     >
@@ -1413,14 +1413,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         type="button"
                         onClick={() => onNavigate('/library')}
                         style={{
-                          minHeight: 44,
-                          padding: '0 16px',
-                          borderRadius: 9999,
-                          backgroundColor: LAWAIH_TOKENS.bgSurface,
-                          border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                          color: LAWAIH_TOKENS.textPrimary,
+                          minHeight: 38,
+                          padding: '0 8px',
+                          borderRadius: 2,
+                          backgroundColor: 'transparent',
+                          border: 'none',
+                          color: LAWAIH_TOKENS.textSecondary,
                           fontSize: 13,
-                          fontWeight: 600,
+                          fontWeight: 500,
                           cursor: 'pointer',
                         }}
                       >
@@ -1431,14 +1431,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       type="button"
                       onClick={() => onNavigate('/tadabbur/quran')}
                       style={{
-                        minHeight: 44,
-                        padding: '0 16px',
-                        borderRadius: 9999,
-                        backgroundColor: LAWAIH_TOKENS.bgSurface,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-                        color: LAWAIH_TOKENS.textPrimary,
+                        minHeight: 38,
+                        padding: '0 8px',
+                        borderRadius: 2,
+                        backgroundColor: 'transparent',
+                        border: 'none',
+                        color: LAWAIH_TOKENS.textSecondary,
                         fontSize: 13,
-                        fontWeight: 600,
+                        fontWeight: 500,
                         cursor: 'pointer',
                       }}
                     >
@@ -1812,107 +1812,63 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         : width >= 768
                         ? 'repeat(3, minmax(0, 1fr))'
                         : 'repeat(2, minmax(0, 1fr))',
-                    gap: isDesktop ? 12 : 10,
+                    gap: isDesktop ? 32 : 24,
                     width: '100%',
                     boxSizing: 'border-box',
                   }}
                 >
-                  {HOME_TADABBUR_MODULES.map((mod, idx) => {
-                    const iconMap: Record<string, SolarIconName> = {
-                      quran: 'book-bookmark',
-                      ahadith: 'document',
-                      hadith: 'document',
-                      fiqh: 'layers',
-                      masail: 'layers',
-                      ibadah: 'clock',
-                      names: 'star',
-                      books: 'book',
-                    };
-                    const jewelTones = [
-                      '#142620',
-                      '#26181A',
-                      '#16202E',
-                      '#251F15',
-                      '#1E192B',
-                      '#1A2326',
-                    ];
-                    const tileBg = jewelTones[idx % jewelTones.length];
-                    const modIcon: SolarIconName = iconMap[mod.id] || 'book';
+                  {HOME_TADABBUR_MODULES.map((mod) => {
                     return (
                       <button
                         key={mod.id}
                         type="button"
                         data-testid={`home-tadabbur-card-${mod.id}`}
+                        className="encore-card"
                         onClick={() => onNavigate(mod.path)}
                         style={{
                           position: 'relative',
-                          overflow: 'hidden',
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'flex-start',
                           justifyContent: 'flex-start',
                           gap: 4,
-                          height: 96,
-                          padding: 16,
-                          borderRadius: 12,
-                          backgroundColor: tileBg,
+                          padding: '8px 0',
+                          borderRadius: 2,
+                          backgroundColor: 'transparent',
                           border: 'none',
                           cursor: 'pointer',
                           textAlign: 'left',
                           minWidth: 0,
                           width: '100%',
                           boxSizing: 'border-box',
-                          transition: 'filter 160ms ease, transform 160ms ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.filter = 'brightness(1.14)';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.filter = 'none';
                         }}
                       >
-                        <div style={{ position: 'relative', zIndex: 1, width: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                          <span
-                            style={{
-                              color: '#FFFFFF',
-                              fontSize: 15,
-                              fontWeight: 700,
-                              letterSpacing: '-0.015em',
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              width: '100%',
-                            }}
-                          >
-                            {mod.title}
-                          </span>
-                          <span
-                            style={{
-                              color: '#B3B3B3',
-                              fontSize: 12,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              width: '100%',
-                            }}
-                          >
-                            {mod.subtitle}
-                          </span>
-                        </div>
-                        <SolarIcon
-                          name={modIcon}
-                          weight="BoldDuotone"
-                          size={64}
-                          color="#FFFFFF"
+                        <span
                           style={{
-                            position: 'absolute',
-                            right: -8,
-                            bottom: -10,
-                            opacity: 0.2,
-                            transform: 'rotate(-10deg)',
-                            pointerEvents: 'none',
+                            color: LAWAIH_TOKENS.textPrimary,
+                            fontSize: 15,
+                            fontWeight: 600,
+                            letterSpacing: '-0.015em',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            width: '100%',
                           }}
-                        />
+                        >
+                          {mod.title}
+                        </span>
+                        <span
+                          style={{
+                            color: LAWAIH_TOKENS.textSecondary,
+                            fontSize: 12,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            width: '100%',
+                          }}
+                        >
+                          {mod.subtitle}
+                        </span>
                       </button>
                     );
                   })}
@@ -1956,12 +1912,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {resumeTrack ? (
         <View
           style={{
-            padding: 14,
-            borderRadius: 12,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            borderWidth: 1,
-            borderColor: LAWAIH_TOKENS.borderSubtle,
-            gap: 10,
+            paddingVertical: 8,
+            gap: 8,
           }}
         >
           <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: '600' }}>
@@ -1973,7 +1925,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12 }} numberOfLines={1}>
             {[resumeTrack.reciter?.name, resumeTrack.category?.name].filter(Boolean).join(' · ')}
           </Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
             <TouchableOpacity
               onPress={() =>
                 handleTrackPlay(
@@ -1982,14 +1934,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 )
               }
               style={{
-                minHeight: 44,
+                minHeight: 38,
                 paddingHorizontal: 16,
-                borderRadius: 9999,
+                borderRadius: 2,
                 backgroundColor: LAWAIH_TOKENS.textPrimary,
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ color: LAWAIH_TOKENS.bgVoid, fontSize: 13, fontWeight: '600' }}>
+              <Text style={{ color: LAWAIH_TOKENS.bgVoid, fontSize: 13, fontWeight: '500' }}>
                 {playback.isPlaying ? 'Pause' : 'Resume'}
               </Text>
             </TouchableOpacity>
@@ -1998,12 +1950,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       ) : starterTrack ? (
         <View
           style={{
-            padding: 14,
-            borderRadius: 12,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            borderWidth: 1,
-            borderColor: LAWAIH_TOKENS.borderSubtle,
-            gap: 10,
+            paddingVertical: 8,
+            gap: 8,
           }}
         >
           <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 16, fontWeight: '600' }}>
@@ -2012,33 +1960,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }} numberOfLines={1}>
             {starterTrack.title}
           </Text>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 16 }}>
             <TouchableOpacity
               onPress={() => handleTrackPlay(starterTrack, [starterTrack, ...trendingNowTracks])}
               style={{
-                minHeight: 44,
+                minHeight: 38,
                 paddingHorizontal: 16,
-                borderRadius: 9999,
+                borderRadius: 2,
                 backgroundColor: LAWAIH_TOKENS.textPrimary,
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ color: LAWAIH_TOKENS.bgVoid, fontSize: 13, fontWeight: '600' }}>
+              <Text style={{ color: LAWAIH_TOKENS.bgVoid, fontSize: 13, fontWeight: '500' }}>
                 Listen
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => onNavigate(resolveSurahReadTarget(starterTrack).path)}
               style={{
-                minHeight: 44,
-                paddingHorizontal: 16,
-                borderRadius: 9999,
-                borderWidth: 1,
-                borderColor: LAWAIH_TOKENS.borderHover,
+                minHeight: 38,
+                paddingHorizontal: 8,
+                borderRadius: 2,
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 13, fontWeight: '600' }}>
+              <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13, fontWeight: '500' }}>
                 {resolveSurahReadTarget(starterTrack).label}
               </Text>
             </TouchableOpacity>
@@ -2125,19 +2071,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 24 }}>
           {HOME_TADABBUR_MODULES.map((mod) => (
             <TouchableOpacity
               key={mod.id}
               onPress={() => onNavigate(mod.path)}
               style={{
-                width: '48%',
-                padding: 12,
-                borderRadius: 12,
-                backgroundColor: LAWAIH_TOKENS.bgSurface,
-                borderWidth: 1,
-                borderColor: LAWAIH_TOKENS.borderSubtle,
-                gap: 8,
+                width: '45%',
+                paddingVertical: 6,
+                gap: 4,
               }}
             >
               <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }}>{mod.title}</Text>

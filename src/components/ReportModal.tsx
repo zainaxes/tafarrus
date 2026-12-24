@@ -149,7 +149,7 @@ export const ReportModal: React.FC = () => {
                 <TouchableOpacity
                   style={[
                     styles.doneBtn,
-                    { backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 1, borderColor: ENCORE.stateDanger },
+                    { backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 0, borderColor: ENCORE.stateDanger },
                   ]}
                   onPress={async () => {
                     await blockCreator({ ...creatorTarget, reason });
@@ -262,12 +262,12 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: ENCORE.bgFlyout,
-    borderRadius: 12,
+    borderRadius: 4,
     padding: 20,
     maxWidth: 480,
     width: '100%',
     alignSelf: 'center',
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: ENCORE.borderSubtle,
   },
   headerRow: {
@@ -301,9 +301,9 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: 4,
     backgroundColor: ENCORE.bgSurface,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: 'transparent',
     marginBottom: 8,
   },
@@ -317,22 +317,22 @@ const styles = StyleSheet.create({
   textarea: {
     backgroundColor: ENCORE.bgSurface,
     color: LAWAIH_TOKENS.textPrimary,
-    borderRadius: 8,
+    borderRadius: 4,
     padding: 12,
     minHeight: 72,
     textAlignVertical: 'top',
     fontSize: 14,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: ENCORE.borderSubtle,
   },
   input: {
     backgroundColor: ENCORE.bgSurface,
     color: LAWAIH_TOKENS.textPrimary,
-    borderRadius: 8,
+    borderRadius: 4,
     paddingHorizontal: 12,
     height: 42,
     fontSize: 14,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: ENCORE.borderSubtle,
   },
   errorText: {
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     backgroundColor: ENCORE.accentPrimary,
-    borderRadius: 9999,
+    borderRadius: 2,
     paddingVertical: 12,
     alignItems: 'center',
     marginTop: 16,
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     backgroundColor: ENCORE.accentPrimary,
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 9999,
+    borderRadius: 2,
     marginTop: 8,
   },
   doneBtnText: {

@@ -505,7 +505,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
           height: 34,
           maxWidth: '100%',
           paddingInline: 10,
-          borderRadius: 6,
+          borderRadius: 4,
           border: catMenuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
@@ -545,10 +545,10 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             maxHeight: 360,
             overflowY: 'auto',
             padding: 8,
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: LAWAIH_TOKENS.shadowMd,
+            border: 'none',
+            boxShadow: 'none',
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -574,7 +574,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 style={{
                   width: '100%',
                   padding: '7px 10px',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   border: selected
                     ? '1px solid var(--paper-accent)'
                     : '1px solid transparent',
@@ -615,7 +615,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
         style={{
           height: 32,
           paddingInline: 8,
-          borderRadius: 6,
+          borderRadius: 4,
           border: densityMenuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
@@ -648,10 +648,10 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
             ...(isRtl ? { left: 0 } : { right: 0 }),
             minWidth: 112,
             padding: 4,
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: LAWAIH_TOKENS.shadowMd,
+            border: 'none',
+            boxShadow: 'none',
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -675,7 +675,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 style={{
                   width: '100%',
                   padding: '6px 8px',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   border: 'none',
                   backgroundColor: selected ? 'var(--paper-highlight)' : 'transparent',
                   color: selected ? 'var(--paper-accent)' : 'var(--paper-ink)',
@@ -836,8 +836,8 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                         width: '100%',
                         height: '100%',
                         padding: '4px 7px',
-                        borderRadius: 6,
-                        border: '1px solid var(--paper-border-secondary)',
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: 'var(--paper-surface)',
                         color: 'var(--paper-ink)',
                         cursor: 'pointer',
@@ -1036,7 +1036,7 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                         fontSize: 11,
                         padding: '2px 7px',
                         borderRadius: 4,
-                        border: '1px solid var(--paper-border-secondary)',
+                        border: 'none',
                         backgroundColor: 'var(--paper-surface)',
                         color: 'var(--paper-ink)',
                       }}
@@ -1083,8 +1083,8 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 style={{
                   height: 28,
                   paddingInline: 10,
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-border-secondary)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'var(--paper-surface)',
                   color: 'var(--paper-ink)',
                   fontSize: 12,
@@ -1120,8 +1120,8 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 style={{
                   height: 28,
                   paddingInline: 10,
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-border-secondary)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'var(--paper-surface)',
                   color: 'var(--paper-ink)',
                   fontSize: 12,
@@ -1141,8 +1141,8 @@ export const ClassicalNamesReaderScreen: React.FC<ClassicalNamesReaderScreenProp
                 style={{
                   height: 28,
                   paddingInline: 10,
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-accent)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'var(--paper-highlight)',
                   color: 'var(--paper-accent)',
                   fontSize: 12,

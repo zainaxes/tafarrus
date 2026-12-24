@@ -101,8 +101,8 @@ const styles = StyleSheet.create({
     gap: 8,
     minHeight: 40,
     paddingHorizontal: 14,
-    borderRadius: 8,
-    borderWidth: 1,
+    borderRadius: 4,
+    borderWidth: 0,
   },
   buttonFollow: {
     backgroundColor: '#E5E5E5',
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   buttonFollowing: {
     backgroundColor: '#141414',
     borderColor: '#FFFFFF',
-    borderWidth: 1.5,
+    borderWidth: 0,
   },
   buttonPressed: {
     opacity: 0.85,

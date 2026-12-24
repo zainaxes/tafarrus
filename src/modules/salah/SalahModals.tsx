@@ -94,9 +94,9 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
           maxWidth: 440,
           maxHeight: '82vh',
           backgroundColor: COLORS.surface,
-          border: `1px solid ${COLORS.borderStrong}`,
-          borderRadius: 12,
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          border: 'none',
+          borderRadius: 4,
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -108,7 +108,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '16px 16px',
-            borderBottom: `1px solid ${COLORS.border}`,
+            borderBottom: 'none',
           }}
         >
           <span
@@ -128,8 +128,8 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
             style={{
               width: 32,
               height: 32,
-              borderRadius: 8,
-              border: `1px solid ${COLORS.border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'transparent',
               color: COLORS.textMuted,
               display: 'inline-flex',
@@ -171,8 +171,8 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
                   height: 38,
                   paddingLeft: 36,
                   paddingRight: 12,
-                  borderRadius: 8,
-                  border: `1px solid ${COLORS.borderStrong}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: COLORS.base,
                   color: COLORS.textPrimary,
                   fontSize: 14,
@@ -188,8 +188,8 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
               style={{
                 height: 38,
                 padding: '0 12px',
-                borderRadius: 8,
-                border: `1px solid ${COLORS.accent}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: COLORS.accentSurface,
                 color: COLORS.textPrimary,
                 fontSize: 13,
@@ -217,7 +217,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
           style={{
             flex: 1,
             overflowY: 'auto',
-            borderTop: `1px solid ${COLORS.border}`,
+            borderTop: 'none',
           }}
         >
           {results.length === 0 ? (
@@ -247,7 +247,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
                     minHeight: 44,
                     padding: '12px 16px',
                     border: 'none',
-                    borderBottom: `1px solid ${COLORS.border}`,
+                    borderBottom: 'none',
                     backgroundColor: selected ? COLORS.accentSurface : 'transparent',
                     display: 'flex',
                     alignItems: 'center',
@@ -353,9 +353,9 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
           maxWidth: 440,
           maxHeight: '85vh',
           backgroundColor: COLORS.surface,
-          border: `1px solid ${COLORS.borderStrong}`,
-          borderRadius: 12,
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          border: 'none',
+          borderRadius: 4,
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -367,7 +367,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '16px 16px',
-            borderBottom: `1px solid ${COLORS.border}`,
+            borderBottom: 'none',
           }}
         >
           <span style={{ color: COLORS.textPrimary, fontSize: 16, fontWeight: 600 }}>
@@ -380,8 +380,8 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
             style={{
               width: 32,
               height: 32,
-              borderRadius: 8,
-              border: `1px solid ${COLORS.border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'transparent',
               color: COLORS.textMuted,
               display: 'inline-flex',
@@ -414,9 +414,9 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                 gridTemplateColumns: '1fr 1fr',
                 gap: 4,
                 padding: 4,
-                borderRadius: 8,
+                borderRadius: 4,
                 backgroundColor: COLORS.base,
-                border: `1px solid ${COLORS.border}`,
+                border: 'none',
               }}
             >
               {(
@@ -433,8 +433,8 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                     onClick={() => onSelectMadhab(opt.id)}
                     style={{
                       height: 36,
-                      borderRadius: 6,
-                      border: active ? `1px solid ${COLORS.accent}` : '1px solid transparent',
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: active ? COLORS.accentSurface : 'transparent',
                       color: active ? COLORS.textPrimary : COLORS.textMuted,
                       fontSize: 13,
@@ -466,8 +466,8 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                     style={{
                       width: '100%',
                       padding: '12px 12px',
-                      borderRadius: 8,
-                      border: `1px solid ${active ? COLORS.accent : COLORS.border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: active ? COLORS.accentSurface : COLORS.base,
                       display: 'flex',
                       alignItems: 'center',
@@ -532,8 +532,8 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
 
             <div
               style={{
-                borderRadius: 8,
-                border: `1px solid ${COLORS.border}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: COLORS.base,
                 overflow: 'hidden',
               }}
@@ -566,8 +566,8 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                         style={{
                           width: 28,
                           height: 28,
-                          borderRadius: 6,
-                          border: `1px solid ${COLORS.borderStrong}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: COLORS.surfaceElevated,
                           color: COLORS.textPrimary,
                           display: 'inline-flex',
@@ -599,8 +599,8 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                         style={{
                           width: 28,
                           height: 28,
-                          borderRadius: 6,
-                          border: `1px solid ${COLORS.borderStrong}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: COLORS.surfaceElevated,
                           color: COLORS.textPrimary,
                           display: 'inline-flex',
@@ -626,8 +626,8 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '12px 12px',
-              borderRadius: 8,
-              border: `1px solid ${COLORS.border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: COLORS.base,
             }}
           >
@@ -643,7 +643,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
               style={{
                 width: 40,
                 height: 22,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 padding: 2,
                 backgroundColor: autoPauseOnAdhan ? COLORS.accent : COLORS.surfaceElevated,
@@ -658,7 +658,7 @@ export const SalahSettingsModal: React.FC<SalahSettingsModalProps> = ({
                 style={{
                   width: 18,
                   height: 18,
-                  borderRadius: '50%',
+                  borderRadius: 2,
                   backgroundColor: autoPauseOnAdhan
                     ? LAWAIH_TOKENS.accentOnPrimary
                     : COLORS.textPrimary,
@@ -755,9 +755,9 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
           width: '100%',
           maxWidth: 400,
           backgroundColor: COLORS.surface,
-          border: `1px solid ${COLORS.borderStrong}`,
-          borderRadius: 12,
-          boxShadow: LAWAIH_TOKENS.shadowLg,
+          border: 'none',
+          borderRadius: 4,
+          boxShadow: 'none',
           overflow: 'hidden',
         }}
       >
@@ -767,7 +767,7 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '16px 16px',
-            borderBottom: `1px solid ${COLORS.border}`,
+            borderBottom: 'none',
           }}
         >
           <div>
@@ -791,8 +791,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
             style={{
               width: 32,
               height: 32,
-              borderRadius: 8,
-              border: `1px solid ${COLORS.border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'transparent',
               color: COLORS.textMuted,
               display: 'inline-flex',
@@ -813,9 +813,9 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
               gridTemplateColumns: '1fr 1fr',
               gap: 4,
               padding: 4,
-              borderRadius: 8,
+              borderRadius: 4,
               backgroundColor: COLORS.base,
-              border: `1px solid ${COLORS.border}`,
+              border: 'none',
             }}
           >
             {(
@@ -832,8 +832,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                   onClick={() => setMode(opt.key)}
                   style={{
                     height: 34,
-                    borderRadius: 6,
-                    border: active ? `1px solid ${COLORS.accent}` : '1px solid transparent',
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: active ? COLORS.accentSurface : 'transparent',
                     color: active ? COLORS.textPrimary : COLORS.textMuted,
                     fontSize: 13,
@@ -858,8 +858,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                 style={{
                   height: 40,
                   padding: '0 12px',
-                  borderRadius: 8,
-                  border: `1px solid ${COLORS.borderStrong}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: COLORS.base,
                   color: COLORS.textPrimary,
                   fontSize: 16,
@@ -900,8 +900,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                       style={{
                         height: 32,
                         padding: '0 12px',
-                        borderRadius: 6,
-                        border: `1px solid ${active ? COLORS.accent : COLORS.border}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: active ? COLORS.accentSurface : COLORS.base,
                         color: active ? COLORS.textPrimary : COLORS.textMuted,
                         fontSize: 12,
@@ -933,8 +933,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                     onClick={() => setDurationMin(dur)}
                     style={{
                       height: 34,
-                      borderRadius: 6,
-                      border: `1px solid ${active ? COLORS.accent : COLORS.border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: active ? COLORS.accentSurface : COLORS.base,
                       color: active ? COLORS.textPrimary : COLORS.textMuted,
                       fontSize: 13,
@@ -970,8 +970,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
                     onClick={() => setSilentMode(opt.key)}
                     style={{
                       height: 34,
-                      borderRadius: 6,
-                      border: `1px solid ${active ? COLORS.accent : COLORS.border}`,
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: active ? COLORS.accentSurface : COLORS.base,
                       color: active ? COLORS.textPrimary : COLORS.textMuted,
                       fontSize: 12,
@@ -1003,8 +1003,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
               style={{
                 height: 36,
                 padding: '0 16px',
-                borderRadius: 8,
-                border: `1px solid ${COLORS.border}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'transparent',
                 color: COLORS.textMuted,
                 fontSize: 13,
@@ -1020,8 +1020,8 @@ export const JamaatEditorModal: React.FC<JamaatEditorModalProps> = ({
               style={{
                 height: 36,
                 padding: '0 16px',
-                borderRadius: 8,
-                border: `1px solid ${COLORS.accent}`,
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: COLORS.accent,
                 color: LAWAIH_TOKENS.accentOnPrimary,
                 fontSize: 13,

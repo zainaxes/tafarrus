@@ -226,8 +226,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
           data-testid="studio-auth-gate"
           style={{
             backgroundColor: LAWAIH_TOKENS.bgEditorial,
-            border: `1px solid ${ENCORE.borderSubtle}`,
-            borderRadius: 16,
+            border: 'none',
+            borderRadius: 4,
             padding: 28,
             display: 'flex',
             flexDirection: 'column',
@@ -248,7 +248,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               style={{
                 height: 40,
                 padding: '0 20px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
@@ -265,8 +265,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               style={{
                 height: 40,
                 padding: '0 18px',
-                borderRadius: 9999,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                borderRadius: 2,
+                border: 'none',
                 backgroundColor: 'transparent',
                 color: ENCORE.textPrimary,
                 fontSize: 14,
@@ -313,7 +313,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
             style={{
               height: 36,
               padding: '0 12px',
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: LAWAIH_TOKENS.bgCharcoal,
               color: LAWAIH_TOKENS.textPrimary,
@@ -335,8 +335,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
             style={{
               height: 36,
               padding: '0 16px',
-              borderRadius: 9999,
-              border: creatorAccessToken ? `1px solid ${ENCORE.borderSubtle}` : 'none',
+              borderRadius: 2,
+              border: 'none',
               backgroundColor: creatorAccessToken ? ENCORE.bgSurface : ENCORE.accentPrimary,
               color: creatorAccessToken ? ENCORE.textPrimary : ENCORE.accentOnPrimary,
               fontSize: 13,
@@ -366,7 +366,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               style={{
                 height: 34,
                 padding: '0 16px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: active ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgCharcoal,
                 color: active ? ENCORE.accentOnPrimary : LAWAIH_TOKENS.textPrimary,
@@ -385,7 +385,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
         <div
           style={{
             backgroundColor: LAWAIH_TOKENS.bgEditorial,
-            borderRadius: 12,
+            borderRadius: 4,
             padding: 20,
             marginBottom: 24,
             display: 'flex',
@@ -400,7 +400,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
           </div>
 
           {!creatorAccessToken ? (
-            <div style={{ padding: 16, borderRadius: 8, backgroundColor: LAWAIH_TOKENS.bgBase, color: ENCORE.textSecondary, fontSize: 14 }}>
+            <div style={{ padding: 16, borderRadius: 4, backgroundColor: LAWAIH_TOKENS.bgBase, color: ENCORE.textSecondary, fontSize: 14 }}>
               Sign in via the Creator Portal to view your monthly statement.
             </div>
           ) : payoutLoading ? (
@@ -411,9 +411,9 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               role="alert"
               style={{
                 padding: 16,
-                borderRadius: 8,
+                borderRadius: 4,
                 backgroundColor: LAWAIH_TOKENS.bgBase,
-                border: `1px solid ${payoutRestricted ? ENCORE.borderStrong : ENCORE.stateDanger}`,
+                border: 'none',
                 color: payoutRestricted ? ENCORE.textSecondary : ENCORE.stateDanger,
                 fontSize: 13,
                 display: 'flex',
@@ -431,8 +431,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                   style={{
                     height: 32,
                     padding: '0 14px',
-                    borderRadius: 9999,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    borderRadius: 2,
+                    border: 'none',
                     backgroundColor: ENCORE.bgSurface,
                     color: ENCORE.textPrimary,
                     fontSize: 12,
@@ -451,7 +451,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                   data-testid="studio-payout-eligibility-notice"
                   style={{
                     padding: '10px 14px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     backgroundColor: LAWAIH_TOKENS.bgBase,
                     color: ENCORE.textSecondary,
                     fontSize: 13,
@@ -461,19 +461,19 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                 </div>
               ) : null}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
-                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 16 }}>
+                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 4, padding: 16 }}>
                   <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>Total payout</div>
                   <div style={{ color: ENCORE.accentPrimary, fontSize: 20, fontWeight: 600, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
                     ${((payoutData?.lifetime_payout_cents || 0) / 100).toFixed(2)}
                   </div>
                 </div>
-                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 16 }}>
+                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 4, padding: 16 }}>
                   <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>Patronage</div>
                   <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
                     ${((payoutData?.lifetime_patronage_cents || 0) / 100).toFixed(2)}
                   </div>
                 </div>
-                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 8, padding: 16 }}>
+                <div style={{ backgroundColor: LAWAIH_TOKENS.bgBase, borderRadius: 4, padding: 16 }}>
                   <div style={{ color: ENCORE.textSecondary, fontSize: 12 }}>Periods</div>
                   <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 20, fontWeight: 600, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
                     {payoutData?.ledger?.length || 0}
@@ -482,7 +482,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               </div>
 
               {!payoutData?.ledger?.length ? (
-                <div style={{ padding: 16, borderRadius: 8, backgroundColor: LAWAIH_TOKENS.bgBase, color: ENCORE.textSecondary, fontSize: 13 }}>
+                <div style={{ padding: 16, borderRadius: 4, backgroundColor: LAWAIH_TOKENS.bgBase, color: ENCORE.textSecondary, fontSize: 13 }}>
                   No monthly payouts settled yet.
                 </div>
               ) : (
@@ -492,7 +492,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                       key={row.period_month}
                       style={{
                         padding: '12px 16px',
-                        borderRadius: 8,
+                        borderRadius: 4,
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         display: 'flex',
                         alignItems: 'center',
@@ -531,8 +531,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
             role="alert"
             style={{
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              border: `1px solid ${diagnosticsStatus === 403 ? ENCORE.borderStrong : ENCORE.stateDanger}`,
-              borderRadius: 12,
+              border: 'none',
+              borderRadius: 4,
               padding: 20,
               display: 'flex',
               alignItems: 'center',
@@ -555,8 +555,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                 style={{
                   height: 36,
                   padding: '0 16px',
-                  borderRadius: 9999,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: ENCORE.bgSurface,
                   color: ENCORE.textPrimary,
                   fontSize: 13,
@@ -572,7 +572,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
         <>
           {/* Reach + 4 Metric Cards */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 16 }}>
-            <div style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 12, padding: 16 }}>
+            <div style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 4, padding: 16 }}>
               <div style={{ color: ENCORE.textSecondary, fontSize: 12, fontWeight: 600 }}>Plays</div>
               <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 24, fontWeight: 700, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
                 {loading ? '—' : (diagnostics?.summary?.total_plays ?? 0).toLocaleString()}
@@ -588,7 +588,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               { label: 'Early skips', value: pct(diagnostics?.summary?.avg_early_skip_rate), color: LAWAIH_TOKENS.textPrimary },
               { label: 'Clip joins', value: pct(diagnostics?.summary?.avg_lamhat_conversion_rate), color: LAWAIH_TOKENS.textPrimary },
             ].map((card) => (
-              <div key={card.label} style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 12, padding: 16 }}>
+              <div key={card.label} style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 4, padding: 16 }}>
                 <div style={{ color: ENCORE.textSecondary, fontSize: 12, fontWeight: 600 }}>{card.label}</div>
                 <div style={{ color: card.color, fontSize: 24, fontWeight: 700, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>
                   {loading ? '—' : card.value}
@@ -599,7 +599,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
 
           {/* Tracks & Clip Publisher */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-            <div style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 12, padding: 20 }}>
+            <div style={{ backgroundColor: LAWAIH_TOKENS.bgEditorial, borderRadius: 4, padding: 20 }}>
               <div style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, fontWeight: 600, marginBottom: 12 }}>
                 Releases ({diagnostics?.tracks?.length || 0})
               </div>
@@ -617,7 +617,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                         alignItems: 'center',
                         gap: 8,
                         padding: '8px 12px',
-                        borderRadius: 8,
+                        borderRadius: 4,
                         border: 'none',
                         backgroundColor: active ? LAWAIH_TOKENS.bgCharcoal : 'transparent',
                         color: LAWAIH_TOKENS.textPrimary,
@@ -656,8 +656,8 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                         alignSelf: 'flex-start',
                         height: 34,
                         padding: '0 14px',
-                        borderRadius: 9999,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        borderRadius: 2,
+                        border: 'none',
                         backgroundColor: ENCORE.bgSurface,
                         color: ENCORE.textPrimary,
                         fontSize: 12,
@@ -677,7 +677,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               data-testid="studio-clip-publisher"
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 12,
+                borderRadius: 4,
                 padding: 20,
                 display: 'flex',
                 flexDirection: 'column',
@@ -699,7 +699,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                   style={{
                     height: 108,
                     backgroundColor: LAWAIH_TOKENS.bgBase,
-                    borderRadius: 8,
+                    borderRadius: 4,
                     padding: '12px 12px 8px',
                     display: 'flex',
                     alignItems: 'flex-end',
@@ -740,7 +740,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                   style={{
                     minHeight: 72,
                     backgroundColor: LAWAIH_TOKENS.bgBase,
-                    borderRadius: 8,
+                    borderRadius: 4,
                     padding: 14,
                     display: 'flex',
                     alignItems: 'center',
@@ -768,7 +768,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                         height: 36,
                         marginTop: 4,
                         padding: '0 12px',
-                        borderRadius: 6,
+                        borderRadius: 4,
                         border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         color: LAWAIH_TOKENS.textPrimary,
@@ -793,7 +793,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                         height: 36,
                         marginTop: 4,
                         padding: '0 12px',
-                        borderRadius: 6,
+                        borderRadius: 4,
                         border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgBase,
                         color: LAWAIH_TOKENS.textPrimary,
@@ -814,7 +814,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                     width: '100%',
                     height: 36,
                     padding: '0 12px',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgBase,
                     color: LAWAIH_TOKENS.textPrimary,
@@ -830,7 +830,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
                   style={{
                     width: '100%',
                     height: 40,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: ENCORE.accentPrimary,
                     color: ENCORE.accentOnPrimary,
@@ -851,7 +851,7 @@ export const CreatorStudio: React.FC<CreatorStudioProps> = ({ onNavigate }) => {
               data-testid="studio-clip-select-prompt"
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 12,
+                borderRadius: 4,
                 padding: 20,
                 display: 'flex',
                 alignItems: 'center',

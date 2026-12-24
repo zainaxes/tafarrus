@@ -1719,7 +1719,7 @@ const AppShellInner: React.FC = () => {
             return (
               <div style={{ minHeight: '100%', backgroundColor: ENCORE.bgBase, padding: isDesktop ? 24 : 16 }}>
                 <div className="encore-skeleton" style={{ width: 140, height: 18, borderRadius: 4, marginBottom: 16 }} />
-                <div className="encore-skeleton" style={{ width: '100%', height: 420, borderRadius: 8 }} />
+                <div className="encore-skeleton" style={{ width: '100%', height: 420, borderRadius: 4 }} />
               </div>
             );
           }
@@ -1754,7 +1754,7 @@ const AppShellInner: React.FC = () => {
                 style={{
                   height: 36,
                   padding: '0 16px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
@@ -2054,8 +2054,8 @@ const AppShellInner: React.FC = () => {
               maxWidth: 460,
               width: '100%',
               backgroundColor: '#141416',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: 10,
+              border: 'none',
+              borderRadius: 4,
               padding: 24,
               display: 'flex',
               flexDirection: 'column',
@@ -2077,7 +2077,7 @@ const AppShellInner: React.FC = () => {
                     color: '#FFFFFF',
                     textDecoration: 'none',
                     padding: '9px 16px',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     fontSize: 13,
                     fontWeight: 600,
                   }}
@@ -2095,7 +2095,7 @@ const AppShellInner: React.FC = () => {
                     color: '#FFFFFF',
                     border: 'none',
                     padding: '9px 16px',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -2153,7 +2153,7 @@ const AppShellInner: React.FC = () => {
                   backgroundColor: ENCORE.accentOnPrimary,
                   color: ENCORE.accentPrimary,
                   border: 'none',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   padding: '4px 12px',
                   fontSize: 12,
                   fontWeight: 600,
@@ -2178,7 +2178,7 @@ const AppShellInner: React.FC = () => {
                   backgroundColor: 'rgba(128, 128, 128, 0.24)',
                   color: ENCORE.accentOnPrimary,
                   border: 'none',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   padding: '4px 12px',
                   fontSize: 12,
                   fontWeight: 600,
@@ -2195,7 +2195,7 @@ const AppShellInner: React.FC = () => {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   minWidth: 32,
                   minHeight: 32,
                   padding: 4,
@@ -2314,7 +2314,7 @@ const AppShellInner: React.FC = () => {
                     style={{
                       width: 44,
                       height: 44,
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       background: 'transparent',
                       display: 'flex',
@@ -2372,17 +2372,17 @@ const AppShellInner: React.FC = () => {
                         onClick={() => router.navigate(targetPath)}
                         style={{
                           height: 36,
-                          padding: '0 12px',
-                          borderRadius: 9999,
+                          padding: '0 4px',
+                          borderRadius: 0,
                           border: 'none',
-                          backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgElevated,
-                          color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
+                          backgroundColor: 'transparent',
+                          color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
                           fontSize: 13,
-                          fontWeight: 600,
+                          fontWeight: active ? 600 : 400,
                           whiteSpace: 'nowrap',
                           flexShrink: 0,
                           cursor: 'pointer',
-                          transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, border-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
+                          transition: `color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                         }}
                       >
                         {chip.label}
@@ -2421,7 +2421,7 @@ const AppShellInner: React.FC = () => {
               style={{
                 width: 7,
                 height: 7,
-                borderRadius: 9999,
+                borderRadius: 2,
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 flexShrink: 0,
               }}
@@ -2438,7 +2438,7 @@ const AppShellInner: React.FC = () => {
               style={{
                 background: 'transparent',
                 border: 'none',
-                borderRadius: 9999,
+                borderRadius: 2,
                 color: ENCORE.textSecondary,
                 cursor: 'pointer',
                 display: 'inline-flex',
@@ -2456,14 +2456,14 @@ const AppShellInner: React.FC = () => {
           </div>
         ) : null}
 
-        {/* Region 2: Floating Sidebar + Main Content Stage */}
+        {/* Region 2: Edge-to-Edge Sidebar + Main Content Stage */}
         <div
           style={{
             flex: 1,
             minHeight: 0,
             display: 'flex',
             flexDirection: 'row',
-            gap: isDesktop ? 8 : 0,
+            gap: 0,
             padding: 0,
             overflow: 'hidden',
           }}
@@ -2483,7 +2483,7 @@ const AppShellInner: React.FC = () => {
               minWidth: 0,
               minHeight: 0,
               backgroundColor: LAWAIH_TOKENS.bgCanvas,
-              borderRadius: isDesktop ? 12 : 0,
+              borderRadius: 0,
               overflowY:
                 isTadabburRoute ||
                 router.route.name === 'lamhat' ||
@@ -2560,7 +2560,7 @@ const AppShellInner: React.FC = () => {
                       }}
                     >
                       <div className="encore-skeleton" style={{ width: 180, height: 20, borderRadius: 4, marginBottom: 16 }} />
-                      <div className="encore-skeleton" style={{ width: '100%', height: 220, borderRadius: 8 }} />
+                      <div className="encore-skeleton" style={{ width: '100%', height: 220, borderRadius: 4 }} />
                     </div>
                   }
                 >
@@ -2619,7 +2619,7 @@ const AppShellInner: React.FC = () => {
               zIndex: Z_INDEX.DRAWER_PANEL,
               display: 'flex',
               justifyContent: 'flex-end',
-              padding: '0 8px 8px 0',
+              padding: 0,
             }}
           >
             <div
@@ -2702,7 +2702,7 @@ const AppShellInner: React.FC = () => {
               paddingLeft: 'max(8px, env(safe-area-inset-left))',
               paddingRight: 'max(8px, env(safe-area-inset-right))',
               borderTop: 'none',
-              boxShadow: 'none',
+              boxShadow:'none',
               display: 'grid',
               gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
               alignItems: 'center',
@@ -2833,10 +2833,10 @@ const AppShellInner: React.FC = () => {
                 key={job.clipId}
                 style={{
                   backgroundColor: ENCORE.bgElevated,
-                  border: job.status === 'error' ? `1px solid ${ENCORE.stateDanger}` : 'none',
-                  borderRadius: 12,
+                  border: 'none',
+                  borderRadius: 4,
                   padding: '12px 16px',
-                  boxShadow: ENCORE.shadowLg,
+                  boxShadow:'none',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 8,
@@ -2871,7 +2871,7 @@ const AppShellInner: React.FC = () => {
                           }}
                           style={{
                             border: 'none',
-                            borderRadius: 9999,
+                            borderRadius: 2,
                             backgroundColor: ENCORE.accentPrimary,
                             color: ENCORE.accentOnPrimary,
                             fontSize: 11,
@@ -2935,12 +2935,12 @@ const AppShellInner: React.FC = () => {
                   )}
                 </div>
                 {job.status !== 'ready' && job.status !== 'error' ? (
-                  <div style={{ height: 3, borderRadius: 9999, backgroundColor: ENCORE.bgCharcoal, overflow: 'hidden' }}>
+                  <div style={{ height: 2, borderRadius: 0, backgroundColor: 'rgba(128,128,128,0.28)', overflow: 'hidden' }}>
                     <div
                       style={{
                         width: `${Math.max(5, Math.round(job.progress * 100))}%`,
                         height: '100%',
-                        backgroundColor: ENCORE.accentPrimary,
+                        backgroundColor: ENCORE.textPrimary,
                         transition: `width ${ENCORE.MOTION.base}ms ${ENCORE.MOTION.easing}`,
                       }}
                     />
@@ -2977,11 +2977,11 @@ const AppShellInner: React.FC = () => {
                 maxHeight: '84dvh',
                 overflowY: 'auto',
                 overscrollBehavior: 'contain',
-                backgroundColor: ENCORE.bgCardSolid,
-                borderRadius: 12,
+                backgroundColor: ENCORE.bgElevated,
+                borderRadius: 4,
                 padding: 20,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                boxShadow: ENCORE.shadowLg,
+                border: 'none',
+                boxShadow:'none',
               }}
             >
               <div
@@ -3005,7 +3005,7 @@ const AppShellInner: React.FC = () => {
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     cursor: 'pointer',
                     padding: 8,
                     minWidth: 44,
@@ -3160,11 +3160,11 @@ const AppShellInner: React.FC = () => {
                 width: '100%',
                 maxWidth: 420,
                 overscrollBehavior: 'contain',
-                backgroundColor: ENCORE.bgCardSolid,
-                borderRadius: 12,
+                backgroundColor: ENCORE.bgElevated,
+                borderRadius: 4,
                 padding: 24,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                boxShadow: ENCORE.shadowLg,
+                border: 'none',
+                boxShadow:'none',
               }}
             >
               <div
@@ -3188,7 +3188,7 @@ const AppShellInner: React.FC = () => {
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     cursor: 'pointer',
                     padding: 8,
                     minWidth: 44,
@@ -3229,7 +3229,7 @@ const AppShellInner: React.FC = () => {
                         backgroundColor: ENCORE.bgElevated,
                         color: ENCORE.textPrimary,
                         border: 'none',
-                        borderRadius: 6,
+                        borderRadius: 4,
                         padding: '4px 8px',
                         fontSize: 12,
                         fontWeight: 600,
@@ -3270,11 +3270,11 @@ const AppShellInner: React.FC = () => {
                 width: '100%',
                 maxWidth: 380,
                 overscrollBehavior: 'contain',
-                backgroundColor: ENCORE.bgCardSolid,
-                borderRadius: 12,
+                backgroundColor: ENCORE.bgElevated,
+                borderRadius: 4,
                 padding: 24,
-                border: `1px solid ${ENCORE.borderSubtle}`,
-                boxShadow: ENCORE.shadowLg,
+                border: 'none',
+                boxShadow:'none',
               }}
             >
               <div
@@ -3304,7 +3304,7 @@ const AppShellInner: React.FC = () => {
                   marginTop: 20,
                   width: '100%',
                   height: 44,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
@@ -3363,9 +3363,9 @@ const AppShellInner: React.FC = () => {
                 width: 'min(480px, 100vw)',
                 height: '100%',
                 overscrollBehavior: 'contain',
-                backgroundColor: ENCORE.bgBase,
+                backgroundColor: ENCORE.bgElevated,
                 borderLeft: 'none',
-                boxShadow: ENCORE.shadowLg,
+                boxShadow:'none',
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
@@ -3401,15 +3401,15 @@ const AppShellInner: React.FC = () => {
                       }}
                       style={{
                         height: 32,
-                        padding: '0 10px',
-                        borderRadius: 9999,
+                        padding: '0 4px',
+                        borderRadius: 0,
                         border: 'none',
-                        backgroundColor: companionTab === t.key ? ENCORE.accentPrimary : ENCORE.bgChip,
-                        color: companionTab === t.key ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
-                        fontSize: 12,
-                        fontWeight: 600,
+                        backgroundColor: 'transparent',
+                        color: companionTab === t.key ? ENCORE.textPrimary : ENCORE.textSecondary,
+                        fontSize: 13,
+                        fontWeight: companionTab === t.key ? 600 : 400,
                         cursor: 'pointer',
-                        transition: `background-color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}, color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
+                        transition: `color ${ENCORE.MOTION.fast}ms ${ENCORE.MOTION.easing}`,
                       }}
                     >
                       {t.label}
@@ -3422,10 +3422,11 @@ const AppShellInner: React.FC = () => {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      borderRadius: 9999,
-                      backgroundColor: ENCORE.bgChip,
-                      padding: 2,
-                      marginInlineStart: 4,
+                      gap: 10,
+                      borderRadius: 0,
+                      backgroundColor: 'transparent',
+                      padding: 0,
+                      marginInlineStart: 8,
                     }}
                   >
                     {(
@@ -3445,13 +3446,13 @@ const AppShellInner: React.FC = () => {
                           onClick={() => reading.selectLanguage(opt.code)}
                           style={{
                             height: 26,
-                            padding: '0 8px',
-                            borderRadius: 9999,
+                            padding: 0,
+                            borderRadius: 0,
                             border: 'none',
-                            backgroundColor: active ? ENCORE.accentPrimary : 'transparent',
-                            color: active ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
-                            fontSize: 11,
-                            fontWeight: 600,
+                            backgroundColor: 'transparent',
+                            color: active ? ENCORE.textPrimary : ENCORE.textSecondary,
+                            fontSize: 12,
+                            fontWeight: active ? 600 : 400,
                             cursor: 'pointer',
                             whiteSpace: 'nowrap',
                             fontFamily:
@@ -3475,7 +3476,7 @@ const AppShellInner: React.FC = () => {
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     color: ENCORE.textSecondary,
                     cursor: 'pointer',
                     padding: 8,
@@ -3531,14 +3532,14 @@ const AppShellInner: React.FC = () => {
               backgroundColor: ENCORE.accentPrimary,
               color: ENCORE.accentOnPrimary,
               padding: '8px 8px 8px 16px',
-              borderRadius: 12,
+              borderRadius: 4,
               fontSize: 13,
               fontWeight: 600,
               zIndex: Z_INDEX.TOAST,
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              boxShadow: ENCORE.shadowLg,
+              boxShadow:'none',
             }}
           >
             <button
@@ -3570,7 +3571,7 @@ const AppShellInner: React.FC = () => {
                 color: ENCORE.accentOnPrimary,
                 width: 32,
                 height: 32,
-                borderRadius: 6,
+                borderRadius: 4,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -3597,13 +3598,13 @@ const AppShellInner: React.FC = () => {
               transform: 'translateX(-50%)',
               backgroundColor: playback.error ? LAWAIH_TOKENS.bgElevated : ENCORE.bgInverse,
               color: playback.error ? LAWAIH_TOKENS.textPrimary : ENCORE.textInverse,
-              border: playback.error ? `1px solid ${LAWAIH_TOKENS.stateDanger}` : 'none',
-              padding: playback.error ? '8px 12px 8px 16px' : toastAction ? '8px 12px 8px 16px' : '8px 20px',
-              borderRadius: 9999,
-              fontSize: 14,
-              fontWeight: 600,
+              border: 'none',
+              padding: playback.error ? '8px 12px 8px 16px' : toastAction ? '8px 12px 8px 16px' : '8px 16px',
+              borderRadius: 4,
+              fontSize: 13,
+              fontWeight: 500,
               zIndex: Z_INDEX.TOAST,
-              boxShadow: ENCORE.shadowLg,
+              boxShadow:'none',
               pointerEvents: playback.error || toastAction ? 'auto' : 'none',
               display: 'inline-flex',
               alignItems: 'center',
@@ -3621,11 +3622,11 @@ const AppShellInner: React.FC = () => {
                 onClick={toastAction.onPress}
                 style={{
                   border: 'none',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   backgroundColor: ENCORE.textInverse,
                   color: ENCORE.bgInverse,
-                  padding: '4px 12px',
-                  fontSize: 13,
+                  padding: '4px 10px',
+                  fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
                   flexShrink: 0,
@@ -3643,11 +3644,11 @@ const AppShellInner: React.FC = () => {
                 }}
                 style={{
                   border: 'none',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
                   color: LAWAIH_TOKENS.accentOnPrimary,
-                  padding: '4px 12px',
-                  fontSize: 13,
+                  padding: '4px 10px',
+                  fontSize: 12,
                   fontWeight: 600,
                   cursor: 'pointer',
                   flexShrink: 0,

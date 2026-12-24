@@ -168,7 +168,7 @@ export const TadabburApp: React.FC<TadabburAppProps> = ({
             style={{
               height: 52,
               paddingHorizontal: 16,
-              borderBottomWidth: 1,
+              borderBottomWidth: 0,
               borderBottomColor: palette.borderSubtle,
               flexDirection: 'row',
               alignItems: 'center',

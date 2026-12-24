@@ -49,7 +49,7 @@ const ARABIC_SURAH_FALLBACK = [
   [17, ['الاسراء']],
   [18, ['الكهف', 'كهف']],
   [19, ['مريم']],
-  [20, ['سوره طه']],
+  [20, ['طه']],
   [21, ['الانبياء']],
   [22, ['الحج']],
   [23, ['المؤمنون']],
@@ -63,40 +63,57 @@ const ARABIC_SURAH_FALLBACK = [
   [31, ['لقمان']],
   [32, ['السجده']],
   [33, ['الاحزاب']],
+  [34, ['سبا']],
   [35, ['فاطر']],
-  [36, ['ياسين', 'سوره يس']],
+  [36, ['ياسين', 'يس']],
   [37, ['الصافات']],
+  [38, ['ص']],
   [39, ['الزمر']],
   [40, ['غافر']],
   [41, ['فصلت']],
   [42, ['الشوري']],
   [43, ['الزخرف']],
   [44, ['الدخان']],
-  [47, ['سوره محمد']],
+  [45, ['الجاثيه']],
+  [46, ['الاحقاف']],
+  [47, ['محمد']],
   [48, ['الفتح']],
   [49, ['الحجرات']],
-  [50, ['سوره ق']],
+  [50, ['ق']],
   [51, ['الذاريات']],
+  [52, ['الطور']],
   [53, ['النجم']],
   [54, ['القمر']],
   [55, ['الرحمن', 'رحمن']],
   [56, ['الواقعه', 'واقعه']],
   [57, ['الحديد']],
+  [58, ['المجادله']],
   [59, ['الحشر']],
+  [60, ['الممتحنه']],
+  [61, ['الصف']],
   [62, ['الجمعه']],
-  [67, ['الملك', 'سوره ملك']],
+  [63, ['المنافقون']],
+  [64, ['التغابن']],
+  [65, ['الطلاق']],
+  [66, ['التحريم']],
+  [67, ['الملك', 'ملك']],
   [68, ['القلم']],
   [69, ['الحاقه']],
+  [70, ['المعارج']],
   [71, ['نوح']],
   [72, ['الجن']],
   [73, ['المزمل']],
   [74, ['المدثر']],
   [75, ['القيامه']],
   [76, ['الانسان']],
+  [77, ['المرسلات']],
   [78, ['النبا']],
   [79, ['النازعات']],
+  [80, ['عبس']],
   [81, ['التكوير']],
+  [82, ['الانفطار']],
   [83, ['المطففين']],
+  [84, ['الانشقاق']],
   [85, ['البروج']],
   [86, ['الطارق']],
   [87, ['الاعلي']],
@@ -116,6 +133,7 @@ const ARABIC_SURAH_FALLBACK = [
   [101, ['القارعه']],
   [102, ['التكاثر']],
   [103, ['العصر']],
+  [104, ['الهمزه']],
   [105, ['الفيل']],
   [106, ['قريش']],
   [107, ['الماعون']],
@@ -128,18 +146,31 @@ const ARABIC_SURAH_FALLBACK = [
   [114, ['الناس']],
 ];
 
+const ARABIC_SURAH_CANDIDATES = (() => {
+  const list = [];
+  for (const [num, keys] of ARABIC_SURAH_FALLBACK) {
+    for (const k of keys) list.push([num, k]);
+  }
+  list.sort((a, b) => b[1].length - a[1].length);
+  return list;
+})();
+
 function detectArabicSurahFallback(rawTitle) {
   const s = String(rawTitle || '')
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
     .replace(/[إأآٱ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')
     .replace(/\s+/g, ' ')
     .trim();
   if (!s || !/[\u0600-\u06FF]/.test(s)) return null;
-  for (const [num, keys] of ARABIC_SURAH_FALLBACK) {
-    for (const k of keys) {
-      if (s.includes(k)) return num;
+  for (const [num, k] of ARABIC_SURAH_CANDIDATES) {
+    if (k.length <= 2) {
+      const re = new RegExp(`(?:^|\\s)(?:سوره\\s+)?${k}(?:$|\\s)`);
+      if (re.test(s)) return num;
+    } else if (s.includes(k)) {
+      const re = new RegExp(`(?:^|[\\s\\-_(])${k}(?:$|[\\s\\-_),])`);
+      if (re.test(s)) return num;
     }
   }
   return null;
@@ -1248,7 +1279,7 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
       ? deps
           .querySupabaseRest(
             env,
-            `quran_verses?surah_number=eq.${surahNum}&select=ayah_number,text_uthmani,translation_urdu_kanzuliman,translation_en_kanzuliman&order=ayah_number.asc&limit=300`
+            `quran_verses?surah_number=eq.${surahNum}&select=ayah_number,text_uthmani,translation_ur_kanzuliman,translation_en_kanzuliman&order=ayah_number.asc&limit=300`
           )
           .catch(() => null)
       : Promise.resolve(null),
@@ -1345,10 +1376,13 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
         const segByPos = new Map();
         for (const seg of qTs.segments) {
           if (!Array.isArray(seg) || seg.length < 3) continue;
-          const pos = Number(seg[0]);
-          const ws = Math.round(Number(seg[1]));
-          const we = Math.round(Number(seg[2]));
-          if (!wordByPos.has(pos) || !Number.isFinite(ws) || !Number.isFinite(we)) continue;
+          const posRaw = seg.length >= 4 ? seg[1] : seg[0];
+          const wsRaw = seg.length >= 4 ? seg[2] : seg[1];
+          const weRaw = seg.length >= 4 ? seg[3] : seg[2];
+          const pos = typeof posRaw === 'string' && posRaw.trim() === '' ? Number.NaN : Number(posRaw);
+          const ws = Math.round(typeof wsRaw === 'string' && wsRaw.trim() === '' ? Number.NaN : Number(wsRaw));
+          const we = Math.round(typeof weRaw === 'string' && weRaw.trim() === '' ? Number.NaN : Number(weRaw));
+          if (!wordByPos.has(pos) || !Number.isFinite(ws) || !Number.isFinite(we) || ws < 0 || we <= ws) continue;
           const prev = segByPos.get(pos);
           if (prev) {
             prev.s = Math.min(prev.s, ws);
@@ -1452,7 +1486,8 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
     lines,
   };
 
-  if (env.LAWAIH_R2) {
+  const shouldCacheR2 = isFollowAlongOnly ? lines.length > 0 : exactWordCount > 0;
+  if (env.LAWAIH_R2 && shouldCacheR2) {
     await env.LAWAIH_R2.put(quranR2Key, JSON.stringify(basePayload), {
       httpMetadata: { contentType: 'application/json; charset=utf-8' },
     }).catch(() => {});
@@ -1620,6 +1655,7 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
   const paramCategory = (reqUrl.searchParams.get('category') || '').toLowerCase();
   const paramIsQuran = reqUrl.searchParams.get('is_quran') === '1';
   const paramSurah = Number(reqUrl.searchParams.get('surah') || 0);
+  const paramReciterId = Number(reqUrl.searchParams.get('quran_com_reciter_id') || 0);
   const paramDurationSec = Number(reqUrl.searchParams.get('duration') || 0);
   const paramAudioUrl = reqUrl.searchParams.get('audioUrl') || '';
 
@@ -1694,6 +1730,7 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
     if (surahNum && surahNum >= 1 && surahNum <= 114) {
       const reciterId =
         Number(trackRow?.quran_com_reciter_id || 0) ||
+        (Number.isInteger(paramReciterId) && paramReciterId > 0 ? paramReciterId : null) ||
         deps.edgePickQuranReciterId(scholar, title);
       const qResult = await handleQuranStrictV2(
         env,

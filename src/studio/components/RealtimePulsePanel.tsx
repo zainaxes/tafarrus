@@ -202,7 +202,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
               style={{
                 width: 6,
                 height: 6,
-                borderRadius: '50%',
+                borderRadius: 2,
                 backgroundColor: palette.accent,
                 display: 'inline-block',
               }}
@@ -215,7 +215,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
         {!trackId && displayFollowers !== undefined ? (
           <div
             style={{
-              borderTop: `1px solid ${palette.border}`,
+              borderTop: 'none',
               paddingTop: 10,
               display: 'flex',
               alignItems: 'baseline',
@@ -239,8 +239,8 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
         {/* Concurrent Now */}
         <div
           style={{
-            borderTop: `1px solid ${palette.border}`,
-            borderBottom: `1px solid ${palette.border}`,
+            borderTop: 'none',
+            borderBottom: 'none',
             padding: '10px 0',
             display: 'flex',
             alignItems: 'baseline',
@@ -284,7 +284,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
             style={{
               display: 'inline-flex',
               backgroundColor: palette.surface2,
-              borderRadius: 7,
+              borderRadius: 4,
               padding: 2,
               gap: 2,
             }}
@@ -336,7 +336,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
               alignItems: 'flex-end',
               gap: 2,
               paddingTop: 10,
-              borderBottom: `1px solid ${palette.border}`,
+              borderBottom: 'none',
             }}
             onMouseLeave={() => setHoverIndex(null)}
           >
@@ -400,7 +400,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
         {!trackId && (topSource || topCountries.length > 0) ? (
           <div
             style={{
-              borderTop: `1px solid ${palette.border}`,
+              borderTop: 'none',
               paddingTop: 10,
               display: 'flex',
               flexDirection: 'column',
@@ -438,7 +438,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
 
         {/* Live Top Content (only on channel Overview) */}
         {!trackId && topLiveTracks.length > 0 ? (
-          <div style={{ borderTop: `1px solid ${palette.border}`, paddingTop: 12 }}>
+          <div style={{ borderTop: 'none', paddingTop: 12 }}>
             <div style={{ fontSize: 12, fontWeight: 600, color: palette.textSecondary, marginBottom: 8 }}>
               Top content ({windowMode})
             </div>
@@ -458,7 +458,7 @@ export const RealtimePulsePanel: React.FC<RealtimePulsePanelProps> = React.memo(
                       justifyContent: 'space-between',
                       gap: 10,
                       padding: '6px 6px',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: 'transparent',
                       color: palette.textPrimary,

@@ -1,9 +1,9 @@
-/* Dignified Creator & Scholar Archive — Monochrome matte + hover-only thin scrollbar */
+/* Creator & Scholar Archive — Zero-box, zero-line monochrome connected layout */
 
 .tcreator-tabs {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 24px;
   overflow-x: auto;
   border-bottom: none;
   padding-bottom: 4px;
@@ -21,44 +21,38 @@
   position: relative;
   border: none;
   background: transparent;
-  padding: 10px 2px 12px;
+  padding: 8px 0;
   font-size: 13.5px;
-  font-weight: 500;
-  color: #8E9696;
+  font-weight: 400;
+  color: #777777;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 
-.tcreator-tab[data-active="true"] {
-  color: #E5E5E7;
-  font-weight: 600;
+.tcreator-tab:hover {
+  color: #FAFAFA;
 }
 
-.tcreator-tab[data-active="true"]::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background-color: #348888;
+.tcreator-tab[data-active="true"] {
+  color: #FAFAFA;
+  font-weight: 500;
 }
 
 .tcreator-clips-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-  gap: 12px;
+  gap: 24px;
 }
 
 .tcreator-clip-card {
   position: relative;
   aspect-ratio: 9 / 16;
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
   border: none;
-  background-color: #141416;
+  background-color: #141414;
   cursor: pointer;
   padding: 0;
   text-align: start;
@@ -69,8 +63,8 @@
 
 .tcreator-clip-card-meta {
   padding: 10px;
-  background: linear-gradient(180deg, rgba(10, 11, 12, 0) 0%, rgba(10, 11, 12, 0.88) 100%);
-  color: #E5E5E7;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0) 0%, rgba(10, 10, 10, 0.88) 100%);
+  color: #FAFAFA;
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.3;
@@ -80,7 +74,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 24px;
   flex-wrap: wrap;
   padding: 12px 0;
   border-radius: 0;
@@ -90,11 +84,11 @@
 
 .tcreator-action-pill {
   height: 36px;
-  padding: 0 14px;
-  border-radius: 9999px;
+  padding: 0 4px;
+  border-radius: 2px;
   border: none;
-  background-color: #1C1D20;
-  color: #E5E5E7;
+  background-color: transparent;
+  color: #999999;
   font-size: 13px;
   font-weight: 500;
   display: inline-flex;
@@ -103,6 +97,11 @@
   cursor: pointer;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.tcreator-action-pill:hover {
+  color: #FAFAFA;
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
 .tcreator-bell-wrap {
@@ -115,15 +114,15 @@
   top: calc(100% + 6px);
   left: 0;
   min-width: 170px;
-  background-color: #1C1D20;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
+  background-color: #141414;
+  border: none;
+  border-radius: 4px;
   padding: 6px;
   display: flex;
   flex-direction: column;
   gap: 2px;
   z-index: 600;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  box-shadow: none;
 }
 
 .tcreator-bell-opt {
@@ -132,53 +131,52 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 2px;
   border: none;
   background: transparent;
-  color: #E5E5E7;
+  color: #FAFAFA;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   cursor: pointer;
   text-align: start;
 }
 
 .tcreator-bell-opt:hover {
-  background-color: #242528;
-}
-
-[data-theme="light"] .tcreator-tabs {
-  border-bottom-color: transparent;
+  background-color: rgba(255, 255, 255, 0.04);
 }
 
 [data-theme="light"] .tcreator-tab {
-  color: #525252;
+  color: #777777;
 }
 
+[data-theme="light"] .tcreator-tab:hover,
 [data-theme="light"] .tcreator-tab[data-active="true"] {
-  color: #0A0B0C;
+  color: #111111;
 }
 
 [data-theme="light"] .tcreator-series-card {
   background-color: transparent;
-  border-color: transparent;
-  color: #0A0B0C;
+  color: #111111;
 }
 
 [data-theme="light"] .tcreator-action-pill {
-  background-color: var(--taffarus-bg-surface, #EBEBEB);
-  border-color: transparent;
-  color: #0A0B0C;
+  background-color: transparent;
+  color: #666666;
+}
+
+[data-theme="light"] .tcreator-action-pill:hover {
+  color: #111111;
+  background-color: rgba(0, 0, 0, 0.03);
 }
 
 [data-theme="light"] .tcreator-bell-menu {
-  background-color: #FFFFFF;
-  border-color: rgba(10, 11, 12, 0.12);
+  background-color: #F2F2F2;
 }
 
 [data-theme="light"] .tcreator-bell-opt {
-  color: #0A0B0C;
+  color: #111111;
 }
 
 [data-theme="light"] .tcreator-bell-opt:hover {
-  background-color: var(--taffarus-bg-surface-hover, #E0E0E0);
+  background-color: rgba(0, 0, 0, 0.03);
 }

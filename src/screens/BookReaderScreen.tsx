@@ -256,9 +256,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
           style={{
             height: 56,
             padding: isDesktop ? '0 16px' : '0 10px',
-            borderBottom: `1px solid ${
-              theme === 'dark' ? ENCORE.borderSubtle : 'rgba(0,0,0,0.1)'
-            }`,
+            borderBottom: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -276,7 +274,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
               style={{
                 width: 36,
                 height: 36,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor:
                   theme === 'dark' ? THEME_PALETTES.dark.bgElevated : 'rgba(0,0,0,0.08)',
@@ -329,7 +327,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 gap: 4,
                 backgroundColor:
                   theme === 'dark' ? THEME_PALETTES.dark.bgElevated : 'rgba(0,0,0,0.07)',
-                borderRadius: 6,
+                borderRadius: 4,
                 padding: '2px 6px',
               }}
             >
@@ -357,7 +355,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                     display: 'inline-block',
                     width: 54,
                     height: 16,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     margin: '2px 4px',
                   }}
                 />
@@ -387,7 +385,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                       width: 48,
                       height: 22,
                       borderRadius: 4,
-                      border: `1px solid ${ENCORE.accentGreen}`,
+                      border: 'none',
                       backgroundColor: theme === 'dark' ? THEME_PALETTES.dark.bgBase : '#FFFFFF',
                       color: fgColor,
                       fontSize: 12,
@@ -449,7 +447,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                   gap: 8,
                   backgroundColor:
                     theme === 'dark' ? THEME_PALETTES.dark.bgElevated : 'rgba(0,0,0,0.07)',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   padding: '2px 8px',
                 }}
               >
@@ -513,7 +511,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                     style={{
                       height: 28,
                       padding: '0 10px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor:
                         theme === mode
@@ -542,7 +540,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 style={{
                   width: 34,
                   height: 34,
-                  borderRadius: '50%',
+                  borderRadius: 2,
                   border: 'none',
                   background: 'transparent',
                   display: 'flex',
@@ -563,7 +561,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 style={{
                   height: 28,
                   padding: '0 10px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.accentGreen,
                   color: LAWAIH_TOKENS.bgVoid,
@@ -588,7 +586,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 style={{
                   height: 28,
                   padding: '0 10px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: showBookmarks
                     ? ENCORE.accentGreen
@@ -622,7 +620,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 background: 'transparent',
                 display: 'flex',
@@ -660,7 +658,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 background: 'transparent',
                 display: 'flex',
@@ -695,7 +693,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 background: 'transparent',
                 display: 'flex',
@@ -715,7 +713,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 background: 'transparent',
                 display: 'flex',
@@ -743,7 +741,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 background: 'transparent',
                 display: 'flex',
@@ -771,7 +769,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
             style={{
               padding: '8px 16px',
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+              borderBottom: 'none',
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
@@ -795,7 +793,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 style={{
                   height: 28,
                   padding: '0 12px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.accentGreen,
                   color: LAWAIH_TOKENS.bgVoid,
@@ -812,7 +810,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 style={{
                   height: 28,
                   padding: '0 10px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                   color: LAWAIH_TOKENS.textPrimary,
@@ -850,7 +848,7 @@ const BookReaderScreenNative: React.FC<BookReaderScreenProps> = ({
                 onClick={() => goToPage(p)}
                 style={{
                   padding: '2px 10px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: p === currentPage ? ENCORE.accentGreen : ENCORE.bgChip,
                   color: p === currentPage ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textPrimary,

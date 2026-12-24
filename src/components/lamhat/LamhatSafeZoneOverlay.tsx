@@ -97,9 +97,9 @@ const ClipTapIndicator: React.FC<{
           left: '50%',
           width: 58,
           height: 58,
-          borderRadius: 29,
+          borderRadius: 4,
           backgroundColor: 'rgba(20, 20, 22, 0.72)',
-          borderWidth: 1,
+          borderWidth: 0,
           borderColor: 'rgba(255, 255, 255, 0.12)',
           alignItems: 'center',
           justifyContent: 'center',
@@ -482,7 +482,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   style={{
                     width: external ? 34 : 32,
                     height: external ? 34 : 32,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     objectFit: 'cover',
                     border: avatarBorder,
                     flexShrink: 0,
@@ -495,7 +495,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   style={{
                     width: external ? 34 : 32,
                     height: external ? 34 : 32,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: avatarBorder,
                     backgroundColor: external ? LAWAIH_TOKENS.bgElevated : '#1C1D20',
                     color: primaryColor,
@@ -539,7 +539,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               style={{
                 height: 28,
                 padding: '0 14px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: external
                   ? isFollowing
@@ -757,10 +757,10 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
               style={{
                 width: external ? 34 : 32,
                 height: external ? 34 : 32,
-                borderRadius: 6,
+                borderRadius: 4,
                 overflow: 'hidden',
                 position: 'relative',
-                borderWidth: 1.5,
+                borderWidth: 0,
                 borderColor: external
                   ? LAWAIH_TOKENS.borderStrong
                   : 'rgba(255, 255, 255, 0.72)',
@@ -885,7 +885,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                   height: '100%',
                   width: 'auto',
                   maxWidth: useExternalChrome ? 'min(520px, calc(100% - 140px))' : 'calc(100% - 32px)',
-                  borderRadius: 14,
+                  borderRadius: 4,
                   alignSelf: 'center',
                 }
               : {
@@ -994,8 +994,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     gap: 8,
                     zIndex: Z_LOCAL.CHROME + 2,
                     backgroundColor: '#141416',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    borderRadius: 8,
+                    border: 'none',
+                    borderRadius: 4,
                     padding: '4px 8px',
                   }}
                 >
@@ -1008,8 +1008,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     style={{
                       minHeight: 30,
                       padding: '4px 10px',
-                      borderRadius: 6,
-                      border: '1px solid rgba(255, 255, 255, 0.14)',
+                      borderRadius: 4,
+                      border: 'none',
                       backgroundColor: '#1C1D20',
                       color: '#E5E5E7',
                       fontSize: 12,
@@ -1028,7 +1028,7 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                     style={{
                       minHeight: 30,
                       padding: '4px 10px',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       border: 'none',
                       backgroundColor: 'transparent',
                       color: '#8E9696',
@@ -1261,8 +1261,8 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 transform: 'translateX(-50%)',
                 zIndex: Z_LOCAL.CHROME,
                 padding: '8px 16px',
-                borderRadius: 9999,
-                border: '1px solid rgba(255, 255, 255, 0.12)',
+                borderRadius: 2,
+                border: 'none',
                 backgroundColor: '#141416',
                 color: '#E5E5E7',
                 fontSize: 13,
@@ -1291,9 +1291,9 @@ export const ClipSlide: React.FC<ClipSlideProps> = React.memo(
                 transform: 'translateX(-50%)',
                 zIndex: Z_LOCAL.CHROME + 2,
                 padding: '6px 12px',
-                borderRadius: 9999,
+                borderRadius: 2,
                 backgroundColor: 'rgba(10, 11, 12, 0.82)',
-                border: '1px solid rgba(255, 255, 255, 0.16)',
+                border: 'none',
                 color: '#FFFFFF',
                 fontSize: 12,
                 fontWeight: 600,

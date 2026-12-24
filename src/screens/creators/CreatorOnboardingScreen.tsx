@@ -168,7 +168,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
           height: 68,
           padding: '0 24px',
           backgroundColor: LAWAIH_TOKENS.bgVoid,
-          borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+          borderBottom: 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -226,9 +226,9 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
               style={{
                 marginBottom: 24,
                 padding: '12px 16px',
-                borderRadius: 8,
+                borderRadius: 4,
                 backgroundColor: ENCORE.stateDangerSurface,
-                border: `1px solid ${ENCORE.stateDanger}`,
+                border: 'none',
                 color: ENCORE.stateDanger,
                 fontSize: 14,
               }}
@@ -242,8 +242,8 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
             <div
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgEditorial,
-                borderRadius: 12,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                borderRadius: 4,
+                border: 'none',
                 padding: 20,
                 display: 'flex',
                 flexDirection: 'column',
@@ -255,13 +255,13 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                   style={{
                     width: 96,
                     height: 96,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                     overflow: 'hidden',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    border: 'none',
                     flexShrink: 0,
                   }}
                 >
@@ -289,8 +289,8 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                       alignItems: 'center',
                       height: 36,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 2,
+                      border: 'none',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 14,
                       fontWeight: 600,
@@ -309,7 +309,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
               </div>
 
               {/* Optional Header Banner */}
-              <div style={{ borderTop: `1px solid ${ENCORE.borderSubtle}`, paddingTop: 16 }}>
+              <div style={{ borderTop: 'none', paddingTop: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 600 }}>Header banner (optional)</div>
@@ -324,8 +324,8 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                       gap: 8,
                       height: 34,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      borderRadius: 2,
+                      border: 'none',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 12,
                       fontWeight: 600,
@@ -343,7 +343,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                   </label>
                 </div>
                 {bannerUrl ? (
-                  <div style={{ borderRadius: 8, overflow: 'hidden', height: 92, backgroundColor: LAWAIH_TOKENS.bgBase }}>
+                  <div style={{ borderRadius: 4, overflow: 'hidden', height: 92, backgroundColor: LAWAIH_TOKENS.bgBase }}>
                     <img
                       src={bannerUrl}
                       alt="Profile banner preview"
@@ -379,8 +379,8 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                     width: '100%',
                     height: 48,
                     padding: '0 16px',
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderStrong}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 16,
@@ -401,7 +401,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                     display: 'flex',
                     alignItems: 'center',
                     height: 48,
-                    borderRadius: 6,
+                    borderRadius: 4,
                     border:
                       slugStatus.available === false
                         ? `1px solid ${ENCORE.stateDanger}`
@@ -417,7 +417,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                       padding: '0 12px',
                       color: ENCORE.textSubdued,
                       fontSize: 14,
-                      borderRight: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRight: 'none',
                       height: '100%',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -488,8 +488,8 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                         style={{
                           height: 40,
                           padding: '0 16px',
-                          borderRadius: 9999,
-                          border: active ? `1.5px solid ${ENCORE.accentPrimary}` : `1px solid ${ENCORE.borderStrong}`,
+                          borderRadius: 2,
+                          border: 'none',
                           backgroundColor: active ? ENCORE.accentPrimary : LAWAIH_TOKENS.bgEditorial,
                           color: active ? ENCORE.accentOnPrimary : ENCORE.textSecondary,
                           fontSize: 14,
@@ -524,8 +524,8 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                   style={{
                     width: '100%',
                     padding: 12,
-                    borderRadius: 6,
-                    border: `1px solid ${ENCORE.borderStrong}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgEditorial,
                     color: LAWAIH_TOKENS.textPrimary,
                     fontSize: 14,
@@ -544,7 +544,7 @@ export const CreatorOnboardingScreen: React.FC<CreatorOnboardingScreenProps> = (
                 style={{
                   height: 50,
                   padding: '0 32px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,

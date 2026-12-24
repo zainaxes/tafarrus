@@ -267,7 +267,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
           inset: 0,
           zIndex: Z_INDEX.MODAL_CONTENT,
           backgroundColor: ENCORE.bgOverlay,
-          backdropFilter: 'blur(8px)',
+          backdropFilter: 'none',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -280,10 +280,10 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
             width: '100%',
             maxWidth: 640,
             maxHeight: '90vh',
-            borderRadius: 16,
+            borderRadius: 4,
             backgroundColor: LAWAIH_TOKENS.bgBase,
-            border: `1px solid ${ENCORE.borderSubtle}`,
-            boxShadow: ENCORE.shadowLg,
+            border: 'none',
+            boxShadow: 'none',
             overscrollBehavior: 'contain',
             display: 'flex',
             flexDirection: 'column',
@@ -294,7 +294,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
           <div
             style={{
               padding: '20px 24px 16px',
-              borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+              borderBottom: 'none',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -316,7 +316,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: '50%',
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgCharcoal,
                 color: LAWAIH_TOKENS.textPrimary,
@@ -363,7 +363,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         style={{
                           height: 36,
                           padding: '0 16px',
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           border: active
                             ? `1px solid ${ENCORE.accentPrimary}`
                             : `1px solid ${ENCORE.borderSubtle}`,
@@ -409,8 +409,8 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         boxSizing: 'border-box',
                         height: 46,
                         padding: '0 12px',
-                        borderRadius: 8,
-                        border: `1px solid ${ENCORE.borderHover}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -437,7 +437,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                             onClick={() => toggleCreator(name)}
                             style={{
                               padding: '8px 12px',
-                              borderRadius: 9999,
+                              borderRadius: 2,
                               border: selected
                                 ? `1px solid ${ENCORE.accentPrimary}`
                                 : `1px solid ${ENCORE.borderSubtle}`,
@@ -477,8 +477,8 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         width: '100%',
                         boxSizing: 'border-box',
                         padding: 12,
-                        borderRadius: 8,
-                        border: `1px solid ${ENCORE.borderHover}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -494,9 +494,9 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     role="alert"
                     style={{
                       padding: '8px 12px',
-                      borderRadius: 8,
+                      borderRadius: 4,
                       backgroundColor: ENCORE.stateDangerSurface,
-                      border: `1px solid ${ENCORE.stateDanger}`,
+                      border: 'none',
                       color: ENCORE.stateDanger,
                       fontSize: 13,
                       fontWeight: 600,
@@ -513,8 +513,8 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     style={{
                       height: 42,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 14,
@@ -530,7 +530,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     style={{
                       height: 42,
                       padding: '0 20px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: ENCORE.accentPrimary,
                       color: ENCORE.accentOnPrimary,
@@ -590,8 +590,8 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         boxSizing: 'border-box',
                         height: 38,
                         padding: '0 12px',
-                        borderRadius: 8,
-                        border: `1px solid ${ENCORE.borderHover}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 14,
@@ -603,9 +603,9 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     <span
                       style={{
                         padding: '4px 10px',
-                        borderRadius: 8,
+                        borderRadius: 4,
                         backgroundColor: ENCORE.bgSurface,
-                        border: `1px solid ${ENCORE.borderSubtle}`,
+                        border: 'none',
                         color: ENCORE.textPrimary,
                         fontSize: 12,
                         fontWeight: 600,
@@ -618,9 +618,9 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                       <span
                         style={{
                           padding: '4px 10px',
-                          borderRadius: 8,
+                          borderRadius: 4,
                           backgroundColor: ENCORE.bgCharcoal,
-                          border: `1px solid ${ENCORE.borderSubtle}`,
+                          border: 'none',
                           color: ENCORE.textSecondary,
                           fontSize: 12,
                           fontWeight: 600,
@@ -634,9 +634,9 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                       <span
                         style={{
                           padding: '4px 10px',
-                          borderRadius: 8,
+                          borderRadius: 4,
                           backgroundColor: ENCORE.bgCharcoal,
-                          border: `1px solid ${ENCORE.borderSubtle}`,
+                          border: 'none',
                           color: ENCORE.textSecondary,
                           fontSize: 12,
                           fontWeight: 600,
@@ -650,9 +650,9 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                       <span
                         style={{
                           padding: '4px 10px',
-                          borderRadius: 8,
+                          borderRadius: 4,
                           backgroundColor: ENCORE.bgEditorial,
-                          border: `1px solid ${ENCORE.borderSubtle}`,
+                          border: 'none',
                           color: ENCORE.textSubdued,
                           fontSize: 12,
                           fontWeight: 600,
@@ -710,7 +710,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         }}
                         style={{
                           padding: 12,
-                          borderRadius: 8,
+                          borderRadius: 4,
                           backgroundColor: hasMatch ? ENCORE.bgSurface : ENCORE.bgEditorial,
                           border: checked
                             ? `1px solid ${ENCORE.borderStrong}`
@@ -766,7 +766,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                         <span
                           style={{
                             padding: '4px 8px',
-                            borderRadius: 6,
+                            borderRadius: 4,
                             fontSize: 11,
                             fontWeight: 600,
                             whiteSpace: 'nowrap',
@@ -795,8 +795,8 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     style={{
                       height: 42,
                       padding: '0 16px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 13,
@@ -812,7 +812,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     style={{
                       height: 42,
                       padding: '0 20px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: ENCORE.accentPrimary,
                       color: ENCORE.accentOnPrimary,
@@ -852,7 +852,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     style={{
                       height: 46,
                       padding: '0 24px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: ENCORE.accentPrimary,
                       color: ENCORE.accentOnPrimary,
@@ -862,7 +862,7 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                       alignItems: 'center',
                       gap: 8,
                       cursor: 'pointer',
-                      boxShadow: ENCORE.shadowMd,
+                      boxShadow: 'none',
                     }}
                   >
                     <Ionicons name="play" size={18} color={ENCORE.accentOnPrimary} />
@@ -874,8 +874,8 @@ export const MigrationImporter: React.FC<MigrationImporterProps> = ({
                     style={{
                       height: 46,
                       padding: '0 20px',
-                      borderRadius: 9999,
-                      border: `1px solid ${ENCORE.borderSubtle}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 14,
@@ -959,7 +959,7 @@ const nativeStyles = StyleSheet.create({
   input: {
     backgroundColor: LAWAIH_TOKENS.bgElevated,
     color: LAWAIH_TOKENS.textPrimary,
-    borderRadius: 8,
+    borderRadius: 4,
     padding: 12,
     fontSize: 14,
   },
@@ -969,7 +969,7 @@ const nativeStyles = StyleSheet.create({
   },
   primaryBtn: {
     height: 46,
-    borderRadius: 9999,
+    borderRadius: 2,
     backgroundColor: ENCORE.accentPrimary,
     alignItems: 'center',
     justifyContent: 'center',

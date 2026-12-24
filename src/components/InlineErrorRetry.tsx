@@ -190,7 +190,7 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
               : variant === 'permission'
               ? `4px double ${LAWAIH_TOKENS.textPrimary}`
               : undefined,
-          borderRadius: 12,
+          borderRadius: 4,
           padding: compact ? '12px 16px' : '24px 20px',
           display: 'flex',
           flexDirection: compact ? 'row' : 'column',
@@ -218,14 +218,14 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
             style={{
               width: 40,
               height: 40,
-              borderRadius: 8,
+              borderRadius: 4,
               backgroundColor:
                 variant === 'error'
                   ? LAWAIH_TOKENS.stateDangerSurface
                   : variant === 'permission'
                   ? ACCENT_SURFACE
                   : SURFACE_ELEVATED,
-              border: `1px solid ${BORDER}`,
+              border: 'none',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -277,7 +277,7 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
                 backgroundColor: ACCENT,
                 color: LAWAIH_TOKENS.accentOnPrimary,
                 border: 'none',
-                borderRadius: 8,
+                borderRadius: 4,
                 padding: '8px 16px',
                 minHeight: 38,
                 fontSize: 14,
@@ -295,8 +295,8 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
               style={{
                 backgroundColor: SURFACE_ELEVATED,
                 color: TEXT_PRIMARY,
-                border: `1px solid ${BORDER}`,
-                borderRadius: 8,
+                border: 'none',
+                borderRadius: 4,
                 padding: '8px 16px',
                 minHeight: 38,
                 fontSize: 13,
@@ -340,9 +340,9 @@ export const InlineErrorRetry: React.FC<InlineErrorRetryProps> = ({
 const styles = StyleSheet.create({
   nativeCard: {
     backgroundColor: SURFACE,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: BORDER,
-    borderRadius: 12,
+    borderRadius: 4,
     paddingVertical: 24,
     paddingHorizontal: 16,
     alignItems: 'center',
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
   },
   nativeButton: {
     backgroundColor: ACCENT,
-    borderRadius: 8,
+    borderRadius: 4,
     paddingVertical: 8,
     paddingHorizontal: 16,
     minHeight: 38,

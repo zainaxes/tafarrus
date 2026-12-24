@@ -132,9 +132,7 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
             left: isRtl ? 0 : 'auto',
             right: isRtl ? 'auto' : 0,
             borderRadius: isRtl ? '4px 0 0 4px' : '0 4px 4px 0',
-            boxShadow: isRtl
-              ? 'inset 1px 0 0 rgba(0,0,0,0.16)'
-              : 'inset -1px 0 0 rgba(0,0,0,0.16)',
+            boxShadow: 'none',
           }}
         />
 
@@ -147,7 +145,7 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
               : FALLBACK_BOOKS_SPEC.baseBg,
             left: isRtl ? 4 : 0,
             right: isRtl ? 0 : 4,
-            borderRadius: isRtl ? '4px 8px 8px 4px' : '8px 4px 4px 8px',
+            borderRadius: 4,
           }}
         >
           {coverImage ? (
@@ -184,10 +182,8 @@ export const TadabburBookCover: React.FC<TadabburBookCoverProps> = ({
                   background: FALLBACK_BOOKS_SPEC.spineBg,
                   left: isRtl ? 'auto' : 0,
                   right: isRtl ? 0 : 'auto',
-                  borderRadius: isRtl ? '0 8px 8px 0' : '8px 0 0 8px',
-                  boxShadow: isRtl
-                    ? 'inset 2px 0 3px rgba(0,0,0,0.45)'
-                    : 'inset -2px 0 3px rgba(0,0,0,0.45)',
+                  borderRadius: isRtl ? '0 4px 4px 0' : '4px 0 0 4px',
+                  boxShadow: 'none',
                 }}
               >
                 <span className="tadabbur-spine-rib" style={{ top: '22%', backgroundColor: FALLBACK_BOOKS_SPEC.borderTint }} />

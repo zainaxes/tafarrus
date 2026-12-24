@@ -646,7 +646,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
               style={{
                 marginTop: 4,
                 paddingTop: 4,
-                borderTop: '0.5px solid var(--paper-highlight)',
+                borderTop: 'none',
                 fontSize: 'var(--reader-translation-size, 15px)',
                 lineHeight: editionLanguage === 'ur' ? 2.45 : 1.85,
                 fontFamily: editionLanguage === 'ur' ? HADITH_URDU_FONT : HADITH_ENGLISH_FONT,
@@ -863,8 +863,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         style={{
           width: 30,
           height: 30,
-          borderRadius: 6,
-          border: '1px solid var(--paper-border-secondary)',
+          borderRadius: 4,
+          border: 'none',
           backgroundColor: activeEntrySaved ? 'var(--paper-highlight)' : 'transparent',
           color: activeEntrySaved ? 'var(--paper-accent)' : 'var(--paper-ink)',
           display: 'inline-flex',
@@ -883,8 +883,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         style={{
           width: 30,
           height: 30,
-          borderRadius: 6,
-          border: '1px solid var(--paper-border-secondary)',
+          borderRadius: 4,
+          border: 'none',
           backgroundColor: 'transparent',
           color: 'var(--paper-ink)',
           display: 'inline-flex',
@@ -903,8 +903,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         style={{
           width: 30,
           height: 30,
-          borderRadius: 6,
-          border: '1px solid var(--paper-border-secondary)',
+          borderRadius: 4,
+          border: 'none',
           backgroundColor: 'transparent',
           color: 'var(--paper-ink)',
           display: 'inline-flex',
@@ -923,8 +923,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
         style={{
           width: 30,
           height: 30,
-          borderRadius: 6,
-          border: '1px solid var(--paper-border-secondary)',
+          borderRadius: 4,
+          border: 'none',
           backgroundColor: 'transparent',
           color: 'var(--paper-ink)',
           display: 'inline-flex',
@@ -987,7 +987,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           height: 32,
           maxWidth: '100%',
           paddingInline: 8,
-          borderRadius: 6,
+          borderRadius: 4,
           border: selectorOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
@@ -1027,10 +1027,10 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
           style={{
             width: '100%',
             maxHeight: '100%',
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: ENCORE.shadowMd,
+            border: 'none',
+            boxShadow: 'none',
             overscrollBehavior: 'contain',
             display: 'flex',
             flexDirection: 'column',
@@ -1055,7 +1055,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
               style={{
                 flex: 1,
                 height: 28,
-                borderRadius: 6,
+                borderRadius: 4,
                 border:
                   selectorTab === 'chapters'
                     ? '1px solid var(--paper-accent)'
@@ -1078,7 +1078,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
               style={{
                 flex: 1,
                 height: 28,
-                borderRadius: 6,
+                borderRadius: 4,
                 border:
                   selectorTab === 'books'
                     ? '1px solid var(--paper-accent)'
@@ -1111,8 +1111,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                     width: '100%',
                     height: 30,
                     paddingInline: 8,
-                    borderRadius: 6,
-                    border: '1px solid var(--paper-border-secondary)',
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: 'var(--paper-surface)',
                     color: 'var(--paper-ink)',
                     fontSize: 12,
@@ -1133,7 +1133,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                       style={{
                         width: '100%',
                         padding: 8,
-                        borderRadius: 6,
+                        borderRadius: 4,
                         border: 'none',
                         backgroundColor: isSelected ? 'var(--paper-highlight)' : 'transparent',
                         color: isSelected ? 'var(--paper-accent)' : 'var(--paper-ink)',
@@ -1172,7 +1172,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                     style={{
                       width: '100%',
                       padding: '8px 12px',
-                      borderRadius: 6,
+                      borderRadius: 4,
                       border: isSelected
                         ? '1px solid var(--paper-accent)'
                         : '1px solid transparent',
@@ -1201,7 +1201,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                           borderRadius: 4,
                           objectFit: 'cover',
                           flexShrink: 0,
-                          boxShadow: ENCORE.shadowSm,
+                          boxShadow: 'none',
                         }}
                       />
                       <span>{getLocalizedHadithBookTitle(b.slug, language)}</span>
@@ -1438,7 +1438,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                               aria-label={sharhStrings.label}
                               style={{
                                 padding: '12px 14px',
-                                borderRadius: 10,
+                                borderRadius: 4,
                                 backgroundColor: 'var(--paper-surface)',
                                 boxSizing: 'border-box',
                               }}
@@ -1471,7 +1471,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                                   style={{
                                     width: 28,
                                     height: 28,
-                                    borderRadius: 6,
+                                    borderRadius: 4,
                                     border: 'none',
                                     backgroundColor: 'transparent',
                                     color: 'var(--paper-ink-muted)',
@@ -1562,7 +1562,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 lineHeight: 1.5,
                 color: 'var(--paper-ink)',
                 padding: 8,
-                borderRadius: 6,
+                borderRadius: 4,
                 backgroundColor: 'var(--paper-surface)',
               }}
             >
@@ -1600,7 +1600,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                 lineHeight: 1.55,
                 color: 'var(--paper-ink)',
                 padding: 8,
-                borderRadius: 6,
+                borderRadius: 4,
                 backgroundColor: 'var(--paper-surface)',
               }}
             >
@@ -1641,8 +1641,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                   flex: 1,
                   height: 30,
                   paddingInline: 12,
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-accent)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: savedHadiths.isSaved(popover.entry.id)
                     ? 'var(--paper-highlight)'
                     : 'transparent',
@@ -1666,8 +1666,8 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
                   flex: 1,
                   height: 30,
                   paddingInline: 12,
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-border-secondary)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'transparent',
                   color: 'var(--paper-ink)',
                   fontSize: 12,

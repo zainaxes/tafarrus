@@ -105,10 +105,10 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
           width: 312,
           maxWidth: 'calc(100vw - 32px)',
           backgroundColor: ENCORE.bgCharcoal,
-          border: `1px solid ${ENCORE.borderSubtle}`,
-          borderRadius: 12,
+          border: 'none',
+          borderRadius: 4,
           padding: 16,
-          boxShadow: ENCORE.shadowLg,
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           gap: 12,
@@ -131,7 +131,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
             style={{
               width: 32,
               height: 32,
-              borderRadius: '50%',
+              borderRadius: 2,
               border: 'none',
               background: 'transparent',
               color: ENCORE.textSecondary,
@@ -159,7 +159,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                   justifyContent: 'space-between',
                   gap: 8,
                   padding: '10px 12px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                   backgroundColor: active ? ENCORE.bgSurfaceHover : ENCORE.bgSurface,
                   border: 'none',
                 }}
@@ -203,7 +203,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                     style={{
                       height: 30,
                       padding: '0 12px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: ENCORE.accentPrimary,
                       color: ENCORE.accentOnPrimary,
@@ -229,7 +229,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '8px 12px',
-              borderRadius: 8,
+              borderRadius: 4,
               backgroundColor: ENCORE.bgSurface,
             }}
           >
@@ -241,7 +241,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                 type="button"
                 aria-label="Remote previous"
                 onClick={() => connectService.sendRemoteCommand('prev')}
-                style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', backgroundColor: LAWAIH_TOKENS.bgEditorial, color: LAWAIH_TOKENS.textPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 32, height: 32, borderRadius: 2, border: 'none', backgroundColor: LAWAIH_TOKENS.bgEditorial, color: LAWAIH_TOKENS.textPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 <Ionicons name="play-skip-back" size={14} color={ENCORE.textPrimary} aria-hidden={true} />
               </button>
@@ -251,7 +251,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                 onClick={() =>
                   connectService.sendRemoteCommand(snapshot.is_playing ? 'pause' : 'play')
                 }
-                style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', backgroundColor: ENCORE.accentPrimary, color: ENCORE.accentOnPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 32, height: 32, borderRadius: 2, border: 'none', backgroundColor: ENCORE.accentPrimary, color: ENCORE.accentOnPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 <Ionicons name={snapshot.is_playing ? 'pause' : 'play'} size={14} color={ENCORE.accentOnPrimary} aria-hidden={true} />
               </button>
@@ -259,7 +259,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                 type="button"
                 aria-label="Remote next"
                 onClick={() => connectService.sendRemoteCommand('next')}
-                style={{ width: 32, height: 32, borderRadius: '50%', border: 'none', backgroundColor: LAWAIH_TOKENS.bgEditorial, color: LAWAIH_TOKENS.textPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                style={{ width: 32, height: 32, borderRadius: 2, border: 'none', backgroundColor: LAWAIH_TOKENS.bgEditorial, color: LAWAIH_TOKENS.textPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 <Ionicons name="play-skip-forward" size={14} color={ENCORE.textPrimary} aria-hidden={true} />
               </button>
@@ -290,7 +290,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
                   }}
                   style={{
                     padding: '8px 12px',
-                    borderRadius: 8,
+                    borderRadius: 4,
                     border: 'none',
                     backgroundColor: selected ? ENCORE.accentPrimary : ENCORE.bgSurface,
                     color: selected ? ENCORE.accentOnPrimary : ENCORE.textPrimary,
@@ -324,7 +324,7 @@ export const DevicePickerPopover: React.FC<DevicePickerPopoverProps> = ({
           }}
           style={{
             height: 40,
-            borderRadius: 9999,
+            borderRadius: 2,
             border: 'none',
             backgroundColor: ENCORE.bgSurfaceHover,
             color: LAWAIH_TOKENS.textPrimary,

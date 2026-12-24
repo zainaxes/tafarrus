@@ -223,16 +223,17 @@ export function getVerifiedQuranEditionForLanguage(
   };
 }
 
-/** Strips Arabic harakat/tashkeel and normalizes hamza/alef variants for Surah matching. */
+/** Strips Arabic harakat/tashkeel/tatweel and normalizes hamza/alef variants for Surah matching. */
 function normalizeArabicForSurahLookup(input: string): string {
   return String(input || '')
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
     .replace(/[إأآٱ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')
     .replace(/\s+/g, ' ')
     .trim();
 }
+
 
 /** Full 114-Surah lookup table (English transliteration + normalized Arabic names). */
 const SURAH_LOOKUP_TABLE: ReadonlyArray<readonly [number, readonly string[], readonly string[]]> = [
@@ -378,32 +379,66 @@ export function detectQuranSurahNumber(track: TrackLikeForLyricsPolicy | null | 
     if (n >= 1 && n <= 114) return n;
   }
 
-  // Check Arabic Surah names first (handles Arabic-titled Quran tracks accurately)
+
+
+  // Check Arabic Surah names first (longest-first to avoid collisions like الحجر vs الحجرات, ق vs قريش)
   const normAr = normalizeArabicForSurahLookup(rawTitle);
   if (normAr && /[\u0600-\u06FF]/.test(normAr)) {
-    // Check longer names first to avoid single-letter false positives like ص / ق
+    const arCandidates: Array<[number, string]> = [];
     for (const [num, , arKeys] of SURAH_LOOKUP_TABLE) {
-      for (const arKey of arKeys) {
-        if (arKey.length <= 2) {
-          // Require explicit سوره prefix for 1-2 char Surah names like يس / طه / ق / ص
-          if (normAr.includes(`سوره ${arKey}`) || normAr === arKey) return num;
-        } else if (normAr.includes(arKey)) {
-          return num;
-        }
+      for (const arKey of arKeys) arCandidates.push([num, arKey]);
+    }
+    arCandidates.sort((a, b) => b[1].length - a[1].length);
+    for (const [num, arKey] of arCandidates) {
+      if (arKey.length <= 2) {
+        const re = new RegExp(`(?:^|\\s)(?:سوره\\s+)?${arKey}(?:$|\\s)`);
+        if (re.test(normAr)) return num;
+      } else if (normAr.includes(arKey)) {
+        const re = new RegExp(`(?:^|[\\s\\-_(])${arKey}(?:$|[\\s\\-_),])`);
+        if (re.test(normAr)) return num;
       }
     }
   }
-
-  // Check English Surah names with safe word boundaries for short keys
+  // Check English Surah names longest-first with apostrophe normalization & vowel-collapse fallback
+  const enClean = lower.replace(/['`’]/g, '').replace(/[\-_]/g, ' ');
+  const enTokens = new Set(enClean.split(/\s+/).filter(Boolean));
+  const enCandidates: Array<[number, string]> = [];
   for (const [num, enKeys] of SURAH_LOOKUP_TABLE) {
-    for (const key of enKeys) {
-      if (key.length <= 4) {
-        const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const re = new RegExp(`(?:^|[\\s\\-_'("])${escaped}(?:$|[\\s\\-_')",.!?:])`, 'i');
-        if (re.test(lower)) return num;
-      } else if (lower.includes(key)) {
-        return num;
-      }
+    for (const key of enKeys) enCandidates.push([num, key.toLowerCase().replace(/['`’]/g, '').replace(/[\-_]/g, ' ')]);
+  }
+  enCandidates.push([60, 'mumtahana'], [93, 'dhuha']);
+  enCandidates.sort((a, b) => b[1].length - a[1].length);
+
+  for (const [num, key] of enCandidates) {
+    if (key.includes(' ')) {
+      if (enClean.includes(key)) return num;
+    } else if (enTokens.has(key)) {
+      return num;
+    }
+  }
+  // Fallback: collapse doubled vowels (aa->a, oo->u, ee->i) and strip leading al/ar/etc. for transliteration variants like "Al-Faatiha" / "Al-Munaafiqoon"
+  const collapseVowels = (s: string) => s.replace(/aa+/g, 'a').replace(/oo+/g, 'u').replace(/ee+/g, 'i').replace(/ff/g, 'f');
+  const enCollapsedTokens = new Set(
+    enClean
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(collapseVowels)
+  );
+  const enCollapsedStr = collapseVowels(enClean);
+  for (const [num, key] of enCandidates) {
+    const kCol = collapseVowels(key);
+    if (kCol.includes(' ')) {
+      if (enCollapsedStr.includes(kCol)) return num;
+    } else if (enCollapsedTokens.has(kCol)) {
+      return num;
+    }
+  }
+  // Final pass: handle hyphenated/split two-word forms like "Taa-Haa" -> "taha", "Ya-Sin" -> "yasin", "Al-Maa'ida" -> "maida"
+  const rawTokens = enClean.split(/\s+/).filter(Boolean).map(collapseVowels);
+  for (let t = 0; t + 1 < rawTokens.length; t += 1) {
+    const pair = rawTokens[t] + rawTokens[t + 1];
+    for (const [num, key] of enCandidates) {
+      if (!key.includes(' ') && pair === collapseVowels(key)) return num;
     }
   }
 

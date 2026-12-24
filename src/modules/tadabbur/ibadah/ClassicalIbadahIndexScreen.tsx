@@ -365,7 +365,7 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                           style={{
                             width: '100%',
                             padding: 16,
-                            borderRadius: 12,
+                            borderRadius: 4,
                             border: 'none',
                             backgroundColor: 'var(--paper-surface)',
                             color: 'var(--paper-ink)',
@@ -405,7 +405,7 @@ export const ClassicalIbadahIndexScreen: React.FC<ClassicalIbadahIndexScreenProp
                                 color: 'var(--paper-ink-muted)',
                                 backgroundColor: 'var(--paper-highlight)',
                                 padding: '3px 10px',
-                                borderRadius: 9999,
+                                borderRadius: 2,
                                 fontVariantNumeric: 'tabular-nums',
                                 flexShrink: 0,
                                 fontFamily: UI_CHROME_FONT,

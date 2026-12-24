@@ -51,9 +51,32 @@ const SURAH_NAMES = [
 ];
 
 const SURAH_ALIASES = {
-  fatihah: 1, fateha: 1, yaseen: 36, rehman: 55, waqia: 56, mulk: 67, kahaf: 18,
-  muzammil: 73, mudassir: 74, dahr: 76, inshirah: 94, alamnashrah: 94, kausar: 108, lahab: 111,
+  fatihah: 1, faatiha: 1, fateha: 1, baqara: 2, aaliimraan: 3, alimran: 3, aliimran: 3,
+  nisaa: 4, maaida: 5, maidah: 5, anaam: 6, araaf: 7, anfaal: 8, tawba: 9, taubah: 9, tauba: 9,
+  rad: 13, israa: 17, kahaf: 18, mariam: 19, taahaa: 20, anbiyaa: 21, muminoon: 23, noor: 24,
+  furqaan: 25, shuaraa: 26, ankaboot: 29, room: 30, sajda: 32, ahzaab: 33, faatir: 35,
+  yaseen: 36, saaffaat: 37, saad: 38, dukhaan: 44, jaathiya: 45, hujuraat: 49, qaaf: 50,
+  dhaariyat: 51, toor: 52, rahmaan: 55, rehman: 55, waaqia: 56, waqia: 56, mujadila: 58,
+  mujaadila: 58, mumtahana: 60, jumua: 62, munaafiqoon: 63, taghaabun: 64, talaaq: 65,
+  mulk: 67, haaqqa: 69, maaarij: 70, maarij: 70, nooh: 71, muzammil: 73, mudassir: 74,
+  qiyaama: 75, insaan: 76, dahr: 76, mursalaat: 77, naaziaat: 79, infitaar: 82, inshiqaaq: 84,
+  burooj: 85, taariq: 86, alaa: 87, ghaashiya: 88, lail: 92, dhuhaa: 93, inshirah: 94,
+  alamnashrah: 94, bayyina: 98, zalzala: 99, aadiyaat: 100, qaaria: 101, takaathur: 102,
+  humaza: 104, feel: 105, quraish: 106, maaun: 107, kausar: 108, kaafiroon: 109, lahab: 111,
+  ikhlaas: 112, naas: 114,
 };
+
+const SURAH_CANDIDATES = (() => {
+  const list = [];
+  for (let i = 0; i < SURAH_NAMES.length; i += 1) {
+    list.push([SURAH_NAMES[i], i + 1]);
+  }
+  for (const [alias, num] of Object.entries(SURAH_ALIASES)) {
+    list.push([alias, num]);
+  }
+  list.sort((a, b) => b[0].length - a[0].length);
+  return list;
+})();
 
 // Exact Quran.com v4 recitation IDs verified via /api/v4/resources/recitations
 // NEVER apply Reciter A's timestamps to Reciter B's audio.
@@ -72,23 +95,36 @@ const QURAN_COM_RECITER_MAP = [
 function detectSurahNumber(title = '') {
   const clean = String(title || '').trim();
   if (!clean) return null;
-  const numMatch = clean.match(/(?:surah|sura|chapter|\b)\s*0?(\d{1,3})\b/i);
-  if (numMatch) {
-    const n = parseInt(numMatch[1], 10);
+  const explicitNum = clean.match(/(?:surah|sura|surat|chapter)\s*#?\s*0*(\d{1,3})\b/i);
+  if (explicitNum) {
+    const n = parseInt(explicitNum[1], 10);
+    if (n >= 1 && n <= 114) return n;
+  }
+  const leadingNum = clean.match(/^\s*0*(\d{1,3})\s*[-–:.]/);
+  if (leadingNum) {
+    const n = parseInt(leadingNum[1], 10);
     if (n >= 1 && n <= 114) return n;
   }
   const norm = clean
     .toLowerCase()
-    .replace(/['`’\-_]/g, '')
-    .replace(/\b(surah|sura|surat|al|ar|as|ash|at|az|ad|an)\b/g, ' ')
+    .replace(/['`’]/g, '')
+    .replace(/[\-_]/g, ' ')
+    .replace(/\b(surah|sura|surat|chapter|al|ar|as|ash|at|az|ad|an|adh)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-
-  for (const [alias, num] of Object.entries(SURAH_ALIASES)) {
-    if (norm.includes(alias)) return num;
+  const compact = norm.replace(/\s+/g, '');
+  for (const [name, num] of SURAH_CANDIDATES) {
+    if (norm === name || compact === name) return num;
   }
-  for (let i = 0; i < SURAH_NAMES.length; i += 1) {
-    if (norm.includes(SURAH_NAMES[i])) return i + 1;
+  const tokens = norm.split(' ').filter(Boolean);
+  for (const [name, num] of SURAH_CANDIDATES) {
+    if (tokens.includes(name)) return num;
+  }
+  for (let t = 0; t + 1 < tokens.length; t += 1) {
+    const pair = tokens[t] + tokens[t + 1];
+    for (const [name, num] of SURAH_CANDIDATES) {
+      if (pair === name) return num;
+    }
   }
   return null;
 }
@@ -218,10 +254,13 @@ async function resolveQuranLyrics({ surahNum, reciterName, title, durationSec })
         const segByPos = new Map();
         for (const seg of qTs.segments) {
           if (!Array.isArray(seg) || seg.length < 3) continue;
-          const pos = Number(seg[0]);
-          const wStartMs = Math.round(Number(seg[1]));
-          const wEndMs = Math.round(Number(seg[2]));
-          if (!Number.isFinite(pos) || !Number.isFinite(wStartMs) || !Number.isFinite(wEndMs)) {
+          const posRaw = seg.length >= 4 ? seg[1] : seg[0];
+          const wsRaw = seg.length >= 4 ? seg[2] : seg[1];
+          const weRaw = seg.length >= 4 ? seg[3] : seg[2];
+          const pos = typeof posRaw === 'string' && posRaw.trim() === '' ? Number.NaN : Number(posRaw);
+          const wStartMs = Math.round(typeof wsRaw === 'string' && wsRaw.trim() === '' ? Number.NaN : Number(wsRaw));
+          const wEndMs = Math.round(typeof weRaw === 'string' && weRaw.trim() === '' ? Number.NaN : Number(weRaw));
+          if (!Number.isFinite(pos) || !Number.isFinite(wStartMs) || !Number.isFinite(wEndMs) || wStartMs < 0 || wEndMs <= wStartMs) {
             continue;
           }
           if (!wordByPos.has(pos)) continue;

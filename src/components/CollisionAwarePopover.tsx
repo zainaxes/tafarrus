@@ -223,7 +223,7 @@ export const CollisionAwarePopover: React.FC<CollisionAwarePopoverProps> = ({
             borderBottomRightRadius: 0,
             backgroundColor: 'var(--paper-surface-elevated, #141416)',
             color: 'var(--paper-ink, #F5F5F5)',
-            borderTop: '1px solid var(--paper-border-primary, rgba(255,255,255,0.12))',
+            borderTop: 'none',
             paddingBottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
             display: 'flex',
             flexDirection: 'column',

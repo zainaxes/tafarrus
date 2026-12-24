@@ -164,7 +164,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           backgroundColor: LAWAIH_TOKENS.bgVoid,
-          borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+          borderBottom: 'none',
         }}
       >
         <button
@@ -256,9 +256,9 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
               style={{
                 marginBottom: 16,
                 padding: '12px 16px',
-                borderRadius: 6,
+                borderRadius: 4,
                 backgroundColor: ENCORE.stateDangerSurface,
-                border: `1px solid ${ENCORE.stateDanger}`,
+                border: 'none',
                 color: ENCORE.stateDanger,
                 fontSize: 14,
                 lineHeight: 1.45,
@@ -281,8 +281,8 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                 style={{
                   width: '100%',
                   height: 48,
-                  borderRadius: 9999,
-                  border: `1px solid ${ENCORE.borderStrong}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgElevated,
                   backgroundImage: 'none',
                   appearance: 'none',
@@ -345,7 +345,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                       height: 48,
                       padding: '0 16px',
                       borderRadius: 4,
-                      border: `1px solid ${ENCORE.borderStrong}`,
+                      border: 'none',
                       backgroundColor: LAWAIH_TOKENS.bgBase,
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 16,
@@ -360,7 +360,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                   style={{
                     width: '100%',
                     height: 48,
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: loading || !email.trim()
                       ? `1px solid ${ENCORE.borderSubtle}`
                       : `1px solid ${ENCORE.accentPrimary}`,
@@ -415,8 +415,8 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                       style={{
                         width: '100%',
                         height: 54,
-                        borderRadius: 6,
-                        border: digit ? `1.5px solid ${ENCORE.accentPrimary}` : `1px solid ${ENCORE.borderStrong}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgEditorial,
                         color: LAWAIH_TOKENS.textPrimary,
                         fontSize: 20,
@@ -436,7 +436,7 @@ export const CreatorLoginScreen: React.FC<CreatorLoginScreenProps> = ({
                 style={{
                   width: '100%',
                   height: 48,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: loading || otpDigits.join('').length !== 6
                     ? `1px solid ${ENCORE.borderSubtle}`
                     : `1px solid ${ENCORE.accentPrimary}`,

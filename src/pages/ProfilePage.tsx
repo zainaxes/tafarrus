@@ -638,12 +638,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         <span
           style={{
             padding: '3px 10px',
-            borderRadius: 9999,
+            borderRadius: 2,
             fontSize: 11,
             fontWeight: 600,
             backgroundColor: LAWAIH_TOKENS.bgSurface,
             color: LAWAIH_TOKENS.accentPrimary,
-            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+            border: 'none',
           }}
         >
           Live
@@ -655,12 +655,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         <span
           style={{
             padding: '3px 10px',
-            borderRadius: 9999,
+            borderRadius: 2,
             fontSize: 11,
             fontWeight: 600,
             backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
             color: LAWAIH_TOKENS.stateDanger,
-            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+            border: 'none',
           }}
         >
           Rejected
@@ -672,12 +672,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         <span
           style={{
             padding: '3px 10px',
-            borderRadius: 9999,
+            borderRadius: 2,
             fontSize: 11,
             fontWeight: 600,
             backgroundColor: LAWAIH_TOKENS.bgSurface,
             color: LAWAIH_TOKENS.textSecondary,
-            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+            border: 'none',
           }}
         >
           Under Review
@@ -688,12 +688,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       <span
         style={{
           padding: '3px 10px',
-          borderRadius: 9999,
+          borderRadius: 2,
           fontSize: 11,
           fontWeight: 600,
           backgroundColor: LAWAIH_TOKENS.stateWarningSurface,
           color: LAWAIH_TOKENS.stateWarning,
-          border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+          border: 'none',
         }}
       >
         Checking
@@ -752,7 +752,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               onClick={() => onNavigate('/upload')}
               style={{
                 height: 44,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgElevated,
                 color: LAWAIH_TOKENS.accentPrimary,
@@ -774,10 +774,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 role="alert"
                 style={{
                   backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
-                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  border: 'none',
                   color: LAWAIH_TOKENS.stateDanger,
                   padding: '10px 12px',
-                  borderRadius: 12,
+                  borderRadius: 4,
                   fontSize: 13,
                 }}
               >
@@ -790,10 +790,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 role="status"
                 style={{
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  border: 'none',
                   color: LAWAIH_TOKENS.textPrimary,
                   padding: '10px 12px',
-                  borderRadius: 12,
+                  borderRadius: 4,
                   fontSize: 13,
                 }}
               >
@@ -806,7 +806,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               onClick={handleGoogleSignIn}
               style={{
                 height: 46,
-                borderRadius: 9999,
+                borderRadius: 2,
                 border: 'none',
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 color: LAWAIH_TOKENS.accentOnPrimary,
@@ -847,8 +847,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   }}
                   style={{
                     height: 42,
-                    borderRadius: 12,
-                    border: `1px solid ${emailFieldError ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.borderSubtle}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
                     color: LAWAIH_TOKENS.textPrimary,
                     padding: '0 12px',
@@ -877,8 +877,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   }}
                   style={{
                     height: 42,
-                    borderRadius: 12,
-                    border: `1px solid ${passwordFieldError ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.borderSubtle}`,
+                    borderRadius: 4,
+                    border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgSurface,
                     color: LAWAIH_TOKENS.textPrimary,
                     padding: '0 12px',
@@ -916,8 +916,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 type="submit"
                 style={{
                   height: 42,
-                  borderRadius: 9999,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   fontSize: 14,
@@ -954,7 +954,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   style={{
                     width: 56,
                     height: 56,
-                    borderRadius: '50%',
+                    borderRadius: 2,
                     objectFit: 'cover',
                   }}
                 />
@@ -977,7 +977,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   style={{
                     height: 38,
                     padding: '0 16px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgElevated,
                     color: LAWAIH_TOKENS.textPrimary,
@@ -999,7 +999,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   style={{
                     height: 38,
                     padding: '0 16px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.accentPrimary,
                     color: LAWAIH_TOKENS.accentOnPrimary,
@@ -1020,7 +1020,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   style={{
                     height: 38,
                     padding: '0 14px',
-                    borderRadius: 9999,
+                    borderRadius: 2,
                     border: 'none',
                     backgroundColor: LAWAIH_TOKENS.bgElevated,
                     color: LAWAIH_TOKENS.textPrimary,
@@ -1046,7 +1046,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                     style={{
                       height: 36,
                       padding: '0 16px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: selected ? LAWAIH_TOKENS.accentPrimary : LAWAIH_TOKENS.bgElevated,
                       color: selected ? LAWAIH_TOKENS.accentOnPrimary : LAWAIH_TOKENS.textSecondary,
@@ -1069,9 +1069,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                     data-testid="profile-uploads-error"
                     style={{
                       backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
-                      border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                      border: 'none',
                       color: LAWAIH_TOKENS.stateDanger,
-                      borderRadius: 12,
+                      borderRadius: 4,
                       padding: '12px 14px',
                       fontSize: 13,
                       display: 'flex',
@@ -1087,8 +1087,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       style={{
                         height: 32,
                         padding: '0 12px',
-                        borderRadius: 9999,
-                        border: `1px solid ${LAWAIH_TOKENS.stateDanger}`,
+                        borderRadius: 2,
+                        border: 'none',
                         backgroundColor: 'transparent',
                         color: LAWAIH_TOKENS.stateDanger,
                         fontSize: 12,
@@ -1166,8 +1166,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             style={{
                               height: 32,
                               padding: '0 12px',
-                              borderRadius: 8,
-                              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                              borderRadius: 4,
+                              border: 'none',
                               backgroundColor: LAWAIH_TOKENS.accentPrimary,
                               color: LAWAIH_TOKENS.accentOnPrimary,
                               fontSize: 12,
@@ -1194,8 +1194,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             style={{
                               height: 32,
                               padding: '0 12px',
-                              borderRadius: 8,
-                              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                              borderRadius: 4,
+                              border: 'none',
                               backgroundColor: LAWAIH_TOKENS.bgSurface,
                               color: LAWAIH_TOKENS.textPrimary,
                               fontSize: 12,
@@ -1219,8 +1219,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                           style={{
                             width: 32,
                             height: 32,
-                            borderRadius: 8,
-                            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                            borderRadius: 4,
+                            border: 'none',
                             backgroundColor: LAWAIH_TOKENS.bgSurface,
                             color: LAWAIH_TOKENS.textPrimary,
                             display: 'inline-flex',
@@ -1241,11 +1241,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                               top: 38,
                               minWidth: 140,
                               backgroundColor: LAWAIH_TOKENS.bgSurface,
-                              border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
-                              borderRadius: 10,
+                              border: 'none',
+                              borderRadius: 4,
                               padding: 4,
                               zIndex: 50,
-                              boxShadow: '0 8px 20px rgba(0,0,0,0.28)',
+                              boxShadow: 'none',
                             }}
                           >
                             <button
@@ -1261,7 +1261,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                                 textAlign: 'left',
                                 height: 34,
                                 padding: '0 10px',
-                                borderRadius: 6,
+                                borderRadius: 4,
                                 border: 'none',
                                 backgroundColor: 'transparent',
                                 color: LAWAIH_TOKENS.stateDanger,
@@ -1301,7 +1301,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       style={{
                         width: 64,
                         height: 64,
-                        borderRadius: '50%',
+                        borderRadius: 2,
                         objectFit: 'cover',
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                       }}
@@ -1311,7 +1311,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                         style={{
                           height: 36,
                           padding: '0 16px',
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           border: 'none',
                           backgroundColor: LAWAIH_TOKENS.bgElevated,
                           color: LAWAIH_TOKENS.textPrimary,
@@ -1336,7 +1336,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                         style={{
                           height: 36,
                           padding: '0 16px',
-                          borderRadius: 9999,
+                          borderRadius: 2,
                           border: 'none',
                           backgroundColor: LAWAIH_TOKENS.bgElevated,
                           color: LAWAIH_TOKENS.textPrimary,
@@ -1367,10 +1367,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       style={{
                         width: '100%',
                         aspectRatio: '4 / 1',
-                        borderRadius: 12,
+                        borderRadius: 4,
                         overflow: 'hidden',
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        border: 'none',
                       }}
                     >
                       <img
@@ -1390,8 +1390,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       required
                       style={{
                         height: 40,
-                        borderRadius: 12,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                         color: LAWAIH_TOKENS.textPrimary,
                         padding: '0 12px',
@@ -1414,8 +1414,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       onChange={(e) => setSlug(e.target.value)}
                       style={{
                         height: 40,
-                        borderRadius: 12,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                         color: LAWAIH_TOKENS.textPrimary,
                         padding: '0 12px',
@@ -1430,8 +1430,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
                       style={{
-                        borderRadius: 12,
-                        border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgSurface,
                         color: LAWAIH_TOKENS.textPrimary,
                         padding: 12,
@@ -1447,7 +1447,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       alignSelf: 'flex-start',
                       height: 40,
                       padding: '0 20px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: LAWAIH_TOKENS.accentPrimary,
                       color: LAWAIH_TOKENS.accentOnPrimary,
@@ -1489,8 +1489,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                         }}
                         style={{
                           height: 40,
-                          borderRadius: 12,
-                          border: `1px solid ${newPasswordError ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.borderSubtle}`,
+                          borderRadius: 4,
+                          border: 'none',
                           backgroundColor: LAWAIH_TOKENS.bgSurface,
                           color: LAWAIH_TOKENS.textPrimary,
                           padding: '0 12px',
@@ -1504,7 +1504,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       style={{
                         height: 40,
                         padding: '0 18px',
-                        borderRadius: 9999,
+                        borderRadius: 2,
                         border: 'none',
                         backgroundColor: LAWAIH_TOKENS.bgElevated,
                         color: LAWAIH_TOKENS.textPrimary,
@@ -1529,8 +1529,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   style={{
                     marginTop: 8,
                     backgroundColor: 'rgba(239, 68, 68, 0.06)',
-                    border: '1px solid rgba(239, 68, 68, 0.32)',
-                    borderRadius: 16,
+                    border: 'none',
+                    borderRadius: 4,
                     padding: 20,
                     display: 'grid',
                     gap: 12,
@@ -1557,8 +1557,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                         style={{
                           height: 40,
                           padding: '0 18px',
-                          borderRadius: 9999,
-                          border: `1px solid ${LAWAIH_TOKENS.stateDanger}`,
+                          borderRadius: 2,
+                          border: 'none',
                           backgroundColor: 'transparent',
                           color: LAWAIH_TOKENS.stateDanger,
                           fontSize: 13,
@@ -1572,7 +1572,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   </div>
 
                   {deleteAccountOpen ? (
-                    <div style={{ display: 'grid', gap: 10, paddingTop: 6, borderTop: '1px solid rgba(239, 68, 68, 0.22)' }}>
+                    <div style={{ display: 'grid', gap: 10, paddingTop: 6, borderTop: 'none' }}>
                       <label style={{ display: 'grid', gap: 6, fontSize: 13, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>
                         Type DELETE to confirm permanent removal of {session.user.email || 'your account'}
                         <input
@@ -1588,8 +1588,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                           disabled={deletingAccount}
                           style={{
                             height: 40,
-                            borderRadius: 10,
-                            border: `1px solid ${LAWAIH_TOKENS.stateDanger}`,
+                            borderRadius: 4,
+                            border: 'none',
                             backgroundColor: LAWAIH_TOKENS.bgSurface,
                             color: LAWAIH_TOKENS.textPrimary,
                             padding: '0 12px',
@@ -1616,8 +1616,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                           style={{
                             height: 40,
                             padding: '0 18px',
-                            borderRadius: 9999,
-                            border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                            borderRadius: 2,
+                            border: 'none',
                             backgroundColor: 'transparent',
                             color: LAWAIH_TOKENS.textPrimary,
                             fontSize: 13,
@@ -1635,7 +1635,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                           style={{
                             height: 40,
                             padding: '0 20px',
-                            borderRadius: 9999,
+                            borderRadius: 2,
                             border: 'none',
                             backgroundColor: LAWAIH_TOKENS.stateDanger,
                             color: '#FFFFFF',
@@ -1690,8 +1690,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           <div
             style={{
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              borderRadius: 16,
+              border: 'none',
+              borderRadius: 4,
               padding: 24,
               maxWidth: 360,
               width: '100%',
@@ -1712,8 +1712,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               onClick={() => cancelPendingNativeOAuth({ onWaitingChange: setWaitingGoogle })}
               style={{
                 height: 40,
-                borderRadius: 9999,
-                border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                borderRadius: 2,
+                border: 'none',
                 backgroundColor: LAWAIH_TOKENS.bgSurface,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontWeight: 600,
@@ -1749,8 +1749,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             onClick={(e) => e.stopPropagation()}
             style={{
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              borderRadius: 16,
+              border: 'none',
+              borderRadius: 4,
               padding: 24,
               maxWidth: 440,
               width: '100%',
@@ -1769,7 +1769,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   color: LAWAIH_TOKENS.stateDanger,
                   backgroundColor: LAWAIH_TOKENS.stateDangerSurface,
                   padding: '8px 10px',
-                  borderRadius: 8,
+                  borderRadius: 4,
                 }}
               >
                 Rejection note: {editingItem.moderation_reason || 'Update title or category and resubmit for moderation review.'}
@@ -1789,8 +1789,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 }}
                 style={{
                   height: 40,
-                  borderRadius: 12,
-                  border: `1px solid ${editError ? LAWAIH_TOKENS.stateDanger : LAWAIH_TOKENS.borderSubtle}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   padding: '0 12px',
@@ -1809,8 +1809,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 }}
                 style={{
                   height: 40,
-                  borderRadius: 12,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   padding: '0 10px',
@@ -1835,9 +1835,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 role="alert"
                 style={{
                   padding: '10px 12px',
-                  borderRadius: 10,
+                  borderRadius: 4,
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
-                  border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+                  border: 'none',
                   fontSize: 13,
                   color: LAWAIH_TOKENS.textPrimary,
                   display: 'flex',
@@ -1855,8 +1855,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                     style={{
                       height: 30,
                       padding: '0 10px',
-                      borderRadius: 9999,
-                      border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                      borderRadius: 2,
+                      border: 'none',
                       backgroundColor: 'transparent',
                       color: LAWAIH_TOKENS.textPrimary,
                       fontSize: 12,
@@ -1879,7 +1879,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                     style={{
                       height: 30,
                       padding: '0 10px',
-                      borderRadius: 9999,
+                      borderRadius: 2,
                       border: 'none',
                       backgroundColor: LAWAIH_TOKENS.stateDanger,
                       color: LAWAIH_TOKENS.accentOnPrimary,
@@ -1901,8 +1901,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 style={{
                   height: 36,
                   padding: '0 14px',
-                  borderRadius: 9999,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   cursor: 'pointer',
@@ -1918,7 +1918,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 style={{
                   height: 36,
                   padding: '0 16px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
                   color: LAWAIH_TOKENS.accentOnPrimary,
@@ -1957,8 +1957,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             onClick={(e) => e.stopPropagation()}
             style={{
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
-              borderRadius: 16,
+              border: 'none',
+              borderRadius: 4,
               padding: 24,
               maxWidth: 400,
               width: '100%',
@@ -1982,8 +1982,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 style={{
                   height: 36,
                   padding: '0 14px',
-                  borderRadius: 9999,
-                  border: `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: LAWAIH_TOKENS.bgSurface,
                   color: LAWAIH_TOKENS.textPrimary,
                   cursor: 'pointer',
@@ -1999,7 +1999,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 style={{
                   height: 36,
                   padding: '0 16px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: LAWAIH_TOKENS.stateDanger,
                   color: LAWAIH_TOKENS.accentOnPrimary,
@@ -2025,10 +2025,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             left: '50%',
             transform: 'translateX(-50%)',
             backgroundColor: LAWAIH_TOKENS.bgSurface,
-            border: `1px solid ${LAWAIH_TOKENS.borderStrong}`,
+            border: 'none',
             color: LAWAIH_TOKENS.textPrimary,
             padding: '10px 18px',
-            borderRadius: 9999,
+            borderRadius: 2,
             fontSize: 13,
             fontWeight: 600,
             zIndex: 10000,

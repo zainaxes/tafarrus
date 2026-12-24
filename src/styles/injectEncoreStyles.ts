@@ -22,11 +22,11 @@ function renderPaletteVars(mode: 'light' | 'dark'): string {
     `      --taffarus-hairline: ${palette.borderSubtle};`,
     `      --taffarus-hairline-strong: ${palette.borderHover};`,
     `      --taffarus-focus-ring: ${palette.borderFocus};`,
-    `      --taffarus-scrollbar: ${mode === 'light' ? 'rgba(0, 0, 0, 0.46)' : 'rgba(255, 255, 255, 0.38)'};`,
-    `      --taffarus-scrollbar-hover: ${mode === 'light' ? 'rgba(0, 0, 0, 0.65)' : 'rgba(255, 255, 255, 0.58)'};`,
-    `      --taffarus-row-hover: ${mode === 'light' ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.08)'};`,
-    `      --taffarus-shimmer-a: ${mode === 'light' ? '#EBEBEB' : '#181818'};`,
-    `      --taffarus-shimmer-b: ${mode === 'light' ? '#DBDBDB' : '#262626'};`,
+    `      --taffarus-scrollbar: ${mode === 'light' ? 'rgba(0, 0, 0, 0.2)' : 'rgba(255, 255, 255, 0.2)'};`,
+    `      --taffarus-scrollbar-hover: ${mode === 'light' ? 'rgba(0, 0, 0, 0.38)' : 'rgba(255, 255, 255, 0.36)'};`,
+    `      --taffarus-row-hover: ${mode === 'light' ? 'rgba(0, 0, 0, 0.03)' : 'rgba(255, 255, 255, 0.04)'};`,
+    `      --taffarus-shimmer-a: ${mode === 'light' ? '#F3F3F3' : '#111111'};`,
+    `      --taffarus-shimmer-b: ${mode === 'light' ? '#EAEAEA' : '#1A1A1A'};`,
     `      --bg-primary: ${palette.bgVoid};`,
     `      --bg-void: ${palette.bgVoid};`,
     `      --bg-sidebar: ${palette.bgSidebar};`,
@@ -121,8 +121,8 @@ ${renderPaletteVars('dark')}
 
     /* Strict monochrome filter for user-uploaded imagery, avatars & media */
     :focus-visible {
-      outline: 2px solid var(--taffarus-border-focus);
-      outline-offset: 2px;
+      outline: 1px solid currentColor;
+      outline-offset: 4px;
     }
 
     /* Non-color interactive affordance restricted to forced-colors mode so active tabs/nav never get browser underlines */
@@ -136,7 +136,7 @@ ${renderPaletteVars('dark')}
       select,
       textarea,
       [role="button"] {
-        border: 1px solid ButtonText;
+        border: none;
       }
       [aria-current="page"],
       [aria-pressed="true"],
@@ -197,30 +197,27 @@ ${renderPaletteVars('light')}
     }
 
     .studio-overview-rail {
-      border-left: 1px solid var(--taffarus-border-subtle);
-      padding-left: 28px;
+      padding-left: 32px;
     }
 
     .studio-kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
+      gap: 32px;
     }
 
     .studio-secondary-grid {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 16px;
+      gap: 32px;
     }
 
     @media (max-width: 1120px) {
       .studio-overview-grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 28px;
+        gap: 48px;
       }
       .studio-overview-rail {
-        border-left: none;
-        border-top: 1px solid var(--taffarus-border-subtle);
         padding-left: 0;
         padding-top: 24px;
       }
@@ -235,29 +232,21 @@ ${renderPaletteVars('light')}
       }
     }
 
-    /* Strictly monochrome status & button helper utilities */
+    /* Strictly monochrome status & button helper utilities (zero-box, zero-line) */
     .taffarus-status-error {
-      border: 1.5px solid var(--taffarus-state-danger);
-      border-inline-start: 4px solid var(--taffarus-state-danger);
-      background-color: var(--taffarus-state-danger-surface);
+      background-color: transparent;
       color: var(--taffarus-state-danger);
     }
     .taffarus-status-warning {
-      border: 1.5px dashed var(--taffarus-state-warning);
-      border-inline-start: 4px solid var(--taffarus-state-warning);
-      background-color: var(--taffarus-state-warning-surface);
+      background-color: transparent;
       color: var(--taffarus-state-warning);
     }
     .taffarus-status-success {
-      border: 1.5px solid var(--taffarus-state-success);
-      border-inline-start: 4px solid var(--taffarus-state-success);
-      background-color: var(--taffarus-state-success-surface);
+      background-color: transparent;
       color: var(--taffarus-state-success);
     }
     .taffarus-status-info {
-      border: 1px solid var(--taffarus-border-strong);
-      border-inline-start: 4px double var(--taffarus-text-primary);
-      background-color: var(--taffarus-bg-surface);
+      background-color: transparent;
       color: var(--taffarus-text-primary);
     }
 
@@ -268,24 +257,24 @@ ${renderPaletteVars('light')}
       height: 44px;
       flex: none;
       padding: 0;
-      color: var(--taffarus-text-primary, #121212);
+      color: var(--taffarus-text-primary, #111111);
       background: transparent;
       border: 0;
-      border-radius: 50%;
+      border-radius: 2px;
       cursor: pointer;
     }
     :root[data-theme="light"] .taffarus-theme-toggle {
-      color: #121212;
+      color: #111111;
     }
     :root[data-theme="dark"] .taffarus-theme-toggle {
-      color: #FFFFFF;
+      color: #FAFAFA;
     }
     .taffarus-theme-toggle:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: -3px;
+      outline: 1px solid currentColor;
+      outline-offset: 2px;
     }
     @media (hover: hover) and (pointer: fine) {
-      .taffarus-theme-toggle:hover { background: var(--taffarus-bg-surface-hover); }
+      .taffarus-theme-toggle:hover { background: var(--taffarus-row-hover); }
     }
     .taffarus-theme-toggle:active { background: var(--taffarus-border-hover); }
     @media (prefers-reduced-motion: no-preference) {
@@ -313,7 +302,7 @@ ${renderPaletteVars('light')}
     }
     ::-webkit-scrollbar-thumb {
       background: var(--taffarus-scrollbar);
-      border-radius: 9999px;
+      border-radius: 2px;
     }
     button,
     a,
@@ -363,7 +352,7 @@ ${renderPaletteVars('light')}
       transition-duration: 80ms;
     }
     .taffarus-player-play-btn {
-      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.2, 0, 0, 1), opacity 140ms ease;
       will-change: transform;
     }
     @media (hover: hover) and (pointer: fine) {
@@ -402,7 +391,7 @@ ${renderPaletteVars('light')}
       }
       .encore-card:hover,
       .taffarus-hover-card:not([data-tone-surface]):hover {
-        background-color: var(--taffarus-bg-elevated) !important;
+        background-color: var(--taffarus-row-hover) !important;
       }
       .encore-card:hover .encore-card-fab,
       .encore-card:focus-within .encore-card-fab,
@@ -441,40 +430,40 @@ ${renderPaletteVars('light')}
       }
       .lawaih-play-all-btn:hover,
       .taffarus-chip:hover {
-        background-color: var(--taffarus-bg-surface-hover) !important;
+        background-color: var(--taffarus-row-hover) !important;
       }
       .taffarus-resume-card:hover,
       .taffarus-surah-card:hover,
       .taffarus-module-card:hover {
-        background-color: var(--taffarus-bg-surface-hover) !important;
+        background-color: var(--taffarus-row-hover) !important;
       }
       .encore-show-all:hover {
         color: var(--taffarus-text-primary) !important;
         text-decoration: underline;
       }
       .lawaih-borderless-card:hover {
-        background-color: var(--taffarus-bg-elevated) !important;
+        background-color: var(--taffarus-row-hover) !important;
       }
     }
     .taffarus-volume-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 90px;
-      height: 4px;
-      border-radius: 9999px;
+      height: 2px;
+      border-radius: 0;
       background: rgba(255, 255, 255, 0.22);
       outline: none;
       cursor: pointer;
     }
     :root[data-theme="light"] .taffarus-volume-slider {
-      background: rgba(0, 0, 0, 0.22);
+      background: rgba(0, 0, 0, 0.18);
     }
     .taffarus-volume-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 0;
       background: var(--taffarus-text-primary);
       cursor: pointer;
       border: none;
@@ -502,7 +491,7 @@ ${renderPaletteVars('light')}
     }
     .taffarus-pdf-stage::-webkit-scrollbar-thumb {
       background: transparent;
-      border-radius: 9999px;
+      border-radius: 2px;
     }
     @media (hover: hover) and (pointer: fine) {
       .taffarus-pdf-stage:hover::-webkit-scrollbar-thumb {
@@ -700,41 +689,30 @@ ${renderPaletteVars('light')}
       transform: scale(0.9);
     }
     .taffarus-mobile-bottom-nav {
-      background: linear-gradient(
-        to top,
-        rgba(248, 248, 248, 0.99) 0%,
-        rgba(248, 248, 248, 0.92) 58%,
-        rgba(248, 248, 248, 0) 100%
-      );
-      color: #121212;
+      background: var(--taffarus-bg-canvas);
+      color: #111111;
     }
     .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn {
-      color: #262626;
-      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.75));
+      color: #666666;
     }
     .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn[aria-current="page"] {
-      color: #000000;
-      transform: scale(1.04);
+      color: #111111;
     }
-    :root[data-theme="dark"] .taffarus-mobile-bottom-nav,
+    :root[data-theme="dark"] .taffarus-mobile-bottom-nav {
+      background: var(--taffarus-bg-canvas);
+      color: #FAFAFA;
+    }
     .taffarus-mobile-bottom-nav[data-on-media="true"] {
-      background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 0.96) 0%,
-        rgba(0, 0, 0, 0.78) 60%,
-        rgba(0, 0, 0, 0) 100%
-      );
-      color: #FFFFFF;
+      background: #0A0A0A;
+      color: #FAFAFA;
     }
     :root[data-theme="dark"] .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn,
     .taffarus-mobile-bottom-nav[data-on-media="true"] .taffarus-nav-icon-btn {
-      color: rgba(255, 255, 255, 0.88);
-      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.88));
+      color: #999999;
     }
     :root[data-theme="dark"] .taffarus-mobile-bottom-nav .taffarus-nav-icon-btn[aria-current="page"],
     .taffarus-mobile-bottom-nav[data-on-media="true"] .taffarus-nav-icon-btn[aria-current="page"] {
-      color: #FFFFFF;
-      transform: scale(1.04);
+      color: #FAFAFA;
     }
     .taffarus-shimmer,
     .encore-skeleton {

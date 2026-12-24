@@ -177,7 +177,7 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
             height,
             width: '100%',
             backgroundColor: palette.surface2,
-            borderRadius: 6,
+            borderRadius: 4,
           }}
         />
       );
@@ -193,7 +193,7 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
             justifyContent: 'center',
             color: palette.textMuted,
             fontSize: 13,
-            borderTop: `1px solid ${palette.border}`,
+            borderTop: 'none',
           }}
         >
           No data for selected range
@@ -434,8 +434,8 @@ export const StudioTimeSeriesChart: React.FC<StudioTimeSeriesChartProps> = React
               left: active.x > width * 0.62 ? undefined : Math.min(480, Math.max(52, (active.x / width) * 100)) + '%',
               right: active.x > width * 0.62 ? '16px' : undefined,
               backgroundColor: palette.surface2,
-              border: `1px solid ${palette.borderStrong}`,
-              borderRadius: 6,
+              border: 'none',
+              borderRadius: 4,
               padding: '8px 10px',
               pointerEvents: 'none',
               fontSize: 12,

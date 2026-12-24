@@ -169,7 +169,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
 
         {loading && <Text style={{ color: LAWAIH_TOKENS.textSecondary }}>Loading topics…</Text>}
         {errorMsg ? (
-          <View style={{ padding: 14, borderRadius: 10, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 1, borderColor: LAWAIH_TOKENS.stateDanger, gap: 10 }}>
+          <View style={{ padding: 14, borderRadius: 4, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 0, borderColor: LAWAIH_TOKENS.stateDanger, gap: 10 }}>
             <Text style={{ color: LAWAIH_TOKENS.stateDanger, fontSize: 14 }}>{errorMsg}</Text>
             <Pressable
               accessibilityRole="button"
@@ -179,7 +179,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
                 alignSelf: 'flex-start',
                 minHeight: 38,
                 paddingHorizontal: 16,
-                borderRadius: 9999,
+                borderRadius: 2,
                 backgroundColor: LAWAIH_TOKENS.accentPrimary,
                 justifyContent: 'center',
               }}
@@ -194,8 +194,8 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
             testID="topics-empty-state"
             style={{
               backgroundColor: LAWAIH_TOKENS.bgElevated,
-              borderRadius: 12,
-              borderWidth: 1,
+              borderRadius: 4,
+              borderWidth: 0,
               borderColor: LAWAIH_TOKENS.borderSubtle,
               padding: 20,
               gap: 10,
@@ -215,7 +215,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
                 style={{
                   minHeight: 38,
                   paddingHorizontal: 16,
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   backgroundColor: LAWAIH_TOKENS.accentPrimary,
                   justifyContent: 'center',
                 }}
@@ -244,8 +244,8 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
               key={t.slug}
               style={{
                 backgroundColor: LAWAIH_TOKENS.bgElevated,
-                borderRadius: 12,
-                borderWidth: 1,
+                borderRadius: 4,
+                borderWidth: 0,
                 borderColor: LAWAIH_TOKENS.borderSubtle,
                 padding: 16,
                 gap: 8,
@@ -279,7 +279,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
 
       {loading && <Text style={{ color: LAWAIH_TOKENS.textSecondary }}>Loading topic…</Text>}
       {errorMsg ? (
-        <View style={{ padding: 14, borderRadius: 10, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 1, borderColor: LAWAIH_TOKENS.stateDanger, gap: 10 }}>
+        <View style={{ padding: 14, borderRadius: 4, backgroundColor: LAWAIH_TOKENS.stateDangerSurface, borderWidth: 0, borderColor: LAWAIH_TOKENS.stateDanger, gap: 10 }}>
           <Text style={{ color: LAWAIH_TOKENS.stateDanger, fontSize: 14 }}>{errorMsg}</Text>
           <Pressable
             accessibilityRole="button"
@@ -289,7 +289,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
               alignSelf: 'flex-start',
               minHeight: 38,
               paddingHorizontal: 16,
-              borderRadius: 9999,
+              borderRadius: 2,
               backgroundColor: LAWAIH_TOKENS.accentPrimary,
               justifyContent: 'center',
             }}
@@ -332,7 +332,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
           </View>
 
           {detail.hub.aeo_answer_en ? (
-            <View style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 12, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderHover, padding: 16, gap: 8 }}>
+            <View style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 4, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderHover, padding: 16, gap: 8 }}>
               <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, fontWeight: '600' }}>Quick answer</Text>
               <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 16, lineHeight: 24 }}>{detail.hub.aeo_answer_en}</Text>
             </View>
@@ -342,7 +342,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
             <View style={{ gap: 12 }}>
               <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: '600' }}>Quran verses</Text>
               {detail.ayahs.map((a) => (
-                <View key={a.ayah_key} style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 12, padding: 16, gap: 8, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle }}>
+                <View key={a.ayah_key} style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 4, padding: 16, gap: 8, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderSubtle }}>
                   <WebOrNativeLink
                     href={`/quran/${a.surah_number}/${a.ayah_number}`}
                     label={`Surah ${a.surah_name || a.surah_number} (${a.ayah_key})`}
@@ -371,7 +371,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
             <View style={{ gap: 12 }}>
               <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: '600' }}>Graded hadith references</Text>
               {detail.hadiths.map((h) => (
-                <View key={h.hadith_id} style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 12, padding: 16, gap: 8, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle }}>
+                <View key={h.hadith_id} style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 4, padding: 16, gap: 8, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderSubtle }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                     <WebOrNativeLink
                       href={`/hadith/${encodeURIComponent(h.book_slug)}/${encodeURIComponent(h.hadith_number)}`}
@@ -411,7 +411,7 @@ export const TopicHubScreen: React.FC<TopicHubScreenProps> = ({ slug, onNavigate
             <View style={{ gap: 12 }}>
               <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 18, fontWeight: '600' }}>Related bayans and clips</Text>
               {detail.media.map((m, idx) => (
-                <View key={`${m.track_id}-${idx}`} style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 12, padding: 16, gap: 4, borderWidth: 1, borderColor: LAWAIH_TOKENS.borderSubtle }}>
+                <View key={`${m.track_id}-${idx}`} style={{ backgroundColor: LAWAIH_TOKENS.bgElevated, borderRadius: 4, padding: 16, gap: 4, borderWidth: 0, borderColor: LAWAIH_TOKENS.borderSubtle }}>
                   <WebOrNativeLink
                     href={`/track/${encodeURIComponent(m.track_id)}${m.track_segment_start_sec ? `?t=${m.track_segment_start_sec}` : ''}`}
                     label={m.chapter_title || m.track_title || 'Open Bayan'}

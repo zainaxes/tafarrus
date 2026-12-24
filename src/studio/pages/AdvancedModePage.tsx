@@ -250,7 +250,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 12,
-          borderBottom: `1px solid ${palette.border}`,
+          borderBottom: 'none',
         }}
       >
         <div role="tablist" aria-label="Pivot dimension" style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
@@ -267,7 +267,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                   height: 36,
                   padding: '0 2px',
                   border: 'none',
-                  borderBottom: active ? `2px solid ${palette.accent}` : '2px solid transparent',
+                  borderBottom: 'none',
                   marginBottom: -1,
                   backgroundColor: 'transparent',
                   color: active ? palette.textPrimary : palette.textSecondary,
@@ -291,7 +291,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
             style={{
               height: 30,
               padding: '0 10px',
-              borderRadius: 6,
+              borderRadius: 4,
               border: 'none',
               backgroundColor: 'transparent',
               color: palette.textPrimary,
@@ -313,7 +313,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
             style={{
               height: 30,
               padding: '0 10px',
-              borderRadius: 6,
+              borderRadius: 4,
               border: 'none',
               backgroundColor: 'transparent',
               color: palette.textSecondary,
@@ -349,7 +349,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                   height: 28,
                   padding: '0 2px',
                   border: 'none',
-                  borderBottom: dualOverlay === opt.key ? `2px solid ${palette.accent}` : '2px solid transparent',
+                  borderBottom: 'none',
                   backgroundColor: 'transparent',
                   color: dualOverlay === opt.key ? palette.textPrimary : palette.textSecondary,
                   fontSize: 12,
@@ -382,7 +382,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
       </section>
 
       {/* Track vs. Track Comparison (Calendar Date OR Day 0) */}
-      <section aria-label="Track comparison" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+      <section aria-label="Track comparison" style={{ paddingTop: 24, borderTop: 'none' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
           <div style={{ fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Compare up to 3 tracks
@@ -395,7 +395,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                 height: 28,
                 padding: '0 2px',
                 border: 'none',
-                borderBottom: !alignDayZero ? `2px solid ${palette.accent}` : '2px solid transparent',
+                borderBottom: 'none',
                 backgroundColor: 'transparent',
                 color: !alignDayZero ? palette.textPrimary : palette.textSecondary,
                 fontSize: 12,
@@ -412,7 +412,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                 height: 28,
                 padding: '0 2px',
                 border: 'none',
-                borderBottom: alignDayZero ? `2px solid ${palette.accent}` : '2px solid transparent',
+                borderBottom: 'none',
                 backgroundColor: 'transparent',
                 color: alignDayZero ? palette.textPrimary : palette.textSecondary,
                 fontSize: 12,
@@ -428,7 +428,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
               style={{
                 height: 28,
                 padding: '0 10px',
-                borderRadius: 6,
+                borderRadius: 4,
                 border: 'none',
                 backgroundColor: palette.surface2,
                 color: palette.textPrimary,
@@ -456,7 +456,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                 style={{
                   height: 30,
                   padding: '0 12px',
-                  borderRadius: 9999,
+                  borderRadius: 2,
                   border: 'none',
                   backgroundColor: active ? palette.surface2 : 'transparent',
                   color: active ? palette.textPrimary : palette.textSecondary,
@@ -470,7 +470,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                 }}
               >
                 {active ? (
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: swatch, flexShrink: 0 }} />
+                  <span style={{ width: 6, height: 6, borderRadius: 2, backgroundColor: swatch, flexShrink: 0 }} />
                 ) : null}
                 <span dir="auto" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {t.title}
@@ -498,11 +498,11 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
       </section>
 
       {/* Dense Sortable Pivot Table */}
-      <section aria-label="Advanced pivot table" style={{ paddingTop: 24, borderTop: `1px solid ${palette.border}` }}>
+      <section aria-label="Advanced pivot table" style={{ paddingTop: 24, borderTop: 'none' }}>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted }}>
+              <tr style={{ borderBottom: 'none', color: palette.textMuted }}>
                 <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500, textTransform: 'capitalize' }}>
                   {dimension.replace(/_/g, ' ')}
                 </th>
@@ -552,7 +552,7 @@ export const AdvancedModePage: React.FC<AdvancedModePageProps> = ({
                     className="studio-table-row"
                     onClick={() => row.trackId && onOpenTrackAnalytics(row.trackId)}
                     style={{
-                      borderBottom: `1px solid ${palette.border}`,
+                      borderBottom: 'none',
                       cursor: row.trackId ? 'pointer' : 'default',
                     }}
                   >

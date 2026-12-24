@@ -440,7 +440,7 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
               height: 48,
               flexShrink: 0,
               padding: '0 clamp(16px, 3vw, 24px)',
-              borderBottom: `1px solid ${palette.border}`,
+              borderBottom: 'none',
               backgroundColor: palette.bg,
               display: 'flex',
               alignItems: 'center',

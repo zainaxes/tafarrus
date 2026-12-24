@@ -38,7 +38,7 @@ export const ActiveHoursHeatmap: React.FC<ActiveHoursHeatmapProps> = React.memo(
           gap: 12,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', paddingBottom: 12, borderBottom: `1px solid ${palette.border}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', paddingBottom: 12, borderBottom: 'none' }}>
           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: palette.textPrimary }}>
             Active hours
           </h3>
@@ -50,7 +50,7 @@ export const ActiveHoursHeatmap: React.FC<ActiveHoursHeatmapProps> = React.memo(
         </div>
 
         {loading ? (
-          <div style={{ height: 240, backgroundColor: palette.surface2, borderRadius: 6 }} />
+          <div style={{ height: 240, backgroundColor: palette.surface2, borderRadius: 4 }} />
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <div
@@ -118,7 +118,7 @@ export const ActiveHoursHeatmap: React.FC<ActiveHoursHeatmapProps> = React.memo(
                           height: 11,
                           borderRadius: 2,
                           background: cellBackground,
-                          border: step === 0 ? `1px solid ${palette.chartGrid}` : `1px solid ${palette.borderStrong}`,
+                          border: 'none',
                           outline: isHover ? `2px solid ${palette.textPrimary}` : 'none',
                           outlineOffset: 1,
                           cursor: 'default',

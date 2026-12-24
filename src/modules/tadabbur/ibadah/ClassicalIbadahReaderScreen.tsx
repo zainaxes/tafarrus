@@ -438,7 +438,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                   fontSize: 11,
                   fontWeight: 600,
                   color: 'var(--paper-accent)',
-                  border: '1px solid var(--paper-border-secondary)',
+                  border: 'none',
                   backgroundColor: 'var(--paper-surface)',
                   padding: '2px 8px',
                   borderRadius: 4,
@@ -487,8 +487,8 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                   width: '100%',
                   display: 'block',
                   padding: '12px 14px',
-                  borderRadius: 6,
-                  border: '1px solid var(--paper-border-secondary)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'var(--paper-surface)',
                   cursor: 'pointer',
                   textAlign: 'right',
@@ -603,7 +603,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                     style={{
                       height: 30,
                       paddingInline: 10,
-                      borderRadius: 6,
+                      borderRadius: 4,
                       border: repeatDone
                         ? '1px solid var(--paper-accent)'
                         : '1px solid var(--paper-border-secondary)',
@@ -635,8 +635,8 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                         width: 28,
                         height: 30,
                         padding: 0,
-                        borderRadius: 6,
-                        border: '1px solid var(--paper-border-secondary)',
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: 'transparent',
                         color: 'var(--paper-ink-muted)',
                         cursor: 'pointer',
@@ -668,8 +668,8 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                       key={`${dua.id}-p-${pIdx}`}
                       style={{
                         padding: '12px 14px',
-                        borderRadius: 8,
-                        border: '1px solid var(--paper-border-secondary)',
+                        borderRadius: 4,
+                        border: 'none',
                         backgroundColor: 'var(--paper-surface)',
                         display: 'flex',
                         flexDirection: 'column',
@@ -743,8 +743,8 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 data-testid={`ibadah-hydrating-${dua.id}`}
                 style={{
                   padding: '16px 14px',
-                  borderRadius: 8,
-                  border: '1px solid var(--paper-border-secondary)',
+                  borderRadius: 4,
+                  border: 'none',
                   backgroundColor: 'var(--paper-surface)',
                   fontSize: 13,
                   color: 'var(--paper-ink-muted)',
@@ -775,8 +775,8 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 width: '100%',
                 display: 'block',
                 padding: '12px 12px',
-                borderRadius: 6,
-                border: '1px solid var(--paper-border-secondary)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'var(--paper-surface)',
                 cursor: 'pointer',
                 textAlign: 'right',
@@ -995,7 +995,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
           height: 36,
           maxWidth: '100%',
           paddingInline: 12,
-          borderRadius: 6,
+          borderRadius: 4,
           border: menuOpen
             ? '1px solid var(--paper-accent)'
             : '1px solid var(--paper-border-secondary)',
@@ -1033,10 +1033,10 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
             maxHeight: 360,
             overflowY: 'auto',
             padding: 8,
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: ENCORE.shadowLg,
+            border: 'none',
+            boxShadow: 'none',
             zIndex: 90,
             display: 'flex',
             flexDirection: 'column',
@@ -1061,7 +1061,7 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
                 style={{
                   width: '100%',
                   padding: '8px 12px',
-                  borderRadius: 6,
+                  borderRadius: 4,
                   border: selected
                     ? '1px solid var(--paper-accent)'
                     : '1px solid transparent',
@@ -1215,8 +1215,8 @@ export const ClassicalIbadahReaderScreen: React.FC<ClassicalIbadahReaderScreenPr
               style={{
                 height: 28,
                 paddingInline: 12,
-                borderRadius: 6,
-                border: '1px solid var(--paper-accent)',
+                borderRadius: 4,
+                border: 'none',
                 backgroundColor: 'var(--paper-highlight)',
                 color: 'var(--paper-accent)',
                 fontSize: 12,

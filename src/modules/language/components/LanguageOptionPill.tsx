@@ -65,7 +65,7 @@ export function LanguageOptionPill<
         minWidth: 132,
         minHeight: 48,
         padding: '12px 16px',
-        borderRadius: 8,
+        borderRadius: 4,
         border: selected
           ? `1.5px solid ${LAWAIH_TOKENS.accentPrimary}`
           : `1px solid ${LAWAIH_TOKENS.borderSubtle}`,
@@ -133,7 +133,7 @@ export function LanguageOptionPill<
         style={{
           width: 18,
           height: 18,
-          borderRadius: 9999,
+          borderRadius: 2,
           flexShrink: 0,
           border: selected
             ? `1.5px solid ${LAWAIH_TOKENS.accentPrimary}`
@@ -150,7 +150,7 @@ export function LanguageOptionPill<
             style={{
               width: 6,
               height: 6,
-              borderRadius: 9999,
+              borderRadius: 2,
               backgroundColor: LAWAIH_TOKENS.accentOnPrimary,
             }}
           />

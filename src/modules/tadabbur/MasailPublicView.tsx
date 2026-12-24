@@ -44,7 +44,7 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
           <Pressable
             accessibilityRole="button"
             onPress={onBack}
-            style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+            style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
           >
             <Text style={{ color: palette.text, fontSize: 14 }}>Back</Text>
           </Pressable>
@@ -75,7 +75,7 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
         <Pressable
           accessibilityRole="button"
           onPress={onBack}
-          style={{ minHeight: 44, alignSelf: 'flex-start', paddingHorizontal: 12, justifyContent: 'center', borderRadius: 6, borderWidth: 1, borderColor: palette.border }}
+          style={{ minHeight: 44, alignSelf: 'flex-start', paddingHorizontal: 12, justifyContent: 'center', borderRadius: 4, borderWidth: 0, borderColor: palette.border }}
         >
           <Text style={{ color: palette.text, fontSize: 14 }}>← Back to Tadabbur</Text>
         </Pressable>
@@ -90,7 +90,7 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
         </Text>
       </View>
 
-      <View style={{ backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.border, borderRadius: 8, padding: 16, gap: 12 }}>
+      <View style={{ backgroundColor: palette.elevated, borderWidth: 0, borderColor: palette.border, borderRadius: 4, padding: 16, gap: 12 }}>
         <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Reviewed legal conclusion</Text>
         <Text
           style={{
@@ -105,7 +105,7 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
           {answerText}
         </Text>
 
-        <View style={{ borderTopWidth: 1, borderTopColor: palette.border, paddingTop: 12, gap: 4 }}>
+        <View style={{ borderTopWidth: 0, borderTopColor: palette.border, paddingTop: 12, gap: 4 }}>
           <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>Conditions &amp; exceptions</Text>
           <Text style={{ color: palette.text, fontSize: 14, lineHeight: 22 }}>
             Applies when: {record.applicability}
@@ -116,7 +116,7 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
         </View>
       </View>
 
-      <View style={{ backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.border, borderRadius: 8, padding: 16, gap: 8 }}>
+      <View style={{ backgroundColor: palette.elevated, borderWidth: 0, borderColor: palette.border, borderRadius: 4, padding: 16, gap: 8 }}>
         <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Exact source locator</Text>
         <Text style={{ color: palette.text, fontSize: 14 }}>
           {record.citation.work_title}, {record.citation.publisher}
@@ -131,7 +131,7 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
       </View>
 
       {/* Bidirectional evidence proof links */}
-      <View style={{ backgroundColor: palette.elevated, borderWidth: 1, borderColor: palette.border, borderRadius: 8, padding: 16, gap: 8 }}>
+      <View style={{ backgroundColor: palette.elevated, borderWidth: 0, borderColor: palette.border, borderRadius: 4, padding: 16, gap: 8 }}>
         <Text style={{ color: palette.accent, fontSize: 12, fontWeight: '600' }}>Supporting &amp; contextual evidence</Text>
         {record.evidence_links.map((ev) => (
           <Pressable
@@ -142,8 +142,8 @@ export const MasailPublicView: React.FC<MasailPublicViewProps> = ({
               minHeight: 44,
               paddingHorizontal: 12,
               justifyContent: 'center',
-              borderRadius: 6,
-              borderWidth: 1,
+              borderRadius: 4,
+              borderWidth: 0,
               borderColor: palette.border,
               backgroundColor: palette.surface,
             }}

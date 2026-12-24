@@ -43,8 +43,8 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
         inset: 0,
         zIndex: Z_INDEX.MODAL_CONTENT,
         backgroundColor: ENCORE.bgOverlay,
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -57,18 +57,18 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
           width: '100%',
           maxWidth: 420,
           backgroundColor: LAWAIH_TOKENS.bgBase,
-          borderRadius: 12,
-          border: `1px solid ${ENCORE.borderSubtle}`,
+          borderRadius: 4,
+          border: 'none',
           overflow: 'hidden',
           overscrollBehavior: 'contain',
-          boxShadow: ENCORE.shadowLg,
+          boxShadow: 'none',
         }}
       >
         <div
           style={{
             padding: '24px 24px 16px',
             backgroundColor: ENCORE.bgSurface,
-            borderBottom: `1px solid ${ENCORE.borderSubtle}`,
+            borderBottom: 'none',
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
@@ -99,7 +99,7 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
             style={{
               width: 32,
               height: 32,
-              borderRadius: '50%',
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.bgCharcoal,
               color: ENCORE.textSecondary,
@@ -118,7 +118,7 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
           <div
             style={{
               backgroundColor: LAWAIH_TOKENS.bgEditorial,
-              borderRadius: 8,
+              borderRadius: 4,
               padding: '4px 16px',
               display: 'flex',
               flexDirection: 'column',
@@ -149,7 +149,7 @@ export const LawaihPlusModal: React.FC<LawaihPlusModalProps> = ({
             style={{
               width: '100%',
               height: 40,
-              borderRadius: 9999,
+              borderRadius: 2,
               border: 'none',
               backgroundColor: ENCORE.accentPrimary,
               color: ENCORE.accentOnPrimary,

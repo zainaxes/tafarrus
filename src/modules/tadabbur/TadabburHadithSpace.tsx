@@ -124,7 +124,7 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
             justifyContent: 'space-between',
             flexWrap: 'wrap',
             gap: 16,
-            borderBottom: `1px solid ${palette.borderSubtle}`,
+            borderBottom: 'none',
             paddingBottom: 16,
           }}
         >
@@ -146,7 +146,7 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
                   style={{
                     background: 'transparent',
                     border: 'none',
-                    borderBottom: active ? `2px solid ${palette.accentPrimary}` : '2px solid transparent',
+                    borderBottom: 'none',
                     padding: '8px 0',
                     marginBottom: -17,
                     color: active ? palette.textPrimary : palette.textSubdued,
@@ -177,8 +177,8 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
               width: 'min(280px, 100%)',
               height: 34,
               padding: '0 12px',
-              borderRadius: 6,
-              border: `1px solid ${palette.borderSubtle}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: palette.bgSurface,
               color: palette.textPrimary,
               fontSize: 13,
@@ -215,7 +215,7 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
                 key={h.id}
                 style={{
                   padding: '24px 0',
-                  borderBottom: `1px solid ${palette.borderSubtle}`,
+                  borderBottom: 'none',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 16,
@@ -287,8 +287,8 @@ export const TadabburHadithSpace: React.FC<TadabburHadithSpaceProps> = ({
               alignSelf: 'center',
               height: 36,
               padding: '0 16px',
-              borderRadius: 6,
-              border: `1px solid ${palette.borderStrong}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: 'transparent',
               color: palette.textPrimary,
               fontSize: 13,

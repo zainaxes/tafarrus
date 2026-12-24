@@ -139,7 +139,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
           width: compact ? 36 : undefined,
           height: 40,
           padding: 0,
-          borderRadius: 6,
+          borderRadius: 4,
           border: open
             ? '1px solid var(--paper-accent)'
             : '1px solid transparent',
@@ -171,10 +171,10 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
           style={{
             width: '100%',
             padding: '12px 12px 8px',
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: ENCORE.shadowMd,
+            border: 'none',
+            boxShadow: 'none',
             display: 'flex',
             flexDirection: 'column',
             gap: 4,
@@ -188,7 +188,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
               letterSpacing: isRtl ? 0 : '0.04em',
               color: 'var(--paper-ink-muted)',
               padding: '0 4px 4px',
-              borderBottom: '1px solid var(--paper-highlight)',
+              borderBottom: 'none',
             }}
           >
             {dict.paperTheme}
@@ -212,7 +212,7 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
                   width: '100%',
                   minHeight: 36,
                   padding: 8,
-                  borderRadius: 6,
+                  borderRadius: 4,
                   border: active
                     ? '1px solid var(--paper-accent)'
                     : '1px solid transparent',
@@ -235,9 +235,9 @@ export const PaperThemeSwitcher: React.FC<PaperThemeSwitcherProps> = ({
                     style={{
                       width: 18,
                       height: 18,
-                      borderRadius: '50%',
+                      borderRadius: 2,
                       backgroundColor: swatch.bg,
-                      border: `2px solid ${swatch.borderPrimary}`,
+                      border: 'none',
                       display: 'inline-block',
                       flexShrink: 0,
                     }}
@@ -297,8 +297,8 @@ export const ReaderFontSizeControl: React.FC<ReaderFontSizeControlProps> = ({
         display: 'inline-flex',
         alignItems: 'center',
         height: 40,
-        borderRadius: 6,
-        border: '1px solid var(--paper-border-secondary)',
+        borderRadius: 4,
+        border: 'none',
         backgroundColor: 'var(--paper-surface)',
         flexShrink: 0,
         overflow: 'hidden',
@@ -510,19 +510,19 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
           width: '100%',
           height: 36,
           paddingInline: 12,
-          borderRadius: 6,
+          borderRadius: 4,
           border:
             drawerOpen || isFocused
               ? '1px solid var(--paper-accent)'
               : '1px solid var(--paper-border-secondary)',
-          boxShadow: isFocused ? `0 0 0 2px ${ENCORE.borderFocus}` : undefined,
+          boxShadow: 'none',
           backgroundColor: 'var(--paper-surface)',
           color: 'var(--paper-ink)',
           display: 'flex',
           alignItems: 'center',
           gap: 8,
           boxSizing: 'border-box',
-          transition: 'border-color 120ms cubic-bezier(0.2, 0, 0, 1), box-shadow 120ms cubic-bezier(0.2, 0, 0, 1)',
+          transition: 'background-color 120ms cubic-bezier(0.2, 0, 0, 1)',
         }}
       >
         <span style={{ color: 'var(--paper-ink-muted)', display: 'inline-flex' }}>
@@ -599,7 +599,7 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
             style={{
               height: 26,
               paddingInline: 8,
-              borderRadius: 6,
+              borderRadius: 4,
               border:
                 drawerOpen || effectiveActiveCount > 0
                   ? '1px solid var(--paper-accent)'
@@ -644,10 +644,10 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
             insetInlineStart: 0,
             insetInlineEnd: 0,
             padding: 12,
-            borderRadius: 8,
+            borderRadius: 4,
             backgroundColor: 'var(--paper-surface-elevated)',
-            border: '1px solid var(--paper-border-primary)',
-            boxShadow: ENCORE.shadowMd,
+            border: 'none',
+            boxShadow: 'none',
             maxHeight: 'min(78dvh, 540px)',
             overflowY: 'auto',
             overscrollBehavior: 'contain',
@@ -661,7 +661,7 @@ export const ClassicalIndexSearchBar: React.FC<ClassicalIndexSearchBarProps> = (
               justifyContent: 'space-between',
               marginBottom: 8,
               paddingBottom: 8,
-              borderBottom: '1px solid var(--paper-highlight)',
+              borderBottom: 'none',
               gap: 8,
             }}
           >
@@ -770,7 +770,7 @@ export const ClassicalIndexTopBar: React.FC<ClassicalIndexTopBarProps> = ({
         paddingTop: 'calc(8px + var(--taffarus-safe-top, env(safe-area-inset-top, 0px)))',
         paddingBottom: 8,
         paddingInline: isCompact ? 8 : 16,
-        borderBottom: '1px solid var(--paper-highlight)',
+        borderBottom: 'none',
         backgroundColor: 'var(--paper-bg)',
         display: 'flex',
         alignItems: 'center',
@@ -790,7 +790,7 @@ export const ClassicalIndexTopBar: React.FC<ClassicalIndexTopBarProps> = ({
           minWidth: 36,
           height: 36,
           paddingInline: 8,
-          borderRadius: 6,
+          borderRadius: 4,
           border: 'none',
           backgroundColor: 'transparent',
           color: 'var(--paper-ink)',
@@ -940,7 +940,7 @@ export const ClassicalReaderTopBar: React.FC<ClassicalReaderTopBarProps> = ({
             width: isVeryNarrow ? 36 : undefined,
             height: 40,
             paddingInline: isVeryNarrow ? 2 : 8,
-            borderRadius: 6,
+            borderRadius: 4,
             border: 'none',
             backgroundColor: 'transparent',
             color: 'var(--paper-ink)',

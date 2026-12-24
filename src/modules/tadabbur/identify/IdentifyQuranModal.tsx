@@ -91,7 +91,7 @@ export const IdentifyTriggerButton: React.FC<IdentifyTriggerButtonProps> = ({
         height: isMushaf ? 30 : 36,
         minWidth: isMushaf ? 34 : 40,
         padding: isMushaf ? '0 8px' : '0 16px',
-        borderRadius: 9999,
+        borderRadius: 2,
         border: 'none',
         backgroundColor: isMushaf ? 'transparent' : ENCORE.bgElevated,
         color: ENCORE.textPrimary,
@@ -299,8 +299,8 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
         inset: 0,
         zIndex: 950,
         backgroundColor: ENCORE.bgOverlay,
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
+        backdropFilter: 'none',
+        WebkitBackdropFilter: 'none',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -317,7 +317,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           width: 100%;
           text-align: left;
           background: ${ENCORE.bgSurface};
-          border: 1px solid ${ENCORE.borderSubtle};
+          border: none;
           border-radius: ${RADIUS.md}px;
           padding: 16px;
           cursor: pointer;
@@ -348,13 +348,13 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
           width: '100%',
           maxWidth: 460,
           backgroundColor: ENCORE.bgElevated,
-          border: `1px solid ${ENCORE.borderSubtle}`,
+          border: 'none',
           borderRadius: RADIUS.lg,
           padding: '20px 24px 24px',
           display: 'flex',
           flexDirection: 'column',
           gap: 16,
-          boxShadow: ENCORE.shadowLg,
+          boxShadow: 'none',
           color: ENCORE.textPrimary,
           maxHeight: '88vh',
           overflowY: 'auto',
@@ -398,7 +398,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               width: 34,
               height: 34,
               borderRadius: RADIUS.md,
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              border: 'none',
               backgroundColor: ENCORE.bgSurface,
               color: ENCORE.textSecondary,
               cursor: 'pointer',
@@ -421,7 +421,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
             data-testid="identify-state-downloading"
             style={{
               backgroundColor: ENCORE.bgCanvas,
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              border: 'none',
               borderRadius: RADIUS.md,
               padding: '20px 16px',
               display: 'flex',
@@ -483,7 +483,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   height: 40,
                   padding: '0 16px',
                   borderRadius: RADIUS.md,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  border: 'none',
                   backgroundColor: ENCORE.bgSurface,
                   color: ENCORE.textPrimary,
                   fontSize: 13,
@@ -503,7 +503,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
             data-testid="identify-state-listening"
             style={{
               backgroundColor: ENCORE.bgCanvas,
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              border: 'none',
               borderRadius: RADIUS.md,
               padding: '28px 16px 24px',
               display: 'flex',
@@ -528,8 +528,8 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   position: 'absolute',
                   inset: 6,
-                  borderRadius: '50%',
-                  border: `1px solid ${ENCORE.borderStrong}`,
+                  borderRadius: 2,
+                  border: 'none',
                   backgroundColor: ENCORE.bgSurface,
                   opacity: 0.2,
                   willChange: 'transform, opacity',
@@ -541,9 +541,9 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 style={{
                   width: 72,
                   height: 72,
-                  borderRadius: '50%',
+                  borderRadius: 2,
                   backgroundColor: ENCORE.bgSurface,
-                  border: `1.5px solid ${ENCORE.borderStrong}`,
+                  border: 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -601,7 +601,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 minWidth: 132,
                 padding: '0 20px',
                 borderRadius: RADIUS.md,
-                border: `1px solid ${ENCORE.accentPrimary}`,
+                border: 'none',
                 backgroundColor: ENCORE.accentPrimary,
                 color: ENCORE.accentOnPrimary,
                 fontSize: 14,
@@ -624,7 +624,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
             }
             style={{
               backgroundColor: ENCORE.bgCanvas,
-              border: `1px solid ${ENCORE.borderHover}`,
+              border: 'none',
               borderRadius: RADIUS.md,
               padding: '28px 16px 24px',
               display: 'flex',
@@ -639,9 +639,9 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
               style={{
                 width: 64,
                 height: 64,
-                borderRadius: '50%',
+                borderRadius: 2,
                 backgroundColor: ENCORE.bgSurface,
-                border: `1.5px solid ${ENCORE.borderStrong}`,
+                border: 'none',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -672,7 +672,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                 height: 40,
                 padding: '0 16px',
                 borderRadius: RADIUS.md,
-                border: `1px solid ${ENCORE.borderSubtle}`,
+                border: 'none',
                 backgroundColor: ENCORE.bgSurface,
                 color: ENCORE.textSecondary,
                 fontSize: 13,
@@ -691,7 +691,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
             data-testid="identify-state-locked"
             style={{
               backgroundColor: ENCORE.bgCanvas,
-              border: `1px solid ${ENCORE.borderStrong}`,
+              border: 'none',
               borderRadius: RADIUS.md,
               padding: 16,
               display: 'flex',
@@ -769,7 +769,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   height: 44,
                   padding: '0 16px',
                   borderRadius: RADIUS.md,
-                  border: `1px solid ${ENCORE.accentPrimary}`,
+                  border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
                   fontSize: 14,
@@ -797,7 +797,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   height: 44,
                   padding: '0 16px',
                   borderRadius: RADIUS.md,
-                  border: `1px solid ${ENCORE.borderHover}`,
+                  border: 'none',
                   backgroundColor: ENCORE.bgSurface,
                   color: ENCORE.textPrimary,
                   fontSize: 14,
@@ -817,7 +817,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
             data-testid="identify-state-lawaih-track"
             style={{
               backgroundColor: ENCORE.bgCanvas,
-              border: `1px solid ${ENCORE.borderStrong}`,
+              border: 'none',
               borderRadius: RADIUS.md,
               padding: 16,
               display: 'flex',
@@ -843,7 +843,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   style={{
                     color: ENCORE.textPrimary,
                     backgroundColor: ENCORE.bgSurface,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    border: 'none',
                     borderRadius: RADIUS.sm,
                     padding: '2px 8px',
                     fontSize: 12,
@@ -866,7 +866,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                     height: 60,
                     borderRadius: RADIUS.md,
                     objectFit: 'cover',
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    border: 'none',
                     flexShrink: 0,
                   }}
                 />
@@ -878,7 +878,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                     height: 60,
                     borderRadius: RADIUS.md,
                     backgroundColor: ENCORE.bgSurface,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    border: 'none',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -917,7 +917,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   flex: 1,
                   height: 44,
                   borderRadius: RADIUS.md,
-                  border: `1px solid ${ENCORE.accentPrimary}`,
+                  border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
                   fontSize: 14,
@@ -938,7 +938,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                     height: 44,
                     padding: '0 16px',
                     borderRadius: RADIUS.md,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    border: 'none',
                     backgroundColor: ENCORE.bgSurface,
                     color: ENCORE.textPrimary,
                     fontSize: 13,
@@ -958,7 +958,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                     height: 44,
                     padding: '0 16px',
                     borderRadius: RADIUS.md,
-                    border: `1px solid ${ENCORE.borderSubtle}`,
+                    border: 'none',
                     backgroundColor: ENCORE.bgSurface,
                     color: ENCORE.textSecondary,
                     fontSize: 13,
@@ -1041,7 +1041,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                       style={{
                         width: '100%',
                         paddingTop: 8,
-                        borderTop: `1px solid ${ENCORE.borderSubtle}`,
+                        borderTop: 'none',
                         display: 'flex',
                         alignItems: 'baseline',
                         justifyContent: 'space-between',
@@ -1079,7 +1079,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   height: 40,
                   padding: '0 16px',
                   borderRadius: RADIUS.md,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  border: 'none',
                   backgroundColor: ENCORE.bgSurface,
                   color: ENCORE.textPrimary,
                   fontSize: 13,
@@ -1099,7 +1099,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
             data-testid="identify-state-not-in-ecosystem"
             style={{
               backgroundColor: ENCORE.bgCanvas,
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              border: 'none',
               borderRadius: RADIUS.md,
               padding: '24px 16px',
               display: 'flex',
@@ -1125,7 +1125,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   height: 44,
                   padding: '0 20px',
                   borderRadius: RADIUS.md,
-                  border: `1px solid ${ENCORE.accentPrimary}`,
+                  border: 'none',
                   backgroundColor: ENCORE.accentPrimary,
                   color: ENCORE.accentOnPrimary,
                   fontSize: 14,
@@ -1144,7 +1144,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   height: 44,
                   padding: '0 16px',
                   borderRadius: RADIUS.md,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  border: 'none',
                   backgroundColor: ENCORE.bgSurface,
                   color: ENCORE.textSecondary,
                   fontSize: 14,
@@ -1164,7 +1164,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
             data-testid="identify-state-fallback"
             style={{
               backgroundColor: ENCORE.bgCanvas,
-              border: `1px solid ${ENCORE.borderSubtle}`,
+              border: 'none',
               borderRadius: RADIUS.md,
               padding: '24px 16px',
               display: 'flex',
@@ -1206,7 +1206,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                     height: 44,
                     padding: '0 16px',
                     borderRadius: RADIUS.md,
-                    border: `1px solid ${ENCORE.accentPrimary}`,
+                    border: 'none',
                     backgroundColor: ENCORE.accentPrimary,
                     color: ENCORE.accentOnPrimary,
                     fontSize: 14,
@@ -1252,7 +1252,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   height: 44,
                   padding: '0 16px',
                   borderRadius: RADIUS.md,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  border: 'none',
                   backgroundColor: ENCORE.bgSurface,
                   color: ENCORE.textPrimary,
                   fontSize: 14,
@@ -1271,7 +1271,7 @@ export const IdentifyQuranModal: React.FC<IdentifyQuranModalProps> = ({
                   height: 44,
                   padding: '0 16px',
                   borderRadius: RADIUS.md,
-                  border: `1px solid ${ENCORE.borderSubtle}`,
+                  border: 'none',
                   backgroundColor: ENCORE.bgSurface,
                   color: ENCORE.textSecondary,
                   fontSize: 14,

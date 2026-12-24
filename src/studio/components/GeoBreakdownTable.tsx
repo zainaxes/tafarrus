@@ -61,7 +61,7 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
         <div
           style={{
             paddingBottom: 12,
-            borderBottom: `1px solid ${palette.border}`,
+            borderBottom: 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -82,8 +82,8 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
               height: 32,
               width: 210,
               padding: '0 10px',
-              borderRadius: 8,
-              border: `1px solid ${palette.border}`,
+              borderRadius: 4,
+              border: 'none',
               backgroundColor: palette.surface1,
               color: palette.textPrimary,
               fontSize: 12,
@@ -101,7 +101,7 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
             }}
           >
             <thead>
-              <tr style={{ borderBottom: `1px solid ${palette.border}`, color: palette.textMuted, fontSize: 12 }}>
+              <tr style={{ borderBottom: 'none', color: palette.textMuted, fontSize: 12 }}>
                 <th style={{ textAlign: 'left', padding: '10px 12px 10px 0', fontWeight: 500 }}>Country / City</th>
                 <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Views</th>
                 <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 500 }}>Share</th>
@@ -112,7 +112,7 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
             <tbody>
               {loading ? (
                 [0, 1, 2, 3].map((i) => (
-                  <tr key={i} style={{ borderBottom: `1px solid ${palette.border}` }}>
+                  <tr key={i} style={{ borderBottom: 'none' }}>
                     <td colSpan={5} style={{ padding: '12px 0' }}>
                       <div className="taffarus-shimmer" style={{ height: 18, borderRadius: 4 }} />
                     </td>
@@ -134,7 +134,7 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
                         className="studio-table-row"
                         onClick={() => hasCities && toggleExpand(country.country_code)}
                         style={{
-                          borderBottom: `1px solid ${palette.border}`,
+                          borderBottom: 'none',
                           cursor: hasCities ? 'pointer' : 'default',
                         }}
                       >
@@ -192,7 +192,7 @@ export const GeoBreakdownTable: React.FC<GeoBreakdownTableProps> = React.memo(
                             <tr
                               key={`${country.country_code}-${city.city}`}
                               style={{
-                                borderBottom: `1px solid ${palette.border}`,
+                                borderBottom: 'none',
                                 fontSize: 12,
                               }}
                             >
