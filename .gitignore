@@ -35,3 +35,5 @@ d1_sync_out/
 myhadith_exports/
 jakim_pdfs/
 tadabbur covers/
+
+node_modules/

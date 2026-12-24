@@ -1,0 +1,103 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "taffarus-ops-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+
+  "vars": {
+    "OPS_ENV": "production",
+    "PUBLIC_APP_ORIGIN": "https://taffarus.com",
+    "CREATOR_ORIGIN": "https://creator.taffarus.com",
+    "OPS_ORIGIN": "https://ops.taffarus.com",
+    "EMAIL_FROM": "Taffarus Moderation <notices@taffarus.com>",
+    "R2_BUCKET_NAME": "taffarus",
+    "R2_PUBLIC_BASE_URL": "https://taffarusmain.taffarus.com",
+    "IA_DEFAULT_COLLECTION": "opensource_audio"
+  },
+
+  "kv_namespaces": [
+    {
+      "binding": "OPS_KV",
+      "id": "6f8571c2998241a4a0a5b4b7fc0ef999"
+    }
+  ],
+
+  // Existing Taffarus R2 buckets from root wrangler.toml
+  "r2_buckets": [
+    {
+      "binding": "MAIN_R2",
+      "bucket_name": "taffarus"
+    },
+    {
+      "binding": "BOOKS_R2",
+      "bucket_name": "tadabbur-storage"
+    },
+    {
+      "binding": "LAWAIH_R2",
+      "bucket_name": "lawaih-updates"
+    }
+  ],
+
+  "queues": {
+    "producers": [
+      {
+        "binding": "OPS_QUEUE",
+        "queue": "taffarus-ops-events"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "taffarus-ops-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 4,
+        "dead_letter_queue": "taffarus-ops-dlq"
+      }
+    ]
+  },
+
+  "analytics_engine_datasets": [
+    {
+      "binding": "OPS_ANALYTICS",
+      "dataset": "taffarus_telemetry"
+    }
+  ],
+
+  "workflows": [
+    {
+      "name": "account-nuke-workflow",
+      "binding": "NUKE_WORKFLOW",
+      "class_name": "AccountNukeWorkflow"
+    },
+    {
+      "name": "storage-mirror-workflow",
+      "binding": "MIRROR_WORKFLOW",
+      "class_name": "StorageMirrorWorkflow"
+    }
+  ],
+
+  // Dedicated uncached Hyperdrive (taffarus-ops-pg) for live admin consistency
+  "hyperdrive": [
+    {
+      "binding": "YUGABYTE_HD",
+      "id": "72b1ef77619a4e98ac6c4d11bafd4e2f"
+    }
+  ],
+
+  "triggers": {
+    "crons": ["15 0 * * *"]
+  }
+}

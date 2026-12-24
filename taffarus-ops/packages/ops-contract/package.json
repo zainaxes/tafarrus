@@ -1,0 +1,15 @@
+{
+  "name": "@taffarus/ops-contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./registry": "./src/registry.ts",
+    "./edge-guard": "./src/edge-guard.ts",
+    "./telemetry": "./src/telemetry.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
