@@ -4,7 +4,7 @@ import android.content.Intent
 import android.net.Uri
 
 /**
- * Single validated parser converting widget extras AND canonical taffarus://feature/* URIs
+ * Single validated parser converting widget extras AND canonical taffarus://feature/<path> URIs
  * into typed WidgetRoutes. Defensively ignores malformed input and returns null for non-widget intents.
  */
 object WidgetDeepLinkRouter {
@@ -57,7 +57,7 @@ object WidgetDeepLinkRouter {
             }
         }
 
-        // Fallback: parse canonical taffarus://feature/* URI directly
+        // Fallback: parse canonical taffarus://feature/<path> URI directly
         return parseUri(intent.data)
     }
 

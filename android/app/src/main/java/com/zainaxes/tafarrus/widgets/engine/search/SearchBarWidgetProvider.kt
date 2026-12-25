@@ -49,9 +49,9 @@ class SearchBarWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_search_bar)
 
             val searchPi = WidgetIntentFactory.createActivityPendingIntent(
-                context = context,
-                route = WidgetRoute.Search(focus = true),
-                requestCode = REQ_CODE_SEARCH
+                context,
+                WidgetRoute.Search(focus = true),
+                REQ_CODE_SEARCH
             )
             views.setOnClickPendingIntent(R.id.widget_sb_search_area, searchPi)
             views.setOnClickPendingIntent(R.id.widget_sb_hint, searchPi)

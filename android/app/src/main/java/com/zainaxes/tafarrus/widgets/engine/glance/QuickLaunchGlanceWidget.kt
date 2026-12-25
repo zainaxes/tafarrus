@@ -37,7 +37,7 @@ private data class DockItem(
 
 /**
  * P1.5 Quick Launch Dock (4x1 five unboxed Solar actions or 2x2 four primary actions).
- * Every shortcut emits a distinct Intent.data URI (taffarus://feature/*) and unique requestCode.
+ * Every shortcut emits a distinct Intent.data URI (taffarus://feature/<path>) and unique requestCode.
  */
 class QuickLaunchGlanceWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
