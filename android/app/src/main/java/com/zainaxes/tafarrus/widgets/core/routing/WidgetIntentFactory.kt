@@ -54,7 +54,7 @@ object WidgetIntentFactory {
         context: Context,
         requestCode: Int,
         route: WidgetRoute
-    ): PendingIntent = createActivityPendingIntent(context = context, route = route, requestCode = requestCode)
+    ): PendingIntent = createActivityPendingIntent(context, route, requestCode)
 
     /**
      * Explicit broadcast PendingIntent for widget actions (API 31+ safe).

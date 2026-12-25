@@ -187,9 +187,9 @@ object NowPlayingWidgetRenderer {
             WidgetRoute.Quran
         }
         val openPi = WidgetIntentFactory.createActivityPendingIntent(
-            context = context,
-            route = openRoute,
-            requestCode = REQ_OPEN_AUDIO
+            context,
+            openRoute,
+            REQ_OPEN_AUDIO
         )
         views.setOnClickPendingIntent(R.id.widget_np_root, openPi)
         views.setOnClickPendingIntent(R.id.widget_np_art_container, openPi)
