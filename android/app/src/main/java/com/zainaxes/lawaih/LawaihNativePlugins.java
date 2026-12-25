@@ -15,6 +15,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.zainaxes.tafarrus.BuildConfig;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
