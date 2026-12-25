@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.webkit.PermissionRequest;
 import android.webkit.WebView;
+import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
@@ -25,6 +26,7 @@ public class MainActivity extends BridgeActivity {
     public static final String ACTION_VOICE_SEARCH = "com.zainaxes.tafarrus.ACTION_VOICE_SEARCH";
 
     private PermissionRequest pendingWebAudioRequest;
+    private boolean pendingNativeVoiceSearch = false;
     private ActivityResultLauncher<String> micPermissionLauncher;
     private ActivityResultLauncher<Intent> voiceSearchLauncher;
 
@@ -42,6 +44,21 @@ public class MainActivity extends BridgeActivity {
         micPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
             granted -> {
+                if (pendingNativeVoiceSearch) {
+                    pendingNativeVoiceSearch = false;
+                    if (granted) {
+                        launchNativeVoiceSearchAfterPermission();
+                    } else {
+                        Toast.makeText(
+                            MainActivity.this,
+                            "Microphone permission is required for voice search.",
+                            Toast.LENGTH_SHORT
+                        ).show();
+                        LawaihNativePlugins.LawaihMediaBridgePlugin.dispatchDeepLink("/search?focus=1");
+                    }
+                    return;
+                }
+
                 PermissionRequest req = pendingWebAudioRequest;
                 pendingWebAudioRequest = null;
                 if (req == null) return;
@@ -126,19 +143,21 @@ public class MainActivity extends BridgeActivity {
             return;
         }
 
+        // 1. Canonical typed widget extras OR taffarus://feature/* URIs
         String widgetRoute = WidgetDeepLinkRouter.resolveAppPath(intent);
         if (widgetRoute != null && widgetRoute.startsWith("/")) {
             LawaihNativePlugins.LawaihMediaBridgePlugin.dispatchDeepLink(widgetRoute);
             return;
         }
 
-        // Direct explicit route extra from widgets
+        // 2. Direct explicit route extra from widgets / notifications
         String explicitRoute = intent.getStringExtra("lawaih_route");
         if (explicitRoute != null && explicitRoute.startsWith("/")) {
             LawaihNativePlugins.LawaihMediaBridgePlugin.dispatchDeepLink(explicitRoute);
             return;
         }
 
+        // 3. Generic deep links (taffarus://, lawaih://, https://taffarus.com)
         Uri data = intent.getData();
         if (data == null) return;
         String scheme = data.getScheme();
@@ -150,7 +169,7 @@ public class MainActivity extends BridgeActivity {
             String host = data.getHost() != null ? "/" + data.getHost() : "";
             String path = data.getPath() != null ? data.getPath() : "";
             String query = data.getEncodedQuery() != null ? "?" + data.getEncodedQuery() : "";
-            String target = (host + path + query);
+            String target = host + path + query;
             if (target.isEmpty()) target = "/";
             LawaihNativePlugins.LawaihMediaBridgePlugin.dispatchDeepLink(target);
         } else if ("https".equalsIgnoreCase(scheme) && ("taffarus.com".equalsIgnoreCase(data.getHost()) || "www.taffarus.com".equalsIgnoreCase(data.getHost()))) {
@@ -161,14 +180,29 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void launchNativeVoiceSearch() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED) {
+            pendingNativeVoiceSearch = true;
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+            return;
+        }
+        launchNativeVoiceSearchAfterPermission();
+    }
+
+    private void launchNativeVoiceSearchAfterPermission() {
         Intent speechIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         speechIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         speechIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
-        speechIntent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak Surah, Naat, or Scholar name");
+        speechIntent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Search Quran, Hadith, books...");
+        boolean canResolve = getPackageManager().resolveActivity(speechIntent, PackageManager.MATCH_DEFAULT_ONLY) != null;
+        if (!canResolve) {
+            // Device lacks Google Speech Services — fall back to in-app voice recorder
+            LawaihNativePlugins.LawaihMediaBridgePlugin.dispatchDeepLink("/search?voice=1");
+            return;
+        }
         try {
             voiceSearchLauncher.launch(speechIntent);
         } catch (Exception e) {
-            // Device lacks Google Speech Recognizer — fall back to in-app WebView voice recorder
             LawaihNativePlugins.LawaihMediaBridgePlugin.dispatchDeepLink("/search?voice=1");
         }
     }

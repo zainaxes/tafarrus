@@ -1,19 +1,28 @@
 package com.zainaxes.tafarrus.widgets.engine.glance
 
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import com.zainaxes.tafarrus.widgets.data.db.WidgetDatabaseProvider
 import com.zainaxes.tafarrus.widgets.data.prefs.WidgetPreferencesStore
 import com.zainaxes.tafarrus.widgets.data.repository.CreatorWidgetRepository
+import com.zainaxes.tafarrus.widgets.engine.nowplaying.NowPlayingWidgetRenderer
 import com.zainaxes.tafarrus.widgets.sync.WidgetWorkers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-class NowPlayingWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = NowPlayingGlanceWidget()
+/**
+ * Native RemoteViews receiver for Now Playing widget so the circular rotating orbit ring
+ * animates smoothly via launcher-safe ProgressBar primitives with zero polling loops.
+ */
+class NowPlayingWidgetReceiver : AppWidgetProvider() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        NowPlayingWidgetRenderer.updateIds(context, appWidgetManager, appWidgetIds)
+    }
 }
 
 class ContinueReadingWidgetReceiver : GlanceAppWidgetReceiver() {

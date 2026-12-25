@@ -736,7 +736,12 @@ const AppShellInner: React.FC = () => {
 
       LawaihMediaBridge.addListener('deepLink', (payload) => {
         const target = normalizeDeepLinkPath(payload?.path || '');
-        if (target && active) router.navigate(target);
+        if (target && active) {
+          router.navigate(target);
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('taffarus:deeplink', { detail: target }));
+          }
+        }
       })
         .then((handle) => {
           if (active) bridgeDeepLinkHandle = handle;

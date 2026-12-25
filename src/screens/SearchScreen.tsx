@@ -178,32 +178,61 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
     isDesktop ? Math.max(560, width - 320) : width
   );
 
-  // Handle deep-link query params: /search?focus=1 or /search?voice=1
+  // Handle deep-link query params: /search?focus=1 or /search?voice=1 (cold & warm starts)
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const shouldFocus = params.get('focus') === '1';
-    const shouldVoice = params.get('voice') === '1';
-    if (!shouldFocus && !shouldVoice) return;
 
-    params.delete('focus');
-    params.delete('voice');
-    const cleanSearch = params.toString();
-    const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}`;
-    try {
-      window.history.replaceState(window.history.state, '', cleanUrl);
-    } catch {
-      // ignore
-    }
+    const handleDeepLinkParams = (rawTarget?: string) => {
+      let rawSearch = window.location.search || '';
+      if (rawTarget && rawTarget.includes('?')) {
+        rawSearch = rawTarget.slice(rawTarget.indexOf('?'));
+      }
+      const params = new URLSearchParams(rawSearch);
+      const shouldFocus = params.get('focus') === '1';
+      const shouldVoice = params.get('voice') === '1';
+      if (!shouldFocus && !shouldVoice) return;
 
-    if (shouldVoice && !voiceAutoTriggeredRef.current) {
-      voiceAutoTriggeredRef.current = true;
-      void voice.startVoiceSearch();
-    } else if (shouldFocus) {
-      window.setTimeout(() => {
-        mobileInputRef.current?.focus();
-      }, 80);
-    }
+      const curParams = new URLSearchParams(window.location.search || '');
+      if (curParams.has('focus') || curParams.has('voice')) {
+        curParams.delete('focus');
+        curParams.delete('voice');
+        const cleanSearch = curParams.toString();
+        const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}`;
+        try {
+          window.history.replaceState(window.history.state, '', cleanUrl);
+        } catch {
+          // ignore
+        }
+      }
+
+      if (shouldVoice) {
+        if (voiceAutoTriggeredRef.current) return;
+        voiceAutoTriggeredRef.current = true;
+        window.setTimeout(() => {
+          voiceAutoTriggeredRef.current = false;
+        }, 1200);
+        void voice.startVoiceSearch();
+      } else if (shouldFocus) {
+        window.setTimeout(() => {
+          mobileInputRef.current?.focus();
+        }, 80);
+      }
+    };
+
+    handleDeepLinkParams();
+    const onPopState = () => handleDeepLinkParams();
+    const onDeepLink = (ev: Event) => {
+      const detail = (ev as CustomEvent<string>).detail;
+      if (typeof detail === 'string' && detail.startsWith('/search')) {
+        handleDeepLinkParams(detail);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('taffarus:deeplink', onDeepLink);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('taffarus:deeplink', onDeepLink);
+    };
   }, [voice.startVoiceSearch]);
 
   useEffect(() => {

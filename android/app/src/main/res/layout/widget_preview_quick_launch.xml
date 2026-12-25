@@ -37,7 +37,7 @@
             android:layout_marginTop="2dp"
             android:fontFeatureSettings="tnum"
             android:maxLines="1"
-            android:text="Audio · Clips · Read · Saved · Scan"
+            android:text="Quran · Hadith · Search · Clips · Library"
             android:textColor="@color/widget_ink_muted"
             android:textSize="11sp" />
     </LinearLayout>

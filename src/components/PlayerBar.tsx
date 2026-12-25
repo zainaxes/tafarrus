@@ -328,7 +328,6 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     borderRadius: 4,
     overflow: 'hidden',
-    elevation: 6,
   },
   mobileContent: {
     flexDirection: 'row',

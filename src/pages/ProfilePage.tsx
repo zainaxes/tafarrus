@@ -1527,21 +1527,21 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 <section
                   aria-label="Danger zone"
                   style={{
-                    marginTop: 8,
-                    backgroundColor: 'rgba(239, 68, 68, 0.06)',
+                    marginTop: 12,
+                    backgroundColor: 'transparent',
                     border: 'none',
-                    borderRadius: 4,
-                    padding: 20,
+                    borderRadius: 0,
+                    padding: '4px 0',
                     display: 'grid',
-                    gap: 12,
+                    gap: 14,
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                     <div style={{ display: 'grid', gap: 4 }}>
-                      <div style={{ fontSize: 15, fontWeight: 700, color: LAWAIH_TOKENS.stateDanger }}>
-                        Danger Zone — Delete Account
+                      <div style={{ fontSize: 15, fontWeight: 600, color: LAWAIH_TOKENS.textPrimary }}>
+                        Delete account
                       </div>
-                      <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSecondary, lineHeight: 1.5 }}>
+                      <div style={{ fontSize: 13, color: LAWAIH_TOKENS.textSecondary, lineHeight: 1.55 }}>
                         Permanently removes your account, synced vault, playlists, notifications, blocks, and any content you uploaded. The shared public catalog is untouched.
                       </div>
                     </div>
@@ -1588,9 +1588,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                           disabled={deletingAccount}
                           style={{
                             height: 40,
-                            borderRadius: 4,
+                            borderRadius: 6,
                             border: 'none',
-                            backgroundColor: LAWAIH_TOKENS.bgSurface,
+                            backgroundColor: LAWAIH_TOKENS.bgElevated,
                             color: LAWAIH_TOKENS.textPrimary,
                             padding: '0 12px',
                             fontWeight: 600,
@@ -1615,8 +1615,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                           }}
                           style={{
                             height: 40,
-                            padding: '0 18px',
-                            borderRadius: 2,
+                            padding: '0 16px',
+                            borderRadius: 6,
                             border: 'none',
                             backgroundColor: 'transparent',
                             color: LAWAIH_TOKENS.textPrimary,
@@ -1635,10 +1635,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                           style={{
                             height: 40,
                             padding: '0 20px',
-                            borderRadius: 2,
+                            borderRadius: 6,
                             border: 'none',
-                            backgroundColor: LAWAIH_TOKENS.stateDanger,
-                            color: '#FFFFFF',
+                            backgroundColor: LAWAIH_TOKENS.accentPrimary,
+                            color: LAWAIH_TOKENS.accentOnPrimary,
                             fontSize: 13,
                             fontWeight: 600,
                             cursor:

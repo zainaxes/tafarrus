@@ -20,6 +20,10 @@ import {
   resolveCreatorIdentity,
   useBlockedCreators,
 } from '../features/moderation/BlockedCreatorsStore';
+import {
+  NativeAnimatedRadioDot,
+  NativeAnimatedToggle,
+} from './ui/AnimatedToggle';
 
 const REASONS = [
   'Contains musical instruments',
@@ -172,22 +176,26 @@ export const ReportModal: React.FC = () => {
           ) : (
             <>
               <Text style={styles.label}>Reason</Text>
-              {REASONS.map((r) => (
-                <TouchableOpacity
-                  key={r}
-                  style={[styles.reasonRow, reason === r && styles.reasonActive]}
-                  onPress={() => setReason(r)}
-                >
-                  <Ionicons
-                    name={reason === r ? 'radio-button-on' : 'radio-button-off'}
-                    size={18}
-                    color={
-                      reason === r ? ENCORE.accentPrimary : ENCORE.textSubdued
-                    }
-                  />
-                  <Text style={styles.reasonText}>{r}</Text>
-                </TouchableOpacity>
-              ))}
+              <View style={{ gap: 2 }}>
+                {REASONS.map((r) => (
+                  <TouchableOpacity
+                    key={r}
+                    style={styles.reasonRow}
+                    onPress={() => setReason(r)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: reason === r }}
+                  >
+                    <NativeAnimatedRadioDot
+                      checked={reason === r}
+                      activeColor={ENCORE.accentPrimary}
+                      inactiveColor={ENCORE.textSubdued}
+                    />
+                    <Text style={[styles.reasonText, reason === r && styles.reasonTextActive]}>
+                      {r}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
 
               <Text style={styles.label}>Details (optional)</Text>
               <TextInput
@@ -216,19 +224,20 @@ export const ReportModal: React.FC = () => {
 
               {creatorTarget && !creatorAlreadyBlocked ? (
                 <TouchableOpacity
-                  style={styles.reasonRow}
+                  style={styles.toggleRow}
                   onPress={() => setAlsoBlockCreator((v) => !v)}
-                  accessibilityRole="checkbox"
+                  accessibilityRole="switch"
                   accessibilityState={{ checked: alsoBlockCreator }}
                 >
-                  <Ionicons
-                    name={alsoBlockCreator ? 'checkbox' : 'square-outline'}
-                    size={18}
-                    color={alsoBlockCreator ? ENCORE.stateDanger : ENCORE.textSubdued}
-                  />
                   <Text style={styles.reasonText}>
                     Also block {creatorTarget.displayName}
                   </Text>
+                  <NativeAnimatedToggle
+                    checked={alsoBlockCreator}
+                    size="sm"
+                    trackOnColor={ENCORE.accentPrimary}
+                    thumbOnColor={ENCORE.accentOnPrimary}
+                  />
                 </TouchableOpacity>
               ) : null}
 
@@ -261,79 +270,86 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   card: {
-    backgroundColor: ENCORE.bgFlyout,
-    borderRadius: 4,
-    padding: 20,
-    maxWidth: 480,
+    backgroundColor: ENCORE.bgBase,
+    borderRadius: 6,
+    padding: 24,
+    maxWidth: 460,
     width: '100%',
     alignSelf: 'center',
     borderWidth: 0,
-    borderColor: ENCORE.borderSubtle,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 16,
   },
   title: {
     color: LAWAIH_TOKENS.textPrimary,
     fontSize: 18,
     fontWeight: '600',
+    letterSpacing: -0.2,
   },
   trackLabel: {
     color: ENCORE.textSecondary,
     fontSize: 13,
-    fontWeight: '600',
-    marginBottom: 12,
+    fontWeight: '500',
+    marginBottom: 10,
   },
   label: {
-    color: LAWAIH_TOKENS.textSubdued,
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 0.8,
-    marginTop: 12,
-    marginBottom: 4,
+    color: LAWAIH_TOKENS.textSecondary,
+    fontSize: 12,
+    fontWeight: '500',
+    marginTop: 18,
+    marginBottom: 8,
   },
   reasonRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 4,
-    backgroundColor: ENCORE.bgSurface,
+    gap: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 0,
+    backgroundColor: 'transparent',
     borderWidth: 0,
-    borderColor: 'transparent',
-    marginBottom: 8,
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingVertical: 12,
+    marginTop: 8,
+    backgroundColor: 'transparent',
   },
   reasonActive: {
-    borderColor: LAWAIH_TOKENS.accentPrimary,
+    backgroundColor: 'transparent',
   },
   reasonText: {
-    color: LAWAIH_TOKENS.textPrimary,
+    color: LAWAIH_TOKENS.textSecondary,
     fontSize: 14,
   },
-  textarea: {
-    backgroundColor: ENCORE.bgSurface,
+  reasonTextActive: {
     color: LAWAIH_TOKENS.textPrimary,
-    borderRadius: 4,
+    fontWeight: '500',
+  },
+  textarea: {
+    backgroundColor: ENCORE.bgElevated,
+    color: LAWAIH_TOKENS.textPrimary,
+    borderRadius: 6,
     padding: 12,
-    minHeight: 72,
+    minHeight: 76,
     textAlignVertical: 'top',
     fontSize: 14,
     borderWidth: 0,
-    borderColor: ENCORE.borderSubtle,
   },
   input: {
-    backgroundColor: ENCORE.bgSurface,
+    backgroundColor: ENCORE.bgElevated,
     color: LAWAIH_TOKENS.textPrimary,
-    borderRadius: 4,
+    borderRadius: 6,
     paddingHorizontal: 12,
     height: 42,
     fontSize: 14,
     borderWidth: 0,
-    borderColor: ENCORE.borderSubtle,
   },
   errorText: {
     color: ENCORE.stateDanger,
@@ -342,10 +358,10 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     backgroundColor: ENCORE.accentPrimary,
-    borderRadius: 2,
+    borderRadius: 6,
     paddingVertical: 12,
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 22,
   },
   submitText: {
     color: ENCORE.accentOnPrimary,

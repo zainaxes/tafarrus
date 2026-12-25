@@ -13,6 +13,16 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Required for Android 11+ (API 30+) package visibility of Google / system Speech Services -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
@@ -103,6 +113,14 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".widgets.engine.search.VoiceSearchTrampolineActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Taffarus.VoiceTrampoline" />
 
         <service
             android:name=".LawaihMediaService"
@@ -221,6 +239,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_quick_launch" />
+        </receiver>
+
+        <!-- Search Bar Widget with Voice Search -->
+        <receiver
+            android:name=".widgets.engine.search.SearchBarWidgetProvider"
+            android:exported="true"
+            android:label="Search Taffarus">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_search_bar" />
         </receiver>
 
         <!-- P2.1 Schedule-Aware Smart Card -->

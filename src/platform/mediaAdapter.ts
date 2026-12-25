@@ -11,6 +11,11 @@ export interface LawaihMediaBridgePluginApi {
     title: string;
     creator: string;
     coverUrl?: string;
+    trackId?: string;
+    audioUrl?: string;
+    sourceLabel?: string;
+    positionMs?: number;
+    durationMs?: number;
     isPlaying: boolean;
   }): Promise<void>;
   getPendingDeepLink(): Promise<{ path?: string }>;
@@ -56,6 +61,7 @@ class PlatformMediaAdapter {
   private lastCreator = 'Taffarus';
   private lastCoverUrl = '';
   private lastTrackId = '';
+  private lastAudioUrl = '';
   private lastSourceLabel = '';
   private lastPositionMs = 0;
   private lastDurationMs = 0;
@@ -207,6 +213,7 @@ class PlatformMediaAdapter {
     this.lastCreator = artist;
     this.lastCoverUrl = artwork;
     this.lastTrackId = track.id || '';
+    this.lastAudioUrl = track.audio_url || '';
     this.lastSourceLabel = album;
     this.lastDurationMs = Math.max(0, Math.round((track.duration_sec || 0) * 1000));
 
@@ -226,6 +233,11 @@ class PlatformMediaAdapter {
           title: this.lastTitle,
           creator: this.lastCreator,
           coverUrl: this.lastCoverUrl,
+          trackId: this.lastTrackId || undefined,
+          audioUrl: this.lastAudioUrl || undefined,
+          sourceLabel: this.lastSourceLabel || undefined,
+          positionMs: this.lastPositionMs,
+          durationMs: this.lastDurationMs,
           isPlaying: this.lastIsPlaying,
         });
       } catch {
@@ -286,17 +298,22 @@ class PlatformMediaAdapter {
       } catch {
         // Ignore
       }
-      try {
-        await LawaihMediaBridge.updateState({
-          title: this.lastTitle,
-          creator: this.lastCreator,
-          coverUrl: this.lastCoverUrl,
-          isPlaying,
-        });
-      } catch {
-        // Ignore
-      }
       if (stateChanged || seekJumped) {
+        try {
+          await LawaihMediaBridge.updateState({
+            title: this.lastTitle,
+            creator: this.lastCreator,
+            coverUrl: this.lastCoverUrl,
+            trackId: this.lastTrackId || undefined,
+            audioUrl: this.lastAudioUrl || undefined,
+            sourceLabel: this.lastSourceLabel || undefined,
+            positionMs: this.lastPositionMs,
+            durationMs: this.lastDurationMs,
+            isPlaying,
+          });
+        } catch {
+          // Ignore
+        }
         void syncWidgetPlayback({
           title: this.lastTitle,
           speaker: this.lastCreator,

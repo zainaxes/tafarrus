@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher-safe rotating circular ring for Now Playing widget active playback motion -->
+<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromDegrees="0"
+    android:pivotX="50%"
+    android:pivotY="50%"
+    android:toDegrees="360">
+    <shape
+        android:innerRadiusRatio="2.28"
+        android:shape="ring"
+        android:thickness="2.5dp"
+        android:useLevel="false">
+        <gradient
+            android:centerColor="#55A4A4AA"
+            android:centerY="0.50"
+            android:endColor="@color/widget_ink_primary"
+            android:startColor="#00A4A4AA"
+            android:type="sweep"
+            android:useLevel="false" />
+    </shape>
+</rotate>

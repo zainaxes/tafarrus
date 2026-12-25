@@ -41,6 +41,7 @@ data class ContinueReadingSnapshot(
     val progressPercent: Int = 0,
     val scrollOffset: Int = 0,
     val excerptText: String = "",
+    val coverUrl: String = "",
     val isUrduNastaliq: Boolean = false,
     val updatedAtEpochMs: Long = 0L
 )
@@ -90,6 +91,7 @@ data class SavedFeedItem(
     val type: String,
     val title: String,
     val meta: String = "",
+    val coverUrl: String = "",
     val savedAtEpochMs: Long = 0L
 )
 
@@ -115,6 +117,7 @@ data class OfflineItem(
     val title: String,
     val meta: String = "",
     val localPath: String = "",
+    val coverUrl: String = "",
     val progressPercent: Int = 0
 )
 
@@ -142,6 +145,7 @@ data class CreatorDirectoryEntry(
     val latestItemId: String? = null,
     val latestItemType: String? = null,
     val latestTitle: String? = null,
+    val coverUrl: String = "",
     val latestPublishedAtEpochMs: Long? = null
 )
 

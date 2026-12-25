@@ -8,7 +8,7 @@ class WidgetDeepLinkRouterTest {
     @Test
     fun readerRouteEncodesModuleAndOffset() {
         val path = WidgetRoute.Reader(bookId = "bahar-e-shariat", moduleId = "ch 1", offset = 42).toAppPath()
-        assertEquals("/book/bahar-e-shariat?module=ch+1&offset=42", path)
+        assertEquals("/book/bahar-e-shariat?module=ch+1&page=42", path)
     }
 
     @Test
@@ -27,5 +27,26 @@ class WidgetDeepLinkRouterTest {
         assertEquals("/offline", WidgetRoute.OfflineLibrary.toAppPath())
         assertEquals("/recap", WidgetRoute.ConsistencySummary.toAppPath())
         assertEquals("/tools/tasbih", WidgetRoute.TasbihTool.toAppPath())
+    }
+
+    @Test
+    fun quickLaunchAndMediaRoutesStayDistinct() {
+        assertEquals("/tadabbur/quran", WidgetRoute.Quran.toAppPath())
+        assertEquals("/tadabbur/hadith", WidgetRoute.Hadith.toAppPath())
+        assertEquals("/search?focus=1", WidgetRoute.Search(focus = true).toAppPath())
+        assertEquals("/search?voice=1", WidgetRoute.Search(voice = true).toAppPath())
+        assertEquals(
+            "/track/trk-9?autoplay=1&t=35",
+            WidgetRoute.AudioPlayer(trackId = "trk-9", autoplay = true, positionSec = 35).toAppPath()
+        )
+        val codes = setOf(
+            WidgetRoute.Quran.requestCode(),
+            WidgetRoute.Hadith.requestCode(),
+            WidgetRoute.Search(focus = true).requestCode(),
+            WidgetRoute.Search(voice = true).requestCode(),
+            WidgetRoute.ClipsFeed().requestCode(),
+            WidgetRoute.SavedLibrary.requestCode()
+        )
+        assertEquals(6, codes.size)
     }
 }

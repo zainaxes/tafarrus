@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Platform,
   ScrollView,
@@ -287,6 +287,64 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({
         (t.category?.name || '').toLowerCase().includes(q)
     );
   }, [resolved, filterQuery]);
+
+  const autoplayHandledRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (mode !== 'track' || !resolved?.primaryTrack || Platform.OS !== 'web' || typeof window === 'undefined') {
+      return;
+    }
+
+    const checkAutoplay = (rawTarget?: string) => {
+      let rawSearch = window.location.search || '';
+      if (rawTarget && rawTarget.includes('?')) {
+        rawSearch = rawTarget.slice(rawTarget.indexOf('?'));
+      }
+      const params = new URLSearchParams(rawSearch);
+      if (params.get('autoplay') !== '1') return;
+
+      const track = resolved.primaryTrack;
+      if (!track) return;
+      const key = `${track.id}:${params.get('t') || ''}`;
+      if (autoplayHandledRef.current === key) return;
+      autoplayHandledRef.current = key;
+
+      const tParam = Number(params.get('t'));
+      const effectiveStartSec =
+        Number.isFinite(tParam) && tParam > 0
+          ? tParam
+          : startSec && startSec > 0
+            ? startSec
+            : 0;
+
+      const curParams = new URLSearchParams(window.location.search || '');
+      if (curParams.has('autoplay')) {
+        curParams.delete('autoplay');
+        const cleanSearch = curParams.toString();
+        const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}`;
+        try {
+          window.history.replaceState(window.history.state, '', cleanUrl);
+        } catch {
+          // ignore
+        }
+      }
+
+      const startMs = effectiveStartSec > 0 ? Math.round(effectiveStartSec * 1000) : 0;
+      playTrack(track, [track], startMs);
+    };
+
+    checkAutoplay();
+    const onDeepLink = (ev: Event) => {
+      const detail = (ev as CustomEvent<string>).detail;
+      if (typeof detail === 'string' && detail.startsWith('/track/')) {
+        autoplayHandledRef.current = null;
+        checkAutoplay(detail);
+      }
+    };
+    window.addEventListener('taffarus:deeplink', onDeepLink);
+    return () => {
+      window.removeEventListener('taffarus:deeplink', onDeepLink);
+    };
+  }, [mode, resolved?.primaryTrack, startSec, playTrack]);
 
   if (!resolved) {
     if (hydratingTrack || isCatalogLoading) {

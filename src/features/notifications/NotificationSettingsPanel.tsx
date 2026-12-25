@@ -17,6 +17,7 @@ import {
 } from './PrayerHijriEngine';
 import { getBundledPhrasePack, selectNextPhrase } from './TadabburCompanionEngine';
 import type { PrayerKey, TadabburTone } from './types';
+import { AnimatedToggle } from '../../components/ui/AnimatedToggle';
 import './notifications.css';
 
 const PRAYER_LIST: Array<{ key: PrayerKey; label: string }> = [
@@ -91,12 +92,12 @@ export const NotificationSettingsPanel: React.FC = () => {
     <div className="tnotif-settings" data-testid="notification-settings-panel">
       {/* Permission Status & OS Bridge */}
       <div className="tnotif-section-box" data-testid="notification-permission-banner">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 600 }}>
+            <div style={{ fontSize: 14, fontWeight: 600 }}>
               Notifications ({platformLabel})
             </div>
-            <div style={{ fontSize: 12, color: 'var(--tn-ink-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: 12.5, color: 'var(--tn-ink-muted)', marginTop: 3, lineHeight: 1.5 }}>
               Status: {permLabel}
               {permission === 'denied'
                 ? ' — enable in system or browser settings to receive alerts.'
@@ -110,8 +111,7 @@ export const NotificationSettingsPanel: React.FC = () => {
           {permission === 'default' ? (
             <button
               type="button"
-              className="tnotif-chip"
-              data-active="true"
+              className="tnotif-enable-btn ta-chip-motion"
               data-testid="notification-enable-btn"
               disabled={requestingPerm}
               onClick={async () => {
@@ -132,25 +132,29 @@ export const NotificationSettingsPanel: React.FC = () => {
 
       {/* Section 1: Location & Prayer Timing */}
       <div className="tnotif-section-box">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div>
-            <div style={{ fontSize: 13.5, fontWeight: 600 }}>Location &amp; Prayer Timing</div>
-            <div style={{ fontSize: 12, color: 'var(--tn-ink-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: 14, fontWeight: 600 }}>Location &amp; Prayer Timing</div>
+            <div style={{ fontSize: 12.5, color: 'var(--tn-ink-muted)', marginTop: 3 }}>
               {prefs.city}, {prefs.country_code} · {prefs.calc_method} · {prefs.madhab}
             </div>
           </div>
-          <button type="button" className="tnotif-btn" onClick={() => setCityPickerOpen((v) => !v)}>
+          <button
+            type="button"
+            className="tnotif-btn ta-chip-motion"
+            onClick={() => setCityPickerOpen((v) => !v)}
+          >
             {cityPickerOpen ? 'Done' : 'Change City'}
           </button>
         </div>
 
         {cityPickerOpen ? (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingTop: 4 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', paddingTop: 4 }}>
             {NOTIFICATION_CITY_PRESETS.map((c) => (
               <button
                 key={`${c.country_code}-${c.city}`}
                 type="button"
-                className="tnotif-chip"
+                className="tnotif-chip ta-chip-motion"
                 data-active={prefs.city === c.city && prefs.country_code === c.country_code ? 'true' : 'false'}
                 onClick={() => {
                   const reg = resolveRegionalPrayerDefaults(c.country_code);
@@ -176,13 +180,13 @@ export const NotificationSettingsPanel: React.FC = () => {
         ) : null}
 
         <div className="tnotif-row">
-          <span style={{ color: 'var(--tn-ink-muted)', fontSize: 12.5 }}>Hijri adjustment</span>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <span style={{ color: 'var(--tn-ink-muted)', fontSize: 13 }}>Hijri adjustment</span>
+          <div style={{ display: 'flex', gap: 14 }}>
             {[-2, -1, 0, 1, 2].map((val) => (
               <button
                 key={val}
                 type="button"
-                className="tnotif-chip"
+                className="tnotif-chip ta-chip-motion"
                 data-active={prefs.hijri_manual_offset === val ? 'true' : 'false'}
                 onClick={() => notificationEngine.updatePrefs({ hijri_manual_offset: val })}
               >
@@ -192,11 +196,11 @@ export const NotificationSettingsPanel: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ fontSize: 12, color: 'var(--tn-ink-muted)' }}>Jama&apos;at offset after Adhan (minutes)</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ fontSize: 12.5, color: 'var(--tn-ink-muted)' }}>Jama&apos;at offset after Adhan (minutes)</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12 }}>
             {PRAYER_LIST.map((p) => (
-              <label key={p.key} style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11, color: 'var(--tn-ink-muted)' }}>
+              <label key={p.key} style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11.5, color: 'var(--tn-ink-muted)' }}>
                 <span>{p.label}</span>
                 <input
                   type="number"
@@ -209,17 +213,7 @@ export const NotificationSettingsPanel: React.FC = () => {
                       jamaat_offsets: { ...prefs.jamaat_offsets, [p.key]: n },
                     });
                   }}
-                  style={{
-                    width: '100%',
-                    height: 28,
-                    padding: '0 6px',
-                    borderRadius: 4,
-                    border: 'none',
-                    backgroundColor: 'var(--tn-canvas)',
-                    color: 'var(--tn-ink)',
-                    fontSize: 12,
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
+                  className="tnotif-input"
                 />
               </label>
             ))}
@@ -228,7 +222,7 @@ export const NotificationSettingsPanel: React.FC = () => {
 
         <div
           style={{
-            fontSize: 12,
+            fontSize: 12.5,
             color: 'var(--tn-ink-muted)',
             fontVariantNumeric: 'tabular-nums',
             paddingTop: 2,
@@ -241,28 +235,35 @@ export const NotificationSettingsPanel: React.FC = () => {
 
       {/* Section 2: Tadabbur Companion */}
       <div className="tnotif-section-box">
-        <label className="tnotif-row" style={{ cursor: 'pointer' }}>
-          <span style={{ fontSize: 13.5, fontWeight: 600 }}>Tadabbur Companion</span>
-          <input
-            type="checkbox"
+        <div
+          className="tnotif-row tnotif-toggle-row"
+          onClick={() => {
+            const checked = !prefs.tadabbur_enabled;
+            notificationEngine.updatePrefs({ tadabbur_enabled: checked });
+            if (checked && permission === 'default') {
+              notificationEngine.openContextualPermissionPrompt('Enable quiet reminders for your daily Tadabbur reading.');
+            }
+          }}
+        >
+          <span style={{ fontSize: 14, fontWeight: 600 }}>Tadabbur Companion</span>
+          <AnimatedToggle
             checked={prefs.tadabbur_enabled}
-            onChange={(e) => {
-              const checked = e.target.checked;
+            ariaLabel="Tadabbur Companion"
+            onChange={(checked) => {
               notificationEngine.updatePrefs({ tadabbur_enabled: checked });
               if (checked && permission === 'default') {
                 notificationEngine.openContextualPermissionPrompt('Enable quiet reminders for your daily Tadabbur reading.');
               }
             }}
-            style={{ accentColor: 'var(--tn-accent)' }}
           />
-        </label>
+        </div>
 
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
           {TONE_OPTIONS.map((t) => (
             <button
               key={t.key}
               type="button"
-              className="tnotif-chip"
+              className="tnotif-chip ta-chip-motion"
               data-active={prefs.tadabbur_tone === t.key ? 'true' : 'false'}
               onClick={() => notificationEngine.updatePrefs({ tadabbur_tone: t.key })}
             >
@@ -271,24 +272,19 @@ export const NotificationSettingsPanel: React.FC = () => {
           ))}
         </div>
 
-        <div
-          style={{
-            padding: '10px 0 12px',
-            borderBottom: 'none',
-          }}
-        >
-          <div dir="auto" style={{ fontSize: 12.5, fontWeight: 600 }}>{livePhrasePreview.title}</div>
-          <div dir="auto" style={{ fontSize: 12, color: 'var(--tn-ink-muted)', marginTop: 3, lineHeight: 1.55 }}>
+        <div style={{ padding: '6px 0 8px' }}>
+          <div dir="auto" style={{ fontSize: 13, fontWeight: 600 }}>{livePhrasePreview.title}</div>
+          <div dir="auto" style={{ fontSize: 12.5, color: 'var(--tn-ink-muted)', marginTop: 3, lineHeight: 1.55 }}>
             {livePhrasePreview.body}
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
           {PRAYER_LIST.map((p) => (
             <button
               key={p.key}
               type="button"
-              className="tnotif-chip"
+              className="tnotif-chip ta-chip-motion"
               data-active={prefs.tadabbur_prayers_enabled[p.key] ? 'true' : 'false'}
               onClick={() =>
                 notificationEngine.updatePrefs({
@@ -304,82 +300,92 @@ export const NotificationSettingsPanel: React.FC = () => {
           ))}
         </div>
 
-        <label className="tnotif-row" style={{ cursor: 'pointer' }}>
+        <div
+          className="tnotif-row tnotif-toggle-row"
+          onClick={() => notificationEngine.updatePrefs({ jummah_kahf_enabled: !prefs.jummah_kahf_enabled })}
+        >
           <span>Jummah Surah Al-Kahf</span>
-          <input
-            type="checkbox"
+          <AnimatedToggle
             checked={prefs.jummah_kahf_enabled}
-            onChange={(e) => notificationEngine.updatePrefs({ jummah_kahf_enabled: e.target.checked })}
-            style={{ accentColor: 'var(--tn-accent)' }}
+            ariaLabel="Jummah Surah Al-Kahf"
+            onChange={(checked) => notificationEngine.updatePrefs({ jummah_kahf_enabled: checked })}
           />
-        </label>
-        <label className="tnotif-row" style={{ cursor: 'pointer' }}>
+        </div>
+        <div
+          className="tnotif-row tnotif-toggle-row"
+          onClick={() => notificationEngine.updatePrefs({ nightly_mulk_enabled: !prefs.nightly_mulk_enabled })}
+        >
           <span>Nightly Surah Al-Mulk ({prefs.bedtime_local})</span>
-          <input
-            type="checkbox"
+          <AnimatedToggle
             checked={prefs.nightly_mulk_enabled}
-            onChange={(e) => notificationEngine.updatePrefs({ nightly_mulk_enabled: e.target.checked })}
-            style={{ accentColor: 'var(--tn-accent)' }}
+            ariaLabel="Nightly Surah Al-Mulk"
+            onChange={(checked) => notificationEngine.updatePrefs({ nightly_mulk_enabled: checked })}
           />
-        </label>
-        <label className="tnotif-row" style={{ cursor: 'pointer' }}>
+        </div>
+        <div
+          className="tnotif-row tnotif-toggle-row"
+          onClick={() => notificationEngine.updatePrefs({ drift_nudge_enabled: !prefs.drift_nudge_enabled })}
+        >
           <span>Gentle continue nudges</span>
-          <input
-            type="checkbox"
+          <AnimatedToggle
             checked={prefs.drift_nudge_enabled}
-            onChange={(e) => notificationEngine.updatePrefs({ drift_nudge_enabled: e.target.checked })}
-            style={{ accentColor: 'var(--tn-accent)' }}
+            ariaLabel="Gentle continue nudges"
+            onChange={(checked) => notificationEngine.updatePrefs({ drift_nudge_enabled: checked })}
           />
-        </label>
+        </div>
       </div>
 
       {/* Section 3: Creators & Community */}
       <div className="tnotif-section-box">
-        <div style={{ fontSize: 13.5, fontWeight: 600 }}>Creators &amp; Community</div>
-        <label className="tnotif-row" style={{ cursor: 'pointer' }}>
+        <div style={{ fontSize: 14, fontWeight: 600 }}>Creators &amp; Community</div>
+        <div
+          className="tnotif-row tnotif-toggle-row"
+          onClick={() => notificationEngine.updatePrefs({ creators_enabled: !prefs.creators_enabled })}
+        >
           <span>Creator uploads (grouped)</span>
-          <input
-            type="checkbox"
+          <AnimatedToggle
             checked={prefs.creators_enabled}
-            onChange={(e) => notificationEngine.updatePrefs({ creators_enabled: e.target.checked })}
-            style={{ accentColor: 'var(--tn-accent)' }}
+            ariaLabel="Creator uploads (grouped)"
+            onChange={(checked) => notificationEngine.updatePrefs({ creators_enabled: checked })}
           />
-        </label>
-        <label className="tnotif-row" style={{ cursor: 'pointer' }}>
+        </div>
+        <div
+          className="tnotif-row tnotif-toggle-row"
+          onClick={() => notificationEngine.updatePrefs({ community_enabled: !prefs.community_enabled })}
+        >
           <span>Replies &amp; community</span>
-          <input
-            type="checkbox"
+          <AnimatedToggle
             checked={prefs.community_enabled}
-            onChange={(e) => notificationEngine.updatePrefs({ community_enabled: e.target.checked })}
-            style={{ accentColor: 'var(--tn-accent)' }}
+            ariaLabel="Replies and community"
+            onChange={(checked) => notificationEngine.updatePrefs({ community_enabled: checked })}
           />
-        </label>
+        </div>
         <div className="tnotif-row">
-          <span style={{ color: 'var(--tn-ink-muted)', fontSize: 12.5 }}>Quiet hours</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontVariantNumeric: 'tabular-nums' }}>
+          <span style={{ color: 'var(--tn-ink-muted)', fontSize: 13 }}>Quiet hours</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontVariantNumeric: 'tabular-nums' }}>
             <input
               type="time"
               value={prefs.quiet_hours_start}
               onChange={(e) => notificationEngine.updatePrefs({ quiet_hours_start: e.target.value })}
-              style={{ height: 26, borderRadius: 4, border: 'none', backgroundColor: 'var(--tn-canvas)', color: 'var(--tn-ink)', fontSize: 12 }}
+              className="tnotif-time-input"
             />
-            <span>–</span>
+            <span style={{ color: 'var(--tn-ink-muted)' }}>–</span>
             <input
               type="time"
               value={prefs.quiet_hours_end}
               onChange={(e) => notificationEngine.updatePrefs({ quiet_hours_end: e.target.value })}
-              style={{ height: 26, borderRadius: 4, border: 'none', backgroundColor: 'var(--tn-canvas)', color: 'var(--tn-ink)', fontSize: 12 }}
+              className="tnotif-time-input"
             />
           </div>
         </div>
         <div className="tnotif-row">
-          <span style={{ color: 'var(--tn-ink-muted)', fontSize: 12.5 }}>Daily push cap</span>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <span style={{ color: 'var(--tn-ink-muted)', fontSize: 13 }}>Daily push cap</span>
+          <div style={{ display: 'flex', gap: 16 }}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
                 type="button"
-                className="tnotif-chip"
+                className="tnotif-chip ta-chip-motion"
                 data-active={prefs.daily_push_cap === n ? 'true' : 'false'}
                 onClick={() => notificationEngine.updatePrefs({ daily_push_cap: n })}
               >

@@ -5,11 +5,80 @@ import type { VaultEntityType, VaultItem } from '../features/vault/types';
 import {
   getActiveContinueReadingPosition,
   subscribeUnifiedReadingProgress,
+  type TadabburReadingPosition,
 } from '../modules/tadabbur/progress/unifiedReadingProgress';
 import { getDownloadedTracks } from '../services/offlineStorage';
 
 const READING_DATES_STORAGE_KEY = 'taffarus_widget_reading_dates_v1';
 const URDU_SCRIPT_RE = /[\u0600-\u06FF]/;
+
+const HADITH_COVER_BY_SLUG: Record<string, string> = {
+  'sahih-bukhari': '/images/tadabbur-covers/sahih-bukhari.webp?v=2',
+  'sahih-muslim': '/images/tadabbur-covers/sahih-muslim.webp?v=2',
+  'sunan-abi-dawud': '/images/tadabbur-covers/sunan-abi-dawud.webp?v=2',
+  'jami-tirmidhi': '/images/tadabbur-covers/jami-tirmidhi.webp?v=2',
+  'sunan-nasai': '/images/tadabbur-covers/sunan-nasai.webp?v=2',
+  'sunan-ibn-majah': '/images/tadabbur-covers/sunan-ibn-majah.webp?v=2',
+};
+
+function toAbsoluteCoverUrl(raw?: string | null): string {
+  const clean = (raw || '').trim();
+  if (!clean) return '';
+  if (clean.startsWith('https://')) return clean;
+  const origin = getApiOrigin() || 'https://taffarus.com';
+  if (clean.startsWith('/')) return `${origin}${clean}`;
+  if (clean.startsWith('http://')) {
+    return `${origin}/api/img?url=${encodeURIComponent(clean)}`;
+  }
+  return '';
+}
+
+function resolveContinueReadingCoverUrl(pos: TadabburReadingPosition): string {
+  // 1. Prefer explicit coverUrl persisted by the active reader
+  if (pos.coverUrl) {
+    const abs = toAbsoluteCoverUrl(pos.coverUrl);
+    if (abs) return abs;
+  }
+
+  // 2. Check Vault snapshot thumbnail_url matching the active itemId (especially books)
+  if (pos.itemId) {
+    const vaultSnap = vaultStore.getSnapshot();
+    const match = vaultSnap.items.find(
+      (v) =>
+        !v.deleted_at &&
+        v.snapshot?.thumbnail_url &&
+        (v.entity_id === pos.itemId || v.entity_id === `${pos.itemId}:last`)
+    );
+    if (match?.snapshot?.thumbnail_url) {
+      const abs = toAbsoluteCoverUrl(match.snapshot.thumbnail_url);
+      if (abs) return abs;
+    }
+  }
+
+  // 3. Module-specific real editorial cover assets
+  if (pos.module === 'quran') {
+    return toAbsoluteCoverUrl('/images/tadabbur-covers/quran-shareef.webp?v=2');
+  }
+  if (pos.module === 'ahadith') {
+    const haystack = `${pos.itemId || ''} ${pos.route || ''} ${pos.title || ''}`.toLowerCase();
+    for (const [slug, coverPath] of Object.entries(HADITH_COVER_BY_SLUG)) {
+      if (haystack.includes(slug)) {
+        return toAbsoluteCoverUrl(coverPath);
+      }
+    }
+    return toAbsoluteCoverUrl('/images/tadabbur-covers/ahadith.webp?v=2');
+  }
+  if (pos.module === 'fiqh') {
+    return toAbsoluteCoverUrl('/images/tadabbur-covers/fiqh-masail.webp?v=2');
+  }
+  if (pos.module === 'ibadah') {
+    return toAbsoluteCoverUrl('/images/tadabbur-covers/ibadah.webp?v=2');
+  }
+  if (pos.module === 'names') {
+    return toAbsoluteCoverUrl('/images/tadabbur-covers/names.webp?v=2');
+  }
+  return toAbsoluteCoverUrl('/images/tadabbur-covers/books.webp?v=2');
+}
 
 function todayLocalIso(): string {
   const now = new Date();
@@ -58,6 +127,7 @@ function pushSavedFeed(): void {
     type: mapVaultTypeToWidgetType(item.entity_type),
     title: item.snapshot?.title || 'Saved item',
     meta: item.snapshot?.subtitle || '',
+    coverUrl: toAbsoluteCoverUrl(item.snapshot?.thumbnail_url),
     savedAtEpochMs: Date.parse(item.updated_at || '') || Date.now(),
   }));
 
@@ -107,6 +177,7 @@ function pushContinueReading(): void {
   const activeDates = recordReadingActiveDate(dateIso);
   const subtitle = pos.subtitle || '';
   const targetId = pos.itemId || pos.module;
+  const coverUrl = resolveContinueReadingCoverUrl(pos);
 
   void syncWidgetSnapshot(
     'continue_reading',
@@ -121,6 +192,7 @@ function pushContinueReading(): void {
       progressPercent: pos.pageNumber ? Math.min(100, Math.max(1, pos.pageNumber)) : 0,
       scrollOffset: pos.pageNumber || 0,
       excerptText: subtitle,
+      coverUrl,
       isUrduNastaliq: URDU_SCRIPT_RE.test(subtitle),
       updatedAtEpochMs: pos.updatedAt || Date.now(),
     },
@@ -151,6 +223,7 @@ export async function notifyOfflineLibraryChanged(): Promise<void> {
         title: rec.track?.title || 'Downloaded Track',
         meta,
         localPath: rec.localUri || '',
+        coverUrl: toAbsoluteCoverUrl(rec.track?.cover_url || rec.track?.reciter?.avatar_url),
         progressPercent: 0,
       };
     });
@@ -207,6 +280,7 @@ async function syncCreatorCatalogOnce(): Promise<void> {
         latestItemId: s.latest_track_id ? String(s.latest_track_id) : null,
         latestItemType: s.latest_item_type ? String(s.latest_item_type) : 'Audio',
         latestTitle: s.latest_title ? String(s.latest_title) : null,
+        coverUrl: toAbsoluteCoverUrl(s.latest_cover_url || s.avatar_url),
         latestPublishedAtEpochMs: s.latest_published_at ? Date.parse(s.latest_published_at) || null : null,
       }));
     if (creators.length > 0) {
@@ -231,7 +305,7 @@ export function startWidgetSyncCoordinator(): () => void {
     vaultTimer = setTimeout(() => {
       vaultTimer = null;
       pushSavedFeed();
-    }, 600);
+    }, 350);
   };
 
   const scheduleReadingPush = () => {
@@ -239,7 +313,7 @@ export function startWidgetSyncCoordinator(): () => void {
     readingTimer = setTimeout(() => {
       readingTimer = null;
       pushContinueReading();
-    }, 600);
+    }, 250);
   };
 
   const unsubVault = vaultStore.subscribe(scheduleVaultPush);

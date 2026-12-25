@@ -26,6 +26,7 @@ import { VaultBackupModal } from '../features/vault/VaultBackupModal';
 import { NotificationSettingsPanel } from '../features/notifications/NotificationSettingsPanel';
 import { useComfortMode } from '../features/comfort/ComfortModeProvider';
 import { adhanAudioGuard } from '../features/audio/AdhanAudioGuard';
+import { NativeAnimatedToggle } from './ui/AnimatedToggle';
 import { formatBytesCompact, offlineShield } from '../features/offline/OfflineShield';
 import {
   checkForAppUpdates,
@@ -393,7 +394,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 <View>
                   <Text style={styles.sectionLabel}>Preferred languages</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18 }}>
                     {['Arabic', 'Urdu', 'English', 'Turkish', 'Indonesian', 'Persian'].map((lang) => {
                       const active = prefLanguages.includes(lang);
                       return (
@@ -409,14 +410,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             )
                           }
                           style={{
-                            paddingHorizontal: 16,
-                            paddingVertical: 8,
-                            borderRadius: 2,
-                            backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
-                            borderWidth: 0,
+                            paddingVertical: 6,
+                            backgroundColor: 'transparent',
+                            borderBottomWidth: active ? 1.5 : 0,
+                            borderBottomColor: ENCORE.textPrimary,
                           }}
                         >
-                          <Text style={{ color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary, fontSize: 13, fontWeight: '600' }}>
+                          <Text style={{ color: active ? ENCORE.textPrimary : ENCORE.textSecondary, fontSize: 13.5, fontWeight: active ? '600' : '400' }}>
                             {lang}
                           </Text>
                         </TouchableOpacity>
@@ -427,7 +427,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 <View>
                   <Text style={styles.sectionLabel}>Topics &amp; categories</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18 }}>
                     {['Quran Tilawat', 'Bayans', 'Naats', 'Azkar', 'Tafsir & Dars', 'Sunni Kutub'].map((topic) => {
                       const active = prefIntents.includes(topic);
                       return (
@@ -441,14 +441,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             )
                           }
                           style={{
-                            paddingHorizontal: 16,
-                            paddingVertical: 8,
-                            borderRadius: 2,
-                            backgroundColor: active ? ENCORE.accentPrimary : ENCORE.bgCharcoal,
-                            borderWidth: 0,
+                            paddingVertical: 6,
+                            backgroundColor: 'transparent',
+                            borderBottomWidth: active ? 1.5 : 0,
+                            borderBottomColor: ENCORE.textPrimary,
                           }}
                         >
-                          <Text style={{ color: active ? ENCORE.accentOnPrimary : ENCORE.textPrimary, fontSize: 13, fontWeight: '600' }}>
+                          <Text style={{ color: active ? ENCORE.textPrimary : ENCORE.textSecondary, fontSize: 13.5, fontWeight: active ? '600' : '400' }}>
                             {topic}
                           </Text>
                         </TouchableOpacity>
@@ -675,9 +674,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     color={comfortView ? ENCORE.textPrimary : ENCORE.textSecondary}
                   />
                   <Text style={styles.rowTitle}>Comfort View</Text>
-                  <Text style={[styles.rowMeta, comfortView && styles.rowMetaActive]}>
-                    {comfortView ? 'On' : 'Off'}
-                  </Text>
+                  <NativeAnimatedToggle checked={comfortView} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -705,9 +702,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     color={uiPrefs.showHomeRecommendations ? ENCORE.textPrimary : ENCORE.textSecondary}
                   />
                   <Text style={styles.rowTitle}>Home recommendations</Text>
-                  <Text style={[styles.rowMeta, uiPrefs.showHomeRecommendations && styles.rowMetaActive]}>
-                    {uiPrefs.showHomeRecommendations ? 'On' : 'Off'}
-                  </Text>
+                  <NativeAnimatedToggle checked={uiPrefs.showHomeRecommendations} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -727,9 +722,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     color={uiPrefs.showMiniPlayerOnReturn ? ENCORE.textPrimary : ENCORE.textSecondary}
                   />
                   <Text style={styles.rowTitle}>Resume mini-player</Text>
-                  <Text style={[styles.rowMeta, uiPrefs.showMiniPlayerOnReturn && styles.rowMetaActive]}>
-                    {uiPrefs.showMiniPlayerOnReturn ? 'On' : 'Off'}
-                  </Text>
+                  <NativeAnimatedToggle checked={uiPrefs.showMiniPlayerOnReturn} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -749,9 +742,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     color={uiPrefs.autoDownloadOnRepeatVisit ? ENCORE.textPrimary : ENCORE.textSecondary}
                   />
                   <Text style={styles.rowTitle}>Auto-download</Text>
-                  <Text style={[styles.rowMeta, uiPrefs.autoDownloadOnRepeatVisit && styles.rowMetaActive]}>
-                    {uiPrefs.autoDownloadOnRepeatVisit ? 'On' : 'Off'}
-                  </Text>
+                  <NativeAnimatedToggle checked={uiPrefs.autoDownloadOnRepeatVisit} />
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -772,9 +763,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     color={autoPauseAdhan ? ENCORE.textPrimary : ENCORE.textSecondary}
                   />
                   <Text style={styles.rowTitle}>Auto-pause on Adhan</Text>
-                  <Text style={[styles.rowMeta, autoPauseAdhan && styles.rowMetaActive]}>
-                    {autoPauseAdhan ? 'On' : 'Off'}
-                  </Text>
+                  <NativeAnimatedToggle checked={autoPauseAdhan} />
                 </TouchableOpacity>
 
                 <TouchableOpacity style={styles.row} onPress={handleExport}>
@@ -1153,27 +1142,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: ENCORE.bgCharcoal,
+    backgroundColor: 'transparent',
     borderWidth: 0,
-    borderRadius: 4,
-    paddingVertical: 8,
+    borderRadius: 6,
+    paddingVertical: 10,
     paddingHorizontal: 16,
   },
   updateSecondaryBtnText: {
     color: ENCORE.textPrimary,
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '600',
   },
   importBox: {
-    backgroundColor: ENCORE.bgCharcoal,
-    borderRadius: 4,
-    padding: 12,
+    backgroundColor: 'transparent',
+    borderRadius: 0,
+    padding: 0,
     marginBottom: 12,
   },
   importInput: {
     color: ENCORE.textPrimary,
-    backgroundColor: ENCORE.bgBase,
-    borderRadius: 4,
+    backgroundColor: ENCORE.bgElevated,
+    borderRadius: 6,
     padding: 12,
     minHeight: 84,
     textAlignVertical: 'top',
@@ -1181,8 +1170,8 @@ const styles = StyleSheet.create({
   },
   restoreBtn: {
     backgroundColor: ENCORE.accentPrimary,
-    borderRadius: 2,
-    paddingVertical: 8,
+    borderRadius: 6,
+    paddingVertical: 10,
     alignItems: 'center',
     marginTop: 12,
   },
@@ -1219,10 +1208,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 32,
+    paddingVertical: 40,
     paddingHorizontal: 16,
-    backgroundColor: ENCORE.bgCharcoal,
-    borderRadius: 4,
+    backgroundColor: 'transparent',
+    borderRadius: 0,
   },
   emptyBlockTitle: {
     color: ENCORE.textPrimary,
@@ -1231,7 +1220,7 @@ const styles = StyleSheet.create({
   },
   emptyBlockBody: {
     color: ENCORE.textSecondary,
-    fontSize: 12,
+    fontSize: 12.5,
     lineHeight: 18,
     textAlign: 'center',
   },
@@ -1242,7 +1231,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 4,
     borderBottomWidth: 0,
-    borderBottomColor: LAWAIH_TOKENS.borderSubtle,
   },
   blockedName: {
     color: ENCORE.textPrimary,
@@ -1255,59 +1243,57 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   unblockBtn: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 8,
     paddingVertical: 7,
-    borderRadius: 2,
-    backgroundColor: ENCORE.bgCharcoal,
+    borderRadius: 4,
+    backgroundColor: 'transparent',
   },
   unblockBtnText: {
     color: ENCORE.textPrimary,
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '600',
   },
   dangerSection: {
-    marginTop: 14,
+    marginTop: 18,
     paddingTop: 12,
     borderTopWidth: 0,
-    borderTopColor: 'rgba(239, 68, 68, 0.28)',
   },
   dangerCallout: {
-    backgroundColor: 'rgba(239, 68, 68, 0.08)',
+    backgroundColor: 'transparent',
     borderWidth: 0,
-    borderColor: 'rgba(239, 68, 68, 0.32)',
-    borderRadius: 4,
-    padding: 14,
+    borderRadius: 0,
+    padding: 0,
     gap: 6,
   },
   dangerTitle: {
-    color: ENCORE.stateDanger,
-    fontSize: 14,
-    fontWeight: '700',
+    color: ENCORE.textPrimary,
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 2,
   },
   dangerBody: {
+    color: ENCORE.textSecondary,
+    fontSize: 13.5,
+    lineHeight: 20,
+  },
+  dangerBullet: {
     color: ENCORE.textSecondary,
     fontSize: 13,
     lineHeight: 19,
   },
-  dangerBullet: {
-    color: ENCORE.textSecondary,
-    fontSize: 12,
-    lineHeight: 18,
-  },
   dangerNote: {
     color: ENCORE.textSubdued,
-    fontSize: 12,
-    lineHeight: 17,
-    marginTop: 4,
+    fontSize: 12.5,
+    lineHeight: 18,
+    marginTop: 6,
   },
   dangerInput: {
     color: ENCORE.textPrimary,
-    backgroundColor: ENCORE.bgCharcoal,
+    backgroundColor: ENCORE.bgElevated,
     borderWidth: 0,
-    borderColor: 'rgba(239, 68, 68, 0.4)',
-    borderRadius: 4,
+    borderRadius: 6,
     paddingHorizontal: 14,
-    paddingVertical: 11,
+    paddingVertical: 12,
     fontSize: 14,
     fontWeight: '600',
     letterSpacing: 0.8,
@@ -1317,14 +1303,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: ENCORE.stateDanger,
-    borderRadius: 4,
-    paddingVertical: 10,
+    backgroundColor: ENCORE.accentPrimary,
+    borderRadius: 6,
+    paddingVertical: 12,
     paddingHorizontal: 16,
   },
   dangerBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
+    color: ENCORE.accentOnPrimary,
+    fontSize: 13.5,
     fontWeight: '600',
   },
 });

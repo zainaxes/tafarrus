@@ -1,0 +1,163 @@
+/* Shared smooth animated toggle switch & radio dot — Zero-box, zero-shadow */
+
+.ta-toggle {
+  --ta-track-off: #DCDCDC;
+  --ta-track-on: #111111;
+  --ta-thumb-off: #FAFAFA;
+  --ta-thumb-on: #FAFAFA;
+  --ta-w: 40px;
+  --ta-h: 22px;
+  --ta-pad: 3px;
+  --ta-knob: 16px;
+  --ta-shift: 18px;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: var(--ta-w);
+  height: var(--ta-h);
+  padding: var(--ta-pad);
+  border: none;
+  border-radius: 999px;
+  background-color: var(--ta-track-off);
+  cursor: pointer;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  outline: none;
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-theme="dark"] .ta-toggle,
+[data-theme="dark"] .ta-toggle {
+  --ta-track-off: #2E2E2E;
+  --ta-track-on: #FAFAFA;
+  --ta-thumb-off: #8A8A8A;
+  --ta-thumb-on: #0A0A0A;
+}
+
+.ta-toggle[data-size="sm"] {
+  --ta-w: 34px;
+  --ta-h: 18px;
+  --ta-pad: 2px;
+  --ta-knob: 14px;
+  --ta-shift: 16px;
+}
+
+.ta-toggle[data-checked="true"] {
+  background-color: var(--ta-track-on);
+}
+
+.ta-toggle:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.ta-toggle:focus-visible {
+  outline: 2px solid var(--ta-track-on);
+  outline-offset: 2px;
+}
+
+.ta-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ta-toggle-thumb {
+  display: block;
+  width: var(--ta-knob);
+  height: var(--ta-knob);
+  border-radius: 999px;
+  background-color: var(--ta-thumb-off);
+  transform: translateX(0px) scale(1);
+  transform-origin: center;
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.45, 0.64, 1),
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ta-toggle[data-checked="true"] .ta-toggle-thumb {
+  background-color: var(--ta-thumb-on);
+  transform: translateX(var(--ta-shift)) scale(1);
+}
+
+.ta-toggle:active:not(:disabled) .ta-toggle-thumb {
+  transform: translateX(0px) scaleX(1.22);
+}
+
+.ta-toggle[data-checked="true"]:active:not(:disabled) .ta-toggle-thumb {
+  transform: translateX(var(--ta-shift)) scaleX(1.22);
+}
+
+/* Smooth animated radio indicator */
+.ta-radio {
+  --ta-radio-off: #B5B5B5;
+  --ta-radio-on: #111111;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: 1.5px solid var(--ta-radio-off);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="dark"] .ta-radio,
+[data-theme="dark"] .ta-radio {
+  --ta-radio-off: #666666;
+  --ta-radio-on: #FAFAFA;
+}
+
+.ta-radio[data-checked="true"] {
+  border-color: var(--ta-radio-on);
+}
+
+.ta-radio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--ta-radio-on);
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 160ms ease;
+}
+
+.ta-radio[data-checked="true"] .ta-radio-dot {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Smooth micro-feedback for interactive text/segmented chips */
+.ta-chip-motion {
+  transition:
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ta-chip-motion:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ta-toggle,
+  .ta-toggle-thumb,
+  .ta-radio,
+  .ta-radio-dot,
+  .ta-chip-motion {
+    transition: none !important;
+  }
+}

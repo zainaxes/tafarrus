@@ -18,6 +18,7 @@ import {
   resolveCreatorIdentity,
   useBlockedCreators,
 } from '../../features/moderation/BlockedCreatorsStore';
+import { AnimatedToggle } from '../ui/AnimatedToggle';
 
 export interface ContextMenuModalProps {
   track: Track | null;
@@ -203,7 +204,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
     icon: keyof typeof Ionicons.glyphMap,
     label: string,
     onPress: () => void,
-    options?: { active?: boolean; rightBadge?: string; accent?: boolean }
+    options?: { active?: boolean; rightBadge?: string; rightElement?: React.ReactNode; accent?: boolean }
   ) => (
     <button
       key={label}
@@ -247,16 +248,15 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
       >
         {label}
       </span>
-      {options?.rightBadge ? (
+      {options?.rightElement ? (
+        options.rightElement
+      ) : options?.rightBadge ? (
         <span
           style={{
             ...TABULAR_NUMS_STYLE,
-            fontSize: 11,
-            fontWeight: 600,
-            color: LAWAIH_TOKENS.accentPrimaryHover,
-            backgroundColor: LAWAIH_TOKENS.bgSurface,
-            padding: '2px 8px',
-            borderRadius: 2,
+            fontSize: 11.5,
+            fontWeight: 500,
+            color: LAWAIH_TOKENS.textSecondary,
           }}
         >
           {options.rightBadge}
@@ -669,7 +669,7 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
               },
               {
                 active: autoPauseAdhan,
-                rightBadge: autoPauseAdhan ? 'On' : 'Off',
+                rightElement: <AnimatedToggle checked={autoPauseAdhan} size="sm" decorative />,
               }
             )}
 
@@ -727,28 +727,30 @@ export const ContextMenuModal: React.FC<ContextMenuModalProps> = ({
           {renderRow('share-social-outline', 'Share', handleShare)}
           {renderRow('code-slash-outline', 'Embed', handleEmbed)}
           {isCurrentTrack && currentPosSec > 1 && !track.is_live_stream ? (
-            <label
+            <div
+              onClick={() => setIncludeTimestamp((v) => !v)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 8,
-                padding: '4px 12px 8px 40px',
+                justifyContent: 'space-between',
+                gap: 10,
+                padding: '6px 12px 10px 40px',
                 color: LAWAIH_TOKENS.textSubdued,
                 fontSize: 12,
                 cursor: 'pointer',
                 userSelect: 'none',
               }}
             >
-              <input
-                type="checkbox"
-                checked={includeTimestamp}
-                onChange={(e) => setIncludeTimestamp(e.target.checked)}
-                style={{ accentColor: LAWAIH_TOKENS.accentPrimary, cursor: 'pointer' }}
-              />
               <span style={TABULAR_NUMS_STYLE}>
                 Include timestamp ({formatPosition(currentPosSec)})
               </span>
-            </label>
+              <AnimatedToggle
+                checked={includeTimestamp}
+                size="sm"
+                ariaLabel="Include timestamp"
+                onChange={setIncludeTimestamp}
+              />
+            </div>
           ) : null}
         </div>
         {renderRow('analytics-outline', 'Playback details', () => {

@@ -219,6 +219,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
           : `/book/${encodeURIComponent(book.id)}`,
         pageNumber: page,
         itemId: book.id,
+        coverUrl: book.cover_url || undefined,
         updatedAt: now,
       });
       vaultStore.upsertVaultItem('book_page', `${book.id}:last`, 'last_read', {
@@ -229,7 +230,7 @@ export const ClassicalBookReaderScreen: React.FC<ClassicalBookReaderScreenProps>
         page_number: page,
       });
     },
-    [book.id, displayTitle, dict.page, formatNumber, fromTadabburHub]
+    [book.id, book.cover_url, displayTitle, dict.page, formatNumber, fromTadabburHub]
   );
 
   // Save initial position on open

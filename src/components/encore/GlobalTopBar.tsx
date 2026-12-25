@@ -16,6 +16,7 @@ const GlobalNotificationBell = lazyWithRetry(() =>
 import { SolarIcon } from '../icons/SolarIcons';
 import { buildCreatorHref } from '../../services/creatorService';
 import { useComfortMode } from '../../features/comfort/ComfortModeProvider';
+import { AnimatedToggle } from '../ui/AnimatedToggle';
 
 const LAWAIH_MARK_NATIVE = require('../../assets/images/lawaih-logo.png');
 
@@ -368,9 +369,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
               >
                 <Ionicons name="reader-outline" size={17} color={comfortView ? ENCORE.textPrimary : ENCORE.textSecondary} aria-hidden={true} />
                 <div style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>Comfort View</div>
-                <span style={{ fontSize: 11, color: comfortView ? ENCORE.textPrimary : ENCORE.textSecondary, fontWeight: comfortView ? 700 : 400 }}>
-                  {comfortView ? 'On' : 'Off'}
-                </span>
+                <AnimatedToggle checked={comfortView} size="sm" decorative />
               </button>
 
               <button
@@ -568,9 +567,7 @@ export const ProfileDropdownButton: React.FC<ProfileDropdownButtonProps> = ({
               >
                 <Ionicons name="reader-outline" size={17} color={comfortView ? ENCORE.textPrimary : ENCORE.textSecondary} aria-hidden={true} />
                 <div style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>Comfort View</div>
-                <span style={{ fontSize: 11, color: comfortView ? ENCORE.textPrimary : ENCORE.textSecondary, fontWeight: comfortView ? 700 : 400 }}>
-                  {comfortView ? 'On' : 'Off'}
-                </span>
+                <AnimatedToggle checked={comfortView} size="sm" decorative />
               </button>
 
               <button

@@ -1,20 +1,30 @@
 package com.zainaxes.tafarrus;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.util.Base64;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -73,19 +83,149 @@ public class LawaihNativePlugins {
         }
     }
 
-    @CapacitorPlugin(name = "LawaihVoice")
+    @CapacitorPlugin(
+        name = "LawaihVoice",
+        permissions = {
+            @Permission(
+                alias = "microphone",
+                strings = { Manifest.permission.RECORD_AUDIO }
+            )
+        }
+    )
     public static class LawaihVoicePlugin extends Plugin {
+        private SpeechRecognizer activeRecognizer;
+
         @PluginMethod
         public void startListening(PluginCall call) {
+            if (getPermissionState("microphone") != PermissionState.GRANTED &&
+                ContextCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissionForAlias("microphone", call, "onMicPermissionResult");
+                return;
+            }
+            launchSpeechRecognition(call);
+        }
+
+        @PermissionCallback
+        private void onMicPermissionResult(PluginCall call) {
+            if (call == null) return;
+            if (getPermissionState("microphone") == PermissionState.GRANTED ||
+                ContextCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED) {
+                launchSpeechRecognition(call);
+            } else {
+                call.reject("Microphone permission denied", "PERMISSION_DENIED");
+            }
+        }
+
+        private void launchSpeechRecognition(PluginCall call) {
             Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
-            intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak Surah, Naat, or Scholar name");
-            try {
-                startActivityForResult(call, intent, "onSpeechResult");
-            } catch (Exception e) {
-                call.reject("SpeechRecognizer unavailable");
+            intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Search Quran, Hadith, books...");
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+
+            boolean canHandleIntent = getContext().getPackageManager()
+                .resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY) != null;
+
+            if (canHandleIntent) {
+                try {
+                    startActivityForResult(call, intent, "onSpeechResult");
+                    return;
+                } catch (Exception ignored) {
+                    // Fall through to SpeechRecognizer
+                }
             }
+
+            if (SpeechRecognizer.isRecognitionAvailable(getContext())) {
+                startInlineSpeechRecognizer(call, intent);
+                return;
+            }
+
+            call.reject("Speech recognition service unavailable on this device", "UNAVAILABLE");
+        }
+
+        private void startInlineSpeechRecognizer(PluginCall call, Intent intent) {
+            Activity activity = getActivity();
+            if (activity == null) {
+                call.reject("Activity unavailable", "UNAVAILABLE");
+                return;
+            }
+            activity.runOnUiThread(() -> {
+                destroyRecognizer();
+                try {
+                    activeRecognizer = SpeechRecognizer.createSpeechRecognizer(getContext());
+                    activeRecognizer.setRecognitionListener(new RecognitionListener() {
+                        @Override public void onReadyForSpeech(Bundle params) {}
+                        @Override public void onBeginningOfSpeech() {}
+                        @Override public void onRmsChanged(float rmsdB) {}
+                        @Override public void onBufferReceived(byte[] buffer) {}
+                        @Override public void onEndOfSpeech() {}
+                        @Override public void onPartialResults(Bundle partialResults) {}
+                        @Override public void onEvent(int eventType, Bundle params) {}
+
+                        @Override
+                        public void onError(int error) {
+                            destroyRecognizer();
+                            switch (error) {
+                                case SpeechRecognizer.ERROR_NO_MATCH:
+                                    call.reject("No speech matched. Please try again.", "ERROR_NO_MATCH");
+                                    break;
+                                case SpeechRecognizer.ERROR_NETWORK:
+                                case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+                                    call.reject("Network error during voice search.", "ERROR_NETWORK");
+                                    break;
+                                case SpeechRecognizer.ERROR_AUDIO:
+                                    call.reject("Audio recording error.", "ERROR_AUDIO");
+                                    break;
+                                case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+                                    call.reject("No speech detected. Please try again.", "ERROR_SPEECH_TIMEOUT");
+                                    break;
+                                case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                                    call.reject("Microphone permission required.", "ERROR_INSUFFICIENT_PERMISSIONS");
+                                    break;
+                                default:
+                                    call.reject("Voice recognition failed.", "ERROR_UNKNOWN");
+                                    break;
+                            }
+                        }
+
+                        @Override
+                        public void onResults(Bundle results) {
+                            destroyRecognizer();
+                            ArrayList<String> matches = results != null
+                                ? results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                                : null;
+                            String text = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
+                            if (text != null && !text.trim().isEmpty()) {
+                                call.resolve(new JSObject().put("transcript", text.trim()));
+                            } else {
+                                call.reject("No speech matched. Please try again.", "ERROR_NO_MATCH");
+                            }
+                        }
+                    });
+                    activeRecognizer.startListening(intent);
+                } catch (Exception e) {
+                    destroyRecognizer();
+                    call.reject("SpeechRecognizer unavailable", "UNAVAILABLE");
+                }
+            });
+        }
+
+        private void destroyRecognizer() {
+            if (activeRecognizer != null) {
+                try {
+                    activeRecognizer.destroy();
+                } catch (Exception ignored) {
+                }
+                activeRecognizer = null;
+            }
+        }
+
+        @Override
+        protected void handleOnDestroy() {
+            destroyRecognizer();
+            super.handleOnDestroy();
         }
 
         @ActivityCallback
@@ -94,9 +234,13 @@ public class LawaihNativePlugins {
             if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
                 ArrayList<String> matches = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
                 String text = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
-                call.resolve(new JSObject().put("transcript", text));
+                if (text != null && !text.trim().isEmpty()) {
+                    call.resolve(new JSObject().put("transcript", text.trim()));
+                } else {
+                    call.reject("No speech matched. Please try again.", "ERROR_NO_MATCH");
+                }
             } else {
-                call.reject("Cancelled");
+                call.reject("Cancelled", "CANCELLED");
             }
         }
     }
@@ -299,14 +443,40 @@ public class LawaihNativePlugins {
 
         @PluginMethod
         public void updateState(PluginCall call) {
-            String title = call.getString("title", "Taffarus Audio");
+            String title = call.getString("title", "");
             String creator = call.getString("creator", "Taffarus");
             String coverUrl = call.getString("coverUrl", "");
+            String trackId = call.getString("trackId", "");
+            String audioUrl = call.getString("audioUrl", "");
+            String sourceLabel = call.getString("sourceLabel", "");
+            Long positionMsObj = call.getLong("positionMs", 0L);
+            Long durationMsObj = call.getLong("durationMs", 0L);
+            long positionMs = positionMsObj != null ? Math.max(0L, positionMsObj) : 0L;
+            long durationMs = durationMsObj != null ? Math.max(0L, durationMsObj) : 0L;
             boolean isPlaying = Boolean.TRUE.equals(call.getBoolean("isPlaying", false));
+
+            // Persist full active track snapshot for cold-start auto-launch & headless controls
+            SharedPreferences prefs = getContext().getSharedPreferences("lawaih_np", Context.MODE_PRIVATE);
+            SharedPreferences.Editor editor = prefs.edit();
+            if (title != null && !title.isEmpty()) editor.putString("title", title);
+            if (creator != null && !creator.isEmpty()) editor.putString("creator", creator);
+            if (coverUrl != null) editor.putString("cover_url", coverUrl);
+            if (trackId != null && !trackId.isEmpty()) editor.putString("track_id", trackId);
+            if (audioUrl != null && !audioUrl.isEmpty()) editor.putString("audio_url", audioUrl);
+            if (sourceLabel != null && !sourceLabel.isEmpty()) editor.putString("source_label", sourceLabel);
+            if (positionMs > 0L) editor.putLong("position_ms", positionMs);
+            if (durationMs > 0L) editor.putLong("duration_ms", durationMs);
+            editor.putBoolean("is_playing", isPlaying);
+            editor.putLong("updated_at", System.currentTimeMillis());
+            editor.apply();
 
             // Always update widget immediately (even if app is backgrounded on Android 12+)
             LawaihNowPlayingWidgetProvider.updateAllWidgets(
-                getContext(), title, creator, coverUrl, isPlaying
+                getContext(),
+                title != null ? title : "",
+                creator != null ? creator : "",
+                coverUrl != null ? coverUrl : "",
+                isPlaying
             );
 
             try {
@@ -315,6 +485,11 @@ public class LawaihNativePlugins {
                 svc.putExtra("title", title);
                 svc.putExtra("creator", creator);
                 svc.putExtra("cover_url", coverUrl);
+                svc.putExtra("track_id", trackId);
+                svc.putExtra("audio_url", audioUrl);
+                svc.putExtra("source_label", sourceLabel);
+                svc.putExtra("position_ms", positionMs);
+                svc.putExtra("duration_ms", durationMs);
                 svc.putExtra("is_playing", isPlaying);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     ContextCompat.startForegroundService(getContext(), svc);

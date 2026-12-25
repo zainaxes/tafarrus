@@ -26,6 +26,7 @@ import {
   resolveCreatorIdentity,
   useBlockedCreators,
 } from '../../features/moderation/BlockedCreatorsStore';
+import { AnimatedToggle } from '../ui/AnimatedToggle';
 
 // Clips overlays always stay matte dark regardless of the global app theme.
 const CLIPS_SHEET_COLORS = {
@@ -982,22 +983,12 @@ export const LamhatOverlaySheets: React.FC<LamhatOverlaySheetsProps> = ({
                 key: 'autoscroll',
                 label: 'Auto-scroll',
                 trailing: (
-                  <span
-                    data-testid="clips-autoscroll-status"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 600,
-                      padding: '2px 8px',
-                      borderRadius: 2,
-                      backgroundColor: autoScrollEnabled
-                        ? 'rgba(52, 136, 136, 0.16)'
-                        : 'rgba(142, 150, 150, 0.16)',
-                      color: autoScrollEnabled ? '#348888' : 'inherit',
-                      opacity: autoScrollEnabled ? 1 : 0.72,
-                    }}
-                  >
-                    {autoScrollEnabled ? 'On' : 'Off'}
-                  </span>
+                  <AnimatedToggle
+                    checked={autoScrollEnabled}
+                    size="sm"
+                    decorative
+                    testID="clips-autoscroll-status"
+                  />
                 ),
                 onPress: () => {
                   onToggleAutoScroll();

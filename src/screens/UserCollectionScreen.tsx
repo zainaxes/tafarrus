@@ -17,6 +17,7 @@ import { EncoreTrackRow } from '../components/encore/EncoreTrackRow';
 import { getCanonicalScholarAvatar, normalizeAuthorName, normalizeBookTitle } from '../utils/catalogHygiene';
 import { formatMinimalBookTitle, formatMinimalProfileName, ONE_LINE_STYLE } from '../utils/minimalDisplay';
 import { InlineErrorRetry } from '../components/InlineErrorRetry';
+import { AnimatedToggle } from '../components/ui/AnimatedToggle';
 import type { FetchFailure } from '../types/fetchResult';
 import {
   fetchCollectionAlbums,
@@ -2185,23 +2186,26 @@ export const UserCollectionScreen: React.FC<UserCollectionScreenProps> = ({
               />
             </label>
 
-            <label
+            <div
+              onClick={() => setFormPublic((v) => !v)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'space-between',
                 gap: 12,
                 color: LAWAIH_TOKENS.textPrimary,
                 fontSize: 14,
                 cursor: 'pointer',
+                userSelect: 'none',
               }}
             >
-              <input
-                type="checkbox"
-                checked={formPublic}
-                onChange={(e) => setFormPublic(e.target.checked)}
-              />
               <span>Show profile publicly in Collection</span>
-            </label>
+              <AnimatedToggle
+                checked={formPublic}
+                ariaLabel="Show profile publicly in Collection"
+                onChange={setFormPublic}
+              />
+            </div>
 
             {formError ? (
               <div style={{ color: LAWAIH_TOKENS.stateDanger, fontSize: 13 }}>{formError}</div>

@@ -53,6 +53,23 @@ object WidgetUpdateDispatcher {
         durationMs: Long = 0L
     ) {
         val appCtx = context.applicationContext
+        val prefs = appCtx.getSharedPreferences("lawaih_np", Context.MODE_PRIVATE)
+        prefs.edit().apply {
+            if (title.isNotBlank()) putString("title", title)
+            if (speaker.isNotBlank()) putString("creator", speaker)
+            if (coverUrl.isNotBlank()) putString("cover_url", coverUrl)
+            if (!trackId.isNullOrBlank()) putString("track_id", trackId)
+            if (sourceLabel.isNotBlank()) putString("source_label", sourceLabel)
+            if (positionMs > 0L) putLong("position_ms", positionMs)
+            if (durationMs > 0L) putLong("duration_ms", durationMs)
+            putBoolean("is_playing", isPlaying)
+            putBoolean("is_loading", false)
+            putLong("updated_at", System.currentTimeMillis())
+            apply()
+        }
+        runCatching {
+            com.zainaxes.tafarrus.widgets.engine.nowplaying.NowPlayingWidgetRenderer.refreshAll(appCtx)
+        }
         scope.launch {
             val repo = WidgetSnapshotRepository(WidgetDatabaseProvider.get(appCtx))
             val existing = repo.getNowPlaying()
@@ -69,33 +86,40 @@ object WidgetUpdateDispatcher {
                     updatedAtEpochMs = System.currentTimeMillis()
                 )
             )
-            runCatching { NowPlayingGlanceWidget().updateAll(appCtx) }
         }
     }
 
     @JvmStatic
     fun refreshNowPlaying(context: Context) {
         val appCtx = context.applicationContext
+        runCatching {
+            com.zainaxes.tafarrus.widgets.engine.nowplaying.NowPlayingWidgetRenderer.refreshAll(appCtx)
+        }
         scope.launch {
             val prefs = appCtx.getSharedPreferences("lawaih_np", Context.MODE_PRIVATE)
             val title = prefs.getString("title", "").orEmpty()
             val speaker = prefs.getString("creator", "").orEmpty()
             val coverUrl = prefs.getString("cover_url", "").orEmpty()
+            val trackId = prefs.getString("track_id", "").orEmpty().ifBlank { null }
             val isPlaying = prefs.getBoolean("is_playing", false)
+            val posMs = prefs.getLong("position_ms", 0L)
+            val durMs = prefs.getLong("duration_ms", 0L)
             if (title.isNotBlank()) {
                 val repo = WidgetSnapshotRepository(WidgetDatabaseProvider.get(appCtx))
                 val existing = repo.getNowPlaying()
                 repo.saveNowPlaying(
                     existing.copy(
+                        trackId = trackId ?: existing.trackId,
                         title = title,
                         speaker = speaker,
                         coverUrl = coverUrl.ifBlank { existing.coverUrl },
                         isPlaying = isPlaying,
+                        positionMs = if (posMs > 0L) posMs else existing.positionMs,
+                        durationMs = if (durMs > 0L) durMs else existing.durationMs,
                         updatedAtEpochMs = System.currentTimeMillis()
                     )
                 )
             }
-            runCatching { NowPlayingGlanceWidget().updateAll(appCtx) }
         }
     }
 

@@ -44,6 +44,7 @@ export interface TadabburReadingPosition {
   route: string;
   pageNumber?: number;
   itemId?: string;
+  coverUrl?: string;
   updatedAt: number;
 }
 
@@ -132,6 +133,7 @@ function parsePosition(raw: unknown): TadabburReadingPosition | null {
     route: raw.route,
     pageNumber: typeof raw.pageNumber === 'number' ? raw.pageNumber : undefined,
     itemId: typeof raw.itemId === 'string' ? raw.itemId : undefined,
+    coverUrl: typeof raw.coverUrl === 'string' ? raw.coverUrl : undefined,
     updatedAt: raw.updatedAt,
   };
 }

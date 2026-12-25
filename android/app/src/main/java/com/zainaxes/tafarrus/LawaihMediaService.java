@@ -220,12 +220,26 @@ public class LawaihMediaService extends Service {
                 boolean nextPlaying = intent.getBooleanExtra("is_playing", false);
                 SharedPreferences prefs = getSharedPreferences("lawaih_np", Context.MODE_PRIVATE);
                 SharedPreferences.Editor editor = prefs.edit()
-                    .putString("title", intent.getStringExtra("title"))
-                    .putString("creator", intent.getStringExtra("creator"))
-                    .putBoolean("is_playing", nextPlaying);
+                    .putBoolean("is_playing", nextPlaying)
+                    .putBoolean("is_loading", false)
+                    .putLong("updated_at", System.currentTimeMillis());
+                String updTitle = intent.getStringExtra("title");
+                if (updTitle != null && !updTitle.isEmpty()) editor.putString("title", updTitle);
+                String updCreator = intent.getStringExtra("creator");
+                if (updCreator != null && !updCreator.isEmpty()) editor.putString("creator", updCreator);
                 if (intent.hasExtra("cover_url")) {
                     editor.putString("cover_url", intent.getStringExtra("cover_url"));
                 }
+                String updTrackId = intent.getStringExtra("track_id");
+                if (updTrackId != null && !updTrackId.isEmpty()) editor.putString("track_id", updTrackId);
+                String updAudioUrl = intent.getStringExtra("audio_url");
+                if (updAudioUrl != null && !updAudioUrl.isEmpty()) editor.putString("audio_url", updAudioUrl);
+                String updSource = intent.getStringExtra("source_label");
+                if (updSource != null && !updSource.isEmpty()) editor.putString("source_label", updSource);
+                long updPos = intent.getLongExtra("position_ms", 0L);
+                if (updPos > 0L) editor.putLong("position_ms", updPos);
+                long updDur = intent.getLongExtra("duration_ms", 0L);
+                if (updDur > 0L) editor.putLong("duration_ms", updDur);
                 editor.apply();
 
                 isCurrentlyPlaying = nextPlaying;

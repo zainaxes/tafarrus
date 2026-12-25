@@ -717,6 +717,16 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
       hadithNumber: firstEntry.hadith_number,
       chapterTitle: activeChapterTitle,
     });
+    const knownHadithCovers = [
+      'sahih-bukhari',
+      'sahih-muslim',
+      'sunan-abi-dawud',
+      'jami-tirmidhi',
+      'sunan-nasai',
+      'sunan-ibn-majah',
+    ];
+    const normalizedSlug = bookSlug.trim().toLowerCase();
+    const coverSlug = knownHadithCovers.includes(normalizedSlug) ? normalizedSlug : 'ahadith';
     saveUnifiedReadingPosition({
       module: 'ahadith',
       title: activeBookTitle,
@@ -724,6 +734,7 @@ export const ClassicalHadithReaderScreen: React.FC<ClassicalHadithReaderScreenPr
       route: `/tadabbur/hadith/book/${encodeURIComponent(bookSlug)}/chapter/${encodeURIComponent(chapterId)}?hadith=${encodeURIComponent(firstEntry.hadith_number)}&lang=${encodeURIComponent(editionLanguage)}`,
       pageNumber: pagination.currentPage,
       itemId: `${bookSlug}:${firstEntry.hadith_number}`,
+      coverUrl: `/images/tadabbur-covers/${coverSlug}.webp?v=2`,
     });
   }, [
     pagination.isMeasuring,

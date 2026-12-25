@@ -27,6 +27,7 @@ import {
   type VaultBackupValidationResult,
 } from './VaultBackup';
 import { useVaultStats } from './useVault';
+import { AnimatedRadioDot } from '../../components/ui/AnimatedToggle';
 import './universalVault.css';
 
 export interface VaultBackupModalProps {
@@ -167,28 +168,26 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
           </button>
         </div>
 
-        {/* Export Section */}
+        {/* Export Section — unboxed directly on canvas */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 12,
-            padding: '12px 14px',
-            borderRadius: 4,
-            backgroundColor: 'var(--tv-bg)',
-            border: 'none',
+            gap: 16,
+            padding: '4px 0',
+            backgroundColor: 'transparent',
           }}
         >
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 600 }}>Export backup</div>
-            <div style={{ fontSize: 12, color: 'var(--tv-ink-muted)', marginTop: 2 }}>
+            <div style={{ fontSize: 14, fontWeight: 600 }}>Export backup</div>
+            <div style={{ fontSize: 12.5, color: 'var(--tv-ink-muted)', marginTop: 2, lineHeight: 1.45 }}>
               Lightweight .taffarus.json with IDs, notes, positions &amp; collections
             </div>
           </div>
           <button
             type="button"
-            className="tvault-btn"
+            className="tvault-btn tvault-btn-primary ta-chip-motion"
             onClick={() => void handleExport()}
             disabled={exporting}
             data-testid="vault-export-btn"
@@ -198,7 +197,7 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
           </button>
         </div>
 
-        {/* Import Dropzone or Preview */}
+        {/* Import Dropzone or Preview — flat, zero nested boxes */}
         {!preview ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <input
@@ -238,7 +237,7 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
               }}
             >
               <Upload size={20} color="var(--tv-ink-muted)" />
-              <div style={{ fontSize: 13.5, fontWeight: 500 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 600 }}>
                 {selectedFileName ? selectedFileName : 'Import .taffarus.json backup'}
               </div>
               <div style={{ fontSize: 12, color: 'var(--tv-ink-muted)' }}>
@@ -251,20 +250,18 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: 12,
-              padding: 14,
-              borderRadius: 4,
-              border: 'none',
-              backgroundColor: 'var(--tv-bg)',
+              gap: 14,
+              padding: '4px 0',
+              backgroundColor: 'transparent',
             }}
             data-testid="vault-import-preview"
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                <FileJson size={16} color="var(--tv-teal)" />
+                <FileJson size={16} color="var(--tv-ink)" />
                 <span
                   style={{
-                    fontSize: 13,
+                    fontSize: 13.5,
                     fontWeight: 600,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -274,7 +271,7 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
                   {selectedFileName || 'Backup preview'}
                 </span>
               </div>
-              <span style={{ fontSize: 11.5, color: 'var(--tv-ink-muted)', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 12, color: 'var(--tv-ink-muted)', whiteSpace: 'nowrap' }}>
                 {formatDate(preview.exportedAt)}
               </span>
             </div>
@@ -282,61 +279,53 @@ export const VaultBackupModal: React.FC<VaultBackupModalProps> = ({
             <div
               style={{
                 fontSize: 12.5,
-                color: 'var(--tv-ink)',
+                color: 'var(--tv-ink-muted)',
                 fontVariantNumeric: 'tabular-nums',
-                padding: '8px 10px',
-                borderRadius: 4,
-                backgroundColor: 'var(--tv-surface)',
-                border: 'none',
               }}
             >
               {formatBackupSummaryLine(preview.summary)}
             </div>
 
             {preview.droppedCount > 0 ? (
-              <div style={{ fontSize: 11.5, color: 'var(--tv-ink-muted)', fontVariantNumeric: 'tabular-nums' }}>
+              <div style={{ fontSize: 12, color: 'var(--tv-ink-muted)', fontVariantNumeric: 'tabular-nums' }}>
                 {preview.droppedCount} unsupported {preview.droppedCount === 1 ? 'entry' : 'entries'} skipped
               </div>
             ) : null}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <label
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={importMode === 'merge'}
                 className="tvault-radio-row"
                 data-selected={importMode === 'merge' ? 'true' : 'false'}
+                onClick={() => setImportMode('merge')}
               >
-                <input
-                  type="radio"
-                  name="vault-import-mode"
-                  checked={importMode === 'merge'}
-                  onChange={() => setImportMode('merge')}
-                  style={{ accentColor: '#348888', marginTop: 2 }}
-                />
+                <AnimatedRadioDot checked={importMode === 'merge'} style={{ marginTop: 2 }} />
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 500 }}>Merge with current library</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--tv-ink-muted)' }}>
+                  <div style={{ fontSize: 13.5, fontWeight: importMode === 'merge' ? 600 : 500 }}>Merge with current library</div>
+                  <div style={{ fontSize: 12, color: 'var(--tv-ink-muted)', marginTop: 1 }}>
                     Adds missing items and keeps everything already on this device
                   </div>
                 </div>
-              </label>
+              </button>
 
-              <label
+              <button
+                type="button"
+                role="radio"
+                aria-checked={importMode === 'replace'}
                 className="tvault-radio-row"
                 data-selected={importMode === 'replace' ? 'true' : 'false'}
+                onClick={() => setImportMode('replace')}
               >
-                <input
-                  type="radio"
-                  name="vault-import-mode"
-                  checked={importMode === 'replace'}
-                  onChange={() => setImportMode('replace')}
-                  style={{ accentColor: '#348888', marginTop: 2 }}
-                />
+                <AnimatedRadioDot checked={importMode === 'replace'} style={{ marginTop: 2 }} />
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 500 }}>Replace current library</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--tv-ink-muted)' }}>
+                  <div style={{ fontSize: 13.5, fontWeight: importMode === 'replace' ? 600 : 500 }}>Replace current library</div>
+                  <div style={{ fontSize: 12, color: 'var(--tv-ink-muted)', marginTop: 1 }}>
                     Replaces items on this device with this backup
                   </div>
                 </div>
-              </label>
+              </button>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>

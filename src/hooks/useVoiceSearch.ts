@@ -189,13 +189,38 @@ export function useVoiceSearch(
         const res = await capPlugins.LawaihVoice.startListening();
         setListening(false);
         if (res?.transcript?.trim()) {
+          setError(null);
           onTranscript(res.transcript.trim());
           return;
         }
+        setError('No speech detected. Try speaking again.');
+        return;
       } catch (err) {
         setListening(false);
+        const code = (err as { code?: string })?.code || '';
         const msg = err instanceof Error ? err.message : String(err || '');
-        if (/cancel/i.test(msg)) return;
+        if (code === 'CANCELLED' || /cancel/i.test(msg)) return;
+        if (code === 'PERMISSION_DENIED' || code === 'ERROR_INSUFFICIENT_PERMISSIONS' || /permission/i.test(msg)) {
+          setError('Microphone permission denied. Please enable mic access in settings.');
+          return;
+        }
+        if (code === 'ERROR_NO_MATCH' || code === 'ERROR_SPEECH_TIMEOUT') {
+          setError('Could not catch that. Please try speaking again.');
+          return;
+        }
+        if (code === 'ERROR_NETWORK') {
+          setError('Network error during voice search. Check your connection.');
+          return;
+        }
+        if (code === 'ERROR_AUDIO') {
+          setError('Microphone error. Please check your device audio input.');
+          return;
+        }
+        // Only fall through to MediaRecorder / Web Speech when native speech service is missing
+        if (code !== 'UNAVAILABLE' && !/unavailable/i.test(msg)) {
+          setError(msg || 'Voice search failed. Please try again.');
+          return;
+        }
       }
     }
 
