@@ -213,7 +213,7 @@ class PlatformMediaAdapter {
     this.lastCreator = artist;
     this.lastCoverUrl = artwork;
     this.lastTrackId = track.id || '';
-    this.lastAudioUrl = track.audio_url || '';
+    this.lastAudioUrl = track.audio_320k_url || track.audio_64k_url || '';
     this.lastSourceLabel = album;
     this.lastDurationMs = Math.max(0, Math.round((track.duration_sec || 0) * 1000));
 

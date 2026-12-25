@@ -46,6 +46,7 @@ export const ENCORE = {
   // Surface Elevation Ladder
   bgVoid: LAWAIH_TOKENS.bgVoid,
   bgBlack: LAWAIH_TOKENS.bgVoid,
+  bgSidebar: LAWAIH_TOKENS.bgSidebar,
   bgBase: LAWAIH_TOKENS.bgBase,
   bgCanvas: LAWAIH_TOKENS.bgCanvas,
   bgFlyout: LAWAIH_TOKENS.bgFlyout,

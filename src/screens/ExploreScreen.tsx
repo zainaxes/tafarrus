@@ -1658,11 +1658,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                         padding: '10px 8px',
                         borderBottom: 'none',
                         borderRadius: 2,
-                        backgroundColor: isActive ? LAWAIH_TOKENS.bgHover : 'transparent',
+                        backgroundColor: isActive ? LAWAIH_TOKENS.bgSurfaceHover : 'transparent',
                         cursor: 'pointer',
                       }}
                       onMouseEnter={(e) => {
-                        if (!isActive) e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgHover;
+                        if (!isActive) e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurfaceHover;
                       }}
                       onMouseLeave={(e) => {
                         if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
@@ -1824,7 +1824,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       textAlign: 'left',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgHover;
+                      e.currentTarget.style.backgroundColor = LAWAIH_TOKENS.bgSurfaceHover;
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = 'transparent';
