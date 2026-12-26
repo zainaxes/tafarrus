@@ -282,7 +282,10 @@ export class BarcodeLookupService {
     const labelList: string[] = [
       ...(product.labels_tags ?? []),
       ...(product.labels ? product.labels.split(',').map((s) => s.trim()) : []),
-    ].filter(Boolean);
+    ]
+      .filter(Boolean)
+      // Hard Hanafi guardrail: strip crowd-sourced Open Food Facts `en:halal` labels
+      .filter((l) => !/^(?:en:)?halal$/i.test(l.trim()));
     const detectedCertifiers = detectCertifiersFromLabels(labelList, params.certifiers);
 
     const record: ScannedProductRecord = {

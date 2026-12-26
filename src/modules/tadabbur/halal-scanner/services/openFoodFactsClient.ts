@@ -105,7 +105,10 @@ export async function lookupBarcodeOpenFoodFacts(
         ? p.additives_tags.map((t) => String(t))
         : [],
       labelsTags: Array.isArray(p.labels_tags)
-        ? p.labels_tags.map((t) => String(t))
+        ? p.labels_tags
+            .map((t) => String(t))
+            // Hard Hanafi guardrail: NEVER pass crowd-sourced Open Food Facts `en:halal` tags downstream
+            .filter((t) => !/^en:halal$/i.test(t.trim()))
         : [],
       categoriesTags: Array.isArray(p.categories_tags)
         ? p.categories_tags.map((t) => String(t))
