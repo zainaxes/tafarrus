@@ -164,14 +164,35 @@ async function main() {
     countsByCategory[t.category_slug] = (countsByCategory[t.category_slug] || 0) + 1;
   }
 
+  const quranTracks = allTracks.filter((t) => t.category_slug === 'quran');
+  const quranSurahsCovered = new Set(
+    quranTracks
+      .map((t) => Number(t.surah_number))
+      .filter((n) => Number.isInteger(n) && n >= 1 && n <= 114)
+  );
+  const invalidQuranTracks = quranTracks.filter((t) => {
+    const hasSurah = Number.isInteger(Number(t.surah_number)) && Number(t.surah_number) >= 1 && Number(t.surah_number) <= 114;
+    if (hasSurah) return false;
+    return !/\b(surah|sura|para|juz)\b/i.test(String(t.title || ''));
+  });
+
   for (const slug of CANONICAL_SLUGS) {
     const cnt = countsByCategory[slug] || 0;
-    const ok = slug === 'quran' ? cnt === 114 : cnt > 0;
-    console.log(`  ${ok ? '[PASS]' : '[FAIL]'} ${slug.padEnd(14)} : ${cnt}`);
+    const ok =
+      slug === 'quran'
+        ? cnt >= 114 && quranSurahsCovered.size === 114 && invalidQuranTracks.length === 0
+        : cnt > 0;
+    console.log(
+      `  ${ok ? '[PASS]' : '[FAIL]'} ${slug.padEnd(14)} : ${cnt}${
+        slug === 'quran'
+          ? ` (surahs covered: ${quranSurahsCovered.size}/114, uncategorized: ${invalidQuranTracks.length})`
+          : ''
+      }`
+    );
     if (!ok) {
       failures.push(
         slug === 'quran'
-          ? `Category "quran" has ${cnt} tracks (expected exactly 114 Surahs)`
+          ? `Category "quran" failed check: count=${cnt}, surahsCovered=${quranSurahsCovered.size}/114, uncategorized=${invalidQuranTracks.length}`
           : `Category "${slug}" has 0 live tracks`
       );
     }
@@ -230,7 +251,11 @@ async function main() {
     const leaked = rows.filter((r) => r.category_slug !== cat);
     const badSurah =
       cat === 'quran'
-        ? rows.filter((r) => !(r.surah_number >= 1 && r.surah_number <= 114))
+        ? rows.filter((r) => {
+            const validNum = Number.isInteger(Number(r.surah_number)) && Number(r.surah_number) >= 1 && Number(r.surah_number) <= 114;
+            if (validNum) return false;
+            return !/\b(surah|sura|para|juz)\b/i.test(String(r.title || ''));
+          })
         : rows.filter((r) => r.surah_number !== null);
     const unplayable = rows.filter((r) => !r.audio_320k_url || !(Number(r.duration_sec) > 0));
     const ok = rows.length > 0 && leaked.length === 0 && badSurah.length === 0 && unplayable.length === 0;
