@@ -1,0 +1,53 @@
+name: Sync Qari Audio MP3s to R2
+
+on:
+  workflow_dispatch:
+    inputs:
+      qari:
+        description: Which Qari set to mirror to R2 tadabbur-storage
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - mishary-alafasy
+          - al-husary-murattal
+          - abdul-basit-murattal
+      concurrency:
+        description: Parallel transfers (1-16)
+        required: false
+        default: '8'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  mirror-qari-mp3s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install @aws-sdk/client-s3 (isolated)
+        run: |
+          mkdir -p /tmp/r2-mirror && cd /tmp/r2-mirror
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @aws-sdk/client-s3
+
+      - name: Mirror QDC Murattal MP3s -> R2 tadabbur-storage
+        env:
+          NODE_PATH: /tmp/r2-mirror/node_modules
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          TARGET_R2_BUCKET: tadabbur-storage
+          ONLY_QARI: ${{ inputs.qari }}
+          CONCURRENCY: ${{ inputs.concurrency }}
+        run: |
+          cp scripts/quran/mirrorQariAudioToR2.mjs /tmp/r2-mirror/mirror.mjs
+          cd /tmp/r2-mirror && node mirror.mjs
