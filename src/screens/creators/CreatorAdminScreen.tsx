@@ -110,7 +110,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
   };
 
   useEffect(() => {
-    if (adminProfile.role === 'admin') {
+    if (adminProfile.role === 'admin' || adminProfile.role === 'super_admin') {
       loadAll();
     }
   }, [adminProfile.role, loadAll]);
@@ -573,7 +573,7 @@ export const CreatorAdminScreen: React.FC<CreatorAdminScreenProps> = ({
                           {c.is_verified ? (
                             <SolarIcon name="check-circle" weight="BoldDuotone" size={16} color={ENCORE.accentVerified} />
                           ) : null}
-                          {c.role === 'admin' ? (
+                          {c.role === 'admin' || c.role === 'super_admin' ? (
                             <span style={{ fontSize: 11, fontWeight: 600, color: ENCORE.textPrimary }}>ADMIN</span>
                           ) : null}
                           {c.is_banned ? (

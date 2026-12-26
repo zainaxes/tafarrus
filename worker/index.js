@@ -64,6 +64,10 @@ import {
   handleSuperAdminRoute,
 } from './routes/socialCorner.js';
 import {
+  handleCreatorAdminRoute,
+  isCreatorAdminPath,
+} from './routes/creatorAdmin.js';
+import {
   drainOpsJobs,
   handleOpsControlPlaneRoute,
   loadAuthoritativeRuntimeConfig,
@@ -443,6 +447,10 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       if (opsRes) return opsRes;
     }
     if (pathname === '/api/admin' || pathname.startsWith('/api/admin/')) {
+      if (isCreatorAdminPath(pathname)) {
+        const creatorAdminRes = await handleCreatorAdminRoute(request, env, pathname, url);
+        if (creatorAdminRes) return creatorAdminRes;
+      }
       const superAdminRes = await handleSuperAdminRoute(request, env, pathname, url);
       if (superAdminRes) return superAdminRes;
       return handleAdminProxy({ request, env, ctx });

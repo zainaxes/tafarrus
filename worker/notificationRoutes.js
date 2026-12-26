@@ -275,7 +275,8 @@ export async function publishCreatorUploadNotificationYsql(client, params) {
       shouldPush = capRes.rows.length > 0;
     }
 
-    const pushedAtIso = shouldPush ? nowDate.toISOString() : null;
+    // Only record pushed_at after an external push provider (FCM/APNs/WebPush) confirms delivery.
+    const pushedAtIso = null;
     const ins = await client.query(
       `INSERT INTO public.user_notifications (
          user_id, created_at, world, event_type, group_key, grouped_count,

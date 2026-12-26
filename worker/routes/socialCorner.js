@@ -138,6 +138,35 @@ async function requireSuperAdmin(request, env) {
     return { ok: false, response: stealthNotFound(request) };
   }
 
+  // Enforce ban, suspension, or deletion status even for allowlisted emails
+  if (env?.AEON_DB && authUser?.id && UUID_RE.test(authUser.id)) {
+    try {
+      const profileCheck = await withAeonClient(env, async (db) => {
+        const res = await db.query(
+          `SELECT is_banned, account_status FROM public.user_profiles WHERE id = $1 LIMIT 1`,
+          [authUser.id]
+        );
+        return res.rows[0] || null;
+      });
+      if (
+        profileCheck &&
+        (profileCheck.is_banned ||
+          String(profileCheck.account_status || 'active').toLowerCase() !== 'active')
+      ) {
+        return {
+          ok: false,
+          response: adminJson(request, { ok: false, error: 'Account is suspended' }, 403),
+        };
+      }
+    } catch {
+      // Fail closed if profile table cannot be verified when Aeon is active
+      return {
+        ok: false,
+        response: adminJson(request, { ok: false, error: 'Account status verification unavailable' }, 503),
+      };
+    }
+  }
+
   return { ok: true, user: authUser, email };
 }
 
@@ -1068,6 +1097,8 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
       const type = String(url.searchParams.get('type') || 'all').toLowerCase();
       const q = String(url.searchParams.get('q') || '').trim().slice(0, 120);
       const limit = Math.max(1, Math.min(80, Number(url.searchParams.get('limit') || 40)));
+      const offset = Math.max(0, Math.min(1000, Number(url.searchParams.get('offset') || 0)));
+      const fetchLimit = offset + limit + 1;
       const like = q ? `%${q}%` : null;
 
       const data = await withAeonClient(env, async (db) => {
@@ -1080,7 +1111,7 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
              FROM public.social_posts p
              JOIN public.social_categories c ON c.id = p.category_id
              ${like ? `WHERE p.title ILIKE $1 OR c.name ILIKE $1` : ''}
-             ORDER BY p.created_at DESC LIMIT ${limit}`,
+             ORDER BY p.created_at DESC LIMIT ${fetchLimit}`,
             like ? [like] : []
           );
           items.push(...r.rows);
@@ -1100,7 +1131,7 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
              FROM public.tracks t
              LEFT JOIN public.reciters r ON r.id = t.reciter_id
              ${conds.length ? `WHERE ${conds.join(' AND ')}` : ''}
-             ORDER BY t.created_at DESC LIMIT ${limit}`,
+             ORDER BY t.created_at DESC LIMIT ${fetchLimit}`,
             prm
           );
           items.push(...r.rows);
@@ -1115,7 +1146,7 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
              FROM public.lamhat_clips lc
              LEFT JOIN public.tracks t ON t.id = lc.track_id
              ${like ? `WHERE COALESCE(lc.caption_preview, '') ILIKE $1 OR COALESCE(t.title, '') ILIKE $1` : ''}
-             ORDER BY lc.created_at DESC LIMIT ${limit}`,
+             ORDER BY lc.created_at DESC LIMIT ${fetchLimit}`,
             like ? [like] : []
           );
           items.push(...r.rows);
@@ -1130,13 +1161,15 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
              FROM public.books b
              LEFT JOIN public.authors a ON a.id = b.author_id
              ${like ? `WHERE b.title ILIKE $1 OR COALESCE(a.name, '') ILIKE $1` : ''}
-             ORDER BY b.created_at DESC LIMIT ${limit}`,
+             ORDER BY b.created_at DESC LIMIT ${fetchLimit}`,
             like ? [like] : []
           );
           items.push(...r.rows);
         }
         items.sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime());
-        return { ok: true, items: items.slice(0, limit) };
+        const page = items.slice(offset, offset + limit);
+        const hasMore = items.length > offset + limit;
+        return { ok: true, items: page, limit, offset, has_more: hasMore };
       });
       return adminJson(request, data);
     }

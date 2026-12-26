@@ -1046,7 +1046,7 @@ export async function handleEmbedItemApi(request, env) {
   if (request.method !== 'POST') return recJson({ error: 'Method not allowed' }, 405);
 
   const authorized = await authorizeEmbedRequest(request, env);
-  if (!authorized) return recJson({ error: 'Unauthorized: server secret or verified creator token required' }, 401);
+  if (!authorized) return recJson({ error: 'Unauthorized: admin session or server secret required' }, 401);
 
   let body;
   try {
@@ -1315,7 +1315,7 @@ export async function handleEmbedBackfillApi(request, env) {
   if (request.method !== 'POST') return recJson({ error: 'Method not allowed' }, 405);
   const authorized = await authorizeEmbedRequest(request, env);
   if (!authorized) {
-    return recJson({ ok: false, error: 'Unauthorized: server secret or verified creator token required' }, 401);
+    return recJson({ ok: false, error: 'Unauthorized: admin session or server secret required' }, 401);
   }
   const url = new URL(request.url);
   const limit = clampInt(url.searchParams.get('limit'), 1, 200, 60);

@@ -27,8 +27,8 @@ All targets share a single TypeScript / React UI bundle built into `dist/`:
 | :--- | :--- | :--- |
 | **Web / PWA** | Cloudflare Pages + Edge Workers | Edge SEO middleware, range-proxied media streaming, service worker cache |
 | **Android** (`com.zainaxes.tafarrus`) | Capacitor 8 | Background audio service, lock-screen media controls, offline filesystem storage, system Chrome Custom Tabs OAuth, self-hosted OTA updates |
-| **iOS & iPadOS** | Capacitor 8 + `AVAudioSession` | Background `audio` mode, Lock Screen / Control Center / CarPlay metadata, Stage Manager & Split View adaptive layouts, `ASWebAuthenticationSession` OAuth |
-| **Windows / macOS / Linux** | Tauri v2 (Rust) | System Tray background playback, Windows SMTC / macOS Now Playing / Linux MPRIS D-Bus controls (`souvlaki`), deep linking (`lawaih://`), native offline filesystem storage, signed auto-updater |
+| **iPhone & iPad** | Safari / Add to Home Screen PWA | Responsive web app with background web audio, safe-area layout support, and online updates (no native Xcode `ios/` build is currently in this repo) |
+| **Windows / macOS / Linux** | Tauri v2 (Rust) | System Tray background playback, Windows SMTC / macOS Now Playing / Linux MPRIS D-Bus controls (`souvlaki`), deep linking (`taffarus://`), native offline filesystem storage, signed auto-updater |
 
 ---
 
@@ -49,7 +49,6 @@ Taffarus/
 ├── shared/                 # Shared edge utilities
 ├── supabase/               # Postgres schemas, RLS policies & Edge Functions
 ├── android/                # Capacitor Android native project
-├── ios/                    # Capacitor iOS & iPadOS Universal Xcode project
 ├── src-tauri/              # Tauri v2 Rust desktop backend & installers
 └── scripts/                # Web/OTA build pipelines & catalog maintenance scripts
 ```
@@ -61,7 +60,6 @@ Taffarus/
 ### Prerequisites
 - **Node.js 22+** (`npm install --legacy-peer-deps`)
 - **Android builds:** JDK 21 & Android SDK
-- **iOS / iPadOS builds:** macOS with Xcode
 - **Desktop builds:** Rust toolchain (`rustup`), plus WebKitGTK 4.1 & Ayatana AppIndicator libs on Linux
 
 ### Common Scripts
@@ -79,8 +77,8 @@ SYNC_CAPACITOR_OTA=1 npm run build
 # TypeScript check
 npm run lint
 
-# Sync web assets into Android and iOS native projects
-npx cap sync
+# Sync web assets into Android native project
+npx cap sync android
 
 # Build Android APK / Play Store AAB
 npm run build:android:apk
@@ -97,9 +95,9 @@ npx tauri build
 
 ## Automated CI/CD
 
-Pushing to `main` triggers [.github/workflows/release-all-platforms.yml](.github/workflows/release-all-platforms.yml):
+Pushing to `main` triggers [.github/workflows/release-multiplatform.yml](.github/workflows/release-multiplatform.yml):
 1. Builds `dist/` and generates the mobile OTA zip & manifest (`dist/ota/manifest.json`), deploying web + OTA assets to Cloudflare Pages.
-2. Compiles native binaries in parallel across **Android** (`.apk`, `.aab`), **iOS & iPadOS** (`.ipa`), **Windows** (`.exe`, `.msi`), **macOS Universal** (`.dmg`), and **Linux** (`.AppImage`, `.deb`).
+2. Compiles native binaries in parallel across **Android** (`.apk`, `.aab`), **Windows** (`.exe`, `.msi`), **macOS Universal** (`.dmg`), and **Linux** (`.AppImage`, `.deb`).
 3. Publishes all release binaries and `SHA256SUMS.txt` to **GitHub Releases**, surfacing them on [taffarus.com/download](https://taffarus.com/download).
 
 ---

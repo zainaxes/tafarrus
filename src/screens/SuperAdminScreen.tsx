@@ -257,6 +257,8 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
   const [userRoleFilter, setUserRoleFilter] = useState('all');
   const [userStatusFilter, setUserStatusFilter] = useState('all');
   const [contentItems, setContentItems] = useState<ContentRow[]>([]);
+  const [contentHasMore, setContentHasMore] = useState(false);
+  const [contentLoadingMore, setContentLoadingMore] = useState(false);
   const [contentTypeFilter, setContentTypeFilter] = useState('all');
   const [contentSearch, setContentSearch] = useState('');
   const [system, setSystem] = useState<SystemConfig>({
@@ -376,16 +378,22 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
     }
   }, [adminFetch, userSourceFilter, userSearch, userRoleFilter, userStatusFilter, notify]);
 
-  const loadContent = useCallback(async () => {
+  const loadContent = useCallback(async (offset = 0, append = false) => {
+    if (append) setContentLoadingMore(true);
     try {
       const params = new URLSearchParams();
       params.set('type', contentTypeFilter);
       if (contentSearch.trim()) params.set('q', contentSearch.trim());
       params.set('limit', '60');
+      if (offset > 0) params.set('offset', String(offset));
       const d = await adminFetch(`/api/admin/content?${params.toString()}`);
-      setContentItems(Array.isArray(d.items) ? d.items : []);
+      const next = Array.isArray(d.items) ? d.items : [];
+      setContentItems((prev) => (append ? [...prev, ...next] : next));
+      setContentHasMore(Boolean(d.has_more));
     } catch (e: unknown) {
       notify(e instanceof Error ? e.message : 'Failed to load content', 'err');
+    } finally {
+      if (append) setContentLoadingMore(false);
     }
   }, [adminFetch, contentTypeFilter, contentSearch, notify]);
 
@@ -1823,6 +1831,27 @@ export const SuperAdminScreen: React.FC<SuperAdminScreenProps> = ({ onNavigate }
                 ))}
               </tbody>
             </table>
+            {contentHasMore ? (
+              <div style={{ display: 'flex', justifyContent: 'center', padding: 14 }}>
+                <button
+                  type="button"
+                  disabled={contentLoadingMore}
+                  onClick={() => loadContent(contentItems.length, true)}
+                  style={{
+                    padding: '8px 18px',
+                    borderRadius: 4,
+                    border: '1px solid #333333',
+                    background: 'transparent',
+                    color: SOCIAL_MONO.text,
+                    fontSize: 12,
+                    fontWeight: 500,
+                    cursor: contentLoadingMore ? 'wait' : 'pointer',
+                  }}
+                >
+                  {contentLoadingMore ? 'Loading…' : 'Load more'}
+                </button>
+              </div>
+            ) : null}
           </section>
         </div>
       ) : null}

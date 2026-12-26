@@ -632,6 +632,26 @@ export async function fetchReleaseDetail(
 // ============================================================================
 // Structured Content Reports (`POST /api/reports`)
 // ============================================================================
+function mapReportReasonToEnum(reason: string): string {
+  const r = reason.trim().toLowerCase();
+  if (
+    r === 'music_or_song' ||
+    r === 'inappropriate_visual' ||
+    r === 'wrong_maslak' ||
+    r === 'fake_title_spam' ||
+    r === 'copyright' ||
+    r === 'other'
+  ) {
+    return r;
+  }
+  if (r.includes('music') || r.includes('instrument') || r.includes('song')) return 'music_or_song';
+  if (r.includes('maslak') || r.includes('aqidah') || r.includes('sunni')) return 'wrong_maslak';
+  if (r.includes('copyright') || r.includes('rights') || r.includes('takedown')) return 'copyright';
+  if (r.includes('visual') || r.includes('image') || r.includes('cover')) return 'inappropriate_visual';
+  if (r.includes('metadata') || r.includes('spam') || r.includes('fake') || r.includes('broken')) return 'fake_title_spam';
+  return 'other';
+}
+
 export async function submitStructuredReport(payload: {
   entityType?: 'track' | 'release' | 'creator' | 'book' | 'playlist';
   entityId?: string | null;
@@ -639,19 +659,16 @@ export async function submitStructuredReport(payload: {
   notes?: string;
 }): Promise<boolean> {
   try {
-    const actorId = getActorId();
+    const authHeaders = await getPlaylistAuthHeaders({ 'Content-Type': 'application/json' });
+    // Authenticated /api/reports accepts track UUIDs only; unauthenticated/general reports use submitContentReport.
+    if (!authHeaders || !payload.entityId) return false;
     const res = await fetch(`${API_BASE}/api/reports`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Lawaih-Actor': actorId,
-      },
+      headers: authHeaders,
       body: JSON.stringify({
-        actor_id: actorId,
-        entity_type: payload.entityType || 'track',
-        entity_id: payload.entityId || null,
-        reason: payload.reason,
-        notes: payload.notes || '',
+        track_id: payload.entityId,
+        reason: mapReportReasonToEnum(payload.reason),
+        details: (payload.notes || '').trim().slice(0, 600) || null,
       }),
     });
     return res.ok;

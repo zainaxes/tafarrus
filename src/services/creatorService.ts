@@ -87,7 +87,7 @@ export interface CreatorProfile {
   is_banned: boolean;
   ban_reason?: string | null;
   banned_at?: string | null;
-  role: 'creator' | 'admin';
+  role: 'creator' | 'admin' | 'super_admin';
   daily_upload_limit: number;
   onboarding_completed: boolean;
   linked_reciter_id: string | null;
@@ -943,50 +943,56 @@ export async function updateUploadedItemMetadata(
 }
 
 // ============================================================================
-// ADMIN QUERIES & MUTATIONS (strictly protected by Supabase RLS & triggers)
+// ADMIN QUERIES & MUTATIONS (routed via Worker /api/admin/creator/* — Aeon-backed)
 // ============================================================================
+async function creatorAdminFetch(path: string, init: RequestInit = {}): Promise<Response | null> {
+  try {
+    const { data } = await creatorSupabase.auth.getSession();
+    const token = data?.session?.access_token;
+    if (!token) return null;
+    const headers = new Headers(init.headers || {});
+    headers.set('Authorization', `Bearer ${token}`);
+    if (init.body && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+    const apiBase = getApiOrigin() || 'https://taffarus.com';
+    return await fetch(`${apiBase}${path}`, { ...init, headers });
+  } catch {
+    return null;
+  }
+}
+
 export async function adminFetchAllCreators(): Promise<CreatorProfile[]> {
-  const { data } = await creatorSupabase
-    .from('creator_profiles')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(500);
-  return (data as CreatorProfile[]) || [];
+  const res = await creatorAdminFetch('/api/admin/creator/creators?limit=500');
+  if (!res || !res.ok) return [];
+  const json = await res.json().catch(() => null);
+  return Array.isArray(json?.data?.creators) ? (json.data.creators as CreatorProfile[]) : [];
 }
 
 export async function adminUpdateCreatorFlags(
   targetUserId: string,
   patch: Partial<Pick<CreatorProfile, 'is_verified' | 'is_banned' | 'ban_reason' | 'daily_upload_limit' | 'role'>>
 ): Promise<{ error?: string }> {
-  const { error } = await creatorSupabase
-    .from('creator_profiles')
-    .update(patch)
-    .eq('id', targetUserId);
-  return error ? { error: error.message } : {};
+  const res = await creatorAdminFetch(`/api/admin/creator/creators/${encodeURIComponent(targetUserId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+  if (!res) return { error: 'Not signed in or API unreachable.' };
+  const json = await res.json().catch(() => null);
+  if (!res.ok) return { error: json?.error || `Request failed (${res.status})` };
+  return {};
 }
 
 export async function adminFetchCommunityUploads(): Promise<{
   tracks: CreatorUploadedTrack[];
   books: CreatorUploadedBook[];
 }> {
-  const [{ data: tracks }, { data: books }] = await Promise.all([
-    creatorSupabase
-      .from('tracks')
-      .select('id, title, native_title, album_or_collection, cover_url, audio_320k_url, audio_64k_url, duration_sec, language, surah_number, poet_name, status, uploaded_by, ia_identifier, ia_filename, created_at')
-      .not('uploaded_by', 'is', null)
-      .order('created_at', { ascending: false })
-      .limit(300),
-    creatorSupabase
-      .from('books')
-      .select('id, title, native_title, language, category, cover_url, pdf_url, page_count, file_size_mb, description, publisher, status, uploaded_by, ia_identifier, ia_filename, created_at')
-      .not('uploaded_by', 'is', null)
-      .order('created_at', { ascending: false })
-      .limit(300),
-  ]);
-
+  const res = await creatorAdminFetch('/api/admin/creator/uploads?limit=300');
+  if (!res || !res.ok) return { tracks: [], books: [] };
+  const json = await res.json().catch(() => null);
   return {
-    tracks: (tracks as CreatorUploadedTrack[]) || [],
-    books: (books as CreatorUploadedBook[]) || [],
+    tracks: Array.isArray(json?.data?.tracks) ? (json.data.tracks as CreatorUploadedTrack[]) : [],
+    books: Array.isArray(json?.data?.books) ? (json.data.books as CreatorUploadedBook[]) : [],
   };
 }
 
@@ -1004,46 +1010,33 @@ export interface PendingTrackLyrics {
 }
 
 export async function adminFetchPendingLyrics(): Promise<PendingTrackLyrics[]> {
-  const { data } = await creatorSupabase
-    .from('track_lyrics')
-    .select('id, track_id, poet_name, primary_lang, sync_type, is_verified, plain_text, lines_json, created_at')
-    .eq('is_verified', false)
-    .order('created_at', { ascending: false })
-    .limit(100);
-  const rows = (data as PendingTrackLyrics[]) || [];
-  if (rows.length === 0) return [];
-  const trackIds = Array.from(new Set(rows.map((r) => r.track_id)));
-  const { data: trackRows } = await creatorSupabase
-    .from('tracks')
-    .select('id, title')
-    .in('id', trackIds);
-  const titleById = new Map<string, string>(
-    ((trackRows as Array<{ id: string; title: string }>) || []).map((t) => [t.id, t.title])
-  );
-  return rows.map((r) => ({
-    ...r,
-    track_title: titleById.get(r.track_id) || r.track_id,
-  }));
+  const res = await creatorAdminFetch('/api/admin/creator/lyrics/pending?limit=100');
+  if (!res || !res.ok) return [];
+  const json = await res.json().catch(() => null);
+  return Array.isArray(json?.data?.lyrics) ? (json.data.lyrics as PendingTrackLyrics[]) : [];
 }
 
 export async function adminApproveLyrics(
   lyricsId: string,
-  adminUserId: string
+  _adminUserId: string
 ): Promise<{ error?: string }> {
-  const { error } = await creatorSupabase
-    .from('track_lyrics')
-    .update({
-      is_verified: true,
-      approved_by: adminUserId,
-      approved_at: new Date().toISOString(),
-    })
-    .eq('id', lyricsId);
-  return error ? { error: error.message } : {};
+  const res = await creatorAdminFetch(`/api/admin/creator/lyrics/${encodeURIComponent(lyricsId)}/approve`, {
+    method: 'POST',
+  });
+  if (!res) return { error: 'Not signed in or API unreachable.' };
+  const json = await res.json().catch(() => null);
+  if (!res.ok) return { error: json?.error || `Request failed (${res.status})` };
+  return {};
 }
 
 export async function adminRejectLyrics(lyricsId: string): Promise<{ error?: string }> {
-  const { error } = await creatorSupabase.from('track_lyrics').delete().eq('id', lyricsId);
-  return error ? { error: error.message } : {};
+  const res = await creatorAdminFetch(`/api/admin/creator/lyrics/${encodeURIComponent(lyricsId)}`, {
+    method: 'DELETE',
+  });
+  if (!res) return { error: 'Not signed in or API unreachable.' };
+  const json = await res.json().catch(() => null);
+  if (!res.ok) return { error: json?.error || `Request failed (${res.status})` };
+  return {};
 }
 
 export interface UserModerationNotification {

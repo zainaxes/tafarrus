@@ -8,7 +8,6 @@ import { databaseFetch } from '../aeonRest.js';
 //   GET  /api/explore/moods/:slug
 //   GET  /api/releases/:slug
 //   GET  /api/mix/start?seed_track_id=<id>&actor_id=<id>&limit=25
-//   POST /api/reports
 // Cron:
 //   recomputeCharts(env) — computes daily/weekly/monthly Global & Country charts
 // ============================================================================
@@ -1074,47 +1073,6 @@ async function handleStartMix(
   );
 }
 
-async function handleCreateContentReport(
-  request: Request,
-  env: ExploreWorkerEnv,
-  cors: Record<string, string>
-): Promise<Response> {
-  if (request.method !== 'POST') {
-    return jsonResp({ error: 'Method not allowed' }, 405, cors);
-  }
-  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 200) : '';
-  if (!reason) {
-    return jsonResp({ error: 'Report reason is required' }, 400, cors);
-  }
-  const entityType = ['track', 'release', 'creator', 'book', 'playlist'].includes(String(body.entity_type || ''))
-    ? String(body.entity_type)
-    : 'track';
-  const entityId = typeof body.entity_id === 'string' ? body.entity_id.trim().slice(0, 128) : null;
-  const actorId = typeof body.actor_id === 'string' ? body.actor_id.trim().slice(0, 96) : 'anonymous';
-  const notes = typeof body.notes === 'string' ? body.notes.trim().slice(0, 1200) : '';
-
-  const res = await sbRest(env, 'content_reports', {
-    method: 'POST',
-    headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({
-      actor_id: actorId,
-      entity_type: entityType,
-      entity_id: entityId,
-      reason,
-      notes,
-      status: 'open',
-    }),
-  });
-
-  if (!res.ok) {
-    // Graceful acknowledgement even if migration hasn't added columns yet
-    return jsonResp({ ok: true, queued: true }, 202, cors);
-  }
-  const rows = (await res.json().catch(() => [])) as any[];
-  return jsonResp({ ok: true, report_id: rows[0]?.id || null }, 201, cors);
-}
-
 // ============================================================================
 // Automated 6-Hour Charts Recompute Cron (`recomputeCharts`)
 // ============================================================================
@@ -1306,9 +1264,6 @@ export async function handleExploreAndMixRoutes(
   }
   if (pathname === '/api/mix/start' && request.method === 'GET') {
     return handleStartMix(env, url, cors);
-  }
-  if (pathname === '/api/reports') {
-    return handleCreateContentReport(request, env, cors);
   }
 
   return null;

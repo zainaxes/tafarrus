@@ -732,7 +732,7 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
       }
 
       if (isAdminRoute) {
-        if (profile.role !== 'admin') {
+        if (profile.role !== 'admin' && profile.role !== 'super_admin') {
           return (
             <CreatorStudioScreen
               section="dashboard"
