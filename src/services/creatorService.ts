@@ -270,6 +270,76 @@ export async function signInWithGoogleOAuth(returnToUrl?: string): Promise<{ err
   return signInWithGooglePlatform(creatorSupabase, redirectTo);
 }
 
+export async function signInWithEmailPassword(
+  email: string,
+  password: string
+): Promise<{ session: Session | null; error?: string }> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return { session: null, error: 'Enter a valid email address.' };
+  }
+  if (!password) {
+    return { session: null, error: 'Enter your password.' };
+  }
+  const { data, error } = await creatorSupabase.auth.signInWithPassword({
+    email: cleanEmail,
+    password,
+  });
+  if (error) {
+    return { session: null, error: error.message };
+  }
+  return { session: data.session };
+}
+
+export async function requestPasswordResetOtp(email: string): Promise<{ error?: string }> {
+  const clean = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+    return { error: 'Enter a valid email address.' };
+  }
+  const redirectTo =
+    typeof window !== 'undefined' && /^https?:\/\//i.test(window.location.origin)
+      ? `${window.location.origin}/login`
+      : 'https://taffarus.com/login';
+  const { error } = await creatorSupabase.auth.resetPasswordForEmail(clean, {
+    redirectTo,
+  });
+  return error ? { error: error.message } : {};
+}
+
+export async function verifyPasswordResetOtp(
+  email: string,
+  code: string
+): Promise<{ session: Session | null; error?: string }> {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanCode = code.replace(/\D/g, '').slice(0, 6);
+  if (cleanCode.length !== 6) {
+    return { session: null, error: 'Enter the 6-digit verification code.' };
+  }
+  const { data, error } = await creatorSupabase.auth.verifyOtp({
+    email: cleanEmail,
+    token: cleanCode,
+    type: 'recovery',
+  });
+  if (error) {
+    return { session: null, error: error.message };
+  }
+  return { session: data.session };
+}
+
+export async function updateAccountPassword(
+  password: string
+): Promise<{ session: Session | null; error?: string }> {
+  if (password.length < 8) {
+    return { session: null, error: 'Use at least 8 characters.' };
+  }
+  const { data, error } = await creatorSupabase.auth.updateUser({ password });
+  if (error) {
+    return { session: null, error: error.message };
+  }
+  const sessionRes = await creatorSupabase.auth.getSession();
+  return { session: sessionRes.data.session || (data?.user ? null : null) };
+}
+
 export async function requestEmailOtp(email: string): Promise<{ error?: string }> {
   const clean = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {

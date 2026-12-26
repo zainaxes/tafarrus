@@ -728,6 +728,8 @@ const WORKER_KNOWN_NON_SSR_EXACT = new Set([
   '/tools/tasbih',
   '/tools/hijri',
   '/auth/mobile-return',
+  '/login',
+  '/signup',
   '/creators',
 ]);
 
@@ -767,6 +769,8 @@ const WORKER_NOINDEX_EXACT = new Set([
   '/profile',
   '/collection',
   '/auth/mobile-return',
+  '/login',
+  '/signup',
   '/creators',
 ]);
 

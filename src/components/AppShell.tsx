@@ -188,8 +188,8 @@ const EmbedTrackPage = lazyWithRetry(() =>
 const UserCollectionScreen = lazyWithRetry(() =>
   import('../screens/UserCollectionScreen').then((m) => ({ default: m.UserCollectionScreen }))
 );
-const AuthModal = lazyWithRetry(() =>
-  import('./AuthModal').then((m) => ({ default: m.AuthModal }))
+const UnifiedAuthPage = lazyWithRetry(() =>
+  import('./auth/UnifiedAuthPage').then((m) => ({ default: m.UnifiedAuthPage }))
 );
 const ProfilePage = lazyWithRetry(() =>
   import('../pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
@@ -850,10 +850,13 @@ const AppShellInner: React.FC = () => {
     }
   }, [isWideDesktop, playback.currentTrack, rightPanelTouched]);
 
-  // Auto-open Now Playing Panel once on wide desktop, and open AuthModal on /login if requested
+  // Auto-open Now Playing Panel once on wide desktop, and open UnifiedAuthPage on /login or /signup
   useEffect(() => {
-    if (Platform.OS === 'web' && router.path === '/login') {
+    if (Platform.OS !== 'web') return;
+    if (router.path === '/login') {
       setAuthModalMode('signin');
+    } else if (router.path === '/signup') {
+      setAuthModalMode('signup');
     }
   }, [router.path]);
 
@@ -3327,18 +3330,26 @@ const AppShellInner: React.FC = () => {
 
         {authModalMode ? (
           <React.Suspense fallback={null}>
-            <AuthModal
+            <UnifiedAuthPage
               visible={Boolean(authModalMode)}
               initialMode={authModalMode || 'signin'}
+              googleRedirectTo={
+                typeof window !== 'undefined'
+                  ? router.path === '/login' || router.path === '/signup'
+                    ? `${window.location.origin}/`
+                    : `${window.location.origin}${window.location.pathname}${window.location.search}`
+                  : undefined
+              }
               onClose={() => {
                 setAuthModalMode(null);
-                if (router.path === '/login') {
+                if (router.path === '/login' || router.path === '/signup') {
                   router.replace('/');
                 }
               }}
               onAuthenticated={() => {
+                setAuthModalMode(null);
                 showToast('Signed in to Taffarus');
-                if (router.path === '/login') {
+                if (router.path === '/login' || router.path === '/signup') {
                   router.replace('/');
                 }
               }}

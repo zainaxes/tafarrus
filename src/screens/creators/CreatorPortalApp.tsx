@@ -23,8 +23,8 @@ import { handleAuthSessionTransition } from '../../utils/sessionPurge';
 const CreatorGuidelinesScreen = lazyWithRetry(() =>
   import('../CreatorGuidelinesScreen').then((m) => ({ default: m.CreatorGuidelinesScreen }))
 );
-const CreatorLoginScreen = lazyWithRetry(() =>
-  import('./CreatorLoginScreen').then((m) => ({ default: m.CreatorLoginScreen }))
+const UnifiedAuthPage = lazyWithRetry(() =>
+  import('../../components/auth/UnifiedAuthPage').then((m) => ({ default: m.UnifiedAuthPage }))
 );
 const CreatorOnboardingScreen = lazyWithRetry(() =>
   import('./CreatorOnboardingScreen').then((m) => ({ default: m.CreatorOnboardingScreen }))
@@ -480,9 +480,12 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
         );
       }
       return (
-        <CreatorLoginScreen
-          onNavigateCreator={navigateCreator}
-          onAuthenticated={handleAuthenticated}
+        <UnifiedAuthPage
+          initialMode="login"
+          onClose={() => navigateCreator('/')}
+          onAuthenticated={(s) => {
+            if (s) handleAuthenticated(s);
+          }}
         />
       );
     }
@@ -510,9 +513,12 @@ export const CreatorPortalApp: React.FC<CreatorPortalAppProps> = ({
 
       if (!session || !profile) {
         return (
-          <CreatorLoginScreen
-            onNavigateCreator={navigateCreator}
-            onAuthenticated={handleAuthenticated}
+          <UnifiedAuthPage
+            initialMode="login"
+            onClose={() => navigateCreator('/')}
+            onAuthenticated={(s) => {
+              if (s) handleAuthenticated(s);
+            }}
           />
         );
       }

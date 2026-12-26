@@ -115,7 +115,12 @@ export function parseAppPath(rawPath: string): ParsedRoute {
   if (normalized === '/') {
     return { name: 'home' };
   }
-  if (normalized === '/listen' || normalized === '/player' || normalized === '/login') {
+  if (
+    normalized === '/listen' ||
+    normalized === '/player' ||
+    normalized === '/login' ||
+    normalized === '/signup'
+  ) {
     return { name: 'home' };
   }
   if (normalized === '/explore') {

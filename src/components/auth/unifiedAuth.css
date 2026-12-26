@@ -1,0 +1,998 @@
+/* Taffarus Unified Auth — strictly scoped under .taff-auth-root */
+
+.taff-auth-root {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: #e8e8e8;
+  color: #191a1e;
+  font-family: 'Century Gothic', 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  color-scheme: light;
+  overflow-y: auto;
+  --taff-ink: #191a1e;
+  --taff-muted: #61646c;
+  --taff-error: #bd432c;
+}
+
+.taff-auth-root,
+.taff-auth-root *,
+.taff-auth-root *::before,
+.taff-auth-root *::after {
+  box-sizing: border-box;
+}
+
+.taff-auth-root button,
+.taff-auth-root input {
+  font: inherit;
+}
+
+.taff-auth-root button {
+  cursor: pointer;
+  color: inherit;
+}
+
+.taff-auth-root button:focus-visible,
+.taff-auth-root input[type='checkbox']:focus-visible {
+  outline: 2px solid #6445c9;
+  outline-offset: 3px;
+}
+
+.taff-auth-root button:disabled {
+  cursor: default;
+}
+
+.taff-auth-root [hidden] {
+  display: none !important;
+}
+
+.taff-auth-shell {
+  width: 100%;
+  min-height: 100svh;
+  position: relative;
+  background: #e8e8e8;
+  display: grid;
+  grid-template-columns: 58% 42%;
+  overflow: hidden;
+}
+
+.taff-auth-scene {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: #e8e8e8;
+}
+
+.taff-auth-scene > svg {
+  display: block;
+  width: min(100%, 780px);
+  height: auto;
+  max-height: 100svh;
+  overflow: hidden;
+}
+
+.taff-auth-panel {
+  position: relative;
+  background: #fff;
+  margin: 0;
+  border-radius: 0;
+  min-width: 0;
+  min-height: 100svh;
+  padding: clamp(32px, 5vh, 70px) clamp(24px, 4.6vw, 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.taff-auth-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 99px;
+  background: #f3f3f5;
+  color: #303139;
+  display: grid;
+  place-items: center;
+  transition: background 0.18s, transform 0.16s;
+  z-index: 2;
+}
+
+.taff-auth-close:hover {
+  background: #e7e7eb;
+}
+
+.taff-auth-close:active {
+  transform: scale(0.95);
+}
+
+.taff-auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 32px;
+  flex-shrink: 0;
+}
+
+.taff-auth-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  box-shadow: 0 2px 10px rgba(25, 26, 30, 0.14);
+}
+
+.taff-auth-welcome {
+  text-align: center;
+  padding: 0;
+  margin: 0 0 24px;
+  width: 100%;
+  max-width: 390px;
+}
+
+.taff-auth-welcome h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.055em;
+  color: var(--taff-ink);
+}
+
+.taff-auth-welcome p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--taff-muted);
+}
+
+.taff-auth-form {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.taff-auth-field {
+  height: 68px;
+  position: relative;
+  border-bottom: 1px solid #95969b;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  color: #41454f;
+}
+
+.taff-auth-field label {
+  position: absolute;
+  left: 0;
+  top: 27px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  transform-origin: left top;
+  pointer-events: none;
+  transition: transform 0.19s, top 0.19s, color 0.19s;
+}
+
+.taff-auth-field input {
+  position: absolute;
+  inset: auto 0 5px;
+  width: 100%;
+  height: 36px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--taff-ink);
+  font-size: 17px;
+  padding: 0;
+  line-height: 1.5;
+  min-width: 0;
+}
+
+.taff-auth-field input::placeholder {
+  color: transparent;
+}
+
+.taff-auth-field:focus-within label,
+.taff-auth-field:has(input:not(:placeholder-shown)) label,
+.taff-auth-field.has-value label {
+  top: 6px;
+  transform: scale(0.78);
+}
+
+.taff-auth-field:focus-within {
+  border-color: #27272b;
+  box-shadow: 0 1px 0 #27272b;
+}
+
+.taff-auth-field.invalid {
+  border-color: #d85c44;
+  box-shadow: 0 1px 0 #d85c44;
+}
+
+.taff-auth-field.invalid label {
+  color: var(--taff-error);
+}
+
+.taff-auth-password input {
+  padding-right: 48px;
+}
+
+.taff-auth-eye {
+  position: absolute;
+  right: -8px;
+  bottom: 1px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  color: #41454f;
+}
+
+.taff-auth-eye svg {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+
+.taff-auth-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 15px 0 34px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: #555861;
+}
+
+.taff-auth-remember {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.taff-auth-remember input {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  min-height: 15px;
+  border: 1px solid #9b9da3;
+  border-radius: 3px;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  background: #fff;
+}
+
+.taff-auth-remember input:checked {
+  background: #191a1e;
+  border-color: #191a1e;
+}
+
+.taff-auth-remember input:checked::after {
+  content: '';
+  width: 6px;
+  height: 3px;
+  border: solid #fff;
+  border-width: 0 0 1.8px 1.8px;
+  transform: rotate(-45deg) translateY(-0.5px);
+}
+
+.taff-auth-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.taff-auth-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.taff-auth-forgot {
+  color: #676a71;
+}
+
+.taff-auth-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 48px;
+  border: 0;
+  border-radius: 99px;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.18s, transform 0.16s, opacity 0.18s;
+}
+
+.taff-auth-action:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.taff-auth-action:disabled {
+  opacity: 0.72;
+}
+
+.taff-auth-primary {
+  color: #fff;
+  background: #191a1e;
+}
+
+.taff-auth-primary:hover:not(:disabled) {
+  background: #303136;
+}
+
+.taff-auth-google {
+  background: #f1f1f1;
+  color: #191a1e;
+  margin-top: 14px;
+}
+
+.taff-auth-google:hover:not(:disabled) {
+  background: #e6e6e6;
+}
+
+.taff-auth-google svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.taff-auth-status {
+  margin: 13px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #565961;
+  text-align: center;
+}
+
+.taff-auth-status:empty {
+  display: none;
+}
+
+.taff-auth-status.error {
+  color: var(--taff-error);
+}
+
+.taff-auth-foot {
+  text-align: center;
+  font-size: 13px;
+  color: #565961;
+  margin: 36px 0 0;
+  line-height: 1.5;
+}
+
+.taff-auth-foot .taff-auth-link {
+  color: #303139;
+  font-weight: 600;
+}
+
+.taff-auth-legal {
+  margin: 16px 0 0;
+  max-width: 340px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #71747c;
+  text-align: center;
+}
+
+.taff-auth-legal a {
+  color: #454850;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.taff-auth-form[data-mode='signup'] .taff-auth-primary,
+.taff-auth-form[data-mode='reset'] .taff-auth-primary,
+.taff-auth-form[data-mode='setup'] .taff-auth-primary {
+  margin-top: 28px;
+}
+
+/* Mascot entry animation */
+.taff-auth-enter {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: taffAuthArrive 0.86s cubic-bezier(0.18, 0.74, 0.24, 1.17) both;
+  animation-delay: var(--taff-delay);
+}
+
+#taffPurpleEntry {
+  --taff-delay: 0.08s;
+  --taff-ex: -290px;
+  --taff-ey: -90px;
+  --taff-er: -53deg;
+  --taff-hop: 0s;
+}
+
+#taffPinkEntry {
+  --taff-delay: 0.32s;
+  --taff-ex: 70px;
+  --taff-ey: -410px;
+  --taff-er: 23deg;
+  --taff-hop: 0.06s;
+}
+
+#taffYellowEntry {
+  --taff-delay: 0.54s;
+  --taff-ex: 120px;
+  --taff-ey: -90px;
+  --taff-er: 28deg;
+  --taff-hop: 0.12s;
+}
+
+#taffOrangeEntry {
+  --taff-delay: 0.73s;
+  --taff-ex: -200px;
+  --taff-ey: -250px;
+  --taff-er: -45deg;
+  --taff-hop: 0.18s;
+}
+
+@keyframes taffAuthArrive {
+  0% {
+    opacity: 0;
+    transform: translate(var(--taff-ex), var(--taff-ey)) rotate(var(--taff-er)) scale(0.83);
+  }
+  12% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(1.025, 0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.taff-auth-panel.swap .taff-auth-welcome,
+.taff-auth-panel.swap .taff-auth-form,
+.taff-auth-panel.swap .taff-auth-foot {
+  animation: taffAuthPanelIn 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes taffAuthPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Shared-element mail fold transition */
+.taff-auth-panel.mail-leaving .taff-auth-welcome,
+.taff-auth-panel.mail-leaving .taff-auth-form,
+.taff-auth-panel.mail-leaving .taff-auth-foot,
+.taff-auth-panel.mail-leaving .taff-auth-legal {
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity 150ms ease, transform 150ms ease;
+  pointer-events: none;
+  animation: none;
+}
+
+.taff-auth-otp-view {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.taff-auth-otp-view.mail-arriving {
+  pointer-events: none;
+}
+
+.taff-auth-otp-view.mail-arriving > * {
+  visibility: hidden;
+}
+
+.taff-auth-otp-view.mail-reveal .taff-auth-otp-back,
+.taff-auth-otp-view.mail-reveal h1,
+.taff-auth-otp-view.mail-reveal .taff-auth-otp-detail,
+.taff-auth-otp-view.mail-reveal .taff-auth-otp-meta {
+  animation: taffMailContentIn 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.taff-auth-otp-view.mail-reveal h1 {
+  animation-delay: 25ms;
+}
+
+.taff-auth-otp-view.mail-reveal .taff-auth-otp-detail {
+  animation-delay: 50ms;
+}
+
+.taff-auth-otp-view.mail-reveal .taff-auth-otp-meta {
+  animation-delay: 120ms;
+}
+
+.taff-auth-otp-view.mail-reveal .taff-auth-otp-inputs input {
+  animation: taffMailDigitIn 290ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  animation-delay: calc(65ms + var(--taff-digit-order) * 24ms);
+}
+
+@keyframes taffMailContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes taffMailDigitIn {
+  from {
+    opacity: 0;
+    transform: translateY(-11px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.taff-mail-fold-overlay {
+  position: fixed;
+  z-index: 960;
+  pointer-events: none;
+  overflow: visible;
+  display: block;
+  will-change: left, top, width, height;
+  contain: style;
+}
+
+.taff-auth-otp-back {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #45454b;
+  margin-bottom: 24px;
+}
+
+.taff-auth-mail-art {
+  width: 94px;
+  height: 74px;
+  overflow: visible;
+  margin: 0 auto 22px;
+  transform-origin: center;
+}
+
+.taff-auth-otp-view h1 {
+  font-weight: 650;
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -0.055em;
+  line-height: 1.15;
+  margin: 0 0 8px;
+  color: var(--taff-ink);
+}
+
+.taff-auth-otp-view p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--taff-muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.taff-auth-otp-detail {
+  min-height: 40px;
+}
+
+.taff-auth-otp-area {
+  position: relative;
+  width: 100%;
+  height: 172px;
+  margin-top: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.taff-auth-otp-inputs {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  transition: opacity 0.2s, transform 0.35s;
+}
+
+.taff-auth-otp-inputs input {
+  width: 100%;
+  min-width: 0;
+  height: 58px;
+  text-align: center;
+  border: 1px solid #c9c9ce;
+  border-radius: 12px;
+  background: #fff;
+  outline: none;
+  font-size: 23px;
+  font-weight: 600;
+  color: #191a1e;
+  font-variant-numeric: tabular-nums;
+  transition: border 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.taff-auth-otp-inputs input:focus {
+  border-color: #7844db;
+  box-shadow: 0 0 0 2px #7844db30;
+}
+
+.taff-auth-otp-inputs input.filled {
+  border-color: #8e8e96;
+}
+
+.taff-auth-otp-view[data-phase='error'] .taff-auth-otp-inputs input {
+  border-color: #d85c44;
+}
+
+.taff-auth-otp-view[data-phase='checking'] .taff-auth-otp-inputs,
+.taff-auth-otp-view[data-phase='verified'] .taff-auth-otp-inputs {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.9);
+}
+
+.taff-auth-otp-shapes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.taff-auth-otp-petal {
+  position: absolute;
+  left: var(--taff-row-left);
+  top: 29px;
+  width: calc((100% - 35px) / 6);
+  height: 58px;
+  border-radius: 14px;
+  background: var(--taff-petal);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: left 0.5s cubic-bezier(0.22, 0.8, 0.22, 1), opacity 0.18s,
+    transform 0.5s cubic-bezier(0.22, 0.8, 0.22, 1), border-radius 0.4s, width 0.4s, height 0.4s;
+  box-shadow: inset 0 0 8px #ffffff45;
+}
+
+.taff-auth-otp-view[data-phase='checking'] .taff-auth-otp-petal,
+.taff-auth-otp-view[data-phase='verified'] .taff-auth-otp-petal {
+  opacity: 1;
+}
+
+.taff-auth-otp-shapes.arc .taff-auth-otp-petal,
+.taff-auth-otp-shapes.spin .taff-auth-otp-petal,
+.taff-auth-otp-view[data-phase='verified'] .taff-auth-otp-petal {
+  left: 50%;
+  width: 38px;
+  height: 50px;
+}
+
+.taff-auth-otp-view[data-phase='checking'] .taff-auth-otp-shapes.arc .taff-auth-otp-petal {
+  transform: translate(calc(-50% + var(--taff-arc-x)), calc(-50% + var(--taff-arc-y)))
+    rotate(var(--taff-arc-r));
+}
+
+.taff-auth-otp-view[data-phase='checking'] .taff-auth-otp-shapes.spin .taff-auth-otp-petal {
+  transform: translate(calc(-50% + var(--taff-circle-x)), calc(-50% + var(--taff-circle-y)))
+    rotate(var(--taff-circle-r));
+  width: 27px;
+  height: 38px;
+  border-radius: 16px;
+}
+
+.taff-auth-otp-shapes.spin {
+  transform-origin: 50% 90px;
+  animation: taffAuthSpin 1s linear infinite;
+}
+
+@keyframes taffAuthSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.taff-auth-otp-view[data-phase='verified'] .taff-auth-otp-petal {
+  transform: translate(-50%, 40px) scale(0.4);
+  opacity: 0;
+}
+
+.taff-auth-otp-check {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  width: 80px;
+  height: 80px;
+  transform: translate(-50%, 0) scale(0.4);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.3s;
+}
+
+.taff-auth-otp-view[data-phase='verified'] .taff-auth-otp-check {
+  transform: translate(-50%, 0) scale(1);
+  opacity: 1;
+}
+
+.taff-auth-otp-check svg,
+.taff-auth-success-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.taff-auth-otp-check path.tick {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  transition: stroke-dashoffset 0.45s 0.24s;
+}
+
+.taff-auth-otp-view[data-phase='verified'] .taff-auth-otp-check path.tick {
+  stroke-dashoffset: 0;
+}
+
+.taff-auth-otp-meta {
+  position: absolute;
+  top: 84px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  align-items: center;
+  font-size: 12px;
+  color: #666;
+}
+
+.taff-auth-otp-meta button {
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 5px;
+  color: #6041aa;
+}
+
+.taff-auth-otp-meta button:disabled {
+  color: #767676;
+}
+
+.taff-auth-otp-view[data-phase='checking'] .taff-auth-otp-meta,
+.taff-auth-otp-view[data-phase='verified'] .taff-auth-otp-meta {
+  visibility: hidden;
+}
+
+.taff-auth-otp-next {
+  margin-top: 12px;
+  animation: taffAuthPanelIn 0.4s both;
+}
+
+/* Closing / Success transition */
+.taff-auth-shell.happy .taff-auth-enter {
+  animation: taffHappyHop 0.7s cubic-bezier(0.25, 0.8, 0.3, 1) both;
+  animation-delay: var(--taff-hop, 0s);
+}
+
+.taff-auth-shell.closing .taff-auth-panel {
+  animation: taffPanelExit 0.7s 0.45s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.taff-auth-shell.closing .taff-auth-scene {
+  animation: taffSceneExit 0.7s 0.45s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+@keyframes taffHappyHop {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-22px) scale(0.97, 1.05);
+  }
+  65% {
+    transform: translateY(0) scale(1.04, 0.94);
+  }
+}
+
+@keyframes taffPanelExit {
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes taffSceneExit {
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+.taff-auth-success {
+  position: fixed;
+  inset: 0;
+  z-index: 955;
+  display: grid;
+  place-items: center;
+  background: #e8e8e8;
+  color: #191a1e;
+  text-align: center;
+  padding: 24px;
+  animation: taffCloseIn 0.7s cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+
+.taff-auth-success-content {
+  width: min(100%, 400px);
+  animation: taffAuthPanelIn 0.45s 0.35s both;
+}
+
+.taff-auth-success-icon {
+  width: 88px;
+  height: 88px;
+  margin: auto;
+}
+
+.taff-auth-success-content h1 {
+  font-size: clamp(32px, 5vw, 54px);
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+  margin: 20px 0 12px;
+}
+
+.taff-auth-success-content p {
+  font-size: 15px;
+  color: #555861;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+@keyframes taffCloseIn {
+  from {
+    clip-path: circle(0 at 50% 50%);
+  }
+  to {
+    clip-path: circle(150% at 50% 50%);
+  }
+}
+
+@media (max-width: 900px) {
+  .taff-auth-shell {
+    grid-template-columns: 52% 48%;
+  }
+  .taff-auth-panel {
+    padding-inline: 30px;
+  }
+}
+
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .taff-auth-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    min-height: 100svh;
+  }
+  .taff-auth-scene {
+    min-height: 0;
+    height: clamp(205px, 52vw, 310px);
+    flex: none;
+    overflow: hidden;
+  }
+  .taff-auth-scene > svg {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    position: static;
+    transform: none;
+  }
+  .taff-auth-panel {
+    padding: 28px 24px 30px;
+    min-height: 0;
+    flex: 1;
+    justify-content: center;
+  }
+  .taff-auth-brand {
+    margin-bottom: 20px;
+  }
+  .taff-auth-logo {
+    width: 46px;
+    height: 46px;
+  }
+  .taff-auth-welcome {
+    margin-bottom: 14px;
+  }
+  .taff-auth-welcome h1 {
+    font-size: 32px;
+  }
+  .taff-auth-field {
+    height: 60px;
+  }
+  .taff-auth-field label {
+    top: 24px;
+    font-size: 15px;
+  }
+  .taff-auth-field input {
+    font-size: 16px;
+    height: 32px;
+  }
+  .taff-auth-options {
+    margin-bottom: 24px;
+  }
+  .taff-auth-foot {
+    margin-top: 28px;
+  }
+  .taff-auth-otp-back {
+    margin-bottom: 14px;
+  }
+  .taff-auth-otp-area {
+    height: 156px;
+  }
+  .taff-auth-otp-inputs input {
+    height: 52px;
+    font-size: 21px;
+  }
+  .taff-auth-otp-petal {
+    height: 52px;
+  }
+  .taff-auth-otp-view h1 {
+    font-size: 30px;
+  }
+  .taff-auth-shell.closing .taff-auth-panel,
+  .taff-auth-shell.closing .taff-auth-scene {
+    animation-name: taffMobileExit;
+  }
+  @keyframes taffMobileExit {
+    to {
+      transform: translateY(-25px);
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taff-auth-root *,
+  .taff-auth-root *::before,
+  .taff-auth-root *::after,
+  .taff-mail-fold-overlay {
+    animation: none !important;
+    transition: none !important;
+  }
+  .taff-mail-fold-overlay {
+    display: none !important;
+  }
+}
