@@ -27,7 +27,7 @@
   font: inherit;
 }
 
-.taff-auth-root button {
+.taff-auth-root :where(button) {
   cursor: pointer;
   color: inherit;
 }
@@ -336,23 +336,25 @@
   opacity: 0.72;
 }
 
-.taff-auth-primary {
-  color: #fff;
+.taff-auth-root .taff-auth-primary {
+  color: #ffffff;
   background: #191a1e;
 }
 
-.taff-auth-primary:hover:not(:disabled) {
+.taff-auth-root .taff-auth-primary:hover:not(:disabled) {
   background: #303136;
+  color: #ffffff;
 }
 
-.taff-auth-google {
+.taff-auth-root .taff-auth-google {
   background: #f1f1f1;
   color: #191a1e;
   margin-top: 14px;
 }
 
-.taff-auth-google:hover:not(:disabled) {
+.taff-auth-root .taff-auth-google:hover:not(:disabled) {
   background: #e6e6e6;
+  color: #191a1e;
 }
 
 .taff-auth-google svg {
@@ -809,11 +811,11 @@
 }
 
 .taff-auth-shell.closing .taff-auth-panel {
-  animation: taffPanelExit 0.7s 0.45s cubic-bezier(0.7, 0, 0.2, 1) both;
+  animation: taffPanelExit 0.85s 0.55s cubic-bezier(0.7, 0, 0.2, 1) both;
 }
 
 .taff-auth-shell.closing .taff-auth-scene {
-  animation: taffSceneExit 0.7s 0.45s cubic-bezier(0.7, 0, 0.2, 1) both;
+  animation: taffSceneExit 0.85s 0.55s cubic-bezier(0.7, 0, 0.2, 1) both;
 }
 
 @keyframes taffHappyHop {
@@ -853,12 +855,17 @@
   color: #191a1e;
   text-align: center;
   padding: 24px;
-  animation: taffCloseIn 0.7s cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  animation: taffCloseIn 0.78s cubic-bezier(0.22, 0.8, 0.2, 1) both;
 }
 
 .taff-auth-success-content {
   width: min(100%, 400px);
-  animation: taffAuthPanelIn 0.45s 0.35s both;
+  animation: taffAuthPanelIn 0.45s 0.45s both;
+}
+
+.taff-auth-success-content button {
+  max-width: 230px;
+  margin: 30px auto 0;
 }
 
 .taff-auth-success-icon {

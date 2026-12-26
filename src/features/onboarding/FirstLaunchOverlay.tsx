@@ -52,6 +52,17 @@ function detectBrowserLanguage(): TadabburLanguageCode {
   return 'en';
 }
 
+function resolveCountryName(code: string): string {
+  const upper = (code || '').trim().toUpperCase();
+  if (!upper) return '';
+  try {
+    const dn = new Intl.DisplayNames(['en'], { type: 'region' });
+    return dn.of(upper) || upper;
+  } catch {
+    return upper;
+  }
+}
+
 interface FirstLaunchOverlayProps {
   onDone: () => void;
 }
@@ -61,7 +72,8 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
   const { skipOnboarding } = useLawaih();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedLang, setSelectedLang] = useState<TadabburLanguageCode>(() => detectBrowserLanguage());
-  const [location, setLocation] = useState<NotificationCityPreset>(NOTIFICATION_CITY_PRESETS[0]); // Layyah, PK default
+  const [location, setLocation] = useState<NotificationCityPreset | null>(null);
+  const [locLoading, setLocLoading] = useState(true);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
   const [cityQuery, setCityQuery] = useState('');
   const [postFajrReminder, setPostFajrReminder] = useState(false);
@@ -73,33 +85,57 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
   // Silent Cloudflare request.cf city detection — ZERO GPS prompt
   useEffect(() => {
     let active = true;
-    fetch('/api/location/bootstrap')
+    fetch('/api/location/bootstrap', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((res: any) => {
-        if (!active || !res?.data?.location) return;
-        const loc = res.data.location;
-        if (loc.city && Number.isFinite(loc.latitude) && Number.isFinite(loc.longitude)) {
+        if (!active) return;
+        const loc = res?.data?.location || res?.data;
+        const cc = String(loc?.country_code || '').toUpperCase();
+        const lat = Number(loc?.latitude);
+        const lon = Number(loc?.longitude);
+        if (loc?.city && Number.isFinite(lat) && Number.isFinite(lon)) {
           setLocation({
-            city: loc.city,
-            country_code: loc.country_code || 'PK',
-            country_name: loc.country_code === 'PK' ? 'Pakistan' : loc.country_code || 'Pakistan',
-            latitude: Number(loc.latitude),
-            longitude: Number(loc.longitude),
-            timezone: loc.timezone || 'Asia/Karachi',
+            city: String(loc.city),
+            country_code: cc || 'PK',
+            country_name: resolveCountryName(cc) || 'Pakistan',
+            latitude: lat,
+            longitude: lon,
+            timezone:
+              String(loc.timezone || '') ||
+              (typeof Intl !== 'undefined'
+                ? Intl.DateTimeFormat().resolvedOptions().timeZone
+                : 'UTC'),
           });
+        } else if (cc) {
+          // Country detected without city — pick first matching preset if available
+          const match = NOTIFICATION_CITY_PRESETS.find(
+            (p) => p.country_code.toUpperCase() === cc
+          );
+          if (match) {
+            setLocation(match);
+          } else {
+            setCityPickerOpen(true);
+          }
+        } else {
+          setCityPickerOpen(true);
         }
       })
       .catch(() => {
-        // Offline / local preview keeps Layyah, Pakistan default quietly
+        if (active) setCityPickerOpen(true);
+      })
+      .finally(() => {
+        if (active) setLocLoading(false);
       });
     return () => {
       active = false;
     };
   }, []);
 
+  const effectiveLocation = location || NOTIFICATION_CITY_PRESETS[0];
+
   const regional = useMemo(
-    () => resolveRegionalPrayerDefaults(location.country_code),
-    [location.country_code]
+    () => resolveRegionalPrayerDefaults(effectiveLocation.country_code),
+    [effectiveLocation.country_code]
   );
 
   const filteredCities = useMemo(() => {
@@ -135,11 +171,11 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
       setGlobalComfortView(comfortView);
 
       const prefs = createDefaultNotificationPrefs(
-        location.country_code,
-        location.city,
-        location.latitude,
-        location.longitude,
-        location.timezone
+        effectiveLocation.country_code,
+        effectiveLocation.city,
+        effectiveLocation.latitude,
+        effectiveLocation.longitude,
+        effectiveLocation.timezone
       );
       prefs.tadabbur_enabled = postFajrReminder;
       prefs.tadabbur_prayers_enabled = {
@@ -297,11 +333,19 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
               <p className="tlaunch-sub">Used offline for prayer times and Ruet-e-Hilal dates.</p>
             </div>
             <div className="tlaunch-info-box" data-testid="first-launch-city-summary">
-              <div style={{ fontSize: 17, fontWeight: 600, color: '#E5E5E7' }}>
-                {location.city}, {location.country_name}
+              <div className="tlaunch-city-heading">
+                {location
+                  ? `${location.city}, ${location.country_name}`
+                  : locLoading
+                    ? 'Detecting your city…'
+                    : 'Choose your city'}
               </div>
-              <div style={{ fontSize: 13, color: '#8E9696' }}>
-                {regional.calc_method} Method · {regional.madhab} · Hijri: Ruet-e-Hilal ({regional.default_hijri_offset >= 0 ? `+${regional.default_hijri_offset}` : regional.default_hijri_offset})
+              <div className="tlaunch-city-meta">
+                {location
+                  ? `${regional.calc_method} Method · ${regional.madhab} · Hijri: Ruet-e-Hilal (${regional.default_hijri_offset >= 0 ? `+${regional.default_hijri_offset}` : regional.default_hijri_offset})`
+                  : locLoading
+                    ? 'Using nearest Sunni / Hanafi calculation method'
+                    : 'Select your nearest city below for accurate prayer times'}
               </div>
             </div>
 
@@ -312,17 +356,7 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
                   placeholder="Search city..."
                   value={cityQuery}
                   onChange={(e) => setCityQuery(e.target.value)}
-                  style={{
-                    width: '100%',
-                    height: 42,
-                    borderRadius: 4,
-                    border: 'none',
-                    backgroundColor: '#141416',
-                    color: '#E5E5E7',
-                    padding: '0 12px',
-                    fontSize: 14,
-                    boxSizing: 'border-box',
-                  }}
+                  className="tlaunch-city-search"
                 />
                 <div className="tlaunch-city-list">
                   {filteredCities.map((c) => (
@@ -336,7 +370,7 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
                       }}
                     >
                       <span>{c.city}</span>
-                      <span style={{ color: '#8E9696' }}>{c.country_name}</span>
+                      <span className="tlaunch-city-item-country">{c.country_name}</span>
                     </button>
                   ))}
                 </div>
@@ -355,7 +389,14 @@ export const FirstLaunchOverlay: React.FC<FirstLaunchOverlayProps> = ({ onDone }
                 type="button"
                 className="tlaunch-btn-primary"
                 data-testid="first-launch-city-confirm"
-                onClick={() => setStep(3)}
+                disabled={!location && !locLoading}
+                onClick={() => {
+                  if (!location) {
+                    setCityPickerOpen(true);
+                    return;
+                  }
+                  setStep(3);
+                }}
               >
                 Looks Right
               </button>

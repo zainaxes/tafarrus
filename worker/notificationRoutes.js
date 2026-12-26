@@ -312,30 +312,31 @@ export async function handleNotificationRoute(request, env, pathname, url) {
     return handleV1Preflight(request);
   }
 
-  // 1. Public Edge-Cached Location & Hijri Offset Bootstrap (zero GPS prompt)
+  // 1. Public Per-Visitor Edge Location & Hijri Offset Bootstrap (zero GPS prompt; never shared-cache per-IP city)
   if (pathname === '/api/location/bootstrap') {
     const cf = request.cf || {};
-    const country = String(cf.country || url.searchParams.get('country') || 'PK').toUpperCase();
-    const city = String(cf.city || (country === 'PK' ? 'Layyah' : '') || '');
-    const latitude = Number.isFinite(Number(cf.latitude)) ? Number(cf.latitude) : 30.9613;
-    const longitude = Number.isFinite(Number(cf.longitude)) ? Number(cf.longitude) : 70.9390;
-    const timezone = String(cf.timezone || 'Asia/Karachi');
-    const defaults = resolveRegionalDefaults(country);
+    const country = String(cf.country || url.searchParams.get('country') || '').toUpperCase();
+    const effectiveCountry = country || 'PK';
+    const city = String(cf.city || '').trim();
+    const latitude = Number.isFinite(Number(cf.latitude)) ? Number(cf.latitude) : null;
+    const longitude = Number.isFinite(Number(cf.longitude)) ? Number(cf.longitude) : null;
+    const timezone = String(cf.timezone || '');
+    const defaults = resolveRegionalDefaults(effectiveCountry);
     const registry = await readHijriOffsetsFromR2(env);
     const hijriOffset =
-      typeof registry.by_country?.[country] === 'number'
-        ? registry.by_country[country]
+      typeof registry.by_country?.[effectiveCountry] === 'number'
+        ? registry.by_country[effectiveCountry]
         : Number(registry.default_offset || 0);
 
     return new Response(
       JSON.stringify({
         ok: true,
         data: {
-          country_code: country,
-          city: city || 'Layyah',
+          country_code: effectiveCountry,
+          city: city || null,
           latitude,
           longitude,
-          timezone,
+          timezone: timezone || null,
           calc_method: defaults.calc_method,
           madhab: defaults.madhab,
           jamaat_offsets: defaults.jamaat_offsets,
@@ -346,7 +347,7 @@ export async function handleNotificationRoute(request, env, pathname, url) {
       {
         status: 200,
         headers: buildAuthHeaders(request, {
-          'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+          'Cache-Control': 'private, no-store',
         }),
       }
     );

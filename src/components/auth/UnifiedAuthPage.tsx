@@ -161,6 +161,7 @@ export const UnifiedAuthPage: React.FC<UnifiedAuthPageProps> = ({
     const successScreen = bySel<HTMLElement>('[data-el="successScreen"]');
     const successHeading = bySel<HTMLElement>('[data-el="successHeading"]');
     const successText = bySel<HTMLElement>('[data-el="successText"]');
+    const successContinue = bySel<HTMLButtonElement>('[data-el="successContinue"]');
 
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     const compact = window.matchMedia('(max-width:740px),(max-aspect-ratio:4/5)');
@@ -694,6 +695,7 @@ export const UnifiedAuthPage: React.FC<UnifiedAuthPageProps> = ({
       if (busy) return;
       busy = true;
       const token = ++closingEpoch;
+      pendingSession = session;
       showPassword(false);
       password.value = '';
       syncHasValue(password);
@@ -707,20 +709,24 @@ export const UnifiedAuthPage: React.FC<UnifiedAuthPageProps> = ({
       (foot as HTMLElement & { inert?: boolean }).inert = true;
       msg('Signed in successfully.');
       if (media.matches) render(1, performance.now());
-      await delay(450);
+      await delay(500);
       if (disposed || token !== closingEpoch) return;
       shell.classList.add('closing');
-      await delay(650);
+      await delay(850);
       if (disposed || token !== closingEpoch) return;
       successHeading.textContent = title;
       successText.textContent = addr;
       successScreen.hidden = false;
       (shell as HTMLElement & { inert?: boolean }).inert = true;
       shell.setAttribute('aria-hidden', 'true');
-      successHeading.focus({ preventScroll: true });
-      await delay(650);
-      if (disposed || token !== closingEpoch) return;
-      let resolvedSession = session;
+      successContinue.disabled = false;
+      successContinue.focus({ preventScroll: true });
+    };
+
+    const onSuccessContinueClick = async () => {
+      if (successContinue.disabled) return;
+      successContinue.disabled = true;
+      let resolvedSession = pendingSession;
       if (!resolvedSession) {
         const res = await creatorSupabase.auth.getSession().catch(() => null);
         resolvedSession = res?.data?.session ?? null;
@@ -745,11 +751,11 @@ export const UnifiedAuthPage: React.FC<UnifiedAuthPageProps> = ({
           ? verifyPasswordResetOtp(pendingEmail, code)
           : verifyEmailOtp(pendingEmail, code);
 
-      await delay(320);
+      await delay(370);
       if (disposed || token !== otpEpoch) return;
       otpShapes.classList.replace('arc', 'spin');
 
-      const [res] = await Promise.all([verifyPromise, delay(700)]);
+      const [res] = await Promise.all([verifyPromise, delay(1050)]);
       if (disposed || token !== otpEpoch) return;
       otpShapes.className = 'taff-auth-otp-shapes arc';
 
@@ -766,7 +772,7 @@ export const UnifiedAuthPage: React.FC<UnifiedAuthPageProps> = ({
         otpNext.focus({ preventScroll: true });
         if (media.matches) render(1, performance.now());
       } else {
-        await delay(320);
+        await delay(400);
         if (disposed || token !== otpEpoch) return;
         sad = true;
         setOtpPhase('error', res.error || 'That code is incorrect or expired. Try again.');
@@ -987,6 +993,7 @@ export const UnifiedAuthPage: React.FC<UnifiedAuthPageProps> = ({
     resendBtn.addEventListener('click', onResendClick);
     otpNext.addEventListener('click', onOtpNextClick);
     googleBtn.addEventListener('click', onGoogleClick);
+    successContinue.addEventListener('click', onSuccessContinueClick);
     form.addEventListener('submit', onFormSubmit);
 
     const inputCleanup: Array<() => void> = [];
@@ -1136,6 +1143,7 @@ export const UnifiedAuthPage: React.FC<UnifiedAuthPageProps> = ({
       resendBtn.removeEventListener('click', onResendClick);
       otpNext.removeEventListener('click', onOtpNextClick);
       googleBtn.removeEventListener('click', onGoogleClick);
+      successContinue.removeEventListener('click', onSuccessContinueClick);
       form.removeEventListener('submit', onFormSubmit);
       inputCleanup.forEach((fn) => fn());
       window.removeEventListener('pointermove', onPointerMove);
@@ -1484,6 +1492,13 @@ export const UnifiedAuthPage: React.FC<UnifiedAuthPageProps> = ({
             Welcome back!
           </h1>
           <p data-el="successText" />
+          <button
+            type="button"
+            className="taff-auth-action taff-auth-primary"
+            data-el="successContinue"
+          >
+            Continue
+          </button>
         </div>
       </section>
     </div>
