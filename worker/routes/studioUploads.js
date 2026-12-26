@@ -498,7 +498,12 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     }
 
     const profile = await ensureCreatorAndReciter(env, auth.user);
-    if (profile?.is_banned || profile?.can_upload === false || auth.profile?.can_upload === false) {
+    if (
+      profile?.is_banned ||
+      profile?.can_upload === false ||
+      auth.profile?.can_upload === false ||
+      String(profile?.account_status || 'active').toLowerCase() !== 'active'
+    ) {
       return v1Json(request, { ok: false, error: 'Account is suspended from uploading.' }, 403);
     }
 
@@ -551,6 +556,9 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
   if (pathname === '/api/uploads/multipart/part' && request.method === 'PUT') {
     const auth = await requireAuth(request, env);
     if (!auth.ok) return auth.response;
+    if (auth.profile?.can_upload === false) {
+      return v1Json(request, { ok: false, error: 'Account is suspended from uploading.' }, 403);
+    }
     if (!env.LAWAIH_R2) {
       return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
     }
@@ -605,6 +613,9 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
   if (pathname === '/api/uploads/multipart/complete' && request.method === 'POST') {
     const auth = await requireAuth(request, env);
     if (!auth.ok) return auth.response;
+    if (auth.profile?.can_upload === false) {
+      return v1Json(request, { ok: false, error: 'Account is suspended from uploading.' }, 403);
+    }
     if (!env.LAWAIH_R2) {
       return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
     }

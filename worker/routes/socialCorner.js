@@ -407,8 +407,21 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
       return adminJson(request, { ok: true, email: auth.email, role: 'super_admin' });
     }
 
-    // GET /api/admin/overview
+    // GET /api/admin/overview (5-minute KV cache to avoid repeated full-table COUNT(*) scans; pass ?refresh=1 to bypass)
     if (request.method === 'GET' && pathname === '/api/admin/overview') {
+      const kv = env.OPS_KV || env.SEARCH_KV || null;
+      const cacheKey = 'admin:overview:v1';
+      const forceRefresh = url.searchParams.get('refresh') === '1';
+      if (kv && !forceRefresh) {
+        try {
+          const hit = await kv.get(cacheKey, 'json');
+          if (hit && hit.ok && hit.metrics) {
+            return adminJson(request, { ...hit, cached: true });
+          }
+        } catch {
+          // Proceed to live query on KV read failure
+        }
+      }
       const data = await withAeonClient(env, async (db) => {
         const res = await db.query(`
           SELECT
@@ -444,9 +457,17 @@ export async function handleSuperAdminRoute(request, env, pathname, url) {
             signups_enabled: true,
             feature_flags: {},
           },
+          cached_at: new Date().toISOString(),
         };
       });
-      return adminJson(request, data);
+      if (kv) {
+        try {
+          await kv.put(cacheKey, JSON.stringify(data), { expirationTtl: 300 });
+        } catch {
+          // Non-fatal cache write error
+        }
+      }
+      return adminJson(request, { ...data, cached: false });
     }
 
     // GET /api/admin/search?q=
