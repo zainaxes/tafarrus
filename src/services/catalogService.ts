@@ -618,7 +618,8 @@ export function sanitizeTrack(
       raw.video_480p_url,
       raw.video_720p_url,
     ],
-    effectiveReciter?.avatar_url
+    effectiveReciter?.avatar_url,
+    effectiveReciter?.slug || raw.reciter_slug
   );
 
   return {

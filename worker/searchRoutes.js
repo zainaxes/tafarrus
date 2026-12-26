@@ -202,7 +202,17 @@ export async function executeForgivingSearchYsql(client, { q, type = 'all', lang
     fiqh: [],
   };
 
-  for (const row of res.rows) {
+  const POISONED_THUMB_SUBTITLE_RE = /^(al ameen library|saud al shuraim|qari khushi muhammad al-azhari|abdur-rahman as-sudais)$/i;
+  const POISONED_AVATAR_RE = /(42f3cdfd-a342-4d59-9857-4a1beeb84a23|683cba06-405a-40b3-97b5-c61beeddf946|3d21de6f-e7bb-47e5-9334-446434c2e599)/i;
+
+  for (const rawRow of res.rows) {
+    const thumb = rawRow.thumbnail_url;
+    const poisonedThumb =
+      typeof thumb === 'string' &&
+      (POISONED_AVATAR_RE.test(thumb) ||
+        (/cdn\.taffarus\.com\/thumbnails\//i.test(thumb) &&
+          POISONED_THUMB_SUBTITLE_RE.test(String(rawRow.subtitle || '').trim())));
+    const row = poisonedThumb ? { ...rawRow, thumbnail_url: null } : rawRow;
     if (row.entity_type === 'track') resultsByType.audio.push(row);
     else if (row.entity_type === 'clip') resultsByType.clips.push(row);
     else if (row.entity_type === 'book') resultsByType.books.push(row);
