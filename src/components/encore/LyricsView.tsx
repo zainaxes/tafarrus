@@ -280,6 +280,14 @@ function useDominantLyricsColor(track: Track | null): string {
 function getLineEffectiveBounds(line: SyncedLyricLine): [number, number] {
   let s = line.startMs ?? Math.round((line.start || 0) * 1000);
   let e = line.endMs ?? Math.round((line.end || 0) * 1000);
+  const cues = line.cues;
+  if (cues && cues.length > 0) {
+    const cs = cues[0][1];
+    const ce = cues[cues.length - 1][2];
+    if (cs < s) s = cs;
+    if (ce > e) e = ce;
+    return [s, Math.max(s + 1, e)];
+  }
   const words = line.words;
   if (words && words.length > 0) {
     const first = words[0];
@@ -376,6 +384,53 @@ function findActiveWordMatch(
   }
 
   return { activeIndex: -1, passedThroughIndex: lastStarted };
+}
+
+/**
+ * O(log N) binary search over chronological `line.cues` when present (handles waqf/ibtida
+ * word repetitions seamlessly without overlap artifacts), falling back to `line.words`.
+ */
+function findActiveCueMatch(
+  line: SyncedLyricLine | undefined,
+  currentMs: number
+): { activeIndex: number; passedThroughIndex: number; cueIndex: number } {
+  const cues = line?.cues;
+  if (!cues || cues.length === 0) {
+    const fallback = findActiveWordMatch(line?.words, currentMs);
+    return { ...fallback, cueIndex: fallback.activeIndex };
+  }
+  const n = cues.length;
+  let lo = 0;
+  let hi = n - 1;
+  let lastCue = -1;
+
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    const [, s, e] = cues[mid];
+    if (currentMs >= s && currentMs < e) {
+      const wi = cues[mid][0];
+      return { activeIndex: wi, passedThroughIndex: wi, cueIndex: mid };
+    }
+    if (currentMs < s) {
+      hi = mid - 1;
+    } else {
+      lastCue = mid;
+      lo = mid + 1;
+    }
+  }
+
+  // Smooth tiny natural gap (<= 180ms) between adjacent spoken cues
+  if (lastCue >= 0 && lastCue < n - 1) {
+    const prevEnd = cues[lastCue][2];
+    const nextStart = cues[lastCue + 1][1];
+    if (nextStart - prevEnd <= 180 && currentMs - prevEnd < 180) {
+      const wi = cues[lastCue][0];
+      return { activeIndex: wi, passedThroughIndex: wi, cueIndex: lastCue };
+    }
+  }
+
+  const passedWi = lastCue >= 0 ? cues[lastCue][0] : -1;
+  return { activeIndex: -1, passedThroughIndex: passedWi, cueIndex: lastCue };
 }
 
 function binarySearchActiveWord(words: SyncedWord[] | undefined, currentMs: number): number {
@@ -493,7 +548,9 @@ export function useSyncedLyricsEngine(
   const activeWordIndex = useMemo(() => {
     if (activeLineIndex < 0) return -1;
     const line = payload?.lines?.[activeLineIndex];
-    return binarySearchActiveWord(line?.words, currentMsSnapshot);
+    return line?.cues && line.cues.length > 0
+      ? findActiveCueMatch(line, currentMsSnapshot).activeIndex
+      : binarySearchActiveWord(line?.words, currentMsSnapshot);
   }, [payload?.lines, activeLineIndex, lineSyncSec]);
 
   return {
@@ -895,6 +952,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
   const wordRefs = useRef<Array<Array<HTMLSpanElement | null>>>([]);
   const prevLineRef = useRef<number>(-1);
   const prevWordRef = useRef<number>(-1);
+  const prevCueRef = useRef<number>(-1);
   const mobileProgressFillRef = useRef<HTMLDivElement | null>(null);
   const mobileTimeTextRef = useRef<HTMLSpanElement | null>(null);
   const manualPauseTimerRef = useRef<any>(null);
@@ -953,6 +1011,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     lastScrolledIdxRef.current = -1;
     prevLineRef.current = -1;
     prevWordRef.current = -1;
+    prevCueRef.current = -1;
     lineRefs.current = [];
     wordRefs.current = [];
   }, [track?.id]);
@@ -972,6 +1031,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
     wordRefs.current.length = lines.length;
     prevLineRef.current = -1;
     prevWordRef.current = -1;
+    prevCueRef.current = -1;
 
     const setLineWordStates = (lineIdx: number, state: 'past' | 'future') => {
       const words = wordRefs.current[lineIdx];
@@ -1006,13 +1066,14 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
       const nextLine = binarySearchActiveLine(lines, nowMs);
       const wordMatch =
         nextLine >= 0
-          ? findActiveWordMatch(lines[nextLine]?.words, nowMs)
-          : { activeIndex: -1, passedThroughIndex: -1 };
+          ? findActiveCueMatch(lines[nextLine], nowMs)
+          : { activeIndex: -1, passedThroughIndex: -1, cueIndex: -1 };
       const nextWord = wordMatch.activeIndex;
+      const nextCue = wordMatch.cueIndex;
       const prevLine = prevLineRef.current;
       const prevWord = prevWordRef.current;
 
-      if (!forceAll && nextLine === prevLine && nextWord === prevWord) {
+      if (!forceAll && nextLine === prevLine && nextWord === prevWord && nextCue === prevCueRef.current) {
         return;
       }
 
@@ -1052,6 +1113,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
 
       prevLineRef.current = nextLine;
       prevWordRef.current = nextWord;
+      prevCueRef.current = nextCue;
     };
 
     applySyncToDomRef.current = applySyncToDom;
@@ -1753,7 +1815,7 @@ export const LyricsView: React.FC<LyricsViewProps> = ({
 
               return (
                 <MemoLyricLine
-                  key={`${idx}-${line.start}`}
+                  key={`${line.ayahNumber ?? idx}-${idx}`}
                   line={line}
                   idx={idx}
                   isStatic={isStatic}

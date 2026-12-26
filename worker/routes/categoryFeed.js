@@ -50,7 +50,37 @@ function dailyHashScore(id, dayKey) {
   return h >>> 0;
 }
 
+const POISONED_THUMB_RECITER_SLUGS = new Set([
+  'al-ameen-library-2',
+  'abdur-rahman-as-sudais-2',
+  'saud-al-shuraim',
+  'qari-khushi-muhammad-al-azhari',
+]);
+const POISONED_ASSET_UUID_RE =
+  /(42f3cdfd-a342-4d59-9857-4a1beeb84a23|683cba06-405a-40b3-97b5-c61beeddf946|3d21de6f-e7bb-47e5-9334-446434c2e599)/i;
+
+function sanitizeFeedAvatar(url) {
+  if (!url || typeof url !== 'string') return null;
+  return POISONED_ASSET_UUID_RE.test(url) ? null : url;
+}
+
+function sanitizeFeedCover(row) {
+  const raw = row.cover_url;
+  const slug = String(row.reciter_slug || '').trim().toLowerCase();
+  const safeAvatar = sanitizeFeedAvatar(row.reciter_avatar_url);
+  if (
+    raw &&
+    typeof raw === 'string' &&
+    !POISONED_ASSET_UUID_RE.test(raw) &&
+    !(/cdn\.taffarus\.com\/thumbnails\//i.test(raw) && POISONED_THUMB_RECITER_SLUGS.has(slug))
+  ) {
+    return raw;
+  }
+  return safeAvatar;
+}
+
 function hydrateTrackRow(row) {
+  const safeAvatar = sanitizeFeedAvatar(row.reciter_avatar_url);
   return {
     id: row.id,
     title: row.title,
@@ -64,7 +94,7 @@ function hydrateTrackRow(row) {
     status: row.status || 'published',
     genre_tags: Array.isArray(row.genre_tags) ? row.genre_tags : [],
     album_or_collection: row.album_or_collection || null,
-    cover_url: row.cover_url || row.reciter_avatar_url || null,
+    cover_url: sanitizeFeedCover(row),
     audio_64k_url: row.audio_64k_url || '',
     audio_320k_url: row.audio_320k_url || null,
     duration_sec: Number(row.duration_sec) || 0,
@@ -77,7 +107,7 @@ function hydrateTrackRow(row) {
           id: row.reciter_id,
           name: row.reciter_name,
           slug: row.reciter_slug || row.reciter_id,
-          avatar_url: row.reciter_avatar_url || null,
+          avatar_url: safeAvatar,
           verified_badge: Boolean(row.reciter_verified),
           monthly_listeners_display: row.reciter_listeners ? `${row.reciter_listeners}` : undefined,
         }

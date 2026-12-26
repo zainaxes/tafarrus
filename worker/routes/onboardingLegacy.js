@@ -61,6 +61,11 @@ function edgeDetectSurah(title = '') {
     const n = parseInt(explicitNum[1], 10);
     if (n >= 1 && n <= 114) return n;
   }
+  const explicitChCode = clean.match(/(?:\(|\b)ch[-\s]*0*(\d{1,3})(?:\)|\b)/i);
+  if (explicitChCode) {
+    const n = parseInt(explicitChCode[1], 10);
+    if (n >= 1 && n <= 114) return n;
+  }
   const leadingNum = clean.match(/^\s*0*(\d{1,3})\s*[-–:.]/);
   if (leadingNum) {
     const n = parseInt(leadingNum[1], 10);

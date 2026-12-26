@@ -378,6 +378,11 @@ export function detectQuranSurahNumber(track: TrackLikeForLyricsPolicy | null | 
     const n = Number(explicitSurahNum[1]);
     if (n >= 1 && n <= 114) return n;
   }
+  const explicitChCode = lower.match(/(?:\(|\b)ch[-\s]*0*(\d{1,3})(?:\)|\b)/);
+  if (explicitChCode) {
+    const n = Number(explicitChCode[1]);
+    if (n >= 1 && n <= 114) return n;
+  }
 
 
 

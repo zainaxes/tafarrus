@@ -123,7 +123,16 @@ export function extractArchiveOrgCover(mediaUrl?: string | null): string | null 
 }
 
 const BLOCKED_AVATAR_URL_RE =
-  /(Abdullah_kamel_in_car_feb_26|cHCHdoDoxwE9SSl9gFcRrv1D6ellWb8YE2IjECb6xEQ8Ld-Ta95Oh4aO5JbqJGt23wA2MHDS5ZE)/i;
+  /(Abdullah_kamel_in_car_feb_26|cHCHdoDoxwE9SSl9gFcRrv1D6ellWb8YE2IjECb6xEQ8Ld-Ta95Oh4aO5JbqJGt23wA2MHDS5ZE|42f3cdfd-a342-4d59-9857-4a1beeb84a23|683cba06-405a-40b3-97b5-c61beeddf946|3d21de6f-e7bb-47e5-9334-446434c2e599)/i;
+
+const POISONED_THUMB_RECITER_SLUGS = new Set<string>([
+  'al-ameen-library-2',
+  'abdur-rahman-as-sudais-2',
+  'saud-al-shuraim',
+  'qari-khushi-muhammad-al-azhari',
+]);
+
+const POISONED_THUMB_URL_RE = /cdn\.taffarus\.com\/thumbnails\//i;
 
 const BLOCKED_AVATAR_SLUGS = new Set<string>([
   'ahmad-deban',
@@ -179,10 +188,18 @@ export function getVerifiedScholarPortrait(
 export function resolveTrackCoverUrl(
   rawCoverUrl?: string | null,
   mediaUrls?: Array<string | null | undefined>,
-  reciterAvatarUrl?: string | null
+  reciterAvatarUrl?: string | null,
+  reciterSlug?: string | null
 ): string | null {
+  const cleanSlug = String(reciterSlug || '').trim().toLowerCase();
+  const isPoisonedScrapedThumb = Boolean(
+    rawCoverUrl &&
+      POISONED_THUMB_URL_RE.test(rawCoverUrl) &&
+      POISONED_THUMB_RECITER_SLUGS.has(cleanSlug)
+  );
   if (
     rawCoverUrl &&
+    !isPoisonedScrapedThumb &&
     !isBannedAudioThumbnailUrl(rawCoverUrl) &&
     !isKnownDuplicateCoverUrl(rawCoverUrl)
   ) {
@@ -550,6 +567,7 @@ export function toDisplayImageUri(
 ): string | null {
   if (!uri || isSyntheticPlaceholderUrl(uri)) return null;
   const trimmed = uri.trim();
+  if (BLOCKED_AVATAR_URL_RE.test(trimmed)) return null;
   if (
     trimmed.startsWith('data:') ||
     trimmed.startsWith('blob:') ||
