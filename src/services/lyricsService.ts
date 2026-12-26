@@ -10,6 +10,7 @@ import {
   isQuranTaggedTrack,
   sanitizeLyricsLanguageForTrack,
 } from './lyricsQuranPolicy';
+import { buildAlignedQuranAyahTiming } from './quranLyricsAlignment';
 
 export interface SyncedWord {
   start: number;
@@ -41,6 +42,8 @@ export interface SyncedLyricLine {
   translationEn?: string;
   translations?: LineTranslations;
   words?: SyncedWord[];
+  /** Chronological playback cues `[wordIdx, startMs, endMs]` preserving waqf/ibtida repetitions. */
+  cues?: Array<[number, number, number]>;
 }
 
 export interface LyricsPayload {
@@ -432,7 +435,7 @@ export function detectScriptClass(
   return 'lawaih-script-latin';
 }
 
-const IDB_NAME = 'lawaih_lyrics_cache_v5';
+const IDB_NAME = 'lawaih_lyrics_cache_v6';
 const IDB_STORE = 'tracks';
 const MEMORY_CACHE = new Map<string, LyricsPayload>();
 const IN_FLIGHT = new Map<string, Promise<LyricsPayload>>();
@@ -477,8 +480,10 @@ const QURAN_COM_AUDIO_BY_RECITER_ID: Record<number, string> = {
   5: 'https://download.quranicaudio.com/qdc/hani_ar_rifai/murattal',
   6: 'https://download.quranicaudio.com/qdc/khalil_al_husary/murattal',
   7: 'https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal',
+  8: 'https://download.quranicaudio.com/qdc/siddiq_minshawi/mujawwad',
   9: 'https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal',
   10: 'https://download.quranicaudio.com/qdc/saud_ash-shuraym/murattal',
+  11: 'https://download.quranicaudio.com/qdc/mohammad_al_tablaway/murattal',
   12: 'https://download.quranicaudio.com/qdc/khalil_al_husary/muallim',
 };
 
@@ -645,10 +650,56 @@ function normalizePayload(data: any): LyricsPayload {
     const tr = typeof line.tr === 'string' && line.tr.trim() ? line.tr.trim() : null;
     const ayahNum = line.ayah_number ?? line.ayahNumber;
 
-    // Widen line bounds to encompass its real word timestamps (fixes cross-boundary segments like Surah 67:2)
+    const rawCues = Array.isArray(line.cues) ? line.cues : Array.isArray(line.c) ? line.c : null;
+    const maxWordIdx = words ? words.length - 1 : -1;
+    let cues: Array<[number, number, number]> | undefined;
+    if (rawCues && rawCues.length > 0 && maxWordIdx >= 0) {
+      const parsedCues: Array<[number, number, number]> = [];
+      for (const c of rawCues) {
+        if (!Array.isArray(c) || c.length < 3) continue;
+        const wi = Number(c[0]);
+        const cs = Math.round(Number(c[1]));
+        const ce = Math.round(Number(c[2]));
+        if (
+          !Number.isInteger(wi) ||
+          wi < 0 ||
+          wi > maxWordIdx ||
+          !Number.isFinite(cs) ||
+          !Number.isFinite(ce) ||
+          cs < 0
+        ) {
+          continue;
+        }
+        parsedCues.push([wi, cs, Math.max(cs + 40, ce)]);
+      }
+      if (parsedCues.length > 0) {
+        parsedCues.sort((a, b) => (a[1] !== b[1] ? a[1] - b[1] : a[0] - b[0]));
+        for (let ci = 1; ci < parsedCues.length; ci += 1) {
+          const prev = parsedCues[ci - 1];
+          const curr = parsedCues[ci];
+          if (curr[1] < prev[2]) {
+            if (curr[1] >= prev[1] + 40) {
+              prev[2] = curr[1];
+            } else {
+              prev[2] = prev[1] + 40;
+              curr[1] = prev[2];
+              if (curr[2] <= curr[1]) curr[2] = curr[1] + 40;
+            }
+          }
+        }
+        cues = parsedCues;
+      }
+    }
+
+    // Keep line bounds tightly aligned to actual chronological cues (or non-overlapping words when legacy)
     let effStartMs = startMs;
     let effEndMs = Math.max(startMs + 200, endMs);
-    if (words && words.length > 0) {
+    if (cues && cues.length > 0) {
+      const firstCs = cues[0][1];
+      const lastCe = cues[cues.length - 1][2];
+      if (firstCs < effStartMs) effStartMs = firstCs;
+      if (lastCe > effEndMs) effEndMs = lastCe;
+    } else if (words && words.length > 0) {
       words.sort((a, b) => (a.startMs ?? 0) - (b.startMs ?? 0));
       for (let wi = 1; wi < words.length; wi += 1) {
         const prev = words[wi - 1];
@@ -678,6 +729,7 @@ function normalizePayload(data: any): LyricsPayload {
       start: Number((effStartMs / 1000).toFixed(3)),
       end: Number((effEndMs / 1000).toFixed(3)),
       words: words && words.length > 0 ? words : undefined,
+      cues,
     };
   });
 
@@ -995,90 +1047,74 @@ async function fetchVerifiedQuranLyrics(track: Track): Promise<LyricsPayload | n
     };
   }
 
-  const verseCount = Math.max(verifiedVerses.length, quranComVerses.length);
-  if (verseCount === 0) return null;
+  const staticByNum = new Map<number, (typeof verifiedVerses)[number]>();
+  for (const v of verifiedVerses) {
+    staticByNum.set(v.numberInSurah, v);
+  }
+  const qdcByNum = new Map<number, any>();
+  for (const v of quranComVerses) {
+    const n = Number(v?.verse_number);
+    if (Number.isInteger(n)) qdcByNum.set(n, v);
+  }
+  const ayahNums = Array.from(new Set([...staticByNum.keys(), ...qdcByNum.keys()])).sort((a, b) => a - b);
+  if (ayahNums.length === 0) return null;
 
   let exactWordCount = 0;
+  let prevAyahEndMs = 0;
   const lines: SyncedLyricLine[] = [];
 
-  for (let idx = 0; idx < verseCount; idx += 1) {
-    const vStatic = verifiedVerses[idx];
-    const vWordsObj = quranComVerses[idx];
-    const ayahNum = vStatic?.numberInSurah || Number(vWordsObj?.verse_number) || idx + 1;
+  for (const ayahNum of ayahNums) {
+    const vStatic = staticByNum.get(ayahNum);
+    const vWordsObj = qdcByNum.get(ayahNum);
     const verseKey = vStatic?.verseKey || String(vWordsObj?.verse_key || `${surahNum}:${ayahNum}`);
     const qTs = tsMap.get(verseKey);
 
-    const qWords: any[] = Array.isArray(vWordsObj?.words)
-      ? vWordsObj.words.filter((w: any) => w && w.char_type_name === 'word' && w.text_uthmani)
+    const qWords: Array<{ position: number; text: string }> = Array.isArray(vWordsObj?.words)
+      ? vWordsObj.words
+          .filter((w: any) => w && w.char_type_name === 'word' && w.text_uthmani)
+          .map((w: any) => ({ position: Number(w.position), text: String(w.text_uthmani).trim() }))
       : [];
-    const wordByPos = new Map<number, string>();
-    for (const w of qWords) wordByPos.set(Number(w.position), String(w.text_uthmani).trim());
 
-    // Canonical Uthmani text comes strictly from verified `quran_verses` or Quran.com words
-    const fullArabic =
-      vStatic?.arabic || qWords.map((w) => String(w.text_uthmani).trim()).join(' ');
+    const hasQts =
+      qTs && Number.isFinite(Number(qTs.timestamp_from)) && Number.isFinite(Number(qTs.timestamp_to));
 
-    const startMs =
-      qTs && Number.isFinite(Number(qTs.timestamp_from))
-        ? Math.max(0, Math.round(Number(qTs.timestamp_from)))
-        : 0;
-    const endMs =
-      qTs && Number.isFinite(Number(qTs.timestamp_to))
-        ? Math.max(startMs + 250, Math.round(Number(qTs.timestamp_to)))
-        : startMs + 3000;
+    let startMs = prevAyahEndMs;
+    let endMs = startMs + 3000;
+    let fullArabic = vStatic?.arabic || qWords.map((w) => w.text).join(' ');
+    let words: SyncedWord[] | undefined;
+    let cues: Array<[number, number, number]> | undefined;
 
-    let words: SyncedWord[] = [];
-    if (qTs && Array.isArray(qTs.segments) && qTs.segments.length > 0 && qWords.length > 0) {
-      const segByPos = new Map<number, { startMs: number; endMs: number; word: string }>();
-      for (const seg of qTs.segments) {
-        if (!Array.isArray(seg) || seg.length < 3) continue;
-        const posRaw = seg.length >= 4 ? seg[1] : seg[0];
-        const wsRaw = seg.length >= 4 ? seg[2] : seg[1];
-        const weRaw = seg.length >= 4 ? seg[3] : seg[2];
-        const pos = typeof posRaw === 'string' && posRaw.trim() === '' ? Number.NaN : Number(posRaw);
-        const ws = Math.round(typeof wsRaw === 'string' && wsRaw.trim() === '' ? Number.NaN : Number(wsRaw));
-        const we = Math.round(typeof weRaw === 'string' && weRaw.trim() === '' ? Number.NaN : Number(weRaw));
-        if (!wordByPos.has(pos) || !Number.isFinite(ws) || !Number.isFinite(we) || ws < 0 || we <= ws) continue;
-        const prev = segByPos.get(pos);
-        if (prev) {
-          prev.startMs = Math.min(prev.startMs, ws);
-          prev.endMs = Math.max(prev.endMs, we);
-        } else {
-          segByPos.set(pos, {
-            startMs: ws,
-            endMs: Math.max(ws + 60, we),
-            word: wordByPos.get(pos)!,
-          });
-        }
-      }
-
-      words = qWords.map((qw, wi) => {
-        const hit = segByPos.get(Number(qw.position));
-        if (hit) {
-          exactWordCount += 1;
-          return {
-            startMs: hit.startMs,
-            endMs: hit.endMs,
-            start: Number((hit.startMs / 1000).toFixed(3)),
-            end: Number((hit.endMs / 1000).toFixed(3)),
-            word: hit.word,
-          };
-        }
-        const stepMs = Math.max(250, endMs - startMs) / Math.max(1, qWords.length);
-        const es = Math.round(startMs + wi * stepMs);
-        const ee = Math.max(es + 60, Math.round(startMs + (wi + 1) * stepMs));
-        return {
-          startMs: es,
-          endMs: ee,
-          start: Number((es / 1000).toFixed(3)),
-          end: Number((ee / 1000).toFixed(3)),
-          word: String(qw.text_uthmani).trim(),
-        };
-      });
+    if (qWords.length > 0 && hasQts) {
+      const aligned = buildAlignedQuranAyahTiming(
+        qWords,
+        qTs.segments,
+        Number(qTs.timestamp_from),
+        Number(qTs.timestamp_to),
+        prevAyahEndMs
+      );
+      startMs = aligned.startMs;
+      endMs = aligned.endMs;
+      // Keep displayed ayah text 1:1 with the exact highlighted word tokens from QDC v4
+      fullArabic = aligned.text;
+      exactWordCount += aligned.exactWordCount;
+      words = aligned.words.map((w) => ({
+        word: w.w,
+        startMs: w.s,
+        endMs: w.e,
+        start: Number((w.s / 1000).toFixed(3)),
+        end: Number((w.e / 1000).toFixed(3)),
+      }));
+      cues = aligned.cues.map(([wi, s, e]) => [wi, s, e]);
+    } else if (hasQts) {
+      startMs = Math.max(0, Math.round(Number(qTs.timestamp_from)));
+      endMs = Math.max(startMs + 250, Math.round(Number(qTs.timestamp_to)));
     }
+
+    prevAyahEndMs = endMs;
 
     lines.push({
       ayahNumber: ayahNum,
+      ayah_number: ayahNum,
       startMs,
       endMs,
       start: Number((startMs / 1000).toFixed(3)),
@@ -1090,11 +1126,23 @@ async function fetchVerifiedQuranLyrics(track: Track): Promise<LyricsPayload | n
         ur: vStatic?.urduKanz || undefined,
         en: vStatic?.englishKanz || undefined,
       },
-      words: words.length > 0 ? words : undefined,
+      words,
+      cues,
     });
   }
 
+  for (let i = 1; i < lines.length; i += 1) {
+    const prevEnd = lines[i - 1].endMs ?? 0;
+    const prevStart = lines[i - 1].startMs ?? 0;
+    const currStart = lines[i].startMs ?? 0;
+    if (currStart < prevEnd && currStart >= prevStart + 100) {
+      lines[i - 1].endMs = currStart;
+      lines[i - 1].end = Number((currStart / 1000).toFixed(3));
+    }
+  }
+
   return {
+    version: 3,
     source: 'quran_api',
     status: 'ready',
     is_rtl: true,

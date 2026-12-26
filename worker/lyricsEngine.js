@@ -1161,6 +1161,259 @@ async function fetchVerifiedQuranEditionWorker(env, surahNum, targetLang) {
   }
 }
 
+function toStrictFiniteNum(val) {
+  if (typeof val === 'string' && val.trim() === '') return Number.NaN;
+  return Number(val);
+}
+
+/**
+ * Mirrors `src/services/quranLyricsAlignment.ts`:
+ * Preserves chronological `cues` for waqf/ibtida repetitions, repairs inverted boundaries,
+ * drops isolated stray tail artifacts, snaps shifted blocks / early word-1 clamps, fixes
+ * 0-indexed QDC verses (e.g. 60:12), and interpolates missing words within local neighbors.
+ */
+function buildAlignedQuranAyahTimingWorker(qWords, rawSegments, ayahFromRaw, ayahToRaw, prevAyahEndMs = 0) {
+  const cleanWords = (Array.isArray(qWords) ? qWords : [])
+    .map((w) => ({
+      pos: Number(w?.position),
+      text: String(w?.text_uthmani || w?.text || '').trim(),
+    }))
+    .filter((w) => Number.isInteger(w.pos) && w.text.length > 0);
+
+  const posToIdx = new Map();
+  cleanWords.forEach((w, idx) => posToIdx.set(w.pos, idx));
+  const wordCount = cleanWords.length;
+  const fullText = cleanWords.map((w) => w.text).join(' ');
+
+  const hasAyahBounds =
+    Number.isFinite(ayahFromRaw) &&
+    Number.isFinite(ayahToRaw) &&
+    Number(ayahFromRaw) >= 0 &&
+    Number(ayahToRaw) > Number(ayahFromRaw);
+
+  let ayahFrom = hasAyahBounds ? Math.round(Number(ayahFromRaw)) : Math.max(0, Math.round(prevAyahEndMs));
+  let ayahTo = hasAyahBounds ? Math.round(Number(ayahToRaw)) : ayahFrom + Math.max(1500, wordCount * 600);
+
+  const parsed = [];
+  if (Array.isArray(rawSegments)) {
+    let hasZeroPos = false;
+    let hasMaxPos = false;
+    let allInZeroBasedRange = true;
+    let tupleCount = 0;
+    for (let i = 0; i < rawSegments.length; i += 1) {
+      const seg = rawSegments[i];
+      if (!Array.isArray(seg) || seg.length < 3) continue;
+      const pos = toStrictFiniteNum(seg.length >= 4 ? seg[1] : seg[0]);
+      if (!Number.isInteger(pos)) continue;
+      tupleCount += 1;
+      if (pos === 0) hasZeroPos = true;
+      if (pos === wordCount) hasMaxPos = true;
+      if (pos < 0 || pos >= wordCount) allInZeroBasedRange = false;
+    }
+    const posOffset =
+      tupleCount > 0 && hasZeroPos && !hasMaxPos && allInZeroBasedRange && !posToIdx.has(0)
+        ? 1
+        : 0;
+
+    for (let i = 0; i < rawSegments.length; i += 1) {
+      const seg = rawSegments[i];
+      if (!Array.isArray(seg) || seg.length < 3) continue;
+      const rawPos = toStrictFiniteNum(seg.length >= 4 ? seg[1] : seg[0]);
+      const pos = Number.isInteger(rawPos) ? rawPos + posOffset : rawPos;
+      const wsRaw = toStrictFiniteNum(seg.length >= 4 ? seg[2] : seg[1]);
+      const weRaw = toStrictFiniteNum(seg.length >= 4 ? seg[3] : seg[2]);
+      const wordIdx = posToIdx.get(pos);
+      if (wordIdx === undefined) continue;
+      if (!Number.isFinite(wsRaw) || !Number.isFinite(weRaw) || wsRaw < 0 || weRaw < 0) continue;
+      const ws = Math.round(wsRaw);
+      const we = Math.round(weRaw);
+      parsed.push({ wordIdx, pos, s: ws, e: we, rawOrder: i, invalidEnd: we <= ws });
+    }
+  }
+
+  for (let i = 0; i < parsed.length; i += 1) {
+    const cur = parsed[i];
+    if (!cur.invalidEnd) continue;
+    const prev = i > 0 ? parsed[i - 1] : null;
+    const next = i + 1 < parsed.length ? parsed[i + 1] : null;
+
+    if (prev && next && !prev.invalidEnd && next.s > prev.e + 20 && cur.s >= next.s) {
+      cur.s = prev.e;
+      cur.e = next.s;
+    } else if (cur.e > 0 && cur.s > cur.e && cur.s - cur.e < 2500) {
+      const tmp = cur.s;
+      cur.s = cur.e;
+      cur.e = tmp;
+    } else if (next && next.s > cur.s) {
+      cur.e = next.s;
+    } else if (hasAyahBounds && ayahTo > cur.s) {
+      cur.e = Math.min(ayahTo, cur.s + 300);
+    } else {
+      cur.e = cur.s + 120;
+    }
+    cur.invalidEnd = false;
+  }
+
+  parsed.sort((a, b) => (a.s !== b.s ? a.s - b.s : a.rawOrder - b.rawOrder));
+
+  if (parsed.length >= 2 && wordCount >= 6) {
+    const last = parsed[parsed.length - 1];
+    const prev = parsed[parsed.length - 2];
+    if (prev.wordIdx === wordCount - 1 && last.wordIdx < prev.wordIdx - 4) {
+      parsed.pop();
+    }
+  }
+
+  if (parsed.length > 0) {
+    const segFirstS = parsed[0].s;
+    const segLastE = parsed[parsed.length - 1].e;
+    const segSpan = Math.max(1, segLastE - segFirstS);
+    const ayahSpan = ayahTo - ayahFrom;
+
+    if (
+      hasAyahBounds &&
+      ayahSpan >= 1000 &&
+      (segLastE < ayahFrom - 1500 || segFirstS > ayahTo + 1500) &&
+      segSpan >= ayahSpan * 0.65 &&
+      segSpan <= ayahSpan * 1.35
+    ) {
+      const delta = ayahFrom - segFirstS;
+      for (const seg of parsed) {
+        seg.s = Math.max(0, seg.s + delta);
+        seg.e = Math.max(seg.s + 40, seg.e + delta);
+      }
+    } else if (
+      prevAyahEndMs > 0 &&
+      segFirstS < prevAyahEndMs - 1500 &&
+      ayahFrom < prevAyahEndMs - 1500
+    ) {
+      const delta = Math.round(prevAyahEndMs) - segFirstS;
+      for (const seg of parsed) {
+        seg.s = Math.max(0, seg.s + delta);
+        seg.e = Math.max(seg.s + 40, seg.e + delta);
+      }
+      ayahFrom = Math.round(prevAyahEndMs);
+      ayahTo = Math.max(ayahFrom + 250, ayahTo + delta);
+    } else if (
+      hasAyahBounds &&
+      parsed[0].s < ayahFrom - 2000 &&
+      parsed.length >= 2 &&
+      parsed[1].s >= ayahFrom - 500
+    ) {
+      const clampStart = Math.max(Math.max(0, Math.round(prevAyahEndMs)), ayahFrom);
+      parsed[0].s = clampStart;
+      if (parsed[0].e <= clampStart) {
+        parsed[0].e = Math.max(clampStart + 60, parsed[1].s);
+      }
+    }
+
+    const updatedFirstS = parsed[0].s;
+    const updatedLastE = parsed[parsed.length - 1].e;
+    const updatedSpan = Math.max(1, updatedLastE - updatedFirstS);
+    if (!hasAyahBounds || (ayahSpan < 600 && updatedSpan > ayahSpan * 2)) {
+      ayahFrom = updatedFirstS;
+      ayahTo = updatedLastE;
+    }
+  }
+
+  const cues = parsed.map((p) => ({
+    wordIdx: p.wordIdx,
+    s: Math.max(0, p.s),
+    e: Math.max(p.s + 40, p.e),
+  }));
+
+  for (let i = 1; i < cues.length; i += 1) {
+    const prev = cues[i - 1];
+    const curr = cues[i];
+    if (curr.s < prev.s) {
+      curr.s = prev.s;
+      if (curr.e <= curr.s) curr.e = curr.s + 40;
+    }
+    if (curr.s < prev.e) {
+      if (curr.s >= prev.s + 40) {
+        prev.e = curr.s;
+      } else {
+        prev.e = prev.s + 40;
+        curr.s = prev.e;
+        if (curr.e <= curr.s) curr.e = curr.s + 40;
+      }
+    }
+  }
+
+  const firstCueByWordIdx = new Map();
+  for (const c of cues) {
+    if (!firstCueByWordIdx.has(c.wordIdx)) {
+      firstCueByWordIdx.set(c.wordIdx, { s: c.s, e: c.e });
+    }
+  }
+  const exactWordCount = firstCueByWordIdx.size;
+
+  const words = new Array(wordCount);
+  const interpolatedCues = [];
+  const effectiveAyahStart = cues.length > 0 ? Math.min(ayahFrom, cues[0].s) : ayahFrom;
+  const effectiveAyahEnd =
+    cues.length > 0 ? Math.max(ayahTo, cues[cues.length - 1].e) : Math.max(ayahFrom + 250, ayahTo);
+
+  let wi = 0;
+  while (wi < wordCount) {
+    const hit = firstCueByWordIdx.get(wi);
+    if (hit) {
+      words[wi] = { w: cleanWords[wi].text, s: hit.s, e: hit.e };
+      wi += 1;
+      continue;
+    }
+    const runStart = wi;
+    while (wi < wordCount && !firstCueByWordIdx.has(wi)) wi += 1;
+    const runLen = wi - runStart;
+    const prevKnown = runStart > 0 ? firstCueByWordIdx.get(runStart - 1) : null;
+    const nextKnown = wi < wordCount ? firstCueByWordIdx.get(wi) : null;
+    const gapStart = prevKnown ? prevKnown.e : effectiveAyahStart;
+    const rawGapEnd = nextKnown ? nextKnown.s : effectiveAyahEnd;
+    const gapEnd = Math.max(gapStart + runLen * 60, rawGapEnd);
+    const step = (gapEnd - gapStart) / runLen;
+    for (let k = 0; k < runLen; k += 1) {
+      const idx = runStart + k;
+      const ws = Math.round(gapStart + k * step);
+      const we = Math.max(ws + 40, Math.round(gapStart + (k + 1) * step));
+      words[idx] = { w: cleanWords[idx].text, s: ws, e: we };
+      interpolatedCues.push({ wordIdx: idx, s: ws, e: we });
+    }
+  }
+
+  const finalCues = exactWordCount > 0 ? [...cues, ...interpolatedCues] : interpolatedCues;
+  if (interpolatedCues.length > 0 && exactWordCount > 0) {
+    finalCues.sort((a, b) => (a.s !== b.s ? a.s - b.s : a.wordIdx - b.wordIdx));
+    for (let i = 1; i < finalCues.length; i += 1) {
+      const prev = finalCues[i - 1];
+      const curr = finalCues[i];
+      if (curr.s < prev.e) {
+        if (curr.s >= prev.s + 40) {
+          prev.e = curr.s;
+        } else {
+          prev.e = prev.s + 40;
+          curr.s = prev.e;
+          if (curr.e <= curr.s) curr.e = curr.s + 40;
+        }
+      }
+    }
+  }
+
+  const startMs = finalCues.length > 0 ? Math.min(effectiveAyahStart, finalCues[0].s) : effectiveAyahStart;
+  const endMs =
+    finalCues.length > 0
+      ? Math.max(effectiveAyahEnd, finalCues[finalCues.length - 1].e)
+      : Math.max(startMs + 250, effectiveAyahEnd);
+
+  return {
+    startMs,
+    endMs: Math.max(startMs + 250, endMs),
+    text: fullText,
+    words,
+    cues: finalCues.map((c) => [c.wordIdx, c.s, c.e]),
+    exactWordCount,
+  };
+}
+
 async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, durationSec, targetLang, deps) {
   const prestoredTimestamps =
     Array.isArray(trackRow?.ayah_timestamps) && trackRow.ayah_timestamps.length > 0
@@ -1170,8 +1423,8 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
   // STRICT RECITER LOCK: never attach reciter 7 (Alafasy) timestamps to an unknown/different Qari
   const isFollowAlongOnly = reciterId === null && !prestoredTimestamps;
   const quranR2Key = isFollowAlongOnly
-    ? `lyrics/quran/follow-along/${surahNum}.json`
-    : `lyrics/quran/${reciterId}/${surahNum}.json`;
+    ? `lyrics/quran/follow-along/v3/${surahNum}.json`
+    : `lyrics/quran/v3/${reciterId}/${surahNum}.json`;
   const applyQuranTargetLang = async (basePayload) => {
     const baseLines = Array.isArray(basePayload?.lines) ? basePayload.lines : [];
     if (targetLang === 'original' || targetLang === 'ar') {
@@ -1332,9 +1585,20 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
   }
 
   const transEditions = Array.isArray(transData?.data) ? transData.data : [];
-  const urAyahs = transEditions[0]?.ayahs || [];
-  const enAyahs = transEditions[1]?.ayahs || [];
-  const qdcTransVerses = Array.isArray(qdcTransData?.verses) ? qdcTransData.verses : [];
+  const urByNum = new Map();
+  for (const a of transEditions[0]?.ayahs || []) {
+    const n = Number(a?.numberInSurah);
+    if (Number.isInteger(n) && typeof a?.text === 'string') urByNum.set(n, a.text.trim());
+  }
+  const enByNum = new Map();
+  for (const a of transEditions[1]?.ayahs || []) {
+    const n = Number(a?.numberInSurah);
+    if (Number.isInteger(n) && typeof a?.text === 'string') enByNum.set(n, a.text.trim());
+  }
+  const qdcTransByKey = new Map();
+  for (const tv of Array.isArray(qdcTransData?.verses) ? qdcTransData.verses : []) {
+    if (tv?.verse_key) qdcTransByKey.set(String(tv.verse_key), tv);
+  }
 
   const matchedAudioUrl =
     typeof timingData?.audio_file?.audio_url === 'string' &&
@@ -1344,7 +1608,7 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
 
   const tsMap = new Map();
   for (const ts of prestoredTimestamps || timingData?.audio_file?.timestamps || []) {
-    if (ts?.verse_key) tsMap.set(ts.verse_key, ts);
+    if (ts?.verse_key) tsMap.set(String(ts.verse_key), ts);
   }
 
   const totalWords = verses.reduce((s, v) => {
@@ -1353,94 +1617,56 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
   }, 0);
   const fallbackDurMs = durationSec > 0 ? Math.round(durationSec * 1000) : Math.max(30000, verses.length * 6000);
   let cursorMs = 0;
+  let prevAyahEndMs = 0;
   let exactWordCount = 0;
 
   const lines = verses.map((verse, idx) => {
     const num = Number(verse.verse_number) || idx + 1;
-    const qTs = tsMap.get(verse.verse_key || `${surahNum}:${num}`);
+    const verseKey = String(verse.verse_key || `${surahNum}:${num}`);
+    const qTs = tsMap.get(verseKey);
     const qWords = Array.isArray(verse.words)
       ? verse.words.filter((w) => w && w.char_type_name === 'word' && w.text_uthmani)
       : [];
-    const wordByPos = new Map();
-    for (const w of qWords) wordByPos.set(Number(w.position), String(w.text_uthmani).trim());
     const fullArabic = qWords.map((w) => String(w.text_uthmani).trim()).join(' ');
 
     let startMs = 0;
     let endMs = 0;
     let words = [];
+    let cues = [];
 
-    if (qTs && Number.isFinite(qTs.timestamp_from) && Number.isFinite(qTs.timestamp_to)) {
-      startMs = Math.max(0, Math.round(Number(qTs.timestamp_from)));
-      endMs = Math.max(startMs + 250, Math.round(Number(qTs.timestamp_to)));
-      if (Array.isArray(qTs.segments) && qTs.segments.length > 0) {
-        const segByPos = new Map();
-        for (const seg of qTs.segments) {
-          if (!Array.isArray(seg) || seg.length < 3) continue;
-          const posRaw = seg.length >= 4 ? seg[1] : seg[0];
-          const wsRaw = seg.length >= 4 ? seg[2] : seg[1];
-          const weRaw = seg.length >= 4 ? seg[3] : seg[2];
-          const pos = typeof posRaw === 'string' && posRaw.trim() === '' ? Number.NaN : Number(posRaw);
-          const ws = Math.round(typeof wsRaw === 'string' && wsRaw.trim() === '' ? Number.NaN : Number(wsRaw));
-          const we = Math.round(typeof weRaw === 'string' && weRaw.trim() === '' ? Number.NaN : Number(weRaw));
-          if (!wordByPos.has(pos) || !Number.isFinite(ws) || !Number.isFinite(we) || ws < 0 || we <= ws) continue;
-          const prev = segByPos.get(pos);
-          if (prev) {
-            prev.s = Math.min(prev.s, ws);
-            prev.e = Math.max(prev.e, we);
-          } else {
-            segByPos.set(pos, { s: ws, e: Math.max(ws + 60, we), w: wordByPos.get(pos) });
-          }
-        }
-        words = qWords.map((qw, wi) => {
-          const hit = segByPos.get(Number(qw.position));
-          if (hit) {
-            exactWordCount += 1;
-            return { w: hit.w, s: hit.s, e: hit.e };
-          }
-          const stepMs = Math.max(250, endMs - startMs) / Math.max(1, qWords.length);
-          const es = Math.round(startMs + wi * stepMs);
-          const ee = Math.max(es + 60, Math.round(startMs + (wi + 1) * stepMs));
-          return { w: String(qw.text_uthmani).trim(), s: es, e: ee };
-        });
+    if (qTs && Number.isFinite(Number(qTs.timestamp_from)) && Number.isFinite(Number(qTs.timestamp_to))) {
+      const aligned = buildAlignedQuranAyahTimingWorker(
+        qWords,
+        qTs.segments,
+        Number(qTs.timestamp_from),
+        Number(qTs.timestamp_to),
+        prevAyahEndMs
+      );
+      startMs = aligned.startMs;
+      endMs = aligned.endMs;
+      if (!isFollowAlongOnly) {
+        words = aligned.words;
+        cues = aligned.cues;
+        exactWordCount += aligned.exactWordCount;
       }
+      prevAyahEndMs = endMs;
     } else {
       const spanMs = Math.max(1500, Math.round(fallbackDurMs * (Math.max(1, qWords.length) / Math.max(1, totalWords))));
       startMs = cursorMs;
       endMs = cursorMs + spanMs;
       cursorMs = endMs;
+      prevAyahEndMs = endMs;
     }
 
-    if (words.length > 0) {
-      words.sort((a, b) => a.s - b.s);
-      for (let wi = 1; wi < words.length; wi += 1) {
-        if (words[wi].s < words[wi - 1].e) {
-          words[wi - 1].e = Math.max(words[wi - 1].s + 40, words[wi].s);
-        }
-      }
-      if (words[0].s < startMs) startMs = words[0].s;
-      if (words[words.length - 1].e > endMs) endMs = words[words.length - 1].e;
-    }
-
-    if (!isFollowAlongOnly && words.length === 0 && qWords.length > 0) {
-      const stepMs = Math.max(300, endMs - startMs) / qWords.length;
-      words = qWords.map((qw, wi) => {
-        const ws = Math.round(startMs + wi * stepMs);
-        const we = Math.max(ws + 60, Math.round(startMs + (wi + 1) * stepMs));
-        return { w: String(qw.text_uthmani).trim(), s: ws, e: we };
-      });
-    }
-
-    const qdcTransList = Array.isArray(qdcTransVerses[idx]?.translations)
-      ? qdcTransVerses[idx].translations
-      : [];
+    const qdcTv = qdcTransByKey.get(verseKey);
+    const qdcTransList = Array.isArray(qdcTv?.translations) ? qdcTv.translations : [];
     const stripHtml = (s) => String(s || '').replace(/<[^>]+>/g, '').trim();
     const qdcUr = stripHtml(qdcTransList.find((t) => Number(t?.resource_id) === 234)?.text);
     const qdcEn = stripHtml(qdcTransList.find((t) => Number(t?.resource_id) === 20)?.text);
-    const qdcRoman = stripHtml(qdcTransList.find((t) => Number(t?.resource_id) === 831)?.text);
 
     const dbRow = dbVerseByNum.get(num);
-    const urText = String(dbRow?.translation_urdu_kanzuliman || urAyahs[idx]?.text || qdcUr || '').trim();
-    const enText = String(dbRow?.translation_en_kanzuliman || enAyahs[idx]?.text || qdcEn || '').trim();
+    const urText = String(dbRow?.translation_ur_kanzuliman || urByNum.get(num) || qdcUr || '').trim();
+    const enText = String(dbRow?.translation_en_kanzuliman || enByNum.get(num) || qdcEn || '').trim();
     let baseTr = null;
     if (targetLang === 'ur') {
       baseTr = urText || null;
@@ -1460,12 +1686,20 @@ async function handleQuranStrictV2(env, safeId, surahNum, reciterId, trackRow, d
         en: enText || undefined,
       },
       words,
+      cues: cues.length > 0 ? cues : undefined,
     };
   });
 
+  // Enforce non-overlapping monotonic ayah bounds
+  for (let i = 1; i < lines.length; i += 1) {
+    if (lines[i].s < lines[i - 1].e && lines[i].s >= lines[i - 1].s + 100) {
+      lines[i - 1].e = lines[i].s;
+    }
+  }
+
   const maxEnd = lines.length > 0 ? lines[lines.length - 1].e : fallbackDurMs;
   const basePayload = {
-    version: 2,
+    version: 3,
     status: 'ready',
     track_id: safeId,
     source: isFollowAlongOnly ? 'quran_verses' : 'qdc_v4',
@@ -1621,7 +1855,7 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
 
   const targetInfo = SUPPORTED_LANGUAGES[targetLang];
   const edgeCache = typeof caches !== 'undefined' ? caches.default : null;
-  const edgeCacheKey = `${reqUrl.origin}/api/lyrics/${encodeURIComponent(safeId)}?v=5&lang=${encodeURIComponent(targetLang)}`;
+  const edgeCacheKey = `${reqUrl.origin}/api/lyrics/${encodeURIComponent(safeId)}?v=6&lang=${encodeURIComponent(targetLang)}`;
   const edgeCacheReq = new Request(edgeCacheKey, { method: 'GET' });
 
   // Serve cached ready responses cleanly from Cloudflare Edge Cache (never cached for 202/400)
@@ -1728,10 +1962,14 @@ export async function handleLyricsV2Api(request, env, ctx, trackId, deps) {
 
   if (isQuranCat) {
     if (surahNum && surahNum >= 1 && surahNum <= 114) {
+      const effectiveAudioUrl = String(trackRow?.audio_320k_url || trackRow?.audio_64k_url || paramAudioUrl || '').toLowerCase();
+      const isVerifiedQdcAudio =
+        effectiveAudioUrl.includes('download.quranicaudio.com/qdc/') ||
+        safeId.startsWith('qari-');
       const reciterId =
         Number(trackRow?.quran_com_reciter_id || 0) ||
         (Number.isInteger(paramReciterId) && paramReciterId > 0 ? paramReciterId : null) ||
-        deps.edgePickQuranReciterId(scholar, title);
+        (isVerifiedQdcAudio ? deps.edgePickQuranReciterId(scholar, title) : null);
       const qResult = await handleQuranStrictV2(
         env,
         safeId,

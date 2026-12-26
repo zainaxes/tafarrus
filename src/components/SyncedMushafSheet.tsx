@@ -12,8 +12,9 @@ import { ENCORE, TABULAR_NUMS_STYLE } from '../constants/encoreTheme';
 import { AyahSegment, Track } from '../types/catalog';
 import {
   detectSurahNumberFromTitle,
-  getSurahWithKanzUlIman,
+  fetchVerifiedQuranVerses,
 } from '../services/quranSyncService';
+import { fetchSyncedLyrics } from '../services/lyricsService';
 import { usePlaybackProgress } from '../store/playbackProgressStore';
 
 interface SyncedMushafSheetProps {
@@ -35,22 +36,55 @@ export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
   const positionMillis = propPositionMillis ?? progress.positionMillis;
   const durationMillis = propDurationMillis ?? progress.durationMillis;
   const [ayahs, setAyahs] = useState<AyahSegment[]>([]);
+  const [isFollowAlong, setIsFollowAlong] = useState(false);
   const [loading, setLoading] = useState(false);
   const [langMode, setLangMode] = useState<'ur' | 'en'>('ur');
   const scrollRef = useRef<any>(null);
 
-  const surahNum = detectSurahNumberFromTitle(track.title);
+  const surahNum = track.surah_number ?? detectSurahNumberFromTitle(track.title);
 
   useEffect(() => {
     if (!surahNum) {
       setAyahs([]);
+      setIsFollowAlong(false);
       return;
     }
     let cancelled = false;
     setLoading(true);
-    getSurahWithKanzUlIman(surahNum, durationMillis || track.duration_sec * 1000)
-      .then((list) => {
-        if (!cancelled) setAyahs(list);
+    const durSec =
+      durationMillis > 0 ? Math.round(durationMillis / 1000) : track.duration_sec || 0;
+    fetchSyncedLyrics(track, durSec, langMode)
+      .then(async (payload) => {
+        if (cancelled) return;
+        if (payload && Array.isArray(payload.lines) && payload.lines.length > 0) {
+          const followOnly = Boolean(payload.isQuranFollowAlong || payload.isStaticKalam);
+          setIsFollowAlong(followOnly);
+          setAyahs(
+            payload.lines.map((l, idx) => ({
+              numberInSurah: Number(l.ayahNumber ?? l.ayah_number ?? idx + 1),
+              arabic: l.text,
+              urduKanz: l.translations?.ur || l.translation || '',
+              englishKanz: l.translations?.en || l.translationEn || '',
+              startMillis: l.startMs ?? Math.round((l.start || 0) * 1000),
+              endMillis: l.endMs ?? Math.round((l.end || 0) * 1000),
+            }))
+          );
+          return;
+        }
+        // Fallback: verified static text in honest follow-along mode (zero fake timings)
+        const raw = await fetchVerifiedQuranVerses(surahNum);
+        if (cancelled) return;
+        setIsFollowAlong(true);
+        setAyahs(
+          raw.map((v, idx) => ({
+            numberInSurah: v.numberInSurah,
+            arabic: v.arabic,
+            urduKanz: v.urduKanz,
+            englishKanz: v.englishKanz,
+            startMillis: idx * 1000,
+            endMillis: (idx + 1) * 1000,
+          }))
+        );
       })
       .catch(() => {})
       .finally(() => {
@@ -59,13 +93,13 @@ export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [surahNum, durationMillis, track.duration_sec]);
+  }, [track.id, track.quran_com_reciter_id, surahNum, langMode]);
 
   if (!surahNum) return null;
 
-  const activeIdx = ayahs.findIndex(
-    (a) => positionMillis >= a.startMillis && positionMillis < a.endMillis
-  );
+  const activeIdx = isFollowAlong
+    ? -1
+    : ayahs.findIndex((a) => positionMillis >= a.startMillis && positionMillis < a.endMillis);
 
   return (
     <View style={styles.card}>
@@ -102,8 +136,10 @@ export const SyncedMushafSheet: React.FC<SyncedMushafSheetProps> = ({
               <TouchableOpacity
                 key={ayah.numberInSurah}
                 style={[styles.ayahRow, active && styles.ayahRowActive]}
-                onPress={() => onSeekTo(ayah.startMillis)}
-                activeOpacity={0.8}
+                onPress={() => {
+                  if (!isFollowAlong) onSeekTo(ayah.startMillis);
+                }}
+                activeOpacity={isFollowAlong ? 1 : 0.8}
               >
                 <View style={styles.ayahTop}>
                   <Text style={styles.ayahNum}>Ayah {ayah.numberInSurah}</Text>
