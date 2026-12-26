@@ -66,14 +66,14 @@ const DENYLIST_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
   { label: 'Non-Hanafi Rafa Yadain obligation', regex: /\braf['’`]?a[\s-]?yadain\s+(?:is\s+)?(?:wajib|fard|obligatory|mandatory)\b/i },
   { label: 'Non-Hanafi loud Ameen obligation', regex: /\bameen\s+bil[\s-]?jahr\s+(?:is\s+)?(?:wajib|fard|obligatory)\b/i },
   { label: 'Non-Hanafi Fajr Qunoot obligation', regex: /\bqunoot\s+in\s+fajr\s+(?:is\s+)?(?:wajib|fard|sunnah\s+muakkadah)\b/i },
-  { label: 'Shafi-only booklet slug', regex: /(?:namaz-e-janaza-ka-tariqa-shafai|qaza-namazon-ka-tariqa-shafai|wuzu-aur-science-shafai)/i },
+  { label: 'Shafi-only booklet slug', regex: /(?:namaz-e-janaza-ka-tariqa-shafai|qaza-namazon-ka-tariqa-shafai|wuzu-aur-science-shafai|azaan-k-fazail-masail-shafi)/i },
   { label: 'Orientalist As-Sirajiyyah translator', regex: /\b(?:sir\s+william\s+jones|almaric\s+rumsey)\b/i },
-  { label: 'Binori Town / non-Sunni source', regex: /\b(?:binori\s+town|uddah[\s-]*al[\s-]*hisn[\s-]*al[\s-]*hasin)\b/i },
-  { label: 'Denylisted speaker/author', regex: /\b(?:mufti\s+taqi\s+usmani|taqi\s+usmani|mufti\s+tariq\s+masood|tariq\s+masood|farhat\s+hashmi|(?:engineer\s+)?muhammad\s+ali\s+mirza|tehsin\s+abo\s+barirah)\b/i },
+  { label: 'Binori Town / non-Sunni source', regex: /\b(?:binori\s+town|binoria\s+media|uddah[\s-]*al[\s-]*hisn[\s-]*al[\s-]*hasin)\b/i },
+  { label: 'Denylisted speaker/author', regex: /\b(?:mufti\s+taqi\s+usmani|taqi\s+usmani|mufti\s+tariq\s+masood|tariq\s+masood|farhat\s+hashmi|(?:engineer\s+)?muhammad\s+ali\s+mirza|tehsin\s+abo\s+barirah|mufti\s+saeed\s+ahmad\s+palanpuri|mufti\s+zar\s+wali\s+khan(?:\s+official)?|javed\s+ahmad\s+ghamidi|zakir\s+naik|israr\s+ahmed|faiz\s+syed|irc\s+tv|hisham\s+elahi\s+zaheer|assimalhakeem|qari\s+sohaib\s+ahmed\s+meer\s+muhammadi|qaiser\s+ahmed\s+raja)\b/i },
   { label: 'Crowd-sourced Open Food Facts halal tag', regex: /\ben:halal\b/i },
   {
     label: 'Unofficial fan/affiliate re-upload channel',
-    regex: /(?:siraate\s+mustaqeem|madani\s+channel\s+dekhte\s+rahiye|@?attarkachaman786|ayaan\s+qadri\s+chal\s+madina|\bmadani\s+guide\b|\basfa\s+media\b|\bnida\s+e\s+haq\s+official\b|\bghulam\s+raza\s+nagpur\b|\bdurooseislam\b|\bbint_e_hawa\s+or\s+islam\b|\bhadia\s+islamic\s+lifestyle\b|\bal-qalam\s+speeches\b|\bsyed\s+zohaib\s+bukhari\b|\bsameer\s+zankar\b|\bfatima\s+shaikh\b|\bpyara\s+deen\s+islam\s+1\b|\basrar\s+ahmad\s+kashmiri\b|\bhuzoor\s+zeenat\s+ul\s+fuqaha\b|\bislamtimeline\b|\bkassim\s+ahmed\b|\bal\s+hussain\s+foundation\b)/i,
+    regex: /(?:siraate\s+mustaqeem|madani\s+channel\s+dekhte\s+rahiye|@?attarkachaman786|ayaan\s+qadri\s+chal\s+madina|\bmadani\s+guide\b|\basfa\s+media\b|\bnida\s+e\s+haq\s+official\b|\bghulam\s+raza\s+nagpur\b|\bdurooseislam\b|\bbint_e_hawa\s+or\s+islam\b|\bhadia\s+islamic\s+lifestyle\b|\bal-qalam\s+speeches\b|\bsyed\s+zohaib\s+bukhari\b|\bsameer\s+zankar\b|\bfatima\s+shaikh\b|\bpyara\s+deen\s+islam\s+1\b|\basrar\s+ahmad\s+kashmiri\b|\bhuzoor\s+zeenat\s+ul\s+fuqaha\b|\bislamtimeline\b|\bkassim\s+ahmed\b|\bal\s+hussain\s+foundation\b|\bal-fatahu\b|\bal\s+nafiu\b|\bal-falq\s+academy\b|\bhukm\s+e\s+shariat\b|\bmufti\s+akmal\s+sahab\b|\bislamic\s+videos\s+mufti\s+muhammad\s+akmal\b|\bulmaae\s+ahlesunnat\s+ke\s+bayanaat\b|@?megasanakhan|\bsoban\s+attari\b)/i,
   },
 ];
 
