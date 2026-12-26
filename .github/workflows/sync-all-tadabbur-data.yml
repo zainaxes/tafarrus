@@ -126,7 +126,7 @@ jobs:
       - name: 3. Build & Sync 114-Surah Quran Core Packs -> R2
         if: inputs.sync_quran_core == true
         run: |
-          npx tsx scripts/quran/compileQuranCorePacks.ts
+          npx tsx scripts/quran/compileQuranCorePacks.ts --strict-verified
           for f in dist/r2/quran/core/*.json.gz; do
             base=$(basename "$f")
             wrangler r2 object put "$R2_BUCKET/quran/core/${base}" \
