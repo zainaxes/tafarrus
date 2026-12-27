@@ -421,22 +421,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           setAvatarUrl(json.data.avatar_url);
           showToast('Profile photo updated');
         } else {
-          // Fallback to direct Supabase storage bucket upload
-          const fallback = await uploadCreatorImageAsset(
-            session.user.id,
-            'creator-avatars',
-            croppedFile
-          );
-          if (fallback.publicUrl) {
-            await creatorSupabase
-              .from('creator_profiles')
-              .update({ avatar_url: fallback.publicUrl, updated_at: new Date().toISOString() })
-              .eq('id', session.user.id);
-            setAvatarUrl(fallback.publicUrl);
-            showToast('Profile photo updated');
-          } else {
-            showToast(json?.error || fallback.error || 'Avatar upload failed');
-          }
+          showToast(json?.error || 'Avatar upload failed');
         }
       } catch {
         showToast('Avatar upload failed');
@@ -457,16 +442,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         showToast(uploaded.error || 'Banner upload failed');
         return;
       }
-      const { error } = await creatorSupabase
-        .from('creator_profiles')
-        .update({ banner_url: uploaded.publicUrl, updated_at: new Date().toISOString() })
-        .eq('id', session.user.id);
-      if (error) {
-        showToast(error.message);
-      } else {
-        setBannerUrl(uploaded.publicUrl);
-        showToast('Cover banner updated');
-      }
+      setBannerUrl(uploaded.publicUrl);
+      showToast('Cover banner updated');
     } catch {
       showToast('Banner upload failed');
     } finally {

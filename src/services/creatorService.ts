@@ -490,31 +490,39 @@ export async function compressImageToWebP(
 }
 
 export async function uploadCreatorImageAsset(
-  userId: string,
+  _userId: string,
   bucket: 'creator-avatars' | 'creator-banners' | 'creator-covers',
   file: File
 ): Promise<{ publicUrl: string | null; error?: string }> {
   try {
     const spec =
       bucket === 'creator-avatars'
-        ? { w: 512, h: 512, max: 200 * 1024 }
+        ? { w: 512, h: 512, max: 200 * 1024, endpoint: '/api/profile/avatar', filename: 'avatar.webp', field: 'avatar_url' }
         : bucket === 'creator-banners'
-        ? { w: 1600, h: 400, max: 350 * 1024 }
-        : { w: 800, h: 800, max: 250 * 1024 };
+        ? { w: 1600, h: 400, max: 350 * 1024, endpoint: '/api/profile/banner', filename: 'banner.webp', field: 'banner_url' }
+        : { w: 800, h: 800, max: 250 * 1024, endpoint: '/api/profile/cover', filename: 'cover.webp', field: 'cover_url' };
+
+    const { data: sessionData } = await creatorSupabase.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) {
+      return { publicUrl: null, error: 'Please sign in before uploading images.' };
+    }
 
     const webpBlob = await compressImageToWebP(file, spec.w, spec.h, spec.max);
-    const objectPath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
-    const { error } = await creatorSupabase.storage
-      .from(bucket)
-      .upload(objectPath, webpBlob, {
-        contentType: 'image/webp',
-        cacheControl: '31536000',
-        upsert: true,
-      });
-    if (error) return { publicUrl: null, error: error.message };
+    const form = new FormData();
+    form.append('file', webpBlob, spec.filename);
 
-    const { data } = creatorSupabase.storage.from(bucket).getPublicUrl(objectPath);
-    return { publicUrl: data.publicUrl };
+    const res = await fetch(`${getApiOrigin()}${spec.endpoint}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+    const json = await res.json().catch(() => null);
+    const publicUrl = json?.data?.[spec.field] || json?.data?.url || null;
+    if (!res.ok || !json?.ok || !publicUrl) {
+      return { publicUrl: null, error: json?.error || 'Image upload failed.' };
+    }
+    return { publicUrl };
   } catch (err: any) {
     return { publicUrl: null, error: err?.message || 'Image upload failed.' };
   }

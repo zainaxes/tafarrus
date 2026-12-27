@@ -312,6 +312,86 @@ export async function handleStudioUploadsRoutes(request, env, url, pathname, ctx
     return v1Json(request, { ok: true, data: { avatar_url: avatarUrl } });
   }
 
+  // 2B. Banner & Cover Upload (<= 2 MB compressed image -> LAWAIH_R2 -> cdn.taffarus.com)
+  if ((pathname === '/api/profile/banner' || pathname === '/api/profile/cover') && request.method === 'POST') {
+    const auth = await requireAuth(request, env);
+    if (!auth.ok) return auth.response;
+    if (!env.LAWAIH_R2) {
+      return v1Json(request, { ok: false, error: 'Storage binding unavailable' }, 503);
+    }
+
+    const kind = pathname.endsWith('/banner') ? 'banner' : 'cover';
+    const maxBytes = kind === 'cover' ? UPLOAD_LIMITS.image : MAX_AVATAR_BYTES;
+    const declaredLen = Number(request.headers.get('content-length') || 0);
+    if (Number.isFinite(declaredLen) && declaredLen > maxBytes + 64 * 1024) {
+      return v1Json(request, { ok: false, error: `${kind} exceeds size limit` }, 413);
+    }
+
+    let bytes;
+    let contentType = 'image/webp';
+    const reqCt = (request.headers.get('content-type') || '').toLowerCase();
+
+    if (reqCt.includes('multipart/form-data')) {
+      const form = await request.formData();
+      const file = form.get('file');
+      if (!file || typeof file === 'string') {
+        return v1Json(request, { ok: false, error: `Missing ${kind} file` }, 400);
+      }
+      if (file.size <= 0 || file.size > maxBytes) {
+        return v1Json(request, { ok: false, error: `${kind} exceeds size limit` }, 413);
+      }
+      contentType = (file.type || 'image/webp').toLowerCase();
+      bytes = await file.arrayBuffer();
+    } else {
+      contentType = reqCt.split(';')[0].trim() || 'image/webp';
+      bytes = await request.arrayBuffer();
+    }
+
+    if (!['image/webp', 'image/jpeg', 'image/png'].includes(contentType)) {
+      return v1Json(request, { ok: false, error: 'Image must be WebP, JPG, or PNG' }, 415);
+    }
+    if (!bytes || bytes.byteLength === 0 || bytes.byteLength > maxBytes) {
+      return v1Json(request, { ok: false, error: `${kind} exceeds size limit` }, 413);
+    }
+
+    const magic = validateMagicBytes(new Uint8Array(bytes.slice(0, 64)), 'image');
+    if (!magic.valid) {
+      return v1Json(request, { ok: false, error: 'Invalid image signature. Upload a genuine WebP, JPG, or PNG.' }, 415);
+    }
+
+    const ext = contentType === 'image/png' ? 'png' : contentType === 'image/jpeg' ? 'jpg' : 'webp';
+    const prefix = kind === 'banner' ? 'banners' : 'covers';
+    const r2Key = `${prefix}/${auth.user.id}/${Date.now()}.${ext}`;
+    await env.LAWAIH_R2.put(r2Key, bytes, {
+      httpMetadata: {
+        contentType,
+        cacheControl: 'public, max-age=31536000, immutable',
+      },
+    });
+
+    const publicUrl = buildCanonicalR2PublicUrl(env, r2Key, 'lawaih');
+    if (kind === 'banner') {
+      const profile = await ensureCreatorAndReciter(env, auth.user);
+      await supabaseServiceFetch(env, `creator_profiles?id=eq.${encodeURIComponent(auth.user.id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ banner_url: publicUrl, updated_at: new Date().toISOString() }),
+      });
+      if (profile?.linked_reciter_id) {
+        await supabaseServiceFetch(
+          env,
+          `reciters?id=eq.${encodeURIComponent(profile.linked_reciter_id)}`,
+          {
+            method: 'PATCH',
+            body: JSON.stringify({ banner_url: publicUrl }),
+          }
+        );
+      }
+      return v1Json(request, { ok: true, data: { banner_url: publicUrl, url: publicUrl } });
+    }
+
+    return v1Json(request, { ok: true, data: { cover_url: publicUrl, url: publicUrl } });
+  }
+
   // 3. List user's own uploads (My Uploads)
   if (pathname === '/api/uploads/mine' && request.method === 'GET') {
     const auth = await requireAuth(request, env);

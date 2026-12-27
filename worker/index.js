@@ -30,6 +30,7 @@ import {
   handleRecapApi,
 } from './socialRoutes.js';
 import { handleV1Preflight, v1Json } from './authMiddleware.js';
+import { handleBetterAuthRequest } from './betterAuth.js';
 import { handleStreamV1 } from './streamProxy.js';
 import {
   handleAdminModerateTrack,
@@ -1113,6 +1114,10 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
 
     if (pathname === '/api/webhooks/telegram') {
       return handleTelegramWebhook(request, env);
+    }
+
+    if (pathname.startsWith('/api/auth/')) {
+      return handleBetterAuthRequest(request, env, pathname);
     }
 
     if (pathname.startsWith('/api/profile/') || pathname.startsWith('/api/uploads/')) {

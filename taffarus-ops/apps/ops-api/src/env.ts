@@ -37,6 +37,7 @@ export interface OpsEnv {
   INDEXNOW_KEY?: string; // Static IndexNow key hosted at https://taffarus.com/{key}.txt
   SITEMAP_REBUILD_HOOK?: string; // Optional webhook URL on taffarus.com
   OPS_INTERNAL_SECRET?: string; // Shared secret for /v1/internal/* live sync calls
+  OTP_RELAY_SECRET?: string; // Shared secret for /v1/internal/email/send OTP relay from main Worker
 }
 
 export type AdminRole =

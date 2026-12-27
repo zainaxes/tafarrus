@@ -120,6 +120,7 @@ import {
   startMirrorJob,
   syncIaLibrary,
 } from "./routes/storage";
+import { sendTransactionalEmail } from "./lib/email";
 import { handleOpsQueue } from "./workers/queueConsumer";
 export { AccountNukeWorkflow } from "./workers/nukeWorkflow";
 export { StorageMirrorWorkflow } from "./workers/mirrorWorkflow";
@@ -528,6 +529,54 @@ export default {
         return Response.json({ ok: true, kind: "creator", id: b.creatorId });
       }
       return Response.json({ error: "Invalid sync payload" }, { status: 400 });
+    }
+
+    // 1D. INTERNAL OTP / TRANSACTIONAL EMAIL RELAY (/v1/internal/email/send — OTP_RELAY_SECRET)
+    if (
+      url.pathname === "/v1/internal/email/send" &&
+      request.method === "POST"
+    ) {
+      const secret = env.OTP_RELAY_SECRET || env.OPS_INTERNAL_SECRET || "";
+      if (!secret) {
+        return Response.json(
+          { ok: false, error: "Relay secret not configured" },
+          { status: 503 }
+        );
+      }
+      const header = request.headers.get("Authorization") ?? "";
+      const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+      const enc = new TextEncoder();
+      const [ha, hb] = await Promise.all([
+        crypto.subtle.digest("SHA-256", enc.encode(token)),
+        crypto.subtle.digest("SHA-256", enc.encode(secret)),
+      ]);
+      const ua = new Uint8Array(ha);
+      const ub = new Uint8Array(hb);
+      let diff = token.length === 0 ? 1 : 0;
+      for (let i = 0; i < ua.length; i++) diff |= ua[i] ^ ub[i];
+      if (diff !== 0) {
+        return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+      }
+      const body = (await request.json().catch(() => null)) as {
+        to?: string;
+        subject?: string;
+        text?: string;
+        html?: string;
+      } | null;
+      const to = String(body?.to || "").trim().toLowerCase();
+      const subject = String(body?.subject || "").trim().slice(0, 200);
+      const text = String(body?.text || "").trim();
+      const html = String(body?.html || "").trim();
+      if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || !subject || (!text && !html)) {
+        return Response.json({ ok: false, error: "Invalid email payload" }, { status: 400 });
+      }
+      const result = await sendTransactionalEmail(env, {
+        to,
+        subject,
+        text: text || subject,
+        html: html || `<p>${text.replace(/</g, "&lt;")}</p>`,
+      });
+      return Response.json(result, { status: result.ok ? 200 : 502 });
     }
 
     // 2. ZERO-TRUST ADMIN ROUTES (/v1/ops/*)

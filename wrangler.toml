@@ -32,6 +32,14 @@ migrations_dir = "migrations"
 binding = "AEON_DB"
 id = "bcdb8aa27d01495cb45592f14ca33bb8"
 
+[[hyperdrive]]
+binding = "AEON_AUTH_DB"
+id = "72b1ef77619a4e98ac6c4d11bafd4e2f"
+
+[[services]]
+binding = "OPS_API"
+service = "taffarus-ops-api"
+
 [[kv_namespaces]]
 binding = "SEARCH_KV"
 id = "d73ab8e68ec8401192a7c00a48764f97"

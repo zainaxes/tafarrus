@@ -100,59 +100,83 @@ export function extractBearerToken(request) {
  */
 export async function requireAuth(request, env, allowedRoles = null) {
   const token = extractBearerToken(request);
-  if (!token) {
-    return {
-      ok: false,
-      response: v1Json(
-        request,
-        { ok: false, data: null, error: 'Missing or invalid Bearer token' },
-        401
-      ),
-    };
-  }
-
-  const { url, serviceKey, anonKey } = getSupabaseConfig(env);
-  const apiKey = serviceKey || anonKey;
-  if (!apiKey) {
-    return {
-      ok: false,
-      response: v1Json(
-        request,
-        { ok: false, data: null, error: 'Server auth configuration unavailable' },
-        503
-      ),
-    };
-  }
+  const rawAuthHeader = request?.headers?.get?.('Authorization') || '';
+  const hasBetterAuthCookie = (request?.headers?.get?.('Cookie') || '').includes('better-auth');
 
   let authUser = null;
-  try {
-    const res = await fetch(`${url}/auth/v1/user`, {
-      method: 'GET',
-      headers: {
-        apikey: apiKey,
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    if (!res.ok) {
+  let effectiveToken = token;
+
+  // Prefer Better Auth session (cookie or opaque/JWT Bearer token) when configured
+  if (
+    env?.BETTER_AUTH_SECRET &&
+    (hasBetterAuthCookie || (/^Bearer\s+/i.test(rawAuthHeader) && !token))
+  ) {
+    try {
+      const { verifyBetterAuthSession } = await import('./betterAuth.js');
+      const ba = await verifyBetterAuthSession(request, env);
+      if (ba?.user?.id && UUID_RE.test(ba.user.id)) {
+        authUser = ba.user;
+        effectiveToken = rawAuthHeader.replace(/^Bearer\s+/i, '').trim() || 'better-auth-session';
+      }
+    } catch {
+      // Fall through to Supabase JWT check below
+    }
+  }
+
+  if (!authUser) {
+    if (!token) {
       return {
         ok: false,
         response: v1Json(
           request,
-          { ok: false, data: null, error: 'Invalid or expired session token' },
+          { ok: false, data: null, error: 'Missing or invalid Bearer token' },
           401
         ),
       };
     }
-    authUser = await res.json();
-  } catch {
-    return {
-      ok: false,
-      response: v1Json(
-        request,
-        { ok: false, data: null, error: 'Unable to verify session token' },
-        502
-      ),
-    };
+
+    const { url, serviceKey, anonKey } = getSupabaseConfig(env);
+    const apiKey = serviceKey || anonKey;
+    if (!apiKey) {
+      return {
+        ok: false,
+        response: v1Json(
+          request,
+          { ok: false, data: null, error: 'Server auth configuration unavailable' },
+          503
+        ),
+      };
+    }
+
+    try {
+      const res = await fetch(`${url}/auth/v1/user`, {
+        method: 'GET',
+        headers: {
+          apikey: apiKey,
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!res.ok) {
+        return {
+          ok: false,
+          response: v1Json(
+            request,
+            { ok: false, data: null, error: 'Invalid or expired session token' },
+            401
+          ),
+        };
+      }
+      authUser = await res.json();
+    } catch {
+      return {
+        ok: false,
+        response: v1Json(
+          request,
+          { ok: false, data: null, error: 'Unable to verify session token' },
+          502
+        ),
+      };
+    }
   }
 
   if (!authUser?.id || !UUID_RE.test(authUser.id)) {
@@ -241,5 +265,5 @@ export async function requireAuth(request, env, allowedRoles = null) {
     }
   }
 
-  return { ok: true, user: authUser, profile, token };
+  return { ok: true, user: authUser, profile, token: effectiveToken };
 }
