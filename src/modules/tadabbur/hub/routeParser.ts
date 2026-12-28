@@ -16,6 +16,9 @@ export type TadabburHubRoute =
       page?: number;
       fromReminder?: boolean;
       fromIdentify?: boolean;
+      translation?: string;
+      reciter?: string;
+      autoplay?: boolean;
     }
   | { kind: 'hadith'; bookSlug?: string; hadithNumber?: string; returnTo?: string }
   | { kind: 'hadith_book'; bookSlug: string }
@@ -254,6 +257,9 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
   if (head === 'quran') {
     const s = parts[1] ? Number.parseInt(parts[1], 10) : undefined;
     const a = parts[2] ? Number.parseInt(parts[2], 10) : undefined;
+    const translation = params?.get('translation') || undefined;
+    const reciter = params?.get('reciter') || undefined;
+    const autoplay = params?.get('autoplay') === '1';
     return {
       kind: 'quran',
       surah: s && Number.isInteger(s) && s >= 1 && s <= 114 ? s : undefined,
@@ -261,6 +267,9 @@ export function parseTadabburHubRoute(subPath: string, search = ''): TadabburHub
       page,
       fromReminder,
       ...(fromIdentify ? { fromIdentify: true } : {}),
+      ...(translation ? { translation } : {}),
+      ...(reciter ? { reciter } : {}),
+      ...(autoplay ? { autoplay: true } : {}),
     };
   }
 

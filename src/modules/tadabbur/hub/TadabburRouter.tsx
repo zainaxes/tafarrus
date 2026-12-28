@@ -494,6 +494,9 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
           initialSurah={route.surah ?? 1}
           initialAyah={route.ayah}
           initialPage={route.page}
+          initialTranslation={route.translation}
+          initialReciter={route.reciter}
+          autoPlayOnOpen={route.autoplay}
           fromIdentify={route.fromIdentify}
           fromReminder={route.fromReminder}
           packBaseUrl={packBaseUrl}
@@ -507,9 +510,15 @@ export const TadabburRouter: React.FC<TadabburRouterProps> = ({
         /* Flagship Classical Paginated Quran Index (114 Surahs + Deep Search) */
         <ClassicalQuranIndexScreen
           onBackToHub={handleBackToHub}
-          onOpenSurah={(surah, ayah) =>
-            navigateRelative(ayah ? `/quran/${surah}?ayah=${ayah}` : `/quran/${surah}`)
-          }
+          packBaseUrl={packBaseUrl}
+          onOpenSurah={(surah, ayah, opts) => {
+            const sp = new URLSearchParams();
+            if (ayah) sp.set('ayah', String(ayah));
+            if (opts?.translation) sp.set('translation', opts.translation);
+            if (opts?.reciter) sp.set('reciter', opts.reciter);
+            const qs = sp.toString();
+            navigateRelative(qs ? `/quran/${surah}?${qs}` : `/quran/${surah}`);
+          }}
         />
       )}
 

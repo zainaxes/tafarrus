@@ -31,6 +31,7 @@ import {
   type RecitationMachineState,
   type RecitationPlaybackRate,
 } from '../phase4FlagshipLogic';
+import { surahOfflineStore } from './storage/surahOfflineStore';
 
 export interface UseQuranRecitationOptions {
   activeSurah: number;
@@ -377,23 +378,53 @@ export function useQuranRecitation(
       const myGen = ++loadGenRef.current;
       loadedTrackKeyRef.current = trackKey;
       usedFallbackUrlRef.current = false;
-      const url = getAyahAudioUrl(state.reciterId, state.surah, state.ayah, packBaseUrl);
+      const targetReciterId = state.reciterId;
+      const targetSurah = state.surah;
+      const targetAyah = state.ayah;
+      const targetRate = state.playbackRate;
+      const targetTimeMs = state.currentTimeMs;
+
       void Promise.resolve(onPauseHostAudioRef.current?.()).catch(() => {});
-      audio.src = url;
-      audio.playbackRate = state.playbackRate;
-      if (state.currentTimeMs > 0) {
-        try {
-          audio.currentTime = state.currentTimeMs / 1000;
-        } catch {
-          // ignore pre-metadata seek error
+      onFocusRef.current?.(targetSurah, targetAyah);
+
+      const startPlayback = (srcUrl: string) => {
+        if (loadGenRef.current !== myGen) return;
+        audio.src = srcUrl;
+        audio.playbackRate = targetRate;
+        if (targetTimeMs > 0) {
+          try {
+            audio.currentTime = targetTimeMs / 1000;
+          } catch {
+            // ignore pre-metadata seek error
+          }
         }
+        audio.play().catch(() => {
+          if (loadGenRef.current === myGen) {
+            dispatch({ type: 'ERROR_FALLBACK_IDLE' });
+          }
+        });
+      };
+
+      if (surahOfflineStore.hasDownloadedAudio(targetReciterId, targetSurah)) {
+        void surahOfflineStore
+          .resolveAyahAudioUri(targetReciterId, targetSurah, targetAyah)
+          .then((localUri) => {
+            if (loadGenRef.current !== myGen) return;
+            if (localUri) {
+              usedFallbackUrlRef.current = true;
+              startPlayback(localUri);
+            } else {
+              startPlayback(getAyahAudioUrl(targetReciterId, targetSurah, targetAyah, packBaseUrl));
+            }
+          })
+          .catch(() => {
+            if (loadGenRef.current === myGen) {
+              startPlayback(getAyahAudioUrl(targetReciterId, targetSurah, targetAyah, packBaseUrl));
+            }
+          });
+      } else {
+        startPlayback(getAyahAudioUrl(targetReciterId, targetSurah, targetAyah, packBaseUrl));
       }
-      audio.play().catch(() => {
-        if (loadGenRef.current === myGen) {
-          dispatch({ type: 'ERROR_FALLBACK_IDLE' });
-        }
-      });
-      onFocusRef.current?.(state.surah, state.ayah);
       return;
     }
 

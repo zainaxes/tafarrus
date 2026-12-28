@@ -3,6 +3,7 @@ import { globalQuranLoader } from '../../quran/globalLoader';
 import type { EditionPage, TafseerBlock } from './readerAlignment';
 import { loadApprovals, verifyTafsirPage } from './verifiedTafsir';
 import { realignTafseerBlocksForDisplay } from './quranTypography';
+import { surahOfflineStore } from './storage/surahOfflineStore';
 
 type Manifest = Awaited<ReturnType<typeof globalQuranLoader.getManifest>>;
 
@@ -29,14 +30,33 @@ export function useReaderEditions(surah: number, translation: string, tafsir: st
 
   useEffect(() => {
     let active = true;
-    globalQuranLoader.loadTranslationSurah(translation, surah).then(rows => {
-      if (active) setTranslations({ surah, edition: translation, rows });
-    }).catch(() => {
-      if (active) {
-        setTranslations(null);
-        setFailed(true);
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+    const loadFromOfflineOrNetwork = async () => {
+      if (isOffline) {
+        const offlineTr = await surahOfflineStore.getStoredTranslation(surah, translation);
+        if (offlineTr && active) {
+          setTranslations({ surah, edition: translation, rows: offlineTr.rows });
+          return;
+        }
       }
-    });
+      try {
+        const rows = await globalQuranLoader.loadTranslationSurah(translation, surah);
+        if (active) setTranslations({ surah, edition: translation, rows });
+      } catch {
+        const offlineTr = await surahOfflineStore.getStoredTranslation(surah, translation);
+        if (active) {
+          if (offlineTr) {
+            setTranslations({ surah, edition: translation, rows: offlineTr.rows });
+          } else {
+            setTranslations(null);
+            setFailed(true);
+          }
+        }
+      }
+    };
+
+    void loadFromOfflineOrNetwork();
     return () => { active = false; };
   }, [surah, translation, retry]);
 

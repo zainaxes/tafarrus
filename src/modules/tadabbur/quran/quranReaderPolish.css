@@ -538,3 +538,456 @@ mark.taffarus-hl {
     background-color: rgba(44, 34, 23, 0.06);
   }
 }
+
+/* Native <dialog> Surah Download Modal — top-layer, zero scroll leak, theme parity */
+dialog.tsurah-dl-dialog {
+  width: min(460px, calc(100vw - 24px));
+  max-height: min(88vh, 720px);
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background-color: #141416;
+  color: #FAFAFA;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+dialog.tsurah-dl-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.tsurah-dl-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.68);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.tsurah-dl-dialog[data-paper-theme="ivory"] {
+  background-color: #F7F7F5;
+  color: #111111;
+}
+
+dialog.tsurah-dl-dialog[data-paper-theme="sepia"] {
+  background-color: #F4ECD8;
+  color: #2C2217;
+}
+
+.tsurah-dl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.tsurah-dl-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tsurah-dl-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.tsurah-dl-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+.tsurah-dl-close {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.tsurah-dl-close:hover {
+  opacity: 1;
+  background-color: rgba(128, 128, 128, 0.14);
+}
+
+.tsurah-dl-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tsurah-dl-option,
+.tsurah-dl-option-block {
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.05);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.tsurah-dl-option {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.tsurah-dl-option[data-active="true"],
+.tsurah-dl-option-block[data-active="true"] {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+dialog.tsurah-dl-dialog[data-paper-theme="ivory"] .tsurah-dl-option,
+dialog.tsurah-dl-dialog[data-paper-theme="ivory"] .tsurah-dl-option-block,
+dialog.tsurah-dl-dialog[data-paper-theme="sepia"] .tsurah-dl-option,
+dialog.tsurah-dl-dialog[data-paper-theme="sepia"] .tsurah-dl-option-block {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+dialog.tsurah-dl-dialog[data-paper-theme="ivory"] .tsurah-dl-option[data-active="true"],
+dialog.tsurah-dl-dialog[data-paper-theme="ivory"] .tsurah-dl-option-block[data-active="true"],
+dialog.tsurah-dl-dialog[data-paper-theme="sepia"] .tsurah-dl-option[data-active="true"],
+dialog.tsurah-dl-dialog[data-paper-theme="sepia"] .tsurah-dl-option-block[data-active="true"] {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.tsurah-dl-option-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.tsurah-dl-checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #FAFAFA;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+dialog.tsurah-dl-dialog[data-paper-theme="ivory"] .tsurah-dl-checkbox,
+dialog.tsurah-dl-dialog[data-paper-theme="sepia"] .tsurah-dl-checkbox {
+  accent-color: #111111;
+}
+
+.tsurah-dl-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tsurah-dl-option-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tsurah-dl-option-desc {
+  font-size: 12px;
+  opacity: 0.7;
+  line-height: 1.35;
+}
+
+.tsurah-dl-select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-inline-start: 30px;
+}
+
+.tsurah-dl-field-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.72;
+}
+
+.tsurah-dl-select-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tsurah-dl-select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 32px 8px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: #0E0E10;
+  color: #FAFAFA;
+  font-size: 13px;
+  font-family: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+
+.tsurah-dl-select:focus-visible {
+  outline: 2px solid #2443FF;
+  outline-offset: 1px;
+}
+
+dialog.tsurah-dl-dialog[data-paper-theme="ivory"] .tsurah-dl-select,
+dialog.tsurah-dl-dialog[data-paper-theme="sepia"] .tsurah-dl-select {
+  border-color: rgba(0, 0, 0, 0.18);
+  background-color: #FFFFFF;
+  color: #111111;
+}
+
+.tsurah-dl-select-icon {
+  position: absolute;
+  inset-inline-end: 10px;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.tsurah-dl-status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.06);
+  font-size: 12.5px;
+}
+
+.tsurah-dl-status[data-phase="error"] {
+  background-color: rgba(220, 60, 60, 0.18);
+}
+
+.tsurah-dl-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tsurah-dl-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background-color: rgba(128, 128, 128, 0.28);
+  overflow: hidden;
+}
+
+.tsurah-dl-progress-fill {
+  height: 100%;
+  background-color: currentColor;
+  transition: width 120ms linear;
+}
+
+.tsurah-dl-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tsurah-dl-estimate {
+  font-size: 12.5px;
+  opacity: 0.72;
+}
+
+.tsurah-dl-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tsurah-dl-btn-primary,
+.tsurah-dl-btn-secondary {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 4px;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tsurah-dl-btn-primary {
+  background-color: #FAFAFA;
+  color: #0C0C0F;
+}
+
+dialog.tsurah-dl-dialog[data-paper-theme="ivory"] .tsurah-dl-btn-primary,
+dialog.tsurah-dl-dialog[data-paper-theme="sepia"] .tsurah-dl-btn-primary {
+  background-color: #111111;
+  color: #FAFAFA;
+}
+
+.tsurah-dl-btn-secondary {
+  background-color: rgba(128, 128, 128, 0.2);
+  color: inherit;
+}
+
+.tsurah-dl-btn-primary:focus-visible,
+.tsurah-dl-btn-secondary:focus-visible,
+.tsurah-dl-close:focus-visible,
+.tsurah-dl-remove-all:focus-visible,
+.tsurah-dl-chip-x:focus-visible {
+  outline: 2px solid #2443FF;
+  outline-offset: 2px;
+}
+
+.tsurah-dl-saved {
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tsurah-dl-saved-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.tsurah-dl-remove-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  opacity: 0.8;
+}
+
+.tsurah-dl-remove-all:hover {
+  opacity: 1;
+  background-color: rgba(220, 60, 60, 0.16);
+}
+
+.tsurah-dl-saved-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tsurah-dl-saved-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background-color: rgba(128, 128, 128, 0.14);
+  font-size: 11.5px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.tsurah-dl-chip-x {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.72;
+  border-radius: 2px;
+}
+
+.tsurah-dl-chip-x:hover {
+  opacity: 1;
+  background-color: rgba(220, 60, 60, 0.2);
+}
+
+/* Surah index card wrapper & download button */
+.taffarus-surah-card-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border-radius: 4px;
+  background-color: var(--taffarus-bg-editorial, var(--paper-surface));
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.taffarus-surah-card-main {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 8px 14px 16px;
+  border: none;
+  background: transparent;
+  color: var(--taffarus-text-primary, var(--paper-ink));
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: inherit;
+  text-align: start;
+  box-sizing: border-box;
+}
+
+.taffarus-surah-card-dl {
+  width: 44px;
+  min-width: 44px;
+  border: none;
+  background: transparent;
+  color: var(--taffarus-text-secondary, var(--paper-ink-muted));
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.taffarus-surah-card-dl:hover {
+  background-color: rgba(128, 128, 128, 0.14);
+  color: var(--taffarus-text-heading, var(--paper-ink));
+}
+
+.taffarus-surah-card-dl[data-downloaded="true"] {
+  color: var(--taffarus-text-heading, var(--paper-ink));
+}
+
+.taffarus-surah-card-dl:focus-visible,
+.taffarus-surah-card-main:focus-visible {
+  outline: 2px solid #2443FF;
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tsurah-dl-progress-fill,
+  .taffarus-surah-card-dl {
+    transition: none;
+  }
+}

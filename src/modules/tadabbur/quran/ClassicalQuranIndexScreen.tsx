@@ -8,6 +8,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, Download } from 'lucide-react';
 import { useTadabburLanguage } from '../../../context/TadabburLanguageContext';
 import {
   ClassicalBookShell,
@@ -35,11 +36,21 @@ import { useUnifiedReadingProgress } from '../progress/useUnifiedReadingProgress
 import { useVaultLibrary } from '../../../features/vault/useVault';
 import { JUZ_NAMES_AR, toEasternIndic } from './MushafPageView';
 import { UI_CHROME_FONT } from './quranTypography';
+import { SurahDownloadModal } from './SurahDownloadModal';
+import {
+  surahOfflineStore,
+  type OfflineSurahRecord,
+} from './storage/surahOfflineStore';
 import './quranReaderPolish.css';
 
 export interface ClassicalQuranIndexScreenProps {
   onBackToHub: () => void;
-  onOpenSurah: (surah: number, ayah?: number) => void;
+  onOpenSurah: (
+    surah: number,
+    ayah?: number,
+    opts?: { translation?: string; reciter?: string }
+  ) => void;
+  packBaseUrl?: string;
 }
 
 type QuranIndexItem =
@@ -52,6 +63,7 @@ const ARABIC_DISPLAY_FONT = "'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', s
 export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps> = ({
   onBackToHub,
   onOpenSurah,
+  packBaseUrl,
 }) => {
   const { language, dir, dict, formatNumber } = useTadabburLanguage();
   const { theme: paperTheme, setTheme: setPaperTheme } = useReaderTheme();
@@ -62,11 +74,25 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [turnDirection, setTurnDirection] = useState<PageNavAction>('next');
   const [indexTab, setIndexTab] = useState<'surahs' | 'paras' | 'bookmarks'>('surahs');
+  const [downloadTarget, setDownloadTarget] = useState<SurahMeta | null>(null);
+  const [offlineMap, setOfflineMap] = useState<Record<number, OfflineSurahRecord>>(() => {
+    const next: Record<number, OfflineSurahRecord> = {};
+    for (const r of surahOfflineStore.getAllSurahs()) next[r.surah] = r;
+    return next;
+  });
   const { activePosition } = useUnifiedReadingProgress();
   const vault = useVaultLibrary({ tab: 'tadabbur', tadabburSub: 'ayah' });
   const quranBookmarks = vault.filteredItems;
 
-  // Load all 114 Surahs immediately from local verified metadata
+  useEffect(() => {
+    return surahOfflineStore.subscribe((list) => {
+      const next: Record<number, OfflineSurahRecord> = {};
+      for (const r of list) next[r.surah] = r;
+      setOfflineMap(next);
+    });
+  }, []);
+
+  // Load all 114 Surahs immediately from local verified metadata (with offline fallback)
   useEffect(() => {
     let active = true;
     loadSurahsMeta()
@@ -76,7 +102,10 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
         setLoading(false);
       })
       .catch(() => {
-        if (active) setLoading(false);
+        if (!active) return;
+        const saved = surahOfflineStore.getAllSurahs().map((r) => r.meta);
+        if (saved.length > 0) setSurahs(saved);
+        setLoading(false);
       });
     return () => {
       active = false;
@@ -617,106 +646,139 @@ export const ClassicalQuranIndexScreen: React.FC<ClassicalQuranIndexScreenProps>
                 }
 
                 const { meta } = item;
+                const savedRec = offlineMap[meta.surah];
+                const isSaved = Boolean(savedRec?.hasArabic);
+                const savedTrCount = savedRec ? Object.keys(savedRec.translations).length : 0;
+                const savedRecCount = savedRec ? Object.keys(savedRec.recitations).length : 0;
+                const savedHintParts: string[] = [];
+                if (isSaved) {
+                  if (savedTrCount > 0) savedHintParts.push(`${savedTrCount} tr`);
+                  if (savedRecCount > 0) savedHintParts.push(`${savedRecCount} Qari`);
+                }
                 return (
-                  <button
+                  <div
                     key={`surah-${meta.surah}`}
-                    type="button"
-                    data-testid={`quran-surah-row-${meta.surah}`}
-                    className="taffarus-surah-card"
-                    onClick={() => onOpenSurah(meta.surah)}
-                    style={{
-                      padding: '14px 16px',
-                      borderRadius: 4,
-                      border: 'none',
-                      backgroundColor: 'var(--taffarus-bg-editorial, var(--paper-surface))',
-                      color: 'var(--taffarus-text-primary, var(--paper-ink))',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: 12,
-                      fontFamily: 'inherit',
-                      textAlign: 'start',
-                      boxSizing: 'border-box',
-                      minWidth: 0,
-                    }}
+                    className="taffarus-surah-card taffarus-surah-card-wrap"
                   >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 12,
-                        minWidth: 0,
-                        flex: 1,
-                      }}
+                    <button
+                      type="button"
+                      data-testid={`quran-surah-row-${meta.surah}`}
+                      className="taffarus-surah-card-main"
+                      onClick={() => onOpenSurah(meta.surah)}
                     >
-                      <span
+                      <div
                         style={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: 4,
-                          border: 'none',
-                          backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
-                          color: 'var(--taffarus-text-primary, var(--paper-ink))',
-                          fontSize: 12,
-                          fontWeight: 600,
-                          display: 'inline-flex',
+                          display: 'flex',
                           alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                          fontVariantNumeric: 'tabular-nums',
+                          gap: 12,
+                          minWidth: 0,
+                          flex: 1,
                         }}
                       >
-                        {formatNumber(meta.surah)}
-                      </span>
-
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div
+                        <span
                           style={{
-                            fontSize: 14.5,
-                            fontWeight: 600,
-                            color: 'var(--taffarus-text-heading, var(--paper-ink))',
-                            lineHeight: 1.3,
-                            whiteSpace: 'normal',
-                          }}
-                        >
-                          {meta.name_en}
-                        </div>
-                        <div
-                          style={{
+                            width: 34,
+                            height: 34,
+                            borderRadius: 4,
+                            border: 'none',
+                            backgroundColor: 'var(--taffarus-bg-charcoal, #252525)',
+                            color: 'var(--taffarus-text-primary, var(--paper-ink))',
                             fontSize: 12,
-                            color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
-                            lineHeight: 1.35,
-                            whiteSpace: 'normal',
+                            fontWeight: 600,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
                             fontVariantNumeric: 'tabular-nums',
                           }}
                         >
-                          {formatRevelation(meta.revelation_type)} · {formatNumber(meta.ayah_count)}{' '}
-                          {dict.ayahs}
+                          {formatNumber(meta.surah)}
+                        </span>
+
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                          <div
+                            style={{
+                              fontSize: 14.5,
+                              fontWeight: 600,
+                              color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                              lineHeight: 1.3,
+                              whiteSpace: 'normal',
+                            }}
+                          >
+                            {meta.name_en}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: 12,
+                              color: 'var(--taffarus-text-secondary, var(--paper-ink-muted))',
+                              lineHeight: 1.35,
+                              whiteSpace: 'normal',
+                              fontVariantNumeric: 'tabular-nums',
+                            }}
+                          >
+                            {formatRevelation(meta.revelation_type)} · {formatNumber(meta.ayah_count)}{' '}
+                            {dict.ayahs}
+                            {isSaved
+                              ? ` · Offline${savedHintParts.length ? ` (${savedHintParts.join(', ')})` : ''}`
+                              : ''}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <span
-                      dir="rtl"
-                      style={{
-                        fontFamily: ARABIC_DISPLAY_FONT,
-                        fontSize: 20,
-                        lineHeight: 1.2,
-                        color: 'var(--taffarus-text-heading, var(--paper-ink))',
-                        flexShrink: 0,
-                        paddingInlineStart: 4,
+                      <span
+                        dir="rtl"
+                        style={{
+                          fontFamily: ARABIC_DISPLAY_FONT,
+                          fontSize: 20,
+                          lineHeight: 1.2,
+                          color: 'var(--taffarus-text-heading, var(--paper-ink))',
+                          flexShrink: 0,
+                          paddingInlineStart: 4,
+                        }}
+                      >
+                        {meta.name_ar}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid={`quran-surah-download-${meta.surah}`}
+                      data-downloaded={isSaved ? 'true' : 'false'}
+                      aria-label={
+                        isSaved
+                          ? `Manage offline download for Surah ${meta.name_en}`
+                          : `Download Surah ${meta.name_en} for offline use`
+                      }
+                      title={isSaved ? 'Saved offline (tap to manage)' : 'Download for offline use'}
+                      className="taffarus-surah-card-dl"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDownloadTarget(meta);
                       }}
                     >
-                      {meta.name_ar}
-                    </span>
-                  </button>
+                      {isSaved ? (
+                        <CheckCircle2 size={18} aria-hidden="true" />
+                      ) : (
+                        <Download size={18} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
                 );
               })}
             </div>
           )}
         </div>
       </div>
+
+      <SurahDownloadModal
+        open={downloadTarget !== null}
+        meta={downloadTarget}
+        paperTheme={paperTheme}
+        defaultLanguage={language}
+        packBaseUrl={packBaseUrl}
+        onClose={() => setDownloadTarget(null)}
+        onOpenSurah={(surah, opts) => onOpenSurah(surah, undefined, opts)}
+      />
     </ClassicalBookShell>
   );
 };

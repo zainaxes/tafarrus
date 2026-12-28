@@ -105,6 +105,7 @@ import {
   toggleExplicitStopAnchor,
 } from '../progress/readingProgressStore';
 import { useAutoDownloadOnRepeatVisit } from '../../../features/offline/autoDownloadTracker';
+import { surahOfflineStore } from './storage/surahOfflineStore';
 import './quranReaderPolish.css';
 
 const quranMetaExecutor = (data: Record<string, unknown>) =>
@@ -114,6 +115,9 @@ export interface ClassicalQuranReaderScreenProps {
   initialSurah?: number;
   initialAyah?: number;
   initialPage?: number;
+  initialTranslation?: string;
+  initialReciter?: string;
+  autoPlayOnOpen?: boolean;
   fromIdentify?: boolean;
   fromReminder?: boolean;
   packBaseUrl?: string;
@@ -163,6 +167,9 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
   initialSurah = 1,
   initialAyah,
   initialPage,
+  initialTranslation,
+  initialReciter,
+  autoPlayOnOpen = false,
   fromIdentify = false,
   fromReminder = false,
   packBaseUrl,
@@ -378,18 +385,31 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     });
   }, [persistToggle]);
 
-  // Load 114 Surah metadata list for Surah Dropdown
+  // Load 114 Surah metadata list for Surah Dropdown (with offline fallback)
   useEffect(() => {
     let active = true;
     loadSurahsMeta()
       .then((list) => {
         if (active) setSurahsMeta(list);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!active) return;
+        const saved = surahOfflineStore.getAllSurahs().map((r) => r.meta);
+        if (saved.length > 0) setSurahsMeta(saved);
+      });
     return () => {
       active = false;
     };
   }, []);
+
+  // Apply explicit translation param when opened from an offline download card
+  useEffect(() => {
+    if (!initialTranslation) return;
+    setSelectedTranslationState(initialTranslation);
+    savePersistedQuranEdition(TRANSLATION_PREF_KEY, initialTranslation);
+    setShowTranslation(true);
+    writeBooleanPref(getStorageSafe(), QURAN_SHOW_TRANSLATION_KEY, true);
+  }, [initialTranslation, initialSurah]);
 
   // Load instant local Surah base + async enrichment (WBW + classical Sunni Tafsirs)
   useEffect(() => {
@@ -950,6 +970,19 @@ export const ClassicalQuranReaderScreen: React.FC<ClassicalQuranReaderScreenProp
     onRecitedAyahFocus: handleRecitedAyahFocus,
     onSurahCompleted: handleSurahCompleted,
   });
+
+  const autoPlayTriggeredRef = useRef<string>('');
+  useEffect(() => {
+    if (!initialReciter) return;
+    recitation.setReciter(initialReciter);
+    if (autoPlayOnOpen && pack && pack.surah === surahNum) {
+      const key = `${surahNum}:${initialReciter}`;
+      if (autoPlayTriggeredRef.current !== key) {
+        autoPlayTriggeredRef.current = key;
+        recitation.playFromAyah(surahNum, initialAyah ?? 1);
+      }
+    }
+  }, [initialReciter, autoPlayOnOpen, pack, surahNum, initialAyah]);
 
   wordPlayback.reciter.current = recitation.state.reciterId;
   const reciting = recitation.state.surah === surahNum && recitation.state.status === 'playing';

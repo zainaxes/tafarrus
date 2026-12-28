@@ -889,11 +889,57 @@ export async function loadRealSurahBase(
   packBaseUrl?: string
 ): Promise<SurahPackContent> {
   const safeNum = Math.max(1, Math.min(114, Math.floor(surahNumber || 1)));
-  const [metas, bundle, manifest] = await Promise.all([
-    loadSurahsMeta(),
-    loadFullQuranBundle(),
-    loadTadabburPackManifest(packBaseUrl),
-  ]);
+
+  let metas: SurahMeta[];
+  let bundle: FullQuranBundle;
+  let manifest: TadabburPackManifest | null;
+  try {
+    [metas, bundle, manifest] = await Promise.all([
+      loadSurahsMeta(),
+      loadFullQuranBundle(),
+      loadTadabburPackManifest(packBaseUrl),
+    ]);
+  } catch (err) {
+    // Offline fallback: build Surah directly from explicitly downloaded offline package
+    const { surahOfflineStore } = await import('./quran/storage/surahOfflineStore');
+    const savedArabic = await surahOfflineStore.getStoredArabic(safeNum);
+    if (!savedArabic) throw err;
+    const savedRec = surahOfflineStore.getSurahRecord(safeNum);
+    const trUr = await surahOfflineStore.getStoredTranslation(safeNum, 'ur.kanzuliman');
+    const trEn = await surahOfflineStore.getStoredTranslation(safeNum, 'en.ahmedraza');
+    const offlineRows: CompactAyahRow[] = savedArabic.rows.map((r) => ({
+      a: r.a,
+      j: r.j,
+      s: r.s,
+      ar: r.ar,
+      ur: trUr?.rows?.[r.a] ?? '',
+      en: trEn?.rows?.[r.a] ?? '',
+    }));
+    const pack = composeSurahPack(savedArabic.meta, offlineRows, null, reciterId);
+    // Attach any additional downloaded translation editions
+    if (savedRec) {
+      for (const edId of Object.keys(savedRec.translations)) {
+        if (edId === 'ur.kanzuliman' || edId === 'en.ahmedraza') continue;
+        const storedTr = await surahOfflineStore.getStoredTranslation(safeNum, edId);
+        if (!storedTr) continue;
+        for (const ayah of pack.ayahs) {
+          const text = storedTr.rows[ayah.ayah];
+          if (text) {
+            ayah.translations.push({
+              edition_id: edId,
+              language: storedTr.language,
+              edition_label: storedTr.label,
+              translator: storedTr.label,
+              text,
+              revision_id: `offline-${edId}-v1`,
+            });
+          }
+        }
+      }
+    }
+    return pack;
+  }
+
   const meta = metas.find((m) => m.surah === safeNum);
   const surahRows = bundle.surahs.find((s) => s.surah === safeNum);
   if (!meta || !surahRows) {

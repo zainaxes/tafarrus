@@ -50,6 +50,8 @@ import { SolarIcon, type SolarIconName } from '../components/icons/SolarIcons';
 import { useComfortMode } from '../features/comfort/ComfortModeProvider';
 import { useUiPreferences } from '../features/preferences/uiPreferences';
 import { FeaturedSurahsHero } from '../features/home/FeaturedSurahsHero';
+import { OfflineHomeView } from '../features/offline/OfflineHomeView';
+import { surahOfflineStore } from '../modules/tadabbur/quran/storage/surahOfflineStore';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import {
   PULL_TRIGGER_THRESHOLD_PX,
@@ -493,6 +495,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     playLiveStream,
     togglePlayPause,
     downloads,
+    deleteDownload,
+    offlineBooks,
+    deleteBookDownload,
     recentTrackIds,
     onboarding,
     personalizedFeed,
@@ -1149,6 +1154,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
         ) : null}
 
+        {isOnline ? (
+        <>
         <h1 style={{
           margin: 0, paddingInline: hPad, paddingTop: isDesktop ? 24 : 16, paddingBottom: 12,
           fontFamily: LAWAIH_TOKENS.fontSans,
@@ -1222,13 +1229,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             );
           })}
         </div>
+        </>
+        ) : null}
 
         {/* Main Content Stack (fixed valid per-side padding) */}
         <div
           style={{
             position: 'relative',
             zIndex: 1,
-            paddingTop: 0,
+            paddingTop: isOnline ? 0 : isDesktop ? 24 : 16,
             paddingInlineEnd: hPad,
             paddingBottom: bottomPad,
             paddingInlineStart: hPad,
@@ -1237,6 +1246,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             gap: isDesktop ? 36 : 28,
           }}
         >
+          {!isOnline ? (
+            <OfflineHomeView
+              downloads={downloads}
+              offlineBooks={offlineBooks}
+              currentTrackId={playback.currentTrack?.id}
+              isPlaying={playback.isPlaying}
+              retrying={refreshing}
+              onRetryConnection={() => void handlePullRefresh()}
+              onNavigate={onNavigate}
+              onPlayTrack={handleTrackPlay}
+              onDeleteTrack={deleteDownload}
+              onDeleteBook={deleteBookDownload}
+            />
+          ) : (
+            <>
           {showHeroStrip ? (
             <React.Suspense fallback={null}>
               <LivingHomeHero onNavigate={onNavigate} onDismiss={handleDismissHero} />
@@ -1889,12 +1913,144 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               onNavigate={onNavigate}
             />
           )}
+            </>
+          )}
         </div>
       </div>
     );
   }
 
   // Native fallback
+  if (!isOnline) {
+    const nativeOfflineSurahs = surahOfflineStore.getAllSurahs();
+    const audioQueue = downloads.map((d) => d.track);
+    return (
+      <ScrollView style={styles.nativeContainer} contentContainerStyle={styles.nativeContent}>
+        <View style={{ gap: 6 }}>
+          <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 22, fontWeight: '700' }}>
+            Offline library
+          </Text>
+          <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 13 }}>
+            No connection · {nativeOfflineSurahs.length + downloads.length + offlineBooks.length} downloaded items
+          </Text>
+        </View>
+        {nativeOfflineSurahs.length === 0 && downloads.length === 0 && offlineBooks.length === 0 ? (
+          <View style={{ gap: 12, paddingVertical: 16 }}>
+            <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 14 }}>
+              Nothing downloaded for offline use yet. Tap the download icon on any Surah, audio, or book when online.
+            </Text>
+            <TouchableOpacity
+              onPress={() => void handlePullRefresh()}
+              style={{
+                minHeight: 40,
+                paddingHorizontal: 16,
+                borderRadius: 4,
+                backgroundColor: LAWAIH_TOKENS.textPrimary,
+                justifyContent: 'center',
+                alignSelf: 'flex-start',
+              }}
+            >
+              <Text style={{ color: LAWAIH_TOKENS.bgVoid, fontSize: 13, fontWeight: '600' }}>
+                Retry connection
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <View style={{ gap: 20 }}>
+            {nativeOfflineSurahs.length > 0 ? (
+              <View style={{ gap: 10 }}>
+                <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 17, fontWeight: '600' }}>
+                  Surahs
+                </Text>
+                {nativeOfflineSurahs.map((rec) => {
+                  const firstTr = Object.values(rec.translations)[0];
+                  const target = firstTr
+                    ? `/tadabbur/quran/${rec.surah}?translation=${encodeURIComponent(firstTr.editionId)}`
+                    : `/tadabbur/quran/${rec.surah}`;
+                  return (
+                    <TouchableOpacity
+                      key={`nat-surah-${rec.surah}`}
+                      onPress={() => onNavigate(target)}
+                      style={{
+                        paddingVertical: 12,
+                        paddingHorizontal: 14,
+                        borderRadius: 4,
+                        backgroundColor: LAWAIH_TOKENS.bgElevated,
+                      }}
+                    >
+                      <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 15, fontWeight: '600' }}>
+                        {rec.surah}. {rec.meta.name_en} ({rec.meta.name_ar})
+                      </Text>
+                      <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, marginTop: 2 }}>
+                        Arabic text{firstTr ? ` · ${firstTr.label}` : ''}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ) : null}
+            {downloads.length > 0 ? (
+              <View style={{ gap: 10 }}>
+                <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 17, fontWeight: '600' }}>
+                  Audio recordings
+                </Text>
+                {downloads.map((dl) => (
+                  <TouchableOpacity
+                    key={`nat-dl-${dl.trackId}`}
+                    onPress={() => handleTrackPlay(dl.track, audioQueue)}
+                    style={{
+                      paddingVertical: 12,
+                      paddingHorizontal: 14,
+                      borderRadius: 4,
+                      backgroundColor: LAWAIH_TOKENS.bgElevated,
+                    }}
+                  >
+                    <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }}>
+                      {dl.track.title}
+                    </Text>
+                    {dl.track.reciter?.name ? (
+                      <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, marginTop: 2 }}>
+                        {dl.track.reciter.name}
+                      </Text>
+                    ) : null}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : null}
+            {offlineBooks.length > 0 ? (
+              <View style={{ gap: 10 }}>
+                <Text style={{ color: LAWAIH_TOKENS.textHeading, fontSize: 17, fontWeight: '600' }}>
+                  Books
+                </Text>
+                {offlineBooks.map((rec) => (
+                  <TouchableOpacity
+                    key={`nat-book-${rec.bookId}`}
+                    onPress={() => onNavigate(`/book/${encodeURIComponent(rec.bookId)}`)}
+                    style={{
+                      paddingVertical: 12,
+                      paddingHorizontal: 14,
+                      borderRadius: 4,
+                      backgroundColor: LAWAIH_TOKENS.bgElevated,
+                    }}
+                  >
+                    <Text style={{ color: LAWAIH_TOKENS.textPrimary, fontSize: 14, fontWeight: '600' }}>
+                      {rec.book.title}
+                    </Text>
+                    {rec.book.author?.name ? (
+                      <Text style={{ color: LAWAIH_TOKENS.textSecondary, fontSize: 12, marginTop: 2 }}>
+                        {rec.book.author.name}
+                      </Text>
+                    ) : null}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        )}
+      </ScrollView>
+    );
+  }
+
   return (
     <ScrollView
       style={styles.nativeContainer}

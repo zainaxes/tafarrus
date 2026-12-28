@@ -1,0 +1,339 @@
+/* Organized Offline Library on Home (Web, Mobile WebView, Desktop Tauri) */
+
+.offline-home {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.offline-home-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.offline-home-title {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--taffarus-text-heading, #FAFAFA);
+}
+
+.offline-home-meta {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--taffarus-text-secondary, #A0A0A8);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.offline-home-retry {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  background: transparent;
+  color: var(--taffarus-text-primary, #FAFAFA);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.offline-home-retry:hover {
+  background-color: rgba(128, 128, 128, 0.14);
+}
+
+.offline-home-retry:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.offline-home-tabs {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.offline-home-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.offline-home-tab {
+  position: relative;
+  min-height: 40px;
+  padding: 8px 2px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--taffarus-text-secondary, #A0A0A8);
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.offline-home-tab[data-active="true"] {
+  color: var(--taffarus-text-heading, #FAFAFA);
+  border-bottom-color: var(--taffarus-text-heading, #FAFAFA);
+  font-weight: 600;
+}
+
+.offline-home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.offline-home-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.offline-home-section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--taffarus-text-heading, #FAFAFA);
+}
+
+.offline-home-section-count {
+  font-size: 12.5px;
+  color: var(--taffarus-text-secondary, #A0A0A8);
+  font-variant-numeric: tabular-nums;
+}
+
+.offline-home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.offline-home-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 4px;
+  background-color: var(--taffarus-bg-editorial, #151518);
+  color: var(--taffarus-text-primary, #FAFAFA);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.offline-home-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.offline-home-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background-color: var(--taffarus-bg-charcoal, #252525);
+  color: var(--taffarus-text-heading, #FAFAFA);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.offline-home-surah-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--taffarus-text-heading, #FAFAFA);
+}
+
+.offline-home-surah-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--taffarus-text-secondary, #A0A0A8);
+  font-variant-numeric: tabular-nums;
+}
+
+.offline-home-surah-ar {
+  font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', serif;
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--taffarus-text-heading, #FAFAFA);
+  flex-shrink: 0;
+}
+
+.offline-home-contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.offline-home-tag {
+  font-size: 11.5px;
+  line-height: 1.3;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background-color: rgba(128, 128, 128, 0.14);
+  color: var(--taffarus-text-primary, #FAFAFA);
+  font-variant-numeric: tabular-nums;
+}
+
+button.offline-home-tag {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button.offline-home-tag:hover {
+  background-color: rgba(128, 128, 128, 0.24);
+}
+
+.offline-home-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.offline-home-action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.offline-home-btn-primary,
+.offline-home-btn-secondary {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.offline-home-btn-primary {
+  background-color: var(--taffarus-text-primary, #FAFAFA);
+  color: var(--taffarus-bg-void, #0C0C0F);
+}
+
+.offline-home-btn-secondary {
+  background-color: rgba(128, 128, 128, 0.18);
+  color: var(--taffarus-text-primary, #FAFAFA);
+}
+
+.offline-home-btn-remove {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--taffarus-text-secondary, #A0A0A8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.offline-home-btn-remove:hover {
+  background-color: rgba(220, 60, 60, 0.16);
+  color: var(--taffarus-text-heading, #FAFAFA);
+}
+
+.offline-home-audio-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  background-color: var(--taffarus-bg-editorial, #151518);
+  min-width: 0;
+}
+
+.offline-home-audio-play {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: start;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+
+.offline-home-empty {
+  padding: 40px 20px;
+  border-radius: 4px;
+  background-color: var(--taffarus-bg-editorial, #151518);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.offline-home-empty-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--taffarus-text-heading, #FAFAFA);
+}
+
+.offline-home-empty-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--taffarus-text-secondary, #A0A0A8);
+}
+
+.offline-home-tab:focus-visible,
+.offline-home-retry:focus-visible,
+.offline-home-btn-primary:focus-visible,
+.offline-home-btn-secondary:focus-visible,
+.offline-home-btn-remove:focus-visible,
+button.offline-home-tag:focus-visible,
+.offline-home-audio-play:focus-visible {
+  outline: 2px solid #2443FF;
+  outline-offset: 2px;
+}
