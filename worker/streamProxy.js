@@ -100,6 +100,25 @@ export function isAllowedStreamUrl(rawUrl) {
 }
 
 /**
+ * Open-ended browser Range chunk cap (Pillar 3):
+ * Prevents browsers sending `Range: bytes=0-` during rapid flings from pulling
+ * an entire 50 MB Bayan file over mobile 4G.
+ */
+export const OPEN_RANGE_CAP_HIGH_BYTES = 512 * 1024; // 512 KB
+export const OPEN_RANGE_CAP_LOW_BYTES = 256 * 1024;  // 256 KB
+
+export function capOpenEndedRangeHeader(rangeHeader, tierLabel = 'high') {
+  if (!rangeHeader || typeof rangeHeader !== 'string') return rangeHeader;
+  const trimmed = rangeHeader.trim();
+  const openMatch = /^bytes=(\d+)-$/i.exec(trimmed);
+  if (!openMatch) return rangeHeader;
+  const start = Number.parseInt(openMatch[1], 10);
+  if (!Number.isFinite(start) || start < 0) return rangeHeader;
+  const cap = tierLabel === 'low' ? OPEN_RANGE_CAP_LOW_BYTES : OPEN_RANGE_CAP_HIGH_BYTES;
+  return `bytes=${start}-${start + cap - 1}`;
+}
+
+/**
  * Parses a single HTTP `Range: bytes=start-end` header cleanly (exported for testing).
  */
 export function parseSingleByteRange(rangeHeader, totalSize = null) {
@@ -471,7 +490,10 @@ export async function handleV1StreamProxy(request, env, ctx, trackId) {
   const rawTier = (url.searchParams.get('tier') || 'auto').toLowerCase();
   const tier = rawTier === 'low' || rawTier === 'high' ? rawTier : 'auto';
   const effectiveTier = tier === 'low' ? 'low' : 'high';
-  const rangeHeader = request.headers.get('range');
+  const rawRangeHeader = request.headers.get('range');
+  const rangeHeader = rawRangeHeader
+    ? capOpenEndedRangeHeader(rawRangeHeader, effectiveTier)
+    : null;
 
   const isHead = request.method === 'HEAD';
 

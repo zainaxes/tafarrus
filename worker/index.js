@@ -24,6 +24,11 @@ import {
   handleLamhatFeedApi,
 } from './lamhatAndImport.js';
 import {
+  handleClipLikeToggleApi,
+  handleClipsCursorFeedApi,
+  handleClipViewsBatchApi,
+} from './clipsV2Routes.js';
+import {
   handleBlendApi,
   handleCreatorStudioApi,
   handleHalqahApi,
@@ -1157,9 +1162,28 @@ async function routeWorkerRequest(request, env, ctx, url, pathname) {
       return handleClipsSignalsApi(request, env, ctx);
     }
 
+    if (pathname === '/api/clips/like') {
+      return handleClipLikeToggleApi(request, env);
+    }
+
+    if (pathname === '/api/clips/views') {
+      return handleClipViewsBatchApi(request, env);
+    }
+
+    if (pathname === '/api/clips/cursor-feed') {
+      return handleClipsCursorFeedApi(request, env);
+    }
+
     if (pathname.startsWith('/api/clips/') && pathname.length > '/api/clips/'.length) {
       const clipIdParam = pathname.slice('/api/clips/'.length).split('/')[0];
-      if (clipIdParam && clipIdParam !== 'feed' && clipIdParam !== 'signals') {
+      if (
+        clipIdParam &&
+        clipIdParam !== 'feed' &&
+        clipIdParam !== 'signals' &&
+        clipIdParam !== 'like' &&
+        clipIdParam !== 'views' &&
+        clipIdParam !== 'cursor-feed'
+      ) {
         return handleClipByIdApi(request, env, clipIdParam);
       }
     }
