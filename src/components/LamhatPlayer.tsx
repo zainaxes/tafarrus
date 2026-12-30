@@ -55,6 +55,14 @@ import {
   normalizeRawClipItem,
   useClipFeedEngine,
 } from '../features/clips/engine/useClipFeedEngine';
+import { ClipMediaPool, type PrefetchClipTarget } from '../features/clips/engine/ClipMediaPool';
+import {
+  AtomicClipLikeController,
+  SeenClipViewSync,
+  loadClipFeedState,
+  saveClipFeedState,
+} from '../features/clips/engine/ClipPersistence';
+import { ClipDownloadQueueManager } from '../features/clips/engine/ClipDownloadQueue';
 import {
   type LamhatPlayerProps,
   hasReliableSyncedLyricsForWindow,
@@ -112,6 +120,26 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   }
   const feedEngine = feedEngineRef.current;
   const engineSnap = useClipFeedEngine(feedEngine);
+
+  // Clips v2 engine singletons (zero UI/visual change)
+  const v2MediaPoolRef = useRef<ClipMediaPool | null>(null);
+  const v2SeenSyncRef = useRef<SeenClipViewSync | null>(null);
+  const v2LikeCtrlRef = useRef<AtomicClipLikeController | null>(null);
+  const v2DownloadQueueRef = useRef<ClipDownloadQueueManager | null>(null);
+  const v2RestoredRef = useRef<boolean>(false);
+  const v2ClipEnteredAtRef = useRef<number>(Date.now());
+  if (!v2MediaPoolRef.current && Platform.OS === 'web') {
+    v2MediaPoolRef.current = ClipMediaPool.getInstance();
+  }
+  if (!v2SeenSyncRef.current && Platform.OS === 'web') {
+    v2SeenSyncRef.current = new SeenClipViewSync();
+  }
+  if (!v2LikeCtrlRef.current) {
+    v2LikeCtrlRef.current = new AtomicClipLikeController();
+  }
+  if (!v2DownloadQueueRef.current && Platform.OS === 'web') {
+    v2DownloadQueueRef.current = ClipDownloadQueueManager.getInstance();
+  }
 
   useEffect(() => {
     feedEngine.setFollowedCreatorIds(Array.from(followedSet));
@@ -1332,15 +1360,84 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
     };
   }, []);
 
+  // Clips v2: 150ms TikTok Trick byte-range prefetch + fast-fling AbortController backpressure
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !v2MediaPoolRef.current || clips.length === 0) return;
+    const toTarget = (c?: LamhatClip | null): PrefetchClipTarget | null => {
+      if (!c) return null;
+      const url = resolveClipStreamUrl(c, 0);
+      if (!url) return null;
+      return {
+        clipId: c.clip_id || c.track_id,
+        audioUrl: url,
+        startSec: Number(c.clip_start_sec ?? 0),
+        startByte: Number((c as unknown as Record<string, unknown>).start_byte ?? 0),
+        endByte: Number((c as unknown as Record<string, unknown>).end_byte ?? 0) || undefined,
+      };
+    };
+    v2MediaPoolRef.current.coordinatePrefetch({
+      activeIndex,
+      prev: toTarget(clips[activeIndex - 1]),
+      active: toTarget(clips[activeIndex]),
+      next1: toTarget(clips[activeIndex + 1]),
+      next2: toTarget(clips[activeIndex + 2]),
+    });
+  }, [activeIndex, clips]);
+
+  // Clips v2: 0ms IndexedDB position & history restore on cold mount (when unseeded/unprewarmed)
+  useEffect(() => {
+    if (Platform.OS !== 'web' || v2RestoredRef.current || seedTrackId || hasInitialPrewarm) return;
+    v2RestoredRef.current = true;
+    void loadClipFeedState().then((saved) => {
+      if (!saved || !saved.feedClipIds.length || clipsRef.current.length > 0) return;
+      const restored = saved.feedClipIds
+        .map((id) => saved.clipsById[id])
+        .filter((item): item is ClipItem => Boolean(item));
+      if (!restored.length) return;
+      feedEngine.seedQueue(restored, 'for_you', null);
+      const safeIdx = Math.max(0, Math.min(restored.length - 1, saved.activeIndex || 0));
+      activeIndexRef.current = safeIdx;
+      setActiveIndex(safeIdx);
+      setLoading(false);
+    });
+  }, [feedEngine, hasInitialPrewarm, seedTrackId]);
+
   const commitActiveIndex = useCallback(
     (nextIdx: number) => {
       const currentClips = clipsRef.current;
       if (nextIdx < 0 || nextIdx >= currentClips.length) return;
       if (nextIdx !== activeIndexRef.current) {
+        // Record previous clip dwell time into seen ring buffer (>= 2500ms)
+        const prevClip = currentClips[activeIndexRef.current];
+        if (prevClip && v2SeenSyncRef.current) {
+          const dwellMs = Date.now() - v2ClipEnteredAtRef.current;
+          v2SeenSyncRef.current.record(prevClip.clip_id || prevClip.track_id, dwellMs, false);
+        }
+        v2ClipEnteredAtRef.current = Date.now();
+
         feedEngine.onSwipeTo(nextIdx);
         activeIndexRef.current = nextIdx;
         setActiveIndex(nextIdx);
         setIsPaused(false);
+
+        // Persist feed history & exact activeIndex to IndexedDB for 0ms restore
+        const windowStart = Math.max(0, nextIdx - 30);
+        const windowEnd = Math.min(currentClips.length, nextIdx + 30);
+        const clipsById: Record<string, ClipItem> = {};
+        const feedClipIds: string[] = [];
+        for (let i = windowStart; i < windowEnd; i += 1) {
+          const raw = currentClips[i];
+          const cid = raw.clip_id || raw.track_id;
+          feedClipIds.push(cid);
+          clipsById[cid] = normalizeRawClipItem(raw as unknown as Record<string, unknown>);
+        }
+        void saveClipFeedState({
+          feedClipIds,
+          clipsById,
+          activeIndex: nextIdx - windowStart,
+          cursor: null,
+          savedAt: Date.now(),
+        });
       }
     },
     [feedEngine]
@@ -1448,8 +1545,29 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
   const triggerLikeOnly = useCallback(
     (clip: LamhatClip) => {
       if (likedSet.has(clip.track_id)) return;
-      toggleLike(clip.track_id);
       const cid = clip.clip_id || clip.track_id;
+      const currentCount = likesByTrackId[clip.track_id] ?? clip.like_count ?? 0;
+      const likeCtrl = v2LikeCtrlRef.current;
+      if (likeCtrl) {
+        void likeCtrl.toggle({
+          clipId: cid,
+          currentLiked: false,
+          currentCount,
+          forceLike: true,
+          onOptimistic: (liked, count) => {
+            setLikesByTrackId((p) => ({ ...p, [clip.track_id]: count }));
+            if (liked && !likedSet.has(clip.track_id)) {
+              toggleLike(clip.track_id);
+            }
+          },
+        });
+      } else {
+        toggleLike(clip.track_id);
+        setLikesByTrackId((p) => ({
+          ...p,
+          [clip.track_id]: (p[clip.track_id] ?? 0) + 1,
+        }));
+      }
       feedEngine.recordAction(cid, 'liked');
       vaultStore.upsertVaultItem('clip', cid, 'like', {
         title: clip.title || 'Liked Clip',
@@ -1458,20 +1576,17 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
         deep_link: `/clips/${encodeURIComponent(cid)}`,
         part_number: clip.part_number || undefined,
       });
-      setLikesByTrackId((p) => ({
-        ...p,
-        [clip.track_id]: (p[clip.track_id] ?? 0) + 1,
-      }));
       toggleTrackReaction(clip.track_id, telemetryService.getUserId(), 1).catch(() => {});
     },
-    [feedEngine, likedSet, toggleLike]
+    [feedEngine, likedSet, likesByTrackId, toggleLike]
   );
 
   const handleToggleLike = useCallback(
     (clip: LamhatClip) => {
       const wasLiked = likedSet.has(clip.track_id);
-      toggleLike(clip.track_id);
       const cid = clip.clip_id || clip.track_id;
+      const currentCount = likesByTrackId[clip.track_id] ?? clip.like_count ?? 0;
+      toggleLike(clip.track_id);
       if (!wasLiked) {
         feedEngine.recordAction(cid, 'liked');
         vaultStore.upsertVaultItem('clip', cid, 'like', {
@@ -1484,14 +1599,26 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
       } else {
         vaultStore.removeVaultItem('clip', cid, 'like');
       }
-      setLikesByTrackId((p) => ({
-        ...p,
-        [clip.track_id]: Math.max(0, (p[clip.track_id] ?? 0) + (wasLiked ? -1 : 1)),
-      }));
+      const likeCtrl = v2LikeCtrlRef.current;
+      if (likeCtrl) {
+        void likeCtrl.toggle({
+          clipId: cid,
+          currentLiked: wasLiked,
+          currentCount,
+          onOptimistic: (_liked, count) => {
+            setLikesByTrackId((p) => ({ ...p, [clip.track_id]: count }));
+          },
+        });
+      } else {
+        setLikesByTrackId((p) => ({
+          ...p,
+          [clip.track_id]: Math.max(0, (p[clip.track_id] ?? 0) + (wasLiked ? -1 : 1)),
+        }));
+      }
       toggleTrackReaction(clip.track_id, telemetryService.getUserId(), wasLiked ? 0 : 1).catch(() => {});
       showToast(wasLiked ? 'Removed from Liked' : 'Added to Liked');
     },
-    [feedEngine, likedSet, showToast, toggleLike]
+    [feedEngine, likedSet, likesByTrackId, showToast, toggleLike]
   );
 
   const handleToggleFollow = useCallback(
@@ -1868,6 +1995,19 @@ export const LamhatPlayer: React.FC<LamhatPlayerProps> = ({
       }
 
       showToast(mode === 'share' ? 'Preparing clip to share…' : 'Downloading clip…');
+      // Clips v2: enqueue lightweight byte-range offline audio copy concurrently (MAX_CONCURRENT=3)
+      if (mode === 'download' && v2DownloadQueueRef.current && srcUrl) {
+        const rawClip = clip as unknown as Record<string, unknown>;
+        const startByte = Math.max(0, Number(rawClip.start_byte ?? 0));
+        const endByte = Math.max(startByte + 1, Number(rawClip.end_byte ?? startByte + 512 * 1024));
+        v2DownloadQueueRef.current.enqueue({
+          clipId: clip.clip_id || clip.track_id,
+          title: clip.title || 'Clip',
+          audioUrl: srcUrl,
+          startByte,
+          endByte,
+        });
+      }
       const startExportWithLyrics = (finalLyrics: LyricsPayload | null) => {
         enqueueBackgroundClipExport({
           clip: {
