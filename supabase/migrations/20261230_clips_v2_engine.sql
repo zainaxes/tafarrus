@@ -3,6 +3,10 @@
 -- Idempotent: safe to re-run.
 
 -- 1. Smart audio slicing & direct R2 pre-cached asset metadata on public.clips
+ALTER TABLE public.clips ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE public.clips ADD COLUMN IF NOT EXISTS likes_count INT NOT NULL DEFAULT 0;
+ALTER TABLE public.clips ADD COLUMN IF NOT EXISTS category_slug TEXT;
+ALTER TABLE public.clips ADD COLUMN IF NOT EXISTS global_quality_score DOUBLE PRECISION NOT NULL DEFAULT 0.0;
 ALTER TABLE public.clips ADD COLUMN IF NOT EXISTS start_byte BIGINT;
 ALTER TABLE public.clips ADD COLUMN IF NOT EXISTS end_byte BIGINT;
 ALTER TABLE public.clips ADD COLUMN IF NOT EXISTS peak_energy_score DOUBLE PRECISION NOT NULL DEFAULT 0.0;
